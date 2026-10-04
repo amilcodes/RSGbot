@@ -1,0 +1,21 @@
+# Player HUD maxima, 1.16.1 (knowledge module, curated from
+# research_notes/Minecraft safe completion strategies/survival_mechanics_and_safety_rules.md).
+# rsg.knowledge.foods reads these instead of literals (should_eat, choose_to_eat).
+version: "1.16.1"
+facts:
+  - id: player.max_health
+    title: Player maximum health (full health bar)
+    value: 20
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Health
+    extra_sources: ["https://minecraft.wiki/w/Damage"]
+    status: cited
+  - id: player.max_hunger
+    title: Player maximum hunger (full hunger bar)
+    value: 20
+    unit: points
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Food
+    extra_sources: ["https://minecraft.wiki/w/Hunger"]
+    status: cited

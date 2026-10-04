@@ -1,0 +1,61 @@
+# Phase card: Pearls. Our own words, from the safe-completion playbook ("Pearls: a Bridge chalice
+# is 98%, everything else needs a fallback"). Ingot targets come from rsg.calculators.barter.
+version: "1.16.1"
+authority: "safe-completion playbook (pause tier)"
+sources:
+  - "reports/Minecraft safe completion strategies.md#pearls-a-bridge-chalice-is-98-everything-else-needs-a-fallback"
+  - "https://minecraft.wiki/w/Bartering/Outdated_loot_tables"
+  - "https://minecraft.wiki/w/Tutorial:Looting_a_bastion_remnant"
+card:
+  phase_id: pearls
+  title: Pearls
+  entry: "Gold boots worn; a bastion bearing or a warped forest is known."
+  steps:
+    - "Classify the bastion from outside (nether.bastion_classify): three ramparts = Stables (leave); two joined by a bridge = Bridge; else Housing or Treasure."
+    - "Bridge: approach the chalice end from outside, mine its gold blocks from a 3-block pillar, then retreat (nether.bridge_chalice)."
+    - "Housing or Treasure: take only gold reachable without dropping among piglins; never enter the treasure room (nether.reachable_gold)."
+    - "Barter from a booth (nether.booth_barter): a roofed 1x1 cobblestone cell on solid floor, one head-height window, near 3+ adult piglins. Drop small ingot batches, collect wearing gold, count after every batch; keep 3+ string for the dragon bow."
+    - "Never hit a piglin. Opening a chest angers piglins that see it; breaking a chest or gold block angers all within 16 blocks even unseen. Wall in first."
+    - "Ingot targets come from the barter calculator, never from memory."
+    - "Gold short of the target: warped-forest endermen from a 2-high roofed netherrack cell; look at heads only from inside, swing at leg height (nether.enderman_cell_hunt)."
+  exit: "14 ender pearls in the verified inventory (16 when the eyes will be followed)."
+  fallbacks:
+    - "Stables: leave for the next source."
+    - "Gold short of the target or barter budget spent: warped-forest endermen."
+    - "Endermen budget spent: Overworld endermen at night from a roofed cell."
+  allowed_skills:
+    - nether.bastion_classify
+    - nether.bridge_chalice
+    - nether.reachable_gold
+    - nether.booth_barter
+    - nether.enderman_cell_hunt
+    - nether.structure_search
+    - nether.search_step_out
+    - nether.travel
+    - nether.exit_home_portal
+    - overworld.enderman_cell_hunt
+    - survival.eat
+    - survival.seal_in
+    - survival.seal_and_eat
+    - survival.break_line_of_sight
+    - survival.bank_or_retrieve
+    - survival.death_recovery
+  deadline_ids: [pearls.stables, pearls.gold_gone, pearls.barter_budget, pearls.endermen_budget]
+routes:
+  pearls.barter: [nether.bastion_classify, nether.bridge_chalice, nether.reachable_gold, nether.booth_barter]
+  pearls.next_source: [nether.structure_search, nether.travel, nether.search_step_out]
+  pearls.warped_forest_endermen: [nether.travel, nether.enderman_cell_hunt]
+  pearls.overworld_endermen: [nether.exit_home_portal, overworld.enderman_cell_hunt]
+fact_ids:
+  - barter.pearl.weight
+  - barter.pearl.count_range
+  - barter.total_weight
+  - bastion.gold_blocks
+  - piglin.gold_anger_radius
+  - barter.string.count_range
+  - piglin.hit_stops_bartering
+  - piglin.baby_fraction
+  - barter.examine_seconds
+  - booth.barter_throughput
+  - enderman.height
+  - enderman.pearl_drop_chance

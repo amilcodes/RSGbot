@@ -1,0 +1,41 @@
+# Curated food classification, 1.16.1 (knowledge module). Not touched by the importers.
+# rsg.knowledge.foods fails closed: a food.item.* fact counts toward the exit-gate food budget and is
+# offered for routine eating only when it is listed in food.safe_items and has no food.effect.* fact.
+# Foods the minecraft-data importer adds that are not reviewed here stay unclassified (treated as
+# risky). Reserved foods are emergency heals, never routine food (survival notes section 2: a golden
+# apple gives absorption + regeneration, is edible at full hunger, and must be eaten before danger).
+version: "1.16.1"
+facts:
+  - id: food.safe_items
+    title: Foods with no harmful side effect, counted toward the food budget and eaten routinely
+    value:
+      - minecraft:apple
+      - minecraft:baked_potato
+      - minecraft:beef
+      - minecraft:bread
+      - minecraft:carrot
+      - minecraft:cooked_beef
+      - minecraft:cooked_chicken
+      - minecraft:cooked_cod
+      - minecraft:cooked_mutton
+      - minecraft:cooked_porkchop
+      - minecraft:cooked_rabbit
+      - minecraft:cooked_salmon
+      - minecraft:golden_carrot
+      - minecraft:porkchop
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Food
+    extra_sources: ["https://minecraft.wiki/w/Tutorial:Hardcore_mode"]
+    status: cited
+    notes: >-
+      Every seed food of foods.yaml whose Food-page entry in the research notes lists no side effect.
+      Other harmless foods an import adds (raw mutton, cod, salmon, melon slices ...) are left out on purpose
+      until a reviewer adds them, so the gate never counts an unreviewed food.
+  - id: food.reserved_items
+    title: Emergency-heal foods kept out of the food budget and routine eating
+    value: [minecraft:golden_apple, minecraft:enchanted_golden_apple]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Golden_Apple
+    extra_sources: ["https://minecraft.wiki/w/Absorption"]
+    status: cited
+    notes: Eaten only on the emergency path (reflex.retreat_and_eat), started before the danger.
