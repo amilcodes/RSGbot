@@ -1,0 +1,47 @@
+# Phase card: Portal. Our own words, from the safe-completion playbook ("Portal: water first,
+# then ten lava sources"). The cast order is untested (validation fact V01).
+version: "1.16.1"
+authority: "safe-completion playbook (pause tier)"
+sources:
+  - "reports/Minecraft safe completion strategies.md#portal-water-first-then-ten-lava-sources"
+  - "https://minecraft.wiki/w/Nether_Portal"
+  - "https://minecraft.wiki/w/Fluid#Mixing"
+card:
+  phase_id: portal
+  title: Portal
+  entry: "Kit complete (the overworld exit gate passed)."
+  steps:
+    - "Find lava (portal.find_lava): a surface pool inside the 3-minute box, otherwise cave lava at Y 10 or below reached by staircase."
+    - "Prepare the pool (portal.prepare_pool): ten lava sources in reach, and water already in or beside each frame cell before any lava goes in. Scaffold with dirt or stone, never wood."
+    - "Cast the ten-obsidian frame (portal.cast); corners are optional. Water never sits only underneath a lava cell. A cobblestone or stone result is mined out and cast again."
+    - "Light the frame last with flint and steel (portal.light)."
+    - "Make this a base (portal.set_base): place a bed beside the portal, click it and read the Respawn point set message, then place a spare-kit chest with a spare pickaxe, food and blocks."
+    - "Step through only after the respawn message was read."
+  exit: "Portal lit; respawn set within 8 blocks of it (message read); spare-kit chest within 8 blocks."
+  fallbacks:
+    - "No surface lava within 3 minutes: cast at cave lava at Y 10 or below (route portal.cave_lava)."
+  allowed_skills:
+    - portal.find_lava
+    - portal.prepare_pool
+    - portal.cast
+    - portal.light
+    - portal.set_base
+    - overworld.staircase_down
+    - survival.set_respawn
+    - survival.place_spare_kit
+    - survival.eat
+    - survival.sleep_or_seal_in
+    - survival.seal_in
+    - survival.break_line_of_sight
+    - survival.death_recovery
+  deadline_ids: [portal.surface_lava]
+routes:
+  portal.surface_lava: [portal.find_lava, portal.prepare_pool, portal.cast, portal.light, portal.set_base]
+  portal.cave_lava: [overworld.staircase_down, portal.find_lava, portal.prepare_pool, portal.cast, portal.light, portal.set_base]
+fact_ids:
+  - portal.frame
+  - fluid.mixing
+  - portal.bucket_cast_order
+  - caves.lava_flood_y_range
+  - bed.daytime_click_sets_spawn
+  - lava.contact

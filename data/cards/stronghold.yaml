@@ -1,0 +1,43 @@
+# Phase card: Stronghold. Our own words, from the safe-completion playbook ("Stronghold: dig beside
+# the staircase, search ten rooms deep, bank the eyes").
+version: "1.16.1"
+authority: "safe-completion playbook (pause tier)"
+sources:
+  - "reports/Minecraft safe completion strategies.md#stronghold-dig-beside-the-staircase-search-ten-rooms-deep-bank-the-eyes"
+  - "https://minecraft.wiki/w/Stronghold"
+card:
+  phase_id: stronghold
+  title: Stronghold
+  entry: "Stone bricks reached beside the starter staircase."
+  steps:
+    - "Search depth-first from the five-way crossing with a depth limit of 10 rooms (endgame.stronghold_dfs). Prefer five-ways and large rooms, turn back at libraries, mark every explored exit with a placed block."
+    - "At a five-way entered facing north or west, apply the hidden-room rule: a flush wall hides a room exactly when the same side shows an indentation."
+    - "The portal room is never closer than six rooms from the start. Silverfish and lava subtitles mean it is near; the pie chart spawner signal is only a tie-breaker."
+    - "In the portal room, in this order (endgame.portal_room): break the silverfish spawner first (one axe swing kills a silverfish); put a block in the lava under the frame and stand on it; fill every frame but one at once."
+    - "Then place a bed beside the room, click it and read the respawn message; place a chest with spare blocks, food, a tool and beds."
+    - "Only then place the last eye: standing in the frame teleports at once."
+  exit: "Frames filled but one, respawn set beside the portal room, spare-kit chest placed; then the last eye."
+  fallbacks:
+    - "A branch deeper than 10 rooms: return to the last five-way and take the next unexplored exit."
+  allowed_skills:
+    - endgame.stronghold_dfs
+    - endgame.stronghold_backtrack
+    - endgame.portal_room
+    - endgame.fill_frames_but_one
+    - survival.set_respawn
+    - survival.place_spare_kit
+    - survival.bank_or_retrieve
+    - survival.eat
+    - survival.seal_in
+    - survival.break_line_of_sight
+    - survival.death_recovery
+  deadline_ids: [stronghold.branch_depth]
+routes:
+  stronghold.search: [endgame.stronghold_dfs, endgame.stronghold_backtrack]
+  stronghold.portal_room: [endgame.portal_room, endgame.fill_frames_but_one, survival.set_respawn, survival.place_spare_kit]
+fact_ids:
+  - stronghold.portal_room_distance
+  - silverfish.health
+  - axe.stone.damage
+  - end_portal.frame_prefilled_chance
+  - eyes.budget

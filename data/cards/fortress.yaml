@@ -1,0 +1,50 @@
+# Phase card: Fortress. Our own words, from the safe-completion playbook ("Fortress: seven rods
+# from a two-high bunker"). Blaze fireball damage and fire resistance are conflicting facts (V03, V04).
+version: "1.16.1"
+authority: "safe-completion playbook (pause tier)"
+sources:
+  - "reports/Minecraft safe completion strategies.md#fortress-seven-rods-from-a-two-high-bunker"
+  - "https://minecraft.wiki/w/Blaze"
+  - "https://minecraft.wiki/w/Monster_Spawner"
+card:
+  phase_id: fortress
+  title: Fortress
+  entry: "Fortress bearing known; pearls held or the pearl route chosen for later."
+  steps:
+    - "Bank before the risky leg (nether.bank_at_portal): a chest inside a cobblestone shell at the Nether-side portal takes the pearls and spare potions; one fire resistance stays carried."
+    - "Approach under 2-high cover so that no blaze keeps line of sight for 3 seconds (nether.fortress_approach)."
+    - "Build the bunker 1-2 blocks from the spawner (nether.spawner_bunker): a 1-wide, 2-high doorway, which also keeps wither skeletons out, and a lid 2 above the spawner where blocks allow."
+    - "Drink fire resistance when the first blaze appears. Fight with full-cooldown axe swings, about three per blaze; no sword is ever used. Blaze melee is not fire damage, so keep blazes out of the doorway."
+    - "No potion: hold the raised shield toward the spawner while waiting at the doorway. Two blazes charging and no potion active: step behind the wall for a second. Health under 10: seal the cell and eat."
+    - "Count rods after every kill; leave by the covered route."
+  exit: "7 blaze rods in the verified inventory (8 when the eyes will be followed)."
+  fallbacks:
+    - "Two blazes charging with no potion: break line of sight."
+    - "Health under 10: seal the cell and eat to full, then resume."
+  allowed_skills:
+    - nether.bank_at_portal
+    - nether.fortress_approach
+    - nether.spawner_bunker
+    - nether.travel
+    - survival.bank_objectives
+    - survival.bank_or_retrieve
+    - survival.break_line_of_sight
+    - survival.seal_and_eat
+    - survival.seal_in
+    - survival.reinforce_shelter
+    - survival.eat
+    - survival.death_recovery
+  deadline_ids: [fortress.two_blazes_charging, fortress.low_health]
+routes:
+  fortress.bunker: [nether.bank_at_portal, nether.fortress_approach, nether.spawner_bunker]
+fact_ids:
+  - blaze.rod_drop_chance
+  - blaze.attack_cycle
+  - blaze.fireball_damage_easy
+  - blaze.melee_damage_easy
+  - fire_resistance.blocks_blaze_fireball
+  - fire_resistance.blocks_blaze_melee
+  - spawner.activation_radius
+  - spawner.cycle
+  - wither_skeleton.height
+  - axe.stone.damage

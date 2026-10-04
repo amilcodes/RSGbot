@@ -1,0 +1,48 @@
+# Phase card: Nether search. Our own words, from the safe-completion playbook ("Nether search:
+# read the entity counter, then tunnel at one height"). Thresholds are calibrated (V09, V10).
+version: "1.16.1"
+authority: "safe-completion playbook (pause tier)"
+sources:
+  - "reports/Minecraft safe completion strategies.md#nether-search-read-the-entity-counter-then-tunnel-at-one-height"
+  - "https://minecraft.wiki/w/Tutorial:Nether_survival"
+  - "https://minecraft.wiki/w/Debug_screen"
+card:
+  phase_id: nether_search
+  title: Nether search
+  entry: "Arrived through the home portal."
+  steps:
+    - "Stay inside the portal until the terrain has loaded, then wall it in cobblestone, which ghast blasts cannot break (nether.arrival)."
+    - "Gold boots before any piglin is in view: mine nether gold ore at least 16 blocks from every piglin, craft the boots and wear them (nether.gold_boots)."
+    - "Read the F3 entity line E: a/b. When b minus (M + C) reaches the calibrated threshold a bastion is loaded; sweep yaw slowly at FOV 30 and take the bearing at the peak of a (nether.structure_search)."
+    - "Find fortresses with the Shift+F3 pie chart: descend to the block-entities slice and watch for a mob-spawner entry as chunks load (nether.structure_search). The threshold is calibrated per machine; a Treasure bastion's magma-cube spawner is a false positive, so confirm against the entity-counter reading."
+    - "Search the positive-positive quadrant first, then the other inner quadrants. Since 1.16 structures favour no direction."
+    - "Travel at one height above the lava sea in a 2-wide tunnel with a trench side; bridges are cobblestone with side walls, crossed sneaking; plant a warped fungus when stopping (nether.travel). Avoid basalt deltas outright. Record any warped forest coordinates."
+  exit: "Gold boots worn and a recorded bearing to a bastion or fortress."
+  fallbacks:
+    - "All four inner quadrants exhausted: tunnel one 432-block region outward along one axis and check again (nether.search_step_out)."
+  allowed_skills:
+    - nether.arrival
+    - nether.gold_boots
+    - nether.structure_search
+    - nether.search_step_out
+    - nether.travel
+    - survival.eat
+    - survival.seal_in
+    - survival.reinforce_shelter
+    - survival.seal_and_eat
+    - survival.break_line_of_sight
+    - survival.death_recovery
+  deadline_ids: [nether.quadrants_exhausted]
+routes:
+  nether.search: [nether.structure_search, nether.travel, nether.search_step_out]
+fact_ids:
+  - bastion.entity_counter_threshold
+  - pie_chart.spawner_signal
+  - nether.region_size
+  - nether.no_fortress_inner_four
+  - nether.lava_sea_y
+  - ghast.min_unbreakable_blast_resistance
+  - piglin.gold_armour_neutral
+  - nether_gold_ore.mining_angers_piglins
+  - hoglin.avoids_warped_fungus_blocks
+  - nether.fortress_generation_direction_independent

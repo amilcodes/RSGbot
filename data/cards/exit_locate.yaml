@@ -1,0 +1,54 @@
+# Phase card: Exit and location. Our own words, from the safe-completion playbook ("Exit and
+# stronghold: the original portal and three to five throws"). Solving happens in rsg.calculators.
+version: "1.16.1"
+authority: "safe-completion playbook (pause tier)"
+sources:
+  - "reports/Minecraft safe completion strategies.md#exit-and-stronghold-the-original-portal-and-three-to-five-throws"
+  - "https://minecraft.wiki/w/Eye_of_Ender"
+  - "https://github.com/Ninjabrain1/Ninjabrain-Bot/blob/main/triangulation.pdf"
+card:
+  phase_id: exit_locate
+  title: Exit and location
+  entry: "Rods and pearls held or banked at the Nether-side portal."
+  steps:
+    - "Collect anything banked, then leave through the home portal (nether.exit_home_portal). Build a second portal only when 10 obsidian and a lighter came free and an eye was thrown from home first."
+    - "Craft powder, then eyes: 14, or 16 when the eyes will be followed (endgame.craft_eyes)."
+    - "The dragon stage needs a bow and at least 32 arrows, or at least 32 snowballs. If they are not held, plan them with knowledge_plan and craft them now (overworld.craft_kit): a bow is 3 sticks and 3 barter string; arrows come from gravel flint and chicken feathers. Snowballs from a snowy biome are the alternative."
+    - "Throw, then align the crosshair on the hovering eye at FOV 30 with move-pause-check; read position and yaw from F3 (endgame.throw_and_align)."
+    - "Walk about 300 blocks across the bearing, throw again and solve the two rays in code (endgame.triangulate). Throw a third time within about 150 blocks of the estimate."
+    - "Dig only after a final throw sinks (3-5 throws in all). Following the eye, one throw per 200-300 blocks, is the fallback that always works (endgame.follow_eye)."
+    - "Dig at chunk-relative 3,3 of the target chunk by staircase with the water bucket on the hotbar; stop at any opening into air (endgame.dig_to_stronghold)."
+  exit: "A thrown eye sank: the stronghold chunk is confirmed."
+  fallbacks:
+    - "Bedrock reached without stone bricks: go back up and measure again (endgame.remeasure_stronghold)."
+  allowed_skills:
+    - nether.exit_home_portal
+    - nether.travel
+    - survival.bank_or_retrieve
+    - endgame.craft_eyes
+    - overworld.craft_kit
+    - endgame.throw_and_align
+    - endgame.triangulate
+    - endgame.follow_eye
+    - endgame.dig_to_stronghold
+    - endgame.remeasure_stronghold
+    - survival.eat
+    - survival.sleep_or_seal_in
+    - survival.seal_in
+    - survival.break_line_of_sight
+    - survival.death_recovery
+  deadline_ids: [exit.bedrock_no_bricks]
+routes:
+  exit.triangulate: [endgame.craft_eyes, endgame.throw_and_align, endgame.triangulate, endgame.dig_to_stronghold]
+  exit.follow_eye: [endgame.craft_eyes, endgame.follow_eye, endgame.dig_to_stronghold]
+fact_ids:
+  - eye.target_chunk_offset
+  - eye.sink_distance_blocks
+  - eye.shatter_chance
+  - eyes.budget
+  - triangulation.error_example
+  - stronghold.first_ring_radius
+  - stronghold.staircase_chunk_offset
+  - recipe.bow
+  - recipe.arrow
+  - gravel.flint_chance

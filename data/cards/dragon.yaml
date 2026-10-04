@@ -1,0 +1,48 @@
+# Phase card: Dragon. Our own words, from the safe-completion playbook ("The End: shoot ten
+# crystals, then hit a dragon that is sitting still" and the bed-safety paragraph).
+version: "1.16.1"
+authority: "safe-completion playbook (pause tier)"
+sources:
+  - "reports/Minecraft safe completion strategies.md#the-end-shoot-ten-crystals-then-hit-a-dragon-that-is-sitting-still"
+  - "https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics"
+  - "https://minecraft.wiki/w/Tutorial:Defeating_the_ender_dragon"
+card:
+  phase_id: dragon
+  title: Dragon
+  entry: "Inside the pillar ring with the bow, arrows or snowballs, and the axe."
+  steps:
+    - "Stage one: shoot all ten crystals from the ground, more than 20 blocks from the fountain, with at least 32 arrows or snowballs. After each kill let the fireball land, then step up or away (endgame.shoot_crystals)."
+    - "Caged crystals sit on the two pillars topping out at Y 79 and 82: pillar up beside the tower with water placed at its base first, open one bar, shoot from a few blocks back (endgame.caged_crystal). Crystals are shot, never punched."
+    - "First perch: stand in the open within 20 blocks of the fountain, because the dragon's first vision check is reused for later perches (endgame.first_perch_watch)."
+    - "Stage two: attack only a perched dragon, about five full-cooldown axe swings to the head per perch. Never jump near it; step out of purple breath (endgame.perch_melee)."
+    - "Optional bed on a perched dragon only with zero crystals alive and an obsidian block verified between player and pillow; a raised shield gives no protection from bed blasts in 1.16.1 (endgame.perch_bed)."
+    - "After the killing blow wait out the death animation, then walk into the exit portal (endgame.exit_portal)."
+  exit: "The exit portal was entered and the credits began."
+  fallbacks:
+    - "Death: respawn at the stronghold bed, restock from the chest and re-enter the End."
+  allowed_skills:
+    - endgame.shoot_crystals
+    - endgame.caged_crystal
+    - endgame.first_perch_watch
+    - endgame.perch_melee
+    - endgame.perch_bed
+    - endgame.exit_portal
+    - endgame.respawn_and_reenter
+    - survival.eat
+    - survival.break_line_of_sight
+    - survival.death_recovery
+  deadline_ids: [dragon.death]
+routes:
+  dragon.crystals: [endgame.shoot_crystals, endgame.caged_crystal]
+  dragon.perched: [endgame.first_perch_watch, endgame.perch_melee, endgame.perch_bed, endgame.exit_portal]
+fact_ids:
+  - dragon.perch_probability
+  - dragon.crystal_heal
+  - dragon.sitting_takeoff_damage
+  - dragon.first_vision_check_reused
+  - end.pillars
+  - bed.damage_easy_unshielded
+  - bed.blast_shield_block
+  - shield.blocks_bed_explosion
+  - end_crystal.melee_outcome
+  - dragon.breath_damage_per_second

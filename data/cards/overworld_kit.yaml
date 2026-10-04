@@ -1,0 +1,56 @@
+# Phase card: Overworld and kit. Our own words, from the safe-completion playbook
+# ("Overworld: eight iron, a shield and a twelve-minute deadline"); numbers live in facts.
+version: "1.16.1"
+authority: "safe-completion playbook (pause tier)"
+sources:
+  - "reports/Minecraft safe completion strategies.md#overworld-eight-iron-a-shield-and-a-twelve-minute-deadline"
+  - "https://github.com/Metacor/Minecraft-Speedrun-Guide"
+  - "https://minecraft.wiki/w/Tutorial:Speedrun"
+card:
+  phase_id: overworld_kit
+  title: Overworld and kit
+  entry: "Fresh world, F3 open, nothing held. Day time is ticking toward dusk."
+  steps:
+    - "Take one look from the nearest high ground (overworld.spawn_survey). Record any village, shipwreck, ruined portal or lava pool with its F3 coordinates."
+    - "A structure inside the 2-minute travel box: village means tools first, then the blacksmith chest, beds, hay bales, and the golem only from a pillar of the gated safe height built before the first hit; shipwreck means the treasure chest and the map; a mapped treasure is dug by staircase at chunk-relative 9,9 read off the F3 Chunk line."
+    - "A ruined portal in view gets one look at its chest (lighter and gold armour are common)."
+    - "Nothing usable: structureless. Logs, table, sticks, wooden then stone pickaxe; iron ore only below Y 64 (mountain faces never show it); cobblestone and coal; smelt while doing other work; flint from gravel."
+    - "Craft the kit from the goal-graph plan (tool knowledge_plan), recipe book first and manual grid as fallback: bucket, flint and steel, iron pickaxe, shield, stone axe, boat, bed. Eight iron covers the iron items."
+    - "Food for about an hour: hay bales become bread, animals killed while burning drop cooked meat. Wear armour only when a chest or stand offers it."
+    - "Eat when hunger is 17 or less and health is not full. Face any creeper with the raised shield and a block between, or walk 7 blocks away."
+  exit: "The verified inventory holds a bucket, flint and steel, iron pickaxe, shield, stone axe, boat, bed, 64 cobblestone and food points at the gate minimum."
+  fallbacks:
+    - "No structure chosen after 2 minutes of travel: switch to the structureless route."
+    - "No iron in hand by IGT minute 8: staircase down to Y 40-50 (never dig straight down) and strip-mine."
+    - "Kit still incomplete at minute 12: forced re-plan."
+    - "Dusk: sleep in a placed bed (it sets spawn) or seal in underground, two blocks thick or a 3x3 interior."
+  allowed_skills:
+    - overworld.spawn_survey
+    - overworld.loot_village
+    - overworld.loot_shipwreck
+    - overworld.buried_treasure
+    - overworld.ruined_portal_look
+    - overworld.staircase_down
+    - overworld.craft_kit
+    - survival.eat
+    - survival.sleep_or_seal_in
+    - survival.seal_in
+    - survival.reinforce_shelter
+    - survival.break_line_of_sight
+    - survival.set_respawn
+    - survival.death_recovery
+  deadline_ids: [ow.structure_box, ow.iron_deadline, ow.kit_deadline, ow.dusk]
+routes:
+  overworld.structure_start: [overworld.spawn_survey, overworld.loot_village, overworld.loot_shipwreck, overworld.buried_treasure, overworld.ruined_portal_look, overworld.craft_kit]
+  overworld.structureless: [overworld.craft_kit, overworld.staircase_down]
+fact_ids:
+  - kit.iron_ingots
+  - food.hour_budget_points
+  - ore.iron_y_range
+  - gravel.flint_chance
+  - smelting.seconds_per_item
+  - buried_treasure.chunk_offset
+  - loot.iron_7plus
+  - golem.safe_pillar_height
+  - daycycle.sleep_window_start_tick
+  - creeper.fuse

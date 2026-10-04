@@ -1,0 +1,38 @@
+# Phase card: End arrival. Our own words, from the safe-completion playbook ("The End: shoot ten
+# crystals, then hit a dragon that is sitting still", arrival paragraph).
+version: "1.16.1"
+authority: "safe-completion playbook (pause tier)"
+sources:
+  - "reports/Minecraft safe completion strategies.md#the-end-shoot-ten-crystals-then-hit-a-dragon-that-is-sitting-still"
+  - "https://minecraft.wiki/w/The_End"
+  - "https://minecraft.wiki/w/Tutorial:Hardcore_mode"
+card:
+  phase_id: end_arrival
+  title: End arrival
+  entry: "The last eye is in; the player stands on the obsidian arrival platform."
+  steps:
+    - "Read F3 before moving: the platform is centred on (100, 49, 0) facing the fountain. Turn F3+B hitboxes on and keep the camera pitched down (endgame.end_arrival)."
+    - "Open ground: walk onto the island and inside the pillar ring."
+    - "A void gap: sneak-bridge due west along Z = 0 with the camera down (endgame.end_bridge_west)."
+    - "Buried: staircase up the west side, placing blocks below (endgame.end_staircase_west)."
+    - "Never throw a pearl over the void. Never hold the crosshair on an enderman's head; a provoked one gets water at the feet or a 2-high roof."
+  exit: "On the island, inside the pillar ring."
+  fallbacks:
+    - "Gap: sneak-bridge due west along Z = 0."
+    - "Buried: staircase up the west side."
+  allowed_skills:
+    - endgame.end_arrival
+    - endgame.end_bridge_west
+    - endgame.end_staircase_west
+    - endgame.respawn_and_reenter
+    - survival.eat
+    - survival.break_line_of_sight
+    - survival.death_recovery
+  deadline_ids: [end.gap, end.buried]
+routes:
+  end.walk_in: [endgame.end_arrival, endgame.end_bridge_west, endgame.end_staircase_west]
+fact_ids:
+  - end.platform
+  - end.pillars
+  - enderman.provoke_look
+  - void.deletes_player_and_items
