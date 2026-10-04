@@ -1,0 +1,279 @@
+# Motor-layer facts (module motor). Schema: rsg.core.knowledge.Fact.
+#
+# These are the 1.16.1 numbers and tables the slow verified primitives need that neither
+# rsg/core/data/facts_core.yaml nor the knowledge module's data/facts/ carries today: the
+# player's body and camera geometry, reach, movement speeds, use durations, the F3 overlay's
+# targeted-block range and precision, the protocol slot layout of the container screens,
+# the shaped-recipe patterns for the manual crafting fallback, and block lists the
+# primitives refuse to touch.
+#
+# Resolution (rsg.motor.facts.MotorFacts): the run's FactBase first (so a validation overlay
+# or a knowledge import with the same id wins), then this file. The core change request in
+# docs/modules/motor.md asks for these ids to move into data/facts/ (knowledge) so there is
+# one copy; until then the ids here are chosen to be the ids that request proposes.
+# Notes are our own words; sources are cited by URL only (docs/LICENSING.md).
+version: "1.16.1"
+facts:
+  # ------------------------------------------------------------------------------------------
+  # Player body, camera, reach and movement
+  # ------------------------------------------------------------------------------------------
+  - id: player.eye_height
+    title: Player eye height above the feet while standing
+    value: 1.62
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Player
+    status: cited
+  - id: player.sneak_eye_height
+    title: Player eye height above the feet while sneaking (1.14 and later)
+    value: 1.27
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Sneaking
+    status: cited
+  - id: player.width
+    title: Player hitbox width
+    value: 0.6
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Player
+    status: cited
+  - id: player.height
+    title: Player hitbox height while standing
+    value: 1.8
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Player
+    status: cited
+  - id: player.block_reach
+    title: Survival block interaction reach (eye to the targeted point)
+    value: 4.5
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Player
+    status: cited
+  - id: player.entity_reach
+    title: Survival entity attack reach
+    value: 3.0
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Player
+    status: cited
+  - id: player.step_height
+    title: Height the player steps up without jumping
+    value: 0.6
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Player
+    status: cited
+  - id: player.movement_speeds
+    title: Ground speeds (walking, sneaking, sprinting)
+    value: {walk_bps: 4.317, sneak_bps: 1.295, sprint_bps: 5.612}
+    unit: blocks_per_s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Walking
+    extra_sources: ["https://minecraft.wiki/w/Sneaking", "https://minecraft.wiki/w/Sprinting"]
+    status: cited
+    notes: The primitives only use these to size movement chunks; every step is checked against the F3 position.
+  - id: player.use_duration_ticks
+    title: Ticks the use key must be held to finish eating or drinking
+    value: {eat: 32, drink: 32}
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Food
+    extra_sources: ["https://minecraft.wiki/w/Potion"]
+    status: cited
+  - id: f3.targeted_block_range
+    title: Distance within which the F3 overlay names the targeted block and fluid
+    value: 20
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Debug_screen
+    status: cited
+  - id: f3.facing_precision_deg
+    title: Resolution of the yaw and pitch printed on the F3 Facing line
+    value: 0.1
+    unit: degrees
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Debug_screen
+    status: cited
+  - id: f3.position_precision_blocks
+    title: Resolution of the F3 XYZ line
+    value: 0.001
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Debug_screen
+    status: cited
+
+  # ------------------------------------------------------------------------------------------
+  # Container screens (protocol window slot ids)
+  # ------------------------------------------------------------------------------------------
+  - id: motor.gui.slot_layout
+    title: Window slot id ranges per container screen (inclusive), and crafting-grid widths
+    value:
+      inventory: {output: [0, 0], grid: [1, 4], armor: [5, 8], main: [9, 35], hotbar: [36, 44], offhand: [45, 45], grid_width: 2}
+      crafting_table: {output: [0, 0], grid: [1, 9], main: [10, 36], hotbar: [37, 45], grid_width: 3}
+      furnace: {input: [0, 0], fuel: [1, 1], output: [2, 2], main: [3, 29], hotbar: [30, 38]}
+      chest_small: {container: [0, 26], main: [27, 53], hotbar: [54, 62]}
+      chest_large: {container: [0, 53], main: [54, 80], hotbar: [81, 89]}
+    version: "1.16.1"
+    source_url: https://wiki.vg/Inventory
+    extra_sources: ["https://minecraft.wiki/w/Java_Edition_protocol/Inventory"]
+    status: cited
+    notes: Armour slots 5-8 are head, chest, legs, feet. The hotbar section lists slots 1-9 in order. Perception (M04) maps these ids to screen rectangles.
+
+  # ------------------------------------------------------------------------------------------
+  # Recipes for the manual crafting fallback (the recipe book is tried first)
+  # ------------------------------------------------------------------------------------------
+  - id: motor.recipe_patterns
+    title: Shaped patterns and shapeless ingredient lists for route recipes (#name = item tag)
+    value:
+      minecraft:oak_planks: {count: 4, shapeless: ["#oak_logs"]}
+      minecraft:birch_planks: {count: 4, shapeless: ["#birch_logs"]}
+      minecraft:spruce_planks: {count: 4, shapeless: ["#spruce_logs"]}
+      minecraft:jungle_planks: {count: 4, shapeless: ["#jungle_logs"]}
+      minecraft:acacia_planks: {count: 4, shapeless: ["#acacia_logs"]}
+      minecraft:dark_oak_planks: {count: 4, shapeless: ["#dark_oak_logs"]}
+      minecraft:crimson_planks: {count: 4, shapeless: ["#crimson_stems"]}
+      minecraft:warped_planks: {count: 4, shapeless: ["#warped_stems"]}
+      minecraft:stick: {count: 4, pattern: ["P", "P"], key: {P: "#planks"}}
+      minecraft:crafting_table: {count: 1, pattern: ["PP", "PP"], key: {P: "#planks"}}
+      minecraft:wooden_pickaxe: {count: 1, pattern: ["PPP", " S ", " S "], key: {P: "#planks", S: "minecraft:stick"}}
+      minecraft:stone_pickaxe: {count: 1, pattern: ["CCC", " S ", " S "], key: {C: "#stone_tool_materials", S: "minecraft:stick"}}
+      minecraft:iron_pickaxe: {count: 1, pattern: ["III", " S ", " S "], key: {I: "minecraft:iron_ingot", S: "minecraft:stick"}}
+      minecraft:wooden_axe: {count: 1, pattern: ["PP", "PS", " S"], key: {P: "#planks", S: "minecraft:stick"}}
+      minecraft:stone_axe: {count: 1, pattern: ["CC", "CS", " S"], key: {C: "#stone_tool_materials", S: "minecraft:stick"}}
+      minecraft:iron_axe: {count: 1, pattern: ["II", "IS", " S"], key: {I: "minecraft:iron_ingot", S: "minecraft:stick"}}
+      minecraft:wooden_shovel: {count: 1, pattern: ["P", "S", "S"], key: {P: "#planks", S: "minecraft:stick"}}
+      minecraft:stone_shovel: {count: 1, pattern: ["C", "S", "S"], key: {C: "#stone_tool_materials", S: "minecraft:stick"}}
+      minecraft:bucket: {count: 1, pattern: ["I I", " I "], key: {I: "minecraft:iron_ingot"}}
+      minecraft:flint_and_steel: {count: 1, shapeless: ["minecraft:iron_ingot", "minecraft:flint"]}
+      minecraft:shield: {count: 1, pattern: ["PIP", "PPP", " P "], key: {P: "#planks", I: "minecraft:iron_ingot"}}
+      minecraft:oak_boat: {count: 1, pattern: ["P P", "PPP"], key: {P: "minecraft:oak_planks"}}
+      minecraft:birch_boat: {count: 1, pattern: ["P P", "PPP"], key: {P: "minecraft:birch_planks"}}
+      minecraft:spruce_boat: {count: 1, pattern: ["P P", "PPP"], key: {P: "minecraft:spruce_planks"}}
+      minecraft:white_bed: {count: 1, pattern: ["WWW", "PPP"], key: {W: "minecraft:white_wool", P: "#planks"}}
+      minecraft:white_wool: {count: 1, pattern: ["SS", "SS"], key: {S: "minecraft:string"}}
+      minecraft:furnace: {count: 1, pattern: ["CCC", "C C", "CCC"], key: {C: "#furnace_materials"}}
+      minecraft:chest: {count: 1, pattern: ["PPP", "P P", "PPP"], key: {P: "#planks"}}
+      minecraft:torch: {count: 4, pattern: ["C", "S"], key: {C: "#coals", S: "minecraft:stick"}}
+      minecraft:golden_boots: {count: 1, pattern: ["G G", "G G"], key: {G: "minecraft:gold_ingot"}}
+      minecraft:golden_helmet: {count: 1, pattern: ["GGG", "G G"], key: {G: "minecraft:gold_ingot"}}
+      minecraft:gold_ingot: {count: 9, shapeless: ["minecraft:gold_block"]}
+      minecraft:iron_ingot: {count: 9, shapeless: ["minecraft:iron_block"]}
+      minecraft:blaze_powder: {count: 2, shapeless: ["minecraft:blaze_rod"]}
+      minecraft:ender_eye: {count: 1, shapeless: ["minecraft:ender_pearl", "minecraft:blaze_powder"]}
+      minecraft:bow: {count: 1, pattern: [" ST", "S T", " ST"], key: {S: "minecraft:stick", T: "minecraft:string"}}
+      minecraft:arrow: {count: 4, pattern: ["F", "S", "E"], key: {F: "minecraft:flint", S: "minecraft:stick", E: "minecraft:feather"}}
+      minecraft:bread: {count: 1, pattern: ["WWW"], key: {W: "minecraft:wheat"}}
+      minecraft:wheat: {count: 9, shapeless: ["minecraft:hay_block"]}
+    version: "1.16.1"
+    source_url: https://github.com/misode/mcmeta/tree/1.16.1-data/data/minecraft/recipes
+    status: cited
+    notes: Shaped patterns are placed from the top-left grid cell; vanilla also matches translated and mirrored placements. A pattern of at most 2 rows and 2 columns fits the inventory grid; others need a crafting table.
+
+  # Item tags the patterns reference (resolved members). Same ids as the knowledge module's tags.
+  - {id: tag.items.planks, title: "Item tag minecraft:planks", value: ["minecraft:acacia_planks", "minecraft:birch_planks", "minecraft:crimson_planks", "minecraft:dark_oak_planks", "minecraft:jungle_planks", "minecraft:oak_planks", "minecraft:spruce_planks", "minecraft:warped_planks"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/planks.json", status: cited}
+  - {id: tag.items.stone_tool_materials, title: "Item tag minecraft:stone_tool_materials", value: ["minecraft:blackstone", "minecraft:cobblestone"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/stone_tool_materials.json", status: cited}
+  - {id: tag.items.furnace_materials, title: "Item tag minecraft:furnace_materials", value: ["minecraft:blackstone", "minecraft:cobblestone"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/furnace_materials.json", status: cited}
+  - {id: tag.items.coals, title: "Item tag minecraft:coals", value: ["minecraft:charcoal", "minecraft:coal"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/coals.json", status: cited}
+  - {id: tag.items.oak_logs, title: "Item tag minecraft:oak_logs", value: ["minecraft:oak_log", "minecraft:oak_wood", "minecraft:stripped_oak_log", "minecraft:stripped_oak_wood"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/oak_logs.json", status: cited}
+  - {id: tag.items.birch_logs, title: "Item tag minecraft:birch_logs", value: ["minecraft:birch_log", "minecraft:birch_wood", "minecraft:stripped_birch_log", "minecraft:stripped_birch_wood"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/birch_logs.json", status: cited}
+  - {id: tag.items.spruce_logs, title: "Item tag minecraft:spruce_logs", value: ["minecraft:spruce_log", "minecraft:spruce_wood", "minecraft:stripped_spruce_log", "minecraft:stripped_spruce_wood"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/spruce_logs.json", status: cited}
+  - {id: tag.items.jungle_logs, title: "Item tag minecraft:jungle_logs", value: ["minecraft:jungle_log", "minecraft:jungle_wood", "minecraft:stripped_jungle_log", "minecraft:stripped_jungle_wood"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/jungle_logs.json", status: cited}
+  - {id: tag.items.acacia_logs, title: "Item tag minecraft:acacia_logs", value: ["minecraft:acacia_log", "minecraft:acacia_wood", "minecraft:stripped_acacia_log", "minecraft:stripped_acacia_wood"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/acacia_logs.json", status: cited}
+  - {id: tag.items.dark_oak_logs, title: "Item tag minecraft:dark_oak_logs", value: ["minecraft:dark_oak_log", "minecraft:dark_oak_wood", "minecraft:stripped_dark_oak_log", "minecraft:stripped_dark_oak_wood"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/dark_oak_logs.json", status: cited}
+  - {id: tag.items.crimson_stems, title: "Item tag minecraft:crimson_stems", value: ["minecraft:crimson_stem", "minecraft:crimson_hyphae", "minecraft:stripped_crimson_stem", "minecraft:stripped_crimson_hyphae"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/crimson_stems.json", status: cited}
+  - {id: tag.items.warped_stems, title: "Item tag minecraft:warped_stems", value: ["minecraft:warped_stem", "minecraft:warped_hyphae", "minecraft:stripped_warped_stem", "minecraft:stripped_warped_hyphae"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/warped_stems.json", status: cited}
+  - {id: tag.items.non_flammable_wood, title: "Item tag minecraft:non_flammable_wood (Nether woods)", value: ["minecraft:crimson_planks", "minecraft:warped_planks", "minecraft:crimson_stem", "minecraft:warped_stem", "minecraft:crimson_hyphae", "minecraft:warped_hyphae", "minecraft:stripped_crimson_stem", "minecraft:stripped_warped_stem", "minecraft:stripped_crimson_hyphae", "minecraft:stripped_warped_hyphae"], version: "1.16.1", source_url: "https://github.com/misode/mcmeta/blob/1.16.1-data/data/minecraft/tags/items/non_flammable_wood.json", status: cited}
+
+  # ------------------------------------------------------------------------------------------
+  # Block lists the primitives consult
+  # ------------------------------------------------------------------------------------------
+  - id: motor.falling_blocks
+    title: Blocks that fall when unsupported (a broken cell can refill from above)
+    value: ["minecraft:sand", "minecraft:red_sand", "minecraft:gravel", "minecraft:anvil", "minecraft:dragon_egg"]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Falling_Block
+    status: cited
+    safety_relevant: true
+  - id: motor.flammable_block_patterns
+    title: Placeable blocks that can catch fire from nearby lava (glob patterns; Nether woods excluded by tag)
+    value: ["*_planks", "*_log", "*_wood", "*_leaves", "*_wool", "*_carpet", "*_bed", "*_fence", "*_fence_gate", "*_stairs", "*_slab", "minecraft:bookshelf", "minecraft:hay_block", "minecraft:tnt", "minecraft:scaffolding", "minecraft:crafting_table", "minecraft:chest", "minecraft:barrel"]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Fire
+    extra_sources: ["https://minecraft.wiki/w/Lava"]
+    status: cited
+    safety_relevant: true
+    notes: Deliberately broad (stone stairs and slabs match too); refusing a harmless block near lava costs a swap, placing a flammable one can burn the scaffold.
+  - id: motor.piglin_guarded_blocks
+    title: Blocks whose breaking or opening angers nearby piglins
+    value: ["minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel", "minecraft:ender_chest", "minecraft:shulker_box", "minecraft:gold_block", "minecraft:gilded_blackstone", "minecraft:nether_gold_ore"]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Piglin
+    extra_sources: ["https://minecraft.wiki/w/Nether_Gold_Ore"]
+    status: cited
+    safety_relevant: true
+  - id: motor.unbreakable_blocks
+    title: Blocks the route cannot break (unbreakable, or needing a diamond pickaxe the safe route never makes)
+    value: ["minecraft:bedrock", "minecraft:barrier", "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:end_gateway", "minecraft:obsidian", "minecraft:crying_obsidian", "minecraft:respawn_anchor", "minecraft:ancient_debris", "minecraft:netherite_block"]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Breaking
+    status: cited
+  - id: motor.explosive_use_blocks
+    title: Blocks that explode when used outside their home dimension (block glob -> the only dimension where use is safe)
+    value: {"*_bed": "minecraft:overworld", "minecraft:respawn_anchor": "minecraft:the_nether"}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bed
+    extra_sources: ["https://minecraft.wiki/w/Respawn_Anchor"]
+    status: cited
+    safety_relevant: true
+    notes: Any right-click on such a block (with any item, unless sneaking with a non-empty hand) uses it. Motor refuses to press use while one is targeted within reach in the wrong dimension.
+  - id: motor.piglin_guarded_containers
+    title: Containers whose opening angers nearby piglins
+    value: ["minecraft:chest", "minecraft:trapped_chest", "minecraft:barrel", "minecraft:ender_chest", "minecraft:shulker_box"]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Piglin
+    status: cited
+    safety_relevant: true
+    notes: Coloured shulker boxes match through the shulker_box entry. A right-click on one opens it unless the player sneaks with an item in hand.
+  - id: motor.inert_use_items
+    title: Items with no use action of their own (glob patterns); holding one, use falls through to the offhand (a shield)
+    value: ["*_pickaxe", "minecraft:stick", "*_ingot", "*_nugget", "minecraft:string", "minecraft:flint", "minecraft:blaze_rod", "minecraft:blaze_powder", "minecraft:coal", "minecraft:charcoal", "minecraft:feather", "minecraft:leather", "minecraft:gunpowder", "minecraft:bone"]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Shield
+    extra_sources: ["https://minecraft.wiki/w/Controls"]
+    status: cited
+    safety_relevant: true
+    notes: Food, buckets, throwables, bows, blocks (against a targeted block) and shovels, axes and hoes (on some blocks) have their own use and take priority over the offhand shield.
+  - id: motor.reflex_wall_blocks
+    title: Hotbar blocks the reflexes may place as a wall or a roof (non-flammable, non-falling, 1.16.1)
+    value: ["minecraft:cobblestone", "minecraft:netherrack", "minecraft:dirt", "minecraft:stone", "minecraft:blackstone", "minecraft:end_stone", "minecraft:basalt", "minecraft:andesite", "minecraft:diorite", "minecraft:granite"]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Java_Edition_1.16.1
+    status: cited
+  - id: player.max_air_bubbles
+    title: Air bubbles shown on the HUD at full breath (the bar hides when full)
+    value: 10
+    unit: bubbles
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Breath
+    status: cited
+  - id: dragon.breath_cloud_radius
+    title: Radius of the dragon-breath area clouds (fireball cloud start and growth limit, perched-flame cloud)
+    value: {fireball_start: 3.0, fireball_max: 7.0, perch_flame: 5.0}
+    conservative_value: {fireball_start: 7.0, fireball_max: 7.0, perch_flame: 7.0}
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Ender_Dragon
+    extra_sources: ["https://minecraft.wiki/w/Dragon_Fireball", "https://minecraft.wiki/w/Area_Effect_Cloud"]
+    status: untested
+    safety_relevant: true
+    notes: The reflex leaves the cloud by the largest radius when the detection carries no radius tag. Untested until checked in the validation world.
+  - id: options.fov_range
+    title: Range of the Options FOV slider
+    value: {min: 30, max: 110}
+    unit: degrees
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Options
+    status: cited

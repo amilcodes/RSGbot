@@ -1,0 +1,272 @@
+"""Movement on SimBody: walking with hazard stops, staircases, pillars, bridges and trench tunnels.
+
+A store listener records every block the world removes together with the player's position
+at that moment, so the tests check the hard rule directly: no removed block was ever under
+the feet or above the head of the player.
+"""
+
+import pytest
+
+from rsg.bodies.sim.testkit import fill, flat_world, give, place_player, set_block
+from rsg.core.body import KeyState
+from rsg.core.ruleset import TimingTier
+from rsg.core.units import BlockPos, Dimension, Vec3
+from rsg.motor.geometry import overhead_cells, underfoot_cells
+
+PICK = "minecraft:stone_pickaxe"
+
+
+def watch_removals(w):
+    """Record (cell, feet position) for every block that turns into air."""
+    log = []
+    air = w.blocks.AIR
+
+    def on_change(x, y, z, old, new):
+        if new == air and old != air:
+            p = w.player
+            log.append((BlockPos(x, y, z), Vec3(p.x, p.y, p.z)))
+
+    w.store(w.player.dim).change_listeners.append(on_change)
+    return log
+
+
+def assert_never_underfoot_or_overhead(log):
+    for cell, feet in log:
+        assert cell not in underfoot_cells(feet, 0.6), (cell, feet)
+        assert cell not in overhead_cells(feet, 0.6, 1.8), (cell, feet)
+
+
+def spy_keys(r):
+    seen = []
+    body = r.ctx.body
+    orig_move, orig_set = body.move, body.set_keys
+
+    async def move(keys, ticks):
+        seen.append(keys)
+        return await orig_move(keys, ticks)
+
+    async def set_keys(keys):
+        seen.append(keys)
+        return await orig_set(keys)
+
+    body.move = move
+    body.set_keys = set_keys
+    return seen
+
+
+@pytest.mark.parametrize("tier", [TimingTier.PAUSE, TimingTier.REALTIME])
+async def test_walk_to_reaches_the_target_and_never_sprints(rig, tier):
+    r = await rig(flat_world(seed=1), tier=tier)
+    keys = spy_keys(r)
+    res = await r.m.move.walk_to((6.5, -4.5), 0.3)
+    assert res.ok, res
+    p = r.player
+    assert abs(p.x - 6.5) < 0.45 and abs(p.z + 4.5) < 0.45
+    assert keys and not any(k.sprint for k in keys)
+    assert res.evidence[0].summary.startswith("at ")
+
+
+async def test_walk_stops_before_lava(rig):
+    w = flat_world(seed=2)
+    fill(w, -3, 69, 4, 3, 69, 5, "minecraft:lava")
+    r = await rig(w)
+    res = await r.m.move.walk_to((0.5, 9.5), 0.3)
+    assert not res.ok and res.reason == "motor.lava_ahead"
+    assert r.player.z < 3.0 and r.player.fire_ticks == 0 and r.player.health == 20
+
+
+async def test_walk_stops_before_a_deep_drop_and_sneaks_near_it(rig):
+    w = flat_world(seed=3)
+    fill(w, -6, 60, 3, 6, 69, 9, "minecraft:air")
+    r = await rig(w)
+    keys = spy_keys(r)
+    res = await r.m.move.walk_to((0.5, 8.5), 0.3)
+    assert not res.ok and res.reason == "motor.drop_ahead"
+    assert r.player.y == 70.0
+    assert any(k.sneak and k.forward for k in keys)  # it was sneaking at the edge
+    # walking along the rim (one block from it) is allowed, sneaking
+    keys.clear()
+    res = await r.m.move.walk_to((4.5, 2.5), 0.3)
+    assert res.ok, res
+    assert r.player.y == 70.0
+
+
+async def test_walk_in_the_end_keeps_the_camera_down(rig):
+    w = flat_world(seed=4, dim=Dimension.END, floor="minecraft:end_stone")
+    r = await rig(w)
+    res = await r.m.move.walk_to((-5.5, 0.5), 0.3)
+    assert res.ok, res
+    assert r.player.pitch >= r.mc.config.end_walk_pitch_deg - 1.0
+
+
+async def test_walk_jumps_a_step_but_is_blocked_by_a_wall(rig):
+    w = flat_world(seed=5)
+    fill(w, -3, 70, 3, 3, 70, 3, "minecraft:stone")  # a 1-high step
+    fill(w, -3, 70, 7, 3, 71, 8, "minecraft:stone")  # a 2-high wall behind it
+    r = await rig(w)
+    res = await r.m.move.walk_to((0.5, 4.5), 0.3)
+    assert res.ok, res
+    assert r.player.y == 71.0
+    res = await r.m.move.walk_to((0.5, 10.5), 0.3)
+    assert not res.ok and res.reason == "motor.blocked"
+
+
+async def test_staircase_down_reaches_the_target_without_digging_underfoot(rig):
+    w = flat_world(seed=6)
+    fill(w, -6, 45, -6, 6, 69, 14, "minecraft:stone")
+    give(w, (PICK, 1))
+    log = watch_removals(w)
+    r = await rig(w)
+    res = await r.m.move.staircase_down(63, "south", tool=PICK)
+    assert res.ok, res
+    assert int(r.player.y) == 63 and res.data["steps"] == 7
+    assert_never_underfoot_or_overhead(log)
+    assert w.block_name(w.player.dim, 0, 69, 0) == "minecraft:stone"  # never straight down
+    assert len(log) >= 3 * 6
+
+
+async def test_staircase_down_stops_at_an_opening(rig):
+    w = flat_world(seed=7)
+    fill(w, -6, 45, -6, 6, 69, 14, "minecraft:stone")
+    fill(w, -3, 62, 4, 3, 65, 9, "minecraft:air")  # a cave under the path
+    give(w, (PICK, 1))
+    r = await rig(w)
+    res = await r.m.move.staircase_down(50, "south", tool=PICK)
+    assert not res.ok and res.reason == "motor.opening_found"
+    assert res.partial and res.data["steps"] >= 1
+    assert r.player.y > 64.0  # it stopped above the cave
+
+
+async def test_staircase_down_stops_on_lava(rig):
+    w = flat_world(seed=8)
+    fill(w, -6, 45, -6, 6, 69, 14, "minecraft:stone")
+    set_block(w, 0, 66, 4, "minecraft:lava")
+    give(w, (PICK, 1))
+    r = await rig(w)
+    res = await r.m.move.staircase_down(55, "south", tool=PICK)
+    assert not res.ok and res.reason in ("motor.lava_exposed", "motor.lava_ahead")
+    assert r.player.health == 20 and r.player.fire_ticks == 0
+
+
+async def test_staircase_up_climbs_without_breaking_overhead(rig):
+    w = flat_world(seed=9)
+    fill(w, -6, 70, 2, 6, 80, 14, "minecraft:stone")
+    give(w, (PICK, 1))
+    log = watch_removals(w)
+    r = await rig(w)
+    res = await r.m.move.staircase_up(75, "south", tool=PICK)
+    assert res.ok, res
+    assert int(r.player.y) == 75
+    assert_never_underfoot_or_overhead(log)
+
+
+async def test_staircase_up_from_a_roofed_cell(rig):
+    w = flat_world(seed=10)
+    fill(w, -6, 70, 2, 6, 80, 14, "minecraft:stone")
+    fill(w, -6, 72, -6, 6, 72, 1, "minecraft:stone")  # a roof right above the head
+    give(w, (PICK, 1))
+    log = watch_removals(w)
+    r = await rig(w)
+    res = await r.m.move.staircase_up(73, "south", tool=PICK)
+    assert res.ok, res
+    assert int(r.player.y) == 73
+    assert_never_underfoot_or_overhead(log)
+
+
+async def test_pillar_up(rig):
+    w = flat_world(seed=11)
+    give(w, ("minecraft:cobblestone", 8))
+    r = await rig(w)
+    res = await r.m.move.pillar_up(3, "minecraft:cobblestone")
+    assert res.ok, res
+    assert r.player.y == 73.0
+    assert [w.block_name(w.player.dim, 0, y, 0) for y in (70, 71, 72)] == ["minecraft:cobblestone"] * 3
+    assert r.player.health == 20
+
+
+async def test_pillar_up_stops_under_a_ceiling(rig):
+    w = flat_world(seed=12)
+    give(w, ("minecraft:cobblestone", 8))
+    set_block(w, 0, 74, 0, "minecraft:stone")
+    r = await rig(w)
+    res = await r.m.move.pillar_up(5, "minecraft:cobblestone")
+    assert not res.ok and res.reason == "motor.overhead_blocked" and res.partial
+    assert res.data["placed"] == 2 and r.player.y == 72.0
+
+
+async def test_pillar_up_is_refused_in_the_end(rig):
+    w = flat_world(seed=12, dim=Dimension.END, floor="minecraft:end_stone")
+    give(w, ("minecraft:cobblestone", 8))
+    r = await rig(w)
+    res = await r.m.move.pillar_up(2, "minecraft:cobblestone")
+    assert not res.ok and res.reason == "motor.refused_pillar_dragon_flying"
+    assert r.player.y == 70.0
+
+
+async def test_sneak_bridge_across_a_pit(rig):
+    w = flat_world(seed=13)
+    fill(w, -3, 40, 2, 3, 69, 7, "minecraft:air")
+    give(w, ("minecraft:cobblestone", 16))
+    place_player(w, 0.5, 70, 1.5)
+    r = await rig(w)
+    res = await r.m.move.sneak_bridge("south", 6, "minecraft:cobblestone")
+    assert res.ok, res
+    assert [w.block_name(w.player.dim, 0, 69, z) for z in range(2, 8)] == ["minecraft:cobblestone"] * 6
+    assert r.player.y == 70.0 and r.player.z > 7.0 and r.player.health == 20
+
+
+async def test_sneak_bridge_is_refused_next_to_lava(rig):
+    w = flat_world(seed=14)
+    fill(w, -3, 69, 2, 3, 69, 7, "minecraft:lava")
+    give(w, ("minecraft:cobblestone", 16))
+    place_player(w, 0.5, 70, 0.5)
+    r = await rig(w)
+    await r.m.aim.look_to(__import__("rsg.core.units", fromlist=["Facing"]).Facing(0.0, 50.0))
+    res = await r.m.move.sneak_bridge("south", 3, "minecraft:cobblestone")
+    assert not res.ok and res.reason == "motor.refused_over_lava"
+
+
+async def test_trench_tunnel_cuts_a_lower_left_column(rig):
+    w = flat_world(seed=15, dim=Dimension.NETHER, floor="minecraft:netherrack")
+    fill(w, -6, 70, 1, 6, 74, 14, "minecraft:netherrack")
+    give(w, (PICK, 1))
+    log = watch_removals(w)
+    r = await rig(w)
+    res = await r.m.move.tunnel("south", 5, tool=PICK)
+    assert res.ok, res
+    assert int(r.player.z) == 5 and r.player.y == 70.0
+    name = lambda x, y, z: w.block_name(w.player.dim, x, y, z)  # noqa: E731
+    for z in range(1, 6):
+        assert name(0, 70, z) == name(0, 71, z) == "minecraft:air"  # walking side
+        assert name(0, 69, z) == "minecraft:netherrack"  # its floor stays
+    for z in range(0, 5):
+        assert name(1, 70, z) == name(1, 71, z) == name(1, 69, z) == "minecraft:air"  # trench, one lower (left of south = east)
+    assert_never_underfoot_or_overhead(log)
+
+
+async def test_plain_tunnel_and_lava_stop(rig):
+    w = flat_world(seed=16)
+    fill(w, -6, 70, 1, 6, 74, 14, "minecraft:stone")
+    set_block(w, 0, 70, 5, "minecraft:lava")
+    give(w, (PICK, 1))
+    r = await rig(w)
+    res = await r.m.move.tunnel("south", 8, width=1, trench=False, tool=PICK)
+    assert not res.ok and res.reason in ("motor.lava_exposed", "motor.lava_ahead")
+    assert res.partial and res.data["cells"] >= 2
+    assert w.block_name(w.player.dim, 1, 70, 1) == "minecraft:stone"  # 1 wide
+    assert r.player.health == 20
+
+
+async def test_center_and_cancel(rig):
+    from rsg.bodies.sim.testkit import place_player
+
+    w = flat_world(seed=17)
+    place_player(w, 0.85, 70, 0.2)
+    r = await rig(w)
+    res = await r.m.move.center()
+    assert res.ok
+    assert abs(r.player.x - 0.5) <= 0.2 and abs(r.player.z - 0.5) <= 0.2
+    r.ctx.cancel.cancel()
+    res = await r.m.move.walk_to((8.5, 8.5))
+    assert not res.ok and res.reason == "core.cancelled"
+    assert KeyState() == KeyState()
