@@ -1,0 +1,33 @@
+{
+  "schema": "rsg-practice/label-classes@1",
+  "notes": [
+    "Maps the mod's wire label class (cls) to the Python detector class name (det_cls), i.e. rsg.core.observation.Detection.cls / rsg.perception.detector.class_map.ClassSpec.cls.",
+    "Python names must be lower-case and start with one of: entity. item. hazard. hitbox. structure. biome. block. eye_of_ender (rsg.perception.detector.class_map.CLASS_PREFIXES).",
+    "Values are templates: {ns} {path} = entity type id parts, {block} = block id with ':' -> '.', {item} = item id with ':' -> '.', {part} = dragon part name, {kind} = chest kind.",
+    "A null value means the box gets det_cls null (kept in the stream, excluded from detector training).",
+    "Override per instance with <gamedir>/config/rsg-practice/label_classes.json (same shape; entries merge over these)."
+  ],
+  "entity_default": "entity.{ns}.{path}",
+  "classes": {
+    "entity:minecraft:item": "item.{item}",
+    "entity:minecraft:experience_orb": null,
+    "entity:minecraft:area_effect_cloud": null,
+    "entity:minecraft:lightning_bolt": null,
+    "entity:minecraft:marker": null,
+    "lava": "hazard.lava",
+    "fire": "hazard.fire",
+    "magma": "hazard.magma",
+    "dragon_breath": "hazard.dragon_breath",
+    "nether_portal": "block.minecraft.nether_portal",
+    "end_portal": "block.minecraft.end_portal",
+    "chest": "block.{block}",
+    "spawner": "block.minecraft.spawner",
+    "obsidian_frame": "structure.portal_frame",
+    "end_portal_frame": "block.minecraft.end_portal_frame",
+    "bed": "block.bed",
+    "eye_of_ender": "eye_of_ender",
+    "end_crystal": "entity.minecraft.end_crystal",
+    "dragon_head": "hitbox.dragon.head",
+    "dragon_part": "hitbox.dragon.{part}"
+  }
+}
