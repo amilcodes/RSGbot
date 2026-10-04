@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.rsgagent.practice.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "oracle.LivingEntityMixin",
+    "oracle.ServerPlayerEntityMixin",
+    "oracle.PlayerManagerMixin",
+    "oracle.ItemEntityMixin",
+    "oracle.PlayerAdvancementTrackerMixin",
+    "oracle.ServerPlayerInteractionManagerMixin",
+    "oracle.BlockItemMixin",
+    "oracle.ExplosionMixin",
+    "oracle.EnderDragonFightMixin",
+    "scenario.SinglePoolElementAccessor",
+    "tick.MinecraftServerMixin",
+    "validate.SpawnHelperMixin",
+    "validate.EyeOfEnderEntityMixin",
+    "validate.PiglinBrainMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

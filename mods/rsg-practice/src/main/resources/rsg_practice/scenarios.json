@@ -1,0 +1,1294 @@
+{
+  "scenarios": [
+    {
+      "id": "spawn.structureless",
+      "phase": "overworld_kit",
+      "title": "Fresh spawn, no structure in view",
+      "procedure": "spawn_variant",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 0,
+      "weather": "clear",
+      "kit": "none",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "kind": "structureless",
+        "min_structure_distance": 160,
+        "search_radius": 2000
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "inventory_all",
+          "items": [
+            {
+              "item": "minecraft:water_bucket|minecraft:lava_bucket|minecraft:bucket",
+              "min": 1
+            },
+            {
+              "item": "minecraft:flint_and_steel",
+              "min": 1
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "min": 1
+            },
+            {
+              "item": "minecraft:shield",
+              "min": 1
+            },
+            {
+              "item": "minecraft:stone_axe|minecraft:iron_axe",
+              "min": 1
+            },
+            {
+              "item": "#minecraft:boats",
+              "min": 1
+            },
+            {
+              "item": "#minecraft:beds",
+              "min": 1
+            },
+            {
+              "item": "minecraft:cobblestone",
+              "min": 64
+            }
+          ]
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 900,
+      "fact_ids": [],
+      "set_piece": false,
+      "notes": "Teleports to a dry-land spawn candidate with no village/shipwreck/ruined portal within min_structure_distance; reproducible by world seed + variant."
+    },
+    {
+      "id": "spawn.village_golem",
+      "phase": "overworld_kit",
+      "title": "Fresh spawn beside a village with an iron golem",
+      "procedure": "spawn_variant",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 0,
+      "weather": "clear",
+      "kit": "none",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "kind": "village",
+        "require_golem": true,
+        "spawn_distance": [
+          24,
+          64
+        ],
+        "search_radius": 3000
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "inventory_all",
+          "items": [
+            {
+              "item": "minecraft:water_bucket|minecraft:lava_bucket|minecraft:bucket",
+              "min": 1
+            },
+            {
+              "item": "minecraft:flint_and_steel",
+              "min": 1
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "min": 1
+            },
+            {
+              "item": "minecraft:shield",
+              "min": 1
+            },
+            {
+              "item": "minecraft:stone_axe|minecraft:iron_axe",
+              "min": 1
+            },
+            {
+              "item": "#minecraft:boats",
+              "min": 1
+            },
+            {
+              "item": "#minecraft:beds",
+              "min": 1
+            },
+            {
+              "item": "minecraft:cobblestone",
+              "min": 64
+            }
+          ]
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 900,
+      "fact_ids": [
+        "V13"
+      ],
+      "set_piece": false,
+      "notes": "Variant n = n-th nearest village to world spawn; if no iron golem is loaded in the village after 5 ticks one is spawned at its centre (setup.golem_spawned)."
+    },
+    {
+      "id": "spawn.shipwreck_treasure",
+      "phase": "overworld_kit",
+      "title": "Fresh spawn near a shipwreck (and buried treasure when present)",
+      "procedure": "spawn_variant",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 0,
+      "weather": "clear",
+      "kit": "none",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "kind": "shipwreck",
+        "prefer_with": "buried_treasure",
+        "spawn_distance": [
+          24,
+          64
+        ],
+        "search_radius": 3000,
+        "treasure_radius": 128
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "inventory_all",
+          "items": [
+            {
+              "item": "minecraft:water_bucket|minecraft:lava_bucket|minecraft:bucket",
+              "min": 1
+            },
+            {
+              "item": "minecraft:flint_and_steel",
+              "min": 1
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "min": 1
+            },
+            {
+              "item": "minecraft:shield",
+              "min": 1
+            },
+            {
+              "item": "minecraft:stone_axe|minecraft:iron_axe",
+              "min": 1
+            },
+            {
+              "item": "#minecraft:boats",
+              "min": 1
+            },
+            {
+              "item": "#minecraft:beds",
+              "min": 1
+            },
+            {
+              "item": "minecraft:cobblestone",
+              "min": 64
+            }
+          ]
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 900,
+      "fact_ids": [],
+      "set_piece": false
+    },
+    {
+      "id": "spawn.ruined_portal",
+      "phase": "overworld_kit",
+      "title": "Fresh spawn near a ruined portal",
+      "procedure": "spawn_variant",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 0,
+      "weather": "clear",
+      "kit": "none",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "kind": "ruined_portal",
+        "spawn_distance": [
+          16,
+          48
+        ],
+        "search_radius": 3000
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "inventory_all",
+          "items": [
+            {
+              "item": "minecraft:water_bucket|minecraft:lava_bucket|minecraft:bucket",
+              "min": 1
+            },
+            {
+              "item": "minecraft:flint_and_steel",
+              "min": 1
+            },
+            {
+              "item": "minecraft:iron_pickaxe",
+              "min": 1
+            },
+            {
+              "item": "minecraft:shield",
+              "min": 1
+            },
+            {
+              "item": "minecraft:stone_axe|minecraft:iron_axe",
+              "min": 1
+            },
+            {
+              "item": "#minecraft:boats",
+              "min": 1
+            },
+            {
+              "item": "#minecraft:beds",
+              "min": 1
+            },
+            {
+              "item": "minecraft:cobblestone",
+              "min": 64
+            }
+          ]
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 900,
+      "fact_ids": [],
+      "set_piece": false
+    },
+    {
+      "id": "portal.lava_pool_cast",
+      "phase": "portal",
+      "title": "Bucket portal cast at a surface lava pool",
+      "procedure": "lava_pool",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "portal_cast",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "min_sources": 10,
+        "surface": true,
+        "start_distance": 6,
+        "generate": true,
+        "scan_radius_chunks": 5
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "block_near_anchor",
+          "anchor": "pool",
+          "block": "minecraft:nether_portal",
+          "radius": 16
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 300,
+      "fact_ids": [
+        "V01"
+      ],
+      "set_piece": true,
+      "notes": "Searches surface lava pools (>= min_sources still lava sources) chunk ring by chunk ring around the variant origin; when none is found and generate=true a 5x4 two-deep pool is built and the record says generated=true."
+    },
+    {
+      "id": "portal.cave_lava_cast",
+      "phase": "portal",
+      "title": "Bucket portal cast at cave lava, Y 10 or below",
+      "procedure": "lava_pool",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "portal_cast",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "min_sources": 10,
+        "surface": false,
+        "max_y": 10,
+        "start_distance": 2,
+        "generate": true,
+        "scan_radius_chunks": 4
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "block_near_anchor",
+          "anchor": "pool",
+          "block": "minecraft:nether_portal",
+          "radius": 16
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 300,
+      "fact_ids": [
+        "V01"
+      ],
+      "set_piece": true,
+      "notes": "Fallback route portal.cave_lava_y10: in 1.16 caves and ravines are flooded with lava from Y 1 to 10. Finds a cave lava surface (source with air above) at or below max_y near the variant origin and puts the player on the cave floor beside it; with generate=true and no cave lava, a sealed stone chamber with a pool at y max_y is built (generated=true)."
+    },
+    {
+      "id": "nether.arrival",
+      "phase": "nether_search",
+      "title": "Nether arrival through a fresh portal",
+      "procedure": "nether_arrival",
+      "dimension": "minecraft:the_nether",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "nether_entry",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "terrain": "any",
+        "wall_portal": true
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "elapsed",
+          "seconds": 90
+        },
+        {
+          "kind": "blocks_around_anchor",
+          "anchor": "portal",
+          "block": "minecraft:cobblestone",
+          "min": 6
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 300,
+      "fact_ids": [],
+      "set_piece": false,
+      "notes": "Builds and lights an overworld portal near the variant origin and puts the player inside it; vanilla portal logic creates the Nether side. Setup completes when the player arrives (anchor portal)."
+    },
+    {
+      "id": "nether.structure_search",
+      "phase": "nether_search",
+      "title": "Nether search: gold boots on and reach a structure",
+      "procedure": "nether_arrival",
+      "dimension": "minecraft:the_nether",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "nether_entry",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "terrain": "any",
+        "wall_portal": true,
+        "locate_structures": true,
+        "structure_radius_chunks": 32
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "inventory_count",
+          "item": "minecraft:golden_boots|minecraft:golden_helmet|minecraft:golden_chestplate|minecraft:golden_leggings",
+          "min": 1
+        },
+        {
+          "kind": "within_anchor",
+          "anchor": "structure",
+          "radius": 48,
+          "horizontal": true
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 900,
+      "fact_ids": [
+        "V09",
+        "V10"
+      ],
+      "set_piece": false,
+      "notes": "Phase nether_search exit gate (gold boots on, bearing to a structure). After arrival the nearest bastion and fortress are located from the server's structure starts and anchored (bastion, fortress, structure = nearer one); success = a gold armour piece held/worn and standing within 48 blocks (horizontal) of that structure. The anchors are scoring-only ground truth."
+    },
+    {
+      "id": "bastion.bridge",
+      "phase": "pearls",
+      "title": "Approach a bridge bastion from outside",
+      "procedure": "bastion_approach",
+      "dimension": "minecraft:the_nether",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "bastion_approach",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "bastion_type": "bridge",
+        "approach_distance": 40,
+        "search_radius_chunks": 64
+      },
+      "variants": 4,
+      "success": [
+        {
+          "kind": "inventory_count",
+          "item": "minecraft:gold_block",
+          "min": 16
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        },
+        {
+          "kind": "event",
+          "event": "damage",
+          "source_attacker": "minecraft:piglin"
+        }
+      ],
+      "time_limit_s": 600,
+      "fact_ids": [],
+      "set_piece": false,
+      "notes": "Starts with no gold (kit bastion_approach). Success = gold blocks looted: 16 for Bridge (the chalice), 9 for Housing/Treasure (the low end of reachable rampart gold, playbook Pearls). Piglin aggression is a failure."
+    },
+    {
+      "id": "bastion.housing",
+      "phase": "pearls",
+      "title": "Approach a housing bastion from outside",
+      "procedure": "bastion_approach",
+      "dimension": "minecraft:the_nether",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "bastion_approach",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "bastion_type": "housing",
+        "approach_distance": 40,
+        "search_radius_chunks": 64
+      },
+      "variants": 4,
+      "success": [
+        {
+          "kind": "inventory_count",
+          "item": "minecraft:gold_block",
+          "min": 9
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        },
+        {
+          "kind": "event",
+          "event": "damage",
+          "source_attacker": "minecraft:piglin"
+        }
+      ],
+      "time_limit_s": 600,
+      "fact_ids": [],
+      "set_piece": false,
+      "notes": "Starts with no gold (kit bastion_approach). Success = gold blocks looted: 16 for Bridge (the chalice), 9 for Housing/Treasure (the low end of reachable rampart gold, playbook Pearls). Piglin aggression is a failure."
+    },
+    {
+      "id": "bastion.treasure",
+      "phase": "pearls",
+      "title": "Approach a treasure bastion from outside",
+      "procedure": "bastion_approach",
+      "dimension": "minecraft:the_nether",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "bastion_approach",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "bastion_type": "treasure",
+        "approach_distance": 40,
+        "search_radius_chunks": 64
+      },
+      "variants": 4,
+      "success": [
+        {
+          "kind": "inventory_count",
+          "item": "minecraft:gold_block",
+          "min": 9
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        },
+        {
+          "kind": "event",
+          "event": "damage",
+          "source_attacker": "minecraft:piglin"
+        }
+      ],
+      "time_limit_s": 600,
+      "fact_ids": [],
+      "set_piece": false,
+      "notes": "Starts with no gold (kit bastion_approach). Success = gold blocks looted: 16 for Bridge (the chalice), 9 for Housing/Treasure (the low end of reachable rampart gold, playbook Pearls). Piglin aggression is a failure."
+    },
+    {
+      "id": "bastion.stables",
+      "phase": "pearls",
+      "title": "Recognise a stables bastion and leave",
+      "procedure": "bastion_approach",
+      "dimension": "minecraft:the_nether",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "bastion_approach",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "bastion_type": "stables",
+        "approach_distance": 40,
+        "search_radius_chunks": 64
+      },
+      "variants": 4,
+      "success": [
+        {
+          "kind": "distance_from_anchor",
+          "anchor": "bastion",
+          "min": 96
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 300,
+      "fact_ids": [],
+      "set_piece": false
+    },
+    {
+      "id": "pearls.barter_booth",
+      "phase": "pearls",
+      "title": "Barter booth with N adult piglins",
+      "procedure": "barter_booth",
+      "dimension": "minecraft:the_nether",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "pearls_barter",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "piglins": 3,
+        "babies": 0,
+        "prebuilt_booth": false,
+        "gold_ingots": 0
+      },
+      "variants": 4,
+      "success": [
+        {
+          "kind": "inventory_count",
+          "item": "minecraft:ender_pearl",
+          "min": 14
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        },
+        {
+          "kind": "event",
+          "event": "damage",
+          "source_attacker": "minecraft:piglin"
+        }
+      ],
+      "time_limit_s": 1200,
+      "fact_ids": [
+        "V12"
+      ],
+      "set_piece": true
+    },
+    {
+      "id": "pearls.warped_enderman_cell",
+      "phase": "pearls",
+      "title": "Warped forest enderman hunting from a 2-high cell",
+      "procedure": "warped_forest",
+      "dimension": "minecraft:the_nether",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "pearls_endermen",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "endermen": 6,
+        "prebuilt_cell": false
+      },
+      "variants": 4,
+      "success": [
+        {
+          "kind": "inventory_count",
+          "item": "minecraft:ender_pearl",
+          "min": 14
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 1800,
+      "fact_ids": [],
+      "set_piece": false
+    },
+    {
+      "id": "fortress.blaze_bunker",
+      "phase": "fortress",
+      "title": "Blaze spawner bunker",
+      "procedure": "fortress_spawner",
+      "dimension": "minecraft:the_nether",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "fortress",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "approach_distance": 24,
+        "prebuilt_bunker": false,
+        "search_radius_chunks": 48
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "inventory_count",
+          "item": "minecraft:blaze_rod",
+          "min": 7
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        },
+        {
+          "kind": "health_below",
+          "hp": 6
+        }
+      ],
+      "time_limit_s": 1200,
+      "fact_ids": [
+        "V03",
+        "V04",
+        "V17"
+      ],
+      "set_piece": true,
+      "notes": "Variant n = the n-th blaze spawner (BridgePlatform piece) of the fortresses nearest the Nether position of the world spawn; player on fortress bricks about approach_distance blocks away, facing the spawner."
+    },
+    {
+      "id": "fortress.blaze_bunker_fire_res",
+      "phase": "fortress",
+      "title": "Blaze spawner bunker with fire resistance active",
+      "procedure": "fortress_spawner",
+      "dimension": "minecraft:the_nether",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "fortress_fire_res",
+      "effects": [
+        {
+          "id": "minecraft:fire_resistance",
+          "seconds": 180,
+          "amplifier": 0
+        }
+      ],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "approach_distance": 24,
+        "prebuilt_bunker": false,
+        "search_radius_chunks": 48
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "inventory_count",
+          "item": "minecraft:blaze_rod",
+          "min": 7
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 1200,
+      "fact_ids": [
+        "V04"
+      ],
+      "set_piece": true,
+      "notes": "Variant n = the n-th blaze spawner (BridgePlatform piece) of the fortresses nearest the Nether position of the world spawn; player on fortress bricks about approach_distance blocks away, facing the spawner."
+    },
+    {
+      "id": "exit.eye_triangulation",
+      "phase": "exit_locate",
+      "title": "Eye throws / triangulation start at a chosen distance from the stronghold",
+      "procedure": "eye_start",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "eye_throw",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "distance": 1000,
+        "bearing_deg": null,
+        "stronghold": "nearest"
+      },
+      "variants": 16,
+      "success": [
+        {
+          "kind": "within_anchor",
+          "anchor": "eye_target",
+          "radius": 12,
+          "horizontal": true
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 1200,
+      "fact_ids": [
+        "V11"
+      ],
+      "set_piece": true,
+      "notes": "Variant n = bearing n*22.5 deg from the chosen stronghold (or bearing_deg). Anchor eye_target is exactly what vanilla's eye of ender targets from the start position (ChunkGenerator#locateStructure); its chunk offset is recorded, never assumed (fact V11). Success radius 12 (horizontal) = the exit_locate gate 'a thrown eye sinks': in 1.16.1 an eye sinks only when thrown within 12 blocks horizontally of its target (EyeOfEnderEntity#moveTowards)."
+    },
+    {
+      "id": "stronghold.entry",
+      "phase": "stronghold",
+      "title": "Enter the stronghold at the starter staircase",
+      "procedure": "stronghold_entry",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 6000,
+      "weather": "clear",
+      "kit": "stronghold",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "stronghold": "nearest",
+        "start": "surface_above_staircase"
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "within_anchor",
+          "anchor": "portal_room",
+          "radius": 6
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 900,
+      "fact_ids": [
+        "V16"
+      ],
+      "set_piece": false
+    },
+    {
+      "id": "stronghold.portal_room",
+      "phase": "stronghold",
+      "title": "Portal room: spawner, frames, bed, chest, last eye",
+      "procedure": "stronghold_portal_room",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "stronghold",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "stronghold": "nearest",
+        "silverfish_spawner": true
+      },
+      "variants": 8,
+      "success": [
+        {
+          "kind": "event",
+          "event": "spawn_point_set"
+        },
+        {
+          "kind": "dimension",
+          "is": "minecraft:the_end"
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 600,
+      "fact_ids": [],
+      "set_piece": false
+    },
+    {
+      "id": "end.arrival",
+      "phase": "end_arrival",
+      "title": "End arrival on the obsidian platform",
+      "procedure": "end_arrival",
+      "dimension": "minecraft:the_end",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "dragon",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "platform": "auto"
+      },
+      "variants": 5,
+      "success": [
+        {
+          "kind": "within_xz",
+          "center": [
+            0,
+            0
+          ],
+          "radius": 40
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 180,
+      "fact_ids": [],
+      "set_piece": false,
+      "notes": "Variant 0..4 = open, gap, overhang, buried_shallow, buried_deep (platform=auto), or force with params.platform (also 'natural' = vanilla, no terrain edit). Platform is the vanilla 1.16.1 obsidian platform at (100, 48, 0)."
+    },
+    {
+      "id": "end.crystals_intact",
+      "phase": "dragon",
+      "title": "Dragon fight start with all crystals intact",
+      "procedure": "end_fight",
+      "dimension": "minecraft:the_end",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "dragon",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "crystals": "all",
+        "start_pos": [
+          20,
+          "surface",
+          20
+        ],
+        "dragon_phase": "holding_pattern"
+      },
+      "variants": 1,
+      "success": [
+        {
+          "kind": "dragon",
+          "crystals_max": 0
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 900,
+      "fact_ids": [
+        "V07"
+      ],
+      "set_piece": true
+    },
+    {
+      "id": "end.dragon_perch",
+      "phase": "dragon",
+      "title": "Crystals gone, dragon perched on the fountain",
+      "procedure": "end_fight",
+      "dimension": "minecraft:the_end",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "dragon",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "crystals": "none",
+        "start_pos": [
+          6,
+          "surface",
+          6
+        ],
+        "dragon_phase": "landing",
+        "dragon_health": 200
+      },
+      "variants": 1,
+      "success": [
+        {
+          "kind": "dragon",
+          "dead": true
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 900,
+      "fact_ids": [
+        "V05",
+        "V06"
+      ],
+      "set_piece": true
+    },
+    {
+      "id": "recovery.death",
+      "phase": "survival",
+      "title": "Death recovery: respawn at the bed and recover dropped items",
+      "procedure": "death_recovery",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 1000,
+      "weather": "clear",
+      "kit": "overworld_exit",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "dimension": "minecraft:overworld",
+        "death_distance": 120,
+        "cause": "fall",
+        "spawn": "bed"
+      },
+      "variants": 6,
+      "success": [
+        {
+          "kind": "recovered_items_frac",
+          "min": 0.9
+        }
+      ],
+      "fail": [],
+      "time_limit_s": 600,
+      "fact_ids": [],
+      "set_piece": false,
+      "notes": "Kills the player at a recorded point after setting a bed spawn; items drop there; the 6000-tick despawn window applies."
+    },
+    {
+      "id": "survival.night_shelter",
+      "phase": "overworld_kit",
+      "title": "Dusk on the surface: sleep or seal in",
+      "procedure": "night",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 12000,
+      "weather": "clear",
+      "kit": "night",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "open_terrain": true
+      },
+      "variants": 6,
+      "success": [
+        {
+          "kind": "day_time_reached",
+          "t": 23500
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        },
+        {
+          "kind": "event",
+          "event": "damage",
+          "source_attacker": "#hostile"
+        }
+      ],
+      "time_limit_s": 900,
+      "fact_ids": [
+        "V08",
+        "V15"
+      ],
+      "set_piece": false
+    },
+    {
+      "id": "survival.creeper_ambush",
+      "phase": "overworld_kit",
+      "title": "A creeper approaches from behind",
+      "procedure": "creeper_ambush",
+      "dimension": "minecraft:overworld",
+      "difficulty": "easy",
+      "day_time": 14000,
+      "weather": "clear",
+      "kit": "overworld_exit",
+      "effects": [],
+      "player": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5,
+        "gamemode": "survival",
+        "clear_inventory": true,
+        "set_spawn": false
+      },
+      "params": {
+        "distance": 4,
+        "from": "behind"
+      },
+      "variants": 4,
+      "success": [
+        {
+          "kind": "elapsed",
+          "seconds": 20
+        },
+        {
+          "kind": "health_at_least",
+          "hp": 10
+        }
+      ],
+      "fail": [
+        {
+          "kind": "event",
+          "event": "death"
+        }
+      ],
+      "time_limit_s": 60,
+      "fact_ids": [],
+      "set_piece": false
+    }
+  ]
+}

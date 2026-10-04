@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "rsg-practice",
+  "version": "${version}",
+  "name": "RSG Practice (DEV ONLY)",
+  "description": "rsg-agent practice, ground-truth oracle, label and validation mod for Minecraft 1.16.1. DEV / TRAINING / VALIDATION / EVALUATION ONLY: never load it in a ruleset run. It announces itself in the F3 screen and the window title and writes marker files.",
+  "authors": ["rsg-agent"],
+  "contact": {},
+  "license": "All rights reserved (rsg-agent project)",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.rsgagent.practice.core.RsgPracticeMod"],
+    "client": ["com.rsgagent.practice.core.RsgPracticeClient"]
+  },
+  "mixins": [
+    "rsg-practice.mixins.json",
+    {"config": "rsg-practice.client.mixins.json", "environment": "client"}
+  ],
+  "depends": {
+    "fabricloader": ">=0.11.0",
+    "fabric": "*",
+    "minecraft": "1.16.1",
+    "java": ">=8"
+  },
+  "custom": {
+    "rsg-practice": {
+      "dev_only": true,
+      "never_in_ruleset_runs": true,
+      "ruleset_sentinel": "rsg-ruleset-run.lock",
+      "game_marker": "rsg-practice.marker.json",
+      "world_marker": "data/rsg_practice.json"
+    }
+  }
+}

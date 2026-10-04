@@ -1,0 +1,12 @@
+# Gradle / Loom outputs
+.gradle/
+build/
+out/
+run/
+run-server/
+*.iml
+.idea/
+.vscode/
+bin/
+# The repository root ignores *.jar (Mojang assets). Keep the Gradle wrapper jar.
+!gradle/wrapper/gradle-wrapper.jar

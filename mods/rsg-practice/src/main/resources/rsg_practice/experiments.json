@@ -1,0 +1,546 @@
+{
+  "experiments": [
+    {
+      "id": "v01_bucket_portal",
+      "validation_id": "V01",
+      "fact_ids": [
+        "portal.bucket_cast_order",
+        "fluid.mixing"
+      ],
+      "title": "Bucket-portal placement order",
+      "mode": "semi_automatic",
+      "operator": "agent",
+      "scenario": "portal.lava_pool_cast",
+      "procedure": "portal_cast_observer",
+      "params": {
+        "casts": 50,
+        "time_box_s": 180,
+        "scan_radius": 10,
+        "scan_vertical": 6,
+        "use_scenario": true,
+        "time_limit_s": 7200
+      },
+      "sample_size": 50,
+      "measures": "per placement: lava/water pos, resulting block (obsidian|cobblestone|stone|lava|water), cast duration, retries"
+    },
+    {
+      "id": "v02_shield_vs_blasts",
+      "validation_id": "V02",
+      "fact_ids": [
+        "shield.blocks_bed_explosion",
+        "shield.blocks_crystal_explosion"
+      ],
+      "title": "Bed, anchor and crystal blasts vs shield and obsidian cover",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "blast_damage",
+      "params": {
+        "sources": [
+          "bed_nether",
+          "bed_end",
+          "respawn_anchor_overworld",
+          "end_crystal"
+        ],
+        "distances": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6
+        ],
+        "shield": [
+          false,
+          true
+        ],
+        "cover": [
+          "none",
+          "obsidian"
+        ],
+        "repeats": 5,
+        "difficulty": "easy",
+        "armor": "none",
+        "shield_subject": "proxy",
+        "proxy_unshielded": true,
+        "crystal_dimension": "the_end",
+        "extra_hp": 60,
+        "time_limit_s": 3600
+      },
+      "sample_size": 5,
+      "measures": "HP lost per (source, distance, shield, cover); shield_blocked flag from the damage event; exposure",
+      "notes": "The obsidian-cover samples also inform V06 (bed.damage_fully_blocked); the V06 experiment owns that fact. Shielded samples use a proxy husk (raw damage, easy_equivalent computed) because a real client releases a server-forced shield."
+    },
+    {
+      "id": "v03_projectile_damage",
+      "validation_id": "V03",
+      "fact_ids": [
+        "blaze.fireball_damage_easy",
+        "drowned.trident_damage_normal",
+        "damage.projectiles_scaled_by_easy"
+      ],
+      "title": "Projectile damage on Easy vs Normal",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "projectile_damage",
+      "params": {
+        "projectiles": [
+          "blaze_small_fireball",
+          "skeleton_arrow",
+          "drowned_trident",
+          "ghast_fireball"
+        ],
+        "difficulties": [
+          "easy",
+          "normal"
+        ],
+        "repeats": 5,
+        "range": 8,
+        "launch": "mob",
+        "max_attempts": 6,
+        "blaze_spread": false,
+        "extra_hp": 60,
+        "dimension": "overworld",
+        "time_limit_s": 3600
+      },
+      "sample_size": 5,
+      "measures": "HP lost per hit per projectile per difficulty; launch=mob lets a NoAI-off mob shoot at the player, launch=spawn spawns the projectile with the mob as owner"
+    },
+    {
+      "id": "v04_fire_res_vs_blaze",
+      "validation_id": "V04",
+      "fact_ids": [
+        "fire_resistance.blocks_blaze_fireball",
+        "fire_resistance.blocks_blaze_melee"
+      ],
+      "title": "Fire resistance vs blaze fireballs and melee",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "fire_res_blaze",
+      "params": {
+        "volleys": 3,
+        "melee_hits": 3,
+        "difficulty": "easy",
+        "volley_size": 3,
+        "range": 6,
+        "control": true,
+        "spread": false,
+        "extra_hp": 60,
+        "dimension": "the_nether",
+        "time_limit_s": 3600
+      },
+      "sample_size": 3,
+      "measures": "HP lost from fireball volleys and melee with the effect active (and burning ticks)"
+    },
+    {
+      "id": "v05_dragon_breath",
+      "validation_id": "V05",
+      "fact_ids": [
+        "dragon.breath_damage_per_second"
+      ],
+      "title": "Dragon breath damage per second, radius and duration",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "dragon_breath",
+      "params": {
+        "mode": "perch",
+        "samples": 3,
+        "difficulty": "easy",
+        "clouds": [
+          "sitting_flaming",
+          "fireball"
+        ],
+        "exposure_s": 6,
+        "track_limit_s": 40,
+        "perch_timeout_s": 90,
+        "extra_hp": 60,
+        "time_limit_s": 3600
+      },
+      "sample_size": 3,
+      "measures": "HP per second inside the cloud, cloud radius over time, cloud lifetime (AreaEffectCloudEntity)",
+      "notes": "mode=perch forces the dragon into its sitting-flaming phase with the player on the fountain; mode=synthetic spawns the same cloud directly."
+    },
+    {
+      "id": "v06_bed_perched_dragon",
+      "validation_id": "V06",
+      "fact_ids": [
+        "dragon.bed_damage_perched",
+        "bed.damage_fully_blocked"
+      ],
+      "title": "Bed under a perched dragon's head from an obsidian stance",
+      "mode": "semi_automatic",
+      "operator": "either",
+      "scenario": "end.dragon_perch",
+      "procedure": "bed_vs_dragon",
+      "params": {
+        "detonations": 5,
+        "stance": "obsidian_between",
+        "auto_detonate": true,
+        "force_perch": false,
+        "cooldown_s": 5,
+        "reach": 5.0,
+        "difficulty": "easy",
+        "use_scenario": true,
+        "time_limit_s": 7200
+      },
+      "sample_size": 5,
+      "measures": "dragon HP removed, player HP lost, stance geometry"
+    },
+    {
+      "id": "v07_crystal_melee",
+      "validation_id": "V07",
+      "fact_ids": [
+        "end_crystal.melee_outcome"
+      ],
+      "title": "Melee on an End crystal",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "crystal_melee",
+      "params": {
+        "stances": [
+          "open",
+          "behind_block"
+        ],
+        "repeats": 3,
+        "difficulty": "easy",
+        "crystal_distance": 2.0,
+        "extra_hp": 60,
+        "dimension": "the_end",
+        "time_limit_s": 3600
+      },
+      "sample_size": 3,
+      "measures": "HP lost per stance (player.attack on the crystal, server side)"
+    },
+    {
+      "id": "v08_bed_spawn_and_dusk",
+      "validation_id": "V08",
+      "fact_ids": [
+        "bed.daytime_click_sets_spawn",
+        "daycycle.sleep_window_start_tick",
+        "daycycle.first_outdoor_spawn_tick"
+      ],
+      "title": "Daytime bed click sets spawn; dusk ticks; first monster spawn tick",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "bed_spawn_dusk",
+      "params": {
+        "click_day_time": 6000,
+        "sleep_probe_from": 12000,
+        "sleep_probe_to": 13000,
+        "observe_first_spawn": true,
+        "kill": true,
+        "respawn_wait_s": 30,
+        "observe_from": 12000,
+        "observe_until": 14500,
+        "difficulty": "easy",
+        "time_limit_s": 3600
+      },
+      "sample_size": 5,
+      "measures": "respawn location after a daytime click + death, the message text, first tick a bed accepts sleep, first natural outdoor monster spawn tick (per world; repeat over 5 worlds)"
+    },
+    {
+      "id": "v09_entity_counter",
+      "validation_id": "V09",
+      "fact_ids": [
+        "bastion.entity_counter_threshold"
+      ],
+      "title": "Entity counter (E: a/b) near bastions",
+      "mode": "observe_only",
+      "operator": "either",
+      "scenario": null,
+      "procedure": "entity_counter_observer",
+      "params": {
+        "interval_ticks": 20,
+        "locate_radius": 8,
+        "time_limit_s": 7200
+      },
+      "sample_size": 50,
+      "measures": "client F3 entity line and debug lines vs ground-truth nearest bastion distance/bearing/type and its persistent entity count"
+    },
+    {
+      "id": "v10_pie_chart",
+      "validation_id": "V10",
+      "fact_ids": [
+        "pie_chart.spawner_signal"
+      ],
+      "title": "Pie-chart spawner signal ground truth",
+      "mode": "observe_only",
+      "operator": "either",
+      "scenario": null,
+      "procedure": "spawner_ground_truth",
+      "params": {
+        "interval_ticks": 20,
+        "time_limit_s": 7200
+      },
+      "sample_size": 20,
+      "measures": "ground-truth spawner positions/distances and render distance while the Python side reads the pie chart"
+    },
+    {
+      "id": "v11_eye_target",
+      "validation_id": "V11",
+      "fact_ids": [
+        "eye.target_chunk_offset",
+        "eye.sink_distance_blocks"
+      ],
+      "title": "Eye target and sink rule in 1.16.1",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "eye_target",
+      "params": {
+        "distances": [
+          4,
+          8,
+          11,
+          12,
+          13,
+          16,
+          24,
+          32,
+          64,
+          200,
+          1000
+        ],
+        "bearings": 4,
+        "track_ticks": 80,
+        "time_limit_s": 3600
+      },
+      "sample_size": 20,
+      "measures": "eye target point (chunk-relative offset), rise/sink per distance, shatter vs drop"
+    },
+    {
+      "id": "v12_booth_barter",
+      "validation_id": "V12",
+      "fact_ids": [
+        "booth.barter_throughput"
+      ],
+      "title": "Booth bartering throughput through a 1-block window",
+      "mode": "semi_automatic",
+      "operator": "either",
+      "scenario": "pearls.barter_booth",
+      "procedure": "barter_observer",
+      "params": {
+        "ingots": 100,
+        "piglins": 3,
+        "watch_radius": 24,
+        "use_scenario": true,
+        "time_limit_s": 7200
+      },
+      "sample_size": 100,
+      "measures": "pearls, time per ingot, items lost (babies, lava, despawn), piglins served"
+    },
+    {
+      "id": "v13_golem_pillar",
+      "validation_id": "V13",
+      "fact_ids": [
+        "golem.safe_pillar_height",
+        "golem.cannot_attack_above"
+      ],
+      "title": "Iron golem vs pillar heights 3 and 4",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "golem_pillar",
+      "params": {
+        "heights": [
+          3,
+          4
+        ],
+        "fights_per_height": 5,
+        "duration_s": 30,
+        "simulate_player_attacks": true,
+        "difficulty": "easy",
+        "extra_hp": 60,
+        "time_limit_s": 3600
+      },
+      "sample_size": 5,
+      "measures": "golem attack attempts and damage taken per height; whether the golem hitbox is inside player reach (3.0) from the pillar top"
+    },
+    {
+      "id": "v14_boat_fall",
+      "validation_id": "V14",
+      "fact_ids": [
+        "boat.fall_immunity_exceptions"
+      ],
+      "title": "Boat fall damage by height",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "boat_fall",
+      "params": {
+        "height_min": 5,
+        "height_max": 60,
+        "step": 1,
+        "repeats": 1,
+        "surface": "minecraft:stone",
+        "rider": "player",
+        "landing_y": 180,
+        "extra_hp": 80,
+        "time_limit_s": 3600
+      },
+      "sample_size": 56,
+      "measures": "damage taken and boat survival per drop height"
+    },
+    {
+      "id": "v15_corner_hits",
+      "validation_id": "V15",
+      "fact_ids": [
+        "bug.mc2310_corner_hits"
+      ],
+      "title": "Corner hits into a 1x1 cell (MC-2310)",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "corner_hits",
+      "params": {
+        "configs": [
+          "1x1",
+          "1x1_double_wall",
+          "3x3"
+        ],
+        "zombies": 2,
+        "duration_s": 300,
+        "use_tick_rate": true,
+        "tick_rate": 100.0,
+        "mob": "husk",
+        "difficulty": "easy",
+        "extra_hp": 60,
+        "time_limit_s": 3600
+      },
+      "sample_size": 3,
+      "measures": "hits received per configuration"
+    },
+    {
+      "id": "v16_guide_statements",
+      "validation_id": "V16",
+      "fact_ids": [
+        "stronghold.portal_room_distance",
+        "dragon.perch_probability",
+        "nether.fortress_generation_direction_independent"
+      ],
+      "title": "Stronghold room counts, perch frequency, fortress bearings",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "guide_statements",
+      "params": {
+        "strongholds": 50,
+        "fortress_radius_chunks": 256,
+        "chunks_per_tick": 8,
+        "dragon_observe_s": 0,
+        "time_limit_s": 3600
+      },
+      "sample_size": 50,
+      "measures": "rooms from start to portal room per stronghold (piece graph BFS); fortress bearing distribution; dragon perch/strafe decisions from dragon_phase events"
+    },
+    {
+      "id": "v17_snowball_blaze",
+      "validation_id": "V17",
+      "fact_ids": [
+        "blaze.snowball_kill_drops_rod"
+      ],
+      "title": "Snowball-killed blazes drop rods",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "snowball_blaze",
+      "params": {
+        "kills": 20,
+        "owner": "player",
+        "dimension": "the_nether",
+        "difficulty": "easy",
+        "time_limit_s": 3600
+      },
+      "sample_size": 20,
+      "measures": "rods dropped per kill when the killing snowball's owner is the player"
+    },
+    {
+      "id": "v18_water_trap",
+      "validation_id": "V18",
+      "fact_ids": [
+        "dragon.water_trap_works"
+      ],
+      "title": "Dragon water trap",
+      "mode": "observe_only",
+      "operator": "human",
+      "scenario": null,
+      "procedure": "dragon_observer",
+      "params": {
+        "interval_ticks": 5,
+        "time_limit_s": 7200
+      },
+      "sample_size": 3,
+      "measures": "dragon position, phase and whether it is caught in the trap"
+    },
+    {
+      "id": "v19_stronghold_rings",
+      "validation_id": "V19",
+      "fact_ids": [
+        "stronghold.first_ring_radius"
+      ],
+      "title": "Stronghold ring radii",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "stronghold_rings",
+      "params": {
+        "rings": [
+          1
+        ],
+        "all_rings": false,
+        "time_limit_s": 3600
+      },
+      "sample_size": 200,
+      "measures": "first-ring stronghold distances from the origin in this world (Python repeats over 200 worlds)"
+    },
+    {
+      "id": "v20_pause_frame",
+      "validation_id": "V20",
+      "fact_ids": [
+        "validation.pause_frame_f3esc",
+        "game.menu_freezes_world"
+      ],
+      "title": "Pause freezes the world (Esc and F3+Esc)",
+      "mode": "semi_automatic",
+      "operator": "agent",
+      "scenario": null,
+      "procedure": "pause_freeze",
+      "params": {
+        "interval_ms": 50,
+        "min_pause_ms": 150,
+        "spawn_movers": true,
+        "chickens": 3,
+        "pauses": 50,
+        "time_limit_s": 7200
+      },
+      "sample_size": 50,
+      "measures": "server tick counter, world time and moving-entity positions across pauses; frame diffs are done by the Python side"
+    },
+    {
+      "id": "v21_loot_tables",
+      "validation_id": "V21",
+      "fact_ids": [
+        "loot.chest_odds_source"
+      ],
+      "title": "Chest and barter odds from the 1.16.1 loot tables",
+      "mode": "automatic",
+      "operator": "none",
+      "scenario": null,
+      "procedure": "loot_tables",
+      "params": {
+        "rolls": 20000,
+        "rolls_per_tick": 2000,
+        "seed": 1161,
+        "time_limit_s": 1800
+      },
+      "sample_size": 20000,
+      "measures": "per table (route chests + piglin bartering): per-item presence probability, mean count and count histogram from the running 1.16.1 LootManager; Python's exact odds from the jar JSON stay the reference",
+      "notes": "Monte Carlo cross-check of the offline Python importer; tables are rolled exactly as LootableContainerBlockEntity / PiglinBrain roll them (param 'tables' overrides the list)."
+    }
+  ]
+}

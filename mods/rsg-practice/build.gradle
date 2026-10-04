@@ -1,0 +1,76 @@
+// rsg-practice: a Fabric mod for Minecraft Java 1.16.1.
+// DEV / TRAINING / VALIDATION / EVALUATION ONLY. It must never be loaded in a ruleset run.
+// See DESIGN.md (safety boundary) and ../../docs/PRACTICE_MOD.md.
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // Everything we need comes from the Fabric maven and Mojang (added by Loom).
+}
+
+loom {
+    // Loom 1.17 no longer runs the Mixin annotation processor by default: mixin targets are
+    // remapped by tiny-remapper at remapJar time, so the mixin configs carry no "refmap".
+    runs {
+        client {
+            client()
+            configName = 'rsg-practice client (dev)'
+            ideConfigGenerated true
+            runDir 'run'
+            // The dev flag is NOT forced here; edit run/config/rsg-practice.json like a user would.
+        }
+        server {
+            server()
+            configName = 'rsg-practice server (dev)'
+            ideConfigGenerated true
+            runDir 'run-server'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    // No other dependencies: JSON uses Gson (bundled with Minecraft), the oracle uses plain
+    // JDK sockets. Anything added later must be jar-in-jar (include) and Java 8 compatible.
+}
+
+processResources {
+    // Capture the version at configuration time (Task.project at execution time is deprecated).
+    def modVersion = project.version
+    inputs.property 'version', modVersion
+    filesMatching('fabric.mod.json') {
+        expand 'version': modVersion
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    // The game runs on Java 8. The build JDK (openjdk 23) still supports --release 8.
+    it.options.release = 8
+    it.options.compilerArgs += ['-Xlint:-options']
+}
+
+java {
+    // Loom 1.x: do not set a toolchain; compile with the running JDK and --release 8.
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    withSourcesJar()
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
