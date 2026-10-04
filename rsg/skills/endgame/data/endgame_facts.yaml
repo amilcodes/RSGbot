@@ -1,0 +1,90 @@
+# Endgame-skill facts (module skills_endgame). Schema: rsg.core.knowledge.Fact.
+#
+# The 1.16.1 numbers the endgame set pieces need that neither rsg/core/data/facts_core.yaml,
+# the knowledge module's data/facts/ nor the motor table carries today: projectile ballistics
+# for shooting crystals, the bow charge curve, the crystal hitbox, the portal frame count, the
+# sitting dragon's scan box and the exit-portal position. Resolution
+# (rsg.skills.endgame.facts.EndgameFacts): the run's FactBase first (so a knowledge import or
+# a validation overlay with the same id wins), then the motor table, then this file. The core
+# change request in docs/modules/skills_endgame.md asks for these ids to move into data/facts/.
+# Notes are our own words; sources are cited by URL only (docs/LICENSING.md).
+version: "1.16.1"
+facts:
+  - id: projectile.arrow
+    title: Arrow flight per tick (gravity, drag) and the full-charge launch speed of a bow
+    value: {gravity: 0.05, drag: 0.99, full_charge_speed: 3.0}
+    unit: blocks_per_tick
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Arrow
+    extra_sources: ["https://minecraft.wiki/w/Entity#Motion_of_entities", "https://minecraft.wiki/w/Bow"]
+    status: cited
+    notes: Each tick the arrow moves by its velocity, then the velocity is multiplied by the drag and gravity is subtracted from the vertical part. A fully drawn bow launches at three blocks per tick.
+  - id: projectile.snowball
+    title: Snowball flight per tick (gravity, drag) and throw speed
+    value: {gravity: 0.03, drag: 0.99, speed: 1.5}
+    unit: blocks_per_tick
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Snowball
+    extra_sources: ["https://minecraft.wiki/w/Entity#Motion_of_entities"]
+    status: cited
+  - id: bow.power_formula
+    title: Bow draw power by ticks drawn (1 = full charge)
+    value: "min(1, ((t/20)^2 + 2*(t/20))/3)"
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bow
+    status: cited
+    notes: A bow is fully drawn after 20 ticks; a shot drawn for fewer than 3 ticks is not fired.
+  - id: bow.full_charge_ticks
+    title: Ticks of drawing for a full-power bow shot
+    value: 20
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bow
+    status: cited
+  - id: end_crystal.hitbox
+    title: End crystal hitbox size
+    value: {width: 2.0, height: 2.0}
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/End_Crystal
+    status: cited
+  - id: end_portal.frame_count
+    title: Frame blocks of one End portal
+    value: 12
+    unit: frames
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/End_portal
+    status: cited
+  - id: end.exit_portal
+    title: Horizontal centre of the exit portal (fountain) and its bowl radius
+    value: {center_xz: [0, 0], bowl_radius: 3}
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Exit_portal
+    extra_sources: ["https://minecraft.wiki/w/End_Podium"]
+    status: cited
+    notes: The podium is built on the highest block at the origin column; only the horizontal centre is fixed.
+  - id: dragon.sitting_scan_box
+    title: Box around a sitting dragon in which it looks for (and breathes at) a player
+    value: {horizontal: 20, vertical: 10}
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics
+    status: cited
+    notes: Players outside this box during a perch are not scanned; the first perch must see the player for later perches to last.
+  - id: dragon.head_hit_cooldown_ticks
+    title: Hurt-immunity window of the dragon after a hit (ticks)
+    value: 10
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Damage#Immunity
+    status: cited
+    notes: Hits inside the window only deal the amount above the last hit; full-cooldown axe swings are slower than this window.
+  - id: end.pillar_centres
+    title: Centre columns (x, z) of the ten End spikes
+    value: [[42, 0], [33, 24], [12, 39], [-13, 39], [-34, 24], [-42, -1], [-34, -25], [-13, -40], [12, -40], [33, -25]]
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/End_Spike
+    status: cited
+    notes: Every world uses the same ten centres (the heights are shuffled per world); a crystal sighting is matched to the nearest centre to know which pillars are done.
