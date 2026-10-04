@@ -1,0 +1,1131 @@
+# Core fact base: safety-relevant and route-critical facts for Minecraft Java 1.16.1.
+# Frozen core data (one owner). Bulk facts imported from minecraft-data / mcmeta / the
+# user's jar live in data/facts/ (knowledge module). Validation results are overlays in
+# data/validation_results/ written only by the VALIDATION role.
+#
+# Schema: rsg.core.knowledge.Fact. Status: cited | calculated | validated | conflicting |
+# untested | rejected. Untested/conflicting safety-relevant facts carry conservative_value;
+# FactBase.value() returns it until the fact is validated. Notes are our own words; wiki
+# prose is cited by URL, never copied (CC BY-NC-SA + anti-AI-training policy).
+version: "1.16.1"
+facts:
+  # ---------------------------------------------------------------------------------
+  # Version deltas (fragile 1.16.1 facts that later versions changed)
+  # ---------------------------------------------------------------------------------
+  - id: barter.pearl.weight
+    title: Ender pearl entry weight in the piglin barter table
+    value: 20
+    unit: weight
+    version: "1.16.1"
+    changed_in: "1.16.2"
+    changed_to: 10
+    source_url: https://minecraft.wiki/w/Bartering/Outdated_loot_tables
+    status: cited
+  - id: barter.pearl.count_range
+    title: Pearls returned by one pearl barter
+    value: [4, 8]
+    unit: items
+    version: "1.16.1"
+    changed_in: "1.16.2"
+    changed_to: [2, 4]
+    source_url: https://minecraft.wiki/w/Bartering/Outdated_loot_tables
+    status: cited
+  - id: barter.total_weight
+    title: Total weight of the barter table
+    value: 423
+    unit: weight
+    version: "1.16.1"
+    changed_in: "1.16.2"
+    changed_to: 459
+    source_url: https://minecraft.wiki/w/Bartering/Outdated_loot_tables
+    status: cited
+  - id: piglin_brute.exists
+    title: Piglin brutes exist
+    value: false
+    version: "1.16.1"
+    changed_in: "1.16.2"
+    changed_to: true
+    source_url: https://minecraft.wiki/w/Piglin_Brute
+    status: cited
+  - id: eye.target_chunk_offset
+    title: Chunk-relative x/z a thrown eye flies toward (starter-staircase chunk)
+    value: [8, 8]
+    unit: blocks
+    version: "1.16.1"
+    changed_in: "1.19"
+    changed_to: [0, 0]
+    source_url: https://minecraft.wiki/w/Eye_of_Ender
+    status: untested
+    conservative_value: [8, 8]
+    safety_relevant: true
+    test_ref: V11
+    notes: Combines the current page with its 1.19 history entry; confirm with throws at a located stronghold. Digging always waits for a sinking-eye confirmation.
+  - id: eye.sink_distance_blocks
+    title: Horizontal distance to the target below which a thrown eye sinks
+    value: 12
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Eye_of_Ender
+    status: untested
+    conservative_value: 12
+    safety_relevant: false
+    test_ref: V11
+  - id: portal.nether_side_link_radius
+    title: Search radius for an existing portal on the Nether side
+    value: 128
+    unit: blocks
+    version: "1.16.1"
+    changed_in: "1.16.2"
+    changed_to: 16
+    source_url: https://minecraft.wiki/w/Nether_portal
+    status: cited
+  - id: shield.blocks_bed_explosion
+    title: A raised shield blocks bed / respawn-anchor explosions
+    value: false
+    version: "1.16.1"
+    changed_in: "1.19.3"
+    changed_to: true
+    source_url: https://minecraft.wiki/w/Shield
+    status: untested
+    conservative_value: false
+    safety_relevant: true
+    test_ref: V02
+    notes: Changelog says blocking arrived in 1.19.3; verify in the test world. The gate always assumes the shield does not help.
+  - id: shield.blocks_crystal_explosion
+    title: A raised shield blocks end-crystal explosions
+    value: null
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Shield
+    extra_sources: ["https://minecraft.wiki/w/End_Crystal"]
+    status: untested
+    conservative_value: false
+    safety_relevant: true
+    test_ref: V02
+  - id: ore.iron_y_range
+    title: Iron ore generation height range
+    value: [0, 63]
+    unit: y
+    version: "1.16.1"
+    changed_in: "1.18"
+    source_url: "https://minecraft.wiki/w/Iron_Ore?oldid=1768048"
+    status: cited
+    notes: Mountain faces above Y 63 never show iron in 1.16.1.
+  - id: caves.lava_flood_y_range
+    title: Cave air below this height is replaced by lava (lava-flooded caves)
+    value: [1, 10]
+    unit: y
+    version: "1.16.1"
+    changed_in: "1.18"
+    source_url: "https://minecraft.wiki/w/Lava?oldid=1770765"
+    status: cited
+  - id: f3.chunk_line_in_chunk_position
+    title: The F3 Chunk line shows the in-chunk position
+    value: true
+    version: "1.16.1"
+    changed_in: "1.18.2"
+    changed_to: false
+    source_url: https://minecraft.wiki/w/Debug_screen
+    status: cited
+  - id: f3.pie_chart_chord
+    title: Chord that opens the profiler pie chart
+    value: shift+f3
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Debug_screen
+    status: cited
+    notes: Later versions reorganised the profiler; never take the chord from a newer guide.
+  - id: structure.fortress_replaces_failed_bastion
+    title: A fortress replaces a bastion that failed in basalt deltas
+    value: false
+    version: "1.16.1"
+    changed_in: "1.18.2"
+    changed_to: true
+    source_url: https://minecraft.wiki/w/Nether_Fortress
+    status: cited
+  - id: dragon.head_melee_full_damage
+    title: Melee on the dragon head deals full damage (no 1.21.4 nerf)
+    value: true
+    version: "1.16.1"
+    changed_in: "1.21.4"
+    changed_to: false
+    source_url: https://minecraft.wiki/w/Ender_Dragon
+    status: cited
+  - id: bug.mc2310_corner_hits
+    title: Melee mobs can hit through block corners into a 1x1 / 1x2 cell
+    value: true
+    version: "1.16.1"
+    changed_in: "1.20.2"
+    changed_to: false
+    source_url: https://mojira.dev/MC-2310
+    status: untested
+    conservative_value: true
+    safety_relevant: true
+    test_ref: V15
+    notes: The affected-versions list names 1.16 and 1.16.2-1.16.4 but not 1.16.1 explicitly. Shelters are 2 blocks thick or have a 3x3 interior.
+  - id: damage.projectiles_scaled_by_easy
+    title: Projectile hits are reduced on Easy in 1.16.1
+    value: null
+    version: "1.16.1"
+    changed_in: "1.19.4"
+    source_url: https://minecraft.wiki/w/Damage/Mobs
+    status: untested
+    conservative_value: false
+    safety_relevant: true
+    test_ref: V03
+    notes: Unverified recollection that difficulty scaling skipped projectiles before 1.19.4; budget Normal projectile values.
+
+  # ---------------------------------------------------------------------------------
+  # Bartering (1.16.1 table) and piglins
+  # ---------------------------------------------------------------------------------
+  - id: barter.fire_res_any.weight
+    title: Combined weight of potion + splash potion of fire resistance
+    value: 20
+    unit: weight
+    version: "1.16.1"
+    changed_in: "1.16.2"
+    changed_to: 16
+    source_url: https://minecraft.wiki/w/Bartering/Outdated_loot_tables
+    status: cited
+  - id: barter.string.weight
+    title: String entry weight
+    value: 20
+    unit: weight
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bartering/Outdated_loot_tables
+    status: cited
+  - id: barter.string.count_range
+    title: String per string barter
+    value: [8, 24]
+    unit: items
+    version: "1.16.1"
+    changed_in: "1.16.2"
+    changed_to: [3, 9]
+    source_url: https://minecraft.wiki/w/Bartering/Outdated_loot_tables
+    status: cited
+  - id: barter.obsidian.weight
+    title: Obsidian entry weight (1 obsidian)
+    value: 40
+    unit: weight
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bartering/Outdated_loot_tables
+    status: cited
+  - id: barter.table_1_16_1
+    title: Full 1.16.1 barter table (weight, min, max) per entry
+    value:
+      enchanted_book_soul_speed: [5, 1, 1]
+      iron_boots_soul_speed: [8, 1, 1]
+      iron_nugget: [10, 9, 36]
+      splash_potion_fire_resistance: [10, 1, 1]
+      potion_fire_resistance: [10, 1, 1]
+      quartz: [20, 8, 16]
+      glowstone_dust: [20, 5, 12]
+      magma_cream: [20, 2, 6]
+      ender_pearl: [20, 4, 8]
+      string: [20, 8, 24]
+      fire_charge: [40, 1, 5]
+      gravel: [40, 8, 16]
+      leather: [40, 4, 10]
+      nether_brick: [40, 4, 16]
+      obsidian: [40, 1, 1]
+      crying_obsidian: [40, 1, 3]
+      soul_sand: [40, 4, 16]
+    unit: weight_min_max
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bartering/Outdated_loot_tables
+    status: cited
+    notes: Cross-check at run time against data/minecraft/loot_tables/gameplay/piglin_bartering.json in the user's jar.
+  - id: barter.examine_seconds
+    title: Seconds an adult piglin examines one ingot
+    value: 6
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bartering
+    status: cited
+  - id: piglin.baby_fraction
+    title: Fraction of piglins that are babies (take gold, return nothing)
+    value: 0.2
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Piglin
+    status: cited
+  - id: piglin.gold_anger_radius
+    title: Breaking a chest or any gold block angers piglins within this radius, line of sight or not
+    value: 16
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Piglin
+    status: cited
+    safety_relevant: true
+  - id: piglin.chest_open_angers_viewers
+    title: Opening a chest angers piglins that can see it
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Piglin
+    status: cited
+    safety_relevant: true
+  - id: piglin.gold_armour_neutral
+    title: One worn gold armour piece keeps adult piglins neutral
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Piglin
+    status: cited
+    safety_relevant: true
+  - id: piglin.hit_stops_bartering
+    title: A piglin that has been hit never barters again
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Piglin
+    status: cited
+    safety_relevant: true
+  - id: piglin.sword_damage_easy
+    title: Golden-sword piglin melee damage on Easy
+    value: 5
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Piglin
+    status: cited
+  - id: nether_gold_ore.mining_angers_piglins
+    title: Mining nether gold ore angers piglins within 16 blocks
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Nether_Gold_Ore
+    status: cited
+    safety_relevant: true
+  - id: hoglin.avoids_warped_fungus_blocks
+    title: Hoglins will not come within this distance of a warped fungus or a portal
+    value: 7
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Hoglin
+    status: cited
+  - id: zombified_piglin.group_anger
+    title: Hitting one zombified piglin angers the group (sweep hits count)
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Zombified_Piglin
+    status: cited
+    safety_relevant: true
+
+  # ---------------------------------------------------------------------------------
+  # Drop rates and combat numbers
+  # ---------------------------------------------------------------------------------
+  - id: enderman.pearl_drop_chance
+    title: Probability an enderman killed without Looting drops a pearl
+    value: 0.5
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Enderman
+    status: cited
+  - id: blaze.rod_drop_chance
+    title: Probability a player-killed blaze drops a rod
+    value: 0.5
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Blaze
+    status: cited
+  - id: blaze.rods_require_player_or_wolf_kill
+    title: Rods drop only from blazes killed by a player or a tamed wolf
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Blaze
+    status: cited
+  - id: blaze.snowball_kill_drops_rod
+    title: Blazes killed with snowballs drop rods
+    value: null
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Blaze
+    status: untested
+    conservative_value: false
+    safety_relevant: false
+    test_ref: V17
+  - id: blaze.health
+    title: Blaze health
+    value: 20
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Blaze
+    status: cited
+  - id: blaze.attack_cycle
+    title: Blaze attack cycle (charge s, fireballs, spacing s, rest s); needs line of sight
+    value: {charge_s: 3.0, fireballs: 3, spacing_s: 0.3, rest_s: 5.0}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Blaze
+    status: cited
+  - id: blaze.fireball_damage_easy
+    title: Blaze fireball damage on Easy
+    value: 5
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Blaze
+    extra_sources: ["https://minecraft.wiki/w/Damage/Mobs"]
+    status: conflicting
+    candidates: [3.5, 5]
+    conservative_value: 5
+    safety_relevant: true
+    test_ref: V03
+  - id: blaze.melee_damage_easy
+    title: Blaze melee (contact within 2 blocks) damage on Easy; not fire damage
+    value: 4
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Blaze
+    status: cited
+    safety_relevant: true
+  - id: fire_resistance.blocks_blaze_fireball
+    title: Fire Resistance prevents blaze fireball damage
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Fire_Resistance
+    extra_sources: ["https://minecraft.wiki/w/Blaze", "https://minecraft.wiki/w/Tutorial:Hardcore_mode"]
+    status: conflicting
+    candidates: [true, false]
+    conservative_value: false
+    safety_relevant: true
+    test_ref: V04
+  - id: fire_resistance.blocks_blaze_melee
+    title: Fire Resistance prevents blaze melee damage
+    value: false
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Blaze
+    status: cited
+    safety_relevant: true
+  - id: drowned.trident_damage_normal
+    title: Drowned thrown-trident damage on Normal
+    value: 8
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Drowned
+    extra_sources: ["https://minecraft.wiki/w/Trident"]
+    status: conflicting
+    candidates: [8, 9]
+    conservative_value: 9
+    safety_relevant: true
+    test_ref: V03
+  - id: spawner.activation_radius
+    title: A monster spawner activates when a player is within this distance
+    value: 16
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Monster_Spawner
+    status: cited
+  - id: spawner.cycle
+    title: Spawner cycle (seconds between attempts, max spawns per attempt, nearby cap)
+    value: {min_s: 10, max_s: 40, max_spawns: 4, nearby_cap: 6}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Monster_Spawner
+    status: cited
+  - id: wither_skeleton.height
+    title: Wither skeleton height (cannot enter a 2-high opening)
+    value: 2.4
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Wither_Skeleton
+    status: cited
+  - id: axe.stone.damage
+    title: Stone axe damage per full-cooldown swing
+    value: 9
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Axe
+    status: cited
+  - id: axe.stone.cooldown_s
+    title: Stone axe full attack cooldown
+    value: 1.25
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Axe
+    status: cited
+  - id: melee.axe_no_sweep
+    title: Axes never sweep (sweeping is a sword property)
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Melee_attack
+    status: cited
+    safety_relevant: true
+  - id: silverfish.health
+    title: Silverfish health (one 9-damage axe swing kills)
+    value: 8
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Silverfish
+    status: cited
+  - id: enderman.height
+    title: Enderman height; cannot enter a space under 3 blocks high
+    value: 2.9
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Enderman
+    status: cited
+  - id: enderman.provoke_look
+    title: Looking at an enderman head for this long within range provokes it
+    value: {seconds: 0.25, range_blocks: 64}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Enderman
+    status: cited
+    safety_relevant: true
+  - id: enderman.damage_easy
+    title: Enderman melee damage on Easy
+    value: 4.5
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Enderman
+    status: cited
+  - id: enderman.no_teleport_in_boat
+    title: Endermen cannot teleport while in a boat
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Enderman
+    status: cited
+  - id: ghast.fireball_interval_s
+    title: A ghast fires about once every 3 seconds with line of sight
+    value: 3
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Ghast
+    status: cited
+  - id: ghast.direct_damage_easy
+    title: Ghast fireball direct-hit damage on Easy (plus a power-1 blast)
+    value: 4
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Ghast
+    status: cited
+  - id: ghast.min_unbreakable_blast_resistance
+    title: Blocks with at least this blast resistance survive ghast fireballs (cobblestone does)
+    value: 3.5
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Ghast
+    status: cited
+  - id: golem.health
+    title: Iron golem health
+    value: 100
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Iron_Golem
+    status: cited
+  - id: golem.iron_drop_range
+    title: Iron ingots dropped by an iron golem
+    value: [3, 5]
+    unit: items
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Iron_Golem
+    status: cited
+  - id: golem.cannot_attack_above
+    title: Golems cannot attack targets this many blocks or more above them
+    value: 2.75
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Iron_Golem
+    status: cited
+  - id: golem.safe_pillar_height
+    title: Pillar height that keeps the player safe while fighting a golem
+    value: 3
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Iron_Golem
+    status: conflicting
+    candidates: [3, 4]
+    conservative_value: 4
+    safety_relevant: true
+    test_ref: V13
+    notes: The 2.75 rule supports 3; a snippet says 4 or 5 and reach is marginal at 4. If hits cannot land from 4, drop the golem option.
+
+  # ---------------------------------------------------------------------------------
+  # Damage, hazards, explosions
+  # ---------------------------------------------------------------------------------
+  - id: difficulty.easy_mob_damage_rule
+    title: Easy scales mob and explosion damage D to min(D, D/2 + 1)
+    value: "min(D, D/2 + 1)"
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Damage/Mobs
+    extra_sources: ["https://minecraft.wiki/w/Difficulty"]
+    status: cited
+  - id: difficulty.easy_does_not_reduce
+    title: Damage types Easy does not reduce
+    value: [lava, fall, fire, void, magic]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Damage
+    status: cited
+  - id: explosion.formula
+    title: Explosion damage formula (before difficulty scaling)
+    value: "impact = (1 - d/(2P)) * exposure; damage = 7 * P * (impact^2 + impact) + 1"
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Explosion
+    status: cited
+  - id: explosion.power
+    title: Explosion powers on the route
+    value: {ghast_fireball: 1, creeper: 3, tnt: 4, bed: 5, respawn_anchor: 5, end_crystal: 6, charged_creeper: 6}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Explosion
+    status: cited
+  - id: bed.damage_easy_unshielded
+    title: Bed blast damage on Easy at 0 / 2 / 4 blocks, unshielded
+    value: {"0": 36.5, "2": 26.7, "4": 18.3}
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Explosion
+    status: calculated
+    safety_relevant: true
+    notes: Researchers' calculation from the explosion formula; rsg.calculators reproduces it in a unit test.
+  - id: bed.damage_fully_blocked
+    title: Bed blast damage with exposure 0 (fully blocked)
+    value: 1
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Explosion
+    status: calculated
+  - id: bed.explodes_outside_overworld
+    title: Using a bed in the Nether or End makes a power-5 blast centred on the pillow
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bed
+    status: cited
+    safety_relevant: true
+  - id: bed.blast_shield_block
+    title: The block between player and pillow must be obsidian (weaker blocks are destroyed)
+    value: minecraft:obsidian
+    version: "1.16.1"
+    source_url: https://mcsr.miraheze.org/wiki/One_cycle
+    status: cited
+    safety_relevant: true
+  - id: creeper.damage_easy
+    title: Creeper blast on Easy at 0 / 1 blocks
+    value: {"0": 22.5, "1": 17.5}
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Explosion
+    status: calculated
+    safety_relevant: true
+  - id: creeper.fuse
+    title: Creeper fuse (seconds), trigger radius and cancel distance (blocks)
+    value: {fuse_s: 1.5, trigger_blocks: 3, cancel_blocks: 7}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Creeper
+    status: cited
+    safety_relevant: true
+  - id: fall.damage_formula
+    title: Fall damage in HP for a fall of d blocks
+    value: "floor(d - 3)"
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Damage
+    status: cited
+    notes: Budget with ceil(d - 3) when planning (never lower than the cited formula).
+  - id: fall.lethal_distance
+    title: Fall distance that kills a 20-HP player
+    value: 23.5
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Damage
+    status: cited
+    safety_relevant: true
+  - id: lava.contact
+    title: Lava contact damage and burn
+    value: {hp_per_half_second: 4, death_unarmoured_s: 2.5, death_full_iron_s: 5.5, burn_after_hp_max: 14}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Lava
+    status: cited
+    safety_relevant: true
+  - id: lava.destroys_items
+    title: Items that fall into lava are destroyed
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Item_(entity)
+    status: cited
+    safety_relevant: true
+  - id: void.deletes_player_and_items
+    title: Falling into the void kills and deletes the inventory; totems do not help
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Defeating_the_ender_dragon
+    status: cited
+    safety_relevant: true
+  - id: items.despawn_ticks_loaded
+    title: Dropped items despawn after this many ticks of loaded time
+    value: 6000
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Item_(entity)
+    status: cited
+    safety_relevant: true
+  - id: nether.frozen_while_player_in_overworld
+    title: Nether time (and item timers there) is frozen while the player is in the Overworld
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Nether_survival
+    status: cited
+  - id: food.regen_min_hunger
+    title: Natural regeneration needs hunger of at least this value
+    value: 18
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Food
+    status: cited
+  - id: food.hour_budget_points
+    title: Food points (hunger + saturation) for about an hour of play
+    value: 245
+    unit: points
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Food
+    status: calculated
+    notes: About 12 cooked meat or 22 bread; researchers' budget from the exhaustion table.
+  - id: easy.starvation_floor_hp
+    title: Starvation stops at this health on Easy
+    value: 10
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Difficulty
+    status: cited
+  - id: phantom.ticks_without_sleep
+    title: Phantoms need this many ticks without sleeping
+    value: 72000
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Phantom
+    status: cited
+  - id: shield.raise_delay_s
+    title: Seconds before a raised shield blocks
+    value: 0.25
+    unit: s
+    version: "1.16.1"
+    source_url: "https://minecraft.wiki/w/Shield?oldid=1772394"
+    status: cited
+  - id: boat.fall_immunity_exceptions
+    title: Fall heights at which boat fall immunity fails in this version
+    value: [12, 13, 49, 51]
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Boat
+    status: untested
+    conservative_value: unsafe_at_any_untested_height
+    safety_relevant: true
+    test_ref: V14
+  - id: boat.water_speed
+    title: Boat speed on water
+    value: 8
+    unit: blocks_per_s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Boat
+    status: cited
+
+  # ---------------------------------------------------------------------------------
+  # Day cycle, beds, respawn
+  # ---------------------------------------------------------------------------------
+  - id: daycycle.sleep_window_start_tick
+    title: Day-time tick from which beds can be used (clear weather)
+    value: 12523
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bed
+    extra_sources: ["https://minecraft.wiki/w/Daylight_cycle"]
+    status: conflicting
+    candidates: [12523, 12542]
+    conservative_value: 12542
+    safety_relevant: true
+    test_ref: V08
+    notes: Conservative for "can I sleep yet" is the later tick; the dusk deadline fires at the earlier one.
+  - id: daycycle.first_outdoor_spawn_tick
+    title: Day-time tick of the first outdoor monster spawns (clear weather)
+    value: 13000
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Daylight_cycle
+    status: conflicting
+    candidates: [13000, 13188]
+    conservative_value: 13000
+    safety_relevant: true
+    test_ref: V08
+  - id: bed.daytime_click_sets_spawn
+    title: Clicking a bed by day sets the respawn point (message shown)
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bed
+    status: untested
+    conservative_value: require_respawn_message
+    safety_relevant: true
+    test_ref: V08
+    notes: Dated to 1.15 without a 1.16.1 check; the agent always reads the confirmation message before relying on it.
+  - id: bed.monster_refusal_box
+    title: Sleeping is refused with a monster within (horizontal, vertical) blocks
+    value: [8, 5]
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bed
+    status: cited
+  - id: bed.sleep_seconds
+    title: Seconds of sleeping before the night is skipped
+    value: 5
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bed
+    status: cited
+
+  # ---------------------------------------------------------------------------------
+  # Overworld resources and structures
+  # ---------------------------------------------------------------------------------
+  - id: kit.iron_ingots
+    title: Iron for bucket (3) + flint and steel (1) + iron pickaxe (3) + shield (1)
+    value: 8
+    unit: ingots
+    version: "1.16.1"
+    source_url: https://github.com/InventivetalentDev/minecraft-assets/tree/1.16.1/data/minecraft/recipes
+    status: calculated
+  - id: smelting.seconds_per_item
+    title: Furnace smelting time per item
+    value: 10
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Smelting
+    status: cited
+  - id: gravel.flint_chance
+    title: Chance a broken gravel block drops flint
+    value: 0.1
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Gravel
+    status: cited
+  - id: buried_treasure.chunk_offset
+    title: Buried-treasure chest chunk-relative x/z
+    value: [9, 9]
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Buried_Treasure
+    status: cited
+  - id: loot.iron_7plus
+    title: Probability of 7+ iron from a structure source
+    value: {village_weaponsmith_plus_golem: 0.31, shipwreck_treasure: 0.61, buried_treasure: 0.74, shipwreck_and_buried: 0.97}
+    version: "1.16.1"
+    source_url: https://github.com/InventivetalentDev/minecraft-assets/tree/1.16.1/data/minecraft/loot_tables/chests
+    status: calculated
+    notes: Researchers' simulations of the 1.16.1 loot tables; re-run from the jar's loot tables in rsg.calculators tests.
+  - id: loot.ruined_portal
+    title: Ruined-portal chest odds (lighter, gold armour piece)
+    value: {flint_and_steel_or_fire_charge: 0.73, gold_armour_piece: 0.61}
+    version: "1.16.1"
+    source_url: https://github.com/InventivetalentDev/minecraft-assets/blob/1.16.1/data/minecraft/loot_tables/chests/ruined_portal.json
+    status: calculated
+  - id: portal.frame
+    title: Nether portal frame rules
+    value: {obsidian_without_corners: 10, fire_last: true}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Nether_portal
+    status: cited
+  - id: fluid.mixing
+    title: Lava/water mixing results
+    value: {lava_source_touched_by_water_top_or_side: obsidian, flowing_lava_touching_water: cobblestone, lava_flowing_down_into_water: stone}
+    version: "1.16.1"
+    source_url: "https://minecraft.wiki/w/Fluid#Mixing"
+    status: cited
+    safety_relevant: true
+  - id: portal.bucket_cast_order
+    title: Block-by-block bucket-cast order (water first, 10 lava trips, 4 water placements, 60-120 s)
+    value: {lava_trips: 10, water_placements: 4, seconds: [60, 120]}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Nether_portals
+    status: untested
+    conservative_value: {mine_and_recast_on_cobble_or_stone: true, time_box_s: 180}
+    safety_relevant: true
+    test_ref: V01
+
+  # ---------------------------------------------------------------------------------
+  # Nether structures and search signals
+  # ---------------------------------------------------------------------------------
+  - id: nether.region_size
+    title: Nether structure region size (one structure per region)
+    value: 432
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bastion_Remnant
+    extra_sources: ["https://github.com/Cubitect/cubiomes/blob/master/finders.c"]
+    status: cited
+  - id: nether.fortress_probability
+    title: Probability a region's structure is a fortress (else a bastion attempt)
+    value: 0.4
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Nether_Fortress
+    extra_sources: ["https://github.com/Cubitect/cubiomes/blob/master/finders.c"]
+    status: cited
+  - id: nether.bastion_fails_in_basalt_deltas
+    title: A bastion placed in basalt deltas silently fails (region left empty)
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bastion_Remnant
+    status: cited
+  - id: nether.no_fortress_inner_four
+    title: Fraction of seeds with no fortress in the four regions around the origin
+    value: 0.13
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Exploring_a_Nether_fortress
+    status: calculated
+    notes: 0.6^4.
+  - id: nether.lava_sea_y
+    title: Height of the Nether lava sea surface the tunnel stays above
+    value: 32
+    unit: y
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Lava
+    status: cited
+  - id: nether.fortress_generation_direction_independent
+    title: Fortresses generate evenly in all directions since 1.16
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Nether_Fortress
+    status: cited
+    test_ref: V16
+  - id: bastion.types
+    title: Bastion types (equally likely)
+    value: [bridge, housing, treasure, stables]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bastion_Remnant
+    status: cited
+  - id: bastion.gold_blocks
+    title: Dependable gold blocks by bastion type
+    value: {bridge_chalice: 16, housing: [9, 12], treasure_ramparts_avg: 12, stables: leave}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Looting_a_bastion_remnant
+    extra_sources: ["https://docs.google.com/spreadsheets/d/1qLgp5uhMOKuerNZaec1dpoECpJI0-6YhztMqa_wZ8W0"]
+    status: cited
+  - id: bastion.entity_counter_threshold
+    title: Bastion detection threshold on b - (M + C) from the F3 E line
+    value: 25
+    unit: entities
+    version: "1.16.1"
+    source_url: https://github.com/Metacor/Minecraft-Speedrun-Guide
+    extra_sources: ["https://www.youtube.com/watch?v=jvTfMLPnMSw"]
+    status: untested
+    conservative_value: 25
+    safety_relevant: false
+    test_ref: V09
+    notes: About 30 per bastion (about 50 for Stables); items and minecarts inflate b; treat 10-25 as partial or false and re-test after moving. Calibrate per machine.
+  - id: pie_chart.spawner_signal
+    title: Pie-chart blockEntities mob_spawner entry signals a spawner in range
+    value: mob_spawner_entry
+    version: "1.16.1"
+    source_url: https://github.com/Metacor/Minecraft-Speedrun-Guide
+    extra_sources: ["https://minecraft.wiki/w/Debug_screen", "https://www.youtube.com/watch?v=iI8bntMXJzE"]
+    status: untested
+    conservative_value: tie_breaker_only
+    safety_relevant: false
+    test_ref: V10
+    notes: Thresholds differ by machine; a treasure bastion magma-cube spawner is a false positive.
+  - id: booth.barter_throughput
+    title: Booth bartering throughput (piglins served, ingots per minute, item loss)
+    value: {piglins: [3, 5], minutes_per_100_ingots: {"5": 2, "1": 10}}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bartering
+    status: untested
+    conservative_value: {piglins: 1, minutes_per_100_ingots: 10}
+    safety_relevant: false
+    test_ref: V12
+
+  # ---------------------------------------------------------------------------------
+  # Eyes, strongholds, measurement
+  # ---------------------------------------------------------------------------------
+  - id: eye.shatter_chance
+    title: Probability a thrown eye shatters
+    value: 0.2
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Eye_of_Ender
+    status: cited
+  - id: end_portal.frame_prefilled_chance
+    title: Probability each of the 12 frames generates with an eye
+    value: 0.1
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/End_portal
+    status: cited
+  - id: stronghold.first_ring_radius
+    title: First-ring stronghold distance band from the origin
+    value: [1280, 2816]
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Stronghold
+    status: conflicting
+    candidates: [[1280, 2816], [1408, 2688]]
+    conservative_value: [1280, 2816]
+    safety_relevant: false
+    test_ref: V19
+    notes: The 1408-2688 band came from memory; check the generator in cubiomes and re-run the simulation.
+  - id: stronghold.first_ring_count
+    title: Strongholds in the first ring
+    value: 3
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Stronghold
+    status: cited
+  - id: stronghold.staircase_chunk_offset
+    title: Starter-staircase centre, chunk-relative x/z (dig at 3,3 to land beside it)
+    value: {staircase: [4, 4], dig_at: [3, 3]}
+    version: "1.16.1"
+    source_url: "https://www.youtube.com/watch?v=-XHk-2JSyaM"
+    status: cited
+  - id: stronghold.portal_room_distance
+    title: Portal room distance in rooms from the start
+    value: {never_within: 5, exactly_6_pct: 38.67, within_10_pct_min: 90}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Stronghold
+    extra_sources: ["https://www.youtube.com/watch?v=-XHk-2JSyaM", "https://www.youtube.com/watch?v=sUK23ws2ceY"]
+    status: cited
+    test_ref: V16
+  - id: triangulation.error_example
+    title: Range error at 1000 blocks with 0.3 deg aim error (17.5-block sidestep vs 300-block baseline)
+    value: {sidestep_17_5: 420, baseline_300: 25}
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://github.com/Ninjabrain1/Ninjabrain-Bot
+    status: calculated
+  - id: eyes.budget
+    title: Eye sufficiency (researchers' calculation)
+    value: {all_12_needed_pct: 28, e14_t4: 0.992, e14_t6: 0.965, e16_t8: 0.997}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/End_portal
+    status: calculated
+
+  # ---------------------------------------------------------------------------------
+  # The End and the dragon
+  # ---------------------------------------------------------------------------------
+  - id: end.platform
+    title: Arrival platform centre; player faces west toward the fountain at (0, 0)
+    value: {center: [100, 49, 0], facing: west}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/The_End
+    status: cited
+  - id: end.pillars
+    title: End spikes (count, ring radius, caged pillar top heights)
+    value: {count: 10, ring_radius: 42, caged_tops_y: [79, 82]}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/End_Spike
+    status: cited
+  - id: dragon.health
+    title: Ender dragon health
+    value: 200
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Ender_Dragon
+    status: cited
+  - id: dragon.perch_probability
+    title: Probability the dragon perches at the end of a path, by crystals alive c
+    value: "1/(3 + c)"
+    version: "1.16.1"
+    source_url: https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics
+    extra_sources: ["https://minecraft.wiki/w/Ender_Dragon"]
+    status: cited
+    test_ref: V16
+  - id: dragon.crystal_heal
+    title: Crystal healing (HP per half second within 32 blocks)
+    value: {hp_per_half_second: 1, range_blocks: 32}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/End_Crystal
+    status: cited
+  - id: dragon.sitting_takeoff_damage
+    title: A sitting dragon takes off after more than this much damage
+    value: 50
+    unit: hp
+    version: "1.16.1"
+    source_url: https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics
+    status: cited
+  - id: dragon.immunities
+    title: Dragon immunities relevant to the plan
+    value: {critical_hits: true, arrows_while_perched: true}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Ender_Dragon
+    status: cited
+    safety_relevant: true
+  - id: dragon.first_vision_check_reused
+    title: The first vision check result is reused for later perches
+    value: true
+    version: "1.16.1"
+    source_url: https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics
+    status: cited
+    safety_relevant: true
+  - id: dragon.death_animation_ticks
+    title: Ticks of death animation before the exit portal opens
+    value: 200
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics
+    status: cited
+  - id: dragon.breath_damage_per_second
+    title: Dragon breath damage per second (magic, ignores armour)
+    value: 6
+    unit: hp_per_s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Ender_Dragon
+    extra_sources: ["https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics"]
+    status: conflicting
+    candidates: [3, 6]
+    conservative_value: 6
+    safety_relevant: true
+    test_ref: V05
+  - id: dragon.contact_damage_easy
+    title: Dragon contact damage on Easy (head, wings), with launch
+    value: {head: 6, wings: 3.5}
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Ender_Dragon
+    status: cited
+  - id: dragon.bed_damage_perched
+    title: Bed damage to a perched dragon from the obsidian-shielded stance
+    value: null
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Defeating_the_ender_dragon
+    status: untested
+    conservative_value: 0
+    safety_relevant: true
+    test_ref: V06
+    notes: Plan perches as axe-only until measured; the safe standing block is also unmeasured.
+  - id: end_crystal.melee_outcome
+    title: Outcome of punching an end crystal
+    value: lethal
+    version: "1.16.1"
+    source_url: "https://www.youtube.com/watch?v=aSk1xhRrAHY"
+    extra_sources: ["https://www.youtube.com/watch?v=6V2sQthCzOc"]
+    status: conflicting
+    candidates: [lethal, one_damage]
+    conservative_value: lethal
+    safety_relevant: true
+    test_ref: V07
+  - id: dragon.water_trap_works
+    title: The single-obsidian water trap above the fountain catches the dragon in 1.16.1
+    value: null
+    version: "1.16.1"
+    source_url: "https://www.youtube.com/watch?v=dxGmt8_Vbgg"
+    status: untested
+    conservative_value: false
+    safety_relevant: false
+    test_ref: V18
+
+  # ---------------------------------------------------------------------------------
+  # Rules, pauses and data provenance
+  # ---------------------------------------------------------------------------------
+  - id: game.menu_freezes_world
+    title: Opening the game menu freezes a single-player world
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Game_Menu
+    status: cited
+  - id: validation.pause_frame_f3esc
+    title: F3+Esc freezes the world with a menu-free frame in 1.16.1
+    value: true
+    version: "1.16.1"
+    source_url: https://drive.google.com/file/d/1B-u0JLwNC352rSahJIglRKW8h90TRpNh/preview
+    status: untested
+    conservative_value: false
+    safety_relevant: true
+    test_ref: V20
+    notes: Until validated the PauseController uses the Esc menu (menu-occluded frame).
+  - id: rules.retime_threshold_minutes
+    title: Random-seed 1.16+ runs under this IGT get the top-level retime (pauses counted)
+    value: 13
+    unit: minutes
+    version: "1.16.1"
+    source_url: https://drive.google.com/file/d/1B-u0JLwNC352rSahJIglRKW8h90TRpNh/preview
+    status: cited
+  - id: loot.chest_odds_source
+    title: Stronghold / golden-apple chest odds must come from the 1.16.1 loot JSON, not the current wiki
+    value: use_1_16_1_loot_tables
+    version: "1.16.1"
+    source_url: https://github.com/InventivetalentDev/minecraft-assets/tree/1.16.1/data/minecraft/loot_tables/chests
+    status: untested
+    conservative_value: use_1_16_1_loot_tables
+    safety_relevant: false
+    test_ref: V21
+  - id: barter.pearl.weight_corrupted_40_of_469
+    title: Corrupted pearl barter weight seen in an automated fetch (40 of 469)
+    value: "40/469"
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bartering
+    status: rejected
+    notes: Matches no version; most likely a language model misreading a table. 1.16.1 is 20/423 (1.16.2+ is 10/459).

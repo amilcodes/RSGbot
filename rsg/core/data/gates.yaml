@@ -1,0 +1,320 @@
+# Hard-safety gate catalog. Gates REMOVE options; they are never prompt lines.
+# Source: reports/Minecraft safe completion strategies.md ("Put knowledge in gates and
+# tables" carrier table, the killer table, the piglin rules, the End section).
+# rsg.gates implements every entry: `predicate` (TRUE -> gate active -> options with any of
+# `removes_tags` or matching `removes_skills` are removed) and, where present,
+# `exception_predicate` (TRUE -> the listed `exceptions` stay offered). Skills declare
+# gate_tags in their SkillSpec; the gates module's tests assert every tag used here is
+# declared by at least one skill and that every gate id has an implementation.
+# Gates depending on untested/conflicting facts read FactBase.value() (conservative branch)
+# and report used_conservative_fact.
+version: "1.16.1"
+gates:
+  # --- beds and crystals ---------------------------------------------------------------
+  - id: gate.bed.outside_overworld
+    title: No bed use outside the Overworld except the shielded perch bed
+    rule: "Beds are used outside the Overworld only inside the dragon skill, after an obsidian block between player and pillow is verified, with all crystals down and the dragon perched."
+    removes_tags: [uses_bed]
+    exceptions: [endgame.perch_bed]
+    exception_predicate: gates.bed_blast_cover_verified
+    applies_in: ["minecraft:the_nether", "minecraft:the_end"]
+    predicate: gates.not_in_overworld
+    fact_ids: [bed.explodes_outside_overworld, shield.blocks_bed_explosion, bed.blast_shield_block, bed.damage_easy_unshielded]
+    source_urls: ["https://minecraft.wiki/w/Bed", "https://minecraft.wiki/w/Shield", "https://mcsr.miraheze.org/wiki/One_cycle"]
+    status: cited
+    conservative: "Shield never counts as cover (V02 untested); only verified obsidian does."
+    encodes_rejections: [RC-S3, RC-S4]
+  - id: gate.crystal.no_melee
+    title: Crystals are shot, never punched
+    rule: "End crystals are destroyed with arrows or snowballs from range, never with melee."
+    removes_tags: [melee_crystal]
+    removes_skills: ["*.punch_crystal*"]
+    applies_in: ["minecraft:the_end"]
+    predicate: core.always
+    fact_ids: [end_crystal.melee_outcome]
+    source_urls: ["https://www.youtube.com/watch?v=aSk1xhRrAHY", "https://minecraft.wiki/w/End_Crystal"]
+    status: conflicting
+    conservative: "Treat crystal melee as lethal (V07)."
+  - id: gate.dragon.perched_only
+    title: Attack only a perched dragon after all ten crystals are down
+    rule: "Stage one removes all ten crystals; stage two damages the dragon only while it sits on the fountain."
+    removes_tags: [attack_dragon]
+    applies_in: ["minecraft:the_end"]
+    predicate: gates.dragon_not_perched_or_crystals_alive
+    fact_ids: [dragon.perch_probability, dragon.crystal_heal, dragon.sitting_takeoff_damage, dragon.immunities]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Defeating_the_ender_dragon", "https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics"]
+    status: cited
+    encodes_rejections: [RC-S4]
+  - id: gate.dragon.first_perch_in_open
+    title: Be visible in the open within 20 blocks for the first perch
+    rule: "The first vision check result is reused; stay in the open within 20 blocks of the fountain, with line of sight to the head, during the first perch."
+    removes_tags: [hide, enter_fountain, shelter]
+    applies_in: ["minecraft:the_end"]
+    predicate: gates.first_perch_pending
+    fact_ids: [dragon.first_vision_check_reused]
+    source_urls: ["https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics", "https://www.youtube.com/watch?v=E_W-QdITyo8"]
+    status: cited
+  - id: gate.dragon.never_jump_near
+    title: Never jump near the dragon (no crits in Java)
+    rule: "Jumping gains nothing (the dragon is immune to critical hits) and raises the head-hitbox launch risk."
+    removes_tags: [jump_attack, jump_near_dragon]
+    applies_in: ["minecraft:the_end"]
+    predicate: gates.dragon_within_20
+    fact_ids: [dragon.immunities, dragon.contact_damage_easy]
+    source_urls: ["https://minecraft.wiki/w/Ender_Dragon"]
+    status: cited
+  - id: gate.dragon.never_on_pillar_while_flying
+    title: Never stand on a pillar while the dragon flies
+    rule: "Do not stand or build at height while the dragon is flying, except climbing a caged pillar with water placed at its base."
+    removes_tags: [stand_on_pillar, climb_pillar]
+    exceptions: [endgame.caged_crystal]
+    exception_predicate: gates.water_at_pillar_base_verified
+    applies_in: ["minecraft:the_end"]
+    predicate: gates.dragon_flying
+    fact_ids: [dragon.contact_damage_easy, fall.lethal_distance]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Hardcore_mode", "https://minecraft.wiki/w/Tutorial:Defeating_the_ender_dragon"]
+    status: recommendation
+  - id: gate.end.never_pearl_over_void
+    title: Never pearl over the void
+    rule: "No ender-pearl throws in the End; bridge or staircase instead."
+    removes_tags: [pearl_throw]
+    applies_in: ["minecraft:the_end"]
+    predicate: core.always
+    fact_ids: [void.deletes_player_and_items]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Hardcore_mode"]
+    status: cited
+    encodes_rejections: [RC-S10]
+  - id: gate.end.inside_pillar_ring
+    title: Stay inside the pillar ring
+    rule: "Outside the arrival procedure, never path outside the ring of pillars (void edge)."
+    removes_tags: [leave_pillar_ring]
+    applies_in: ["minecraft:the_end"]
+    predicate: gates.end_arrival_complete
+    fact_ids: [void.deletes_player_and_items, end.pillars]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Defeating_the_ender_dragon"]
+    status: cited
+  - id: gate.end.camera_down_while_moving
+    title: Camera pitched down while moving in the End
+    rule: "While moving on the island the camera stays pitched down (no horizon scans) except while aiming at crystals or the perched head."
+    removes_tags: [look_horizon_move]
+    applies_in: ["minecraft:the_end"]
+    predicate: gates.in_end_not_aiming
+    fact_ids: [enderman.provoke_look]
+    source_urls: ["https://minecraft.wiki/w/Enderman"]
+    status: cited
+  - id: gate.enderman.never_look_at_head
+    title: Never look at an enderman's head
+    rule: "No option may aim at or hold the crosshair on an enderman head (unless provoking from inside a 2-high roofed cell for pearl hunting)."
+    removes_tags: [look_at_enderman]
+    exceptions: [nether.enderman_cell_hunt, overworld.enderman_cell_hunt]
+    exception_predicate: gates.in_two_high_roofed_cell
+    predicate: gates.enderman_in_view
+    fact_ids: [enderman.provoke_look, enderman.height]
+    source_urls: ["https://minecraft.wiki/w/Enderman"]
+    status: cited
+  - id: gate.pumpkin.never_wear
+    title: No carved pumpkin is worn
+    rule: "The pumpkin mask covers the view a pixel agent depends on."
+    removes_tags: [wear_pumpkin]
+    predicate: core.always
+    fact_ids: []
+    source_urls: ["https://minecraft.wiki/w/Carved_Pumpkin"]
+    status: recommendation
+
+  # --- weapons and neutral mobs ----------------------------------------------------------
+  - id: gate.weapon.no_sword
+    title: No sword anywhere (axe only)
+    rule: "Swords sweep and anger zombified-piglin groups; the weapon is a stone (or iron) axe."
+    removes_tags: [sword]
+    removes_skills: ["*.craft_sword*", "*.equip_sword*"]
+    predicate: core.always
+    fact_ids: [melee.axe_no_sweep, zombified_piglin.group_anger, axe.stone.damage]
+    source_urls: ["https://minecraft.wiki/w/Melee_attack", "https://minecraft.wiki/w/Zombified_Piglin"]
+    status: cited
+  - id: gate.zpiglin.no_fireball_deflect
+    title: Never deflect a fireball toward zombified piglins
+    rule: "No fireball deflection while a zombified piglin is in view."
+    removes_tags: [deflect_fireball]
+    applies_in: ["minecraft:the_nether"]
+    predicate: gates.zombified_piglin_in_view
+    fact_ids: [zombified_piglin.group_anger]
+    source_urls: ["https://minecraft.wiki/w/Zombified_Piglin"]
+    status: cited
+  - id: gate.piglin.gold_before_view
+    title: Gold armour on before any piglin is in view
+    rule: "In the Nether, nothing that approaches piglins is offered until a gold armour piece (boots) is verified worn."
+    removes_tags: [approach_piglins, barter, enter_bastion]
+    applies_in: ["minecraft:the_nether"]
+    predicate: gates.gold_armour_not_verified
+    fact_ids: [piglin.gold_armour_neutral]
+    source_urls: ["https://minecraft.wiki/w/Piglin"]
+    status: cited
+  - id: gate.piglin.no_container_or_gold_near
+    title: No chest or gold disturbance within 16 blocks of piglins unless walled in
+    rule: "No chest opened and no gold block, chest or nether gold ore broken within 16 blocks of piglins unless the agent is walled in (no line of sight for chests; breaking angers regardless of sight)."
+    removes_tags: [open_chest, break_gold_block, break_chest, mine_nether_gold]
+    exceptions: []
+    applies_in: ["minecraft:the_nether"]
+    predicate: gates.piglin_within_16_not_walled
+    fact_ids: [piglin.gold_anger_radius, piglin.chest_open_angers_viewers, nether_gold_ore.mining_angers_piglins]
+    source_urls: ["https://minecraft.wiki/w/Piglin", "https://minecraft.wiki/w/Nether_Gold_Ore"]
+    status: cited
+  - id: gate.piglin.never_hit
+    title: Never hit a piglin
+    rule: "A hit piglin never barters again and turns the area hostile; no attack option may target a piglin."
+    removes_tags: [attack_piglin]
+    applies_in: ["minecraft:the_nether"]
+    predicate: core.always
+    fact_ids: [piglin.hit_stops_bartering]
+    source_urls: ["https://minecraft.wiki/w/Piglin"]
+    status: cited
+  - id: gate.bastion.stables_skip
+    title: Stables are skipped
+    rule: "A bastion classified as Stables from outside (three ramparts) is left."
+    removes_tags: [enter_bastion, loot_bastion]
+    applies_in: ["minecraft:the_nether"]
+    predicate: gates.bastion_is_stables
+    fact_ids: [bastion.types, bastion.gold_blocks]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Looting_a_bastion_remnant", "https://mcsr.miraheze.org/wiki/Bastion_routing"]
+    status: recommendation
+  - id: gate.bastion.no_treasure_room
+    title: Never enter the treasure room
+    rule: "At Housing or Treasure take only gold reachable without descending among piglins; never enter the treasure room."
+    removes_tags: [enter_treasure_room]
+    removes_skills: ["nether.*treasure_room*"]
+    applies_in: ["minecraft:the_nether"]
+    predicate: core.always
+    fact_ids: [bastion.gold_blocks]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Looting_a_bastion_remnant"]
+    status: recommendation
+  - id: gate.wither_skeleton.no_trades
+    title: Never trade hits with wither skeletons
+    rule: "Wither skeletons are excluded by the 2-high doorway; no melee exchange with one is offered."
+    removes_tags: [melee_wither_skeleton]
+    applies_in: ["minecraft:the_nether"]
+    predicate: gates.wither_skeleton_in_reach
+    fact_ids: [wither_skeleton.height]
+    source_urls: ["https://minecraft.wiki/w/Wither_Skeleton"]
+    status: cited
+  - id: gate.blaze.doorway_only
+    title: Fight blazes only from the 1-wide, 2-high bunker
+    rule: "Blaze combat is offered only from the spawner bunker geometry (doorway 1 wide, 2 high, 1-2 blocks from the spawner)."
+    removes_tags: [fight_blaze_open]
+    applies_in: ["minecraft:the_nether"]
+    predicate: gates.not_in_blaze_bunker
+    fact_ids: [blaze.attack_cycle, blaze.fireball_damage_easy, fire_resistance.blocks_blaze_fireball]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Exploring_a_Nether_fortress", "https://minecraft.wiki/w/Tutorial:Combat"]
+    status: recommendation
+    conservative: "Budget 5 per fireball and assume fire resistance does not stop fireballs (V03, V04)."
+  - id: gate.golem.pillar_first
+    title: Golem only from a pre-built pillar
+    rule: "Attacking an iron golem is offered only while standing on a pillar of the safe height built before the first hit."
+    removes_tags: [attack_golem]
+    applies_in: ["minecraft:overworld"]
+    predicate: gates.not_on_safe_golem_pillar
+    fact_ids: [golem.safe_pillar_height, golem.cannot_attack_above]
+    source_urls: ["https://minecraft.wiki/w/Iron_Golem"]
+    status: conflicting
+    conservative: "Pillar height 4 until V13 is validated."
+
+  # --- terrain, lava, falls ----------------------------------------------------------------
+  - id: gate.dig.never_straight_down
+    title: No digging straight down
+    rule: "Descents are staircases, water columns or pillars dug from the top; never a 1x1 shaft under the player."
+    removes_tags: [dig_down_1x1]
+    predicate: core.always
+    fact_ids: [fall.lethal_distance, caves.lava_flood_y_range]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Hardcore_mode"]
+    status: cited
+  - id: gate.dig.never_underfoot_or_overhead
+    title: Never break the block underfoot or overhead
+    rule: "No option breaks the block the player stands on or the block above the head (falls, gravel, lava)."
+    removes_tags: [break_block_underfoot, break_block_overhead]
+    predicate: core.always
+    fact_ids: [fall.lethal_distance, lava.contact]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Hardcore_mode"]
+    status: cited
+  - id: gate.edge.sneak_near_edge
+    title: Sneak within 2 blocks of any edge
+    rule: "Within the risk-policy edge margin (default 2 blocks) of a drop deeper than the voluntary-drop limit or of lava, only sneaking movement is offered."
+    removes_tags: [unsneaked_move_near_edge, sprint]
+    predicate: gates.near_edge
+    fact_ids: [fall.damage_formula, lava.contact]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Nether_survival", "https://minecraft.wiki/w/Tutorial:Hardcore_mode"]
+    status: cited
+  - id: gate.lava.no_fight_with_lava_behind
+    title: Never fight with lava behind
+    rule: "No combat option while lava is within the lava margin behind the player."
+    removes_tags: [melee, combat]
+    predicate: gates.lava_behind
+    fact_ids: [lava.contact, lava.destroys_items]
+    source_urls: ["https://minecraft.wiki/w/Lava"]
+    status: cited
+  - id: gate.lava.fire_res_first
+    title: Fire resistance before lava-adjacent tasks (when a potion is held)
+    rule: "In the Nether, if a fire resistance potion is held but not active, lava-adjacent tasks wait until it is drunk."
+    removes_tags: [lava_adjacent]
+    applies_in: ["minecraft:the_nether"]
+    predicate: gates.fire_res_held_not_active
+    fact_ids: [lava.contact]
+    source_urls: ["https://minecraft.wiki/w/Lava"]
+    status: cited
+  - id: gate.nether.walled_crossings
+    title: Cross lava only on walled bridges, sneaking
+    rule: "Open lava is crossed only on cobblestone bridges with side walls, sneaking; travel otherwise tunnels at a fixed Y above the lava sea in a 2-wide trench."
+    removes_tags: [cross_open_lava_unwalled, tunnel_1x2_plain]
+    applies_in: ["minecraft:the_nether"]
+    predicate: core.always
+    fact_ids: [nether.lava_sea_y, lava.contact]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Nether_survival"]
+    status: cited
+  - id: gate.boat.untested_drop
+    title: No boat descents at untested heights
+    rule: "Boat-fall immunity is relied on only at heights validated safe (V14)."
+    removes_tags: [boat_drop]
+    predicate: gates.boat_drop_height_untested
+    fact_ids: [boat.fall_immunity_exceptions]
+    source_urls: ["https://minecraft.wiki/w/Boat"]
+    status: untested
+    conservative: "No height is trusted until V14 runs."
+
+  # --- portal casting ------------------------------------------------------------------------
+  - id: gate.portal.scaffold_not_wood
+    title: Portal scaffolding is dirt or stone, never wood
+    rule: "Blocks placed within reach of lava are non-flammable (dirt, cobblestone, stone)."
+    removes_tags: [place_flammable_near_lava]
+    applies_in: ["minecraft:overworld"]
+    predicate: gates.lava_within_reach
+    fact_ids: [fluid.mixing]
+    source_urls: ["https://minecraft.wiki/w/Nether_portal", "https://minecraft.wiki/w/Fire"]
+    status: cited
+  - id: gate.portal.water_before_lava
+    title: Water before lava, never only underneath
+    rule: "A lava bucket is emptied into a frame cell only when water is already in or beside the target cell, and never when water sits only underneath it."
+    removes_tags: [place_lava_frame_cell]
+    applies_in: ["minecraft:overworld"]
+    predicate: gates.frame_cell_water_not_ready
+    fact_ids: [fluid.mixing, portal.bucket_cast_order]
+    source_urls: ["https://minecraft.wiki/w/Fluid#Mixing"]
+    status: untested
+    conservative: "Mine and recast cobblestone/stone results (V01)."
+
+  # --- shelters and banking ----------------------------------------------------------------------
+  - id: gate.shelter.geometry
+    title: Shelters are 2 blocks thick or have a 3x3 interior
+    rule: "1x1 / 1x2 seal-ins are not offered (corner hits, MC-2310)."
+    removes_tags: [shelter_1x1]
+    predicate: core.always
+    fact_ids: [bug.mc2310_corner_hits]
+    source_urls: ["https://mojira.dev/MC-2310"]
+    status: untested
+    conservative: "Assume corner hits happen in 1.16.1 (V15)."
+  - id: gate.bank.sealed_near_respawn_only
+    title: Irreplaceables go only into a sealed chest beside the active respawn point
+    rule: "Storing irreplaceable items is offered only into a chest inside a sealed shell beside the active respawn point (INV-A)."
+    removes_tags: [store_irreplaceables]
+    predicate: gates.container_not_sealed_near_respawn
+    fact_ids: [items.despawn_ticks_loaded, lava.destroys_items]
+    source_urls: ["https://minecraft.wiki/w/Tutorial:Nether_survival"]
+    status: recommendation
+    encodes_rejections: [RC-S5]

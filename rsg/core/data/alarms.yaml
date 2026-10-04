@@ -1,0 +1,90 @@
+# Watchdog alarms (frame rate). Pause tier: press Esc (PauseController) and let the planner
+# decide with the world frozen. Realtime tier: run the scripted reflex instead.
+# Source: reports/Minecraft safe completion strategies.md, end of "Half of deaths happen in
+# the bastion" (health down by 4+ within 1 s, 'Creeper hisses' / 'Blaze shoots' subtitles,
+# lava particles in view) and the design report's reflex set (retreat and eat, water-bucket
+# save, lava and ledge guard, breath avoidance).
+# Subtitle triggers use language KEYS; the rendered English text is read from the user's jar
+# (assets/minecraft/lang/en_us.json) at run time, never from recall.
+version: "1.16.1"
+alarms:
+  - id: alarm.health_drop
+    title: Health down by the risk-policy drop (default 4) within the window (default 1 s)
+    trigger: {kind: health_drop, params: {risk_field_hp: alarm_health_drop_hp, risk_field_window: alarm_window_s}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Tutorial:Hardcore_mode"
+    status: recommendation
+  - id: alarm.creeper_hiss
+    title: Creeper fuse subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.creeper.primed}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.creeper_evade
+    source_url: "https://minecraft.wiki/w/Creeper"
+    status: cited
+    notes: "Evade = shield toward it, one block between at foot level, or walk 7+ blocks away."
+  - id: alarm.blaze_shoots
+    title: Blaze shooting subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.blaze.shoot}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.break_line_of_sight
+    source_url: "https://minecraft.wiki/w/Blaze"
+    status: cited
+  - id: alarm.ghast_shoots
+    title: Ghast shooting subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.ghast.shoot}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.break_line_of_sight
+    source_url: "https://minecraft.wiki/w/Ghast"
+    status: recommendation
+  - id: alarm.lava_in_view
+    title: Lava or lava particles within the lava margin
+    trigger: {kind: hazard, params: {hazard: lava, risk_field_blocks: lava_avoid_margin_blocks}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.lava_ledge_guard
+    source_url: "https://minecraft.wiki/w/Lava"
+    status: cited
+  - id: alarm.on_fire
+    title: Fire overlay visible
+    trigger: {kind: overlay, params: {overlay: on_fire}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.extinguish
+    source_url: "https://minecraft.wiki/w/Fire"
+    status: recommendation
+    notes: "Overworld/End: water bucket at the feet. Nether: step off the fire, drink fire resistance if held."
+  - id: alarm.falling
+    title: Uncontrolled fall (F3 Y dropping, no ground)
+    trigger: {kind: falling, params: {min_blocks: 4}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.water_bucket_save
+    source_url: "https://minecraft.wiki/w/Damage"
+    status: recommendation
+  - id: alarm.low_air
+    title: Air bubbles low
+    trigger: {kind: air_below, params: {bubbles: 4}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.breath_avoidance
+    source_url: "https://minecraft.wiki/w/Damage"
+    status: recommendation
+  - id: alarm.low_health
+    title: Health below the retreat threshold
+    trigger: {kind: health_below, params: {risk_field_hp: retreat_health_hp}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Food"
+    status: recommendation
+  - id: alarm.enderman_provoked
+    title: Enderman provoked (scream subtitle or stare detection)
+    trigger: {kind: subtitle, params: {key: subtitles.entity.enderman.stare}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.enderman_water_or_roof
+    source_url: "https://minecraft.wiki/w/Enderman"
+    status: untested
+    notes: "Key to be confirmed against the jar's en_us.json by rsg.validation; the reflex is water at the feet (Overworld/End) or a 2-high roof."
+  - id: alarm.dragon_breath
+    title: Standing in dragon breath / fireball cloud
+    trigger: {kind: detection, params: {cls_prefix: hazard.dragon_breath, blocks: 1}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.breath_avoidance
+    source_url: "https://minecraft.wiki/w/Ender_Dragon"
+    status: recommendation

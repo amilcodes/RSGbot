@@ -1,0 +1,138 @@
+# Claims that must never re-enter phase cards, prompts, gates or skills.
+#   guide_error        community statements contradicted by better sources (validation fact V16)
+#   corrupted_value    numbers corrupted in transmission (e.g. an LLM-summarised table)
+#   superseded_design  design-report items replaced by the safe-completion playbook for the
+#                      consistency goal / pause tier (see docs/ARCHITECTURE.md, Authority)
+# lint_patterns are regexes run by rsg.core.knowledge.lint_text_against_rejected_claims over
+# every phase card (rsg.knowledge tests) and the strategist protocol block (rsg.strategist tests).
+version: "1.16.1"
+rejected_claims:
+  - id: RC-G1
+    kind: guide_error
+    claim: "The portal room is at most five corridors from the stronghold entrance."
+    appears_in: "https://minecraft.wiki/w/Tutorial:Defeating_the_ender_dragon"
+    correction: "The portal room never generates within five rooms of the start; it is exactly six rooms away 38.67% of the time and within ten rooms more than 90% of the time. Search depth limit is 10."
+    authority: "https://minecraft.wiki/w/Stronghold"
+    corrected_fact_ids: [stronghold.portal_room_distance]
+    lint_patterns:
+      - "(?i)(at most|no more than|within) (five|5) (corridors|rooms) (from|of) the (entrance|start)"
+  - id: RC-G2
+    kind: guide_error
+    claim: "The dragon's perch chance rises the farther away the player stands."
+    appears_in: "https://github.com/Metacor/Minecraft-Speedrun-Guide"
+    correction: "Perch probability is 1/(3 + crystals alive) at each path end regardless of distance; distance only lowers the strafe odds."
+    authority: "https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics"
+    corrected_fact_ids: [dragon.perch_probability]
+    lint_patterns:
+      - "(?i)perch(ing)? (chance|probability|odds) (rises|increases|goes up|is higher)[^.]{0,40}(distance|farther|further|away)"
+      - "(?i)(farther|further) (away|out)[^.]{0,40}(more likely|higher chance|better odds)[^.]{0,20}perch"
+  - id: RC-G3
+    kind: guide_error
+    claim: "Travel east or west to find a fortress."
+    appears_in: "https://minecraft.wiki/w/Tutorial:Speedrun"
+    correction: "Since 1.16 fortresses generate evenly in every direction; search the positive-positive quadrant first, then the other inner quadrants, then step out 432 blocks."
+    authority: "https://minecraft.wiki/w/Nether_Fortress"
+    corrected_fact_ids: [nether.fortress_generation_direction_independent]
+    lint_patterns:
+      - "(?i)(travel|go|head)[^.]{0,20}\\b(east|west)\\b[^.]{0,30}fortress"
+  - id: RC-C1
+    kind: corrupted_value
+    claim: "Ender pearls barter at a weight of 40 of 469."
+    appears_in: "automated fetch of https://minecraft.wiki/w/Bartering recorded in the research notes"
+    correction: "1.16.1 pays 4-8 pearls at 20 of 423 per ingot; 1.16.2+ pays 2-4 at 10 of 459. 40/469 matches no version."
+    authority: "https://minecraft.wiki/w/Bartering/Outdated_loot_tables"
+    corrected_fact_ids: [barter.pearl.weight, barter.total_weight, barter.pearl.weight_corrupted_40_of_469]
+    lint_patterns:
+      - "40\\s*(/|of|out of)\\s*469"
+  - id: RC-S1
+    kind: superseded_design
+    claim: "Seven smelted iron is the Overworld iron target."
+    appears_in: "reports/Minecraft RSG AI agent design.md, Route policy"
+    correction: "Eight iron: bucket 3, flint and steel 1, iron pickaxe 3, shield 1."
+    authority: "reports/Minecraft safe completion strategies.md, Overworld: eight iron, a shield and a twelve-minute deadline"
+    corrected_fact_ids: [kit.iron_ingots]
+    lint_patterns:
+      - "(?i)\\b(seven|7) (smelted )?iron\\b"
+  - id: RC-S2
+    kind: superseded_design
+    claim: "The consistency run is a 20-40 minute run inside a 60-minute cap."
+    appears_in: "reports/Minecraft RSG AI agent design.md, 'Consistently' and 'sub-10'; Route policy"
+    correction: "Pause tier budget is 45-90 minutes IGT with a declared 90-minute cap; the 60-minute cap and 20-40 minute median apply to the realtime tier only."
+    authority: "reports/Minecraft safe completion strategies.md, The playbook"
+    lint_patterns:
+      - "(?i)\\b20\\s*(to|-)\\s*40[- ]minute"
+  - id: RC-S3
+    kind: superseded_design
+    claim: "Detonate beds from behind a shield block."
+    appears_in: "reports/Minecraft RSG AI agent design.md, Route policy"
+    correction: "Shields do not block bed blasts before 1.19.3; the cover must be an obsidian block between player and pillow, verified before use."
+    authority: "reports/Minecraft safe completion strategies.md, The End; https://minecraft.wiki/w/Shield"
+    corrected_fact_ids: [shield.blocks_bed_explosion, bed.blast_shield_block]
+    lint_patterns:
+      - "(?i)behind (a |the )?shield( block)?"
+      - "(?i)shield (blocks|protects against|stops) (the )?bed"
+  - id: RC-S4
+    kind: superseded_design
+    claim: "Four beds kill the dragon without destroying the crystals; crystals and bow are only the fallback."
+    appears_in: "reports/Minecraft RSG AI agent design.md, Route policy"
+    correction: "Shoot all ten crystals first, then attack only a perched dragon (axe to the head, optional obsidian-shielded bed)."
+    authority: "reports/Minecraft safe completion strategies.md, The End: shoot ten crystals, then hit a dragon that is sitting still"
+    corrected_fact_ids: [dragon.crystal_heal, dragon.perch_probability, dragon.sitting_takeoff_damage]
+    lint_patterns:
+      - "(?i)without (destroying|breaking|shooting|killing) (the |any )?crystals"
+      - "(?i)crystals (and bow )?(are|as) (only )?(the )?fallback"
+  - id: RC-S5
+    kind: superseded_design
+    claim: "Supervisor invariant: critical items always stay in the inventory."
+    appears_in: "reports/Minecraft RSG AI agent design.md, Memory, skill learning and recovery"
+    correction: "Written for keepInventory. Under legal rules irreplaceable items are in the inventory or in a sealed chest beside the active respawn point, never in one unprotected container (INV-A), and finished objectives are banked before each risky leg (INV-C)."
+    authority: "reports/Minecraft safe completion strategies.md, Half of deaths happen in the bastion (cross-cutting rules)"
+    lint_patterns:
+      - "(?i)(critical|valuable|irreplaceable) items (must )?(always )?stay in the inventory"
+      - "(?i)never (store|put) (them|items|valuables) in (a |any )?chest"
+  - id: RC-S6
+    kind: superseded_design
+    claim: "The game never pauses, so thinking always happens in real time."
+    appears_in: "reports/Minecraft RSG AI agent design.md, Memory, skill learning and recovery; Speedrun.com would reject any AI run"
+    correction: "Default pause tier: legal pauses (not counted in IGT unless the run is under 13 minutes) freeze the world while the planner thinks; the realtime tier keeps safe-idle behaviour and scripted reflexes."
+    authority: "reports/Minecraft safe completion strategies.md, A reflex-free route and a legal pause"
+    corrected_fact_ids: [game.menu_freezes_world, rules.retime_threshold_minutes]
+    lint_patterns:
+      - "(?i)(the )?game never pauses"
+  - id: RC-S7
+    kind: superseded_design
+    claim: "A learned 20 Hz visuomotor policy is a precondition for consistent completion."
+    appears_in: "reports/Minecraft RSG AI agent design.md, The motor layer decides Minecraft RSG"
+    correction: "For the pause tier the precondition is perception (overlay parsing + detector) and slow verified primitives (Track A); the learned policy belongs to the realtime tier (Track B)."
+    authority: "reports/Minecraft safe completion strategies.md, The earlier conclusion narrows, and splits in two"
+  - id: RC-S8
+    kind: superseded_design
+    claim: "A barter route needs on the order of 40 to 65 ingots for 12 pearls."
+    appears_in: "reports/Minecraft RSG AI agent design.md, Route policy"
+    correction: "12 pearls need 44 ingots at the median, 97 for 90% and 116 for 95% (14 pearls: 52 / 107 / 128); numbers come from rsg.calculators."
+    authority: "reports/Minecraft safe completion strategies.md, Pearls"
+    lint_patterns:
+      - "(?i)40 to 65 ingots"
+  - id: RC-S9
+    kind: superseded_design
+    claim: "Measure the stronghold with two throws and a 17.5-block sidestep."
+    appears_in: "speedrun practice; reports/Minecraft RSG AI agent design.md, Route policy ('throws two eyes')"
+    correction: "Read position and yaw from F3, align at FOV 30 by move-pause-check, throw again after a ~300-block baseline, add a confirmation throw within ~150 blocks and a final sinking throw (3-5 throws, 14 eyes)."
+    authority: "reports/Minecraft safe completion strategies.md, Exit and stronghold"
+    corrected_fact_ids: [triangulation.error_example, eyes.budget]
+    lint_patterns:
+      - "(?i)17\\.5[- ]block (sidestep|offset)"
+  - id: RC-S10
+    kind: superseded_design
+    claim: "Pearl onto the End island / pearl travel in the safe route."
+    appears_in: "speedrun practice (fast mode)"
+    correction: "The safe route never pearls over the void; it sneak-bridges west along Z = 0 or staircases up the west side. Pearl travel is a fast-mode item only."
+    authority: "reports/Minecraft safe completion strategies.md, The End; https://minecraft.wiki/w/Tutorial:Hardcore_mode"
+    lint_patterns:
+      - "(?i)pearl (to|onto|over to) the (main )?island"
+  - id: RC-S11
+    kind: superseded_design
+    claim: "A Jev-like fast decision model controls the body at the motor base."
+    appears_in: "user's second guess, reports/Minecraft RSG AI agent design.md, One of your two guesses survives"
+    correction: "The arbiter is optional, the coded scheduler is the default, and a Jev-style model never sits at the motor base (text-only, 70-500 ms, ~10% flips on identical input)."
+    authority: "reports/Minecraft RSG AI agent design.md, One of your two guesses survives the evidence"

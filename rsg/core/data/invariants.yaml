@@ -1,0 +1,58 @@
+# Supervisor invariants (code predicates evaluated at 1 Hz; models cannot change them).
+# Source: reports/Minecraft safe completion strategies.md, "Half of deaths happen in the
+# bastion" (four cross-cutting rules) and "Put knowledge in gates and tables"; the
+# legal-rules banking invariant REPLACES the design report's keepInventory-era invariant
+# (rejected claim RC-S5). rsg.supervisor registers every `check` predicate.
+version: "1.16.1"
+invariants:
+  - id: INV-A
+    title: Irreplaceables are banked or carried, never in one unprotected container
+    rule: "Irreplaceable items (pearls, rods, powder, eyes, fire-resistance potions) are either in the inventory or in a sealed chest beside the active respawn point; never in a single unprotected container."
+    check: supervisor.inv_irreplaceables_protected
+    on_violation: "Force skill survival.bank_or_retrieve (move items into the sealed chest beside the respawn point, or carry them)."
+    source_url: "https://minecraft.wiki/w/Item_(entity)"
+    status: recommendation
+    supersedes: [RC-S5]
+  - id: INV-B
+    title: Eyes go into frames the moment both halves exist
+    rule: "In the portal room, once eyes are held and frames are visible, fill all but one frame at once."
+    check: supervisor.inv_eyes_into_frames
+    on_violation: "Preempt to skill endgame.fill_frames_but_one."
+    source_url: "https://github.com/Metacor/Minecraft-Speedrun-Guide"
+    status: recommendation
+  - id: INV-C
+    title: Finished objectives are banked before each risky leg
+    rule: "Before the fortress leg, pearls and spare potions go into a chest inside a cobblestone shell at the Nether-side portal (keep one fire resistance for the bunker)."
+    check: supervisor.inv_banked_before_risky_leg
+    on_violation: "Block the risky leg's options; force skill survival.bank_objectives."
+    source_url: "https://minecraft.wiki/w/Tutorial:Nether_survival"
+    status: recommendation
+    supersedes: [RC-S5]
+  - id: INV-D
+    title: Respawn point and spare kit at each base
+    rule: "A bed is clicked and 'Respawn point set' is read, and a spare-kit chest is placed, at each base: before the portal, at the stronghold, and before the last eye."
+    check: supervisor.inv_respawn_and_spare_kit
+    on_violation: "Block phase exit; force skills survival.set_respawn and survival.place_spare_kit."
+    source_url: "https://minecraft.wiki/w/Bed"
+    status: recommendation
+  - id: INV-E
+    title: Eat policy
+    rule: "Eat when hunger is 17 or below and health is not full; top up (hunger >= 18, high-saturation food) before any fight."
+    check: supervisor.inv_eat_policy
+    on_violation: "Preempt to skill survival.eat (REFLEX priority if health is dropping)."
+    source_url: "https://minecraft.wiki/w/Food"
+    status: cited
+  - id: INV-F
+    title: Shelter geometry
+    rule: "Every seal-in shelter is two blocks thick or has a 3x3 interior (MC-2310 corner hits)."
+    check: supervisor.inv_shelter_geometry
+    on_violation: "Extend the shelter (skill survival.reinforce_shelter) before resting in it."
+    source_url: "https://mojira.dev/MC-2310"
+    status: recommendation
+  - id: INV-G
+    title: Goal and next milestone restated on every strategist call
+    rule: "Every strategist request restates the top-level goal and the next milestone (enforced by rsg.core.strategist.StrategistRequest)."
+    check: supervisor.inv_goal_restated
+    on_violation: "Drop the request and rebuild the context."
+    source_url: "https://x.com/ValsAI/status/2099975438886207798"
+    status: recommendation

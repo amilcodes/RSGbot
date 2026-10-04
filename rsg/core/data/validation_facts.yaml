@@ -1,0 +1,323 @@
+# The 21 facts the playbook leans on that are conflicting or untested in the research notes.
+# Source: reports/Minecraft safe completion strategies.md, "Twenty-one facts need a 1.16.1
+# test world". Each row is implemented as one scenario in rsg.validation (VALIDATION role,
+# commands allowed, never in a ruleset run). Running a scenario writes a ValidationResult
+# overlay (data/validation_results/) that flips the linked facts to validated/conflicting.
+# Until then gates use each fact's conservative branch.
+version: "1.16.1"
+validation_facts:
+  - id: V01
+    title: Bucket-portal placement order
+    finding: No text source gives a block-by-block order; the 10-trip / 4-water candidate sequence is the research team's and untested.
+    why: Nether entry on every seed.
+    test:
+      setup: Validation world, Easy, lava pool of >= 10 sources, water source nearby, kit with buckets and dirt/stone scaffolding.
+      procedure: Run the scripted cast (rsg.skills.portal) 50 times at fresh pools; mine and recast on cobblestone/stone results.
+      measured: Obsidian vs cobblestone vs stone outcomes per placement; seconds per complete frame.
+      pass_criterion: ">= 99% of casts complete within 180 s after retries; failure modes catalogued."
+      sample_size: "50 casts"
+    fact_ids: [portal.bucket_cast_order, fluid.mixing]
+    status: untested
+    sources: ["https://minecraft.wiki/w/Tutorial:Nether_portals", "https://github.com/Metacor/Minecraft-Speedrun-Guide"]
+    conservative_branch: Mine and recast any cobblestone/stone result; time-box the cast and fall back to cave lava / ruined portal.
+    scenario_ref: rsg.validation.scenarios.v01_bucket_portal
+  - id: V02
+    title: Shield item against bed and anchor blasts
+    finding: Not blocked before 1.19.3 per the changelog; whether crystal blasts are blocked is unconfirmed.
+    why: A wrong assumption is lethal.
+    test:
+      setup: Validation world (End and Nether), Easy, player at full health with a shield.
+      procedure: Detonate a bed at 2 blocks with the shield raised, then behind obsidian; repeat for an end crystal.
+      measured: Hearts lost per configuration.
+      pass_criterion: Damage matches the explosion calculator within 1 HP for each configuration.
+      sample_size: "5 detonations per configuration"
+    fact_ids: [shield.blocks_bed_explosion, shield.blocks_crystal_explosion]
+    status: untested
+    sources: ["https://minecraft.wiki/w/Shield"]
+    conservative_branch: Assume the shield blocks neither bed nor crystal blasts; only an obsidian block counts as cover.
+    scenario_ref: rsg.validation.scenarios.v02_shield_vs_blasts
+  - id: V03
+    title: Projectile damage on Easy
+    finding: Blaze fireball listed as 3.5 on one page and 5 on another; drowned trident 8 or 9 on Normal; projectile difficulty scaling before 1.19.4 unverified.
+    why: Sets the fortress health budget.
+    test:
+      setup: Validation world on Easy and on Normal; summoned blaze and drowned at fixed range.
+      procedure: Take single hits of each projectile with no armour; read hearts.
+      measured: HP lost per hit per difficulty.
+      pass_criterion: Values recorded with >= 5 samples each; facts flipped to validated with the measured numbers.
+      sample_size: "5 hits per projectile per difficulty"
+    fact_ids: [blaze.fireball_damage_easy, drowned.trident_damage_normal, damage.projectiles_scaled_by_easy]
+    status: conflicting
+    sources: ["https://minecraft.wiki/w/Blaze", "https://minecraft.wiki/w/Damage/Mobs"]
+    conservative_branch: Budget 5 for a blaze fireball and Normal values for every projectile.
+    scenario_ref: rsg.validation.scenarios.v03_projectile_damage
+  - id: V04
+    title: Fire resistance against blaze fireballs
+    finding: The potion page says immune and the hardcore tutorial implies it; one automated summary said no protection; melee is not covered either way.
+    why: Whether the potion makes the bunker fight safe.
+    test:
+      setup: Validation world, Easy, fire resistance active, blaze spawner.
+      procedure: Stand under full volleys with the effect active; separately take a melee hit.
+      measured: HP lost from fireballs and from melee with the effect active.
+      pass_criterion: Fireball damage with the effect recorded (expected 0); melee still damages.
+      sample_size: "3 volleys"
+    fact_ids: [fire_resistance.blocks_blaze_fireball, fire_resistance.blocks_blaze_melee]
+    status: conflicting
+    sources: ["https://minecraft.wiki/w/Fire_Resistance", "https://minecraft.wiki/w/Tutorial:Hardcore_mode"]
+    conservative_branch: Assume fire resistance does not stop fireballs or melee; keep the doorway geometry and shield.
+    scenario_ref: rsg.validation.scenarios.v04_fire_res_vs_blaze
+  - id: V05
+    title: Dragon breath numbers
+    finding: 3 per second in the infobox, 6 per second in the tutorial and a runner's account; duration and radius also disagree.
+    why: How long the agent may stand in the cloud while hitting the head.
+    test:
+      setup: Validation End, Easy, dragon forced to perch.
+      procedure: Stand in the breath cloud with a timer; record hearts per second and the cloud footprint.
+      measured: HP per second, cloud radius, cloud duration.
+      pass_criterion: Rate and footprint recorded; fact flipped.
+      sample_size: "3 perches"
+    fact_ids: [dragon.breath_damage_per_second]
+    status: conflicting
+    sources: ["https://minecraft.wiki/w/Ender_Dragon", "https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics"]
+    conservative_branch: Budget 6 HP per second and step out of purple particles immediately.
+    scenario_ref: rsg.validation.scenarios.v05_dragon_breath
+  - id: V06
+    title: Bed damage to a perched dragon and the safe stance
+    finding: Practice-map figures of 45-60 are for a flying head; no source gives the perched figure or the safe standing block.
+    why: Perches needed and self-damage.
+    test:
+      setup: Validation End, Easy, crystals removed, dragon perched, obsidian block placed between stance and pillow.
+      procedure: Detonate one bed under the head from the obsidian stance; read the boss bar and own hearts.
+      measured: Dragon HP removed; player HP lost; stance geometry.
+      pass_criterion: Stance that costs the player <= 1 HP identified; damage recorded.
+      sample_size: "5 detonations"
+    fact_ids: [dragon.bed_damage_perched, bed.damage_fully_blocked]
+    status: untested
+    sources: ["https://minecraft.wiki/w/Tutorial:Defeating_the_ender_dragon", "https://www.youtube.com/watch?v=aGMLHXnD6Bc"]
+    conservative_branch: Plan axe-only perches (about 5 full-cooldown swings, four perches); the bed is optional.
+    scenario_ref: rsg.validation.scenarios.v06_bed_perched_dragon
+  - id: V07
+    title: Melee on an End crystal
+    finding: One guide says instant death regardless of armour; an analyst says only one damage because the blast is computed at the lower body.
+    why: Fallback when arrows run out.
+    test:
+      setup: Validation End, Easy, full health, crystal on a low block.
+      procedure: Punch the crystal behind a block and without a block.
+      measured: HP lost.
+      pass_criterion: Outcome recorded for both stances.
+      sample_size: "3 per stance"
+    fact_ids: [end_crystal.melee_outcome]
+    status: conflicting
+    sources: ["https://www.youtube.com/watch?v=aSk1xhRrAHY", "https://www.youtube.com/watch?v=6V2sQthCzOc"]
+    conservative_branch: Treat crystal melee as lethal; crystals are shot, never punched.
+    scenario_ref: rsg.validation.scenarios.v07_crystal_melee
+  - id: V08
+    title: Daytime bed click sets spawn; dusk ticks
+    finding: Daytime spawn-setting is dated to 1.15 without a 1.16.1 check; sleep window 12,523 vs 12,542; first outdoor spawns 13,000 vs 13,188.
+    why: Every respawn depends on it; the dusk deadline.
+    test:
+      setup: Fresh validation world, Easy.
+      procedure: Click a bed by day, read the message, die, observe the respawn; log the first tick a bed can be used and the first outdoor spawn tick.
+      measured: Respawn location; message text; tick values.
+      pass_criterion: Respawn at the bed after a daytime click; ticks recorded over 5 worlds.
+      sample_size: "5 worlds"
+    fact_ids: [bed.daytime_click_sets_spawn, daycycle.sleep_window_start_tick, daycycle.first_outdoor_spawn_tick]
+    status: conflicting
+    sources: ["https://minecraft.wiki/w/Bed", "https://minecraft.wiki/w/Daylight_cycle"]
+    conservative_branch: Rely on a bed only after reading 'Respawn point set'; dusk deadline at the earlier tick, sleeping attempted from the later.
+    scenario_ref: rsg.validation.scenarios.v08_bed_spawn_and_dusk
+  - id: V09
+    title: Entity-counter threshold
+    finding: About 30 entities per bastion, about 50 for Stables; the guide's sentence about M + C reads reversed against its own example; items and minecarts inflate the count.
+    why: Bastion detection and bearing.
+    test:
+      setup: 50 validation seeds with known bastion positions; the agent's own machine and settings.
+      procedure: Enter the Nether, read b - (M + C) at the chosen threshold, run the yaw sweep at FOV 30.
+      measured: True/false positives and bearing error.
+      pass_criterion: Threshold chosen with >= 90% true-positive and <= 10% false-positive rate; stored in the calibration store.
+      sample_size: "50 seeds"
+    fact_ids: [bastion.entity_counter_threshold]
+    status: untested
+    sources: ["https://github.com/Metacor/Minecraft-Speedrun-Guide", "https://www.youtube.com/watch?v=jvTfMLPnMSw"]
+    conservative_branch: Treat 10-25 as partial or false and re-test after moving 3-4 chunks.
+    scenario_ref: rsg.validation.scenarios.v09_entity_counter
+  - id: V10
+    title: Pie-chart spawner signal
+    finding: Thresholds differ by machine and scene; a treasure bastion's magma-cube spawner is a false positive; runners say it is not fully reliable.
+    why: Fortress and portal-room finding.
+    test:
+      setup: Validation worlds with known spawners; the agent's own machine.
+      procedure: Run the pie-ray procedure at several render distances; record whether the mob_spawner entry appears and its percentage.
+      measured: Detection rate and percentage distribution by distance.
+      pass_criterion: Calibrated percentages stored per machine and settings.
+      sample_size: "20 spawners"
+    fact_ids: [pie_chart.spawner_signal]
+    status: untested
+    sources: ["https://www.youtube.com/watch?v=iI8bntMXJzE", "https://github.com/Metacor/Minecraft-Speedrun-Guide"]
+    conservative_branch: Use the pie chart as a tie-breaker only, never as ground truth.
+    scenario_ref: rsg.validation.scenarios.v10_pie_chart
+  - id: V11
+    title: Eye target and sink rule in 1.16.1
+    finding: The chunk-centre target and the 12-block sink combine current text with the 1.19 history line.
+    why: Where to dig.
+    test:
+      setup: Validation world with a located stronghold (commands).
+      procedure: Throw eyes from known offsets around the starter chunk; record flight direction and rise/sink.
+      measured: Target point and sink distance.
+      pass_criterion: Target within 1 block of chunk-relative (8, 8); sink distance recorded.
+      sample_size: "20 throws"
+    fact_ids: [eye.target_chunk_offset, eye.sink_distance_blocks]
+    status: untested
+    sources: ["https://minecraft.wiki/w/Eye_of_Ender"]
+    conservative_branch: Confirm the chunk with a sinking eye before any digging.
+    scenario_ref: rsg.validation.scenarios.v11_eye_target
+  - id: V12
+    title: Booth bartering
+    finding: Throughput of 3-5 piglins is assumed; whether thrown items pass a 1-block window is undocumented; losses to baby piglins are unquantified.
+    why: Pearl rate and the 6-12 minute budget.
+    test:
+      setup: Practice bastion in the validation world, booth built by the skill.
+      procedure: Run 100 ingots through the booth.
+      measured: Pearls, time, items lost, piglins served.
+      pass_criterion: Throughput and loss recorded; booth skill passes >= 99% after retries.
+      sample_size: "100 ingots, 3 bastions"
+    fact_ids: [booth.barter_throughput]
+    status: untested
+    sources: ["https://minecraft.wiki/w/Bartering"]
+    conservative_branch: Budget the one-piglin rate (about 10 minutes per 100 ingots) and over-supply gold.
+    scenario_ref: rsg.validation.scenarios.v12_booth_barter
+  - id: V13
+    title: Golem pillar height
+    finding: The 2.75-block rule supports 3 blocks; a snippet says 4 or 5; reach arithmetic is marginal at 4.
+    why: Village iron without damage.
+    test:
+      setup: Validation village with an iron golem.
+      procedure: Fight from pillars of 3 and 4 blocks.
+      measured: Hits taken and landed per height.
+      pass_criterion: Height with zero hits taken and hits landing identified.
+      sample_size: "5 fights per height"
+    fact_ids: [golem.safe_pillar_height, golem.cannot_attack_above]
+    status: conflicting
+    sources: ["https://minecraft.wiki/w/Iron_Golem"]
+    conservative_branch: Use 4; if hits cannot land, drop the golem option.
+    scenario_ref: rsg.validation.scenarios.v13_golem_pillar
+  - id: V14
+    title: Boat fall immunity
+    finding: Fails at exactly 12, 13, 49 or 51 blocks in this version; runner lore reports other exceptions.
+    why: Cliff descents.
+    test:
+      setup: Validation world, tower with a drop column.
+      procedure: Drop in a boat from 5 to 60 blocks in 1-block steps.
+      measured: Damage taken per height.
+      pass_criterion: Full table of safe heights recorded.
+      sample_size: "56 drops"
+    fact_ids: [boat.fall_immunity_exceptions]
+    status: untested
+    sources: ["https://minecraft.wiki/w/Boat"]
+    conservative_branch: Never rely on boat fall immunity at an untested height.
+    scenario_ref: rsg.validation.scenarios.v14_boat_fall
+  - id: V15
+    title: Corner hits in a 1-by-1 cell
+    finding: The bug's affected list names 1.16 and 1.16.2-1.16.4 but not 1.16.1 explicitly.
+    why: Shelter design.
+    test:
+      setup: Validation world at night.
+      procedure: Seal in a 1x1 cell beside a zombie; then a 2-thick cell; then a 3x3 interior.
+      measured: Hits received per configuration.
+      pass_criterion: Configuration with zero hits identified.
+      sample_size: "5 minutes per configuration"
+    fact_ids: [bug.mc2310_corner_hits]
+    status: untested
+    sources: ["https://mojira.dev/MC-2310"]
+    conservative_branch: Shelters are 2 blocks thick or have a 3x3 interior.
+    scenario_ref: rsg.validation.scenarios.v15_corner_hits
+  - id: V16
+    title: Three guide statements against better sources
+    finding: Portal room 'at most five corridors' vs never within five rooms; perch chance 'rises with distance' vs only strafe odds change; 'travel east or west for fortresses' vs even generation since 1.16.
+    why: Search depth, waiting position, search direction.
+    test:
+      setup: Generated validation worlds; dragon fights in a validation End.
+      procedure: Count rooms from start to portal room on generated strongholds; log perch/strafe decisions by distance; log fortress bearings.
+      measured: Room counts, perch frequency by distance, fortress direction distribution.
+      pass_criterion: Better-source values confirmed; rejected claims stay out of phase cards (lint).
+      sample_size: "50 strongholds, 20 dragon fights, 100 seeds"
+    fact_ids: [stronghold.portal_room_distance, dragon.perch_probability, nether.fortress_generation_direction_independent]
+    status: conflicting
+    sources: ["https://minecraft.wiki/w/Stronghold", "https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics", "https://minecraft.wiki/w/Nether_Fortress"]
+    conservative_branch: Use the better sources (rejected_claims.yaml); the phase-card lint refuses the wrong statements.
+    scenario_ref: rsg.validation.scenarios.v16_guide_statements
+  - id: V17
+    title: Snowball-killed blazes drop rods
+    finding: Snowballs deal 3 damage to blazes; rod drops from snowball kills are not confirmed.
+    why: A no-melee fortress option.
+    test:
+      setup: Validation fortress spawner.
+      procedure: Kill 20 blazes with snowballs.
+      measured: Rods dropped.
+      pass_criterion: Drop rate consistent with 0.5 (or 0) recorded.
+      sample_size: "20 kills"
+    fact_ids: [blaze.snowball_kill_drops_rod]
+    status: untested
+    sources: ["https://minecraft.wiki/w/Blaze"]
+    conservative_branch: Do not plan rods from snowball kills.
+    scenario_ref: rsg.validation.scenarios.v17_snowball_blaze
+  - id: V18
+    title: Water trap on 1.16.1
+    finding: The author reports testing on 1.16 and later; no independent log for this version.
+    why: Alternative dragon method.
+    test:
+      setup: Validation End.
+      procedure: Build the trap once (obsidian with water on top high above the fountain); observe the dragon.
+      measured: Whether the dragon is caught and how long it takes.
+      pass_criterion: Outcome recorded.
+      sample_size: "3 builds"
+    fact_ids: [dragon.water_trap_works]
+    status: untested
+    sources: ["https://www.youtube.com/watch?v=dxGmt8_Vbgg"]
+    conservative_branch: Not used by the safe route.
+    scenario_ref: rsg.validation.scenarios.v18_water_trap
+  - id: V19
+    title: Stronghold ring radii
+    finding: The wiki gives 1,280-2,816; the research team's Monte Carlo used a 1,408-2,688 band from memory.
+    why: Exit-portal decision.
+    test:
+      setup: Generator code (cubiomes) and 200 generated validation worlds.
+      procedure: Measure first-ring stronghold distances; re-run the stronghold Monte Carlo with the measured band.
+      measured: Distance distribution.
+      pass_criterion: Band confirmed; calculator constants updated through a validation overlay.
+      sample_size: "200 worlds"
+    fact_ids: [stronghold.first_ring_radius]
+    status: conflicting
+    sources: ["https://minecraft.wiki/w/Stronghold", "https://github.com/Cubitect/cubiomes/blob/master/finders.c"]
+    conservative_branch: Use the wider 1,280-2,816 band.
+    scenario_ref: rsg.validation.scenarios.v19_stronghold_rings
+  - id: V20
+    title: Pause frame
+    finding: Whether F3+Esc in 1.16.1 freezes the world with a menu-free frame, and whether the ruleset accepts pause-to-think.
+    why: The whole pause regime.
+    test:
+      setup: Live 1.16.1 client on the agent's machine.
+      procedure: Capture frames across Esc and F3+Esc pauses; diff consecutive frames with the F3 text masked; move entities (falling sand, mobs) to confirm freezing.
+      measured: Frame difference while paused; menu presence; resume behaviour.
+      pass_criterion: World motion zero while paused; menu-free frame for F3+Esc; ruleset declares the pause tier.
+      sample_size: "50 pauses per variant"
+    fact_ids: [validation.pause_frame_f3esc, game.menu_freezes_world]
+    status: untested
+    sources: ["https://drive.google.com/file/d/1B-u0JLwNC352rSahJIglRKW8h90TRpNh/preview", "https://minecraft.wiki/w/Game_Menu"]
+    conservative_branch: Pause with the Esc menu (menu-occluded frame) and think on the last pre-pause frame.
+    scenario_ref: rsg.validation.scenarios.v20_pause_frame
+  - id: V21
+    title: Chest percentages taken from the current wiki
+    finding: Stronghold and golden-apple odds came from current pages through an automated summary and were not checked against 1.16.1 tables.
+    why: Minor loot decisions.
+    test:
+      setup: The user's 1.16.1 client jar (data pack inside it) or mcmeta 1.16.1-data.
+      procedure: Load the 1.16.1 loot-table JSON and recompute every chest percentage used by the route.
+      measured: Percentages from the 1.16.1 tables.
+      pass_criterion: All chest odds in data/facts come from 1.16.1 tables (calculated status) with the table path recorded.
+      sample_size: "all chest tables used"
+    fact_ids: [loot.chest_odds_source]
+    status: untested
+    sources: ["https://minecraft.wiki/w/Stronghold", "https://minecraft.wiki/w/Golden_Apple"]
+    conservative_branch: Use only the 1.16.1 loot JSON from the jar; never the current wiki tables.
+    scenario_ref: rsg.validation.scenarios.v21_loot_tables

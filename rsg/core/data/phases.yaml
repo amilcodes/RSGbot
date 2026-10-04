@@ -1,0 +1,329 @@
+# The nine phases of the safe route: exit gates, budgets, deadlines -> fallbacks.
+# Frozen core data consumed by the supervisor's milestone clock (rsg.supervisor).
+# Authority: the safe-completion playbook (reports/Minecraft safe completion strategies.md,
+# "The playbook" table and phase sections) for the consistency goal and the pause tier.
+# Budgets are the research team's estimates; deadlines are recommendations the supervisor
+# ENFORCES. Timed deadlines are code-owned IGT timers bound to a named fallback. The
+# strategist may move a threshold only inside `bounds`; it can never delete a deadline.
+# Condition predicates named supervisor.* must be registered by rsg.supervisor (its tests
+# assert coverage of every name in this file); core.* predicates are in rsg.core.predicates.
+version: "1.16.1"
+authority: "safe-completion playbook (pause tier, consistency goal); see docs/ARCHITECTURE.md#authority-and-precedence"
+source: "reports/Minecraft safe completion strategies.md, The playbook (phase table) and sections Overworld..The End"
+total_budget_minutes: [45, 90]
+anti_stall:
+  replan_after_expiries: 1          # 1st stall window without ledger progress -> forced re-plan
+  scripted_fallback_after_expiries: 2  # 2nd -> the phase's scripted fallback
+  abort_after_expiries: 3           # 3rd -> phase abort / route change
+  loop_same_call_failures: 3        # same skill + same args failing K times -> loop detected
+  position_window_s: 60.0           # position variance check window (IGT seconds) while moving
+  min_displacement_blocks: 4.0
+
+phases:
+  - id: overworld_kit
+    order: 1
+    title: Overworld and kit
+    exit_gate:
+      text: "Bucket, flint and steel, iron pickaxe, shield, stone axe, boat, bed, 64 cobblestone, food for an hour"
+      items:
+        - {item: "minecraft:bucket", min: 1, any_of: ["minecraft:water_bucket", "minecraft:lava_bucket"]}
+        - {item: "minecraft:flint_and_steel", min: 1}
+        - {item: "minecraft:iron_pickaxe", min: 1}
+        - {item: "minecraft:shield", min: 1}
+        - {item: "minecraft:stone_axe", min: 1, any_of: ["minecraft:iron_axe"]}
+        - {item: "tag:boats", min: 1}
+        - {item: "tag:beds", min: 1}
+        - {item: "minecraft:cobblestone", min: 64}
+      food_points_min: 245
+    budget_minutes: {total: [8, 14]}
+    stall_seconds: 120
+    death_prior_key: overworld
+    milestones: [ow.logs, ow.stone_pickaxe, ow.iron_8, ow.bucket, ow.flint_and_steel, ow.iron_pickaxe, ow.shield, ow.boat, ow.bed, ow.cobblestone_64, ow.food_hour, ow.kit_complete]
+    deadlines:
+      - id: ow.structure_box
+        phase: overworld_kit
+        kind: phase_minutes
+        threshold: 2.0
+        bounds: [1.0, 3.0]
+        condition: {name: supervisor.no_structure_chosen}
+        fallback: ow.go_structureless
+        text: "No structure chosen after 2 minutes of travel: go structureless."
+        source_url: "https://github.com/Metacor/Minecraft-Speedrun-Guide"
+        status: recommendation
+      - id: ow.iron_deadline
+        phase: overworld_kit
+        kind: igt_minutes
+        threshold: 8.0
+        bounds: [6.0, 9.0]
+        condition: {name: supervisor.no_iron_in_hand}
+        fallback: ow.staircase_y40_50
+        text: "No iron in hand by IGT minute 8: stop looking for caves and staircase to Y 40-50."
+        source_url: "https://minecraft.wiki/w/Iron_Ore?oldid=1768048"
+        status: recommendation
+        fact_ids: [ore.iron_y_range]
+      - id: ow.kit_deadline
+        phase: overworld_kit
+        kind: igt_minutes
+        threshold: 12.0
+        bounds: [10.0, 14.0]
+        condition: {name: supervisor.kit_incomplete}
+        fallback: core.forced_replan
+        text: "Kit incomplete at IGT minute 12: forced re-plan."
+        source_url: "https://minecraft.wiki/w/Tutorial:Speedrun"
+        status: recommendation
+      - id: ow.dusk
+        phase: overworld_kit
+        kind: day_time_tick
+        threshold: 12523
+        bounds: [12000, 12523]
+        condition: {name: supervisor.exposed_on_surface}
+        fallback: ow.sleep_or_seal_in
+        text: "Dusk is a hard gate: beds usable about 10:27 into a fresh world, monsters about 30 s later; sleep (5 s, sets spawn) or work underground sealed in."
+        source_url: "https://minecraft.wiki/w/Daylight_cycle"
+        status: conflicting
+        fact_ids: [daycycle.sleep_window_start_tick, daycycle.first_outdoor_spawn_tick]
+
+  - id: portal
+    order: 2
+    title: Portal
+    exit_gate:
+      text: "Lit portal, bed clicked beside it (Respawn point set read), spare-kit chest"
+      conditions:
+        - {name: supervisor.portal_lit}
+        - {name: supervisor.respawn_set_near, args: {anchor: ow_portal, max_blocks: 8}}
+        - {name: supervisor.spare_kit_chest_near, args: {anchor: ow_portal, max_blocks: 8}}
+    budget_minutes: {total: [2, 6]}
+    stall_seconds: 90
+    death_prior_key: overworld
+    milestones: [portal.lava_found, portal.frame_cast, portal.lit, portal.respawn_set, portal.spare_kit_chest, portal.entered_nether]
+    deadlines:
+      - id: portal.surface_lava
+        phase: portal
+        kind: phase_minutes
+        threshold: 3.0
+        bounds: [2.0, 4.0]
+        condition: {name: supervisor.no_surface_lava_found}
+        fallback: portal.cave_lava_y10
+        text: "No surface lava within 3 minutes: cast at cave lava, Y 10 or below."
+        source_url: "https://minecraft.wiki/w/Lava?oldid=1770765"
+        status: recommendation
+        fact_ids: [caves.lava_flood_y_range]
+
+  - id: nether_search
+    order: 3
+    title: Nether search
+    exit_gate:
+      text: "Gold boots on, bearing to a structure"
+      items:
+        - {item: "minecraft:golden_boots", min: 1, worn: true, any_of: ["minecraft:golden_helmet", "minecraft:golden_chestplate", "minecraft:golden_leggings"]}
+      conditions:
+        - {name: supervisor.structure_bearing_known}
+    budget_minutes: {total: [3, 6]}
+    stall_seconds: 90
+    death_prior_key: nether_before_structure
+    milestones: [nether.portal_walled, nether.gold_boots_on, nether.bastion_bearing, nether.fortress_bearing, nether.warped_forest_recorded]
+    deadlines:
+      - id: nether.quadrants_exhausted
+        phase: nether_search
+        kind: condition
+        condition: {name: supervisor.inner_quadrants_exhausted}
+        fallback: nether.step_out_432
+        text: "Four inner quadrants exhausted: step outward 432 blocks at a time."
+        source_url: "https://minecraft.wiki/w/Tutorial:Exploring_a_Nether_fortress"
+        status: recommendation
+        fact_ids: [nether.region_size, nether.no_fortress_inner_four]
+
+  - id: pearls
+    order: 4
+    title: Pearls
+    exit_gate:
+      text: "14 pearls (16 if eyes will be followed)"
+      items:
+        - {item: "minecraft:ender_pearl", min: 14, min_if_following_eyes: 16}
+    budget_minutes: {barter: [6, 12], endermen: [10, 20], total: [6, 20]}
+    stall_seconds: 120
+    death_prior_key: bastion
+    milestones: [pearls.bastion_type_known, pearls.booth_built, pearls.pearls_12, pearls.pearls_14, pearls.pearls_16, pearls.fire_resistance]
+    deadlines:
+      - id: pearls.stables
+        phase: pearls
+        kind: condition
+        condition: {name: supervisor.bastion_is_stables}
+        fallback: pearls.leave_bastion
+        text: "Stables: leave."
+        source_url: "https://minecraft.wiki/w/Tutorial:Looting_a_bastion_remnant"
+        status: recommendation
+      - id: pearls.gold_gone
+        phase: pearls
+        kind: condition
+        condition: {name: supervisor.gold_gone_short_of_target}
+        fallback: pearls.warped_forest
+        text: "Gold gone short of the target: warped forest endermen."
+        source_url: "https://minecraft.wiki/w/Tutorial:Hardcore_mode"
+        status: recommendation
+      - id: pearls.barter_budget
+        phase: pearls
+        kind: route_minutes
+        route: pearls.barter
+        threshold: 12.0
+        bounds: [10.0, 16.0]
+        fallback: pearls.warped_forest
+        text: "Supervisor-owned switch from bastion barter to warped-forest hunting at the top of the barter budget."
+        source_url: "https://minecraft.wiki/w/Tutorial:Speedrun"
+        status: recommendation
+      - id: pearls.endermen_budget
+        phase: pearls
+        kind: route_minutes
+        route: pearls.warped_forest_endermen
+        threshold: 20.0
+        bounds: [15.0, 30.0]
+        fallback: pearls.overworld_endermen
+        text: "Supervisor-owned switch from warped-forest endermen to overworld endermen at the top of the endermen budget."
+        source_url: "https://huggingface.co/datasets/aibengineering/beat-the-game-minecraft"
+        status: recommendation
+
+  - id: fortress
+    order: 5
+    title: Fortress
+    exit_gate:
+      text: "7 rods (8 with 16 pearls)"
+      items:
+        - {item: "minecraft:blaze_rod", min: 7, min_if_following_eyes: 8}
+    budget_minutes: {travel: [3, 6], blazes: [5, 10], total: [8, 16]}
+    stall_seconds: 120
+    death_prior_key: fortress
+    milestones: [fortress.objectives_banked, fortress.bunker_built, fortress.rods_7, fortress.rods_8]
+    deadlines:
+      - id: fortress.two_blazes_charging
+        phase: fortress
+        kind: condition
+        condition: {name: supervisor.blazes_charging_without_fire_res, args: {min_blazes: 2}}
+        fallback: fortress.break_los
+        text: "Two blazes charging with no potion: break line of sight."
+        source_url: "https://minecraft.wiki/w/Blaze"
+        status: recommendation
+        fact_ids: [blaze.attack_cycle, fire_resistance.blocks_blaze_fireball]
+      - id: fortress.low_health
+        phase: fortress
+        kind: condition
+        condition: {name: core.health_below, args: {hp: 10}}
+        fallback: fortress.seal_and_eat
+        text: "Health under 10: seal the cell and eat."
+        source_url: "https://minecraft.wiki/w/Tutorial:Exploring_a_Nether_fortress"
+        status: recommendation
+
+  - id: exit_locate
+    order: 6
+    title: Exit and location
+    exit_gate:
+      text: "A thrown eye sinks (3-5 throws; 300-block baseline triangulation)"
+      conditions:
+        - {name: supervisor.eye_sank}
+    budget_minutes: {return: [3, 6], overland: [6, 10], total: [9, 16]}
+    stall_seconds: 120
+    death_prior_key: blind_travel
+    milestones: [exit.overworld_return, exit.eyes_crafted, exit.throw_1, exit.throw_2, exit.estimate, exit.eye_sank]
+    deadlines:
+      - id: exit.bedrock_no_bricks
+        phase: exit_locate
+        kind: condition
+        condition: {name: supervisor.bedrock_without_stone_bricks}
+        fallback: exit.remeasure
+        text: "Bedrock reached without stone bricks: go back up and re-measure."
+        source_url: "https://www.youtube.com/watch?v=XmikooWmIAM"
+        status: recommendation
+
+  - id: stronghold
+    order: 7
+    title: Stronghold
+    exit_gate:
+      text: "Frames filled (all but the last at once), bed clicked, chest placed, then the last eye"
+      conditions:
+        - {name: supervisor.frames_filled_but_one}
+        - {name: supervisor.respawn_set_near, args: {anchor: portal_room, max_blocks: 16}}
+        - {name: supervisor.spare_kit_chest_near, args: {anchor: portal_room, max_blocks: 16}}
+    budget_minutes: {total: [3, 6]}
+    stall_seconds: 90
+    death_prior_key: stronghold
+    milestones: [stronghold.entered, stronghold.portal_room, stronghold.spawner_broken, stronghold.frames_filled_but_one, stronghold.respawn_set, stronghold.chest_placed, stronghold.portal_active]
+    deadlines:
+      - id: stronghold.branch_depth
+        phase: stronghold
+        kind: condition
+        condition: {name: supervisor.dfs_depth_exceeds, args: {max_rooms: 10}}
+        fallback: stronghold.back_to_five_way
+        text: "Branch deeper than 10 rooms: back to the five-way."
+        source_url: "https://minecraft.wiki/w/Stronghold"
+        status: recommendation
+        fact_ids: [stronghold.portal_room_distance]
+
+  - id: end_arrival
+    order: 8
+    title: End arrival
+    exit_gate:
+      text: "On the island, inside the pillar ring"
+      conditions:
+        - {name: supervisor.inside_pillar_ring}
+    budget_minutes: {total: [1, 2]}
+    stall_seconds: 60
+    death_prior_key: end
+    milestones: [end.arrived, end.inside_ring]
+    deadlines:
+      - id: end.gap
+        phase: end_arrival
+        kind: condition
+        condition: {name: supervisor.platform_gap}
+        fallback: end.sneak_bridge_west
+        text: "Gap: sneak-bridge due west along Z = 0 (never pearl over the void)."
+        source_url: "https://minecraft.wiki/w/Tutorial:Hardcore_mode"
+        status: recommendation
+        fact_ids: [end.platform]
+      - id: end.buried
+        phase: end_arrival
+        kind: condition
+        condition: {name: supervisor.platform_buried}
+        fallback: end.staircase_west
+        text: "Buried: staircase up the west side."
+        source_url: "https://github.com/Metacor/Minecraft-Speedrun-Guide"
+        status: recommendation
+
+  - id: dragon
+    order: 9
+    title: Dragon
+    exit_gate:
+      text: "Exit portal entered (credits begin)"
+      conditions:
+        - {name: supervisor.credits_seen}
+    budget_minutes: {total: [5, 10]}
+    stall_seconds: 120
+    death_prior_key: end
+    milestones: [dragon.crystals_cleared, dragon.first_perch, dragon.killed, dragon.exit_portal_entered]
+    deadlines:
+      - id: dragon.death
+        phase: dragon
+        kind: condition
+        condition: {name: supervisor.died_in_end}
+        fallback: dragon.respawn_reenter
+        text: "Death: respawn at the stronghold bed and re-enter."
+        source_url: "https://minecraft.wiki/w/Tutorial:Defeating_the_ender_dragon"
+        status: recommendation
+
+fallbacks:
+  - {id: ow.go_structureless, kind: route_switch, target: overworld.structureless, text: "Three logs, wooden then stone pickaxe, 8 iron ore, 20 cobblestone, coal; smelt."}
+  - {id: ow.staircase_y40_50, kind: skill, target: overworld.staircase_down, params: {target_y_min: 40, target_y_max: 50}, text: "Staircase (never straight down) to Y 40-50 and strip-mine for iron."}
+  - {id: ow.sleep_or_seal_in, kind: skill, target: survival.sleep_or_seal_in, text: "Sleep if a bed is placeable (sets spawn), else seal in underground (2 thick or 3x3 interior)."}
+  - {id: core.forced_replan, kind: replan, target: strategist, text: "Force a strategist call with the deadline as trigger."}
+  - {id: core.death_recovery, kind: skill, target: survival.death_recovery, text: "Corpse run within the 5-minute loaded-time window, unless lava/void."}
+  - {id: core.route_change, kind: replan, target: strategist, params: {require_route_change: true}, text: "Third stall expiry: abort the phase sub-route and re-plan the route."}
+  - {id: portal.cave_lava_y10, kind: route_switch, target: portal.cave_lava, params: {max_y: 10}, text: "Cast at cave lava at Y 10 or below (1.16 caves flood with lava there)."}
+  - {id: nether.step_out_432, kind: skill, target: nether.search_step_out, params: {step_blocks: 432}, text: "Tunnel outward one region (432 blocks) along one axis and re-check."}
+  - {id: pearls.leave_bastion, kind: route_switch, target: pearls.next_source, text: "Leave a Stables bastion; next bastion or warped forest."}
+  - {id: pearls.warped_forest, kind: route_switch, target: pearls.warped_forest_endermen, text: "Hunt endermen from a 2-high roofed cell in a warped forest."}
+  - {id: pearls.overworld_endermen, kind: route_switch, target: pearls.overworld_endermen, text: "Return to the Overworld and hunt endermen (night, roofed cell)."}
+  - {id: fortress.break_los, kind: skill, target: survival.break_line_of_sight, text: "Step behind the cell wall for a second to pause volleys."}
+  - {id: fortress.seal_and_eat, kind: skill, target: survival.seal_and_eat, text: "Seal the cell, eat to full, resume."}
+  - {id: exit.remeasure, kind: skill, target: endgame.remeasure_stronghold, text: "Return to the surface and measure another eye."}
+  - {id: stronghold.back_to_five_way, kind: skill, target: endgame.stronghold_backtrack, text: "Return to the last five-way and take the next unexplored exit."}
+  - {id: end.sneak_bridge_west, kind: skill, target: endgame.end_bridge_west, text: "Sneak-bridge due west along Z = 0, camera pitched down."}
+  - {id: end.staircase_west, kind: skill, target: endgame.end_staircase_west, text: "Mine up the west side in a staircase, placing blocks below."}
+  - {id: dragon.respawn_reenter, kind: skill, target: endgame.respawn_and_reenter, text: "Respawn at the stronghold bed, restock from the chest, re-enter the End."}
