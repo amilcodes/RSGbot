@@ -1,0 +1,57 @@
+# Harmful side effects of eating, 1.16.1 (knowledge module, curated).
+# rotten_flesh and raw chicken are transcribed from research_notes/Minecraft safe completion
+# strategies/survival_mechanics_and_safety_rules.md section 3 (Food page, cited). The other entries
+# exist because the minecraft-data importer writes a food.item.* fact for every food in the game;
+# their values follow the Food page but are not cited by the research notes, so they are marked
+# untested. rsg.knowledge.foods excludes every food with an effect from the exit-gate food budget
+# and from routine eating; never_eat foods are refused even when allow_risky is set.
+# Not touched by the importers.
+version: "1.16.1"
+facts:
+  - id: food.effect.rotten_flesh
+    title: Eating rotten flesh may inflict Hunger
+    value: {effect: hunger, chance: 0.8, seconds: 30}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Food
+    status: cited
+  - id: food.effect.chicken
+    title: Eating raw chicken may inflict Hunger
+    value: {effect: hunger, chance: 0.3}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Food
+    status: cited
+  - id: food.effect.spider_eye
+    title: Eating a spider eye always inflicts Poison
+    value: {effect: poison, chance: 1.0, seconds: 5}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Spider_Eye
+    status: untested
+    notes: Not cited by the research notes; Food page value. Classified risky either way.
+  - id: food.effect.poisonous_potato
+    title: Eating a poisonous potato may inflict Poison
+    value: {effect: poison, chance: 0.6, seconds: 5}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Poisonous_Potato
+    status: untested
+    notes: Not cited by the research notes; Food page value. Classified risky either way.
+  - id: food.effect.pufferfish
+    title: Eating a pufferfish inflicts Poison, Hunger and Nausea
+    value: {effect: poison, chance: 1.0, seconds: 60}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Pufferfish
+    status: untested
+    notes: Not cited by the research notes. The Food page also lists Hunger and Nausea for 15 s each; the strongest effect is recorded.
+  - id: food.effect.suspicious_stew
+    title: Eating suspicious stew applies a random status effect (it can be harmful)
+    value: {effect: random, chance: 1.0}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Suspicious_Stew
+    status: untested
+    notes: Shipwreck chest loot. The effect depends on the flower it was made from and is unknown from the item icon.
+  - id: food.effect.chorus_fruit
+    title: Eating chorus fruit teleports the player to a random nearby spot
+    value: {effect: random_teleport, chance: 1.0, never_eat: true}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Chorus_Fruit
+    status: untested
+    notes: A random teleport can land in Nether lava or over the End void, so it is never chosen for eating.

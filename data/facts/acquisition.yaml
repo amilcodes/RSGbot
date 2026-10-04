@@ -1,0 +1,177 @@
+# How raw materials enter the inventory (gather rules for the goal graph) and furnace fuel, 1.16.1.
+# Knowledge module, curated. Each rule is transcribed from the research notes with the page they cite
+# (status cited) or, where the notes do not state the detail, marked untested with a note. A planner
+# reads these to put tool prerequisites before gathering (iron ore needs a stone pickaxe, so the stone
+# pickaxe needs cobblestone, which needs a wooden pickaxe ...). Tools are listed cheapest first; the
+# planner builds the first one when none is held. Primary rule: acquire.<item>; alternatives:
+# acquire.<item>.<variant>. Numbers that already exist as core facts are referenced by id
+# (chance_fact / yield_fact), never repeated here. Schema: rsg.knowledge.schema.AcquisitionValue.
+version: "1.16.1"
+facts:
+  # --- Overworld basics ---------------------------------------------------------------------------
+  - id: acquire.oak_log
+    title: Logs are chopped from trees by hand (an axe is faster)
+    value: {method: chop, source: "minecraft:oak_log", dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Speedrun
+    extra_sources: ["https://github.com/Metacor/Minecraft-Speedrun-Guide"]
+    status: cited
+  - id: acquire.cobblestone
+    title: Stone mined with any pickaxe drops cobblestone
+    value: {method: mine, source: "minecraft:stone", tool_any_of: ["minecraft:wooden_pickaxe", "minecraft:stone_pickaxe", "minecraft:iron_pickaxe", "minecraft:diamond_pickaxe"], dimension: overworld}
+    version: "1.16.1"
+    source_url: https://github.com/Metacor/Minecraft-Speedrun-Guide
+    extra_sources: ["https://minecraft.wiki/w/Tutorial:Speedrun"]
+    status: cited
+    notes: The structureless route crafts a wooden pickaxe, mines three stone, then crafts the stone pickaxe.
+  - id: acquire.iron_ore
+    title: Iron ore needs a stone pickaxe or better (Y 0-63 in 1.16.1)
+    value: {method: mine, source: "minecraft:iron_ore", tool_any_of: ["minecraft:stone_pickaxe", "minecraft:iron_pickaxe", "minecraft:diamond_pickaxe"], dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Iron_Ore?oldid=1768048
+    status: cited
+  - id: acquire.coal
+    title: Coal comes from coal ore mined with any pickaxe
+    value: {method: mine, source: "minecraft:coal_ore", tool_any_of: ["minecraft:wooden_pickaxe", "minecraft:stone_pickaxe", "minecraft:iron_pickaxe", "minecraft:diamond_pickaxe"], dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Coal_Ore
+    status: untested
+    notes: The notes list coal among the structureless pickups but do not state the tool tier; confirm with the minecraft-data import (block.coal_ore harvest_tools).
+  - id: acquire.flint
+    title: Flint drops from broken gravel with a fixed chance
+    value: {method: mine, source: "minecraft:gravel", chance_fact: gravel.flint_chance, dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Gravel
+    status: cited
+  - id: acquire.hay_block
+    title: Hay bales are broken by hand in villages (one bale crafts into nine wheat)
+    value: {method: harvest, source: "minecraft:hay_block", dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Hay_Bale
+    status: cited
+  - id: acquire.white_wool
+    title: White wool comes from sheep (one block per sheep killed)
+    value: {method: kill, source: "minecraft:sheep", dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Sheep
+    status: untested
+    notes: The notes say a bed takes about three sheep; the per-kill yield is not stated there.
+  - id: acquire.white_wool.shepherd_chest
+    title: Shepherd house chests often hold white wool
+    value: {method: loot, source: "chests/village/village_shepherd", dimension: overworld}
+    version: "1.16.1"
+    source_url: https://github.com/InventivetalentDev/minecraft-assets/tree/1.16.1/data/minecraft/loot_tables/chests/village
+    status: cited
+  - id: acquire.water_bucket
+    title: A bucket filled at a water source becomes a water bucket
+    value: {method: fill, source: "minecraft:water", consumes: {"minecraft:bucket": 1}}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Water_Bucket
+    status: cited
+  - id: acquire.lava_bucket
+    title: A bucket filled at a lava source becomes a lava bucket
+    value: {method: fill, source: "minecraft:lava", consumes: {"minecraft:bucket": 1}}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Lava
+    status: cited
+  # --- food ------------------------------------------------------------------------------------------
+  - id: acquire.beef
+    title: Cows drop one to three raw beef
+    value: {method: kill, source: "minecraft:cow", yield_range: [1, 3], dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Cow
+    status: cited
+  - id: acquire.porkchop
+    title: Pigs drop one to three raw porkchops
+    value: {method: kill, source: "minecraft:pig", yield_range: [1, 3], dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Pig
+    status: cited
+  - id: acquire.chicken
+    title: Chickens drop one raw chicken
+    value: {method: kill, source: "minecraft:chicken", yield_range: [1, 1], dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Chicken
+    status: cited
+  - id: acquire.cooked_beef.burning_cow
+    title: A cow that dies while burning drops cooked beef
+    value: {method: kill, source: "minecraft:cow", yield_range: [1, 3], dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Speedrun
+    status: cited
+  - id: acquire.cooked_porkchop.burning_pig
+    title: A pig that dies while burning drops cooked porkchops
+    value: {method: kill, source: "minecraft:pig", yield_range: [1, 3], dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Speedrun
+    status: cited
+  - id: acquire.cooked_chicken.burning_chicken
+    title: A chicken that dies while burning drops cooked chicken
+    value: {method: kill, source: "minecraft:chicken", yield_range: [1, 1], dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Speedrun
+    status: cited
+  - id: acquire.feather
+    title: Chickens drop feathers (arrows need one each craft)
+    value: {method: kill, source: "minecraft:chicken", yield_range: [0, 2], dimension: overworld}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Chicken
+    status: untested
+    notes: Feather yield per chicken is not stated in the notes; arrows are the least specified dependency of the playbook.
+  # --- Nether ------------------------------------------------------------------------------------------
+  - id: acquire.gold_nugget
+    title: Nether gold ore mined with any pickaxe drops gold nuggets
+    value: {method: mine, source: "minecraft:nether_gold_ore", tool_any_of: ["minecraft:wooden_pickaxe", "minecraft:stone_pickaxe", "minecraft:iron_pickaxe", "minecraft:diamond_pickaxe"], yield_range: [2, 6], dimension: the_nether}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Nether_Gold_Ore
+    status: untested
+    notes: The playbook budgets about nine ore for the four boot ingots, consistent with two to six nuggets per ore; mine at least 16 blocks from any piglin.
+  - id: acquire.gold_block
+    title: Gold blocks in bastions need an iron pickaxe or better
+    value: {method: mine, source: "minecraft:gold_block", tool_any_of: ["minecraft:iron_pickaxe", "minecraft:diamond_pickaxe"], dimension: the_nether}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Block_of_Gold
+    status: untested
+    notes: Breaking gold within 16 blocks of piglins angers them; gates enforce that, not this rule.
+  - id: acquire.blaze_rod
+    title: Blazes killed by a player drop rods with a fixed chance
+    value: {method: kill, source: "minecraft:blaze", chance_fact: blaze.rod_drop_chance, dimension: the_nether}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Blaze
+    status: cited
+  - id: acquire.ender_pearl
+    title: Pearls are bartered from adult piglins for gold ingots
+    value: {method: barter, source: "minecraft:piglin", yield_fact: barter.pearl.count_range, dimension: the_nether}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bartering/Outdated_loot_tables
+    status: cited
+    notes: Ingots per pearl target come from the barter calculator, never from this rule.
+  - id: acquire.ender_pearl.endermen
+    title: Endermen killed without Looting drop a pearl with a fixed chance
+    value: {method: kill, source: "minecraft:enderman", chance_fact: enderman.pearl_drop_chance}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Enderman
+    status: cited
+  - id: acquire.string
+    title: String is bartered from piglins (bows and beds)
+    value: {method: barter, source: "minecraft:piglin", yield_fact: barter.string.count_range, dimension: the_nether}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Bartering/Outdated_loot_tables
+    status: cited
+  # --- furnace fuel ------------------------------------------------------------------------------------
+  - id: fuel.coal_items_smelted
+    title: Items smelted by one coal or charcoal
+    value: 8
+    unit: items
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Furnace
+    status: cited
+  - id: fuel.wood_items_smelted
+    title: Items smelted by one plank or log
+    value: 1.5
+    unit: items
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Smelting
+    status: untested
+    conservative_value: 1
+    notes: The notes call this common knowledge not re-verified; planners use one item per wooden fuel until validated.

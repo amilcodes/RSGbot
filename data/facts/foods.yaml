@@ -1,0 +1,28 @@
+# Food values (hunger points + saturation) per item, 1.16.1.
+# SEED FILE: values transcribed from the research notes (research_notes/Minecraft safe completion
+# strategies/survival_mechanics_and_safety_rules.md, section 3, citing the Food page). Only items for
+# which the notes cite BOTH hunger and saturation are listed. The offline importer
+# rsg.knowledge.importers.minecraft_data regenerates this file (same ids, minecraft-data source) and
+# reports every value that differs from this seed.
+version: "1.16.1"
+generated_by:
+  importer: research-seed
+  source: research_notes/Minecraft safe completion strategies/survival_mechanics_and_safety_rules.md#3
+facts:
+  - {id: food.item.apple, title: "Food apple: hunger and saturation restored", value: {hunger: 4, saturation: 2.4}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.baked_potato, title: "Food baked_potato: hunger and saturation restored", value: {hunger: 5, saturation: 6.0}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.beef, title: "Food beef (raw): hunger and saturation restored", value: {hunger: 3, saturation: 1.8}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.bread, title: "Food bread: hunger and saturation restored", value: {hunger: 5, saturation: 6.0}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.carrot, title: "Food carrot: hunger and saturation restored", value: {hunger: 3, saturation: 3.6}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.chicken, title: "Food chicken (raw): hunger and saturation restored", value: {hunger: 2, saturation: 1.2}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.cooked_beef, title: "Food cooked_beef (steak): hunger and saturation restored", value: {hunger: 8, saturation: 12.8}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.cooked_chicken, title: "Food cooked_chicken: hunger and saturation restored", value: {hunger: 6, saturation: 7.2}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.cooked_cod, title: "Food cooked_cod: hunger and saturation restored", value: {hunger: 5, saturation: 6.0}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.cooked_mutton, title: "Food cooked_mutton: hunger and saturation restored", value: {hunger: 6, saturation: 9.6}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.cooked_porkchop, title: "Food cooked_porkchop: hunger and saturation restored", value: {hunger: 8, saturation: 12.8}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.cooked_rabbit, title: "Food cooked_rabbit: hunger and saturation restored", value: {hunger: 5, saturation: 6.0}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.cooked_salmon, title: "Food cooked_salmon: hunger and saturation restored", value: {hunger: 6, saturation: 9.6}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.golden_apple, title: "Food golden_apple: hunger and saturation restored", value: {hunger: 4, saturation: 9.6}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited, extra_sources: ["https://minecraft.wiki/w/Golden_Apple"]}
+  - {id: food.item.golden_carrot, title: "Food golden_carrot: hunger and saturation restored", value: {hunger: 6, saturation: 14.4}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.porkchop, title: "Food porkchop (raw): hunger and saturation restored", value: {hunger: 3, saturation: 1.8}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
+  - {id: food.item.rotten_flesh, title: "Food rotten_flesh: hunger and saturation restored", value: {hunger: 4, saturation: 0.8}, unit: points, version: "1.16.1", source_url: "https://minecraft.wiki/w/Food", status: cited}
