@@ -1,0 +1,20 @@
+{
+  "name": "rsg-mineflayer-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "rsg-agent M08: WebSocket JSON-RPC bridge to a Mineflayer bot on a local offline-mode 1.16.1 server, with a line-of-sight filter and F3-equivalent snapshots. Privileged infrastructure (rehearsal / teacher / validation only).",
+  "type": "module",
+  "main": "bridge.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node bridge.mjs",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "mineflayer": "4.39.0",
+    "vec3": "0.1.10",
+    "ws": "8.22.0"
+  }
+}
