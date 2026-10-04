@@ -1,0 +1,58 @@
+{
+  "comment": "Shared line-of-sight fixture for bridge/mineflayer/lib/los.mjs and rsg/bodies/state/los.py. Mineflayer radians: yaw 0 = north (-Z), pitch up-positive. Synthetic test world, not game data.",
+  "world": {
+    "loaded_half_extent": 12,
+    "min_y": 0,
+    "pass": ["air", "glass"],
+    "mark": ["water"],
+    "boxes": [
+      {"from": [-12, 63, -12], "to": [12, 63, 12], "name": "stone"},
+      {"from": [8, 63, 8], "to": [10, 63, 10], "name": "air"},
+      {"from": [-2, 64, -6], "to": [2, 66, -6], "name": "stone"},
+      {"from": [3, 64, -6], "to": [5, 64, -6], "name": "stone"},
+      {"from": [0, 65, 3], "to": [0, 65, 3], "name": "water"},
+      {"from": [-8, 64, 0], "to": [-8, 66, 0], "name": "glass"}
+    ]
+  },
+  "camera": {"fov_deg": 70, "aspect": 1.7777777777777777},
+  "render": {"base": 64, "scaling": 5.0},
+  "raycasts": [
+    {"name": "wall ahead", "origin": [0.5, 65.62, 0.5], "dir": [0, 0, -1], "max": 20,
+     "expect": {"exit": "hit", "hit": [0, 65, -6], "name": "stone", "face": "south", "dist": 5.5, "marks": []}},
+    {"name": "floor below", "origin": [0.5, 65.62, 0.5], "dir": [0, -1, 0], "max": 20,
+     "expect": {"exit": "hit", "hit": [0, 63, 0], "name": "stone", "face": "up", "dist": 1.62, "marks": []}},
+    {"name": "through water", "origin": [0.5, 65.5, 6.5], "dir": [0, 0, -1], "max": 30,
+     "expect": {"exit": "hit", "hit": [0, 65, -6], "name": "stone", "face": "south", "dist": 11.5, "marks": [[0, 65, 3]]}},
+    {"name": "into unloaded", "origin": [0.5, 70.5, 0.5], "dir": [1, 0, 0], "max": 40,
+     "expect": {"exit": "unloaded", "hit": null, "marks": []}},
+    {"name": "void hole", "origin": [9.5, 65.0, 9.5], "dir": [0, -1, 0], "max": 100,
+     "expect": {"exit": "below", "hit": null, "marks": [], "dist": 65.0}},
+    {"name": "out of range", "origin": [0.5, 70.5, 0.5], "dir": [0, 1, 0], "max": 5,
+     "expect": {"exit": "range", "hit": null, "marks": []}},
+    {"name": "through glass", "origin": [-5.5, 65.5, 0.5], "dir": [-1, 0, 0], "max": 20,
+     "expect": {"exit": "unloaded", "hit": null, "marks": []}}
+  ],
+  "frustum": [
+    {"name": "straight ahead", "eye": [0.5, 65.62, 0.5], "yaw": 0, "pitch": 0, "point": [0.5, 65.62, -10], "expect": true},
+    {"name": "behind", "eye": [0.5, 65.62, 0.5], "yaw": 0, "pitch": 0, "point": [0.5, 65.62, 10], "expect": false},
+    {"name": "45 deg right", "eye": [0.5, 65.62, 0.5], "yaw": 0, "pitch": 0, "point": [10.5, 65.62, -9.5], "expect": true},
+    {"name": "60 deg right", "eye": [0.5, 65.62, 0.5], "yaw": 0, "pitch": 0, "point": [17.82, 65.62, -9.5], "expect": false},
+    {"name": "facing east sees +x", "eye": [0.5, 65.62, 0.5], "yaw": -1.5707963267948966, "pitch": 0, "point": [10.5, 65.62, 0.5], "expect": true},
+    {"name": "looking up misses floor", "eye": [0.5, 65.62, 0.5], "yaw": 0, "pitch": 1.2, "point": [0.5, 64.0, -3.0], "expect": false}
+  ],
+  "entities": [
+    {"name": "zombie behind wall", "eye": [0.5, 65.62, 0.5], "yaw": 0, "pitch": 0,
+     "entity": {"pos": [0.5, 64, -9.5], "width": 0.6, "height": 1.95}, "expect": {"in_frustum": true, "in_range": true, "fraction": 0.0}},
+    {"name": "cow in the open", "eye": [0.5, 65.62, 0.5], "yaw": 0, "pitch": 0,
+     "entity": {"pos": [-3.5, 64, -4.5], "width": 0.9, "height": 1.4}, "expect": {"in_frustum": true, "in_range": true, "fraction": 1.0}},
+    {"name": "mob behind the camera", "eye": [0.5, 65.62, 0.5], "yaw": 0, "pitch": 0,
+     "entity": {"pos": [0.5, 64, 6.5], "width": 0.6, "height": 1.95}, "expect": {"in_frustum": false, "in_range": true, "fraction": 0.0}},
+    {"name": "item beyond entity distance", "eye": [0.5, 65.62, 0.5], "yaw": 0, "pitch": 0, "render": {"base": 64, "scaling": 0.1},
+     "entity": {"pos": [0.5, 64, -4.5], "width": 0.25, "height": 0.25}, "expect": {"in_frustum": true, "in_range": false, "fraction": 0.0}},
+    {"name": "head above the low wall", "eye": [0.5, 65.62, 0.5], "yaw": -0.5, "pitch": 0,
+     "entity": {"pos": [6.5, 64, -9.5], "width": 0.6, "height": 1.95}, "expect": {"in_frustum": true, "in_range": true, "fraction_between": [0.0, 1.0]}},
+    {"name": "seen through glass", "eye": [-5.5, 65.62, 0.5], "yaw": 1.5707963267948966, "pitch": 0,
+     "entity": {"pos": [-10.5, 64, 0.5], "width": 0.6, "height": 1.95}, "expect": {"in_frustum": true, "in_range": true, "fraction": 1.0}}
+  ],
+  "surface": {"eye": [0.5, 65.62, 0.5], "yaw": 0, "pitch": -0.3, "grid_w": 16, "grid_h": 9, "max_dist": 24, "budget": 64}
+}
