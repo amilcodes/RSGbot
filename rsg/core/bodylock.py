@@ -1,0 +1,200 @@
+"""Single body lock: exactly one model-directed task or autonomous reflex owns the body.
+
+Priorities: OPERATOR > REFLEX > SUPERVISOR > SKILL. A higher-priority acquisition
+preempts the holder: its lease is revoked, all keys are released, and the holder's
+next body call raises ``BodyLockLost`` (the skill executor turns that into a CANCELLED
+outcome with reason ``core.preempted``). Equal or lower priority waits.
+
+Skills receive ``lease.body`` (a :class:`LeasedBody`), which checks the lease on every
+call and does not expose ``pause``/``resume``.
+"""
+
+import asyncio
+import itertools
+from contextlib import asynccontextmanager
+from enum import IntEnum
+from typing import Any, AsyncIterator, Callable
+
+from .body import Body, BodyCapabilities, KeyState, LookMode, MouseButton, PrimitiveResult
+from .errors import BodyLockLost
+from .input_policy import Chord
+from .observation import Observation
+
+
+class Priority(IntEnum):
+    SKILL = 10
+    SUPERVISOR = 20
+    REFLEX = 30
+    OPERATOR = 40
+
+
+class Lease:
+    _ids = itertools.count(1)
+
+    def __init__(self, lock: "BodyLock", owner: str, priority: Priority) -> None:
+        self.lease_id = next(Lease._ids)
+        self.owner = owner
+        self.priority = priority
+        self._lock = lock
+        self.active = True
+        self.revoked_by: str | None = None
+        self.revoked = asyncio.Event()
+        self.body = LeasedBody(self)
+
+    def check(self) -> None:
+        if not self.active:
+            raise BodyLockLost(f"lease of {self.owner!r} was revoked by {self.revoked_by!r}")
+
+    def release(self) -> None:
+        self._lock.release(self)
+
+    def __repr__(self) -> str:
+        return f"Lease({self.owner!r}, {self.priority.name}, active={self.active})"
+
+
+class BodyLock:
+    def __init__(self, body: Body, publish: Callable[[Any], None] | None = None) -> None:
+        self._body = body
+        self._holder: Lease | None = None
+        self._cond = asyncio.Condition()
+        self._publish = publish
+
+    @property
+    def raw_body(self) -> Body:
+        """The unleased body: runner/PauseController only."""
+        return self._body
+
+    def current(self) -> Lease | None:
+        return self._holder
+
+    def _emit(self, owner: str | None, priority: int | None, preempted: str | None) -> None:
+        if self._publish is None:
+            return
+        from .events import BodyLockChanged
+
+        self._publish(BodyLockChanged(owner=owner, priority=priority, preempted=preempted))
+
+    async def acquire(self, owner: str, priority: Priority, *, preempt: bool = True, timeout: float | None = None) -> Lease:
+        preempted: str | None = None
+        async with self._cond:
+            while self._holder is not None:
+                holder = self._holder
+                if preempt and priority > holder.priority:
+                    holder.active = False
+                    holder.revoked_by = owner
+                    holder.revoked.set()
+                    self._holder = None
+                    preempted = holder.owner
+                    await self._body.release_all()
+                    break
+                try:
+                    await asyncio.wait_for(self._cond.wait(), timeout)
+                except asyncio.TimeoutError as exc:
+                    raise BodyLockLost(f"{owner!r} timed out waiting for the body (held by {holder.owner!r})") from exc
+            lease = Lease(self, owner, priority)
+            self._holder = lease
+        self._emit(owner, int(priority), preempted)
+        return lease
+
+    def release(self, lease: Lease) -> None:
+        if self._holder is lease:
+            self._holder = None
+            lease.active = False
+            self._emit(None, None, None)
+
+            async def _notify() -> None:
+                async with self._cond:
+                    self._cond.notify_all()
+
+            try:
+                asyncio.get_running_loop().create_task(_notify())
+            except RuntimeError:
+                pass
+
+    @asynccontextmanager
+    async def hold(self, owner: str, priority: Priority, **kw: Any) -> AsyncIterator[Lease]:
+        lease = await self.acquire(owner, priority, **kw)
+        try:
+            yield lease
+        finally:
+            if lease.active:
+                try:
+                    await self._body.release_all()
+                finally:
+                    self.release(lease)
+
+
+class LeasedBody:
+    """Lease-checked body facade handed to skills and reflexes (no pause/resume)."""
+
+    def __init__(self, lease: Lease) -> None:
+        self._lease = lease
+
+    @property
+    def _b(self) -> Body:
+        self._lease.check()
+        return self._lease._lock.raw_body
+
+    @property
+    def capabilities(self) -> BodyCapabilities:
+        return self._lease._lock.raw_body.capabilities
+
+    @property
+    def lease_active(self) -> bool:
+        return self._lease.active
+
+    async def capture(self) -> Observation:
+        return await self._lease._lock.raw_body.capture()  # perception is shared; no lease needed
+
+    async def look(self, yaw_deg: float, pitch_deg: float, mode: LookMode = LookMode.ABS) -> PrimitiveResult:
+        return await self._b.look(yaw_deg, pitch_deg, mode)
+
+    async def aim_at_screen(self, px: float, py: float) -> PrimitiveResult:
+        return await self._b.aim_at_screen(px, py)
+
+    async def set_keys(self, keys: KeyState) -> PrimitiveResult:
+        return await self._b.set_keys(keys)
+
+    async def move(self, keys: KeyState, ticks: int) -> PrimitiveResult:
+        return await self._b.move(keys, ticks)
+
+    async def attack(self, hold_ticks: int = 1) -> PrimitiveResult:
+        return await self._b.attack(hold_ticks)
+
+    async def use(self, hold_ticks: int = 1) -> PrimitiveResult:
+        return await self._b.use(hold_ticks)
+
+    async def select_slot(self, slot: int) -> PrimitiveResult:
+        return await self._b.select_slot(slot)
+
+    async def drop(self, stack: bool = False) -> PrimitiveResult:
+        return await self._b.drop(stack)
+
+    async def swap_offhand(self) -> PrimitiveResult:
+        return await self._b.swap_offhand()
+
+    async def open_inventory(self) -> PrimitiveResult:
+        return await self._b.open_inventory()
+
+    async def close_screen(self) -> PrimitiveResult:
+        return await self._b.close_screen()
+
+    async def gui_click(self, slot_id: int, button: MouseButton = MouseButton.LEFT, shift: bool = False) -> PrimitiveResult:
+        return await self._b.gui_click(slot_id, button, shift)
+
+    async def click_widget(self, widget_id: str) -> PrimitiveResult:
+        return await self._b.click_widget(widget_id)
+
+    async def recipe_book_craft(self, item_id: str, count: int = 1) -> PrimitiveResult:
+        return await self._b.recipe_book_craft(item_id, count)
+
+    async def press_chord(self, chord: Chord) -> PrimitiveResult:
+        return await self._b.press_chord(chord)
+
+    async def wait_ticks(self, ticks: int) -> PrimitiveResult:
+        return await self._b.wait_ticks(ticks)
+
+    async def release_all(self) -> PrimitiveResult:
+        if not self._lease.active:  # keys belong to whoever preempted us
+            return PrimitiveResult.success(detail={"skipped": "lease inactive"})
+        return await self._lease._lock.raw_body.release_all()
