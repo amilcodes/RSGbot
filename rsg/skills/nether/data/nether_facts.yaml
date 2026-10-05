@@ -1,0 +1,113 @@
+# Nether-skill facts (module skills_nether). Schema: rsg.core.knowledge.Fact.
+#
+# The 1.16.1 numbers the Nether set pieces need that neither rsg/core/data/facts_core.yaml,
+# the knowledge module's data/facts/ nor the motor table carries today: the spawner's spawn
+# volume (the bunker must stand outside it), piglin anger duration, mob hitbox sizes, the blaze
+# melee range, nugget yields, the second axe tier and the fire resistance duration. Resolution
+# (rsg.skills.nether.facts.NetherFacts): the run's FactBase first (a knowledge import or a
+# validation overlay with the same id wins), then the motor table, then this file. The core
+# change request in docs/modules/skills_nether.md asks for these ids to move into data/facts/.
+# Notes are our own words; sources are cited by URL only (docs/LICENSING.md).
+version: "1.16.1"
+facts:
+  - id: spawner.spawn_volume
+    title: Spawn attempts land within this offset of a monster spawner (horizontal half-width, vertical half-height)
+    value: {horizontal: 4, vertical: 1}
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Monster_Spawner
+    status: cited
+    safety_relevant: true
+    notes: Spawn positions are drawn in a 9 by 3 by 9 box centred on the spawner; a 2-high space inside that box can receive a blaze, so a bunker cell must stand outside it.
+  - id: piglin.anger_seconds
+    title: How long a provoked piglin stays hostile after losing the trigger
+    value: 30
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Piglin
+    status: cited
+    safety_relevant: true
+  - id: piglin.size
+    title: Adult piglin hitbox
+    value: {width: 0.6, height: 1.95}
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Piglin
+    status: cited
+  - id: blaze.size
+    title: Blaze hitbox
+    value: {width: 0.6, height: 1.8}
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Blaze
+    status: cited
+  - id: blaze.melee_range_blocks
+    title: A blaze makes melee attacks on a target within this distance
+    value: 2
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Blaze
+    status: cited
+    safety_relevant: true
+  - id: enderman.width
+    title: Enderman hitbox width
+    value: 0.6
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Enderman
+    status: cited
+  - id: melee.mob_reach_blocks
+    title: Distance at which a walking melee mob of player width reaches the player
+    value: 1.43
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Enderman
+    extra_sources: ["https://minecraft.wiki/w/Mob#Melee_attack"]
+    status: untested
+    conservative_value: 2.0
+    safety_relevant: true
+    notes: The squared reach is believed to be (2 x mob width) squared plus the target's width, measured between the two positions; untested in 1.16.1, so the hunting cell keeps the player at the conservative distance from the opening.
+  - id: nether_gold_ore.nugget_drop
+    title: Gold nuggets dropped by one nether gold ore mined with any pickaxe (min, max)
+    value: [2, 6]
+    unit: items
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Nether_Gold_Ore
+    status: cited
+  - id: axe.iron.cooldown_s
+    title: Iron axe full attack cooldown
+    value: 1.1
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Axe
+    status: cited
+  - id: axe.iron.damage
+    title: Iron axe damage per full-cooldown swing
+    value: 9
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Axe
+    status: cited
+  - id: potion.fire_resistance_seconds
+    title: Duration of a bartered (unextended) fire resistance potion
+    value: 180
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Fire_Resistance
+    status: cited
+  - id: warped_fungus.plantable_on
+    title: Blocks a warped fungus can be planted on in 1.16.1 (hoglin repellent)
+    value: ["minecraft:warped_nylium", "minecraft:crimson_nylium", "minecraft:soul_soil", "minecraft:dirt", "minecraft:grass_block", "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:farmland"]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Warped_Fungus
+    extra_sources: ["https://minecraft.wiki/w/Hoglin"]
+    status: cited
+    notes: Mycelium became valid only in 1.16.2; netherrack never is.
+  - id: bastion.rampart_count
+    title: Ramparts seen from outside by bastion type
+    value: {bridge: 2, housing: 2, treasure: 2, stables: 3}
+    version: "1.16.1"
+    source_url: https://mcsr.miraheze.org/wiki/Bastion_routing
+    extra_sources: ["https://minecraft.wiki/w/Tutorial:Looting_a_bastion_remnant"]
+    status: cited
+    notes: Bridge ramparts stand apart with the bridge between them; Housing and Treasure ramparts are adjacent.
