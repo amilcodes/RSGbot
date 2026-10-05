@@ -1,0 +1,240 @@
+{
+ "module": "skills_overworld",
+ "impl_summary": {
+  "status": "complete",
+  "files_written": [
+   "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/__init__.py",
+   ".../rsg-agent/rsg/skills/overworld/base.py",
+   ".../rsg-agent/rsg/skills/overworld/facts.py",
+   ".../rsg-agent/rsg/skills/overworld/data/field_facts.yaml",
+   ".../rsg-agent/rsg/skills/overworld/config.py",
+   ".../rsg-agent/rsg/skills/overworld/reasons.py",
+   ".../rsg-agent/rsg/skills/overworld/events.py",
+   ".../rsg-agent/rsg/skills/overworld/signals.py",
+   ".../rsg-agent/rsg/skills/overworld/triage.py",
+   ".../rsg-agent/rsg/skills/overworld/route.py",
+   ".../rsg-agent/rsg/skills/overworld/common.py",
+   ".../rsg-agent/rsg/skills/overworld/survey.py",
+   ".../rsg-agent/rsg/skills/overworld/village.py",
+   ".../rsg-agent/rsg/skills/overworld/golem.py",
+   ".../rsg-agent/rsg/skills/overworld/structures.py",
+   ".../rsg-agent/rsg/skills/overworld/descend.py",
+   ".../rsg-agent/rsg/skills/overworld/kit.py",
+   ".../rsg-agent/rsg/skills/overworld/endermen.py",
+   ".../rsg-agent/rsg/skills/overworld/testing.py",
+   ".../rsg-agent/rsg/skills/portal/__init__.py",
+   ".../rsg-agent/rsg/skills/portal/frame.py",
+   ".../rsg-agent/rsg/skills/portal/pool.py",
+   ".../rsg-agent/rsg/skills/portal/scan.py",
+   ".../rsg-agent/rsg/skills/portal/ops.py",
+   ".../rsg-agent/rsg/skills/portal/skills.py",
+   ".../rsg-agent/rsg/skills/portal/signals.py",
+   ".../rsg-agent/rsg/skills/portal/events.py",
+   ".../rsg-agent/tests/skills_overworld/conftest.py",
+   ".../rsg-agent/tests/skills_overworld/test_facts_config.py",
+   ".../rsg-agent/tests/skills_overworld/test_fail_closed.py",
+   ".../rsg-agent/tests/skills_overworld/test_frame.py",
+   ".../rsg-agent/tests/skills_overworld/test_overworld_scenarios.py",
+   ".../rsg-agent/tests/skills_overworld/test_pool_route.py",
+   ".../rsg-agent/tests/skills_overworld/test_portal_scenario.py",
+   ".../rsg-agent/tests/skills_overworld/test_registry.py",
+   ".../rsg-agent/tests/skills_overworld/test_signals_gates.py",
+   ".../rsg-agent/tests/skills_overworld/test_triage.py",
+   ".../rsg-agent/docs/modules/skills_overworld.md"
+  ],
+  "tests": "The module suite (.venv/bin/pytest tests/skills_overworld -q) passed: 113 tests in 168 s, including the slow scenario files. Core (.venv/bin/pytest tests/core -q) passed: 117 tests. A wider portal-cast sweep was run once from a temporary test file, which was then deleted. It passed 48 of 48 on lava_pool_portal_site (one bucket, seeds 11-50: 40/40; two buckets, seeds 5-12: 8/8), with the same checks on every seed. Counting the suite's own seeds, that is 50/50 one-bucket and 12/12 two-bucket on SimBody. As a check that other modules still work, the arbiter, validation and gates tests plus supervisor test_executive and test_milestones were run without their slow tests: 601 passed, 2 skipped (they need a live endpoint or server).",
+  "public_api": "rsg.skills.overworld: register(registry, with_portal=True) registers 16 skills (11 overworld.* plus 5 portal.*) and returns their names. Also OVERWORLD_SKILLS, OVERWORLD_SKILL_NAMES and get_skill(name). The overworld skills are spawn_survey, loot_village, golem_pillar, kill_golem, loot_shipwreck, buried_treasure, ruined_portal_look, staircase_down, craft_kit, gather and enderman_cell_hunt. Other exports: FieldRun, FieldSkill, field_spec, FieldFacts, OverworldConfig and PortalConfig (extras keys 'overworld_config' and 'portal_config'), PillarTracker (produces survival.pillar, CALCULATED), and the triage pieces Sighting, StartOption, TriageResult and rank_starts. route_around is also exported. rsg.skills.portal: register, PORTAL_SKILLS, PORTAL_SKILL_NAMES and get_skill, for find_lava, prepare_pool, cast, light and set_base. Also FrameCellTracker (produces portal.frame_cell, LEDGER), FrameSite, FramePlan, CastStep, water_contact, candidate_sites, LavaPool, scoop_options, LavaSupply and CastState. Events: overworld SurveyDone, StructureLooted, PillarBuilt, PillarLeft, KitCrafted, DescentDone; portal LavaFound, FramePlanned, FrameCellChecked, CellCast, PortalLit. Reason codes are registered under the overworld.* and portal.* prefixes.",
+  "untested_until_enabled": [
+   "Real-client bucket pours, scoops and how long the water stays per frame cell (V01, 50 casts). The cast is tested only on SimBody.",
+   "Flowing water pushing the player off a cast stand in the real client",
+   "Golem safe height V13: the kill path is tested only with a validated value of 3. With the conservative 4 the skill reports overworld.golem_out_of_reach in the sim.",
+   "Shipwreck looting in real water (breath, getting into the hull). The sim test only checks that the skill backs out safely.",
+   "overworld.enderman_cell_hunt: only its preconditions (night only) are tested; provoking and the leg-height swings need a real client",
+   "Structure survey on the pixel detection profile (noisy distances, no position tags) beyond the sim profile",
+   "The FrameCellTracker and PillarTracker gate signals in a real run. This needs WorldModel extras-provider wiring (core change request 1) and the supervisor attaching both trackers."
+  ],
+  "core_change_requests": [
+   "Add a path for skill-produced extras into the WorldView, seconding M12's request 2. Add an ExtrasProvider protocol with key and reading_for(view), held by the WorldModel through add_extras_provider. FrameCellTracker (portal.frame_cell) and PillarTracker (survival.pillar) already implement it. Without it, gate.portal.water_before_lava and gate.golem.pillar_first stay closed outside tests.",
+   "Add CoordinateBook.propose_update(entry_id, attrs, ...), seconding M12's request 3. Marking a village or ruined portal as looted, or turning a frame WAYPOINT into a lit OW_PORTAL, can only be done by re-proposing today.",
+   "Move the facts in rsg/skills/overworld/data/field_facts.yaml into rsg/core/data/facts_core.yaml or the knowledge module's data/facts/, so the module table can be removed. The ids are fluid.water_flow_interval_ticks, fluid.water_flow_range_blocks, fluid.lava_flow_range_overworld_blocks, map.treasure_blocks_per_pixel, golem.height, daycycle.monster_spawn_end_tick (untested), portal.min_interior and block.preferred_tool. FieldFacts already reads the FactBase first."
+  ],
+  "notes": "Module notes are in docs/modules/skills_overworld.md: contents, API, how the hard parts work, scenario results, deviations, requests and untested items.\n\nLast fixes this session: the village skill now collects beds and hay. reach_cell in common.py now walks a routed path to cells more than 3 blocks away before trying nearby stands. Before this, a straight walk ran into a hut wall and failed with motor.blocked. _take_blocks in village.py now notes every failure with its reason and skips the second half of a bed it already broke.\n\nMain deviation from MODULES.md: portal.cast does not use the '10 lava trips + 4 water placements' order. Per frame cell it pours water beside or above the cell, never only underneath, then pours lava and scoops the water back within a few ticks, and checks the result. Lava left standing water spreading in the sim, and also flowed over the frame edges. The safety rule is unchanged. The cast works with one bucket (a reservoir pit) or two buckets.\n\nOther deviations: the golem fight is split into overworld.golem_pillar and overworld.kill_golem. Only the second carries the attack_golem tag, and it runs only on a verified pillar. overworld.gather is a new skill. overworld.structureless is a route made of gather, craft_kit and staircase_down, not a skill.\n\nRequests to other modules (also in the notes):\n- M09 sim: falling water onto water should not spread sideways.\n- M09 sim: add hurt subtitles for mobs.\n- M06: adopt both trackers.\n- M06: mark structures looted when StructureLooted is published.\n- M16: attach both trackers.\n- M16: route portal.surface_lava as find, prepare, cast, light.\n\nNothing in rsg/core, tests/core, docs/*.md, pyproject.toml or any other module's files was edited. No packages were added and no external dependencies are used."
+ },
+ "review_issues": [
+  {
+   "severity": "critical",
+   "file": "rsg/skills/portal/ops.py",
+   "problem": "In cast_cell, the reservoir-supply failure branch (line 564) calls `await _scoop_back(run, contact)`. The signature is `_scoop_back(run, st, contact)`. When the reservoir does not fill the bucket, this raises TypeError instead of scooping the contact water back. run_skill_call then reports core.exception, and the water source just poured into the open frame plane is left to spread, which the water-first design exists to prevent. No test reaches this path.",
+   "fix": "Change it to `if await _scoop_back(run, st, contact) is not None: st.water_cells.discard(contact)` before raising portal.scoop_failed. Add a SimBody test that empties the reservoir between prepare_pool and cast, or forces scoop() to return False. The test should assert the outcome is portal.scoop_failed (not core.exception) and that no water source is left in the frame plane.",
+   "lens": "correct"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/portal/ops.py",
+   "problem": "When lava stays in the cell (lava_left) in reservoir mode, cast_cell pours the scooped lava back into the reservoir from the current stand (lines 579-583) before step 4 scoops the contact water. If that pour fails (pour raises portal.pour_failed when no reservoir face can be aimed from this stand), the skill exits holding a lava bucket. The contact water is never scooped and stays in the frame plane. More generally, nothing guarantees the contact water is removed when a later step in the cycle raises.",
+   "fix": "Put steps 2-3 in try/finally so the contact water is always scooped back (or reported) before any SkillFailure propagates. For the lava return, pick a stand with `stand_for(run, st, [faces], [])` instead of reusing `stand`. Add a test that injects a failed lava pour or scoop and checks no water source is left in st.water_cells or the world.",
+   "lens": "correct"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/portal/signals.py",
+   "problem": "Retries of portal.cast after a partial cast are blocked by the gate. FrameCellTracker withdraws its reading on CellCast for the checked target. Only portal.prepare_pool, or a check inside portal.cast itself, publishes a fresh ready check. After a cast fails mid-frame (recast_exhausted, cobble_result, lava_left, time_box, pour_failed after some cells), gate.portal.water_before_lava sees no reading (OnUnknown.TRUE) and removes portal.cast for good. Re-running prepare_pool rejects the planned site, because must_be_clear now hits the cast obsidian, so it plans a new frame elsewhere. The scenario test's ATTEMPTS=2 retries call the skill directly and bypass the gate, so the '99% after retries' figure does not reflect the gated pipeline. The module notes do not mention this.",
+   "fix": "Give prepare_pool a resume mode: when a frame WAYPOINT record exists, skip site validation and call stage_first_water for the first non-obsidian step. Have it publish publish_ready when that step's contact is in the trench, and otherwise run a no-lava water-only check that is scooped back at once. Alternatively, add a small portal.stage_water skill that only does this. Extend test_gate_opens_for_cast_only_after_the_water_is_staged: fail a cast mid-way, show the gate is closed, then show the resume step reopens it.",
+   "lens": "correct"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/overworld/golem.py",
+   "problem": "_kill_golem decides the golem is dead when one find_golem sweep returns nothing after at least one landed hit (`if found is None: if landed: dead = True; break`). It then climbs down to the ground. A single missed detection, or an angry golem directly below and outside the swept pitches, puts the player next to a live hostile golem (100 HP, a 3-hit kill at Easy). The facts it needs to judge this, golem_health and axe_damage, are exposed on FieldFacts but never used.",
+   "fix": "Only conclude death on positive evidence: a golem death subtitle, iron or poppy item detections at the last position, or k consecutive empty sweeps (for example 3, including pitch ~85 straight down) combined with landed * axe_damage >= golem_health * margin. Otherwise keep waiting on the pillar or end with golem_survived while staying on top. Add a test where the detector drops the golem for one frame mid-fight and assert the player stays on the pillar.",
+   "lens": "correct"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/overworld/signals.py",
+   "problem": "PillarTracker.reading_for uses `view.position.value_or_none()`, which also returns STALE, LOW_CONFIDENCE and DEAD_RECKONED or ASSUMED positions. It then emits an OK reading with CALCULATED provenance and confidence 0.95. gate.golem.pillar_first accepts CALCULATED for survival.pillar (DERIVED_EVIDENCE_BY_KEY). A guessed or stale position can therefore open the attack_golem gate. This turns a non-observational reading into a verifying one. FrameCellTracker does the same with view.dimension.",
+   "fix": "In reading_for, return None unless view.position.status is OK, its provenance is in the run mode's observational set (or PIXEL_OVERLAY, or SIM in sim mode), and it is fresh. Set the output confidence to min(0.95, position.confidence) and use the position's stamp. Do the same for the dimension in FrameCellTracker. Add tests showing that a DEAD_RECKONED or STALE position yields no reading and keeps the gate closed.",
+   "lens": "correct"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/overworld/kit.py",
+   "problem": "The spec requires iron only at Y <= 63, never on mountain faces. gather_item, used by overworld.gather and craft_kit(gather=True), only adds a note when feet are above iron_y_max and still walks to and mines any iron_ore cell seen at any height. The registered reason overworld.iron_above_range is never raised anywhere. descend.mine_ores_in_view filters by cell, but gather does not, and no test covers it.",
+   "fix": "In gather_item, when source is iron ore, drop candidate cells with cell.y > run.ff.iron_y_max. If none remain, raise SkillFailure('overworld.iron_above_range', ...). Add a test with iron_ore placed above Y 63 that expects iron_above_range and no movement toward it.",
+   "lens": "correct"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/overworld/village.py",
+   "problem": "Looted structures are never removed from the candidates. loot_village, loot_shipwreck and ruined_portal_look propose a new record with looted=True, but structure_records/nearest_record only filter records whose own attrs say looted. The original survey record (no looted attr) stays live, so find_structure returns the same village or wreck again on the next call. That produces repeat loot loops, or wasted travel, until the core propose_update request lands.",
+   "fix": "Until CoordinateBook.propose_update exists, work around it in structure_records. Exclude any record of the same kind that lies within MERGE_RADIUS[kind] of a record with looted=True. Add a unit test: a survey record plus a looted record nearby gives nearest_record None.",
+   "lens": "correct"
+  },
+  {
+   "severity": "minor",
+   "file": "rsg/skills/portal/skills.py",
+   "problem": "_light drains the frame interior with `scoop(run, cell, 'water')`. scoop raises portal.no_bucket when no empty bucket is held. In one-bucket mode the cast ends holding the water bucket (keep_water_bucket), so any water left in the interior aborts the light with portal.no_bucket. The wait(drain) fallback is never reached. Also, if the portal is already lit (for example a retry after a lit-but-unread attempt), `how == already` is never satisfied and the skill uses up its attempts and returns portal.not_lit.",
+   "fix": "Wrap the scoop in try/except SkillFailure for portal.no_bucket and fall back to run.mc.wait(drain), then re-probe. Better still, wait first and scoop only a cell that still reads water. If `already` is 'f3' (a portal block inside the frame), record the portal and succeed with that F3 evidence, without lighting again.",
+   "lens": "correct"
+  },
+  {
+   "severity": "minor",
+   "file": "rsg/skills/overworld/survey.py",
+   "problem": "Structure and lava positions are proposed to the CoordinateBook with `provenance=s.reading(F3).provenance` (PIXEL_OVERLAY) and confidence up to 0.9 (survey, find_structure callers, propose_pool). The positions are really detector bearing and distance estimates (estimate_position), so the provenance claims a direct F3 read. The same applies in village.py, structures.py and portal/skills.py propose_pool, where cells come from the HAZARDS channel.",
+   "fix": "Propose estimated positions with Provenance.CALCULATED (or PIXEL_DETECTOR for a detector-only estimate) and the detection's confidence. Keep PIXEL_OVERLAY for cells actually read off the F3 targeted-block line (for example the buried-treasure chest and the light cell).",
+   "lens": "correct"
+  },
+  {
+   "severity": "minor",
+   "file": "rsg/skills/overworld/endermen.py",
+   "problem": "In the leg-swing loop, a re-sweep that finds no enderman is counted as a kill (`if not again: kills += 1`). Provoked or hit endermen teleport, or step out of the 60-degree span, so kills is inflated without evidence. It is used both as the budget stop (kills < budget) and as reported data. The final outcome correctly relies on pearl counts. Also, the finally block that re-closes the doorway does body actions even after cancellation or lease loss.",
+   "fix": "Count a kill only on positive evidence (a death subtitle or a pearl/XP detection at the doorway). Otherwise record 'lost'. Bound the loop by swings or ticks instead. In finally, skip placement when `not run.ctx.body.lease_active` or the task is cancelled.",
+   "lens": "correct"
+  },
+  {
+   "severity": "minor",
+   "file": "rsg/skills/portal/set_base.py (skills.py _set_base)",
+   "problem": "When one sub-skill returns UNAVAILABLE, _set_base builds a bare UNAVAILABLE Outcome. This drops run.evidence and run.deltas, including the ledger deltas of a survival.set_respawn that already succeeded (bed placed, respawn set), so the WorldModel never sees them.",
+   "fix": "Return the UNAVAILABLE outcome with `evidence=run._trimmed()` and `ledger_deltas=tuple(run.deltas)`, or raise SkillFailure('core.unavailable', ...) so run.failed() carries the deltas.",
+   "lens": "correct"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/skills_overworld/test_portal_scenario.py",
+   "problem": "check_cast_invariants does not test ordering: the filter `(k.tick or 0) <= h.world.tick` is always true. So it does not prove the water check came before the lava pour of its cell. There is also no test of the spec's 'cobblestone/stone result is mined and recast' path (_mine_out, recast_budget), the time_box, or any cast failure or cleanup path. The TypeError above went unnoticed because of this.",
+   "fix": "Record the event order (index in the subscription list) and assert each CellCast is preceded by a FrameCellChecked for the same target with nothing in between. Add a sim test that turns one cell into cobblestone, for example by pre-placing flowing water or patching the sim mixing for one pour, and asserts a recast to obsidian plus a 'recast' note. Add one that forces a failure mid-cell and asserts the water was scooped back.",
+   "lens": "correct"
+  },
+  {
+   "severity": "minor",
+   "file": "rsg/skills/overworld/survey.py",
+   "problem": "Ticks-per-second is hard-coded as 20 (survey.py:110 and 160, endermen.py:78, portal/skills.py:469). Elsewhere the module uses rsg.core.version.TICKS_PER_SECOND, as in facts.py. The config field OverworldConfig.bed_suffix is never read: BED_IDS is hard-coded to white_bed, so beds of any other colour are never taken.",
+   "fix": "Use TICKS_PER_SECOND everywhere. Either use cfg.bed_suffix when matching bed ids in _take_blocks and search_blocks, or remove the field.",
+   "lens": "correct"
+  },
+  {
+   "severity": "critical",
+   "file": "rsg/skills/overworld/golem.py",
+   "problem": "In _kill_golem (lines 260-264 and 311-313), the golem counts as dead as soon as one landed hit is followed by one empty narrow sweep (`if found is None: if landed: dead = True`). The skill then runs climb_down and leaves the pillar. common.sweep turns an unreadable detection channel (`s.detections or ()`) into 'nothing seen'. So the same thing happens if perception drops out, or if the golem stands close against the pillar base and falls outside pitches 50/30/70 and the \u00b145\u00b0 yaw window. The golem has 100 HP and a stone axe does 9, so one landed hit leaves it about 91 HP and angry. The agent then steps down next to it. Each golem hit does 7.5-21.5 on Normal, which can kill an unarmoured player. This treats absence of evidence as proof of death, and it is the exact case the pillar-first gate exists to prevent. The facts golem.health and axe.stone.damage are read through FieldFacts but never used.",
+   "fix": "Before descending, require positive evidence of death: the iron golem death subtitle, or iron ingot / poppy item detections at the last position, or at least ceil(golem.health / (axe damage x crit multiplier)) landed hits from facts followed by K consecutive readable sweeps that include a near-vertical pitch (about 80-85\u00b0). Make sweep return None for unreadable captures and treat 'unknown' as 'stay on the pillar' (failing with overworld.perception_unknown while still on top). Add a SimBody test where the golem goes undetected after the first hit and assert the player never leaves the pillar.",
+   "lens": "fidelity"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/portal/ops.py",
+   "problem": "Line 564 calls `await _scoop_back(run, contact)`, but the signature is `_scoop_back(run, st, contact)`. When the reservoir scoop fails, this raises TypeError instead of scooping the contact water back and raising the clean `portal.scoop_failed` SkillFailure. The contact water is left standing in the frame plane, which the touch-cycle design exists to prevent, and the skill crashes with a non-registered exception.",
+   "fix": "Change it to `if await _scoop_back(run, st, contact) is not None: st.water_cells.discard(contact)`. Add a unit test that forces scoop() on the reservoir to return False and asserts portal.scoop_failed and that no water is left.",
+   "lens": "fidelity"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/portal/ops.py",
+   "problem": "Any failure in cast_cell after the water pour has no try/finally cleanup: the lava pour raising portal.pour_failed, a failed items.select, or a MotorAbort. The contact water (and parked water in ensure_lava) stays in the world. In one-bucket mode it can spread up to 7 blocks (fluid.water_flow_range_blocks), reach the reservoir pit 4 blocks in front and harden the staged lava. In those paths the last FrameCellChecked still says water_in_or_beside=True and no CellCast follows, so FrameCellTracker keeps reporting gate.portal.water_before_lava as satisfied for up to 1200 ticks, which no longer matches the world.",
+   "fix": "Wrap the body of each cast_cell attempt in try/finally that scoops every cell in st.water_cells (best effort) and publishes a FrameCellChecked(water_in_or_beside=False) withdrawal. Do the same in ensure_lava for the parked cell. Test with a pour that fails after the water is placed.",
+   "lens": "fidelity"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/portal/ops.py",
+   "problem": "The cast turns off pause-stepping on purpose: look_at, _aim_any, scoop and _mine_out all use stepping=False, and the docstring says 'no move-pause-check: the pours are tick-critical'. The touch cycle is correct only while the contact water is scooped back before it spreads, which is a timing window. The safe-completion report, which is authoritative for the pause tier, says the route deletes every timing window and that primitives run under pause-stepping. Pausing in single-player also freezes fluid ticks, so turning stepping off makes the cycle more sensitive to time, not less: real-client capture and decision latency all become water lifetime. docs/modules/skills_overworld.md presents the touch cycle as a deviation but never says the cast runs unpaused, and its 'at most about 9 ticks' figure is SimBody-only.",
+   "fix": "Run the pour/scoop aims with stepping enabled (or rely on the PauseController between actions) so that world ticks pass only during actions. Alternatively, contain the contact water with scaffold (side and front blocks around the contact cell) so the outcome does not depend on scoop latency. Add a SimBody test that inserts 40-100 extra ticks between pour and scoop and asserts every cell still reads obsidian and no water leaves the frame plane. Document the stepping choice under Deviations and add it to 'Untested until enabled'.",
+   "lens": "fidelity"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/overworld/golem.py",
+   "problem": "measure_pillar, the skill's own check before attack_golem, reads the ground only two columns out (offsets (\u00b12,0),(0,\u00b12)), plus the four cells beside the top block. It never checks the ground one column out at heights between the base and top-1, or the diagonal cells. With the validated height of 3, a natural 1-block bump next to the pillar lets the golem stand 2 blocks below the player's feet, under golem.cannot_attack_above (2.75), and the check still passes. That fact is read by FieldFacts.golem_cannot_attack_above but never used. Separately, place_step adds a step beside the base whenever h > max_voluntary_drop_blocks. The comment claims 'h - 1 >= the attack limit', but nothing checks this. RiskPolicy allows max_voluntary_drop_blocks down to 0, and with h=3 and a drop limit of 2 the step puts the golem 2 below the player.",
+   "fix": "Measure the highest standable cell in the 8-neighbour ring and the 2-out ring (probe the top faces, which are visible from the pillar top). Require (top_y - highest_neighbour_ground) >= golem.cannot_attack_above, and fail closed on OCCLUDED/UNKNOWN. In _golem_pillar, refuse with overworld.golem_out_of_reach (or build a longer step-down) when h - 1 < golem_cannot_attack_above, instead of placing the step.",
+   "lens": "fidelity"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/overworld/kit.py",
+   "problem": "craft_kit succeeds ('kit complete') and claims the ow.kit_complete milestone using kit_missing(). kit_missing uses GoalGraph.missing_for_exit_gate, which covers only the item part of the gate. The overworld_kit exit gate in phases.yaml also has food_points_min: 245, and MODULES.md M13 item 6 lists 'about 245 food points'. FieldFacts.food_hour_points (fact food.hour_budget_points) is defined but never used. A kit with no food is reported complete.",
+   "fix": "Use the knowledge module's exit-gate check (the ExitGateCheck function that includes food_points_min) or compare FoodTable points from the verified inventory against run.ff.food_hour_points. Report {'food_points': shortfall} in missing, and never claim ow.kit_complete while food is short or the inventory is unknown.",
+   "lens": "fidelity"
+  },
+  {
+   "severity": "major",
+   "file": "rsg/skills/overworld/descend.py",
+   "problem": "The docstring says the portal's cave route passes target_y_max: 10 (fact caves.lava_flood_y_range), so the staircase runs down to Y 10. That is the top of the 1.16 lava-flooded cave layer (Y 1-10). Breaking into a flooded cave at that level puts lava at feet height in the staircase cell. portal.find_lava(cave=True) only needs feet at or below cave_lava_y_max + 1, so stopping above the flood layer and looking down would be enough. The research rates cave casting as medium risk, and this places the agent level with the hazard instead of above it.",
+   "fix": "For the cave route, derive the target band from the facts as [cave_lava_y_max + 1, cave_lava_y_max + 2]: stop above the flood layer and find lava by looking down. Have find_lava(cave=True) accept exactly that band. Document the band in the notes.",
+   "lens": "fidelity"
+  },
+  {
+   "severity": "minor",
+   "file": "rsg/skills/overworld/survey.py",
+   "problem": "The survey fails closed only when every capture had an unreadable detection channel. If most directions were unreadable, it still succeeds, ranks 'structureless', and adds evidence 'no structure in view' built from the last snapshot, even if that snapshot's detection channel was itself unknown. This reports an unknown as an observation of absence.",
+   "fix": "Track the yaw sectors whose detections were None. Fail with overworld.perception_unknown, or return PARTIAL with the unread sectors listed, when more than a configured share is unknown. Only add the 'no structure in view' evidence from a snapshot whose detection reading is OK.",
+   "lens": "fidelity"
+  },
+  {
+   "severity": "minor",
+   "file": "rsg/skills/overworld/village.py",
+   "problem": "BED_IDS = ('minecraft:white_bed',), and wanted_loot lists only white_bed, while OverworldConfig.bed_suffix='_bed' is never used. Villages generate beds in colours other than white, and the exit gate accepts tag:beds. Any non-white bed is skipped, which lowers the ow.bed milestone rate. The blacksmith chest is also not prioritised (the research says it is marked by a grindstone). Chests are taken in search order.",
+   "fix": "Match any block id ending in cfg.bed_suffix (and '*_bed' in wanted_loot). Optionally order chest candidates so a chest next to a grindstone comes first.",
+   "lens": "fidelity"
+  },
+  {
+   "severity": "minor",
+   "file": "rsg/skills/overworld/golem.py",
+   "problem": "Game numbers are written as literals instead of read from FactBase: the golem half-width 0.7 in in_reach, ticks-per-second 20 in survey.py (max_s * 20), endermen.py (secs * 20) and the '/ 20' in the portal.cast time-box message. The facts read through FieldFacts.fire_last, golem_cannot_attack_above, golem_health and axe_damage are defined but unused, so the gates and procedures they document are not enforced in code.",
+   "fix": "Add golem.width to field_facts.yaml (and to core change request 3) and read it. Use rsg.core.version.TICKS_PER_SECOND for every seconds-to-ticks conversion. Either use the unused accessors (golem_cannot_attack_above in the pillar checks, golem_health/axe_damage in the death heuristic, fire_last in portal.light) or delete them.",
+   "lens": "fidelity"
+  },
+  {
+   "severity": "minor",
+   "file": "rsg/skills/overworld/endermen.py",
+   "problem": "`kills += 1` runs whenever a narrow sweep no longer sees the enderman. Endermen teleport, and an unreadable detection channel also yields an empty sweep, so the reported kill count is made up and the kill budget is used up by sightings that merely vanished. It also tags the skill 'shelter', which in the gate vocabulary means breaking line of sight to the dragon (End).",
+   "fix": "Count a kill only with positive evidence (death subtitle or a pearl or drop detection or pickup), and treat an unknown detection reading as unknown. Remove the 'shelter' tag, or document why a dragon-specific tag is declared on an Overworld skill.",
+   "lens": "fidelity"
+  },
+  {
+   "severity": "minor",
+   "file": "docs/modules/skills_overworld.md",
+   "problem": "The notes say 'nothing here is a placeholder' and list untested items. They never say that every survey, structure, golem and lava search depends on detector classes (structure.*, entity.minecraft.iron_golem, block.*, map.treasure_marker) that need the trained detector weights, which are not available. They also do not say how these skills behave until it exists: common.sweep turns None detections into 'nothing seen', and read_marker returns marker_unseen instead of perception_unknown. Enablement for the pixel profile is therefore undocumented.",
+   "fix": "Add an 'Enablement' section naming the detector classes each skill needs, the M05 dependency, and the expected outcome code when the channel is UNAVAILABLE. Make sweep, find_structure and read_marker raise overworld.perception_unknown when every capture's detections are None, so these skills report UNAVAILABLE or unknown and never 'not found'.",
+   "lens": "fidelity"
+  }
+ ]
+}
