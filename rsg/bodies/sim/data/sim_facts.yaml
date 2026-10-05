@@ -1,0 +1,853 @@
+# SimBody tables (module body_sim). Schema: rsg.core.knowledge.Fact, namespaced "sim.*" so
+# they never collide with core facts or the knowledge module's imported data/facts/.
+#
+# These are the numbers the toy simulator needs beyond rsg/core/data/facts_core.yaml. Rules:
+# * Where a core fact exists the simulator reads THE CORE FACT (FactBase.value), never a copy
+#   here: fall formula, Easy rule, explosion formula/powers, creeper fuse, lava, despawn,
+#   barter table, blaze cycle, piglin rules, dragon numbers, eye numbers, day cycle, ...
+# * status cited     = a 1.16.1 game value from the source_url (paraphrased, never copied prose);
+#   status calculated = a toy distribution calibrated so the simulator reproduces a cited or
+#                       calculated core fact (the tests check the calibration);
+#   status untested    = a toy simulator parameter with no game source (behaviour shaping only).
+# * Block/item numbers are from PrismarineJS minecraft-data 1.16.1 (MIT) and the 1.16.1 recipe
+#   data; mob numbers are Normal-difficulty values, scaled at run time by the core Easy rule.
+version: "1.16.1"
+facts:
+  # ------------------------------------------------------------------------------------------
+  # Player body and movement
+  # ------------------------------------------------------------------------------------------
+  - id: sim.player
+    title: Player body, reach and movement constants used by the simulator
+    value:
+      width: 0.6
+      height: 1.8
+      eye_height: 1.62
+      sneak_eye_height: 1.27
+      max_health: 20
+      block_reach: 4.5
+      entity_reach: 3.0
+      f3_target_range: 20.0
+      walk_speed_bps: 4.317
+      sprint_speed_bps: 5.612
+      sneak_speed_bps: 1.295
+      use_item_speed_factor: 0.2
+      water_speed_factor: 0.5
+      lava_speed_factor: 0.5
+      jump_velocity: 0.42
+      gravity: 0.08
+      vertical_drag: 0.98
+      fluid_vertical_drag: 0.8
+      swim_up_velocity: 0.04
+      fluid_sink_velocity: 0.02
+      step_height: 0.6
+      sneak_edge_drop: 0.6
+      max_air_ticks: 300
+      air_refill_per_tick: 4
+      drown_damage: 2
+      drown_interval_ticks: 20
+      immunity_ticks: 10
+      void_below_y: -64
+      void_damage: 4
+      suffocation_damage: 1
+      sprint_min_hunger: 7
+      pickup_delay_ticks: 40
+      pickup_reach: 1.0
+      throw_speed: 0.3
+      portal_wait_ticks: 80
+      bed_use_reach: 3.0
+      burn_damage: 1
+      burn_interval_ticks: 20
+      lava_fire_ticks: 300
+      fire_block_ticks: 160
+      fire_contact_damage: 1
+      magma_damage: 1
+      shield_raise_ticks: 5
+      place_repeat_ticks: 4
+    unit: blocks_ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Player
+    extra_sources: ["https://minecraft.wiki/w/Sprinting", "https://minecraft.wiki/w/Sneaking", "https://minecraft.wiki/w/Damage", "https://minecraft.wiki/w/Entity"]
+    status: cited
+    notes: Speeds, jump, gravity, air, immunity and fire timings are the wiki's; shield raise uses the shield.raise_delay_s core fact when present. Reach 4.5/3 and the F3 20-block ray are the 1.16 client values.
+
+  - id: sim.hunger
+    title: Hunger, saturation and exhaustion mechanics
+    value:
+      max_hunger: 20
+      start_saturation: 5.0
+      exhaustion_per_point: 4.0
+      sprint_per_block: 0.1
+      swim_per_block: 0.01
+      jump: 0.05
+      sprint_jump: 0.2
+      block_break: 0.005
+      attack: 0.1
+      damage_taken: 0.1
+      regen_exhaustion: 6.0
+      slow_regen_interval_ticks: 80
+      fast_regen_interval_ticks: 10
+      starve_interval_ticks: 80
+      starve_damage: 1
+      eat_ticks: 32
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Food
+    status: cited
+
+  - id: sim.foods
+    title: Food items (hunger points, saturation points)
+    value:
+      "minecraft:cooked_beef": [8, 12.8]
+      "minecraft:cooked_porkchop": [8, 12.8]
+      "minecraft:golden_carrot": [6, 14.4]
+      "minecraft:cooked_mutton": [6, 9.6]
+      "minecraft:cooked_salmon": [6, 9.6]
+      "minecraft:cooked_chicken": [6, 7.2]
+      "minecraft:golden_apple": [4, 9.6]
+      "minecraft:bread": [5, 6.0]
+      "minecraft:baked_potato": [5, 6.0]
+      "minecraft:cooked_cod": [5, 6.0]
+      "minecraft:carrot": [3, 3.6]
+      "minecraft:apple": [4, 2.4]
+      "minecraft:beef": [3, 1.8]
+      "minecraft:porkchop": [3, 1.8]
+      "minecraft:mutton": [2, 1.2]
+      "minecraft:chicken": [2, 1.2]
+      "minecraft:rotten_flesh": [4, 0.8]
+      "minecraft:potato": [1, 0.6]
+      "minecraft:melon_slice": [2, 1.2]
+    unit: hunger_saturation
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Food
+    status: cited
+    notes: Golden apples are edible at full hunger; all others need hunger below 20.
+
+  - id: sim.effects
+    title: Status-effect durations and rates the simulator applies
+    value:
+      fire_resistance_ticks: 3600
+      long_fire_resistance_ticks: 9600
+      splash_radius: 4.0
+      golden_apple_absorption_hp: 4
+      golden_apple_absorption_ticks: 2400
+      golden_apple_regen_ticks: 100
+      regeneration_2_interval_ticks: 25
+      wither_interval_ticks: 40
+      wither_skeleton_wither_ticks: 200
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Fire_Resistance
+    extra_sources: ["https://minecraft.wiki/w/Golden_Apple", "https://minecraft.wiki/w/Wither_Skeleton"]
+    status: cited
+
+  - id: sim.combat
+    title: Armour, attack-cooldown and critical-hit rules
+    value:
+      armor_formula: "damage * (1 - min(20, max(armor/5, armor - 4*damage/(toughness + 8)))/25)"
+      cooldown_formula: "min(1, 0.2 + ((t + 0.5)/T)^2 * 0.8)"
+      crit_multiplier: 1.5
+      crit_min_cooldown: 0.848
+      hand_damage: 1
+      hand_speed: 4.0
+      knockback_blocks: 0.4
+      melee_reach_formula: "sqrt((2*w)^2 + tw)"
+      ghast_player_fireball_damage: 1000
+      kill_credit_ticks: 100
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Armor
+    extra_sources: ["https://minecraft.wiki/w/Damage", "https://minecraft.wiki/w/Melee_attack"]
+    status: cited
+    notes: The melee reach formula (squared reach = (2 x mob width)^2 + target width) is the researchers' unverified recollection of the 1.16 melee goal; used only for mob-to-player hits. A ghast hit by a player-deflected fireball takes 1000 (the 1.16 Ghast.hurt special case); a kill counts as the player's within 100 ticks of the player's last hit.
+
+  - id: sim.tool_tiers
+    title: Tool tiers (harvest level, mining speed, durability)
+    value:
+      hand: {level: -1, speed: 1.0, durability: 0}
+      wooden: {level: 0, speed: 2.0, durability: 59}
+      golden: {level: 0, speed: 12.0, durability: 32}
+      stone: {level: 1, speed: 4.0, durability: 131}
+      iron: {level: 2, speed: 6.0, durability: 250}
+      diamond: {level: 3, speed: 8.0, durability: 1561}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Breaking
+    status: cited
+    notes: Break progress per tick = speed / hardness / 30 when harvestable, / 100 otherwise; x0.2 underwater or airborne.
+
+  # ------------------------------------------------------------------------------------------
+  # Items, blocks, recipes
+  # ------------------------------------------------------------------------------------------
+  - id: sim.items
+    title: Item properties (stack size, tool stats, armour points, durability, placed block)
+    value:
+      default_stack: 64
+      stack16: ["minecraft:ender_pearl", "minecraft:snowball", "minecraft:bucket", "minecraft:egg"]
+      stack1: ["minecraft:water_bucket", "minecraft:lava_bucket", "minecraft:milk_bucket", "minecraft:potion", "minecraft:splash_potion", "minecraft:white_bed", "minecraft:oak_boat", "minecraft:birch_boat", "minecraft:shield", "minecraft:bow", "minecraft:flint_and_steel", "minecraft:filled_map"]
+      tools:
+        "minecraft:wooden_pickaxe": [pickaxe, wooden, 2, 1.2]
+        "minecraft:stone_pickaxe": [pickaxe, stone, 3, 1.2]
+        "minecraft:iron_pickaxe": [pickaxe, iron, 4, 1.2]
+        "minecraft:golden_pickaxe": [pickaxe, golden, 2, 1.2]
+        "minecraft:diamond_pickaxe": [pickaxe, diamond, 5, 1.2]
+        "minecraft:wooden_axe": [axe, wooden, 7, 0.8]
+        "minecraft:stone_axe": [axe, stone, 9, 0.8]
+        "minecraft:iron_axe": [axe, iron, 9, 0.9]
+        "minecraft:golden_axe": [axe, golden, 7, 1.0]
+        "minecraft:wooden_shovel": [shovel, wooden, 2.5, 1.0]
+        "minecraft:stone_shovel": [shovel, stone, 3.5, 1.0]
+        "minecraft:iron_shovel": [shovel, iron, 4.5, 1.0]
+        "minecraft:wooden_sword": [sword, wooden, 4, 1.6]
+        "minecraft:stone_sword": [sword, stone, 5, 1.6]
+        "minecraft:iron_sword": [sword, iron, 6, 1.6]
+        "minecraft:golden_sword": [sword, golden, 4, 1.6]
+        "minecraft:shears": [shears, iron, 1, 4.0]
+      durability:
+        "minecraft:shield": 336
+        "minecraft:bow": 384
+        "minecraft:flint_and_steel": 64
+        "minecraft:shears": 238
+        "minecraft:golden_boots": 91
+        "minecraft:golden_helmet": 77
+        "minecraft:golden_chestplate": 112
+        "minecraft:golden_leggings": 105
+        "minecraft:iron_boots": 195
+        "minecraft:iron_helmet": 165
+        "minecraft:iron_chestplate": 240
+        "minecraft:iron_leggings": 225
+      armor:
+        "minecraft:golden_boots": [feet, 1, 0]
+        "minecraft:golden_leggings": [legs, 3, 0]
+        "minecraft:golden_chestplate": [chest, 5, 0]
+        "minecraft:golden_helmet": [head, 2, 0]
+        "minecraft:iron_boots": [feet, 2, 0]
+        "minecraft:iron_leggings": [legs, 5, 0]
+        "minecraft:iron_chestplate": [chest, 6, 0]
+        "minecraft:iron_helmet": [head, 2, 0]
+        "minecraft:leather_boots": [feet, 1, 0]
+        "minecraft:leather_chestplate": [chest, 3, 0]
+        "minecraft:diamond_chestplate": [chest, 8, 2]
+        "minecraft:carved_pumpkin": [head, 0, 0]
+      places:
+        "minecraft:white_bed": "minecraft:white_bed"
+        "minecraft:wheat_seeds": null
+        "minecraft:warped_fungus": "minecraft:warped_fungus"
+        "minecraft:torch": "minecraft:torch"
+        "minecraft:ender_eye": null
+    version: "1.16.1"
+    source_url: https://github.com/PrismarineJS/minecraft-data/tree/master/data/pc/1.16.1
+    extra_sources: ["https://minecraft.wiki/w/Axe", "https://minecraft.wiki/w/Armor"]
+    status: cited
+    notes: Tool rows are [kind, tier, attack damage, attack speed]. Armour rows are [slot, points, toughness]. Any item whose id names a block in sim.blocks places that block unless listed under places.
+
+  - id: sim.blocks
+    title: Block properties (hardness, blast resistance, harvest tool and tier, drops, shape)
+    value:
+      "minecraft:air": {h: 0, r: 0, solid: false, opaque: false, replaceable: true}
+      "minecraft:stone": {h: 1.5, r: 6, tool: pickaxe, tier: 0, drop: "minecraft:cobblestone"}
+      "minecraft:cobblestone": {h: 2.0, r: 6, tool: pickaxe, tier: 0}
+      "minecraft:dirt": {h: 0.5, r: 0.5, tool: shovel}
+      "minecraft:grass_block": {h: 0.6, r: 0.6, tool: shovel, drop: "minecraft:dirt"}
+      "minecraft:sand": {h: 0.5, r: 0.5, tool: shovel, gravity: true}
+      "minecraft:gravel": {h: 0.6, r: 0.6, tool: shovel, gravity: true, drop_special: gravel_flint}
+      "minecraft:bedrock": {h: -1, r: 3600000}
+      "minecraft:water": {h: 100, r: 100, solid: false, opaque: false, replaceable: true, fluid: water}
+      "minecraft:lava": {h: 100, r: 100, solid: false, opaque: false, replaceable: true, fluid: lava, light: 15}
+      "minecraft:oak_log": {h: 2.0, r: 2, tool: axe, flammable: true}
+      "minecraft:birch_log": {h: 2.0, r: 2, tool: axe, flammable: true}
+      "minecraft:spruce_log": {h: 2.0, r: 2, tool: axe, flammable: true}
+      "minecraft:oak_leaves": {h: 0.2, r: 0.2, tool: hoe, drop: null, drop_chance: ["minecraft:apple", 0.005], flammable: true, opaque: false}
+      "minecraft:birch_leaves": {h: 0.2, r: 0.2, tool: hoe, drop: null, flammable: true, opaque: false}
+      "minecraft:spruce_leaves": {h: 0.2, r: 0.2, tool: hoe, drop: null, flammable: true, opaque: false}
+      "minecraft:oak_planks": {h: 2.0, r: 3, tool: axe, flammable: true}
+      "minecraft:birch_planks": {h: 2.0, r: 3, tool: axe, flammable: true}
+      "minecraft:spruce_planks": {h: 2.0, r: 3, tool: axe, flammable: true}
+      "minecraft:warped_planks": {h: 2.0, r: 3, tool: axe}
+      "minecraft:crimson_planks": {h: 2.0, r: 3, tool: axe}
+      "minecraft:coal_ore": {h: 3.0, r: 3, tool: pickaxe, tier: 0, drop: "minecraft:coal"}
+      "minecraft:iron_ore": {h: 3.0, r: 3, tool: pickaxe, tier: 1}
+      "minecraft:gold_ore": {h: 3.0, r: 3, tool: pickaxe, tier: 2}
+      "minecraft:obsidian": {h: 50, r: 1200, tool: pickaxe, tier: 3}
+      "minecraft:crying_obsidian": {h: 50, r: 1200, tool: pickaxe, tier: 3, light: 10}
+      "minecraft:netherrack": {h: 0.4, r: 0.4, tool: pickaxe, tier: 0}
+      "minecraft:nether_gold_ore": {h: 3.0, r: 3, tool: pickaxe, tier: 0, drop: ["minecraft:gold_nugget", 2, 6], angers_piglins: true}
+      "minecraft:gold_block": {h: 3.0, r: 6, tool: pickaxe, tier: 2, angers_piglins: true}
+      "minecraft:gilded_blackstone": {h: 1.5, r: 6, tool: pickaxe, tier: 0, angers_piglins: true}
+      "minecraft:blackstone": {h: 1.5, r: 6, tool: pickaxe, tier: 0}
+      "minecraft:polished_blackstone_bricks": {h: 1.5, r: 6, tool: pickaxe, tier: 0}
+      "minecraft:basalt": {h: 1.25, r: 4.2, tool: pickaxe, tier: 0}
+      "minecraft:soul_sand": {h: 0.5, r: 0.5, tool: shovel}
+      "minecraft:soul_soil": {h: 0.5, r: 0.5, tool: shovel}
+      "minecraft:warped_nylium": {h: 0.4, r: 0.4, tool: pickaxe, tier: 0, drop: "minecraft:netherrack"}
+      "minecraft:crimson_nylium": {h: 0.4, r: 0.4, tool: pickaxe, tier: 0, drop: "minecraft:netherrack"}
+      "minecraft:warped_stem": {h: 2.0, r: 2, tool: axe}
+      "minecraft:crimson_stem": {h: 2.0, r: 2, tool: axe}
+      "minecraft:warped_wart_block": {h: 1.0, r: 1, tool: hoe}
+      "minecraft:nether_wart_block": {h: 1.0, r: 1, tool: hoe}
+      "minecraft:warped_fungus": {h: 0, r: 0, solid: false, opaque: false, replaceable: false}
+      "minecraft:magma_block": {h: 0.5, r: 0.5, tool: pickaxe, tier: 0, light: 3, magma: true}
+      "minecraft:glowstone": {h: 0.3, r: 0.3, drop: ["minecraft:glowstone_dust", 2, 4], light: 15}
+      "minecraft:nether_bricks": {h: 2.0, r: 6, tool: pickaxe, tier: 0}
+      "minecraft:spawner": {h: 5.0, r: 5, tool: pickaxe, tier: 0, drop: null, opaque: false, entity: spawner}
+      "minecraft:end_stone": {h: 3.0, r: 9, tool: pickaxe, tier: 0}
+      "minecraft:end_portal_frame": {h: -1, r: 3600000, height: 0.8125, opaque: false}
+      "minecraft:end_portal": {h: -1, r: 3600000, solid: false, opaque: false, light: 15, portal: end}
+      "minecraft:nether_portal": {h: -1, r: 0, solid: false, opaque: false, light: 11, portal: nether}
+      "minecraft:fire": {h: 0, r: 0, solid: false, opaque: false, replaceable: true, drop: null, light: 15}
+      "minecraft:crafting_table": {h: 2.5, r: 2.5, tool: axe, gui: crafting_table, flammable: true}
+      "minecraft:furnace": {h: 3.5, r: 3.5, tool: pickaxe, tier: 0, gui: furnace, entity: furnace}
+      "minecraft:chest": {h: 2.5, r: 2.5, tool: axe, gui: chest, entity: chest, opaque: false, angers_piglins: true}
+      "minecraft:white_bed": {h: 0.2, r: 0.2, height: 0.5625, opaque: false, bed: true, entity: bed}
+      "minecraft:hay_block": {h: 0.5, r: 0.5, tool: hoe, fall_factor: 0.2, flammable: true}
+      "minecraft:stone_bricks": {h: 1.5, r: 6, tool: pickaxe, tier: 0}
+      "minecraft:mossy_stone_bricks": {h: 1.5, r: 6, tool: pickaxe, tier: 0}
+      "minecraft:bookshelf": {h: 1.5, r: 1.5, tool: axe, drop: ["minecraft:book", 3, 3], flammable: true}
+      "minecraft:iron_bars": {h: 5.0, r: 6, tool: pickaxe, tier: 0, opaque: false}
+      "minecraft:torch": {h: 0, r: 0, solid: false, opaque: false, light: 14}
+      "minecraft:glass": {h: 0.3, r: 0.3, drop: null, opaque: true}
+      "minecraft:white_wool": {h: 0.8, r: 0.8, tool: shears, flammable: true}
+      "minecraft:snow_block": {h: 0.2, r: 0.2, tool: shovel, tier: 0, drop: ["minecraft:snowball", 4, 4]}
+      "minecraft:grass": {h: 0, r: 0, solid: false, opaque: false, replaceable: true, drop: null}
+      "minecraft:iron_block": {h: 5.0, r: 6, tool: pickaxe, tier: 1}
+      "minecraft:dragon_egg": {h: 3.0, r: 9, opaque: false}
+    version: "1.16.1"
+    source_url: https://github.com/PrismarineJS/minecraft-data/blob/master/data/pc/1.16.1/blocks.json
+    extra_sources: ["https://minecraft.wiki/w/Breaking", "https://minecraft.wiki/w/Explosion"]
+    status: cited
+    notes: "h = hardness (-1 unbreakable), r = blast resistance. tool/tier = harvest tool and minimum level (0 wood/gold, 1 stone, 2 iron, 3 diamond); no tier means any tool or hand drops it. drop defaults to the block itself; null drops nothing."
+
+  - id: sim.tags
+    title: Item tags used by recipes and exit gates
+    value:
+      planks: ["minecraft:oak_planks", "minecraft:birch_planks", "minecraft:spruce_planks", "minecraft:warped_planks", "minecraft:crimson_planks"]
+      logs: ["minecraft:oak_log", "minecraft:birch_log", "minecraft:spruce_log"]
+      stone_tool_materials: ["minecraft:cobblestone", "minecraft:blackstone"]
+      stone_crafting_materials: ["minecraft:cobblestone", "minecraft:blackstone"]
+      coals: ["minecraft:coal", "minecraft:charcoal"]
+      wool: ["minecraft:white_wool"]
+      beds: ["minecraft:white_bed"]
+      boats: ["minecraft:oak_boat", "minecraft:birch_boat"]
+    version: "1.16.1"
+    source_url: https://github.com/InventivetalentDev/minecraft-assets/tree/1.16.1/data/minecraft/tags/items
+    status: cited
+
+  - id: sim.recipes
+    title: Crafting recipes the simulator supports (route subset)
+    value:
+      - {result: "minecraft:oak_planks", count: 4, shapeless: ["minecraft:oak_log"]}
+      - {result: "minecraft:birch_planks", count: 4, shapeless: ["minecraft:birch_log"]}
+      - {result: "minecraft:spruce_planks", count: 4, shapeless: ["minecraft:spruce_log"]}
+      - {result: "minecraft:warped_planks", count: 4, shapeless: ["minecraft:warped_stem"]}
+      - {result: "minecraft:crimson_planks", count: 4, shapeless: ["minecraft:crimson_stem"]}
+      - {result: "minecraft:stick", count: 4, pattern: ["P", "P"], key: {P: "#planks"}}
+      - {result: "minecraft:crafting_table", count: 1, pattern: ["PP", "PP"], key: {P: "#planks"}}
+      - {result: "minecraft:wooden_pickaxe", count: 1, pattern: ["PPP", " S ", " S "], key: {P: "#planks", S: "minecraft:stick"}}
+      - {result: "minecraft:stone_pickaxe", count: 1, pattern: ["CCC", " S ", " S "], key: {C: "#stone_tool_materials", S: "minecraft:stick"}}
+      - {result: "minecraft:iron_pickaxe", count: 1, pattern: ["III", " S ", " S "], key: {I: "minecraft:iron_ingot", S: "minecraft:stick"}}
+      - {result: "minecraft:wooden_axe", count: 1, pattern: ["PP", "PS", " S"], key: {P: "#planks", S: "minecraft:stick"}}
+      - {result: "minecraft:stone_axe", count: 1, pattern: ["CC", "CS", " S"], key: {C: "#stone_tool_materials", S: "minecraft:stick"}}
+      - {result: "minecraft:iron_axe", count: 1, pattern: ["II", "IS", " S"], key: {I: "minecraft:iron_ingot", S: "minecraft:stick"}}
+      - {result: "minecraft:wooden_shovel", count: 1, pattern: ["P", "S", "S"], key: {P: "#planks", S: "minecraft:stick"}}
+      - {result: "minecraft:stone_shovel", count: 1, pattern: ["C", "S", "S"], key: {C: "#stone_tool_materials", S: "minecraft:stick"}}
+      - {result: "minecraft:wooden_sword", count: 1, pattern: ["P", "P", "S"], key: {P: "#planks", S: "minecraft:stick"}}
+      - {result: "minecraft:stone_sword", count: 1, pattern: ["C", "C", "S"], key: {C: "#stone_tool_materials", S: "minecraft:stick"}}
+      - {result: "minecraft:bucket", count: 1, pattern: ["I I", " I "], key: {I: "minecraft:iron_ingot"}}
+      - {result: "minecraft:flint_and_steel", count: 1, shapeless: ["minecraft:iron_ingot", "minecraft:flint"]}
+      - {result: "minecraft:shield", count: 1, pattern: ["PIP", "PPP", " P "], key: {P: "#planks", I: "minecraft:iron_ingot"}}
+      - {result: "minecraft:oak_boat", count: 1, pattern: ["P P", "PPP"], key: {P: "minecraft:oak_planks"}}
+      - {result: "minecraft:birch_boat", count: 1, pattern: ["P P", "PPP"], key: {P: "minecraft:birch_planks"}}
+      - {result: "minecraft:white_bed", count: 1, pattern: ["WWW", "PPP"], key: {W: "minecraft:white_wool", P: "#planks"}}
+      - {result: "minecraft:white_wool", count: 1, pattern: ["SS", "SS"], key: {S: "minecraft:string"}}
+      - {result: "minecraft:furnace", count: 1, pattern: ["CCC", "C C", "CCC"], key: {C: "#stone_crafting_materials"}}
+      - {result: "minecraft:chest", count: 1, pattern: ["PPP", "P P", "PPP"], key: {P: "#planks"}}
+      - {result: "minecraft:torch", count: 4, pattern: ["C", "S"], key: {C: "#coals", S: "minecraft:stick"}}
+      - {result: "minecraft:ladder", count: 3, pattern: ["S S", "SSS", "S S"], key: {S: "minecraft:stick"}}
+      - {result: "minecraft:golden_boots", count: 1, pattern: ["G G", "G G"], key: {G: "minecraft:gold_ingot"}}
+      - {result: "minecraft:golden_helmet", count: 1, pattern: ["GGG", "G G"], key: {G: "minecraft:gold_ingot"}}
+      - {result: "minecraft:gold_ingot", count: 9, shapeless: ["minecraft:gold_block"]}
+      - {result: "minecraft:gold_ingot", count: 1, pattern: ["NNN", "NNN", "NNN"], key: {N: "minecraft:gold_nugget"}}
+      - {result: "minecraft:gold_block", count: 1, pattern: ["GGG", "GGG", "GGG"], key: {G: "minecraft:gold_ingot"}}
+      - {result: "minecraft:blaze_powder", count: 2, shapeless: ["minecraft:blaze_rod"]}
+      - {result: "minecraft:ender_eye", count: 1, shapeless: ["minecraft:ender_pearl", "minecraft:blaze_powder"]}
+      - {result: "minecraft:bow", count: 1, pattern: [" ST", "S T", " ST"], key: {S: "minecraft:stick", T: "minecraft:string"}}
+      - {result: "minecraft:arrow", count: 4, pattern: ["F", "S", "E"], key: {F: "minecraft:flint", S: "minecraft:stick", E: "minecraft:feather"}}
+      - {result: "minecraft:bread", count: 1, pattern: ["WWW"], key: {W: "minecraft:wheat"}}
+      - {result: "minecraft:wheat", count: 9, shapeless: ["minecraft:hay_block"]}
+      - {result: "minecraft:golden_apple", count: 1, pattern: ["GGG", "GAG", "GGG"], key: {G: "minecraft:gold_ingot", A: "minecraft:apple"}}
+      - {result: "minecraft:iron_ingot", count: 9, shapeless: ["minecraft:iron_block"]}
+    version: "1.16.1"
+    source_url: https://github.com/InventivetalentDev/minecraft-assets/tree/1.16.1/data/minecraft/recipes
+    status: cited
+    notes: "#name = tag from sim.tags. A pattern with at most 2 rows and 2 columns fits the inventory 2x2 grid; others need a crafting table."
+
+  - id: sim.smelting
+    title: Furnace recipes and fuel values (items smelted per fuel item)
+    value:
+      recipes:
+        "minecraft:iron_ore": "minecraft:iron_ingot"
+        "minecraft:gold_ore": "minecraft:gold_ingot"
+        "minecraft:beef": "minecraft:cooked_beef"
+        "minecraft:porkchop": "minecraft:cooked_porkchop"
+        "minecraft:mutton": "minecraft:cooked_mutton"
+        "minecraft:chicken": "minecraft:cooked_chicken"
+        "minecraft:cod": "minecraft:cooked_cod"
+        "minecraft:salmon": "minecraft:cooked_salmon"
+        "minecraft:potato": "minecraft:baked_potato"
+        "minecraft:sand": "minecraft:glass"
+        "minecraft:cobblestone": "minecraft:stone"
+        "minecraft:oak_log": "minecraft:charcoal"
+        "minecraft:birch_log": "minecraft:charcoal"
+        "minecraft:spruce_log": "minecraft:charcoal"
+        "minecraft:netherrack": "minecraft:nether_brick"
+      fuel:
+        "minecraft:coal": 8
+        "minecraft:charcoal": 8
+        "minecraft:coal_block": 80
+        "minecraft:blaze_rod": 12
+        "minecraft:lava_bucket": 100
+        "#logs": 1.5
+        "#planks": 1.5
+        "minecraft:stick": 0.5
+        "minecraft:crafting_table": 1.5
+        "minecraft:chest": 1.5
+        "minecraft:ladder": 1.5
+        "minecraft:bow": 1.5
+        "minecraft:wooden_pickaxe": 1
+        "minecraft:wooden_axe": 1
+        "minecraft:wooden_shovel": 1
+        "minecraft:wooden_sword": 1
+        "minecraft:white_wool": 0.5
+        "minecraft:oak_boat": 6
+        "minecraft:birch_boat": 6
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Smelting
+    extra_sources: ["https://minecraft.wiki/w/Fuel"]
+    status: cited
+    notes: Smelting time per item is the core fact smelting.seconds_per_item.
+
+  # ------------------------------------------------------------------------------------------
+  # Fluids, explosions, light, day cycle, sound
+  # ------------------------------------------------------------------------------------------
+  - id: sim.fluids
+    title: Fluid flow (update interval in ticks and horizontal reach) by dimension
+    value:
+      water_interval_ticks: 5
+      water_range: 7
+      lava_interval_ticks_overworld: 30
+      lava_range_overworld: 3
+      lava_interval_ticks_nether: 10
+      lava_range_nether: 7
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Lava
+    extra_sources: ["https://minecraft.wiki/w/Water"]
+    status: cited
+
+  - id: sim.explosion
+    title: Explosion ray algorithm constants and exposure sampling
+    value:
+      ray_grid: 16
+      step: 0.3
+      step_attenuation: 0.225
+      resistance_offset: 0.3
+      resistance_factor: 0.3
+      intensity_min: 0.7
+      intensity_max: 1.3
+      fire_chance: 0.333
+      item_entity_health: 5
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Explosion
+    status: cited
+    notes: Damage uses the core explosion.formula and the Easy rule; exposure is the fraction of sample rays from the centre to the target box that no block interrupts. Item entities have 5 health and take the unscaled formula damage (an item behind a wall survives); knockback (1 - d/radius) x exposure applies whatever the damage result.
+
+  - id: sim.mining
+    title: Block-breaking speed rule (progress per tick = speed / hardness / divisor)
+    value:
+      harvest_divisor: 30
+      no_harvest_divisor: 100
+      underwater_factor: 0.2
+      airborne_factor: 0.2
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Breaking
+    status: cited
+    notes: Without Aqua Affinity the speed is divided by 5 with the head under water and by 5 again off the ground.
+
+  - id: sim.conservatism
+    title: How the simulator resolves unverified safety-relevant rules
+    value:
+      fall_damage_ceil: true
+      unvalidated_safety_policy: harsh
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Damage
+    status: untested
+    notes: fall_damage_ceil budgets fall damage up to ceil(d - 3), the game's rounding (the core fact text says floor; see the body_sim core change request). unvalidated_safety_policy harsh makes an untested or conflicting safety-relevant fact whose conservative value is a policy string grant no benefit (a boat never cancels fall damage; a perched dragon takes the conservative bed damage) until it is validated or overridden; set it to cited only for experiments.
+
+  - id: sim.perception
+    title: Toy pixel-perception noise model for SimBody detections (perception_profile pixel)
+    value:
+      distance_quantum_blocks: 0.5
+      distance_rel_sigma_floor: 0.05
+      distance_px_coeff: 4.0
+      distance_rel_sigma_max: 0.5
+      block_size_blocks: 1.0
+      full_confidence_px: 24
+      min_confidence: 0.2
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Debug_screen
+    status: untested
+    notes: Not a game number - a stand-in for M05 detector error. Relative distance sigma = clamp(floor + px_coeff / apparent height in px, max); distances are rounded to the quantum after seeded noise. Confidence = min(1, apparent height / full_confidence_px) x visible fraction of the sample points, floored at min_confidence.
+
+  - id: sim.daycycle
+    title: Sky light by day time and the surface hostile-spawn window end
+    value:
+      day_sky_light: 15
+      night_sky_light: 4
+      dusk_start_tick: 12000
+      night_start_tick: 13800
+      dawn_start_tick: 22200
+      surface_spawn_end_tick: 23000
+      max_spawn_light: 7
+      torch_light: 14
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Daylight_cycle
+    extra_sources: ["https://minecraft.wiki/w/Mob_spawning"]
+    status: cited
+    notes: The surface spawn window opens at the core fact daycycle.first_outdoor_spawn_tick; light thresholds follow the pre-1.18 rule (light <= 7).
+
+  - id: sim.sound
+    title: Subtitle lifetime and hearing ranges
+    value:
+      subtitle_ttl_ticks: 60
+      chat_ttl_ticks: 200
+      default_range: 16
+      ranges: {ghast: 64, ender_dragon: 192, explosion: 48, end_portal: 192, blaze: 24}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Subtitles
+    status: untested
+    notes: Toy hearing ranges for the simulator's subtitle channel; subtitle keys are language keys, never English text.
+
+  # ------------------------------------------------------------------------------------------
+  # Mobs
+  # ------------------------------------------------------------------------------------------
+  - id: sim.mobs
+    title: Mob stats (health, box, Normal melee damage, attack interval, category, drops)
+    value:
+      zombie: {health: 20, w: 0.6, h: 1.95, damage: 3, interval: 20, category: monster, armor: 2, burns: true, follow: 35, drops: [["minecraft:rotten_flesh", 0, 2, 1.0]]}
+      skeleton: {health: 20, w: 0.6, h: 1.99, damage: 2, interval: 20, category: monster, burns: true, follow: 16, ranged: {range: 15, interval: 60, damage: [3, 5], arrow_speed: 1.6, inaccuracy_deg: 4.3}, drops: [["minecraft:bone", 0, 2, 1.0], ["minecraft:arrow", 0, 2, 1.0]]}
+      spider: {health: 16, w: 1.4, h: 0.9, damage: 2, interval: 20, category: monster, follow: 16, drops: [["minecraft:string", 0, 2, 1.0]]}
+      creeper: {health: 20, w: 0.6, h: 1.7, damage: 0, interval: 20, category: monster, follow: 16, drops: [["minecraft:gunpowder", 0, 2, 1.0]]}
+      enderman: {health: 40, w: 0.6, h: 2.9, damage: 7, interval: 20, category: monster, follow: 64, drops: []}
+      blaze: {health: 20, w: 0.6, h: 1.8, damage: 6, interval: 20, category: monster, follow: 48, flying: true, fire_immune: true, drops: []}
+      piglin: {health: 16, w: 0.6, h: 1.95, damage: 8, interval: 20, category: monster, follow: 16, fire_immune: false, drops: []}
+      zombified_piglin: {health: 20, w: 0.6, h: 1.95, damage: 8, interval: 20, category: monster, armor: 2, follow: 35, fire_immune: true, drops: [["minecraft:rotten_flesh", 0, 1, 1.0], ["minecraft:gold_nugget", 0, 1, 1.0]]}
+      hoglin: {health: 40, w: 1.4, h: 1.4, damage: 6, interval: 20, category: monster, prevents_rest: false, follow: 16, drops: [["minecraft:porkchop", 2, 4, 1.0]]}
+      wither_skeleton: {health: 20, w: 0.7, h: 2.4, damage: 8, interval: 20, category: monster, follow: 16, fire_immune: true, wither: true, drops: [["minecraft:coal", 0, 1, 1.0], ["minecraft:bone", 0, 2, 1.0]]}
+      ghast: {health: 10, w: 4.0, h: 4.0, damage: 0, interval: 60, category: monster, prevents_rest: false, follow: 64, flying: true, fire_immune: true, drops: [["minecraft:gunpowder", 0, 2, 1.0]]}
+      silverfish: {health: 8, w: 0.4, h: 0.3, damage: 1, interval: 20, category: monster, follow: 16, drops: []}
+      iron_golem: {health: 100, w: 1.4, h: 2.7, damage: 14, interval: 20, category: misc, follow: 16, drops: [["minecraft:poppy", 0, 2, 1.0]]}
+      cow: {health: 10, w: 0.9, h: 1.4, damage: 0, interval: 20, category: creature, drops: [["minecraft:beef", 1, 3, 1.0], ["minecraft:leather", 0, 2, 1.0]]}
+      pig: {health: 10, w: 0.9, h: 0.9, damage: 0, interval: 20, category: creature, drops: [["minecraft:porkchop", 1, 3, 1.0]]}
+      sheep: {health: 8, w: 0.9, h: 1.3, damage: 0, interval: 20, category: creature, drops: [["minecraft:white_wool", 1, 1, 1.0], ["minecraft:mutton", 1, 2, 1.0]]}
+      chicken: {health: 4, w: 0.4, h: 0.7, damage: 0, interval: 20, category: creature, drops: [["minecraft:chicken", 1, 1, 1.0], ["minecraft:feather", 0, 2, 1.0]]}
+      end_crystal: {health: 1, w: 2.0, h: 2.0, damage: 0, interval: 20, category: misc, drops: []}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Damage/Mobs
+    extra_sources: ["https://minecraft.wiki/w/Mob", "https://minecraft.wiki/w/Zombie", "https://minecraft.wiki/w/Skeleton", "https://minecraft.wiki/w/Iron_Golem"]
+    status: cited
+    notes: Damage values are Normal difficulty; the simulator applies difficulty.easy_mob_damage_rule (melee and explosions). Projectile damage follows damage.projectiles_scaled_by_easy. Enderman pearls, blaze rods, golem iron and blaze/silverfish/golem health come from core facts. Skeleton arrows fly at 1.6 with the Easy inaccuracy 10 (a 4.3 degree spread). prevents_rest false marks mobs that are not 1.16.1 Monster subclasses and never block sleep.
+
+  - id: sim.mob_motion
+    title: Toy mob movement speeds (blocks per second) and AI ranges
+    value:
+      speeds: {zombie: 2.5, skeleton: 2.5, spider: 3.5, creeper: 2.5, enderman: 3.5, blaze: 2.0, piglin: 3.0, zombified_piglin: 2.5, hoglin: 3.0, wither_skeleton: 3.0, ghast: 1.2, silverfish: 2.5, iron_golem: 1.5, cow: 1.0, pig: 1.0, sheep: 1.0, chicken: 1.0}
+      wander_interval_ticks: 120
+      active_radius: 96
+      blaze_preferred_range: [2.0, 6.0]
+      blaze_hover_offset: [0.5, 2.5]
+      blaze_hover_redraw_ticks: 100
+      ghast_preferred_range: 24
+      enderman_teleport_range: 16
+      enderman_teleport_on_hit_chance: 0.1
+      enderman_head_tolerance_blocks: 0.35
+      mob_jump_height: 1
+      piglin_notice_gold_radius: 10
+      piglin_pickup_radius: 1.25
+      piglin_anger_ticks: 600
+      piglin_throw_distance: 3
+      silverfish_call_for_help: 2
+      golem_anger_ticks: 600
+      despawn_far: 128
+      despawn_random_beyond: 32
+      despawn_random_chance: 0.00125
+      gravity: 0.08
+      vertical_drag: 0.98
+      jump_velocity: 0.42
+      lava_fire_ticks: 300
+      fire_block_ticks: 160
+      sunburn_ticks: 160
+      burn_interval_ticks: 20
+      fire_contact_damage: 1
+      burn_damage: 1
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Mob_AI
+    extra_sources: ["https://minecraft.wiki/w/Piglin", "https://minecraft.wiki/w/Enderman", "https://minecraft.wiki/w/Mob_spawning"]
+    status: untested
+    notes: Simplified steering speeds and ranges for the toy AI (no pathfinding). Piglin anger 30 s, silverfish call-for-help and despawn rules follow the wiki; the speeds, the blaze standoff (drawn per blaze) and hover offset are approximations. Mob gravity, drag and jump velocity are the vanilla living-entity values; lava sets 15 s of fire, fire blocks and daylight 8 s, burning hurts 1 HP per second.
+
+  - id: sim.spawning
+    title: Toy natural-spawn rates, caps and per-biome weights
+    value:
+      attempt_interval_ticks: 20
+      min_distance: 24
+      max_distance: 48
+      vertical_range: 12
+      caps: {overworld: 10, nether: 8, end: 12}
+      chance: {overworld: 0.5, nether: 0.35, end: 0.6}
+      weights:
+        overworld: {zombie: 100, skeleton: 100, creeper: 100, spider: 100, enderman: 10}
+        nether_wastes: {zombified_piglin: 100, ghast: 50, enderman: 1, piglin: 15}
+        soul_sand_valley: {skeleton: 20, ghast: 50, enderman: 1}
+        crimson_forest: {piglin: 5, hoglin: 9, zombified_piglin: 1}
+        warped_forest: {enderman: 1}
+        basalt_deltas: {ghast: 40}
+        end: {enderman: 10}
+      passive_groups_per_chunk: 0.12
+      passive_weights: {cow: 8, pig: 10, sheep: 12, chicken: 10}
+      spawn_chunk_radius_blocks: 144
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Mob_spawning
+    extra_sources: ["https://minecraft.wiki/w/Warped_Forest"]
+    status: untested
+    notes: Weights follow the 1.16 biome spawn lists (warped forest spawns only endermen); rates and caps are toy values tuned for short scenarios. The Overworld spawn chunks stay loaded within 144 blocks (9 chunks) of the world spawn.
+
+  # ------------------------------------------------------------------------------------------
+  # World generation (toy terrain) and structure priors
+  # ------------------------------------------------------------------------------------------
+  - id: sim.worldgen.overworld
+    title: Toy Overworld terrain parameters
+    value:
+      height: 160
+      sea_level: 62
+      base_height: 68
+      amplitude: 9
+      hill_scale: 128
+      detail_scale: 24
+      dirt_depth: 3
+      bedrock_top: 4
+      biome_scale: 320
+      biomes: {plains: 0.35, forest: 0.30, desert: 0.15, taiga: 0.20}
+      trees_per_chunk: {plains: 0.6, forest: 5, desert: 0, taiga: 3}
+      ore_veins: {coal: [20, 12, 5, 127], iron: [20, 7], gold: [2, 7, 5, 31], gravel: [6, 20, 5, 120], dirt: [6, 20, 5, 120]}
+      cave_chance_per_chunk: 0.12
+      cave_length: [40, 110]
+      cave_radius: [1.2, 2.4]
+      cave_y: [8, 54]
+      sugar_lake_chance: 0.04
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Overworld
+    extra_sources: ["https://minecraft.wiki/w/Iron_Ore?oldid=1768048", "https://minecraft.wiki/w/Lava?oldid=1770765"]
+    status: untested
+    notes: Toy heightmap terrain. Iron vein height comes from the core fact ore.iron_y_range and lava-flooded caves from caves.lava_flood_y_range. Vein rows are [veins per chunk, vein size, y min, y max].
+
+  - id: sim.worldgen.nether
+    title: Toy Nether terrain parameters
+    value:
+      height: 128
+      floor_base: 36
+      floor_amplitude: 14
+      floor_scale: 56
+      ceiling_gap: [16, 34]
+      ceiling_scale: 40
+      bedrock_bottom: 4
+      bedrock_top: 123
+      biome_cell: 112
+      biomes: {nether_wastes: 0.36, soul_sand_valley: 0.16, crimson_forest: 0.16, warped_forest: 0.16, basalt_deltas: 0.16}
+      gold_veins: [10, 10, 10, 117]
+      hidden_lava_per_chunk: 1.5
+      warped_trees_per_chunk: 2
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/The_Nether
+    extra_sources: ["https://minecraft.wiki/w/Nether_Gold_Ore"]
+    status: untested
+    notes: The lava sea level is the core fact nether.lava_sea_y. The 16% basalt-delta share matches the calculator module's assumed bastion failure rate.
+
+  - id: sim.worldgen.end
+    title: Toy End island parameters
+    value:
+      height: 128
+      island_radius: 150
+      surface_y_center: 63
+      surface_slope: 0.05
+      thickness: 24
+      pillar_base_height: 76
+      pillar_height_step: 3
+      pillar_radii: [2, 2, 3, 3, 3, 4, 4, 4, 5, 5]
+      fountain: {center: [0, 64, 0], rim_radius: 3}
+      endermen: [12, 20]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/End_Spike
+    extra_sources: ["https://minecraft.wiki/w/The_End", "https://minecraft.wiki/w/Exit_portal"]
+    status: untested
+    notes: Ten spikes at the core fact end.pillars ring radius; heights 76 + 3i so the caged tops sit at the fact's Y 79 and 82. Island shape is a toy dome.
+
+  - id: sim.structures.overworld
+    title: Toy presence probabilities and distances of Overworld structures near spawn
+    value:
+      village: {p: 0.25, dist: [60, 220]}
+      shipwreck: {p: 0.20, dist: [50, 200]}
+      ruined_portal: {p: 0.35, dist: [40, 200]}
+      surface_lava_pool: {p: 0.45, dist: [30, 180], size: [3, 5]}
+      spawn_spread: 48
+    version: "1.16.1"
+    source_url: https://github.com/Metacor/Minecraft-Speedrun-Guide
+    status: untested
+    notes: Toy priors for scenario variation; no research measured spawn-view frequencies. Loot inside these structures is calibrated to core loot facts.
+
+  - id: sim.village
+    title: Toy village stub layout counts
+    value: {huts: [3, 6], beds: [1, 3], hay_bales: [3, 8], golems: 1, radius: 24}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Village
+    status: untested
+
+  - id: sim.bastion
+    title: Bastion stub contents by type
+    value:
+      bridge: {piglins: [10, 14], hoglins: [0, 0], chests: 3, signal_entities: 30, chalice_height: 3}
+      housing: {piglins: [12, 18], hoglins: [0, 2], chests: 4, signal_entities: 30}
+      treasure: {piglins: [8, 12], hoglins: [0, 0], chests: 3, signal_entities: 30, rampart_spot_p: 0.7, rampart_spots: 17}
+      stables: {piglins: [6, 10], hoglins: [6, 10], chests: 2, signal_entities: 50, gold: [0, 4]}
+      footprint: 40
+      wall_height: 14
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Looting_a_bastion_remnant
+    extra_sources: ["https://github.com/Metacor/Minecraft-Speedrun-Guide"]
+    status: untested
+    notes: Gold counts come from the core fact bastion.gold_blocks; signal_entities reproduces the fact notes (about 30, about 50 for Stables) for the F3 entity counter. Layouts are stubs.
+
+  - id: sim.fortress
+    title: Fortress stub layout
+    value: {bridge_y: [62, 72], length: 112, width: 5, spawners: [1, 2], wither_skeletons: [2, 4], blaze_spawn_radius: 4, roofed_fraction: 0.5}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Nether_Fortress
+    status: untested
+
+  - id: sim.portal
+    title: Portal linking and travel constants
+    value: {overworld_link_radius: 128, frame_min: [2, 3], frame_max: [21, 21], cooldown_ticks: 300}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Nether_portal
+    status: cited
+    notes: The Nether-side link radius is the core fact portal.nether_side_link_radius.
+
+  - id: sim.stronghold
+    title: Stronghold stub (room grid, size, portal-room depth distribution)
+    value:
+      portal_depth_pmf: {"6": 0.3867, "7": 0.22, "8": 0.15, "9": 0.10, "10": 0.06, "11": 0.04, "12": 0.025, "13": 0.0183}
+      y_range: [14, 40]
+      cell: 9
+      room_height: 6
+      portal_room_height: 9
+      rooms: [24, 40]
+      max_children: 3
+      room_weights: {corridor: 30, five_way: 15, stairs: 15, library: 6, prison: 6, fountain: 6, chest_corridor: 8, crossing: 14}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Stronghold
+    extra_sources: ["https://www.youtube.com/watch?v=-XHk-2JSyaM"]
+    status: calculated
+    notes: The depth pmf is calibrated to the core fact stronghold.portal_room_distance (never within 5, exactly 6 at 38.67%, within 10 above 90%). Layout is a lattice of rooms.
+
+  - id: sim.end.arrival
+    title: End arrival platform situations and their shares
+    value:
+      kinds: {open: 0.2, gap: 0.2, overhang: 0.2, buried_shallow: 0.2, buried_deep: 0.2}
+      gap_blocks: [20, 30]
+      buried_shallow_depth: [2, 4]
+      buried_deep_depth: [5, 8]
+    version: "1.16.1"
+    source_url: https://www.youtube.com/watch?v=iClDGWL0e5s
+    status: cited
+    notes: A top runner's estimate splits arrivals roughly equally across open ground, a 20-30 block void gap, an overhang and two depths of burial; burial depths are toy values.
+
+  - id: sim.dragon
+    title: Toy dragon flight, perch and breath timings
+    value:
+      path_ticks: 200
+      landing_ticks: 60
+      perch_ticks: 400
+      hidden_perch_ticks: 100
+      vision_range: 64
+      breath_range_blocks: 20
+      breath_first_ticks: 40
+      breath_interval_ticks: 120
+      breath_radius: 3.0
+      breath_duration_ticks: 60
+      fireball_delay_ticks: 40
+      fireball_cloud_duration_ticks: 100
+      circle_radius: 50
+      flight_y: [72, 90]
+      head_offset: 6.0
+      head_height: 1.5
+      head_size: 1.0
+      contact_radius: 3.0
+      body_size: [8.0, 4.0]
+      knockback_up: 0.9
+      healing_crystal_destroyed_damage: 10
+      body_part_divisor: 4
+    version: "1.16.1"
+    source_url: https://mcsr.miraheze.org/wiki/Dragon_fight_mechanics
+    extra_sources: ["https://minecraft.wiki/w/Ender_Dragon"]
+    status: untested
+    notes: Perch probability, crystal healing, takeoff damage, death animation, breath damage and the reused first vision check are core facts; the 5-second hidden perch is from the playbook; other timings are toy. Destroying the crystal that heals the dragon deals it 10 HP through the head (1.16 EnderDragon.onCrystalDestroyed); a hit on a body part deals amount / 4 + min(amount, 1).
+
+  - id: sim.eye
+    title: Thrown eye-of-ender flight (toy timing)
+    value: {flight_ticks: 80, rise_blocks: 8, speed: 0.2, behaviour_min_samples: 3, behaviour_min_span_ticks: 10, behaviour_baseline_tolerance_blocks: 0.5, behaviour_margin_deg: 3.0, outcome_watch_ticks: 6, outcome_memory_ticks: 200}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Eye_of_Ender
+    status: untested
+    notes: Target offset, sink distance and shatter chance are core facts. The perceived behaviour (rising or sinking) is derived from the visible samples only - the eye's elevation angle against its launch at eye level (while the thrower has not moved) or else its trend, over at least behaviour_min_samples sightings spanning behaviour_min_span_ticks, beyond behaviour_margin_deg - and the outcome only when the end was seen (a sighting within outcome_watch_ticks of it) or the shatter subtitle was heard.
+
+  - id: sim.projectiles
+    title: Projectile speeds, gravity and damage
+    value:
+      arrow: {gravity: 0.05, drag: 0.99, base_damage: 2.0, max_speed: 3.0}
+      bow_power_formula: "min(1, ((t/20)^2 + 2*(t/20))/3)"
+      bow_min_charge_ticks: 3
+      snowball: {speed: 1.5, gravity: 0.03, drag: 0.99, blaze_damage: 3}
+      ender_pearl: {speed: 1.5, gravity: 0.03, drag: 0.99, fall_damage: 5}
+      splash_potion: {speed: 0.5, gravity: 0.05, drag: 0.99}
+      small_fireball: {speed: 1.0, ignite_ticks: 100}
+      ghast_fireball: {speed: 0.6}
+      dragon_fireball: {speed: 0.8}
+      lifetime_ticks: 200
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Arrow
+    extra_sources: ["https://minecraft.wiki/w/Snowball", "https://minecraft.wiki/w/Ender_Pearl", "https://minecraft.wiki/w/Blaze"]
+    status: cited
+
+  # ------------------------------------------------------------------------------------------
+  # Loot (toy distributions calibrated to core loot facts)
+  # ------------------------------------------------------------------------------------------
+  - id: sim.loot
+    title: Toy chest loot distributions calibrated to the core loot facts
+    value:
+      village_blacksmith:
+        iron_pmf: {"0": 0.483, "1": 0.1034, "2": 0.1034, "3": 0.1034, "4": 0.1034, "5": 0.1034}
+        extra: [["minecraft:bread", 0.5, 1, 3], ["minecraft:obsidian", 0.3, 1, 3], ["minecraft:apple", 0.4, 1, 3]]
+      shipwreck_treasure:
+        iron_pmf: {"0": 0.05, "2": 0.06, "4": 0.12, "6": 0.16, "7": 0.15, "8": 0.14, "9": 0.12, "10": 0.1, "12": 0.1}
+        extra: [["minecraft:gold_ingot", 0.5, 1, 5], ["minecraft:emerald", 0.4, 1, 5]]
+      shipwreck_supply:
+        iron_pmf: {"0": 1.0}
+        extra: [["minecraft:bread", 0.6, 1, 4], ["minecraft:carrot", 0.5, 2, 6], ["minecraft:potato", 0.5, 2, 6], ["minecraft:wheat", 0.4, 5, 12]]
+      buried_treasure:
+        iron_pmf: {"0": 0.02, "3": 0.06, "5": 0.10, "6": 0.08, "7": 0.18, "8": 0.17, "9": 0.15, "10": 0.13, "12": 0.11}
+        extra: [["minecraft:gold_ingot", 0.6, 1, 4], ["minecraft:cooked_cod", 0.7, 2, 4], ["minecraft:cooked_salmon", 0.7, 2, 4]]
+      stronghold_corridor:
+        iron_pmf: {"0": 0.7, "1": 0.15, "3": 0.15}
+        extra: [["minecraft:bread", 0.5, 1, 3], ["minecraft:apple", 0.4, 1, 3], ["minecraft:ender_pearl", 0.1, 1, 1]]
+      bastion_generic:
+        iron_pmf: {"0": 0.8, "4": 0.2}
+        extra: [["minecraft:gold_ingot", 0.6, 2, 8], ["minecraft:cooked_porkchop", 0.4, 2, 5], ["minecraft:arrow", 0.3, 5, 17]]
+      ruined_portal:
+        extra: [["minecraft:obsidian", 0.4, 1, 2], ["minecraft:gold_nugget", 0.5, 4, 18], ["minecraft:flint", 0.4, 1, 4], ["minecraft:golden_apple", 0.15, 1, 1]]
+    version: "1.16.1"
+    source_url: https://github.com/InventivetalentDev/minecraft-assets/tree/1.16.1/data/minecraft/loot_tables/chests
+    status: calculated
+    notes: "Iron pmfs are calibrated so the simulator reproduces loot.iron_7plus (village chest + golem 31%, shipwreck treasure 61%, buried 74%, both 97%); the ruined-portal lighter and gold-armour odds are read from loot.ruined_portal. Real tables: rsg.calculators.loot over the user's jar."

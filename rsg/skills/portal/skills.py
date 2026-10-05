@@ -1,0 +1,748 @@
+"""The five ``portal.*`` skills: find lava, prepare the pool, cast, light, set the base.
+
+    portal.find_lava     a surface pool (or cave lava at Y <= 10): lava cells recorded in the coordinate book
+    portal.prepare_pool  a frame site near the lava: trench, scaffold wall, reservoir, water staged beside B1;
+                         on a recorded, partly cast frame it resumes: water staged (or checked) beside the next cell
+    portal.cast          the ten-obsidian frame, cell by cell: water first, lava, water back; recast mistakes
+    portal.light         fire last: flint and steel inside the frame, the portal read back
+    portal.set_base      bed clicked beside the portal (respawn message read) and a spare-kit chest
+
+The cast is gated: ``portal.cast`` declares ``place_lava_frame_cell``, so
+``gate.portal.water_before_lava`` offers it only while the ``portal.frame_cell`` signal says
+water is verified in or beside the next target cell (``portal.prepare_pool`` stages it), and
+the skill itself checks the same condition on F3 before every lava pour. A cast that fails
+mid-frame withdraws its check (the gate closes); ``portal.prepare_pool`` on the recorded frame
+resumes it: no new site, water staged in the trench or a water-only check beside the next
+uncast cell, which re-opens the gate for the retry.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from rsg.core.evidence import EvidenceKind
+from rsg.core.ledger import CoordKind
+from rsg.core.observation import ObsChannel
+from rsg.core.outcome import Outcome, OutcomeStatus
+from rsg.core.skill import RiskClass
+from rsg.core.provenance import Provenance
+from rsg.core.units import BlockPos, Dimension, Facing, Vec3, yaw_to
+from rsg.core.version import TICKS_PER_SECOND
+from rsg.motor import MotorAbort
+from rsg.motor.context import F3, HUD
+from rsg.motor.primitives.blocks import CellState, aim_at_block
+from rsg.skills.survival import get_skill as survival_skill
+from rsg.skills.survival.base import SkillFailure
+from rsg.skills.survival.builder import Builder
+
+from ..overworld.base import FieldRun, FieldSkill, field_spec
+from ..overworld.route import cell_box, route_around
+from .events import FrameCellChecked, FramePlanned, LavaFound, PortalLit
+from .frame import FramePlan, candidate_sites, water_contact
+from .ops import (
+    OBSIDIAN,
+    WATER_BUCKET,
+    CastState,
+    LavaSupply,
+    block_in,
+    bucket_counts,
+    cast_cell,
+    check_contact,
+    clear_water,
+    fluid_at,
+    go_stand,
+    look_at,
+    pour,
+    scoop,
+    stand_for,
+    walk_legs,
+)
+from .pool import LavaPool
+from .scan import sweep_for_lava
+from .signals import FRAME_WAYPOINT_PURPOSE, frame_records, lava_records, record_cells
+
+HAZARDS = ObsChannel.HAZARDS
+PORTAL_BLOCK = "minecraft:nether_portal"
+PORTAL_SUBTITLE_MARK = "portal"
+NAME_FIND_LAVA = "portal.find_lava"
+NAME_PREPARE = "portal.prepare_pool"
+NAME_CAST = "portal.cast"
+NAME_LIGHT = "portal.light"
+NAME_SET_BASE = "portal.set_base"
+DEATHLY = ("core.death", "motor.took_damage", "motor.fell", "motor.f3_unreadable")
+
+
+def _triple(b: BlockPos) -> tuple[int, int, int]:
+    return (b.x, b.y, b.z)
+
+
+def needed_sources(run: FieldRun) -> int:
+    """Lava sources a cast needs: the config override, else the frame's obsidian (fact portal.frame)."""
+    return run.pcfg.min_sources if run.pcfg.min_sources is not None else run.ff.frame_obsidian
+
+
+def known_pool(run: FieldRun) -> LavaPool:
+    """The lava cells of the newest pool record (accepted or proposed)."""
+    pool = LavaPool()
+    for e in lava_records(run.view):
+        pool.add(record_cells(e))
+        if pool.cells:
+            break
+    return pool
+
+
+def propose_pool(run: FieldRun, s: Any, pool: LavaPool, *, cave: bool) -> str | None:
+    """Record the pool: its centre is computed from hazard-channel cells (CALCULATED, never a
+    direct F3 read)."""
+    c = pool.center()
+    if c is None or s.position is None:
+        return None
+    prov = Provenance.CALCULATED
+    return run.ctx.coords.propose(
+        CoordKind.CAVE_LAVA if cave else CoordKind.LAVA_POOL,
+        Dimension.OVERWORLD,
+        Vec3(c.x, c.y, c.z),
+        confidence=0.8,
+        provenance=prov,
+        stamp=s.stamp,
+        proposer=run.name,
+        attrs={"cells": [list(_triple(b)) for b in sorted(pool.cells, key=lambda b: (b.y, b.x, b.z))], "sources_est": len(pool.cells), "cave": cave},
+    )
+
+
+# --- portal.find_lava ---------------------------------------------------------------------------------------------------
+
+
+class FindLavaParams(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    cave: bool = False
+    """Cave lava (route ``portal.cave_lava``): the feet must already be at or below the cave
+    lava height (fact caves.lava_flood_y_range; ``overworld.staircase_down`` gets there)."""
+    max_travel_blocks: float = Field(96.0, gt=0.0, le=512.0)
+
+
+async def _find_lava(run: FieldRun, p: FindLavaParams) -> Outcome:
+    await run.require_overworld("portal.wrong_dimension", "portal.perception_unknown")
+    s, feet = await run.feet()
+    need = needed_sources(run)
+    if p.cave and feet.y > run.ff.cave_lava_y_max + 1:
+        raise SkillFailure("portal.no_lava", f"cave lava is searched at Y <= {run.ff.cave_lava_y_max}; feet at {feet.y:.0f} (run overworld.staircase_down first)")
+    pool = known_pool(run)
+    cfg = run.pcfg
+    start = feet
+    for leg in range(cfg.lava_approach_steps + 1):
+        sweep = await sweep_for_lava(run, pitches=cfg.lava_scan_pitches, step_deg=cfg.lava_scan_step_deg)
+        run.add_evidence(sweep.evidence)
+        pool.add(sweep.cells)
+        if sweep.captures and sweep.unknown_captures == sweep.captures and not pool.cells:
+            raise SkillFailure("portal.perception_unknown", "the hazard channel stayed unreadable through the sweep")
+        s, feet = await run.feet()
+        if pool.cells:
+            # walk closer (keeping the lava margin) and look again until enough cells are seen
+            c = pool.center()
+            assert c is not None
+            if len(pool.cells) >= need or leg == cfg.lava_approach_steps:
+                break
+            d = feet.horizontal_distance(c)
+            gap = run.risk.lava_avoid_margin_blocks + 2.0
+            if d > gap + 2.5:
+                k = (d - gap - 2.0) / d
+                goal = Vec3(feet.x + (c.x - feet.x) * k, feet.y, feet.z + (c.z - feet.z) * k)
+                r = await run.m.move.walk_to(goal, 1.0)
+                run.keep(r)
+                if not r.ok and r.reason in DEATHLY:
+                    raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+                continue
+            # close: look at the pool from both sides of its centre bearing
+            sweep = await sweep_for_lava(run, pitches=(25.0, 45.0), step_deg=15.0, center_yaw=yaw_to(feet, c), span_deg=120.0)
+            run.add_evidence(sweep.evidence)
+            pool.add(sweep.cells)
+            break
+        if not sweep.cues:
+            break
+        target = min(sweep.cues, key=lambda q: q.horizontal_distance(feet))
+        if target.horizontal_distance(start) > p.max_travel_blocks:
+            raise SkillFailure("portal.no_lava", f"the nearest lava cue lies beyond {p.max_travel_blocks:g} blocks", partial=bool(run.evidence))
+        d = feet.horizontal_distance(target)
+        step = min(d - 6.0, 32.0)
+        if step <= 1.0:
+            continue
+        goal = Vec3(feet.x + (target.x - feet.x) * step / d, feet.y, feet.z + (target.z - feet.z) * step / d)
+        r = await run.m.move.walk_to(goal, 1.5)
+        run.keep(r)
+        if not r.ok and r.reason in DEATHLY:
+            raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+    if not pool.cells:
+        raise SkillFailure("portal.no_lava", "no lava in view", partial=False)
+    s, feet = await run.feet()
+    propose_pool(run, s, pool, cave=p.cave)
+    c = pool.center()
+    assert c is not None
+    run.publish(LavaFound(skill=run.name, dimension=Dimension.OVERWORLD.value, cells=len(pool.cells), center=(c.x, c.y, c.z), cave=p.cave))
+    run.data.update({"cells": len(pool.cells), "center": (c.x, c.y, c.z)})
+    if len(pool.cells) < need:
+        raise SkillFailure("portal.pool_too_small", f"{len(pool.cells)} lava cells seen, {need} needed", partial=True)
+    return run.succeeded(f"{len(pool.cells)} lava cells recorded around {c.x:.0f},{c.y:.0f},{c.z:.0f}")
+
+
+FIND_LAVA = FieldSkill(
+    field_spec(NAME_FIND_LAVA, "Find a lava pool (or cave lava at Y <= 10) with ten sources and record its cells", FindLavaParams, 1200, 3600, tags=("lava_adjacent",), risk=RiskClass.LOW, milestones=("portal.lava_found",)),
+    _find_lava,
+)
+
+
+# --- portal.prepare_pool -----------------------------------------------------------------------------------------------
+
+
+class PreparePoolParams(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    supply: LavaSupply | None = None
+    """Force a lava supply mode (default: two buckets when two are held, else the reservoir)."""
+    resume: bool = True
+    """On a recorded frame (an earlier ``portal.prepare_pool`` built its scaffold), resume it
+    instead of choosing a new site: stage or check the water beside the next uncast cell."""
+
+
+async def _validate_site(run: FieldRun, b: Builder, plan: FramePlan) -> str | None:
+    """None when every probe agrees with the plan, else what failed."""
+    for c in plan.must_be_solid():
+        st = await b.probe(c)
+        if st is not True:
+            return f"{c} is {'unknown' if st is None else 'not solid'}"
+    for c in plan.must_be_clear():
+        st = await b.probe(c)
+        if st is True:
+            return f"{c} is blocked ({b.cells.states.get(c)})"
+        if c in b.lava:
+            return f"lava at {c}"
+    return None
+
+
+async def _supply_mode(run: FieldRun, forced: LavaSupply | None) -> LavaSupply:
+    counts = await bucket_counts(run)
+    total = counts.total
+    if total is None:
+        raise SkillFailure("portal.perception_unknown", "bucket counts unreadable (hotbar)")
+    if total == 0:
+        raise SkillFailure("portal.no_bucket", "no bucket held")
+    if forced is not None:
+        if forced is LavaSupply.TWO_BUCKETS and total < 2:
+            raise SkillFailure("portal.no_bucket", "two buckets requested, fewer held")
+        return forced
+    return LavaSupply.TWO_BUCKETS if total >= 2 else LavaSupply.RESERVOIR
+
+
+async def build_scaffold(run: FieldRun, b: Builder, plan: FramePlan) -> None:
+    """Trench and reservoir dug, low wall, pillar, high wall, pillar removed."""
+    for c in plan.trench() + plan.pits():
+        if b.solid(c) is not False:
+            stand = _nearest_stand(run, plan, c)
+            if stand is not None:
+                await b.goto(stand)
+            await b.clear(c)
+        checks = plan.solid_after_dig(c)
+        if checks:
+            await b.goto(plan.dig_stand(c))
+        for under in checks:
+            if await b.probe(under) is not True:
+                raise SkillFailure("portal.no_site", f"{under} under/beside the dug {c} is not solid", partial=bool(run.evidence))
+    await b.place_all(plan.low_wall(), stands=plan.stands())
+    pending = [c for c in plan.high_wall() if b.solid(c) is not True]
+    if pending:
+        await b.goto(plan.pillar_stand())
+        item = await b.material()
+        r = await run.m.move.pillar_up(2, item)
+        run.keep(r)
+        if not r.ok:
+            raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+        top = plan.pillar_stand()
+        b.mark(top, True)
+        b.mark(top.offset(0, 1, 0), True)
+        await b.place_all(pending, stands=())
+        # step off the 2-block pillar toward the front (a 2-block drop: no fall damage)
+        site = plan.site
+        off = site.stand_point(plan.pillar_u, -plan.stand_front - 1, float(top.y))
+        r = await run.m.move.walk_to(off, 0.4, sneak=False, allow_jump=False)
+        run.keep(r)
+        if not r.ok:
+            raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+        if run.pcfg.remove_pillar:
+            beside = site.cell(plan.pillar_u + 1, 1, -plan.stand_front)
+            await b.goto(beside)
+            for c in (top.offset(0, 1, 0), top):
+                await b.clear(c)
+
+
+def _nearest_stand(run: FieldRun, plan: FramePlan, cell: BlockPos) -> BlockPos | None:
+    stands = plan.stands()
+    c = Vec3(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5)
+    stands.sort(key=lambda s: Vec3(s.x + 0.5, s.y + 1.6, s.z + 0.5).distance(c))
+    return stands[0] if stands else None
+
+
+async def stage_first_water(run: FieldRun, st: CastState) -> tuple[BlockPos, BlockPos] | None:
+    """Put water in the contact of the first uncast cell when that contact is in the trench
+    (contained). Returns (target, contact) when water was verified there."""
+    for step in st.plan.cast_steps():
+        target = st.plan.at(*step.target)
+        state, bid = await block_in(run, target)
+        if state is CellState.SOLID and bid == OBSIDIAN:
+            continue
+        if step.contact[1] != 0:
+            return None  # a mid-air contact is never staged (it would spread); portal.cast pours it
+        contact = st.plan.at(*step.contact)
+        if await fluid_at(run, contact, "water") is None:
+            counts = await bucket_counts(run)
+            if not counts.water:
+                raise SkillFailure("portal.no_water", "no water bucket to stage beside the first cell", partial=bool(run.evidence))
+            faces = st.plan.faces_into(contact, st.is_solid)
+            stand = stand_for(run, st, [faces], [])
+            if stand is None:
+                raise SkillFailure("portal.pour_failed", f"no stand reaches {contact}", partial=bool(run.evidence))
+            await go_stand(run, st, stand)
+            await pour(run, WATER_BUCKET, faces)
+            if await fluid_at(run, contact, "water") is None:
+                raise SkillFailure("portal.water_not_ready", f"no water read in {contact} after the pour", partial=bool(run.evidence))
+        return target, contact
+    return None
+
+
+def publish_ready(run: FieldRun, target: BlockPos, contact: BlockPos) -> None:
+    wc = water_contact(target, [contact])
+    run.publish(
+        FrameCellChecked(
+            skill=run.name,
+            dimension=Dimension.OVERWORLD.value,
+            target=_triple(target),
+            contact=_triple(contact),
+            water_in_or_beside=wc.water_in_or_beside,
+            water_only_below=wc.water_only_below,
+            tick=run.now_tick(),
+        )
+    )
+
+
+async def _resume(run: FieldRun, plan: FramePlan, supply: LavaSupply) -> Outcome:
+    """Re-open the cast on a recorded frame: the next uncast cell's water staged in the trench,
+    or a water-only check beside it (poured, read, scooped straight back)."""
+    if supply is LavaSupply.RESERVOIR and not plan.reservoir:
+        raise SkillFailure("portal.no_bucket", "the recorded frame has no reservoir and only one bucket is held")
+    st = await init_cast_state(run, plan, known_pool(run), supply)
+    nxt = None
+    obsidian = 0
+    for step in plan.cast_steps():
+        state, bid = await block_in(run, plan.at(*step.target))
+        if state is CellState.SOLID and bid == OBSIDIAN:
+            obsidian += 1
+            continue
+        nxt = step
+        break
+    run.data.update({"resumed": True, "plan": plan.describe(), "supply": supply.value, "obsidian": obsidian})
+    if nxt is None:
+        s = await run.snap(F3)
+        run.add_evidence([s.f3_evidence(f"all {obsidian} frame cells read obsidian")])
+        return run.succeeded(f"frame at {_triple(plan.site.origin)} already cast ({obsidian} obsidian): nothing to stage")
+    staged = await stage_first_water(run, st)
+    if staged is not None:
+        target, contact = staged
+        publish_ready(run, target, contact)
+        s2 = await fluid_at(run, contact, "water")
+        if s2 is not None:
+            run.add_evidence([s2.f3_evidence(f"water staged in {_triple(contact)} beside {_triple(target)}")])
+        return run.succeeded(f"frame at {_triple(plan.site.origin)} resumed ({obsidian} obsidian); water beside {_triple(target)}")
+    target, contact, seen = await check_contact(run, st, nxt)
+    run.add_evidence([seen.f3_evidence(f"water checked in {_triple(contact)} beside {_triple(target)} (scooped back)")])
+    return run.succeeded(f"frame at {_triple(plan.site.origin)} resumed ({obsidian} obsidian); water checked beside {nxt.label}")
+
+
+async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
+    await run.require_overworld("portal.wrong_dimension", "portal.perception_unknown")
+    supply = await _supply_mode(run, p.supply)
+    if p.resume and frame_records(run.view):
+        plan, _ = load_plan(run)
+        return await _resume(run, plan, supply)
+    pool = known_pool(run)
+    s, feet = await run.feet()
+    sweep = await sweep_for_lava(run, pitches=(25.0, 45.0), step_deg=30.0)
+    run.add_evidence(sweep.evidence)
+    pool.add(sweep.cells)
+    need = needed_sources(run)
+    if not pool.cells:
+        raise SkillFailure("portal.no_lava", "no lava recorded or in view (run portal.find_lava first)", partial=bool(run.evidence))
+    if len(pool.cells) < need:
+        raise SkillFailure("portal.pool_too_small", f"{len(pool.cells)} lava cells known, {need} needed", partial=bool(run.evidence))
+    floor_y = pool.floor_y()
+    assert floor_y is not None
+    gap = run.risk.lava_avoid_margin_blocks + run.pcfg.site_front_gap_blocks
+    cands = candidate_sites(
+        pool.cells,
+        floor_y,
+        rings=run.pcfg.site_search_rings,
+        interior=run.ff.portal_interior,
+        reservoir=supply is LavaSupply.RESERVOIR,
+        stand_front=run.pcfg.stand_front_blocks,
+        reservoir_front=run.pcfg.reservoir_front_blocks,
+        pillar_u=run.pcfg.pillar_cell_u,
+        stand_gap=gap,
+        near=feet,
+        limit=run.pcfg.site_max_candidates,
+    )
+    if not cands:
+        raise SkillFailure("portal.no_site", "no frame site keeps clear of the lava", partial=bool(run.evidence))
+    b = Builder(run, materials=run.pcfg.scaffold_blocks)
+    plan: FramePlan | None = None
+    why: list[str] = []
+    for cand in cands:
+        if cand.obsidian_needed != run.ff.frame_obsidian:
+            raise SkillFailure("portal.no_site", "frame geometry disagrees with fact portal.frame")
+        try:
+            s, feet = await run.feet()
+            ps = cand.pillar_stand()
+            box = cell_box(pool.cells, run.risk.lava_avoid_margin_blocks + 0.2)
+            legs = route_around(feet, Vec3(ps.x + 0.5, float(ps.y), ps.z + 0.5), [box] if box is not None else [])
+            if len(legs) > 1:
+                await walk_legs(run, legs[:-1])
+            await b.goto(ps)
+        except SkillFailure as f:
+            if f.reason in DEATHLY:
+                raise
+            why.append(f"{_triple(cand.site.origin)}: {f.reason}")
+            continue
+        bad = await _validate_site(run, b, cand)
+        if bad is None:
+            plan = cand
+            break
+        why.append(f"{_triple(cand.site.origin)}: {bad}")
+    if plan is None:
+        raise SkillFailure("portal.no_site", "; ".join(why[-3:]) or "no site", partial=bool(run.evidence))
+    await build_scaffold(run, b, plan)
+    st = CastState(plan=plan, pool=pool, supply=supply, solid={c: v for c, v in b.cells.states.items() if v is not None})
+    # the frame is recorded as soon as its scaffold stands: a retry after a failed staging resumes it
+    s, feet = await run.feet()
+    attrs: dict[str, Any] = {"purpose": FRAME_WAYPOINT_PURPOSE, **plan.describe(), "supply": supply.value, "lava_cells": len(pool.cells)}
+    run.ctx.coords.propose(CoordKind.WAYPOINT, Dimension.OVERWORLD, Vec3(plan.site.origin.x + 0.5, float(plan.site.origin.y + 1), plan.site.origin.z + 0.5), confidence=0.95, provenance=s.reading(F3).provenance, stamp=s.stamp, proposer=run.name, attrs=attrs)
+    if not any(e.attrs.get("cells") for e in lava_records(run.view)):
+        propose_pool(run, s, pool, cave=False)
+    run.publish(FramePlanned(skill=run.name, plan=plan.describe(), lava_cells=len(pool.cells)))
+    staged = await stage_first_water(run, st)
+    run.data.update({"plan": plan.describe(), "supply": supply.value, "placed": len(b.placed), "broken": len(b.broken)})
+    if staged is None:
+        return run.succeeded("frame site scaffolded (no contained contact to stage: portal.cast pours it)")
+    target, contact = staged
+    publish_ready(run, target, contact)
+    s2 = await fluid_at(run, contact, "water")
+    if s2 is not None:
+        run.add_evidence([s2.f3_evidence(f"water staged in {_triple(contact)} beside {_triple(target)}")])
+    return run.succeeded(f"frame at {_triple(plan.site.origin)} scaffolded ({supply.value}); water beside {_triple(target)}")
+
+
+PREPARE_POOL = FieldSkill(
+    field_spec(NAME_PREPARE, "Pick a frame site by the lava, dig the trench, build the non-flammable scaffold and stage water", PreparePoolParams, 3000, 7200, tags=("lava_adjacent",), risk=RiskClass.MEDIUM),
+    _prepare_pool,
+)
+
+
+# --- portal.cast -----------------------------------------------------------------------------------------------------------
+
+
+class CastParams(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    supply: LavaSupply | None = None
+
+
+def load_plan(run: FieldRun) -> tuple[FramePlan, dict[str, Any]]:
+    recs = frame_records(run.view)
+    if not recs:
+        raise SkillFailure("portal.site_unknown", "no planned frame recorded (portal.prepare_pool)")
+    attrs = dict(recs[0].attrs)
+    return FramePlan.from_attrs(attrs), attrs
+
+
+async def _known_solid(run: FieldRun, st: CastState, cells: list[BlockPos]) -> None:
+    for c in cells:
+        if c in st.solid:
+            continue
+        state, _ = await block_in(run, c)
+        if state is CellState.SOLID:
+            st.solid[c] = True
+        elif state in (CellState.EMPTY, CellState.FLUID):
+            st.solid[c] = False
+
+
+async def init_cast_state(run: FieldRun, plan: FramePlan, pool: LavaPool, supply: LavaSupply) -> CastState:
+    """A cast state for a recorded frame: the natural blocks ``portal.prepare_pool`` verified
+    (planning knowledge for stands and rays, not evidence), the scaffold faces the pours click
+    (probed), the pits, and whether the reservoir holds lava (read on F3)."""
+    st = CastState(plan=plan, pool=pool, supply=supply)
+    for c in plan.must_be_solid():
+        if c not in plan.pits():
+            st.solid[c] = True
+    for c in plan.trench():
+        st.solid[c.offset(0, -1, 0)] = True
+    for step in plan.cast_steps():
+        tgt, con = plan.at(*step.target), plan.at(*step.contact)
+        await _known_solid(run, st, [plan.back_face(tgt).block, plan.back_face(con).block])
+    for pit in plan.pits():
+        for c in [pit.offset(0, -1, 0), pit.offset(1, 0, 0), pit.offset(-1, 0, 0), pit.offset(0, 0, 1), pit.offset(0, 0, -1)]:
+            st.solid.setdefault(c, True)
+        st.solid[pit] = False
+    if plan.reservoir:
+        r = plan.reservoir_cell()
+        st.reservoir_full = await fluid_at(run, r, "lava", st.solid) is not None
+    return st
+
+
+async def _cast(run: FieldRun, p: CastParams) -> Outcome:
+    await run.require_overworld("portal.wrong_dimension", "portal.perception_unknown")
+    plan, attrs = load_plan(run)
+    supply = await _supply_mode(run, p.supply)
+    if supply is LavaSupply.RESERVOIR and not plan.reservoir:
+        raise SkillFailure("portal.no_bucket", "the planned frame has no reservoir and only one bucket is held")
+    st = await init_cast_state(run, plan, known_pool(run), supply)
+    start = run.now_tick()
+    box = run.ff.cast_time_box_ticks
+    steps = plan.cast_steps()
+    for step in steps:
+        tgt = plan.at(*step.target)
+        state, bid = await block_in(run, tgt)
+        if state is CellState.SOLID and bid == OBSIDIAN:
+            st.cast[step.label] = OBSIDIAN
+            continue
+        if await fluid_at(run, plan.at(*step.contact), "water", st.solid) is not None:
+            st.water_cells.add(plan.at(*step.contact))
+        break
+    try:
+        for step in steps:
+            if st.cast.get(step.label) == OBSIDIAN:
+                continue
+            if run.now_tick() - start > box:
+                raise SkillFailure("portal.time_box", f"{len(st.cast)} of {len(steps)} cells after {(run.now_tick() - start) / TICKS_PER_SECOND:.0f} s", partial=bool(run.evidence))
+            await _known_solid(run, st, [plan.at(*step.target).offset(0, -1, 0)])
+            await cast_cell(run, st, step)
+    except (SkillFailure, MotorAbort):
+        # cast_cell clears its own water; this also covers water staged before a time-box stop
+        await clear_water(run, st)
+        raise
+    # end holding the water: a single bucket ends each cycle with it; two buckets keep theirs
+    counts = await bucket_counts(run)
+    run.data.update({"trips": st.trips, "water_placements": st.water_placements, "recasts": dict(st.recasts), "water_ticks": list(st.water_ticks), "supply": supply.value, "buckets": dataclasses.asdict(counts)})
+    done = sum(1 for v in st.cast.values() if v == OBSIDIAN)
+    if done < len(steps):
+        raise SkillFailure("portal.frame_incomplete", f"{done} of {len(steps)} cells read obsidian", partial=bool(run.evidence))
+    return run.succeeded(f"frame cast: {done} obsidian, {st.trips} lava trips, {st.water_placements} water placements")
+
+
+CAST = FieldSkill(
+    field_spec(NAME_CAST, "Cast the ten-obsidian frame: water first beside each cell, then lava, water back; recast mistakes", CastParams, 4800, 9600, tags=("place_lava_frame_cell", "lava_adjacent"), risk=RiskClass.MEDIUM, milestones=("portal.frame_cast",)),
+    _cast,
+)
+
+
+# --- portal.light ------------------------------------------------------------------------------------------------------------
+
+
+class LightParams(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+async def _lighter(run: FieldRun) -> str:
+    s = await run.snap(HUD)
+    for item in run.pcfg.lighters:
+        if s.hotbar_index_of(item, any_variant=True) is not None or run.view.inventory.count(item):
+            return item
+    raise SkillFailure("portal.no_lighter", "no flint and steel or fire charge held")
+
+
+def portal_seen(s: Any, interior: set[BlockPos]) -> str | None:
+    """What shows the lit portal in a snapshot: the F3 targeted block, a detection or the sound."""
+    if s.targeted_block in interior and s.targeted_block_id == PORTAL_BLOCK:
+        return "f3"
+    for d in s.detections_of("block.minecraft.nether_portal"):
+        return "detection"
+    sub = next((x for x in s.subtitles or () if x.key is not None and PORTAL_SUBTITLE_MARK in x.key), None)
+    if sub is not None:
+        return "subtitle"
+    return None
+
+
+async def _light(run: FieldRun, p: LightParams) -> Outcome:
+    await run.require_overworld("portal.wrong_dimension", "portal.perception_unknown")
+    plan, attrs = load_plan(run)
+    st = CastState(plan=plan, pool=LavaPool(), supply=LavaSupply.TWO_BUCKETS)
+    face = plan.light_face()
+    st.solid[face.block] = True
+    for c in plan.frame_cells().values():
+        st.solid[c] = True
+    stand = stand_for(run, st, [[face]], [])
+    if stand is not None:
+        await go_stand(run, st, stand)
+    interior = set(plan.interior_cells())
+    lc = plan.light_cell()
+    # a portal already burning in the frame (a retry after a lit but unread attempt): record it
+    s_in = await look_at(run, Vec3(lc.x + 0.5, lc.y + 0.5, lc.z + 0.5))
+    if portal_seen(s_in, interior) == "f3":
+        return _portal_lit(run, plan, s_in, "f3", attempts=0, already=True)
+    missing = []
+    for label, cell in plan.frame_cells().items():
+        state, bid = await block_in(run, cell)
+        if not (state is CellState.SOLID and bid == OBSIDIAN):
+            missing.append(label)
+    if missing and run.ff.fire_last:
+        # fire last (fact portal.frame): never a flame before every frame cell reads obsidian
+        raise SkillFailure("portal.frame_incomplete", f"not obsidian: {', '.join(missing)}")
+    # the interior must be clear: break blocks; flowing water drains by itself (waited out
+    # first), a water source is scooped when an empty bucket is held, else waited on and re-read
+    drain = run.ff.water_flow_interval_ticks * (run.ff.water_flow_range + 1)
+    b = Builder(run, materials=run.pcfg.scaffold_blocks)
+    for cell in sorted(interior, key=lambda c: -c.y):
+        state, bid = await block_in(run, cell)
+        if state is CellState.SOLID:
+            if bid == PORTAL_BLOCK:
+                continue
+            await b.clear(cell)
+            continue
+        if state is CellState.FLUID and bid is not None and "water" in bid:
+            await run.mc.wait(drain)
+            state, bid = await block_in(run, cell)
+            if state is CellState.FLUID and bid is not None and "water" in bid:
+                counts = await bucket_counts(run)
+                if counts.empty and await scoop(run, cell, "water"):
+                    continue
+                await run.mc.wait(drain)
+                state, bid = await block_in(run, cell)
+                if state is CellState.FLUID and bid is not None and "water" in bid:
+                    raise SkillFailure("portal.interior_blocked", f"water stays in the frame interior at {_triple(cell)} (no empty bucket to scoop it)", partial=bool(run.evidence))
+        if state is CellState.FLUID and bid is not None and "water" not in bid:
+            raise SkillFailure("portal.interior_blocked", f"{bid} in the frame interior at {_triple(cell)}", partial=bool(run.evidence))
+    lighter = await _lighter(run)
+    s0 = await run.snap(F3)
+    already = portal_seen(s0, interior)
+    for attempt in range(run.pcfg.light_attempts):
+        stand = stand_for(run, st, [[face]], [])
+        if stand is None:
+            raise SkillFailure("portal.pour_failed", "no stand reaches the inside of the bottom row", partial=bool(run.evidence))
+        await go_stand(run, st, stand)
+        run.require(await run.m.items.select(lighter))
+        try:
+            await aim_at_block(run.mc, face.block, want_face=face.face, stepping=False)
+        except MotorAbort as abort:
+            run.keep(abort.result)
+            continue
+        r = await run.m.items.use(1)
+        run.keep(r)
+        await run.mc.wait(2)
+        s = await run.snap(F3)
+        how = portal_seen(s, interior)
+        if how is None:
+            # look into the frame once more (the crosshair may have moved off the interior)
+            c = plan.light_cell()
+            s = await look_at(run, Vec3(c.x + 0.5, c.y + 0.5, c.z + 0.5))
+            how = portal_seen(s, interior)
+        if how is not None and (how != already or how == "f3"):
+            return _portal_lit(run, plan, s, how, attempts=attempt + 1)
+    raise SkillFailure("portal.not_lit", f"no portal block, detection or sound after {run.pcfg.light_attempts} attempts", partial=bool(run.evidence))
+
+
+def _portal_lit(run: FieldRun, plan: FramePlan, s: Any, how: str, *, attempts: int, already: bool = False) -> Outcome:
+    """Record the lit portal (the light cell; F3 provenance only when the portal block was read
+    off the F3 targeted-block line, else CALCULATED) and succeed with the evidence that showed it."""
+    ev = s.f3_evidence(f"nether portal in the frame ({how})") if how == "f3" else (s.detection_evidence("nether portal block in view") if how == "detection" else s.evidence(ObsChannel.SUBTITLES, EvidenceKind.SUBTITLE, "portal ambient sound"))
+    run.add_evidence([ev])
+    lc = plan.light_cell()
+    prov = s.reading(F3).provenance if how == "f3" else Provenance.CALCULATED
+    run.ctx.coords.propose(CoordKind.OW_PORTAL, Dimension.OVERWORLD, Vec3(lc.x + 0.5, float(lc.y), lc.z + 0.5), confidence=0.95, provenance=prov, stamp=s.stamp, proposer=run.name, attrs={"lit": True, "frame": plan.describe(), "built_by": run.name})
+    run.publish(PortalLit(skill=run.name, dimension=Dimension.OVERWORLD.value, interior=_triple(lc), frame_origin=_triple(plan.site.origin), evidence=how))
+    run.data.update({"portal": _triple(lc), "evidence": how, "attempts": attempts, "already_lit": already})
+    return run.succeeded(f"portal {'already ' if already else ''}lit at {_triple(lc)} ({how})")
+
+
+LIGHT = FieldSkill(
+    field_spec(NAME_LIGHT, "Light the finished frame with flint and steel (fire last) and read the portal back", LightParams, 600, 2400, risk=RiskClass.LOW, milestones=("portal.lit",)),
+    _light,
+)
+
+
+# --- portal.set_base ---------------------------------------------------------------------------------------------------------
+
+
+class SetBaseParams(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    respawn: bool = True
+    spare_kit: bool = True
+
+
+async def run_sub_skill(run: FieldRun, name: str, params: dict[str, Any]) -> Outcome:
+    """Run another module's skill body inside this call (same lease, same call id)."""
+    skill = survival_skill(name)
+    sub_call = run.ctx.call.model_copy(update={"skill": name, "params": skill.spec.validate_params(params)})
+    sub_ctx = dataclasses.replace(run.ctx, call=sub_call)
+    out = await skill.run(sub_ctx)
+    run.add_evidence(out.evidence)
+    run.deltas.extend(out.ledger_deltas)
+    run.note(f"{name}: {out.status.value} {out.reason}")
+    return out
+
+
+async def _set_base(run: FieldRun, p: SetBaseParams) -> Outcome:
+    await run.require_overworld("portal.wrong_dimension", "portal.perception_unknown")
+    portals = [e for e in run.view.coords.query(CoordKind.OW_PORTAL, Dimension.OVERWORLD, include_proposed=True)]
+    if not portals:
+        raise SkillFailure("portal.site_unknown", "no Overworld portal recorded (portal.light)")
+    parts: dict[str, str] = {}
+    failures: list[Outcome] = []
+    if p.respawn:
+        out = await run_sub_skill(run, "survival.set_respawn", {"near": "ow_portal", "max_blocks": run.pcfg.base_max_blocks})
+        parts["respawn"] = out.status.value
+        if out.status is not OutcomeStatus.SUCCEEDED:
+            failures.append(out)
+    if p.spare_kit:
+        out = await run_sub_skill(run, "survival.place_spare_kit", {"near": "ow_portal"})
+        parts["spare_kit"] = out.status.value
+        if out.status is not OutcomeStatus.SUCCEEDED:
+            failures.append(out)
+    run.data.update(parts)
+    if failures:
+        f = failures[0]
+        if f.status is OutcomeStatus.UNAVAILABLE:
+            # keep what the other sub-skill did (evidence and ledger deltas) in the outcome
+            reason = f.reason if f.reason in ("core.not_configured", "core.unavailable") else "core.unavailable"
+            raise SkillFailure(reason, f"{f.skill}: {f.reason} {f.detail}"[:300], partial=bool(run.evidence))
+        raise SkillFailure("portal.base_incomplete", f"{f.skill}: {f.reason} {f.detail}"[:300], partial=bool(run.evidence))
+    return run.succeeded("respawn point set beside the portal and spare kit placed")
+
+
+SET_BASE = FieldSkill(
+    field_spec(NAME_SET_BASE, "Make the portal a base: bed clicked (respawn message read) and a spare-kit chest within 8 blocks", SetBaseParams, 1800, 4800, tags=("uses_bed", "open_chest"), risk=RiskClass.LOW, milestones=("portal.respawn_set", "portal.spare_kit_chest")),
+    _set_base,
+)
+
+
+PORTAL_SKILLS: tuple[FieldSkill, ...] = (FIND_LAVA, PREPARE_POOL, CAST, LIGHT, SET_BASE)
+
+__all__ = [
+    "CAST",
+    "FIND_LAVA",
+    "LIGHT",
+    "PORTAL_SKILLS",
+    "PREPARE_POOL",
+    "SET_BASE",
+    "CastParams",
+    "FindLavaParams",
+    "LightParams",
+    "PreparePoolParams",
+    "SetBaseParams",
+    "build_scaffold",
+    "known_pool",
+    "init_cast_state",
+    "load_plan",
+    "needed_sources",
+    "portal_seen",
+    "run_sub_skill",
+]

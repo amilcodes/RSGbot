@@ -1,0 +1,82 @@
+# Overworld and portal skill facts (module skills_overworld). Schema: rsg.core.knowledge.Fact.
+#
+# The 1.16.1 numbers the Overworld decision tree and the portal set piece need that neither
+# rsg/core/data/facts_core.yaml, the knowledge module's data/facts/ nor the motor table carry
+# today. Resolution (rsg.skills.overworld.facts.FieldFacts): the run's FactBase first (so a
+# validation overlay or a knowledge import with the same id wins), then the motor table,
+# then this file. The core change request in docs/modules/skills_overworld.md asks for these
+# ids to move into data/facts/ (knowledge). Notes are our own words; sources are URLs only.
+version: "1.16.1"
+facts:
+  - id: fluid.water_flow_interval_ticks
+    title: Game ticks between two spreading steps of water
+    value: 5
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Water
+    status: cited
+    notes: The portal cast keeps every contact water source for fewer ticks than this when it can, so the water never spreads out of the frame plane.
+  - id: fluid.water_flow_range_blocks
+    title: Horizontal distance flowing water travels from a source on flat ground
+    value: 7
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Water
+    status: cited
+  - id: fluid.lava_flow_range_overworld_blocks
+    title: Horizontal distance flowing lava travels from a source in the Overworld
+    value: 3
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Lava
+    status: cited
+  - id: map.treasure_blocks_per_pixel
+    title: World blocks per map pixel on a buried treasure map
+    value: 2
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Explorer_Map
+    status: cited
+    notes: The X on the map resolves the chest only to this many blocks; the last steps use the F3 Chunk line and the fixed chunk offset.
+  - id: golem.height
+    title: Iron golem hitbox height
+    value: 2.7
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Iron_Golem
+    status: cited
+  - id: golem.width
+    title: Iron golem hitbox width
+    value: 1.4
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Iron_Golem
+    status: cited
+    notes: Used for the reach test from the pillar top (the box's half-width round its centre).
+  - id: daycycle.monster_spawn_end_tick
+    title: Day-time tick after which monsters stop spawning on the surface (clear weather)
+    value: 22812
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Daylight_cycle
+    status: untested
+    notes: Used only to end an Overworld enderman hunt; dawn is read from the clock's day-time estimate.
+  - id: portal.min_interior
+    title: Smallest Nether portal interior (width, height) in blocks
+    value: [2, 3]
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Nether_portal
+    status: cited
+    notes: With the four corners left out this frame takes 2 x (2 + 3) = 10 obsidian, matching fact portal.frame.
+  - id: block.preferred_tool
+    title: Tool kind that breaks a block fastest (block id patterns per tool)
+    value:
+      pickaxe: ["*_ore", "minecraft:stone", "minecraft:cobblestone", "minecraft:andesite", "minecraft:diorite", "minecraft:granite", "minecraft:sandstone", "minecraft:obsidian", "minecraft:furnace", "minecraft:netherrack", "minecraft:blackstone", "minecraft:basalt", "minecraft:end_stone", "minecraft:stone_bricks"]
+      axe: ["*_log", "*_planks", "*_wood", "minecraft:chest", "minecraft:crafting_table", "*_door", "*_fence", "minecraft:bookshelf"]
+      shovel: ["minecraft:dirt", "minecraft:grass_block", "minecraft:sand", "minecraft:red_sand", "minecraft:gravel", "minecraft:clay", "minecraft:soul_sand", "minecraft:soul_soil", "minecraft:snow_block", "minecraft:coarse_dirt", "minecraft:podzol"]
+      hoe: ["minecraft:hay_block", "*_leaves"]
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Breaking
+    status: cited
+    notes: Speed only; any block here also breaks without the tool (slower), except ores that need a pickaxe tier to drop.

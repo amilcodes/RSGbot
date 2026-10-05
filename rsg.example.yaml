@@ -1,0 +1,59 @@
+# Copy to rsg.yaml and edit. NEVER put secrets here: only env-var NAMES (*_env fields).
+# Every field can also be set as RSG__SECTION__FIELD=value. See docs/ENABLING.md.
+paths:
+  client_jar_path: null          # ~/.minecraft/versions/1.16.1/1.16.1.jar (your own copy; never vendored)
+  minecraft_dir: null            # game directory of the 1.16.1 instance (forbidden to the agent at run time)
+  extra_forbidden_dirs: []       # server worlds, instance dirs ...
+  mc_data_dir: null              # PrismarineJS minecraft-data checkout (offline fact import)
+  mcmeta_dir: null               # misode mcmeta 1.16.1-data checkout (offline fact import)
+
+client:                          # verified through the options screens before world load
+  language: en_us
+  f3_open: true
+  subtitles: true
+  gamma: 5.0
+  entity_distance_scaling: 5.0
+  auto_jump: false
+  fov_normal: 70
+  fov_alignment: 30
+  gui_scale: 2
+  window_width: 1280
+  window_height: 720
+  raw_input: true
+  render_distance: null          # declare it: calibration depends on it
+
+models:
+  strategist_provider: anthropic # anthropic | openai | none
+  anthropic_model: claude-opus-5-5
+  anthropic_effort: high
+  anthropic_api_key_env: ANTHROPIC_API_KEY
+  openai_model: null             # GPT-6 Astra model id once available
+  openai_api_key_env: OPENAI_API_KEY
+  arbiter: coded                 # coded (default) | jev | openjev | random (ablation)
+  jev_endpoint: null
+  jev_api_key_env: TYPESAFE_API_KEY
+  openjev_base_url: null
+  detector_weights_path: null
+  detector_class_map_path: null
+  detector_runtime: onnx
+  vpt_weights_path: null
+  policy_weights_path: null
+  idm_weights_path: null
+
+bridge:
+  server_jar_path: null          # your own 1.16.1 server jar; YOU accept the EULA
+  server_dir: null
+  rcon_password_env: RSG_RCON_PASSWORD
+
+eval:
+  speedrunigt_records_dir: null  # read by the evaluator process only
+  state_output_path: null
+  video_dir: null
+
+run:
+  timing_tier: pause             # pause | realtime
+  reset_regime: no_reset         # no_reset | pixel_seed_selection
+  calculator_mode: strict_pixel  # strict_pixel | f3c_clipboard (declared human-parity option)
+  igt_cap_minutes_pause: 90
+  igt_cap_minutes_realtime: 60
+  preferred_pause_variant: esc_menu   # f3_esc only after validation fact V20

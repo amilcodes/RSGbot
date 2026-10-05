@@ -1,0 +1,796 @@
+"""Verified bucket operations and the per-cell cast cycle of the portal set piece.
+
+Everything here acts through the motor primitives and verifies from what perception reads
+afterwards:
+
+* :func:`pour` empties a filled bucket against a block face: the hotbar shows the filled bucket
+  gone (HUD count evidence) and the F3 targeted fluid / block shows what is now in the cell;
+* :func:`scoop` fills an empty bucket from an aimed fluid cell: the hotbar shows the empty bucket
+  gone and the filled one present;
+* :func:`cast_cell` is one cell of the frame: water in the contact cell **first** (verified on
+  F3 before any lava moves: ``gate.portal.water_before_lava``), then lava into the target, then
+  the water scooped straight back. The water lives only for the few ticks of the pour, so it
+  never spreads out of the frame plane (fact ``fluid.water_flow_interval_ticks``). A
+  cobblestone or stone result is mined and recast; lava that did not solidify is scooped back.
+  When anything in the cycle fails after the water went in, :func:`clear_water` scoops every
+  source this call placed back (best effort, only while the body may still be driven) and the
+  water check is withdrawn, so the ``portal.frame_cell`` signal never outlives the water.
+
+Timing: the aims of the cycle use the motor's move-pause-check (``stepping=None``: the
+config's default, on in the pause tier), so in the pause tier the world advances only while a
+mouse move, a click or a capture runs, never while the agent decides. The water's lifetime in
+world ticks is therefore the sum of the action steps between the water pour and the scoop, not
+the agent's latency (``CellCast.ticks_water_alive`` records it per cell).
+
+Lava supply (:class:`CastState`): with two buckets the spare one carries a trip's lava; with a
+single bucket the water is parked in the trench while the bucket fetches lava into the
+reservoir pit in front of the frame, from which the cycle then scoops.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from enum import StrEnum
+from typing import Iterable
+
+from rsg.core.units import BlockPos, Facing, Vec3
+from rsg.motor import MotorAbort
+from rsg.core.observation import ObsChannel
+from rsg.motor.context import F3, HUD
+from rsg.motor.geometry import BlockFace, Face, facing_toward, feet_block
+from rsg.motor.primitives.blocks import CellState, aim_at_block
+from rsg.motor.sense import Snapshot
+from rsg.skills.survival.base import SkillFailure
+
+from ..overworld.base import FieldRun
+from ..overworld.route import Box, cell_box, route_around
+from .events import CellCast, FrameCellChecked
+from .frame import CastStep, FramePlan, contact_touches, plan_cells, water_contact
+from .pool import LavaPool, lava_cells_from_hazards, scoop_options
+from .scan import sweep_for_lava
+
+WATER_BUCKET = "minecraft:water_bucket"
+LAVA_BUCKET = "minecraft:lava_bucket"
+BUCKET = "minecraft:bucket"
+OBSIDIAN = "minecraft:obsidian"
+RECAST_RESULTS = frozenset({"minecraft:cobblestone", "minecraft:stone"})
+HAZARDS = ObsChannel.HAZARDS
+REACH_MARGIN = 0.2
+
+
+class LavaSupply(StrEnum):
+    TWO_BUCKETS = "two_buckets"  # a spare bucket carries the trip's lava to the frame
+    RESERVOIR = "reservoir"  # one bucket: the trip's lava waits in the reservoir pit
+
+
+@dataclass
+class BucketCounts:
+    water: int | None
+    lava: int | None
+    empty: int | None
+
+    @property
+    def total(self) -> int | None:
+        if self.water is None or self.lava is None or self.empty is None:
+            return None
+        return self.water + self.lava + self.empty
+
+
+@dataclass
+class CastState:
+    """What one cast call knows: the plan, the pool, the supply mode and the cells it has read."""
+
+    plan: FramePlan
+    pool: LavaPool
+    supply: LavaSupply
+    solid: dict[BlockPos, bool] = field(default_factory=dict)
+    reservoir_full: bool = False
+    pillar_present: bool = False
+    trips: int = 0
+    water_placements: int = 0
+    water_cells: set[BlockPos] = field(default_factory=set)  # sources this call placed and has not scooped
+    cast: dict[str, str] = field(default_factory=dict)  # label -> block id read after the pour
+    recasts: dict[str, int] = field(default_factory=dict)
+    water_ticks: list[int] = field(default_factory=list)
+
+    def is_solid(self, b: BlockPos) -> bool | None:
+        return self.solid.get(b)
+
+
+# --- reading -----------------------------------------------------------------------------------------------------
+
+
+async def bucket_counts(run: FieldRun) -> BucketCounts:
+    """Bucket counts from the HUD hotbar plus the verified inventory beyond it."""
+    s = await run.snap(HUD)
+    inv = run.view.inventory
+    out: list[int | None] = []
+    for item in (WATER_BUCKET, LAVA_BUCKET, BUCKET):
+        hb = s.hotbar_count(item)
+        led = inv.count(item)
+        if hb is None and led is None:
+            out.append(None)
+        else:
+            out.append(max(hb or 0, led or 0))
+    return BucketCounts(*out)
+
+
+async def look_at(run: FieldRun, point: Vec3) -> Snapshot:
+    """Aim at a point with the motor's move-pause-check (pause tier: the world runs only during
+    each correction step, so deciding costs the contact water no ticks)."""
+    s, feet = await run.feet()
+    eye = run.mc.eye(feet)
+    goal = facing_toward(eye, point, s.facing.yaw if s.facing else 0.0)
+    r = await run.m.aim.look_to(goal, tol_deg=run.pcfg.aim_tol_deg, stepping=None)
+    run.keep(r)
+    if not r.ok:
+        raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+    return await run.snap(F3)
+
+
+_NORMALS: tuple[tuple[int, int, int], ...] = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
+
+
+def fluid_aim_points(eye: Vec3, cell: BlockPos, solid: dict[BlockPos, bool] | None = None) -> list[Vec3]:
+    """Points inside ``cell`` to aim at for its fluid: just inside each face the eye sees (the
+    corner nearest the eye first), the surface, the centre; points with a clear ray (known solid
+    cells) come first."""
+    c = Vec3(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5)
+    sx = 1.0 if eye.x > c.x + 0.5 else (-1.0 if eye.x < c.x - 0.5 else 0.0)
+    sy = 1.0 if eye.y > c.y + 0.5 else (-1.0 if eye.y < c.y - 0.5 else 0.0)
+    sz = 1.0 if eye.z > c.z + 0.5 else (-1.0 if eye.z < c.z - 0.5 else 0.0)
+    pts = [Vec3(c.x + 0.38 * sx, c.y + 0.38 * sy, c.z + 0.38 * sz)]
+    for nx, ny, nz in _NORMALS:
+        fc = Vec3(c.x + 0.5 * nx, c.y + 0.5 * ny, c.z + 0.5 * nz)
+        if (eye.x - fc.x) * nx + (eye.y - fc.y) * ny + (eye.z - fc.z) * nz > 0.01:
+            pts.append(Vec3(c.x + 0.4 * nx, c.y + 0.4 * ny, c.z + 0.4 * nz))
+    pts += [Vec3(c.x, cell.y + 0.85, c.z), c]
+    if solid is not None:
+        pts.sort(key=lambda p: (0 if ray_clear(solid, eye, p, {cell}) else 1, eye.distance(p)))
+    return pts
+
+
+async def fluid_at(run: FieldRun, cell: BlockPos, fluid: str, solid: dict[BlockPos, bool] | None = None, *, tries: int = 3) -> Snapshot | None:
+    """Look at ``cell``; the snapshot when F3's targeted fluid is ``fluid`` in that cell, else None."""
+    _, feet = await run.feet()
+    for pt in fluid_aim_points(run.mc.eye(feet), cell, solid)[:tries]:
+        try:
+            s = await look_at(run, pt)
+        except SkillFailure:
+            continue
+        tf = s.targeted_fluid
+        if tf is not None and tf[0] == cell and fluid in tf[1]:
+            return s
+    return None
+
+
+async def block_in(run: FieldRun, cell: BlockPos) -> tuple[CellState, str | None]:
+    """Probe ``cell`` from F3 (solid id, fluid id, empty, occluded or unknown)."""
+    p = await run.m.blocks.probe(cell)
+    return p.state, p.block_id
+
+
+# --- bucket actions ----------------------------------------------------------------------------------------------
+
+
+async def _aim_any(run: FieldRun, faces: Iterable[BlockFace]) -> tuple[Snapshot, BlockFace]:
+    tried: list[str] = []
+    for bf in faces:
+        try:
+            s, _ = await aim_at_block(run.mc, bf.block, want_face=bf.face, stepping=None)
+            return s, bf
+        except MotorAbort as abort:
+            tried.append(f"{bf.face.name.lower()} of {bf.block.x},{bf.block.y},{bf.block.z}: {abort.result.reason} {abort.result.data.get('occluder', '')}")
+            continue
+    raise SkillFailure("portal.pour_failed", "no face into the cell could be aimed: " + "; ".join(tried or ["no face"]), partial=bool(run.evidence))
+
+
+async def pour(run: FieldRun, item: str, faces: list[BlockFace]) -> tuple[Snapshot, BlockFace]:
+    """Empty the filled bucket ``item`` against the first aimable face; verified by the hotbar."""
+    if not faces:
+        raise SkillFailure("portal.pour_failed", "no solid face beside the cell", partial=bool(run.evidence))
+    run.require(await run.m.items.select(item))
+    s, bf = await _aim_any(run, faces)
+    r = await run.m.items.use(1, expect_count_delta=-1, allow_lava=item == LAVA_BUCKET)
+    run.keep(r)
+    if not r.ok:
+        raise SkillFailure("portal.pour_failed", f"{item}: {r.reason} {r.detail}", partial=bool(run.evidence))
+    return await run.snap(F3, HUD), bf
+
+
+def fluid_point(plan: FramePlan | None, cell: BlockPos) -> Vec3:
+    """Where to aim at a fluid in ``cell``: near the surface for cells sunk in the floor (the
+    trench, the reservoir, a pool), the centre for cells in the open frame plane."""
+    sunk = plan is None or plan.site.local(cell)[1] <= 0
+    return Vec3(cell.x + 0.5, cell.y + (0.85 if sunk else 0.5), cell.z + 0.5)
+
+
+async def scoop(run: FieldRun, cell: BlockPos, fluid: str, solid: dict[BlockPos, bool] | None = None, *, tries: int = 4) -> bool:
+    """Fill an empty bucket from the ``fluid`` source in ``cell``. True when the hotbar shows it.
+
+    The aim is verified on F3 first (the targeted fluid is ``fluid``); a bucket fills from the
+    first *source* on its ray, so flowing fluid in front of the cell does not matter.
+    """
+    filled = WATER_BUCKET if fluid == "water" else LAVA_BUCKET
+    sel = await run.m.items.select(BUCKET)
+    run.keep(sel)
+    if not sel.ok:
+        raise SkillFailure("portal.no_bucket", f"no empty bucket: {sel.reason}", partial=bool(run.evidence))
+    before = (await run.snap(HUD)).hotbar_count(filled)
+    _, feet = await run.feet()
+    for pt in fluid_aim_points(run.mc.eye(feet), cell, solid)[:tries]:
+        try:
+            s = await look_at(run, pt)
+        except SkillFailure:
+            continue
+        tf = s.targeted_fluid
+        if tf is None or fluid not in tf[1]:
+            continue
+        run.add_evidence([s.f3_evidence(f"targeted fluid {tf[1]} at {tf[0].x},{tf[0].y},{tf[0].z}")])
+        r = await run.m.items.use(1, expect_count_delta=-1)
+        run.keep(r)
+        s2 = await run.snap(HUD)
+        after = s2.hotbar_count(filled)
+        if r.ok and before is not None and after is not None and after > before:
+            run.add_evidence([s2.hud_evidence(f"{filled}: {before} -> {after}", before=before, after=after)])
+            return True
+        return False
+    return False
+
+
+# --- geometry helpers ----------------------------------------------------------------------------------------------
+
+
+def eye_at(run: FieldRun, stand: BlockPos, *, sneaking: bool = False) -> Vec3:
+    return Vec3(stand.x + 0.5, stand.y + run.ff.eye_height(sneaking), stand.z + 0.5)
+
+
+def ray_clear(solid: dict[BlockPos, bool], eye: Vec3, point: Vec3, ignore: set[BlockPos], *, margin: float = 0.06) -> bool:
+    """No known-solid cell (other than ``ignore``) lies within ``margin`` of the segment from the
+    eye to ``point`` (a thick ray: the aim converges only to a fraction of a degree)."""
+    d = eye.distance(point)
+    n = max(2, int(d / 0.05))
+    offs = ((0.0, 0.0, 0.0), (margin, 0, 0), (-margin, 0, 0), (0, margin, 0), (0, -margin, 0), (0, 0, margin), (0, 0, -margin))
+    for i in range(1, n):
+        t = i / n
+        x, y, z = eye.x + (point.x - eye.x) * t, eye.y + (point.y - eye.y) * t, eye.z + (point.z - eye.z) * t
+        for ox, oy, oz in offs:
+            c = BlockPos(math.floor(x + ox), math.floor(y + oy), math.floor(z + oz))
+            if c not in ignore and solid.get(c) is True:
+                return False
+    return True
+
+
+def face_reachable(run: FieldRun, stand: BlockPos, bf: BlockFace, solid: dict[BlockPos, bool] | None = None) -> bool:
+    """The face is within reach, faces the eye, and (with ``solid``) one aim point has a clear ray."""
+    eye = eye_at(run, stand)
+    c = bf.center(0.02)
+    if eye.distance(c) > run.ff.block_reach - REACH_MARGIN:
+        return False
+    dx, dy, dz = bf.face.normal
+    # the eye must be on the outer side of the face
+    if (eye.x - c.x) * dx + (eye.y - c.y) * dy + (eye.z - c.z) * dz <= 0.02:
+        return False
+    if solid is None:
+        return True
+    return any(ray_clear(solid, eye, p, {bf.block, bf.adjacent}) for p in bf.aim_points(inset=0.02))
+
+
+def point_reachable(run: FieldRun, stand: BlockPos, pt: Vec3, solid: dict[BlockPos, bool] | None = None) -> bool:
+    eye = eye_at(run, stand)
+    if eye.distance(pt) > run.ff.block_reach - REACH_MARGIN:
+        return False
+    return solid is None or ray_clear(solid, eye, pt, {pt.block()})
+
+
+def stand_point(stand: BlockPos) -> Vec3:
+    return Vec3(stand.x + 0.5, float(stand.y), stand.z + 0.5)
+
+
+def faces_toward(cell: BlockPos, solid: dict[BlockPos, bool], *, prefer: Face | None = None) -> list[BlockFace]:
+    """Every face of a known-solid neighbour that points at ``cell`` (not the block above)."""
+    out: list[BlockFace] = []
+    for f in (Face.DOWN, Face.NORTH, Face.SOUTH, Face.EAST, Face.WEST):
+        dx, dy, dz = f.normal
+        n = cell.offset(dx, dy, dz)
+        if solid.get(n) is True:
+            out.append(BlockFace(n, f.opposite))
+    if prefer is not None:
+        out.sort(key=lambda bf: 0 if bf.face is prefer else 1)
+    return out
+
+
+# --- walking ---------------------------------------------------------------------------------------------------------
+
+
+async def walk_legs(run: FieldRun, points: list[Vec3], *, tol: float = 0.35) -> None:
+    """Walk through ``points`` (the last one with ``tol``); a failed leg stops with its reason."""
+    for i, p in enumerate(points):
+        last = i == len(points) - 1
+        r = await run.m.move.walk_to(p, tol if last else 0.6)
+        run.keep(r)
+        if not r.ok:
+            raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+
+
+def keep_out_boxes(run: FieldRun, st: "CastState") -> list[Box]:
+    """Boxes the walks go round: the pool and the reservoir pit, grown by the lava margin."""
+    clearance = run.risk.lava_avoid_margin_blocks + 0.2
+    out: list[Box] = []
+    pb = cell_box(st.pool.cells, clearance)
+    if pb is not None:
+        out.append(pb)
+    if st.plan.reservoir:
+        rb = cell_box([st.plan.reservoir_cell()], clearance)
+        assert rb is not None
+        out.append(rb)
+        pb2 = cell_box([st.plan.parking_cell()], 0.3)
+        assert pb2 is not None
+        out.append(pb2)
+    return out
+
+
+def legs_to(run: FieldRun, st: "CastState", here: Vec3, goal: Vec3) -> list[Vec3]:
+    return route_around(here, goal, keep_out_boxes(run, st))
+
+
+# --- the cast cycle --------------------------------------------------------------------------------------------------
+
+
+def stand_for(run: FieldRun, st: CastState, faces: list[list[BlockFace]], points: list[Vec3]) -> BlockPos | None:
+    """A frame stand from which one face of every group and every point is reachable."""
+    best: tuple[float, BlockPos] | None = None
+    for stand in st.plan.stands():
+        if st.pillar_present and stand == st.plan.pillar_stand():
+            continue
+        body = {stand, stand.offset(0, 1, 0)}
+        if any(st.solid.get(c) is True for c in body):
+            continue
+        ok = all(any(face_reachable(run, stand, bf, st.solid) for bf in group) for group in faces) and all(
+            any(point_reachable(run, stand, q, st.solid) for q in fluid_aim_points(eye_at(run, stand), p.block())) for p in points
+        )
+        if not ok:
+            continue
+        cost = sum(eye_at(run, stand).distance(p) for p in points) + sum(min(eye_at(run, stand).distance(bf.center()) for bf in g) for g in faces)
+        if best is None or cost < best[0]:
+            best = (cost, stand)
+    return None if best is None else best[1]
+
+
+async def go_stand(run: FieldRun, st: CastState, stand: BlockPos) -> None:
+    s, feet = await run.feet()
+    goal = stand_point(stand)
+    if feet_block(feet) == stand and feet.horizontal_distance(goal) <= 0.35:
+        return
+    await walk_legs(run, legs_to(run, st, feet, goal), tol=0.3)
+
+
+def parking_cell(st: CastState, step: CastStep) -> BlockPos:
+    """Where a single bucket's water waits during a trip: the step's contact when it lies in the
+    trench (contained, and it is the water the cycle needs), else the parking pit."""
+    u, v = step.contact
+    if v == 0:
+        return st.plan.at(u, v)
+    return st.plan.parking_cell()
+
+
+async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> None:
+    """Fetch one bucket of lava from the pool (an empty bucket must be held). With
+    ``into_reservoir`` the lava is poured into the reservoir pit afterwards.
+
+    Scoop stands keep the lava margin from every lava cell; every capture at the pool adds the
+    lava cells it shows (a pool is rarely seen whole from one place), and when no stand reaches
+    a candidate the pool is swept again from where the player stands."""
+    s, feet = await run.feet()
+    margin = run.risk.lava_avoid_margin_blocks + 0.15
+    blocked = plan_cells(st.plan)
+    extra = [st.plan.reservoir_cell()] if (st.plan.reservoir and st.reservoir_full) else []
+    tried = 0
+    swept = False
+    bad_stands: set[BlockPos] = set()
+    while tried < run.pcfg.pool_stand_max_tries:
+        opts = scoop_options(
+            st.pool,
+            feet_y=st.plan.site.origin.y + 1,
+            eye_height=run.ff.eye_height(False),
+            reach=run.ff.block_reach - REACH_MARGIN,
+            stand_gap=margin,
+            here=feet,
+            blocked=blocked,
+            unsafe_stands=bad_stands,
+            extra_lava=extra,
+        )
+        if not opts:
+            if swept:
+                break
+            swept = True
+            sweep = await sweep_for_lava(run, pitches=(30.0, 50.0), step_deg=30.0)
+            st.pool.add(sweep.cells)
+            continue
+        opt = opts[0]
+        tried += 1
+        try:
+            await walk_legs(run, legs_to(run, st, feet, opt.stand), tol=0.2)
+        except SkillFailure as f:
+            if f.reason in ("core.death", "motor.took_damage", "motor.fell", "motor.f3_unreadable"):
+                raise
+            bad_stands.add(opt.stand_cell)
+            run.note(f"pool stand {opt.stand.x:.1f},{opt.stand.z:.1f}: {f.reason}")
+            s, feet = await run.feet()
+            continue
+        ok = await scoop(run, opt.cell, "lava")
+        s = await run.snap(F3, HAZARDS)
+        st.pool.add(lava_cells_from_hazards(s.hazards))
+        if ok:
+            st.pool.mark_scooped(opt.cell)
+            st.trips += 1
+            break
+        run.note(f"no lava from {opt.cell.x},{opt.cell.y},{opt.cell.z}")
+        st.pool.mark_dry(opt.cell)
+        s, feet = await run.feet()
+    counts = await bucket_counts(run)
+    if not counts.lava:
+        raise SkillFailure("portal.pool_too_small", f"{st.pool.remaining} candidate sources left, none scooped", partial=bool(run.evidence))
+    if into_reservoir:
+        r = st.plan.reservoir_cell()
+        faces = faces_toward(r, st.solid, prefer=st.plan.site.front.opposite.face)
+        stand = stand_for(run, st, [faces], [])
+        if stand is None:
+            raise SkillFailure("portal.pour_failed", "no stand reaches the reservoir", partial=bool(run.evidence))
+        await go_stand(run, st, stand)
+        s, _ = await pour(run, LAVA_BUCKET, _visible_first(run, stand, faces, st.solid))
+        tf = s.targeted_fluid
+        if tf is None or tf[0] != r or "lava" not in tf[1]:
+            # the pour verified by the hotbar; the fluid read is a second look
+            got = await fluid_at(run, r, "lava", st.solid)
+            if got is None:
+                raise SkillFailure("portal.pour_failed", "the reservoir shows no lava after the pour", partial=bool(run.evidence))
+        st.reservoir_full = True
+
+
+def _visible_first(run: FieldRun, stand: BlockPos, faces: list[BlockFace], solid: dict[BlockPos, bool] | None = None) -> list[BlockFace]:
+    return sorted(faces, key=lambda bf: 0 if face_reachable(run, stand, bf, solid) else 1)
+
+
+async def ensure_lava(run: FieldRun, st: CastState, step: CastStep) -> None:
+    """Make lava available for the next pour: a held lava bucket (two buckets) or a full reservoir."""
+    counts = await bucket_counts(run)
+    if st.supply is LavaSupply.TWO_BUCKETS:
+        if counts.lava:
+            return
+        if not counts.empty:
+            raise SkillFailure("portal.no_bucket", "no empty bucket for the trip", partial=bool(run.evidence))
+        await lava_trip(run, st, into_reservoir=False)
+        return
+    if st.reservoir_full:
+        return
+    parked: BlockPos | None = None
+    if counts.water:
+        parked = parking_cell(st, step)
+        faces = faces_toward(parked, st.solid, prefer=st.plan.site.front_face)
+        stand = stand_for(run, st, [faces], [])
+        if stand is None:
+            raise SkillFailure("portal.pour_failed", f"no stand reaches the parking cell {parked}", partial=bool(run.evidence))
+        await go_stand(run, st, stand)
+        await pour(run, WATER_BUCKET, _visible_first(run, stand, faces, st.solid))
+        st.water_placements += 1
+        st.water_cells.add(parked)
+    elif counts.lava:
+        # a lava bucket in hand already: straight into the reservoir
+        await return_lava(run, st)
+        return
+    elif not counts.empty:
+        raise SkillFailure("portal.no_bucket", "no bucket held", partial=bool(run.evidence))
+    await lava_trip(run, st, into_reservoir=True)
+    if parked is not None and parked != st.plan.at(*step.contact):
+        stand = stand_for(run, st, [], [fluid_point(st.plan, parked)])
+        if stand is not None:
+            await go_stand(run, st, stand)
+        if not await scoop(run, parked, "water", st.solid):
+            raise SkillFailure("portal.no_water", f"the parked water at {parked} could not be scooped back", partial=bool(run.evidence))
+        st.water_cells.discard(parked)
+
+
+def _publish_check(run: FieldRun, step_target: BlockPos, contact: BlockPos | None, ready: bool, only_below: bool) -> None:
+    run.publish(
+        FrameCellChecked(
+            skill=run.name,
+            dimension="minecraft:overworld",
+            target=(step_target.x, step_target.y, step_target.z),
+            contact=None if contact is None else (contact.x, contact.y, contact.z),
+            water_in_or_beside=ready,
+            water_only_below=only_below,
+            tick=run.now_tick(),
+        )
+    )
+
+
+def withdraw_check(run: FieldRun, target: BlockPos, contact: BlockPos | None) -> None:
+    """Publish that water is no longer verified around ``target`` (the gate closes again)."""
+    _publish_check(run, target, contact, False, False)
+
+
+async def return_lava(run: FieldRun, st: CastState) -> None:
+    """Pour the held lava bucket into the reservoir pit (one-bucket mode) from a stand that
+    reaches one of its faces: the current one when it does, else the nearest frame stand."""
+    r = st.plan.reservoir_cell()
+    faces = faces_toward(r, st.solid, prefer=st.plan.site.front.opposite.face)
+    _, feet = await run.feet()
+    here = feet_block(feet)
+    stand: BlockPos | None = here if here in st.plan.stands() and any(face_reachable(run, here, bf, st.solid) for bf in faces) else stand_for(run, st, [faces], [])
+    if stand is None:
+        raise SkillFailure("portal.pour_failed", "no stand reaches the reservoir", partial=bool(run.evidence))
+    await go_stand(run, st, stand)
+    await pour(run, LAVA_BUCKET, _visible_first(run, stand, faces, st.solid))
+    st.reservoir_full = True
+
+
+def _why(exc: BaseException) -> str:
+    if isinstance(exc, SkillFailure):
+        return exc.reason
+    if isinstance(exc, MotorAbort):
+        return exc.result.reason
+    return type(exc).__name__
+
+
+async def clear_water(run: FieldRun, st: CastState) -> list[BlockPos]:
+    """Best effort after a failure: scoop back every water source this call placed and has not
+    scooped (a lava bucket held in one-bucket mode goes back into the reservoir first, to free
+    the bucket). Acts only while the body may still be driven. Returns the cells still holding
+    this call's water (each one also noted)."""
+    if st.water_cells and run.can_act():
+        try:
+            counts = await bucket_counts(run)
+            if not counts.empty and counts.lava and st.supply is LavaSupply.RESERVOIR and st.plan.reservoir and not st.reservoir_full:
+                await return_lava(run, st)
+        except (SkillFailure, MotorAbort) as exc:
+            run.note(f"cleanup: lava not returned ({_why(exc)})")
+        for cell in sorted(st.water_cells, key=lambda c: (-c.y, c.x, c.z)):
+            if not run.can_act():
+                break
+            try:
+                back = await _scoop_back(run, st, cell)
+            except (SkillFailure, MotorAbort) as exc:
+                run.note(f"cleanup: water at {cell.x},{cell.y},{cell.z} not scooped ({_why(exc)})")
+                continue
+            if back is not None:
+                st.water_cells.discard(cell)
+    for cell in sorted(st.water_cells, key=lambda c: (c.x, c.y, c.z)):
+        run.note(f"water left at {cell.x},{cell.y},{cell.z} after the failure")
+    return sorted(st.water_cells, key=lambda c: (c.x, c.y, c.z))
+
+
+async def cast_cell(run: FieldRun, st: CastState, step: CastStep) -> str:
+    """Cast one frame cell (water first, lava, water back). Returns the block id read in the cell.
+
+    Any failure inside an attempt (a pour, a scoop, an aim, a walk) first clears the water the
+    call placed (:func:`clear_water`) and withdraws the cell's water check, then propagates."""
+    plan = st.plan
+    target = plan.at(*step.target)
+    contact = plan.at(*step.contact)
+    if not contact_touches(target, contact):
+        raise ValueError(f"{step.label}: contact {contact} does not touch {target} on a side or the top")
+    attempt = 0
+    while True:
+        attempt += 1
+        try:
+            got = await _cast_attempt(run, st, step, target, contact, attempt)
+        except BaseException as exc:
+            withdraw_check(run, target, contact)
+            if isinstance(exc, (SkillFailure, MotorAbort)):
+                await clear_water(run, st)
+            raise
+        if got is not None:
+            return got
+
+
+async def _cast_attempt(run: FieldRun, st: CastState, step: CastStep, target: BlockPos, contact: BlockPos, attempt: int) -> str | None:
+    """One attempt of the touch cycle: the block id when the cell reads obsidian, None to recast."""
+    plan = st.plan
+    state, bid = await block_in(run, target)
+    if state is CellState.SOLID and bid == OBSIDIAN:
+        st.cast[step.label] = OBSIDIAN
+        return OBSIDIAN
+    if state is CellState.SOLID and bid in RECAST_RESULTS:
+        await _mine_out(run, st, target, step)
+    elif state is CellState.SOLID:
+        raise SkillFailure("portal.interior_blocked", f"{step.label} at {target} holds {bid}", partial=bool(run.evidence))
+    elif state is CellState.FLUID and bid is not None and "lava" in bid:
+        raise SkillFailure("portal.lava_left", f"{step.label} at {target} holds lava before the pour", partial=bool(run.evidence))
+    await ensure_lava(run, st, step)
+    lava_faces = plan.faces_into(target, st.is_solid)
+    water_faces = plan.faces_into(contact, st.is_solid)
+    pts: list[Vec3] = [fluid_point(plan, contact)]
+    if st.supply is LavaSupply.RESERVOIR:
+        pts.append(fluid_point(plan, plan.reservoir_cell()))
+    groups = [lava_faces] + ([water_faces] if water_faces else [])
+    stand = stand_for(run, st, groups, pts)
+    if stand is None:
+        raise SkillFailure("portal.pour_failed", f"no stand reaches {step.label}, its contact and the lava", partial=bool(run.evidence))
+    await go_stand(run, st, stand)
+    # 1. water first (unless it waits there already, parked in the trench)
+    t_water: int | None = None
+    s_w = await fluid_at(run, contact, "water", st.solid) if contact in st.water_cells else None
+    if s_w is None:
+        counts = await bucket_counts(run)
+        if not counts.water:
+            raise SkillFailure("portal.no_water", "no water bucket for the contact water", partial=bool(run.evidence))
+        s_w, _ = await pour(run, WATER_BUCKET, _visible_first(run, stand, water_faces, st.solid))
+        t_water = run.now_tick()
+        st.water_placements += 1
+        st.water_cells.add(contact)
+        tf = s_w.targeted_fluid
+        if tf is None or "water" not in tf[1] or tf[0] not in (contact, target):
+            s_w = await fluid_at(run, contact, "water", st.solid)
+    else:
+        t_water = run.now_tick()
+    wc = water_contact(target, [contact] if s_w is not None else [])
+    _publish_check(run, target, contact, wc.water_in_or_beside, wc.water_only_below)
+    if s_w is None or not wc.ready:
+        raise SkillFailure("portal.water_not_ready", f"no water read in the contact cell {contact} for {step.label}", partial=bool(run.evidence))
+    run.add_evidence([s_w.f3_evidence(f"water in {contact.x},{contact.y},{contact.z} beside {step.label} before the lava")])
+    # 2. lava into the target
+    if st.supply is LavaSupply.RESERVOIR:
+        if not await scoop(run, plan.reservoir_cell(), "lava", st.solid):
+            st.reservoir_full = False
+            raise SkillFailure("portal.scoop_failed", "the reservoir did not fill the bucket", partial=bool(run.evidence))
+        st.reservoir_full = False
+    s_l, _ = await pour(run, LAVA_BUCKET, _visible_first(run, stand, lava_faces, st.solid))
+    result = s_l.targeted_block_id if s_l.targeted_block == target else None
+    tf = s_l.targeted_fluid
+    lava_left = tf is not None and tf[0] == target and "lava" in tf[1] and result is None
+    if result is None and not lava_left:
+        st2, bid2 = await block_in(run, target)
+        if st2 is CellState.SOLID:
+            result = bid2
+        elif st2 is CellState.FLUID and bid2 is not None and "lava" in bid2:
+            lava_left = True
+    # 3. lava that did not solidify goes back first (the bucket is empty right now)
+    if lava_left:
+        got = await scoop(run, target, "lava", st.solid)
+        if got and st.supply is LavaSupply.RESERVOIR:
+            await return_lava(run, st)
+    # 4. the water straight back
+    back = await _scoop_back(run, st, contact)
+    if back is None:
+        raise SkillFailure("portal.scoop_failed", f"the contact water at {contact.x},{contact.y},{contact.z} could not be scooped back", partial=bool(run.evidence))
+    st.water_cells.discard(contact)
+    if t_water is not None:
+        st.water_ticks.append(back - t_water)
+    run.publish(CellCast(skill=run.name, label=step.label, target=(target.x, target.y, target.z), result=result or ("lava" if lava_left else "unknown"), attempt=attempt, ticks_water_alive=None if t_water is None else back - t_water))
+    if result == OBSIDIAN:
+        run.add_evidence([s_l.f3_evidence(f"{step.label} at {target.x},{target.y},{target.z} reads obsidian")])
+        st.solid[target] = True
+        st.cast[step.label] = OBSIDIAN
+        return OBSIDIAN
+    n = st.recasts.get(step.label, 0) + 1
+    st.recasts[step.label] = n
+    if n > run.pcfg.recast_budget or not run.ff.recast_on_cobble:
+        reason = "portal.lava_left" if lava_left else ("portal.cobble_result" if result in RECAST_RESULTS else "portal.recast_exhausted")
+        raise SkillFailure(reason, f"{step.label}: {result or 'lava'} after {n} attempt(s)", partial=bool(run.evidence))
+    run.note(f"{step.label}: {result or 'lava'}; recast {n}")
+    return None
+
+
+async def _scoop_back(run: FieldRun, st: CastState, contact: BlockPos) -> int | None:
+    """Scoop the contact water back into the bucket; the tick it left the world (None if it did
+    not). Tries from the current stand, then from the other stands that see the cell: water left
+    in the open frame plane would spread."""
+    for attempt in range(run.pcfg.scoop_attempts):
+        if await scoop(run, contact, "water", st.solid):
+            return run.now_tick()
+        if attempt == 0 and await fluid_at(run, contact, "water", st.solid) is None:
+            # not seen from here: try another stand that has a clear line to the cell
+            _, feet = await run.feet()
+            here = feet_block(feet)
+            for stand in st.plan.stands():
+                if stand == here or (st.pillar_present and stand == st.plan.pillar_stand()):
+                    continue
+                if any(ray_clear(st.solid, eye_at(run, stand), p, {contact}) and eye_at(run, stand).distance(p) <= run.ff.block_reach - REACH_MARGIN for p in fluid_aim_points(eye_at(run, stand), contact)):
+                    await go_stand(run, st, stand)
+                    break
+            else:
+                return None
+    return None
+
+
+async def check_contact(run: FieldRun, st: CastState, step: CastStep) -> tuple[BlockPos, BlockPos, Snapshot]:
+    """A water-only check of ``step`` (no lava moves): water poured into its contact cell, read
+    on F3 in or beside the target (published as the cell's water check), then scooped straight
+    back. Used to re-open the gate for a resumed cast when the next contact is not contained in
+    the trench. Returns (target, contact, the snapshot that read the water)."""
+    plan = st.plan
+    target = plan.at(*step.target)
+    contact = plan.at(*step.contact)
+    counts = await bucket_counts(run)
+    if not counts.water:
+        raise SkillFailure("portal.no_water", "no water bucket for the contact check", partial=bool(run.evidence))
+    water_faces = plan.faces_into(contact, st.is_solid)
+    stand = stand_for(run, st, [water_faces] if water_faces else [], [fluid_point(plan, contact)])
+    if stand is None:
+        raise SkillFailure("portal.pour_failed", f"no stand reaches the contact of {step.label}", partial=bool(run.evidence))
+    try:
+        await go_stand(run, st, stand)
+        s_w, _ = await pour(run, WATER_BUCKET, _visible_first(run, stand, water_faces, st.solid))
+        st.water_placements += 1
+        st.water_cells.add(contact)
+        tf = s_w.targeted_fluid
+        seen: Snapshot | None = s_w if tf is not None and "water" in tf[1] and tf[0] == contact else await fluid_at(run, contact, "water", st.solid)
+        wc = water_contact(target, [contact] if seen is not None else [])
+        if seen is None or not wc.ready:
+            raise SkillFailure("portal.water_not_ready", f"no water read in {contact} beside {step.label}", partial=bool(run.evidence))
+        _publish_check(run, target, contact, wc.water_in_or_beside, wc.water_only_below)
+        back = await _scoop_back(run, st, contact)
+        if back is None:
+            raise SkillFailure("portal.scoop_failed", f"the check water at {contact} could not be scooped back", partial=bool(run.evidence))
+        st.water_cells.discard(contact)
+        return target, contact, seen
+    except BaseException as exc:
+        if isinstance(exc, (SkillFailure, MotorAbort)):
+            withdraw_check(run, target, contact)
+            await clear_water(run, st)
+        raise
+
+
+async def _mine_out(run: FieldRun, st: CastState, target: BlockPos, step: CastStep) -> None:
+    tool = None
+    s = await run.snap(HUD)
+    for p in run.pcfg.pickaxes:
+        if s.hotbar_index_of(p, any_variant=True) is not None or run.view.inventory.count(p):
+            tool = p
+            break
+    if tool is None:
+        raise SkillFailure("overworld.no_tool", f"no pickaxe to mine the {step.label} result", partial=bool(run.evidence))
+    stand = stand_for(run, st, [], [Vec3(target.x + 0.5, target.y + 0.9, target.z + 0.5)])
+    if stand is not None:
+        await go_stand(run, st, stand)
+    r = await run.m.blocks.break_target(target, tool=tool, stepping=None)
+    run.keep(r)
+    if not r.ok:
+        raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+    st.solid[target] = False
+
+
+def cast_progress(st: CastState) -> tuple[int, int]:
+    """(cells read obsidian, cells in the frame)."""
+    return sum(1 for v in st.cast.values() if v == OBSIDIAN), len(st.plan.labels)
+
+
+def elapsed_ok(start_tick: int, now_tick: int, box_ticks: int) -> bool:
+    return now_tick - start_tick <= box_ticks
+
+
+def pitch_down(f: Facing) -> Facing:
+    return Facing(f.yaw, max(f.pitch, 30.0))
+
+
+__all__ = [
+    "BUCKET",
+    "BucketCounts",
+    "CastState",
+    "LAVA_BUCKET",
+    "LavaSupply",
+    "OBSIDIAN",
+    "WATER_BUCKET",
+    "block_in",
+    "bucket_counts",
+    "cast_cell",
+    "cast_progress",
+    "check_contact",
+    "clear_water",
+    "ensure_lava",
+    "faces_toward",
+    "fluid_at",
+    "go_stand",
+    "lava_trip",
+    "look_at",
+    "pour",
+    "return_lava",
+    "scoop",
+    "stand_for",
+    "keep_out_boxes",
+    "legs_to",
+    "walk_legs",
+    "withdraw_check",
+]

@@ -1,0 +1,226 @@
+"""Shared runtime of the survival skills: the per-call run state and the skill class.
+
+:class:`SurvivalRun` wraps one :class:`~rsg.core.skill.SkillContext`: it binds the motor
+primitives (:class:`~rsg.motor.Motor`), the survival config and facts, and accumulates the
+observational evidence and the proposed ledger deltas of every primitive that succeeded.
+Skills stop early by raising :class:`SkillFailure` (or letting a ``MotorAbort`` through);
+:class:`SurvivalSkill` turns either into an :class:`~rsg.core.outcome.Outcome`:
+
+* success with observational evidence  -> SUCCEEDED (``core.ok``);
+* success without it                    -> UNVERIFIED (never upgraded);
+* a failure with ``partial`` and evidence -> PARTIAL with the failure's reason;
+* any other failure                     -> FAILED (or CANCELLED / UNAVAILABLE for those reasons).
+
+``NotConfigured``, lease loss, pause errors and cancellation propagate to
+:func:`~rsg.core.skill.run_skill_call`, which maps them.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any, Awaitable, Callable, Iterable
+
+from pydantic import BaseModel
+
+from rsg.core.directive import RiskPolicy
+from rsg.core.events import Event
+from rsg.core.evidence import Evidence
+from rsg.core.ledger import LedgerDelta
+from rsg.core.observation import ObsChannel
+from rsg.core.outcome import Outcome, OutcomeStatus, reason_registered
+from rsg.core.predicates import PredicateSpec
+from rsg.core.skill import RiskClass, SkillContext, SkillSpec
+from rsg.core.worldview import WorldView
+from rsg.motor import Motor, MotorAbort, MotorResult
+from rsg.motor import safe_idle as motor_safe_idle
+from rsg.motor.sense import Snapshot
+
+from . import reasons  # noqa: F401  (registers the survival.* reason codes)
+from .config import SurvivalConfig
+from .facts import SurvivalFacts
+
+log = logging.getLogger(__name__)
+
+MAX_EVIDENCE = 48
+
+
+class SkillFailure(Exception):
+    """Stop the skill with a registered reason; ``partial`` keeps the evidence gathered so far."""
+
+    def __init__(self, reason: str, detail: str = "", *, partial: bool = False, retryable: bool = False, data: dict[str, Any] | None = None) -> None:
+        if not reason_registered(reason):
+            raise ValueError(f"reason code {reason!r} is not registered")
+        super().__init__(f"{reason}: {detail}")
+        self.reason = reason
+        self.detail = detail
+        self.partial = partial
+        self.retryable = retryable
+        self.data = dict(data or {})
+
+    @classmethod
+    def from_motor(cls, r: MotorResult, *, partial: bool | None = None) -> "SkillFailure":
+        return cls(r.reason, r.detail, partial=r.partial if partial is None else partial, retryable=r.data.get("retryable") is True, data=dict(r.data))
+
+
+class SurvivalRun:
+    """Per-call state: motor, config, facts, evidence, deltas and data."""
+
+    def __init__(self, ctx: SkillContext) -> None:
+        self.ctx = ctx
+        self.m = Motor(ctx)
+        self.mc = self.m.mc
+        self.cfg = SurvivalConfig.from_extras(ctx.extras)
+        self.facts = SurvivalFacts(ctx.facts, self.mc.facts)
+        self.evidence: list[Evidence] = []
+        self.deltas: list[LedgerDelta] = []
+        self.data: dict[str, Any] = {}
+        self.notes: list[str] = []
+
+    # -- shortcuts ---------------------------------------------------------------------------------------
+    @property
+    def name(self) -> str:
+        return self.ctx.call.skill
+
+    @property
+    def risk(self) -> RiskPolicy:
+        return self.mc.risk
+
+    @property
+    def view(self) -> WorldView:
+        return self.ctx.view
+
+    def now_tick(self) -> int:
+        return self.ctx.clock.igt_ticks()
+
+    async def snap(self, *need: ObsChannel) -> Snapshot:
+        return await self.mc.snap(*need)
+
+    async def fresh_view(self) -> WorldView:
+        """A view from after this point: the provider's next view (the WorldModel's own tick,
+        normally within one perception frame), or the latest one after ``timeout``."""
+        seq = self.ctx.view.seq
+        await self.mc.snap()  # one capture: a provider fed by captures ticks on it
+        try:
+            return await self.ctx.views.next_view(seq, timeout_s=1.0)
+        except Exception:  # noqa: BLE001 - a provider without fresh views still has a latest one
+            return self.ctx.view
+
+    def publish(self, event: Event) -> None:
+        self.ctx.bus.publish(event)
+
+    def note(self, text: str) -> None:
+        self.notes.append(text)
+
+    # -- evidence ------------------------------------------------------------------------------------------
+    def add_evidence(self, evidence: Iterable[Evidence | None]) -> None:
+        for e in evidence:
+            if e is not None:
+                self.evidence.append(e)
+
+    def keep(self, r: MotorResult) -> MotorResult:
+        """Accumulate a primitive's evidence and ledger proposals (whatever its status)."""
+        self.add_evidence(r.evidence)
+        self.deltas.extend(r.deltas)
+        return r
+
+    def require(self, r: MotorResult, *, partial: bool | None = None) -> MotorResult:
+        """Keep ``r`` and stop the skill with its reason unless it succeeded."""
+        self.keep(r)
+        if not r.ok:
+            raise SkillFailure.from_motor(r, partial=bool(self.evidence) if partial is None else partial)
+        return r
+
+    def fail(self, reason: str, detail: str = "", *, partial: bool | None = None, retryable: bool = False, **data: Any) -> SkillFailure:
+        return SkillFailure(reason, detail, partial=bool(self.evidence) if partial is None else partial, retryable=retryable, data=data)
+
+    # -- outcomes ------------------------------------------------------------------------------------------
+    def _trimmed(self) -> tuple[Evidence, ...]:
+        ev = self.evidence
+        if len(ev) <= MAX_EVIDENCE:
+            return tuple(ev)
+        return tuple(ev[:4] + ev[-(MAX_EVIDENCE - 4):])
+
+    def _detail(self, detail: str) -> str:
+        extra = "; ".join(self.notes[-4:])
+        text = f"{detail} ({extra})" if extra and detail else (detail or extra)
+        return text[:500]
+
+    def succeeded(self, detail: str = "") -> Outcome:
+        call = self.ctx.call
+        ev = self._trimmed()
+        if not any(not e.is_derived for e in ev):
+            return Outcome.unverified(call, self._detail(detail or "no observational evidence"), ledger_deltas=tuple(self.deltas))
+        return Outcome(call_id=call.call_id, skill=call.skill, status=OutcomeStatus.SUCCEEDED, reason="core.ok", evidence=ev, ledger_deltas=tuple(self.deltas), detail=self._detail(detail))
+
+    def unverified(self, detail: str) -> Outcome:
+        """The action ran but perception could not confirm its goal (the supervisor treats it as a failure)."""
+        call = self.ctx.call
+        return Outcome(call_id=call.call_id, skill=call.skill, status=OutcomeStatus.UNVERIFIED, reason="core.evidence_missing", evidence=self._trimmed(), ledger_deltas=tuple(self.deltas), detail=self._detail(detail))
+
+    def failed(self, f: SkillFailure) -> Outcome:
+        call = self.ctx.call
+        ev = self._trimmed()
+        common: dict[str, Any] = dict(call_id=call.call_id, skill=call.skill, reason=f.reason, evidence=ev, ledger_deltas=tuple(self.deltas), detail=self._detail(f.detail))
+        if f.reason in ("core.not_configured", "core.unavailable"):
+            return Outcome(status=OutcomeStatus.UNAVAILABLE, **common)
+        if f.reason in ("core.cancelled", "core.preempted", "core.aborted"):
+            return Outcome(status=OutcomeStatus.CANCELLED, **common)
+        if f.partial and any(not e.is_derived for e in ev):
+            return Outcome(status=OutcomeStatus.PARTIAL, **common)
+        return Outcome(status=OutcomeStatus.FAILED, retryable=f.retryable, **common)
+
+
+Body = Callable[[SurvivalRun, Any], Awaitable[Outcome]]
+
+
+class SurvivalSkill:
+    """A registered ``survival.*`` skill: typed params, gate tags, budgets and ``safe_idle``."""
+
+    def __init__(self, spec: SkillSpec, body: Body) -> None:
+        self.spec = spec
+        self._body = body
+
+    async def run(self, ctx: SkillContext) -> Outcome:
+        run = SurvivalRun(ctx)
+        params = self.spec.params_model.model_validate(ctx.call.params) if self.spec.params_model is not None else None
+        try:
+            return await self._body(run, params)
+        except SkillFailure as f:
+            return run.failed(f)
+        except MotorAbort as abort:
+            run.keep(abort.result)
+            return run.failed(SkillFailure.from_motor(abort.result, partial=bool(run.evidence)))
+
+    async def safe_idle(self, ctx: SkillContext) -> None:
+        """Release everything and stand still, sneaking (keeps the player on any edge)."""
+        await motor_safe_idle(ctx)
+
+
+def make_spec(
+    name: str,
+    summary: str,
+    params: type[BaseModel] | None,
+    budget: int,
+    max_budget: int,
+    *,
+    tags: tuple[str, ...] = (),
+    risk: RiskClass = RiskClass.LOW,
+    caps: tuple[str, ...] = (),
+    phases: tuple[str, ...] = (),
+    preconditions: tuple[PredicateSpec, ...] = (),
+    milestones: tuple[str, ...] = (),
+) -> SkillSpec:
+    return SkillSpec(
+        name=name,
+        summary=summary,
+        phases=phases,
+        params_model=params,
+        default_tick_budget=budget,
+        max_tick_budget=max_budget,
+        required_capabilities=caps,
+        preconditions=preconditions,
+        gate_tags=tags,
+        risk=risk,
+        milestones=milestones,
+        realtime_safe_idle=True,
+    )

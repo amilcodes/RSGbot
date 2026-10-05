@@ -1,0 +1,276 @@
+"""Item primitives: select, use, eat, throw. Verified by hotbar and HUD reads.
+
+* :func:`select` puts an item in the hand: a number key when it is in the hotbar, otherwise
+  an inventory-screen swap into a hotbar slot first. Success = the HUD shows the selected
+  slot holding the item. Swords are refused (``gate.weapon.no_sword``).
+* :func:`use` holds the use key; with an expected count change it is verified by the hotbar.
+  It fails closed: the hotbar, the selected slot and the F3 targeted block and dimension must
+  be readable before use is pressed, and it refuses pearls (``motor.throw`` is the pearl
+  path), beds outside the Overworld, lava buckets (the portal skill only), carved pumpkins,
+  swords, flammable blocks near lava, and any targeted bed / respawn anchor / guarded
+  container that the right-click would use (:func:`~rsg.motor.primitives.blocks.guard_use_target`).
+* :func:`eat` picks a safe food through the knowledge module's food table (highest
+  saturation that fits, or the reserved golden apple on the emergency path) and eats until
+  the HUD hunger reaches the target. Evidence: the hunger rise and the food count drop.
+* :func:`throw` throws the held throwable (pearl, eye, snowball, splash potion) and checks
+  the count dropped; eye throws also report the new eye-track id. Pearls are refused in the
+  End and whenever the dimension is unknown (``gate.end.never_pearl_over_void``).
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from rsg.core.evidence import EvidenceKind
+from rsg.core.items import SlotState, is_bed, is_sword
+from rsg.core.ledger import LedgerDelta
+from rsg.core.observation import ObsChannel, ScreenType
+from rsg.core.units import Dimension
+
+from ..context import F3, HUD, MotorContext, fail
+from ..result import MotorResult
+from ..sense import Snapshot, keep
+from .blocks import HAZARDS, LAVA_BUCKET, guard_use_target, lava_near
+from .gui import click, close_screen, find_slots, layout_for, open_inventory, screen_snap
+
+CARVED_PUMPKIN = "minecraft:carved_pumpkin"
+ENDER_PEARL = "minecraft:ender_pearl"
+ENDER_EYE = "minecraft:ender_eye"
+THROWABLES = frozenset({ENDER_PEARL, ENDER_EYE, "minecraft:snowball", "minecraft:egg", "minecraft:splash_potion"})
+
+
+def refuse_item(item: str, snap: Snapshot | None = None) -> None:
+    """Swords are never held. With ``snap``, a pearl is refused unless the dimension is known
+    and not the End (fail closed: an unreadable F3 dimension refuses the throw)."""
+    if is_sword(item):
+        raise fail("motor.refused_sword", "gate.weapon.no_sword")
+    if item == ENDER_PEARL and snap is not None and (snap.dimension is None or snap.dimension is Dimension.END):
+        where = "the End" if snap.dimension is Dimension.END else "an unknown dimension"
+        raise fail("motor.refused_pearl_in_end", f"pearl in {where} (gate.end.never_pearl_over_void)")
+
+
+def _held_or_fail(s: Snapshot) -> str | None:
+    """The held item id, ``None`` for a verified empty hand; raises when the slot is unreadable."""
+    if not s.slot_known():
+        raise fail("motor.hud_unreadable", "the hotbar or the selected slot is unreadable; use is not pressed blind")
+    held = s.held()
+    if held is None or held.state is SlotState.UNKNOWN:
+        raise fail("motor.hud_unreadable", "the selected hotbar slot is unreadable")
+    if held.state is SlotState.EMPTY or held.stack is None:
+        return None
+    return held.stack.item
+
+
+async def select(mc: MotorContext, item: str, *, variant: str | None = None, any_variant: bool = False, prefer_slot: int | None = None) -> MotorResult:
+    """Hold ``item`` in the main hand; verified by the HUD selected slot and its stack."""
+    refuse_item(item)
+    s = await mc.snap(HUD)
+    if s.hotbar is None or s.selected_slot is None:
+        raise fail("motor.hud_unreadable", "hotbar not readable")
+    idx = s.hotbar_index_of(item, variant, any_variant=any_variant)
+    if idx is None:
+        idx = await _bring_to_hotbar(mc, item, variant, any_variant, prefer_slot)
+        s = await mc.snap(HUD)
+    if s.selected_slot != idx:
+        await mc.ensure_running()
+        await mc.body.select_slot(idx)
+        s = await mc.snap(HUD)
+    held = s.held()
+    if s.selected_slot != idx or held is None or held.stack is None or held.stack.item != item or (not any_variant and held.stack.variant != variant):
+        raise fail("motor.select_failed", f"hotbar slot {idx} does not show {item}")
+    ev = s.hud_evidence(f"holding {held.stack.count}x {item} in hotbar slot {idx}", after=idx, kind=EvidenceKind.INVENTORY_READ)
+    return MotorResult.success([ev], data={"slot": idx, "count": held.stack.count})
+
+
+async def _bring_to_hotbar(mc: MotorContext, item: str, variant: str | None, any_variant: bool, prefer_slot: int | None) -> int:
+    s, scr, opened = await open_inventory(mc)
+    try:
+        if scr.screen is not ScreenType.INVENTORY:
+            raise fail("motor.wrong_screen", f"{scr.screen.value} is open")
+        lay = layout_for(mc, ScreenType.INVENTORY)
+        src = find_slots(scr, lay.ids("main"), (item,), variant, any_variant=any_variant)
+        if not src:
+            raise fail("motor.item_missing", f"no {item} in the inventory")
+        hot = lay.ids("hotbar")
+        if prefer_slot is not None:
+            index = prefer_slot
+        else:
+            empties = [k for k, sid in enumerate(hot) if (sl := scr.slots.get(sid)) is not None and sl.state is SlotState.EMPTY]
+            index = empties[0] if empties else 8
+        dest = lay.hotbar_slot_id(index)
+        if dest is None:
+            raise fail("motor.no_free_hotbar_slot", f"hotbar index {index}")
+        await click(mc, src[0])
+        await click(mc, dest)
+        _, scr = await screen_snap(mc, (ScreenType.INVENTORY,))
+        if scr.cursor is not None and scr.cursor.stack is not None:
+            await click(mc, src[0])  # the swapped-out stack goes where the item came from
+            _, scr = await screen_snap(mc, (ScreenType.INVENTORY,))
+        got = scr.slots.get(dest)
+        if got is None or got.stack is None or got.stack.item != item:
+            raise fail("motor.select_failed", f"{item} did not land in hotbar slot {index}")
+        return index
+    finally:
+        if opened:
+            await close_screen(mc)
+
+
+async def use(
+    mc: MotorContext,
+    hold_ticks: int = 1,
+    *,
+    expect_count_delta: int | None = None,
+    allow_bed: bool = False,
+    allow_lava: bool = False,
+    allow_flammable_near_lava: bool = False,
+    allow_guarded: bool = False,
+) -> MotorResult:
+    """Hold use for ``hold_ticks``. Verified only when ``expect_count_delta`` is given.
+
+    Refusals (whatever the caller asks): unreadable hotbar/slot/F3, a pearl in hand (thrown
+    only by :func:`throw`), a carved pumpkin, a sword; a bed unless ``allow_bed`` *and* in
+    the Overworld; a lava bucket unless ``allow_lava``; a flammable block near visible lava
+    (or with the hazard channel unknown) unless ``allow_flammable_near_lava``; a dangerous
+    targeted block (:func:`guard_use_target`).
+    """
+    s = await mc.snap(HUD, F3)
+    held = _held_or_fail(s)
+    if held is not None:
+        refuse_item(held, s)
+        if held == ENDER_PEARL:
+            raise fail("motor.refused_pearl", "pearls are thrown by motor.throw (tagged pearl_throw), never by a generic use")
+        if is_bed(held) and not (allow_bed and s.dimension is Dimension.OVERWORLD):
+            raise fail("motor.refused_bed_dimension", "gate.bed.outside_overworld (beds are used only by the bed skills)")
+        if held == LAVA_BUCKET and not allow_lava:
+            raise fail("motor.refused_lava_bucket", "gate.portal.water_before_lava")
+        if held == CARVED_PUMPKIN:
+            raise fail("motor.refused_pumpkin", "gate.pumpkin.never_wear")
+        if mc.facts.is_flammable(held) and not allow_flammable_near_lava:
+            s = await mc.snap(HUD, F3, HAZARDS)
+            if not s.hazards_known:
+                raise fail("motor.hazards_unreadable", f"cannot rule out lava near a flammable {held}")
+            if s.position is not None and lava_near(mc, s, s.position, margin=mc.facts.block_reach):
+                raise fail("motor.refused_flammable_near_lava", f"{held} near visible lava (gate.portal.scaffold_not_wood)")
+    guard_use_target(mc, s, allow_bed=allow_bed, allow_guarded=allow_guarded)
+    before = s.hotbar_count(held) if held else None
+    await mc.ensure_running()
+    await mc.body.use(max(1, int(hold_ticks)))
+    s2 = await mc.snap(HUD)
+    after = s2.hotbar_count(held) if held else None
+    if expect_count_delta is not None and before is not None and after is not None:
+        if after - before == expect_count_delta:
+            ev = s2.hud_evidence(f"{held}: {before} -> {after}", before=before, after=after, kind=EvidenceKind.INVENTORY_READ)
+            return MotorResult.success([ev], data={"item": held, "before": before, "after": after})
+        raise fail("motor.use_unverified", f"{held}: {before} -> {after}, expected {expect_count_delta:+d}")
+    return MotorResult(ok=True, reason="core.ok", detail="use pressed; no verification requested", data={"item": held, "before": before, "after": after})
+
+
+async def throw(mc: MotorContext, item: str | None = None) -> MotorResult:
+    """Throw the held (or given) throwable; verified by the hotbar count (and the eye track)."""
+    if item is not None:
+        r = await select(mc, item)
+        if not r.ok:
+            return r
+    s = await mc.snap(HUD, F3)
+    held = _held_or_fail(s)
+    if held is None:
+        raise fail("motor.item_missing", "nothing in hand to throw")
+    refuse_item(held, s)
+    if held not in THROWABLES:
+        raise fail("motor.throw_failed", f"{held} is not throwable")
+    before = s.hotbar_count(held)
+    eye_before = s.eye.throw_id if s.eye is not None else None
+    guard_use_target(mc, s)
+    await mc.ensure_running()
+    await mc.body.use(1)
+    s2 = await mc.snap(HUD)
+    after = s2.hotbar_count(held)
+    ev = []
+    data: dict[str, Any] = {"item": held, "before": before, "after": after}
+    if before is not None and after is not None and after == before - 1:
+        ev.append(s2.hud_evidence(f"threw {held}: {before} -> {after}", before=before, after=after, kind=EvidenceKind.INVENTORY_READ))
+    if held == ENDER_EYE:
+        e = s2.eye
+        if e is not None and e.throw_id != eye_before:
+            data["throw_id"] = e.throw_id
+            ev.append(s2.evidence(ObsChannel.EYE_TRACK, EvidenceKind.DETECTION, f"eye throw {e.throw_id} tracked"))
+    if not ev:
+        raise fail("motor.throw_failed", f"{held}: {before} -> {after}")
+    return MotorResult.success(keep(ev), data=data, deltas=(LedgerDelta(item=held, delta=-1, reason="motor.throw"),))
+
+
+def _available_foods(mc: MotorContext, s: Snapshot) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for sl in s.hotbar or ():
+        if sl.stack is not None:
+            out[sl.stack.item] = out.get(sl.stack.item, 0) + sl.stack.count
+    inv = mc.ctx.view.inventory
+    if inv.known:
+        for (item, variant), n in inv.counts().items():
+            if variant is None and n > 0:
+                out[item] = max(out.get(item, 0), n)
+    return out
+
+
+async def eat(mc: MotorContext, *, food: str | None = None, until_hunger: int | None = None, before_fight: bool = False, allow_reserved: bool = False, max_items: int = 8) -> MotorResult:
+    """Eat until the HUD hunger reaches ``until_hunger`` (default: full), verified per item.
+
+    Food choice comes from :class:`rsg.knowledge.foods.FoodTable` over the run's facts
+    (``NotConfigured`` when the food facts are missing and no ``food`` is given).
+    """
+    table = None
+    if food is None or until_hunger is None:
+        from rsg.knowledge.foods import FoodTable
+
+        table = FoodTable.from_facts(mc.ctx.facts)
+    target = until_hunger if until_hunger is not None else (table.max_hunger if table is not None else 0)
+    s = await mc.snap(HUD)
+    hunger = s.hunger
+    if hunger is None:
+        raise fail("motor.hud_unreadable", "hunger unknown")
+    start_hunger = hunger
+    if hunger >= target and not (allow_reserved and food is None):
+        raise fail("motor.not_hungry", f"hunger {hunger} >= {target}", data={"hunger": hunger})
+    eat_ticks = mc.facts.use_ticks("eat")
+    evidence = []
+    eaten: list[str] = []
+    deltas: list[LedgerDelta] = []
+    for _ in range(max_items):
+        if hunger >= target and not (allow_reserved and not eaten and food is None):
+            break
+        choice = food
+        if choice is None:
+            assert table is not None
+            choice = table.choose_to_eat(_available_foods(mc, s), hunger, before_fight=before_fight, allow_reserved=allow_reserved)
+        if choice is None:
+            if eaten:
+                break
+            raise fail("motor.no_food", "no safe food held")
+        if hunger >= target and not (table is not None and table.is_reserved(choice)):
+            if eaten:
+                break
+            raise fail("motor.not_hungry", f"hunger {hunger} >= {target} and no reserved food held", data={"hunger": hunger})
+        sel = await select(mc, choice)
+        if not sel.ok:
+            if eaten:
+                break
+            return sel
+        s = await mc.snap(HUD, F3)
+        count_before = s.hotbar_count(choice)
+        guard_use_target(mc, s)  # a right-click on a bed / anchor / guarded chest uses the block first
+        await mc.ensure_running()
+        await mc.body.use(eat_ticks + 2)
+        await mc.wait(1)
+        s2 = await mc.snap(HUD)
+        h2 = s2.hunger
+        count_after = s2.hotbar_count(choice)
+        rose = h2 is not None and h2 > hunger
+        consumed = count_before is not None and count_after is not None and count_after < count_before
+        if not rose and not consumed:
+            raise fail("motor.eat_failed", f"{choice}: hunger {hunger} -> {h2}", evidence=keep(evidence), partial=bool(eaten))
+        evidence.append(s2.hud_evidence(f"ate {choice}: hunger {hunger} -> {h2}, count {count_before} -> {count_after}", before=hunger, after=h2))
+        eaten.append(choice)
+        deltas.append(LedgerDelta(item=choice, delta=-1, reason="motor.eat"))
+        hunger = h2 if h2 is not None else hunger
+        s = s2
+    return MotorResult.success(keep(evidence), data={"eaten": eaten, "hunger_before": start_hunger, "hunger_after": hunger}, deltas=tuple(deltas))
