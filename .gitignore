@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+/runs/
+/calibration/
+rsg.yaml
+node_modules/
+data/lessons/*.json
+# Mojang assets are never committed (loaded from the user's jar at run time)
+*.jar
+**/assets/minecraft/
+ascii.png
+en_us.json
+
+# Gradle / Fabric Loom local caches and dev-run directories (contain downloaded game jars)
+.gradle/
+mods/*/build/
+mods/*/run/
