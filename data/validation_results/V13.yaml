@@ -1,0 +1,28 @@
+# Validation overlay for V13 (Golem pillar height). Written by rsg.validation; do not edit by hand.
+version: 1.16.1
+validation_id: V13
+scenario: rsg.validation.scenarios.v13_golem_pillar
+updated_at: '2026-10-06T09:30:06Z'
+results:
+- fact_id: golem.cannot_attack_above
+  validation_id: V13
+  status: validated
+  measured_value: 2.75
+  evidence_refs:
+  - runs/validation/V13/vr-20261006-092456-v13_golem_pillar-ae440b/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V13/vr-20261006-052456-9-v13_golem_pillar.json
+  - vr-20261006-052456-9-v13_golem_pillar
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v13_golem_pillar
+  notes: no hits on pillars [3, 4] (all above 2.75)
+- fact_id: golem.safe_pillar_height
+  validation_id: V13
+  status: validated
+  measured_value: 3
+  evidence_refs:
+  - runs/validation/V13/vr-20261006-092456-v13_golem_pillar-ae440b/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V13/vr-20261006-052456-9-v13_golem_pillar.json
+  - vr-20261006-052456-9-v13_golem_pillar
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v13_golem_pillar
+  notes: 'height 3: 0 hits taken over 5 fights, 255 hits landed'

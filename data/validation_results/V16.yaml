@@ -1,0 +1,32 @@
+# Validation overlay for V16 (Three guide statements against better sources). Written by rsg.validation; do not edit by hand.
+version: 1.16.1
+validation_id: V16
+scenario: rsg.validation.scenarios.v16_guide_statements
+updated_at: '2026-10-06T09:53:56Z'
+results:
+- fact_id: nether.fortress_generation_direction_independent
+  validation_id: V16
+  status: validated
+  measured_value: true
+  evidence_refs:
+  - runs/validation/V16/vr-20261006-095351-v16_guide_statements-f00904/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V16/vr-20261006-055351-18-v16_guide_statements.json
+  - vr-20261006-055351-18-v16_guide_statements
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v16_guide_statements
+  notes: 8-sector chi-square 4.84, p = 0.679 over 152 fortresses
+- fact_id: stronghold.portal_room_distance
+  validation_id: V16
+  status: validated
+  measured_value:
+    never_within: 2
+    exactly_6_pct: 32.0
+    within_10_pct_min: 90.0
+  evidence_refs:
+  - runs/validation/V16/vr-20261006-095351-v16_guide_statements-f00904/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V16/vr-20261006-055351-18-v16_guide_statements.json
+  - vr-20261006-055351-18-v16_guide_statements
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v16_guide_statements
+  notes: '50 strongholds: min 3 rooms (sample bound 2), 98.0% within 10 rooms; recorded
+    bounds lowered only where contradicted'

@@ -1,0 +1,52 @@
+# Validation overlay for V08 (Daytime bed click sets spawn; dusk ticks). Written by rsg.validation; do not edit by hand.
+version: 1.16.1
+validation_id: V08
+scenario: rsg.validation.scenarios.v08_bed_spawn_and_dusk
+updated_at: '2026-10-06T09:53:50Z'
+results:
+- fact_id: bed.daytime_click_sets_spawn
+  validation_id: V08
+  status: validated
+  measured_value: true
+  evidence_refs:
+  - runs/validation/V08/vr-20261006-094808-v08_bed_spawn_and_dusk-e0ac68/run.json
+  - runs/validation/V08/vr-20261006-094918-v08_bed_spawn_and_dusk-8afd7c/run.json
+  - runs/validation/V08/vr-20261006-095020-v08_bed_spawn_and_dusk-fac340/run.json
+  - runs/validation/V08/vr-20261006-095135-v08_bed_spawn_and_dusk-e22ca8/run.json
+  - runs/validation/V08/vr-20261006-095247-v08_bed_spawn_and_dusk-e2ad9c/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V08/vr-20261006-054808-13-v08_bed_spawn_and_dusk.json
+  - vr-20261006-054808-13-v08_bed_spawn_and_dusk
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V08/vr-20261006-054918-14-v08_bed_spawn_and_dusk.json
+  - vr-20261006-054918-14-v08_bed_spawn_and_dusk
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V08/vr-20261006-055020-15-v08_bed_spawn_and_dusk.json
+  - vr-20261006-055020-15-v08_bed_spawn_and_dusk
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V08/vr-20261006-055135-16-v08_bed_spawn_and_dusk.json
+  - vr-20261006-055135-16-v08_bed_spawn_and_dusk
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V08/vr-20261006-055247-17-v08_bed_spawn_and_dusk.json
+  - vr-20261006-055247-17-v08_bed_spawn_and_dusk
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v08_bed_spawn_and_dusk
+  notes: spawn set by a daytime click and respawn at the bed in 5 worlds
+- fact_id: daycycle.sleep_window_start_tick
+  validation_id: V08
+  status: conflicting
+  measured_value: 12134
+  evidence_refs:
+  - runs/validation/V08/vr-20261006-094808-v08_bed_spawn_and_dusk-e0ac68/run.json
+  - runs/validation/V08/vr-20261006-094918-v08_bed_spawn_and_dusk-8afd7c/run.json
+  - runs/validation/V08/vr-20261006-095020-v08_bed_spawn_and_dusk-fac340/run.json
+  - runs/validation/V08/vr-20261006-095135-v08_bed_spawn_and_dusk-e22ca8/run.json
+  - runs/validation/V08/vr-20261006-095247-v08_bed_spawn_and_dusk-e2ad9c/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V08/vr-20261006-054808-13-v08_bed_spawn_and_dusk.json
+  - vr-20261006-054808-13-v08_bed_spawn_and_dusk
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V08/vr-20261006-054918-14-v08_bed_spawn_and_dusk.json
+  - vr-20261006-054918-14-v08_bed_spawn_and_dusk
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V08/vr-20261006-055020-15-v08_bed_spawn_and_dusk.json
+  - vr-20261006-055020-15-v08_bed_spawn_and_dusk
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V08/vr-20261006-055135-16-v08_bed_spawn_and_dusk.json
+  - vr-20261006-055135-16-v08_bed_spawn_and_dusk
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V08/vr-20261006-055247-17-v08_bed_spawn_and_dusk.json
+  - vr-20261006-055247-17-v08_bed_spawn_and_dusk
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v08_bed_spawn_and_dusk
+  notes: first sleepable tick varied [12134, 12542, 12542, 12542, 12542]

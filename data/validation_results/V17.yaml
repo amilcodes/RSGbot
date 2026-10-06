@@ -1,0 +1,17 @@
+# Validation overlay for V17 (Snowball-killed blazes drop rods). Written by rsg.validation; do not edit by hand.
+version: 1.16.1
+validation_id: V17
+scenario: rsg.validation.scenarios.v17_snowball_blaze
+updated_at: '2026-10-06T09:31:50Z'
+results:
+- fact_id: blaze.snowball_kill_drops_rod
+  validation_id: V17
+  status: validated
+  measured_value: true
+  evidence_refs:
+  - runs/validation/V17/vr-20261006-093009-v17_snowball_blaze-0b20c7/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V17/vr-20261006-053009-10-v17_snowball_blaze.json
+  - vr-20261006-053009-10-v17_snowball_blaze
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v17_snowball_blaze
+  notes: rods in 10/20 kills, consistent with 0.5 (p = 1.000)

@@ -1,0 +1,17 @@
+# Validation overlay for V21 (Chest percentages taken from the current wiki). Written by rsg.validation; do not edit by hand.
+version: 1.16.1
+validation_id: V21
+scenario: rsg.validation.scenarios.v21_loot_tables
+updated_at: '2026-10-06T09:20:37Z'
+results:
+- fact_id: loot.chest_odds_source
+  validation_id: V21
+  status: validated
+  measured_value: use_1_16_1_loot_tables
+  evidence_refs:
+  - runs/validation/V21/vr-20261006-092019-v21_loot_tables-0db0df/run.json
+  - runs/validation/V21/vr-20261006-092019-v21_loot_tables-0db0df/log.jsonl
+  - vr-20261006-092019-v21_loot_tables-0db0df
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v21_loot_tables
+  notes: all 30 loot facts recomputed from the 1.16.1 tables

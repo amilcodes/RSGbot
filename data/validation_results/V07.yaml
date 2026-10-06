@@ -1,0 +1,17 @@
+# Validation overlay for V07 (Melee on an End crystal). Written by rsg.validation; do not edit by hand.
+version: 1.16.1
+validation_id: V07
+scenario: rsg.validation.scenarios.v07_crystal_melee
+updated_at: '2026-10-06T09:59:11Z'
+results:
+- fact_id: end_crystal.melee_outcome
+  validation_id: V07
+  status: conflicting
+  measured_value: null
+  evidence_refs:
+  - runs/validation/V07/vr-20261006-095907-v07_crystal_melee-07dcd3/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V07/vr-20261006-055907-1-v07_crystal_melee.json
+  - vr-20261006-055907-1-v07_crystal_melee
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v07_crystal_melee
+  notes: open-stance outcomes ['other'] (damage [10.5, 10.5, 10.5]) are not one candidate

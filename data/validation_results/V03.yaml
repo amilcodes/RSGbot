@@ -1,0 +1,39 @@
+# Validation overlay for V03 (Projectile damage on Easy). Written by rsg.validation; do not edit by hand.
+version: 1.16.1
+validation_id: V03
+scenario: rsg.validation.scenarios.v03_projectile_damage
+updated_at: '2026-10-06T09:22:15Z'
+results:
+- fact_id: blaze.fireball_damage_easy
+  validation_id: V03
+  status: validated
+  measured_value: 5.0
+  evidence_refs:
+  - runs/validation/V03/vr-20261006-092034-v03_projectile_damage-4f4319/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V03/vr-20261006-052034-6-v03_projectile_damage.json
+  - vr-20261006-052034-6-v03_projectile_damage
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v03_projectile_damage
+  notes: '5 blaze_small_fireball hits on easy: median 5.0 HP'
+- fact_id: damage.projectiles_scaled_by_easy
+  validation_id: V03
+  status: validated
+  measured_value: false
+  evidence_refs:
+  - runs/validation/V03/vr-20261006-092034-v03_projectile_damage-4f4319/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V03/vr-20261006-052034-6-v03_projectile_damage.json
+  - vr-20261006-052034-6-v03_projectile_damage
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v03_projectile_damage
+  notes: 'lower on Easy: {''blaze_small_fireball'': False, ''drowned_trident'': False}'
+- fact_id: drowned.trident_damage_normal
+  validation_id: V03
+  status: validated
+  measured_value: 8.0
+  evidence_refs:
+  - runs/validation/V03/vr-20261006-092034-v03_projectile_damage-4f4319/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V03/vr-20261006-052034-6-v03_projectile_damage.json
+  - vr-20261006-052034-6-v03_projectile_damage
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v03_projectile_damage
+  notes: '5 drowned_trident hits on normal: median 8.0 HP'
