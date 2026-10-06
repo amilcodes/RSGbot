@@ -1,0 +1,493 @@
+{
+  "torch": "2.14.1",
+  "mps_available": true,
+  "devices": [
+    "mps",
+    "cpu"
+  ],
+  "results": {
+    "rocket3": {
+      "mps": {
+        "load": {
+          "params": 187440837,
+          "missing_keys": [],
+          "unexpected_keys": [],
+          "load_seconds": 8.51,
+          "config": {
+            "hiddim": 1024,
+            "num_heads": 8,
+            "num_layers": 4,
+            "timesteps": 128,
+            "mem_len": 128,
+            "num_view_tokens": 9,
+            "use_prev_action": true
+          },
+          "tensors": 450,
+          "torch": "2.14.1"
+        },
+        "first_forward": {
+          "shapes": {
+            "vpred": [
+              1,
+              1,
+              1
+            ],
+            "exist": [
+              1,
+              1,
+              1
+            ],
+            "point": [
+              1,
+              1,
+              2
+            ],
+            "bbox": [
+              1,
+              1,
+              4
+            ],
+            "pi_logits.camera": [
+              1,
+              1,
+              1,
+              121
+            ],
+            "pi_logits.buttons": [
+              1,
+              1,
+              1,
+              8641
+            ]
+          },
+          "sampled": {
+            "camera": [
+              59
+            ],
+            "buttons": [
+              4
+            ]
+          }
+        },
+        "latency": {
+          "fp32_goal_reencoded_each_step": {
+            "all_after_warmup": {
+              "p50_ms": 108.67,
+              "p95_ms": 167.0,
+              "max_ms": 214.99,
+              "n": 155
+            },
+            "steady_after_128": {
+              "p50_ms": 104.96,
+              "p95_ms": 122.51,
+              "max_ms": 153.17,
+              "n": 32
+            }
+          },
+          "fp32_goal_cached": {
+            "all_after_warmup": {
+              "p50_ms": 75.25,
+              "p95_ms": 119.74,
+              "max_ms": 258.23,
+              "n": 155
+            },
+            "steady_after_128": {
+              "p50_ms": 77.99,
+              "p95_ms": 131.64,
+              "max_ms": 196.35,
+              "n": 32
+            }
+          },
+          "fp32_set_goal_encode": {
+            "p50_ms": 80.09,
+            "p95_ms": 251.06,
+            "max_ms": 273.0,
+            "n": 5
+          },
+          "fp32_controller_act_1280x720": {
+            "p50_ms": 122.71,
+            "p95_ms": 235.55,
+            "max_ms": 462.69,
+            "n": 55
+          },
+          "fp32_example_env_action": {
+            "attack": 1,
+            "back": 0,
+            "forward": 0,
+            "jump": 0,
+            "left": 0,
+            "right": 0,
+            "sneak": 0,
+            "sprint": 0,
+            "use": 0,
+            "drop": 0,
+            "inventory": 0,
+            "hotbar.1": 0,
+            "hotbar.2": 0,
+            "hotbar.3": 0,
+            "hotbar.4": 0,
+            "hotbar.5": 0,
+            "hotbar.6": 0,
+            "hotbar.7": 0,
+            "hotbar.8": 0,
+            "hotbar.9": 0,
+            "camera": [
+              0.0,
+              0.0
+            ]
+          },
+          "fp16_goal_reencoded_each_step": {
+            "all_after_warmup": {
+              "p50_ms": 170.7,
+              "p95_ms": 317.01,
+              "max_ms": 438.95,
+              "n": 155
+            },
+            "steady_after_128": {
+              "p50_ms": 147.51,
+              "p95_ms": 224.22,
+              "max_ms": 268.0,
+              "n": 32
+            }
+          },
+          "fp16_goal_cached": {
+            "all_after_warmup": {
+              "p50_ms": 120.8,
+              "p95_ms": 302.46,
+              "max_ms": 753.55,
+              "n": 155
+            },
+            "steady_after_128": {
+              "p50_ms": 118.45,
+              "p95_ms": 213.53,
+              "max_ms": 306.77,
+              "n": 32
+            }
+          },
+          "fp16_vs_fp32": {
+            "steps": 160,
+            "max_abs_logprob_diff": 0.006195068359375,
+            "mean_abs_logprob_diff": 0.0007993323961272836,
+            "argmax_button_agree": 1.0,
+            "argmax_camera_agree": 1.0
+          },
+          "fp16_set_goal_encode": {
+            "p50_ms": 124.89,
+            "p95_ms": 190.18,
+            "max_ms": 203.49,
+            "n": 5
+          },
+          "fp16_controller_act_1280x720": {
+            "p50_ms": 113.5,
+            "p95_ms": 263.79,
+            "max_ms": 569.67,
+            "n": 55
+          },
+          "fp16_example_env_action": {
+            "attack": 1,
+            "back": 0,
+            "forward": 0,
+            "jump": 0,
+            "left": 0,
+            "right": 0,
+            "sneak": 0,
+            "sprint": 0,
+            "use": 0,
+            "drop": 0,
+            "inventory": 0,
+            "hotbar.1": 0,
+            "hotbar.2": 0,
+            "hotbar.3": 0,
+            "hotbar.4": 0,
+            "hotbar.5": 0,
+            "hotbar.6": 0,
+            "hotbar.7": 0,
+            "hotbar.8": 0,
+            "hotbar.9": 0,
+            "camera": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "cpu": {
+        "load": {
+          "params": 187440837,
+          "missing_keys": [],
+          "unexpected_keys": [],
+          "load_seconds": 8.19,
+          "config": {
+            "hiddim": 1024,
+            "num_heads": 8,
+            "num_layers": 4,
+            "timesteps": 128,
+            "mem_len": 128,
+            "num_view_tokens": 9,
+            "use_prev_action": true
+          },
+          "tensors": 450,
+          "torch": "2.14.1"
+        },
+        "first_forward": {
+          "shapes": {
+            "vpred": [
+              1,
+              1,
+              1
+            ],
+            "exist": [
+              1,
+              1,
+              1
+            ],
+            "point": [
+              1,
+              1,
+              2
+            ],
+            "bbox": [
+              1,
+              1,
+              4
+            ],
+            "pi_logits.camera": [
+              1,
+              1,
+              1,
+              121
+            ],
+            "pi_logits.buttons": [
+              1,
+              1,
+              1,
+              8641
+            ]
+          },
+          "sampled": {
+            "camera": [
+              59
+            ],
+            "buttons": [
+              4
+            ]
+          }
+        },
+        "latency": {
+          "fp32_goal_reencoded_each_step": {
+            "all_after_warmup": {
+              "p50_ms": 437.29,
+              "p95_ms": 743.57,
+              "max_ms": 1699.77,
+              "n": 35
+            }
+          },
+          "fp32_goal_cached": {
+            "all_after_warmup": {
+              "p50_ms": 295.68,
+              "p95_ms": 515.56,
+              "max_ms": 833.72,
+              "n": 35
+            }
+          },
+          "fp32_set_goal_encode": {
+            "p50_ms": 260.89,
+            "p95_ms": 382.66,
+            "max_ms": 403.06,
+            "n": 5
+          },
+          "fp32_controller_act_1280x720": {
+            "p50_ms": 461.84,
+            "p95_ms": 1577.09,
+            "max_ms": 2026.21,
+            "n": 35
+          },
+          "fp32_example_env_action": {
+            "attack": 1,
+            "back": 0,
+            "forward": 0,
+            "jump": 0,
+            "left": 0,
+            "right": 0,
+            "sneak": 0,
+            "sprint": 0,
+            "use": 0,
+            "drop": 0,
+            "inventory": 0,
+            "hotbar.1": 0,
+            "hotbar.2": 0,
+            "hotbar.3": 0,
+            "hotbar.4": 0,
+            "hotbar.5": 0,
+            "hotbar.6": 0,
+            "hotbar.7": 0,
+            "hotbar.8": 0,
+            "hotbar.9": 0,
+            "camera": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "bench_wall_s": 186.5
+    },
+    "sam2_tiny": {
+      "mps": {
+        "load": {
+          "params": 38962498,
+          "load_seconds": 3.24
+        },
+        "1280x720_multimask": {
+          "set_image": {
+            "p50_ms": 301.45,
+            "p95_ms": 409.21,
+            "max_ms": 428.99,
+            "n": 6
+          },
+          "predict": {
+            "p50_ms": 51.75,
+            "p95_ms": 485.78,
+            "max_ms": 624.24,
+            "n": 6
+          },
+          "total": {
+            "p50_ms": 387.64,
+            "p95_ms": 821.4,
+            "max_ms": 940.48,
+            "n": 6
+          },
+          "score": 0.983,
+          "iou_vs_drawn_object": 0.998
+        },
+        "1280x720_single": {
+          "set_image": {
+            "p50_ms": 286.27,
+            "p95_ms": 311.03,
+            "max_ms": 318.28,
+            "n": 6
+          },
+          "predict": {
+            "p50_ms": 25.23,
+            "p95_ms": 59.05,
+            "max_ms": 62.14,
+            "n": 6
+          },
+          "total": {
+            "p50_ms": 310.67,
+            "p95_ms": 369.24,
+            "max_ms": 380.42,
+            "n": 6
+          },
+          "score": 0.977,
+          "iou_vs_drawn_object": 0.996
+        },
+        "640x360_multimask": {
+          "set_image": {
+            "p50_ms": 298.76,
+            "p95_ms": 328.57,
+            "max_ms": 332.62,
+            "n": 6
+          },
+          "predict": {
+            "p50_ms": 33.32,
+            "p95_ms": 61.27,
+            "max_ms": 70.3,
+            "n": 6
+          },
+          "total": {
+            "p50_ms": 338.82,
+            "p95_ms": 364.99,
+            "max_ms": 365.97,
+            "n": 6
+          },
+          "score": 0.984,
+          "iou_vs_drawn_object": 0.999
+        },
+        "PointToMask_1280x720_once": {
+          "ms": 319.6,
+          "score": 0.983,
+          "mask_px": 26199
+        }
+      },
+      "cpu": {
+        "load": {
+          "params": 38962498,
+          "load_seconds": 1.08
+        },
+        "1280x720_multimask": {
+          "set_image": {
+            "p50_ms": 1837.27,
+            "p95_ms": 2382.34,
+            "max_ms": 2452.81,
+            "n": 6
+          },
+          "predict": {
+            "p50_ms": 154.2,
+            "p95_ms": 465.39,
+            "max_ms": 551.57,
+            "n": 6
+          },
+          "total": {
+            "p50_ms": 2011.17,
+            "p95_ms": 2689.68,
+            "max_ms": 2722.5,
+            "n": 6
+          },
+          "score": 0.983,
+          "iou_vs_drawn_object": 0.998
+        },
+        "1280x720_single": {
+          "set_image": {
+            "p50_ms": 1378.93,
+            "p95_ms": 1582.9,
+            "max_ms": 1630.78,
+            "n": 6
+          },
+          "predict": {
+            "p50_ms": 108.87,
+            "p95_ms": 138.28,
+            "max_ms": 144.13,
+            "n": 6
+          },
+          "total": {
+            "p50_ms": 1472.59,
+            "p95_ms": 1719.09,
+            "max_ms": 1774.91,
+            "n": 6
+          },
+          "score": 0.977,
+          "iou_vs_drawn_object": 0.996
+        },
+        "640x360_multimask": {
+          "set_image": {
+            "p50_ms": 1240.15,
+            "p95_ms": 1682.6,
+            "max_ms": 1726.54,
+            "n": 6
+          },
+          "predict": {
+            "p50_ms": 80.8,
+            "p95_ms": 137.49,
+            "max_ms": 145.74,
+            "n": 6
+          },
+          "total": {
+            "p50_ms": 1306.09,
+            "p95_ms": 1803.57,
+            "max_ms": 1839.26,
+            "n": 6
+          },
+          "score": 0.984,
+          "iou_vs_drawn_object": 0.999
+        },
+        "PointToMask_1280x720_once": {
+          "ms": 1596.9,
+          "score": 0.983,
+          "mask_px": 26199
+        }
+      },
+      "bench_wall_s": 58.7
+    }
+  }
+}
