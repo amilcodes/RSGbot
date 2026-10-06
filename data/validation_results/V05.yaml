@@ -1,0 +1,17 @@
+# Validation overlay for V05 (Dragon breath numbers). Written by rsg.validation; do not edit by hand.
+version: 1.16.1
+validation_id: V05
+scenario: rsg.validation.scenarios.v05_dragon_breath
+updated_at: '2026-10-06T10:18:41Z'
+results:
+- fact_id: dragon.breath_damage_per_second
+  validation_id: V05
+  status: validated
+  measured_value: 4.0
+  evidence_refs:
+  - runs/validation/V05/vr-20261006-101631-v05_dragon_breath-cdd171/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V05/vr-20261006-061631-1-v05_dragon_breath.json
+  - vr-20261006-061631-1-v05_dragon_breath
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v05_dragon_breath
+  notes: '3 perches: worst 3.66 HP/s -> budget 4.0 HP/s (mean 3.57; radius 5.0)'

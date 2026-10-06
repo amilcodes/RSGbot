@@ -1,0 +1,31 @@
+# Validation overlay for V11 (Eye target and sink rule in 1.16.1). Written by rsg.validation; do not edit by hand.
+version: 1.16.1
+validation_id: V11
+scenario: rsg.validation.scenarios.v11_eye_target
+updated_at: '2026-10-06T10:02:30Z'
+results:
+- fact_id: eye.sink_distance_blocks
+  validation_id: V11
+  status: validated
+  measured_value: 12
+  evidence_refs:
+  - runs/validation/V11/vr-20261006-095913-v11_eye_target-cf6462/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V11/vr-20261006-055913-2-v11_eye_target.json
+  - vr-20261006-055913-2-v11_eye_target
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v11_eye_target
+  notes: eyes sink up to 12.0 and rise from 13.0 blocks
+- fact_id: eye.target_chunk_offset
+  validation_id: V11
+  status: validated
+  measured_value:
+  - 8
+  - 8
+  evidence_refs:
+  - runs/validation/V11/vr-20261006-095913-v11_eye_target-cf6462/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V11/vr-20261006-055913-2-v11_eye_target.json
+  - vr-20261006-055913-2-v11_eye_target
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v11_eye_target
+  notes: every target at chunk-relative [8, 8] over 38 throws; 16 sinking eyes ended
+    within 1.5 blocks of it

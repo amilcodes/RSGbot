@@ -1,0 +1,17 @@
+# Validation overlay for V15 (Corner hits in a 1-by-1 cell). Written by rsg.validation; do not edit by hand.
+version: 1.16.1
+validation_id: V15
+scenario: rsg.validation.scenarios.v15_corner_hits
+updated_at: '2026-10-06T10:22:44Z'
+results:
+- fact_id: bug.mc2310_corner_hits
+  validation_id: V15
+  status: validated
+  measured_value: true
+  evidence_refs:
+  - runs/validation/V15/vr-20261006-101843-v15_corner_hits-27f800/run.json
+  - /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/rsg-practice/validation_results/V15/vr-20261006-061843-2-v15_corner_hits.json
+  - vr-20261006-061843-2-v15_corner_hits
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v15_corner_hits
+  notes: '1x1 cell: 4 hits in 5.0 min; zero-hit cells [''1x1_double_wall'', ''3x3'']'

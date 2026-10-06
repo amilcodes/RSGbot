@@ -1,0 +1,36 @@
+# Validation overlay for V20 (Pause frame). Written by rsg.validation; do not edit by hand.
+version: 1.16.1
+validation_id: V20
+scenario: rsg.validation.scenarios.v20_pause_frame
+updated_at: '2026-10-06T10:28:35Z'
+results:
+- fact_id: game.menu_freezes_world
+  validation_id: V20
+  status: validated
+  measured_value: true
+  evidence_refs:
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/run.json
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/log.jsonl
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/frames/00001-esc_menu-before.png
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/frames/00002-esc_menu-paused.png
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/frames/00003-f3_esc-before.png
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/frames/00004-f3_esc-paused.png
+  - vr-20261006-102342-v20_pause_frame-386cd9
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v20_pause_frame
+  notes: world frozen in all 50 Esc pauses
+- fact_id: validation.pause_frame_f3esc
+  validation_id: V20
+  status: validated
+  measured_value: true
+  evidence_refs:
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/run.json
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/log.jsonl
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/frames/00001-esc_menu-before.png
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/frames/00002-esc_menu-paused.png
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/frames/00003-f3_esc-before.png
+  - runs/validation/V20/vr-20261006-102342-v20_pause_frame-386cd9/frames/00004-f3_esc-paused.png
+  - vr-20261006-102342-v20_pause_frame-386cd9
+  date: '2026-10-06'
+  scenario: rsg.validation.scenarios.v20_pause_frame
+  notes: 'F3+Esc: frozen and menu-free in 50 of 50 pauses'
