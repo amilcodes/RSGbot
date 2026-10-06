@@ -1,0 +1,621 @@
+{
+  "torch": "2.14.1",
+  "mps_available": true,
+  "devices": [
+    "mps",
+    "cpu"
+  ],
+  "results": {
+    "vpt_foundation_1x": {
+      "name": "foundation-model-1x",
+      "load": {
+        "mps": {
+          "params": 70998654,
+          "missing_keys": [],
+          "unexpected_keys": [],
+          "load_seconds": 1.36,
+          "hidsize": 1024,
+          "temperature": 1.0
+        },
+        "cpu": {
+          "params": 70998654,
+          "missing_keys": [],
+          "unexpected_keys": [],
+          "load_seconds": 0.44,
+          "hidsize": 1024,
+          "temperature": 1.0
+        }
+      },
+      "first_action": {
+        "mps": {
+          "buttons": [
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera": [
+            [
+              5,
+              5
+            ]
+          ]
+        },
+        "cpu": {
+          "buttons": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera": [
+            [
+              5,
+              5
+            ]
+          ]
+        }
+      },
+      "latency": {
+        "mps": {
+          "fp32_all": {
+            "p50_ms": 20.14,
+            "p95_ms": 32.2,
+            "max_ms": 45.47,
+            "n": 159
+          },
+          "fp32_steady_after_128": {
+            "p50_ms": 21.45,
+            "p95_ms": 28.61,
+            "max_ms": 32.93,
+            "n": 31
+          },
+          "fp16_autocast_error": "AssertionError: torch.float16, torch.float32, torch.float32 must all match"
+        },
+        "cpu": {
+          "fp32_all": {
+            "p50_ms": 63.29,
+            "p95_ms": 237.61,
+            "max_ms": 1353.56,
+            "n": 159
+          },
+          "fp32_steady_after_128": {
+            "p50_ms": 91.43,
+            "p95_ms": 149.25,
+            "max_ms": 179.81,
+            "n": 31
+          }
+        }
+      },
+      "cpu_vs_mps": {
+        "steps": 32,
+        "max_abs_logprob_diff": 0.0001220703125,
+        "mean_abs_logprob_diff": 4.2925494199153036e-05,
+        "nonfinite_mismatch": 0,
+        "argmax_button_agree": 1.0
+      },
+      "bench_wall_s": 28.6
+    },
+    "vpt_rl_early_game_2x": {
+      "name": "rl-from-early-game-2x",
+      "load": {
+        "mps": {
+          "params": 248495294,
+          "missing_keys": [],
+          "unexpected_keys": [
+            "aux_value_head.linear.weight",
+            "aux_value_head.linear.bias",
+            "aux_value_head.normalizer.running_mean",
+            "aux_value_head.normalizer.running_mean_sq",
+            "aux_value_head.normalizer.debiasing_term"
+          ],
+          "load_seconds": 5.32,
+          "hidsize": 2048,
+          "temperature": 2.0
+        },
+        "cpu": {
+          "params": 248495294,
+          "missing_keys": [],
+          "unexpected_keys": [
+            "aux_value_head.linear.weight",
+            "aux_value_head.linear.bias",
+            "aux_value_head.normalizer.running_mean",
+            "aux_value_head.normalizer.running_mean_sq",
+            "aux_value_head.normalizer.debiasing_term"
+          ],
+          "load_seconds": 6.69,
+          "hidsize": 2048,
+          "temperature": 2.0
+        }
+      },
+      "first_action": {
+        "mps": {
+          "buttons": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera": [
+            [
+              5,
+              5
+            ]
+          ]
+        },
+        "cpu": {
+          "buttons": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera": [
+            [
+              6,
+              6
+            ]
+          ]
+        }
+      },
+      "latency": {
+        "mps": {
+          "fp32_all": {
+            "p50_ms": 44.94,
+            "p95_ms": 200.09,
+            "max_ms": 978.95,
+            "n": 159
+          },
+          "fp32_steady_after_128": {
+            "p50_ms": 77.76,
+            "p95_ms": 125.96,
+            "max_ms": 159.6,
+            "n": 31
+          },
+          "fp16_autocast_error": "AssertionError: torch.float16, torch.float32, torch.float32 must all match"
+        },
+        "cpu": {
+          "fp32_all": {
+            "p50_ms": 150.78,
+            "p95_ms": 1124.71,
+            "max_ms": 2848.06,
+            "n": 159
+          },
+          "fp32_steady_after_128": {
+            "p50_ms": 133.5,
+            "p95_ms": 517.28,
+            "max_ms": 1342.89,
+            "n": 31
+          }
+        }
+      },
+      "cpu_vs_mps": {
+        "steps": 32,
+        "max_abs_logprob_diff": 0.0001125335693359375,
+        "mean_abs_logprob_diff": 3.745114372577518e-05,
+        "nonfinite_mismatch": 0,
+        "argmax_button_agree": 1.0
+      },
+      "bench_wall_s": 98.6
+    },
+    "vpt_rl_foundation_2x": {
+      "name": "rl-from-foundation-2x",
+      "load": {
+        "mps": {
+          "params": 248495294,
+          "missing_keys": [],
+          "unexpected_keys": [
+            "aux_value_head.linear.weight",
+            "aux_value_head.linear.bias",
+            "aux_value_head.normalizer.running_mean",
+            "aux_value_head.normalizer.running_mean_sq",
+            "aux_value_head.normalizer.debiasing_term"
+          ],
+          "load_seconds": 5.74,
+          "hidsize": 2048,
+          "temperature": 2.0
+        },
+        "cpu": {
+          "params": 248495294,
+          "missing_keys": [],
+          "unexpected_keys": [
+            "aux_value_head.linear.weight",
+            "aux_value_head.linear.bias",
+            "aux_value_head.normalizer.running_mean",
+            "aux_value_head.normalizer.running_mean_sq",
+            "aux_value_head.normalizer.debiasing_term"
+          ],
+          "load_seconds": 3.65,
+          "hidsize": 2048,
+          "temperature": 2.0
+        }
+      },
+      "first_action": {
+        "mps": {
+          "buttons": [
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera": [
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        "cpu": {
+          "buttons": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera": [
+            [
+              5,
+              5
+            ]
+          ]
+        }
+      },
+      "latency": {
+        "mps": {
+          "fp32_all": {
+            "p50_ms": 60.28,
+            "p95_ms": 144.54,
+            "max_ms": 259.24,
+            "n": 159
+          },
+          "fp32_steady_after_128": {
+            "p50_ms": 76.56,
+            "p95_ms": 139.35,
+            "max_ms": 190.64,
+            "n": 31
+          },
+          "fp16_autocast_error": "AssertionError: torch.float16, torch.float32, torch.float32 must all match"
+        },
+        "cpu": {
+          "fp32_all": {
+            "p50_ms": 127.25,
+            "p95_ms": 193.11,
+            "max_ms": 587.93,
+            "n": 159
+          },
+          "fp32_steady_after_128": {
+            "p50_ms": 124.66,
+            "p95_ms": 143.09,
+            "max_ms": 162.28,
+            "n": 31
+          }
+        }
+      },
+      "cpu_vs_mps": {
+        "steps": 32,
+        "max_abs_logprob_diff": 6.961822509765625e-05,
+        "mean_abs_logprob_diff": 3.878038114635274e-05,
+        "nonfinite_mismatch": 0,
+        "argmax_button_agree": 1.0
+      },
+      "bench_wall_s": 53.6
+    },
+    "steve1_wood_visual_cfg7": {
+      "name": "steve1 (visual prompt 'wood', cond_scale 7, batch 2)",
+      "load": {
+        "mps": {
+          "params": 249545918,
+          "missing_keys": [],
+          "unexpected_keys": [],
+          "load_seconds": 2.27,
+          "hidsize": 2048,
+          "temperature": 2.0
+        },
+        "cpu": {
+          "params": 249545918,
+          "missing_keys": [],
+          "unexpected_keys": [],
+          "load_seconds": 1.66,
+          "hidsize": 2048,
+          "temperature": 2.0
+        }
+      },
+      "first_action": {
+        "mps": {
+          "buttons": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera": [
+            [
+              5,
+              5
+            ]
+          ]
+        },
+        "cpu": {
+          "buttons": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "camera": [
+            [
+              2,
+              0
+            ]
+          ]
+        }
+      },
+      "latency": {
+        "mps": {
+          "fp32_all": {
+            "p50_ms": 50.42,
+            "p95_ms": 66.07,
+            "max_ms": 235.68,
+            "n": 159
+          },
+          "fp32_steady_after_128": {
+            "p50_ms": 54.85,
+            "p95_ms": 81.3,
+            "max_ms": 103.28,
+            "n": 31
+          },
+          "fp16_autocast_error": "AssertionError: torch.float16, torch.float32, torch.float32 must all match"
+        },
+        "cpu": {
+          "fp32_all": {
+            "p50_ms": 241.7,
+            "p95_ms": 403.97,
+            "max_ms": 1849.64,
+            "n": 159
+          },
+          "fp32_steady_after_128": {
+            "p50_ms": 242.5,
+            "p95_ms": 292.37,
+            "max_ms": 353.44,
+            "n": 31
+          }
+        }
+      },
+      "cpu_vs_mps": {
+        "steps": 32,
+        "max_abs_logprob_diff": 0.0004730224609375,
+        "mean_abs_logprob_diff": 8.609575888840482e-05,
+        "nonfinite_mismatch": 0,
+        "argmax_button_agree": 1.0
+      },
+      "bench_wall_s": 66.0
+    },
+    "steve1_prior": {
+      "name": "steve1_prior.pt",
+      "mps": {
+        "params": 2366976,
+        "missing": [],
+        "unexpected": [],
+        "out_shape": [
+          1,
+          512
+        ],
+        "latency": {
+          "p50_ms": 1.18,
+          "p95_ms": 1.84,
+          "max_ms": 2.04,
+          "n": 27
+        }
+      },
+      "cpu": {
+        "params": 2366976,
+        "missing": [],
+        "unexpected": [],
+        "out_shape": [
+          1,
+          512
+        ],
+        "latency": {
+          "p50_ms": 0.04,
+          "p95_ms": 0.05,
+          "max_ms": 0.05,
+          "n": 27
+        }
+      },
+      "bench_wall_s": 0.1
+    },
+    "mineclip": {
+      "name": "attn.pth",
+      "mps": {
+        "params": 158537730,
+        "missing": [],
+        "unexpected": [],
+        "load_seconds": 3.93,
+        "video_embed_shape": [
+          1,
+          512
+        ],
+        "one_frame_image_features": {
+          "p50_ms": 27.25,
+          "p95_ms": 29.21,
+          "max_ms": 29.33,
+          "n": 6
+        },
+        "video_16_frames_embed": {
+          "p50_ms": 304.72,
+          "p95_ms": 340.94,
+          "max_ms": 345.99,
+          "n": 4
+        }
+      },
+      "cpu": {
+        "params": 158537730,
+        "missing": [],
+        "unexpected": [],
+        "load_seconds": 4.86,
+        "video_embed_shape": [
+          1,
+          512
+        ],
+        "one_frame_image_features": {
+          "p50_ms": 193.37,
+          "p95_ms": 288.02,
+          "max_ms": 317.35,
+          "n": 6
+        },
+        "video_16_frames_embed": {
+          "p50_ms": 1625.73,
+          "p95_ms": 2161.24,
+          "max_ms": 2245.77,
+          "n": 4
+        }
+      },
+      "cpu_vs_mps_video_embed_max_abs_diff": 1.9073486328125e-06,
+      "bench_wall_s": 25.1
+    }
+  }
+}
