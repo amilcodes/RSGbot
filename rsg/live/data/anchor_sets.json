@@ -1,0 +1,230 @@
+{
+ "schema": "rsg/anchor-sets@1",
+ "notes": "Spawn anchors for the fresh-spawn segments (docs/ANCHORS.md). Positions are feet blocks (stand on y-1). Both practice instances run copies of the same 'New World' (instance 2 copied from instance 1 on 2026-10-07 16:30); chunks there were generated on 2026-10-07 by instance 2 and generate identically from the seed in instance 1. Selected and audited 2026-10-07 by rsg.live.anchors scan/audit; the clean region lies 1363-2561 b from every terrain-changing scenario site (rsg.live.anchors.terrain_sites).",
+ "sets": {
+  "s1_clean": {
+   "kind": "clean",
+   "title": "typical fresh starts (forest edge, oak / birch forest, plains with trees, gentle wooded hills)",
+   "staging_variant": 2,
+   "default_for": [
+    "S1_wood_to_stone",
+    "S1b_iron_kit",
+    "smoke.chop_tree"
+   ],
+   "region": "x -2900..-450, z -3900..-2050 (NW quadrant, 1363+ b from every terrain-changing scenario site); anchors >= 250 b apart",
+   "anchors": [
+    {
+     "id": "forest_edge_plains",
+     "pos": [
+      -1912,
+      64,
+      -3028
+     ],
+     "yaw": -180.0,
+     "pitch": 0.0,
+     "biome": "plains",
+     "terrain": "plains meeting an oak forest; flat grass, 25 trees within 25 (nearest 8 b)"
+    },
+    {
+     "id": "oak_forest",
+     "pos": [
+      -1612,
+      70,
+      -3536
+     ],
+     "yaw": -42.5,
+     "pitch": 0.0,
+     "biome": "forest",
+     "terrain": "oak/birch forest floor, gentle; 77 trees within 25 (nearest 5 b)"
+    },
+    {
+     "id": "birch_forest",
+     "pos": [
+      -2316,
+      64,
+      -2096
+     ],
+     "yaw": 95.0,
+     "pitch": 0.0,
+     "biome": "birch_forest",
+     "terrain": "flat birch forest; 45 trees within 25 (nearest 3 b)"
+    },
+    {
+     "id": "plains_trees_east",
+     "pos": [
+      -1200,
+      66,
+      -2768
+     ],
+     "yaw": -127.5,
+     "pitch": 0.0,
+     "biome": "plains",
+     "terrain": "open plains, scattered oaks; 35 trees within 25 (nearest 14 b)"
+    },
+    {
+     "id": "wooded_hills_gentle",
+     "pos": [
+      -1564,
+      71,
+      -2556
+     ],
+     "yaw": 10.0,
+     "pitch": 0.0,
+     "biome": "wooded_hills",
+     "terrain": "a gentle shelf in wooded hills (ground within +-1 over 8 b); 50 trees within 25 (nearest 3 b)"
+    },
+    {
+     "id": "birch_forest_edge",
+     "pos": [
+      -500,
+      64,
+      -3864
+     ],
+     "yaw": 147.5,
+     "pitch": 0.0,
+     "biome": "sunflower_plains",
+     "terrain": "sunflower plains at a birch forest edge; 45 trees within 25 (nearest 9 b)"
+    },
+    {
+     "id": "sunflower_plains_edge",
+     "pos": [
+      -1076,
+      64,
+      -3392
+     ],
+     "yaw": -75.0,
+     "pitch": 0.0,
+     "biome": "sunflower_plains",
+     "terrain": "sunflower plains beside an oak forest; 23 trees within 25 (nearest 9 b)"
+    },
+    {
+     "id": "wooded_hills_birch",
+     "pos": [
+      -2832,
+      69,
+      -2616
+     ],
+     "yaw": 62.6,
+     "pitch": 0.0,
+     "biome": "wooded_hills",
+     "terrain": "rolling wooded hills (birch/oak), ground varies 4 b within 8; 60 trees within 25 (nearest 4 b)"
+    },
+    {
+     "id": "plains_trees_south",
+     "pos": [
+      -1568,
+      64,
+      -3212
+     ],
+     "yaw": -159.9,
+     "pitch": 0.0,
+     "biome": "plains",
+     "terrain": "flat plains at a forest edge; 56 trees within 25 (nearest 15 b)"
+    },
+    {
+     "id": "wooded_hills_forest",
+     "pos": [
+      -2768,
+      68,
+      -3068
+     ],
+     "yaw": -22.4,
+     "pitch": 0.0,
+     "biome": "wooded_hills",
+     "terrain": "wooded hills / forest border, ground varies 4 b within 8; 50 trees within 25 (nearest 2 b)"
+    }
+   ],
+   "dev": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "held_out": [
+    8,
+    9
+   ]
+  },
+  "s1_stress": {
+   "kind": "stress",
+   "title": "hard starts, only when asked for (snowy peak, desert, jungle, swamp, ocean shore)",
+   "staging_variant": 2,
+   "default_for": [],
+   "region": "scattered; >= 500 b from every clean anchor",
+   "anchors": [
+    {
+     "id": "snowy_peak",
+     "pos": [
+      -664,
+      121,
+      729
+     ],
+     "yaw": -180.0,
+     "pitch": 0.0,
+     "biome": "mountains",
+     "terrain": "the old spawn.structureless v1: bare snowy stone peak at y 120, no tree within 25, ground varies 23 b within 8 (earlier S1 attempts walked here)"
+    },
+    {
+     "id": "desert",
+     "pos": [
+      -1120,
+      69,
+      -2016
+     ],
+     "yaw": -42.5,
+     "pitch": 0.0,
+     "biome": "desert",
+     "terrain": "sand dunes beside a river, no tree within 25"
+    },
+    {
+     "id": "jungle",
+     "pos": [
+      -7968,
+      63,
+      -9344
+     ],
+     "yaw": 95.0,
+     "pitch": 0.0,
+     "biome": "jungle",
+     "terrain": "jungle floor, dense trees and vines, water 4 b away"
+    },
+    {
+     "id": "swamp",
+     "pos": [
+      -2304,
+      65,
+      -2632
+     ],
+     "yaw": -127.5,
+     "pitch": 0.0,
+     "biome": "swamp",
+     "terrain": "a dry patch in a swamp, water 1 b away, few trees"
+    },
+    {
+     "id": "ocean_shore",
+     "pos": [
+      3750,
+      63,
+      2700
+     ],
+     "yaw": 10.0,
+     "pitch": 0.0,
+     "biome": "savanna",
+     "terrain": "savanna shore of a cold ocean, water 3 b away (a natural chest 28 b away: shipwreck / treasure)"
+    }
+   ],
+   "dev": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "held_out": []
+  }
+ }
+}
