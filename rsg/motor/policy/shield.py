@@ -14,7 +14,7 @@ never hit piglins, never melee     ``attack`` is dropped when a piglin or an end
 crystals                           detected near the crosshair within attack reach
 pearls, beds, lava, pumpkins       ``use`` is dropped while the hand holds a pearl, a bed, a lava
 (pearl_throw, uses_bed,            bucket, a carved pumpkin or a sword, a flammable block with
-place_lava_frame_cell,             lava near (or the hazard channel unknown), or while the
+place_lava_frame_cell,             lava near (or a column within reach not verified), or while the
 wear_pumpkin,                      crosshair is on a bed / anchor / guarded container in reach
 place_flammable_near_lava)         (or the hotbar or F3 is unreadable)
 camera down while moving in the    while movement keys are held in the End (or an unknown
@@ -22,7 +22,8 @@ End (look_horizon_move)            dimension) the pitch is kept at or below the 
 open lava ahead                    movement keys are dropped when lava, a void or a deep drop
 (cross_open_lava_unwalled)         lies along the movement direction
 sneak near edges                   sneak is forced (and sprint dropped) near edges, near lava
-                                   and whenever the hazard channel is unknown
+                                   and whenever the hazard channel is unknown or (a view-limited
+                                   pixel reading) the area around the move is not verified
 =================================  =============================================================
 
 Every rewrite is counted in :attr:`ActionShield.vetoes` (reported in the skill's stats).
@@ -40,7 +41,7 @@ from rsg.core.units import Vec3, wrap_degrees
 
 from ..context import MotorAbort, MotorContext
 from ..geometry import overhead_cells, underfoot_cells
-from ..primitives.blocks import LAVA_BUCKET, guard_use_target, lava_near
+from ..primitives.blocks import LAVA_BUCKET, guard_use_target, refuse_flammable_near_lava
 from ..primitives.items import CARVED_PUMPKIN, ENDER_PEARL
 from ..primitives.move import assess_hazards, end_or_unknown
 from ..sense import Snapshot
@@ -109,6 +110,17 @@ tag set *together with* an ``action_filter`` that enforces the difference."""
 
 ATTACK_PROTECTED: Final[tuple[str, ...]] = ("entity.minecraft.piglin", "entity.minecraft.end_crystal")
 """Detection classes never attacked by a policy (piglins and piglin brutes, end crystals)."""
+
+
+def _flammable_clear(mc: MotorContext, snap: Snapshot, feet: Vec3 | None) -> bool:
+    """No lava within reach and every column there verified (no survey: a policy step never turns the camera itself)."""
+    if feet is None:
+        return False
+    try:
+        refuse_flammable_near_lava(mc, snap, "flammable")
+    except MotorAbort:
+        return False
+    return True
 
 
 class ActionShield:
@@ -190,7 +202,7 @@ class ActionShield:
                 reason = "use_hand_unknown"
             elif held is not None and (held == ENDER_PEARL or is_bed(held) or held == LAVA_BUCKET or held == CARVED_PUMPKIN or is_sword(held)):
                 reason = "use_forbidden_item"
-            elif held is not None and mc.facts.is_flammable(held) and (not snap.hazards_known or (feet is not None and lava_near(mc, snap, feet, margin=mc.facts.block_reach))):
+            elif held is not None and mc.facts.is_flammable(held) and not _flammable_clear(mc, snap, feet):
                 reason = "use_flammable_near_lava"
             else:
                 try:

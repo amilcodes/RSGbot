@@ -21,7 +21,7 @@ Verified so far:
 * config, markers, the ruleset-sentinel hard stop, the F3 tag and window title;
 * the oracle socket layer against a running dev server (auth, busy, oversize lines, pipelining, subscribe filters, `clock.sync`);
 * all 9 server-side mixin target classes load with the mixins applied on a dev server;
-* a static audit of every mixin in the built jar against the 1.16.1 intermediary game jar (91 checks, 0 errors);
+* a static audit of every mixin in the built jar against the 1.16.1 intermediary game jar (115 checks, 0 errors after the frame-export round of 2026-10-06);
 * the label projection against the game's own matrices in a test harness.
 
 **Not yet run in a live game:** anything that needs a loaded world (scenarios, state ops, events, experiments) and anything client-side (labels, lockstep stepping, screen events). The dev server stops at the Mojang EULA, which only the user can accept, and `runClient` has not been started. The first in-game session should start with `/rsgp status`, then one scenario per phase and `/rsgp validate v14` (boat fall, quick and fully automatic).
@@ -84,6 +84,7 @@ Scenario notes:
 * The lava-pool search, fortress spawner scan and stronghold room scan generate chunks on the server thread; the game freezes for several seconds during their setup.
 * `end.arrival` variants: `natural`, `open`, `gap`, `overhang`, `buried_shallow`, `buried_deep`.
 * `recovery.death` supports the overworld only (causes fall, generic, magic).
+* **Scenarios do not clean up after themselves.** Experiments undo their changes; scenarios do not. Every variant-0 site is world spawn (`Place.variantOrigin`), so the lava pool `portal.lava_pool_cast` generates, the portal `nether.*` builds, the death bed and the shelters all pile up there and around it, and an attempt's chopped trees and crafting tables stay where it played. `spawn.structureless` variants only avoid fluids underfoot and three structure kinds. For fresh starts the Python side uses audited spawn anchors with a per-attempt site restore (`docs/ANCHORS.md`). The S2 portal segment clears its own residue (`ScenarioSetup.residue_*`).
 
 The scenario ids are:
 
@@ -117,6 +118,43 @@ Turn on with `"labels": {"enabled": true}` (plus `dev_mode`). Labels are produce
 * Tick control refuses (`lan_open`) while the world is open to LAN, because it would freeze the other players too.
 * The client's tick counter is only overridden while it plays in this game's own integrated world. On the title screen, in loading screens or on a remote server it ticks normally, whatever state the controller is in.
 
+## Background play (remote input; training / practice only)
+
+The agent can keep playing the practice instance while you use the Mac: its keyboard and mouse events go to the mod over the oracle and are applied inside the client, so Minecraft does not need focus. It still sees only the game's rendered pixels (the window's own image, never what covers it). Design: `mods/rsg-practice/DESIGN.md` section 12; wire API: `PROTOCOL.md` section 14.
+
+1. Install a jar built with the remote-input component (2026-10-06 or later) while the game is closed.
+2. Add to `config/rsg-practice.json` (read at startup only), then start the game:
+
+   ```json
+   "remote_input": {"enabled": true}
+   ```
+
+   Optional keys: `heartbeat_timeout_ms` (500), `max_hold_ms` (30000), `suppress_focus_pause` (true), `suspend_on_focus_gain` (true), `suspend_on_physical_input` (true), `allow_chat` / `allow_f3c` / `allow_fullscreen` (false).
+3. In the game: vsync off, a fixed max framerate, windowed (never fullscreen or minimized), on the Space you are working in, with a corner of it left visible (a fully covered window can be throttled by App Nap; the agent then stops sending input and says why).
+4. Run a live segment with `python -m rsg.live run SEGMENT --background` (the harness never brings the game to the front), or build a PixelBody with `input_path="mod"` and a `rsg.shell.mod_input.ModInputBackend` (TRAINING / VALIDATION processes only: `Channel.INPUT_MOD`).
+   Micro-bench batches: `rsg bench run T1 --n 3 --background --mode training` (or `python -m rsg.live.bench run ... --background --mode training` inside Terminal). `--mode training` runs the batch as TRAINING / TRAINER, so the arena's oracle client holds `SYNC_STEPPING`: think pauses then freeze ticks (`tick.freeze`, confirmed by `tick.status`) instead of opening the pause menu, and operator pauses freeze ticks too (one owner-counted freezer, `rsg.live.operator.TickFreezePauser`). Rows and the dashboard record `input_path`, `mode` and `think_pause`.
+
+While it plays: Ctrl+Alt+Shift+P still pauses and resumes the agent and Ctrl+Alt+Shift+K is still the kill switch (in this mode it also releases everything in the mod and ends the engagement; nothing re-engages it in that process); your typing in other applications does NOT pause it (the operator daemon only auto-pauses OS-input sessions). Clicking into the game window or pressing a key in it suspends remote input at once (every key released) and sets the operator pause; Ctrl+Alt+Shift+P resumes. A background attempt does not start while another process's OS-input agent session is live (its session heartbeat is fresh): the two would drive the same game. The F3 tag shows `input=REMOTE`, and the world marker records `remote_input`, so such worlds and attempts are never ruleset evidence (attempt records carry `input_path: "mod"`).
+
+### Frames while the window is covered (frame export)
+
+The window's own image stops updating while the window is fully covered (measured 2026-10-06: identical frames for 10 s at 58 fps), so without frame export the agent is blind whenever your windows cover the game. With it, the mod copies each finished frame inside the client (everything the window shows: world, HUD, F3, chat, screens) and the agent reads that copy over a second localhost socket with the same token. Design: `mods/rsg-practice/DESIGN.md` section 13; wire: `PROTOCOL.md` section 15.
+
+1. Add to `config/rsg-practice.json` (read at startup only), next to `remote_input`:
+
+   ```json
+   "frame_export": {"enabled": true}
+   ```
+
+   Optional keys: `port` (default `oracle.port + 1` = 47616), `max_hz` (30), `linger_ms` (1500), `max_clients` (4), `pbo_slots` (3), `cpu_buffers` (3), `idle_release_ms` (10000), `allow_sync_readback` (true).
+2. Start the game; the log says `frame export listening on 127.0.0.1:47616` and, at the first request, `frame export readback ready: mode=pbo ...`. While an agent reads frames the F3 tag shows `frames=MOD`, and the world marker records `frame_export`.
+3. `--background` runs pick it up by themselves (`capture_path: "mod"` in the attempt record; without the key they fall back to the window image and log a warning). Check it once with the game uncovered and paused: `python -m rsg.shell.mod_frames compare --out /tmp/cmp` (same size, offset 0, small difference), `python -m rsg.shell.mod_frames bench --hz 20 --seconds 10` (fps and render-thread cost while full frames are read).
+
+### Scripted restarts
+
+* `"autoload_world": "New World"` (a folder under `saves/`; `dev_mode` only): when the title screen first appears after launch, the client opens that world by itself, so a restart needs only the launcher's Play click. Once per launch; the log says `AUTOLOAD`. It stays on the title screen (and logs why) if the world is missing, open in another game, or from another game version.
+* `"allow_client_quit": true` enables the oracle op `client.quit` (saves the world and quits the game like the Quit button).
+
 ## Validation experiments to know about
 
 * **V02** shielded samples use an unarmoured husk stand-in, because a real client drops a shield the server raises within a tick. The result also reports the Easy-difficulty player equivalent.
@@ -137,6 +175,8 @@ All clients run in non-ruleset modes and are `PrivilegedAdapter`s, so a ruleset 
 | set-piece scoring, B3 (VALIDATION / VALIDATOR) | `scenario.start`, then the PixelBody agent plays, then `scenario_finished` | `COMMANDS`, `MINEFLAYER_STATE_FULL` |
 | detector data (TEACHER / TEACHER) | `labels` channel, `clock.sync`, screen capture | `TEACHER_LABELS`, `FRAME` |
 | training loop (TRAINING / TRAINER) | `tick.freeze`, then `tick.step_observe` per action | `SYNC_STEPPING` plus the above |
+| background input (TRAINING / TRAINER, VALIDATION / VALIDATOR) | `input.*` (`rsg.shell.mod_input`, live `--background`) | `INPUT_MOD`, `MINEFLAYER_STATE_FULL` (the client's base token) |
+| background capture (TRAINING / TRAINER, VALIDATION / VALIDATOR) | the frame socket (`rsg.shell.mod_frames.ModFrameGrabber`, live `--background`), `frame.status` | `FRAME_MOD` |
 | post-run evaluator (EVAL_POSTRUN) | none at run time; it checks the markers | `WORLD_FILES` |
 
 Validation results land in `<gamedir>/rsg-practice/validation_results/<V-id>/<run_id>.json`, keyed by fact id. The Python validation module applies each fact's pass criterion and writes the `ValidationResult` overlay into `data/validation_results/`. The mod never writes into the Python data tree.

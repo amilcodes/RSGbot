@@ -25,12 +25,13 @@ class _EndgameEvent(Event):
 
 
 class EyeMeasured(_EndgameEvent):
-    """An eye was thrown, aligned on at the alignment FOV and its F3 yaw read."""
+    """An eye was thrown and measured: aligned on at the alignment FOV with its F3 yaw read, or
+    (``yaw`` None) only its behaviour seen."""
 
     kind: ClassVar[str] = "endgame.eye_measured"
     throw_id: int | None
     position: tuple[float, float, float]
-    yaw: float
+    yaw: float | None  # None: a behaviour-only throw (rising / sinking seen, never aligned on)
     sigma_deg: float
     residual_deg: float | None
     behaviour: str  # rising | sinking | unknown

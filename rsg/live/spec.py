@@ -1,0 +1,603 @@
+"""Segment specifications and the catalogue.
+
+A :class:`SegmentSpec` says how to set a slice of the run up in the practice instance, what the
+agent is told (its phase, its declared start kit and the segment goal, which stands in for the
+strategist's directive), how it is scored (an oracle-checked :class:`ExitGate`) and how much
+in-game time one attempt may spend.
+
+The declared kit comes from the mod's static kit table (``rsg_practice/kits.json`` in the mod
+sources), never from the running game: it is what an operator hands a player ("you start with
+the portal kit"). The exit gate is evaluated by the arena on oracle ground truth only.
+"""
+
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from rsg.core.config import PROJECT_ROOT
+from rsg.core.knowledge import PhaseId
+
+MOD_RESOURCES = PROJECT_ROOT / "mods" / "rsg-practice" / "src" / "main" / "resources" / "rsg_practice"
+
+ITEM_GROUPS: dict[str, tuple[str, ...]] = {
+    "#logs": tuple(f"minecraft:{w}_log" for w in ("oak", "birch", "spruce", "jungle", "acacia", "dark_oak")),
+    "#planks": tuple(f"minecraft:{w}_planks" for w in ("oak", "birch", "spruce", "jungle", "acacia", "dark_oak", "crimson", "warped")),
+    "#beds": tuple(f"minecraft:{c}_bed" for c in ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")),
+    "#boats": tuple(f"minecraft:{w}_boat" for w in ("oak", "birch", "spruce", "jungle", "acacia", "dark_oak")),
+}
+"""Item groups usable in exit-gate predicates (1.16.1 ids)."""
+
+
+def expand_items(items: tuple[str, ...]) -> frozenset[str]:
+    out: set[str] = set()
+    for i in items:
+        out.update(ITEM_GROUPS.get(i, (i,)))
+    return frozenset(out)
+
+
+class GatePredicate(BaseModel):
+    """One oracle-checked condition."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    kind: Literal["inventory_min", "dimension", "alive", "scenario_outcome", "near", "block_is", "health_min", "near_anchor", "dragon_dead"]
+    items: tuple[str, ...] = ()  # inventory_min: any of these ids / groups (summed)
+    count: int = Field(1, ge=1)
+    dimension: str | None = None  # dimension: "minecraft:the_nether" ...
+    pos: tuple[float, float, float] | None = None  # near
+    radius: float = Field(3.0, gt=0)  # near: horizontal blocks
+    block: tuple[int, int, int] | None = None  # block_is
+    block_ids: tuple[str, ...] = ()  # block_is: any of
+    outcome: str = "success"  # scenario_outcome
+    hp: float = 1.0  # health_min
+    anchor: str | None = None  # near_anchor: a scenario-record anchor name (structure, bastion, fortress, eye_target, portal_room ...)
+    horizontal: bool = True  # near_anchor: horizontal distance only
+
+    @model_validator(mode="after")
+    def _shape(self) -> "GatePredicate":
+        need = {"inventory_min": self.items, "dimension": self.dimension, "near": self.pos, "block_is": self.block, "near_anchor": self.anchor}
+        if self.kind in need and not need[self.kind]:
+            raise ValueError(f"gate predicate {self.kind} is missing its argument")
+        return self
+
+    def describe(self) -> str:
+        if self.kind == "inventory_min":
+            return f">= {self.count} of {'|'.join(self.items)}"
+        if self.kind == "dimension":
+            return f"in {self.dimension}"
+        if self.kind == "near":
+            return f"within {self.radius} of {self.pos}"
+        if self.kind == "block_is":
+            return f"block {self.block} is {'|'.join(self.block_ids) or 'air'}"
+        if self.kind == "scenario_outcome":
+            return f"scenario outcome {self.outcome}"
+        if self.kind == "health_min":
+            return f"health >= {self.hp}"
+        if self.kind == "near_anchor":
+            return f"within {self.radius} of scenario anchor {self.anchor}"
+        if self.kind == "dragon_dead":
+            return "ender dragon killed (seen alive earlier in the attempt)"
+        return "alive"
+
+
+class ExitGate(BaseModel):
+    """All predicates must hold at one oracle sample (and the player must be alive)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    all_of: tuple[GatePredicate, ...]
+    fail_on_death: bool = True
+    hold_s: float = Field(0.0, ge=0.0)  # the gate must hold this long (wall) before it counts
+
+    def describe(self) -> str:
+        return " AND ".join(p.describe() for p in self.all_of)
+
+
+class ScenarioSetup(BaseModel):
+    """How the arena sets the segment up (``scenario.start`` plus optional commands)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    scenario: str
+    variant: int = Field(0, ge=0)
+    kit: str | None = None  # None: the scenario's own kit
+    params: dict[str, Any] = Field(default_factory=dict)
+    pre_commands: tuple[str, ...] = ()  # before scenario.start (vanilla or /rsgp, permission level 2)
+    post_commands: tuple[str, ...] = ()  # after setup (e.g. "/time set 1000")
+    settle_s: float = Field(3.0, ge=0.0)  # wall seconds after setup for chunks and the HUD to settle
+    # Site hygiene: scenarios that reuse a site (e.g. portal.lava_pool_cast finds the pool an earlier run
+    # used) can inherit what an earlier attempt built there. After scenario.start, every block id listed is
+    # replaced with air in a box of +-residue_radius (horizontal) and residue_dy (vertical) around the
+    # record's anchor residue_anchor, in this order (portal blocks before their frame).
+    residue_anchor: str | None = None
+    residue_blocks: tuple[str, ...] = ()
+    residue_radius: int = Field(10, ge=1, le=14)
+    residue_dy: tuple[int, int] = (-3, 8)
+    stop_scenario_after: bool = True  # scenario.stop when the attempt ends (keeps the mod's record clean)
+    # Spawn anchors (rsg.live.anchors, docs/ANCHORS.md): with a set named, ``variant`` is the anchor index in
+    # that set; the scenario starts on the set's staging variant, then the arena teleports to the anchor and
+    # restores its site from the golden snapshot (every attempt starts on the same untouched terrain).
+    anchor_set: str | None = None
+    anchor_restore: bool = True
+
+
+class SegmentGoal(BaseModel):
+    """The segment goal, submitted to the supervisor as a directive (it stands in for the
+    strategist when ``knowledge_mode`` is ``none``; with a strategist it is the opening plan)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    objectives: tuple[dict[str, Any], ...] = ()  # rsg.core.directive.ObjectiveSpec fields
+    preferred_skills: tuple[str, ...] = ()
+    option_bias: dict[str, float] = Field(default_factory=dict)
+    rationale: str = ""
+
+
+class SegmentSpec(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: str
+    title: str
+    setup: ScenarioSetup
+    start_phase: PhaseId
+    declared_kit: str | None = "scenario"  # "scenario": the scenario's kit; a kit id; None: inventory unknown (pixels must read it)
+    declared_extra: dict[str, tuple[str, int]] = Field(default_factory=dict)  # player slot -> (item, count) given by setup commands
+    goal: SegmentGoal = Field(default_factory=SegmentGoal)
+    exit_gate: ExitGate
+    igt_budget_s: float = Field(gt=0)
+    wall_budget_s: float | None = None  # None: derived from the IGT budget (pause tier stretches wall time)
+    pause_decisions: Literal["never", "slow_arbiters", "always"] = "always"  # pause tier: world frozen while deciding
+    knowledge_mode: Literal["none", "phase_cards"] = "none"
+    max_steps: int | None = None
+    notes: str = ""
+
+    def wall_budget(self) -> float:
+        return self.wall_budget_s if self.wall_budget_s is not None else max(120.0, self.igt_budget_s * 6.0 + 60.0)
+
+
+# --- static mod data ---------------------------------------------------------------------------------------
+
+
+@lru_cache(maxsize=1)
+def _kits() -> dict[str, dict[str, Any]]:
+    data = json.loads((MOD_RESOURCES / "kits.json").read_text(encoding="utf-8"))
+    return {k["id"]: k for k in data["kits"]}
+
+
+@lru_cache(maxsize=1)
+def _scenarios() -> dict[str, dict[str, Any]]:
+    data = json.loads((MOD_RESOURCES / "scenarios.json").read_text(encoding="utf-8"))
+    items = data["scenarios"] if isinstance(data, dict) else data
+    return {s["id"]: s for s in items}
+
+
+def scenario_definition(scenario_id: str) -> dict[str, Any]:
+    try:
+        return dict(_scenarios()[scenario_id])
+    except KeyError as exc:
+        raise KeyError(f"unknown practice scenario {scenario_id!r}") from exc
+
+
+def kit_player_slot(slot: str) -> str:
+    """Mod kit slot -> rsg player slot id (mod ``main.i`` is inventory index 9 + i)."""
+    s = slot.lower()
+    if s.startswith("main."):
+        return f"main.{9 + int(s[5:])}"
+    if s.startswith("hotbar.") or s.startswith("armor.") or s == "offhand":
+        return s
+    raise ValueError(f"kit slot {slot!r} has no fixed player slot (declare it explicitly)")
+
+
+def load_kit(kit_id: str) -> dict[str, tuple[str, int]]:
+    """The kit's slots as ``player slot -> (item, count)`` from the mod's static kit table."""
+    try:
+        kit = _kits()[kit_id]
+    except KeyError as exc:
+        raise KeyError(f"unknown practice kit {kit_id!r}") from exc
+    out: dict[str, tuple[str, int]] = {}
+    for e in kit.get("items", []):
+        out[kit_player_slot(e.get("slot") or "any")] = (e["item"], int(e.get("count", 1)))
+    return out
+
+
+def declared_inventory(spec: SegmentSpec) -> dict[str, tuple[str, int]] | None:
+    """What the agent is told it starts with (None: nothing declared, pixels must establish it)."""
+    if spec.declared_kit is None:
+        return None
+    kit_id = spec.declared_kit
+    if kit_id == "scenario":
+        kit_id = spec.setup.kit or scenario_definition(spec.setup.scenario).get("kit") or "none"
+    slots = load_kit(kit_id)
+    slots.update(spec.declared_extra)
+    return slots
+
+
+# --- the catalogue -----------------------------------------------------------------------------------------
+
+CATALOGUE: dict[str, SegmentSpec] = {}
+
+
+def register(spec: SegmentSpec) -> SegmentSpec:
+    CATALOGUE[spec.id] = spec
+    return spec
+
+
+def get_segment(segment_id: str) -> SegmentSpec:
+    if segment_id not in CATALOGUE:
+        try:
+            import rsg.commander.segments  # noqa: F401 - registers the Commander route segments S2..S6
+        except Exception:  # noqa: BLE001 - the catalogue below still answers
+            pass
+    try:
+        return CATALOGUE[segment_id]
+    except KeyError as exc:
+        raise KeyError(f"unknown segment {segment_id!r}; known: {', '.join(sorted(CATALOGUE))}") from exc
+
+
+register(
+    SegmentSpec(
+        id="smoke.chop_tree",
+        title="Smoke: chop one tree from a structureless spawn",
+        setup=ScenarioSetup(scenario="spawn.structureless", variant=0, post_commands=("/time set 1000",), settle_s=6.0, anchor_set="s1_clean"),
+        start_phase=PhaseId.OVERWORLD_KIT,
+        goal=SegmentGoal(
+            objectives=({"kind": "skill", "target": "overworld.gather", "params": {"item": "minecraft:oak_log", "count": 1}, "priority": 8},),
+            rationale="Segment goal: one log from the nearest tree.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("#logs",), count=1),)),
+        igt_budget_s=120.0,
+        notes="2-minute harness smoke: setup, the coded scheduler, overworld.gather on the PixelBody, oracle scoring.",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="S1_wood_to_stone",
+        title="S1: wood to stone tools from a fresh structureless spawn",
+        setup=ScenarioSetup(scenario="spawn.structureless", variant=0, post_commands=("/time set 1000",), settle_s=6.0, anchor_set="s1_clean"),
+        start_phase=PhaseId.OVERWORLD_KIT,
+        goal=SegmentGoal(
+            objectives=(
+                {
+                    "kind": "skill",
+                    "target": "overworld.craft_kit",
+                    "params": {"items": {"minecraft:stone_pickaxe": 1, "minecraft:stone_axe": 1}, "gather": True},
+                    "priority": 9,
+                },
+            ),
+            rationale="Segment goal: logs, crafting table, wooden pickaxe, cobblestone, then a stone pickaxe and a stone axe.",
+        ),
+        exit_gate=ExitGate(
+            all_of=(
+                GatePredicate(kind="inventory_min", items=("minecraft:stone_pickaxe",), count=1),
+                GatePredicate(kind="inventory_min", items=("minecraft:stone_axe",), count=1),
+            )
+        ),
+        igt_budget_s=600.0,
+        notes="Empty inventory, daytime. The coded scheduler runs overworld.craft_kit with gather on: the goal graph's plan, re-read and re-planned after every step.",
+    )
+)
+
+
+register(
+    SegmentSpec(
+        id="S1b_iron_kit",
+        title="S1b: iron kit (bucket, flint and steel) from a structureless spawn with the S1 exit kit",
+        setup=ScenarioSetup(
+            scenario="spawn.structureless",
+            variant=0,
+            kit="night",  # stone axe, stone pickaxe, 32 cobblestone, bed, 8 bread (the closest static kit to the S1 exit)
+            post_commands=("/time set 1000", "/give @p minecraft:crafting_table 1", "/give @p minecraft:oak_log 4"),
+            settle_s=6.0,
+            anchor_set="s1_clean",
+        ),
+        start_phase=PhaseId.OVERWORLD_KIT,
+        declared_kit="night",
+        declared_extra={"hotbar.4": ("minecraft:crafting_table", 1), "hotbar.5": ("minecraft:oak_log", 4)},
+        goal=SegmentGoal(
+            objectives=(
+                {
+                    "kind": "skill",
+                    "target": "overworld.craft_kit",
+                    "params": {"items": {"minecraft:bucket": 1, "minecraft:flint_and_steel": 1}, "gather": True},
+                    "priority": 9,
+                },
+            ),
+            rationale=(
+                "Segment goal: 4 iron ore (exposed in caves, ravines or cliffs, else the phase table's staircase "
+                "fallback to Y 40-50 and strip-mine; iron generates anywhere at Y 0-63), a furnace from the cobblestone, "
+                "wood or coal as fuel, 4 iron ingots, a bucket, gravel for flint, then flint and steel."
+            ),
+        ),
+        exit_gate=ExitGate(
+            all_of=(
+                GatePredicate(kind="inventory_min", items=("minecraft:bucket", "minecraft:water_bucket", "minecraft:lava_bucket"), count=1),
+                GatePredicate(kind="inventory_min", items=("minecraft:flint_and_steel",), count=1),
+            )
+        ),
+        igt_budget_s=600.0,
+        notes="Night stage 2 (2026-10-07). Kit 'night' + a crafting table and 4 oak logs given by /give (hotbar.4, hotbar.5) stands in for the S1 exit kit.",
+    )
+)
+
+
+# --- the route tour (2026-10-06): one segment per part of the game, plus a full run from spawn -----------------
+# Each starts from a practice scenario (its kit is the declared kit), submits the part's goal in the supervisor's
+# terms (phase-card milestones + low-priority card skills without a milestone; the Claude strategist with phase_cards replaces it once it
+# answers) and is scored by the oracle only. Budgets are IGT; think pauses freeze ticks in TRAINING.
+
+
+def _ms(*ids: str, top: int = 9) -> tuple[dict[str, Any], ...]:
+    """Milestone objectives in order of priority (the first is the most urgent)."""
+    return tuple({"kind": "milestone", "target": m, "priority": max(1, top - i)} for i, m in enumerate(ids))
+
+
+def _sk(*skills: str, priority: int = 3) -> tuple[dict[str, Any], ...]:
+    """Skill objectives for card skills that carry no milestone of their own (low priority). Preferred
+    skills are not used: the DirectiveGate keeps only skills already offered, and none are at submit time."""
+    return tuple({"kind": "skill", "target": n, "priority": priority} for n in skills)
+
+
+_DRAGON_DEAD = ExitGate(all_of=(GatePredicate(kind="dragon_dead"),))
+
+register(
+    SegmentSpec(
+        id="S2_portal",
+        title="S2: cast and light a nether portal at a surface lava pool, then enter it",
+        setup=ScenarioSetup(scenario="portal.lava_pool_cast", variant=0, settle_s=6.0, residue_anchor="pool",
+                            residue_blocks=("minecraft:nether_portal", "minecraft:fire", "minecraft:obsidian")),
+        start_phase=PhaseId.PORTAL,
+        goal=SegmentGoal(
+            objectives=_ms("portal.lava_found", "portal.frame_cast", "portal.lit", "portal.entered_nether") + _sk("portal.prepare_pool",),
+            rationale="Segment goal: a lava pool is about 6 blocks ahead. Bucket-cast the portal frame, light it with flint and steel, then step into the portal.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="dimension", dimension="minecraft:the_nether"),)),
+        igt_budget_s=300.0,
+        knowledge_mode="phase_cards",
+        notes="Kit portal_cast (bucket, water bucket, dirt, pickaxe, flint and steel, cobble, bed, chest, food, shield). No registered skill walks into a lit overworld portal (milestone portal.entered_nether has no skill).",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="S3_nether_find",
+        title="S3: from a fresh Nether arrival, locate and reach a bastion or a fortress",
+        setup=ScenarioSetup(scenario="nether.structure_search", variant=0, settle_s=8.0),
+        start_phase=PhaseId.NETHER_SEARCH,
+        goal=SegmentGoal(
+            objectives=_ms("nether.portal_walled", "nether.bastion_bearing", "nether.fortress_bearing") + _sk("nether.travel",),
+            rationale="Segment goal: secure the arrival portal, then find a bearing to a bastion or a fortress and travel to it.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="near_anchor", anchor="structure", radius=48.0),)),
+        igt_budget_s=600.0,
+        knowledge_mode="phase_cards",
+        notes="Scenario nether.structure_search = nether.arrival plus scoring anchors for the nearest bastion and fortress (anchor 'structure' = the nearer). Gate: within 48 blocks (horizontal) of it. Kit nether_entry has no gold, so the phase's gold-boots condition is not part of the gate.",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="S4a_bastion_gold_barter",
+        title="S4a: barter 16 gold blocks with piglins for ender pearls",
+        setup=ScenarioSetup(scenario="pearls.barter_booth", variant=0, settle_s=8.0),
+        start_phase=PhaseId.PEARLS,
+        goal=SegmentGoal(
+            objectives=_ms("pearls.booth_built", "pearls.pearls_12", "pearls.pearls_14"),
+            rationale="Segment goal: build a barter booth next to the piglins, throw gold, collect at least 12 ender pearls (14 for the phase gate).",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
+        igt_budget_s=900.0,
+        knowledge_mode="phase_cards",
+        notes="Kit pearls_barter (gold boots on, 16 gold blocks). 3 adult piglins. Gate 12 pearls (the phase's 14 is reported from the final inventory).",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="S4a0_bastion_loot",
+        title="S4a (bastion): approach a bridge bastion and loot the chalice gold",
+        setup=ScenarioSetup(scenario="bastion.bridge", variant=0, settle_s=8.0),
+        start_phase=PhaseId.PEARLS,
+        goal=SegmentGoal(
+            objectives=_ms("pearls.bastion_type_known") + _sk("nether.bridge_chalice", "nether.reachable_gold"),
+            rationale="Segment goal: classify the bastion ahead (a bridge bastion), then take the gold blocks of the bridge chalice without angering piglins.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:gold_block",), count=16),)),
+        igt_budget_s=600.0,
+        knowledge_mode="phase_cards",
+        notes="Kit bastion_approach (gold boots on, no gold). Gate: 16 gold blocks (the scenario's bridge success). bastion.housing cannot start in the practice world 'New World': no housing bastion within 64 chunks (structures.locate 2026-10-07: bridge at 34 blocks, stables, treasure at 750).",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="S4b_fortress_blaze",
+        title="S4b: from fortress bricks near a blaze spawner, get 7 blaze rods",
+        setup=ScenarioSetup(scenario="fortress.blaze_bunker", variant=0, settle_s=8.0),
+        start_phase=PhaseId.FORTRESS,
+        goal=SegmentGoal(
+            objectives=_ms("fortress.bunker_built", "fortress.rods_7") + _sk("nether.fortress_approach",),
+            rationale="Segment goal: approach the blaze spawner about 24 blocks ahead, build a bunker beside it and kill blazes until 7 rods.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:blaze_rod",), count=7),)),
+        igt_budget_s=900.0,
+        knowledge_mode="phase_cards",
+        notes="Kit fortress (gold boots on, 14 pearls, water bucket, shield).",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="S5a_eyes",
+        title="S5a: throw eyes, triangulate and walk to the stronghold (1000 blocks out)",
+        setup=ScenarioSetup(scenario="exit.eye_triangulation", variant=0, settle_s=6.0),
+        start_phase=PhaseId.EXIT_LOCATE,
+        goal=SegmentGoal(
+            objectives=_ms("exit.throw_1", "exit.throw_2", "exit.estimate", "exit.eye_sank") + _sk("endgame.throw_and_align",),
+            rationale="Segment goal: throw an eye, measure its bearing, move sideways and throw again, estimate the stronghold, travel there until a thrown eye sinks.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="near_anchor", anchor="eye_target", radius=12.0),)),
+        igt_budget_s=1200.0,
+        knowledge_mode="phase_cards",
+        notes="Kit eye_throw (14 eyes). Gate: within 12 blocks (horizontal) of the eye target (an eye sinks there in 1.16.1).",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="S5b_stronghold_entry",
+        title="S5b: dig into the stronghold above the starter staircase and find the portal room",
+        setup=ScenarioSetup(scenario="stronghold.entry", variant=0, settle_s=6.0),
+        start_phase=PhaseId.STRONGHOLD,
+        goal=SegmentGoal(
+            objectives=_ms("stronghold.entered", "stronghold.portal_room") + _sk("endgame.stronghold_backtrack",),
+            rationale="Segment goal: get into the stronghold and search the corridors for the portal room.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="near_anchor", anchor="portal_room", radius=6.0, horizontal=False),)),
+        igt_budget_s=600.0,
+        knowledge_mode="phase_cards",
+        notes="Kit stronghold (12 eyes, bow, beds, chest, obsidian). Start on the surface above the starter staircase; nothing dug yet (endgame.dig_to_stronghold is an exit_locate card skill, not offered in the stronghold phase).",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="S5c_portal_room",
+        title="S5c: portal room: break the spawner, fill frames, bed and chest, activate and enter",
+        setup=ScenarioSetup(scenario="stronghold.portal_room", variant=0, settle_s=6.0),
+        start_phase=PhaseId.STRONGHOLD,
+        goal=SegmentGoal(
+            objectives=_ms("stronghold.spawner_broken", "stronghold.frames_filled_but_one", "stronghold.respawn_set", "stronghold.portal_active"),
+            rationale="Segment goal: break the silverfish spawner, fill all frames but one, set the respawn with a bed, place the chest, fill the last frame and jump in.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="dimension", dimension="minecraft:the_end"),)),
+        igt_budget_s=600.0,
+        knowledge_mode="phase_cards",
+        notes="Kit stronghold. Gate: in the End.",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="S6_end_dragon",
+        title="S6: from the End obsidian platform, reach the island and kill the dragon",
+        setup=ScenarioSetup(scenario="end.arrival", variant=0, settle_s=8.0),
+        start_phase=PhaseId.END_ARRIVAL,
+        goal=SegmentGoal(
+            objectives=_ms("end.inside_ring", "dragon.first_perch", "dragon.killed"),
+            rationale="Segment goal: bridge from the platform to the main island and get inside the pillar ring, then kill the dragon at the perch (beds or melee).",
+        ),
+        exit_gate=_DRAGON_DEAD,
+        igt_budget_s=1200.0,
+        knowledge_mode="phase_cards",
+        notes="Kit dragon (bow, 48 arrows, 3 beds, obsidian). Variant 0 = open platform. Gate: state.dragon says killed, after the arena saw it alive.",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="S6p_dragon_perch",
+        title="S6p: crystals gone, dragon landing on the fountain: kill it",
+        setup=ScenarioSetup(scenario="end.dragon_perch", variant=0, settle_s=8.0),
+        start_phase=PhaseId.DRAGON,
+        goal=SegmentGoal(
+            objectives=_ms("dragon.first_perch", "dragon.killed") + _sk("endgame.perch_bed", "endgame.perch_melee"),
+            rationale="Segment goal: the crystals are gone and the dragon is landing. Bed it at the perch (or melee it) until it dies.",
+        ),
+        exit_gate=_DRAGON_DEAD,
+        igt_budget_s=420.0,
+        knowledge_mode="phase_cards",
+        notes="Kit dragon. Player at (6, surface, 6), dragon in phase landing with 200 HP.",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="S6c_dragon_crystals",
+        title="S6c: dragon fight start with all crystals intact: clear crystals and kill the dragon",
+        setup=ScenarioSetup(scenario="end.crystals_intact", variant=0, settle_s=8.0),
+        start_phase=PhaseId.DRAGON,
+        goal=SegmentGoal(
+            objectives=_ms("dragon.crystals_cleared", "dragon.first_perch", "dragon.killed") + _sk("endgame.perch_bed",),
+            rationale="Segment goal: shoot the crystals (pillar up for caged ones), then kill the dragon at the perch.",
+        ),
+        exit_gate=_DRAGON_DEAD,
+        igt_budget_s=900.0,
+        knowledge_mode="phase_cards",
+        notes="Kit dragon. Player at (20, surface, 20).",
+    )
+)
+
+# FULL runs build portals and cast lava, so they never use the clean S1 anchors (rsg.live.anchors). They start
+# at spawn.structureless v4 (tall birch forest at -1985 69 79, 2000+ b from every clean anchor), not v0: v0 is
+# world spawn, where portal.lava_pool_cast v0 generated its lava pool (the player stood on lava, 2026-10-07).
+FULL_SPAWN_VARIANT = 4
+
+register(
+    SegmentSpec(
+        id="FULL_from_spawn",
+        title="FULL: beat the game from a structureless spawn",
+        setup=ScenarioSetup(scenario="spawn.structureless", variant=FULL_SPAWN_VARIANT, settle_s=6.0),
+        start_phase=PhaseId.OVERWORLD_KIT,
+        declared_kit="scenario",
+        goal=SegmentGoal(
+            objectives=_ms("ow.kit_complete", "portal.lit", "nether.gold_boots_on", "pearls.pearls_14", "fortress.rods_7"),
+            rationale="Run goal: beat the game. Overworld kit (iron, bucket, flint and steel, bed, boat), nether portal, pearls and blaze rods, eyes to the stronghold, the End, kill the dragon.",
+        ),
+        exit_gate=_DRAGON_DEAD,
+        igt_budget_s=5400.0,
+        wall_budget_s=4 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Empty inventory, day 0. The scenario's own 900 s scoring clock times out early (irrelevant: the gate is the dragon). Phases advance through the supervisor's own milestone clock.",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="FULL_to_nether",
+        title="FULL to the Nether: from a fresh structureless spawn to Nether entry",
+        setup=ScenarioSetup(scenario="spawn.structureless", variant=FULL_SPAWN_VARIANT, settle_s=6.0),
+        start_phase=PhaseId.OVERWORLD_KIT,
+        declared_kit="scenario",
+        goal=SegmentGoal(
+            objectives=_ms("ow.kit_complete", "portal.lava_found", "portal.frame_cast", "portal.lit", "portal.entered_nether"),
+            rationale="Run goal up to the Nether: overworld kit (wood, stone tools, iron, bucket, flint and steel), find a lava pool, bucket-cast and light a portal, enter it.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="dimension", dimension="minecraft:the_nether"),)),
+        igt_budget_s=1800.0,
+        wall_budget_s=2700.0,
+        knowledge_mode="phase_cards",
+        notes="Night stage 4 (2026-10-07): FULL_from_spawn's setup with the Nether as the gate, so one attempt is scored on the first progression component. Empty inventory, day 0.",
+    )
+)
+
+# Claude in command with tick-freeze think pauses: tour smokes ran at 8-12 wall seconds per IGT second (Opus
+# directive on every alarm / failed skill, ~15-25 s each), so the default 6x + 60 s wall budget would end
+# attempts long before their IGT budget. Tour segments get 12x + 120 s unless they set their own.
+TOUR_WALL_FACTOR = 12.0
+for _id in ("S2_portal", "S3_nether_find", "S4a_bastion_gold_barter", "S4a0_bastion_loot", "S4b_fortress_blaze", "S5a_eyes",
+            "S5b_stronghold_entry", "S5c_portal_room", "S6_end_dragon", "S6p_dragon_perch", "S6c_dragon_crystals"):
+    _s = CATALOGUE[_id]
+    if _s.wall_budget_s is None:
+        CATALOGUE[_id] = _s.model_copy(update={"wall_budget_s": _s.igt_budget_s * TOUR_WALL_FACTOR + 120.0})
+
+__all__ = [
+    "CATALOGUE",
+    "ExitGate",
+    "GatePredicate",
+    "ITEM_GROUPS",
+    "ScenarioSetup",
+    "SegmentGoal",
+    "SegmentSpec",
+    "declared_inventory",
+    "expand_items",
+    "get_segment",
+    "kit_player_slot",
+    "load_kit",
+    "register",
+    "scenario_definition",
+]

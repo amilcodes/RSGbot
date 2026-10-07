@@ -213,10 +213,12 @@ class MatchTolerances(_Model):
 
     sprite: int = 28  # HUD sprites drawn 1:1 at integer scale
     item_flat: int = 30  # flat item icons (texel aligned)
-    item_block: int = 56  # 3-D block icons (rendered at screen resolution; approximate templates)
+    item_block: int = 56  # 3-D block icons compared per GUI unit (area templates; only without native pixels)
+    item_block_native: int = 20  # 3-D block icons compared per screen pixel against the exact render
     background: int = 24  # slot / panel background
     accept_flat: float = 0.94  # fraction of agreeing pixels to accept a flat icon
     accept_block: float = 0.80
+    accept_block_native: float = 0.92
     accept_empty: float = 0.97
     margin: float = 0.04  # best must beat the runner-up by this fraction
     min_opaque_pixels: int = 6  # item pixels left after masking the count (fewer: unknown)

@@ -232,3 +232,56 @@ class SyntheticAssetSource:
 
     def describe(self) -> str:
         return f"synthetic:{self.seed}"
+
+
+# --- the launcher's asset index (sounds.json) --------------------------------------------------
+# The 1.16.1 client jar carries no ``assets/minecraft/sounds.json``: the launcher serves it from
+# the asset index (``<launcher>/assets/indexes/<id>.json`` -> ``objects/<hh>/<hash>``), next to
+# the ``versions/<id>/<id>.jar`` the user points ``paths.client_jar_path`` at. Read at run time
+# from the user's own launcher directory, never vendored (like the jar).
+
+SOUNDS_JSON_OBJECT = "minecraft/sounds.json"
+
+
+def launcher_assets_dir_for_jar(jar_path: Path | str) -> Path:
+    """``<launcher>/versions/1.16.1/1.16.1.jar`` -> ``<launcher>/assets`` (the vanilla launcher layout)."""
+    return Path(jar_path).expanduser().parent.parent.parent / "assets"
+
+
+def _asset_index_id(jar_path: Path | str) -> str:
+    """The asset index the version uses: ``assetIndex.id`` of the version json beside the jar,
+    else the major.minor of :data:`GAME_VERSION` (``1.16``)."""
+    try:
+        meta = json.loads(Path(jar_path).expanduser().with_suffix(".json").read_text(encoding="utf-8"))
+        idx = meta.get("assetIndex", {}).get("id") or meta.get("assets")
+        if isinstance(idx, str) and idx:
+            return idx
+    except (OSError, ValueError, AttributeError):
+        pass
+    return ".".join(GAME_VERSION.split(".")[:2])
+
+
+def launcher_sounds_json(jar_path: Path | str | None, assets_dir: Path | str | None = None) -> dict[str, Any] | None:
+    """``sounds.json`` from the launcher asset index next to the jar (or under ``assets_dir``).
+
+    Returns None (fail closed: callers keep their no-sounds.json behaviour) when the jar path is
+    unset, the index or the object is missing or unreadable (including a run-time filesystem guard
+    refusing the launcher directory, a ``PermissionError``), or the object's SHA-1 does not match
+    the index. The index may list events newer than 1.16.1 (``piglin_brute``, added in 1.16.2):
+    callers drop events whose subtitle key is not in the 1.16.1 jar's language table.
+    """
+    if jar_path is None or str(jar_path) == "":
+        return None
+    root = Path(assets_dir).expanduser() if assets_dir is not None else launcher_assets_dir_for_jar(jar_path)
+    try:
+        index = json.loads((root / "indexes" / f"{_asset_index_id(jar_path)}.json").read_text(encoding="utf-8"))
+        h = index["objects"][SOUNDS_JSON_OBJECT]["hash"]
+        if not isinstance(h, str) or len(h) < 3:
+            return None
+        data = (root / "objects" / h[:2] / h).read_bytes()
+        if hashlib.sha1(data).hexdigest() != h:
+            return None
+        sounds = json.loads(data)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return sounds if isinstance(sounds, dict) else None

@@ -148,3 +148,37 @@ async def test_survey_with_detections_unreadable(make_harness, run_skill):
     h = await make_harness(w)
     out = await run_skill(h, SPAWN_SURVEY)
     assert out.status is OutcomeStatus.FAILED and out.reason == "overworld.perception_unknown"
+
+
+async def test_survey_with_most_of_the_horizon_unread_claims_no_absence(make_harness, run_skill):
+    """More than the configured share of the look unreadable: what was seen is recorded, but the
+    survey does not report 'nothing there' (no structureless route from an unread horizon)."""
+    w = flat_world(seed=10)
+    w.config.perception_dropout["detections"] = 0.85
+    h = await make_harness(w)
+    out = await run_skill(h, SPAWN_SURVEY, {"pillar": False})
+    assert out.reason == "overworld.perception_unknown", (out.reason, out.detail)
+    assert out.status is not OutcomeStatus.SUCCEEDED
+
+
+async def test_treasure_map_unreadable_is_unknown_not_unseen(make_harness, run_skill):
+    from rsg.bodies.sim.inventory import SimStack
+
+    w = flat_world(seed=12)
+    w.player.inventory.add(SimStack("minecraft:filled_map", 1, "buried_treasure", extra={"target": (25, 25)}))
+    w.config.perception_dropout["detections"] = 1.0
+    h = await make_harness(w)
+    out = await run_skill(h, BURIED_TREASURE)
+    assert out.status is OutcomeStatus.FAILED and out.reason == "overworld.perception_unknown", (out.reason, out.detail)
+
+
+async def test_survey_with_detections_unreadable_fails_fast(make_harness, run_skill):
+    """A detection channel unreadable from the first captures (live S1 2026-10-07: no detector
+    weights, classical CV capped below the confidence floor) fails the survey after
+    ``survey_blind_abort_captures`` captures, not after the whole ~12 s look box."""
+    w = flat_world(seed=10)
+    w.config.perception_dropout["detections"] = 1.0
+    h = await make_harness(w)
+    out = await run_skill(h, SPAWN_SURVEY, {"pillar": False})
+    assert out.status is OutcomeStatus.FAILED and out.reason == "overworld.perception_unknown"
+    assert out.ticks_used is not None and out.ticks_used < 100, out.ticks_used

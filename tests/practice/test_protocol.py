@@ -96,7 +96,8 @@ def test_push_channel_grants():
     assert channel_for_push("labels") is Channel.TEACHER_LABELS
     assert channel_for_push("tick") is Channel.SYNC_STEPPING
     assert channel_for_push("mystery") is Channel.COMMANDS
-    assert {c.value for c in PushChannel} == {"events", "labels", "tick", "scenario", "validate", "log"}
+    assert channel_for_push("input") is Channel.INPUT_MOD
+    assert {c.value for c in PushChannel} == {"events", "labels", "tick", "scenario", "validate", "log", "input"}
 
 
 def test_client_timeouts_exceed_the_mods():

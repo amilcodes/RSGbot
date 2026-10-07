@@ -66,3 +66,39 @@ async def test_dead_player_stops_movement(rig):
     w.player.alive = False
     res = await r.m.move.walk_to((0.5, 8.5))
     assert not res.ok
+
+
+async def test_an_unread_facing_line_is_read_again_after_a_pitch_nudge(rig):
+    """Live T1 2026-10-06 trial 06: the F3 facing line over a white birch trunk went unread for four
+    minutes and every skill failed motor.f3_unreadable. The overlay is up (position read), so the
+    motor tilts the camera (pitch only) and reads again; the walk then goes on."""
+    from rsg.core.observation import ObsChannel
+
+    w = flat_world(seed=5)
+    w.player.pitch = 0.0
+    r = await rig(w)
+    body = r.mc.body
+    original = body.capture
+
+    async def capture():
+        obs = await original()
+        rd = obs.get(ObsChannel.F3)
+        if rd.known and abs(w.player.pitch) < 5.0:  # the bright background behind the facing line
+            obs.readings[ObsChannel.F3] = rd.model_copy(update={"value": rd.value.model_copy(update={"facing": None})})
+        return obs
+
+    body.capture = capture
+    res = await r.m.move.walk_to((0.5, 6.5), 0.5)
+    assert res.ok, res
+    assert r.mc.f3_nudges >= 1
+
+
+async def test_a_hidden_overlay_is_not_nudged(rig):
+    """With the overlay closed nothing is read at all: no camera tilt (nothing moves blind)."""
+    w = flat_world(seed=6)
+    w.client.f3 = False
+    r = await rig(w)
+    pitch = w.player.pitch
+    res = await r.m.move.walk_to((0.5, 6.5), 0.5)
+    assert not res.ok and res.reason == "motor.f3_unreadable"
+    assert r.mc.f3_nudges == 0 and w.player.pitch == pitch

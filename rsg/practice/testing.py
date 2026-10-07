@@ -214,7 +214,7 @@ class FakePracticeServer:
         self.max_line_bytes = max_line_bytes
         self.hello_timeout_s = hello_timeout_s
         self.world = world or FakeWorld()
-        self.gates: dict[str, str | None] = {"read": None, "mutate": None, "tick": "tick_disabled"}
+        self.gates: dict[str, str | None] = {"read": None, "mutate": None, "tick": "tick_disabled", "remote_input": "remote_input_disabled", "frame_export": "frame_export_disabled"}
         self.gates.update(dict(gates or {}))
         self.scenarios = [dict(s) for s in (scenarios if scenarios is not None else default_scenarios())]
         self.experiments = [dict(e) for e in (experiments if experiments is not None else default_experiments())]
@@ -243,7 +243,10 @@ class FakePracticeServer:
         self._server: asyncio.base_events.Server | None = None
         self._conn_tasks: set[asyncio.Task[Any]] = set()
         self._bg: set[asyncio.Task[Any]] = set()
+        # remote input engine (PROTOCOL.md section 14)
+        self.remote_input = FakeRemoteInput(self)
         self._install_default_handlers()
+        self.remote_input.install(self.handlers)
 
     # -- lifecycle -------------------------------------------------------------------------------------------
     @property
@@ -290,6 +293,8 @@ class FakePracticeServer:
         return t
 
     def _close_session(self, s: FakeSession) -> None:
+        if not s.closed and getattr(self, "remote_input", None) is not None:
+            self.remote_input.on_session_closed(s.id)
         s.closed = True
         try:
             s.writer.close()
@@ -311,7 +316,7 @@ class FakePracticeServer:
     def ruleset_sentinel(self, message: str = "ruleset sentinel appeared") -> None:
         """Model the oracle watchdog seeing ``rsg-ruleset-run.lock``: every gate refuses with
         ``ruleset_run`` and every session gets the fatal ``ruleset_run`` error frame and is closed."""
-        self.gates.update({"read": "ruleset_run", "mutate": "ruleset_run", "tick": "ruleset_run"})
+        self.gates.update({"read": "ruleset_run", "mutate": "ruleset_run", "tick": "ruleset_run"})  # remote_input: refused through read
         self.fail_session("ruleset_run", message)
 
     def send_raw(self, line: str, *, session: int = 0) -> None:
@@ -409,7 +414,8 @@ class FakePracticeServer:
 
     # -- dispatch -------------------------------------------------------------------------------------------------
     def _refusal(self, level: GateLevel) -> str | None:
-        order = {GateLevel.READ: ("read",), GateLevel.MUTATE: ("read", "mutate"), GateLevel.TICK: ("read", "mutate", "tick")}
+        order = {GateLevel.READ: ("read",), GateLevel.MUTATE: ("read", "mutate"), GateLevel.TICK: ("read", "mutate", "tick"),
+                 GateLevel.REMOTE_INPUT: ("read", "mutate", "remote_input")}
         for key in order.get(level, ()):
             if self.gates.get(key):
                 return self.gates[key]
@@ -629,6 +635,13 @@ class FakePracticeServer:
         h["validate.mark"] = self._validate_mark
         h["validate.abort"] = self._validate_abort
         h["validate.results"] = lambda c, a: [dict(r) for r in self.results]
+        # frame export (the frames themselves travel on the mod's frame socket) and client control:
+        # both off, as in a mod config without frame_export.enabled / allow_client_quit
+        h["frame.status"] = lambda c, a: {"installed": False, "enabled": False, "state": "off", "port": None, "clients": 0}
+        h["client.quit"] = self._client_quit
+
+    def _client_quit(self, c: Any, a: dict[str, Any]) -> Any:
+        raise FakeOpError("client_quit_disabled", "client.quit is off (set \"allow_client_quit\": true in config/rsg-practice.json and restart the game)")
 
     # -- scenario engine -----------------------------------------------------------------------------------------
     def _scenario_def(self, sid: str) -> dict[str, Any]:
@@ -861,6 +874,166 @@ class FakePracticeServer:
 
 
 # --- rulesets and clients -----------------------------------------------------------------------------------------
+
+
+class FakeRemoteInput:
+    """The mod's remote-input engine as PROTOCOL.md section 14 documents it (no client, no frames).
+
+    ``applied`` records every accepted event in order (what the render thread would apply);
+    ``releases`` every hard release with its reason. Tests drive the mod-side triggers with
+    :meth:`suspend` (focus gain / a real key: ``operator_focus`` / ``operator_input``) and
+    :meth:`lapse` (heartbeat timeout). Denied keys mirror the mod defaults: F3+C, the chat (T)
+    and command (/) keys and the fullscreen key (F11).
+    """
+
+    DENY_CHAT = (84, 47)
+    DENY_FULLSCREEN = 300
+
+    def __init__(self, server: "FakePracticeServer") -> None:
+        self.server = server
+        self.phase = "idle"
+        self.owner: str | None = None
+        self.lease: str | None = None
+        self.reason: str | None = None
+        self.keys: set[int] = set()
+        self.buttons: set[int] = set()
+        self.applied: list[dict[str, Any]] = []
+        self.releases: list[str] = []
+        self.heartbeats = 0
+        self.fps = 60.0
+        self.focused = False
+        self.window = (854, 480)
+        self.last_frame_age_ms = 5
+
+    # -- triggers -------------------------------------------------------------------------------------------
+    def _push(self, kind: str, reason: str | None, **extra: Any) -> None:
+        msg = {"kind": kind, "reason": reason, "session": self.owner, "phase": self.phase}
+        msg.update(extra)
+        self.server.publish(PushChannel.INPUT.value, msg)
+
+    def _release(self, why: str) -> list[int]:
+        held = sorted(self.keys)
+        self.keys.clear()
+        self.buttons.clear()
+        self.releases.append(why)
+        self._push("released", why, held=held)
+        return held
+
+    def suspend(self, reason: str = "operator_focus") -> None:
+        if self.phase != "engaged":
+            return
+        self._release(reason)
+        self.phase, self.reason = "suspended", reason
+        self._push("suspended", reason)
+
+    def lapse(self) -> None:
+        self.suspend("heartbeat_timeout")
+
+    def disengage(self, why: str) -> None:
+        if self.phase == "idle":
+            return
+        self._release(why)
+        self.phase, self.reason = "idle", why
+        self._push("disengaged", why)
+        self.owner = self.lease = None
+
+    def on_session_closed(self, session: str) -> None:
+        if self.owner == session:
+            self.disengage("session_closed")
+
+    # -- handlers -------------------------------------------------------------------------------------------
+    def _check(self, c: FakeOpContext, a: Mapping[str, Any], *, need_engaged: bool) -> None:
+        if self.phase == "idle" or self.owner is None:
+            raise FakeOpError("not_engaged", "remote input is not engaged (call input.engage)")
+        if self.owner != c.session.id or not secrets.compare_digest(str(a.get("lease", "")), str(self.lease)):
+            raise FakeOpError("not_engaged", "lease does not match the current engagement")
+        if need_engaged and self.phase == "suspended":
+            raise FakeOpError("suspended", f"remote input is suspended ({self.reason}); call input.engage again")
+
+    def status(self) -> dict[str, Any]:
+        return {"phase": self.phase, "engaged": self.phase == "engaged", "session": self.owner, "reason": self.reason,
+                "held": sorted(self.keys), "held_buttons": sorted(self.buttons), "fps": self.fps, "focused": self.focused,
+                "frame": len(self.applied), "last_frame_age_ms": self.last_frame_age_ms, "queued": 0}
+
+    def install(self, h: dict[str, Handler]) -> None:
+        def engage(c: FakeOpContext, a: dict[str, Any]) -> dict[str, Any]:
+            if self.phase == "engaged" and self.owner not in (None, c.session.id):
+                raise FakeOpError("conflict", f"remote input is engaged by session {self.owner}")
+            t = int(a.get("heartbeat_timeout_ms", 500))
+            if not 250 <= t <= 5000:
+                raise FakeOpError("bad_request", "heartbeat_timeout_ms must be in [250, 5000]")
+            if self.phase != "idle":
+                self._release("re-engage")
+            self.phase, self.owner, self.reason = "engaged", c.session.id, None
+            self.lease = secrets.token_hex(16)
+            self._push("engaged", None)
+            return {"lease": self.lease, "session": c.session.id, "heartbeat_timeout_ms": t, "window": list(self.window),
+                    "fb": [self.window[0] * 2, self.window[1] * 2], "gui_scale": 2.0, "mouse_sensitivity": 0.5, "invert_y": False,
+                    "smooth_camera": False, "deg_per_count": 0.15, "max_fps": 60, "vsync": False, "focused": self.focused,
+                    "screen": None, "fps": self.fps, "frame": len(self.applied)}
+
+        def events(c: FakeOpContext, a: dict[str, Any]) -> dict[str, Any]:
+            self._check(c, a, need_engaged=True)
+            evs = a.get("events")
+            if not isinstance(evs, list):
+                raise FakeOpError("bad_request", "args.events must be an array")
+            held = set(self.keys)
+            for i, e in enumerate(evs):
+                t = e.get("t")
+                if t not in ("key", "button", "look", "cursor", "scroll", "char"):
+                    raise FakeOpError("bad_request", f"events[{i}].t")
+                if t == "cursor" and not (0 <= e["x"] < self.window[0] and 0 <= e["y"] < self.window[1]):
+                    raise FakeOpError("bad_request", f"out_of_window: events[{i}]")
+                if t == "key":
+                    code = int(e["code"])
+                    if not 32 <= code <= 348 or e.get("action") not in ("down", "up"):
+                        raise FakeOpError("bad_request", f"events[{i}] key")
+                    if e["action"] == "down":
+                        if (code == 67 and 292 in held) or (code == 292 and 67 in held):
+                            raise FakeOpError("denied", "F3+C (debug crash) is refused")
+                        if code in self.DENY_CHAT or code == self.DENY_FULLSCREEN:
+                            raise FakeOpError("denied", f"key {code} is refused")
+                        held.add(code)
+                    else:
+                        held.discard(code)
+            for e in evs:
+                if e["t"] == "key":
+                    (self.keys.add if e["action"] == "down" else self.keys.discard)(int(e["code"]))
+                elif e["t"] == "button":
+                    (self.buttons.add if e["action"] == "down" else self.buttons.discard)(int(e["button"]))
+                self.applied.append(dict(e))
+            return {"accepted": len(evs), "seq": a.get("seq"), "queued": 0}
+
+        def heartbeat(c: FakeOpContext, a: dict[str, Any]) -> dict[str, Any]:
+            self._check(c, a, need_engaged=False)
+            self.heartbeats += 1
+            if self.phase == "engaged":
+                listed_k, listed_b = set(a.get("held") or []), set(a.get("held_buttons") or [])
+                for k in sorted(self.keys - listed_k):
+                    self.keys.discard(k)
+                    self.applied.append({"t": "key", "code": k, "action": "up", "reconciled": True})
+                for b in sorted(self.buttons - listed_b):
+                    self.buttons.discard(b)
+                    self.applied.append({"t": "button", "button": b, "action": "up", "reconciled": True})
+            return self.status()
+
+        def release_all(c: FakeOpContext, a: dict[str, Any]) -> dict[str, Any]:
+            held = self._release("client: " + str(a.get("reason", "release_all")))
+            return {"released": held, "phase": self.phase}
+
+        def disengage(c: FakeOpContext, a: dict[str, Any]) -> dict[str, Any]:
+            if self.phase == "idle":
+                return {"disengaged": False, "phase": "idle"}
+            self._check(c, a, need_engaged=False)
+            self.disengage("client")
+            return {"disengaged": True, "phase": "idle"}
+
+        h["input.engage"] = engage
+        h["input.events"] = events
+        h["input.heartbeat"] = heartbeat
+        h["input.release_all"] = release_all
+        h["input.disengage"] = disengage
+        h["input.status"] = lambda c, a: self.status()
 
 
 def practice_rulesets() -> dict[str, Ruleset]:

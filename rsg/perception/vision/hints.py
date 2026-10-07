@@ -24,6 +24,8 @@ configured default is flagged ``fov_assumed`` and every detection carries the ta
     perception.exclude_rects  [(x, y, w, h), ...]  overlay regions to ignore (F3 text, HUD, chat)
     perception.sneaking       bool    the body holds the sneak key (camera at the sneaking eye height)
     perception.debug_screen   bool    the F3 debug screen is shown (the axis gizmo replaces the crosshair)
+    perception.lava_cells     [(x, y, z), ...]  lava cells read on the F3 "Targeted Fluid" line this visit
+                              (exact; set only while the facing is valid and the player is still)
 """
 
 from __future__ import annotations
@@ -45,6 +47,7 @@ META_SCENE_VISIBLE = "perception.scene_visible"
 META_EXCLUDE = "perception.exclude_rects"
 META_SNEAKING = "perception.sneaking"
 META_DEBUG_SCREEN = "perception.debug_screen"
+META_LAVA_CELLS = "perception.lava_cells"
 
 
 @dataclass(frozen=True)
@@ -62,6 +65,7 @@ class ViewHints:
     sneaking: bool | None = None  # None: unknown -> hazard distances use the smaller (sneaking) eye height
     debug_screen: bool | None = None  # None: unknown -> the F3 axis gizmo region is masked for coloured lines
     fov_assumed: bool = False  # True when fov_deg is a configured default, not a per-frame value
+    lava_cells: tuple[tuple[int, int, int], ...] = ()  # F3-verified lava cells (targeted fluid), most recent first
 
     def with_(self, **kw: Any) -> "ViewHints":
         return replace(self, **kw)
@@ -97,6 +101,14 @@ def _dim(v: Any) -> Dimension | None:
     return Dimension(str(v))
 
 
+def _cell(v: Any) -> tuple[int, int, int]:
+    if hasattr(v, "x") and hasattr(v, "y") and hasattr(v, "z"):
+        return (int(v.x), int(v.y), int(v.z))
+    if isinstance(v, (tuple, list)) and len(v) == 3:
+        return (int(v[0]), int(v[1]), int(v[2]))
+    raise TypeError(f"{META_LAVA_CELLS} entries must be a block position or (x, y, z), got {type(v).__name__}")
+
+
 def hints_from_frame(frame: Frame | None, defaults: ViewHints | None = None) -> ViewHints:
     """Merge ``defaults`` with the ``perception.*`` keys of ``frame.meta`` (meta wins)."""
     base = defaults or ViewHints()
@@ -117,6 +129,7 @@ def hints_from_frame(frame: Frame | None, defaults: ViewHints | None = None) -> 
         sneaking=bool(m[META_SNEAKING]) if m.get(META_SNEAKING) is not None else base.sneaking,
         debug_screen=bool(m[META_DEBUG_SCREEN]) if m.get(META_DEBUG_SCREEN) is not None else base.debug_screen,
         fov_assumed=False if fov_in_meta else base.fov_assumed,
+        lava_cells=tuple(_cell(c) for c in m[META_LAVA_CELLS]) if m.get(META_LAVA_CELLS) else base.lava_cells,
     )
 
 

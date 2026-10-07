@@ -3,7 +3,7 @@
 import pytest
 
 from rsg.core.errors import NotConfigured
-from rsg.core.knowledge import FactBase
+from rsg.core.knowledge import FactBase, FactStatus
 from rsg.skills.survival import CONFIG_EXTRA_KEY, SurvivalConfig, SurvivalFacts
 
 
@@ -15,7 +15,15 @@ def test_facts_resolve_through_the_fact_base(full_facts):
     assert f.first_outdoor_spawn == 13000
     assert f.sleep_ticks == 100 and f.refusal_box == (8.0, 5.0)
     assert f.regen_min_hunger == 18 and f.max_hunger == 20 and f.max_health == 20.0
-    assert f.respawn_needs_message is True  # untested fact: the policy is to read the message
+    # bed.daytime_click_sets_spawn: V08 validated it (true: a daytime click set the spawn and the
+    # player respawned at the bed in 5 worlds), so the message is no longer what the respawn point
+    # rests on. The skills still read it (it only changes the reported basis).
+    if full_facts.effective_status("bed.daytime_click_sets_spawn") is FactStatus.VALIDATED:
+        assert full_facts.value("bed.daytime_click_sets_spawn").value is True
+        assert f.respawn_needs_message is False
+    else:
+        assert f.respawn_needs_message is True
+    assert SurvivalFacts(FactBase.load_core()).respawn_needs_message is True  # untested (no overlay): read the message
     assert f.lava_destroys_items and f.void_deletes_items and f.corner_hits
     assert f.speed_bps("walk") == pytest.approx(4.317) and f.block_reach > 4.0
     assert "items.despawn_ticks_loaded" in f.used_ids

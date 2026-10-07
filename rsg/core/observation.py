@@ -239,6 +239,7 @@ class ScreenState(BaseModel):
     recipe_book_open: bool | None = None
     widgets: dict[str, ScreenRect] = Field(default_factory=dict)  # namespaced widget id -> rect
     title: GameText | None = None
+    values: dict[str, str] = Field(default_factory=dict)  # option widget id -> the value part of its "Name: value" label, as displayed (data)
 
 
 class Detection(BaseModel):
@@ -292,6 +293,20 @@ class Subtitle(BaseModel):
     key: str | None = None  # normalised sound event, e.g. "entity.creeper.primed"
     direction: SubtitleDirection = SubtitleDirection.NONE
     age_s: float | None = None
+
+    def matches_key(self, key: str) -> bool:
+        """Does this line carry ``key``, in either form? Pixel perception and the state body emit
+        the stem (``entity.creeper.primed``), the sim and the alarm table / safety constants use
+        the language key (``subtitles.entity.creeper.primed``): both forms match both."""
+        return self.key is not None and subtitle_key_stem(self.key) == subtitle_key_stem(key)
+
+
+SUBTITLE_KEY_PREFIX = "subtitles."
+
+
+def subtitle_key_stem(key: str) -> str:
+    """``subtitles.entity.creeper.primed`` -> ``entity.creeper.primed`` (idempotent; other keys unchanged)."""
+    return key[len(SUBTITLE_KEY_PREFIX) :] if key.startswith(SUBTITLE_KEY_PREFIX) else key
 
 
 class ChatKind(StrEnum):
@@ -451,6 +466,10 @@ class Observation(BaseModel):
     body_kind: str
     readings: dict[ObsChannel, Reading[Any]]
     extras: dict[str, Reading[Any]] = Field(default_factory=dict)
+    hazard_source: "Observation | None" = Field(default=None, exclude=True, repr=False)
+    """The motor fast path (``PixelBody.capture_motor``): the earlier full observation the HAZARDS
+    and other slow channels were read from, with its own F3 pose (a coverage is geometry of THAT
+    frame's view). None: every reading came from this observation's own frame."""
 
     @field_validator("extras")
     @classmethod

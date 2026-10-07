@@ -66,6 +66,19 @@ async def test_walk_to_reaches_the_target_and_never_sprints(rig, tier):
     assert res.evidence[0].summary.startswith("at ")
 
 
+@pytest.mark.parametrize("lag", [2, 6])
+async def test_walk_waits_on_the_live_clock_when_captures_lag(rig, lag):
+    """Regression (DEBT P0-2 b, 2026-10-07): a lagged capture is stamped a few ticks in the past, so
+    the poll measured "elapsed" across two clocks, never waited, and the paused world never moved:
+    3000 cycles in 3 ticks, then motor.no_progress on every 1-block walk (threat sweep, lag 2-6)."""
+    w = flat_world(seed=1)
+    w.config.perception_lag_ticks = (lag, lag)
+    r = await rig(w)
+    res = await r.m.move.walk_to((r.player.x + 1.0, r.player.z), 0.3)
+    assert res.ok, res
+    assert res.data["gait_metrics"]["cycles"] < 100, res.data["gait_metrics"]
+
+
 async def test_walk_stops_before_lava(rig):
     w = flat_world(seed=2)
     fill(w, -3, 69, 4, 3, 69, 5, "minecraft:lava")
@@ -104,11 +117,31 @@ async def test_walk_jumps_a_step_but_is_blocked_by_a_wall(rig):
     fill(w, -3, 70, 3, 3, 70, 3, "minecraft:stone")  # a 1-high step
     fill(w, -3, 70, 7, 3, 71, 8, "minecraft:stone")  # a 2-high wall behind it
     r = await rig(w)
-    res = await r.m.move.walk_to((0.5, 4.5), 0.3)
+    res = await r.m.move.walk_to((0.5, 3.5), 0.3)  # onto the step (the target on top of it)
     assert res.ok, res
     assert r.player.y == 71.0
+    assert res.data["gait_metrics"]["jumps"] == res.data["gait_metrics"]["step_jumps"] == 1
     res = await r.m.move.walk_to((0.5, 10.5), 0.3)
     assert not res.ok and res.reason == "motor.blocked"
+
+
+async def test_walk_with_unknown_hazards_sneak_jumps_a_step_but_not_a_wall(rig):
+    """Regression (live PixelBody run 2026-10-06, no detector => hazards UNKNOWN => every walk
+    sneaks): walk_to never jumped while sneaking, so a 1-high step blocked every walk. A step
+    confirmed by the F3 ground probe is now jumped with sneak held; a 2-high wall still blocks."""
+    w = flat_world(seed=5, perception_dropout={"hazards": 1.0})
+    fill(w, -3, 70, 3, 3, 70, 3, "minecraft:stone")  # a 1-high step
+    fill(w, -3, 70, 7, 3, 71, 8, "minecraft:stone")  # a 2-high wall behind it
+    r = await rig(w)
+    res = await r.m.move.walk_to((0.5, 4.5), 0.35)
+    assert res.ok, res
+    assert res.data["gait_metrics"]["step_jumps"] >= 1 and r.player.z > 4.1  # over the step (and down its far side)
+    res = await r.m.move.walk_to((0.5, 10.5), 0.35)
+    assert not res.ok and res.reason == "motor.blocked"
+    # the sneak (hazards unknown) no longer pins the player on the step's edge: the floor one block
+    # down was confirmed by the probe, so the walk steps down and stops at the 2-high wall
+    assert r.player.y == 70.0 and r.player.z < 7.0
+    assert res.data["gait_metrics"]["jumps"] == res.data["gait_metrics"]["step_jumps"]
 
 
 async def test_staircase_down_reaches_the_target_without_digging_underfoot(rig):
@@ -147,6 +180,30 @@ async def test_staircase_down_stops_on_lava(rig):
     assert not res.ok and res.reason in ("motor.lava_exposed", "motor.lava_ahead")
     assert r.player.health == 20 and r.player.fire_ticks == 0
 
+
+
+@pytest.mark.parametrize("flowing", [False, True])
+async def test_staircase_down_stops_on_water(rig, flowing):
+    """S1b (live, 2026-10-07): the staircase stopped for lava and air but dug on into a flooded channel
+    and got trapped. Water in the front column (a source, or the flowing end of a channel) now stops it,
+    before the feet go in."""
+    from rsg.bodies.sim.testkit import run_until
+
+    w = flat_world(seed=8)
+    fill(w, -6, 45, -6, 6, 69, 14, "minecraft:stone")
+    if flowing:
+        fill(w, 0, 66, 4, 0, 66, 7, "minecraft:air")  # a channel fed from z 7: flowing water at z 4-6
+        set_block(w, 0, 66, 7, "minecraft:water")
+        run_until(w, lambda: False, 200)
+        assert w.store(w.player.dim).get_meta(0, 66, 4) > 0
+    else:
+        set_block(w, 0, 66, 4, "minecraft:water")
+    give(w, (PICK, 1))
+    r = await rig(w)
+    res = await r.m.move.staircase_down(55, "south", tool=PICK)
+    assert not res.ok and res.reason == "motor.water_ahead", res
+    assert res.data["water"] == [(0, 66, 4)] and res.partial
+    assert r.player.y > 66.0
 
 async def test_staircase_up_climbs_without_breaking_overhead(rig):
     w = flat_world(seed=9)

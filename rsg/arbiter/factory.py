@@ -1,7 +1,11 @@
 """``build_arbiter(kind, settings, ruleset, bus)``: the runner's route to an arbiter (core.registry.ARBITER_FACTORY).
 
 * ``kind`` accepts an :class:`ArbiterKind`, the ``models.arbiter`` setting values
-  (``coded`` / ``jev`` / ``openjev`` / ``random``) or ``None`` (use ``models.arbiter``).
+  (``coded`` / ``jev`` / ``openjev`` / ``random`` / ``llm``) or ``None`` (use ``models.arbiter``).
+* ``llm`` builds :class:`~rsg.arbiter.llm_arbiter.LlmArbiter` over ``llm_client`` (any
+  ``rsg.llm`` client) or the provider named by ``models.llm_arbiter.provider`` (default
+  ``models.strategist_provider``). It refuses the realtime tier unless
+  ``models.llm_arbiter.allow_realtime`` is set (``NotConfigured``).
 * An unconfigured decision model raises ``NotConfigured`` after publishing
   ``NotConfiguredEncountered``; the runner keeps the coded scheduler (the supervisor's
   fallback) and never fabricates a decision.
@@ -15,7 +19,7 @@
   other slot, the motor base in particular, raises ``ContractViolation`` (RC-S11).
 """
 
-from typing import Mapping
+from typing import Any, Callable, Mapping
 
 import httpx
 
@@ -28,14 +32,17 @@ from rsg.core.knowledge import FactBase
 from rsg.core.latency import Layer, LatencyMonitor
 from rsg.core.ruleset import Ruleset
 from rsg.core.skill import SkillRegistry
+from rsg.llm.limits import UsageLimitLatch
 
 from .base import ArbiterUnavailable, CallBuilder, CallPolicy, RiskPolicySource
 from .coded import CodedScheduler, CodedSchedulerConfig
 from .decision_model import DecisionModelConfig
 from .jev import JevArbiter, jev_availability
+from .llm_arbiter import ARBITER_LABEL, LLM_ARBITER_KIND, LlmArbiter, LlmArbiterConfig, LlmClientFactory, PhaseCardSource, llm_arbiter_availability
 from .openjev import OpenJevArbiter, openjev_availability
 from .random_arbiter import RandomArbiter, seed_from_run_id
 from .text_state import TextStateRenderer
+from .vision_input import FrameImageConfig
 
 _KIND_ALIASES: dict[str, ArbiterKind] = {
     "coded": ArbiterKind.CODED,
@@ -44,6 +51,15 @@ _KIND_ALIASES: dict[str, ArbiterKind] = {
     "openjev": ArbiterKind.OPENJEV,
     "random": ArbiterKind.RANDOM,
 }
+
+
+def is_llm_kind(value: ArbiterKind | str | None) -> bool:
+    """``models.arbiter: llm`` (core has no ``ArbiterKind.LLM`` yet; see core change request 6)."""
+    if value is None:
+        return False
+    if isinstance(value, ArbiterKind):
+        return value.value == ARBITER_LABEL
+    return str(value).strip().lower() == ARBITER_LABEL
 
 
 def arbiter_kind(value: ArbiterKind | str) -> ArbiterKind:
@@ -67,6 +83,8 @@ def arbiter_availability(
 
     With ``ruleset``, decision models report UNAVAILABLE for a role without the LLM channel.
     """
+    if is_llm_kind(kind):
+        return llm_arbiter_availability(settings, env, ruleset)
     k = arbiter_kind(kind)
     if k is ArbiterKind.JEV_HOSTED:
         return jev_availability(settings, env, ruleset)
@@ -93,9 +111,20 @@ def build_arbiter(
     transport: httpx.AsyncBaseTransport | None = None,
     env: Mapping[str, str] | None = None,
     slot: Layer = Layer.ARBITER,
+    llm_client: object | None = None,
+    llm_client_factory: LlmClientFactory | None = None,
+    llm_config: LlmArbiterConfig | None = None,
+    phase_card: PhaseCardSource | None = None,
+    usage_meter: object | None = None,
+    frame_source: Callable[[], tuple[Any, float | None]] | None = None,
+    spotter: Callable[[], Any] | None = None,
+    image_config: FrameImageConfig | None = None,
+    limit_latch: UsageLimitLatch | None = None,
 ) -> Arbiter:
     """Build the arbiter of ``kind`` (see module docstring)."""
-    k = arbiter_kind(kind if kind is not None else settings.models.arbiter)
+    raw = kind if kind is not None else settings.models.arbiter
+    llm = is_llm_kind(raw)
+    k = LLM_ARBITER_KIND if llm else arbiter_kind(raw)
     if slot is not Layer.ARBITER:
         raise ContractViolation(
             f"arbiters live only in the tactic-arbiter slot, not {slot.value!r}: a Jev-style model never sits at the motor base (RC-S11)"
@@ -116,8 +145,29 @@ def build_arbiter(
             raise exc
         s = seed if seed is not None else seed_from_run_id(ruleset.run_id)
         return RandomArbiter(s, calls=calls, bus=bus, monitor=monitor, facts=facts)
-    builder = JevArbiter if k is ArbiterKind.JEV_HOSTED else OpenJevArbiter
     try:
+        if llm:
+            return LlmArbiter.from_settings(
+                settings,
+                ruleset,
+                bus,
+                env=env,
+                client=llm_client,  # type: ignore[arg-type]
+                client_factory=llm_client_factory,
+                config=llm_config,
+                renderer=renderer,
+                calls=calls,
+                monitor=monitor,
+                facts=facts,
+                phase_card=phase_card,
+                usage_meter=usage_meter,
+                safety_config=coded_config,
+                frame_source=frame_source,
+                spotter=spotter,
+                image_config=image_config,
+                limit_latch=limit_latch,
+            )
+        builder = JevArbiter if k is ArbiterKind.JEV_HOSTED else OpenJevArbiter
         return builder.from_settings(
             settings,
             ruleset,
@@ -136,8 +186,8 @@ def build_arbiter(
         raise
     except PrivilegedChannelForbidden as exc:
         if bus is not None:
-            bus.publish(ArbiterUnavailable(arbiter=k.value, reason="channel_forbidden", detail=str(exc)[:300]))
+            bus.publish(ArbiterUnavailable(arbiter=ARBITER_LABEL if llm else k.value, reason="channel_forbidden", detail=str(exc)[:300]))
         raise
 
 
-__all__ = ["arbiter_availability", "arbiter_kind", "build_arbiter"]
+__all__ = ["arbiter_availability", "arbiter_kind", "build_arbiter", "is_llm_kind"]

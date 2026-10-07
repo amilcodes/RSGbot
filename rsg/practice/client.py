@@ -15,6 +15,10 @@ COMMANDS               ``world.command``, ``scenario.start/stop/reset``, ``kit.a
                        ``validate.run/mark/abort``
 TEACHER_LABELS         ``labels.*`` and the ``labels`` channel
 SYNC_STEPPING          ``tick.*`` and the ``tick`` channel (minted only by TrainingMode)
+INPUT_MOD              ``input.*`` and the ``input`` channel: background input through the
+                       mod (TRAINING / VALIDATION; used by ``rsg.shell.mod_input``)
+FRAME_MOD              ``frame.status`` (the frames travel on the mod's frame socket, read
+                       by ``rsg.shell.mod_frames``; TRAINING / VALIDATION)
 SEED                   the world seed in results and pushes (redacted to ``None`` otherwise)
 =====================  ====================================================================
 
@@ -98,7 +102,7 @@ PushListener = Callable[[dict[str, Any]], Any]
 ProgressCallback = Callable[[dict[str, Any]], Any]
 Publish = Callable[[Event], Any]
 
-OPTIONAL_CHANNELS: frozenset[Channel] = frozenset({Channel.COMMANDS, Channel.TEACHER_LABELS, Channel.SYNC_STEPPING, Channel.SEED})
+OPTIONAL_CHANNELS: frozenset[Channel] = frozenset({Channel.COMMANDS, Channel.TEACHER_LABELS, Channel.SYNC_STEPPING, Channel.SEED, Channel.INPUT_MOD, Channel.FRAME_MOD})
 """Channels a client may additionally hold (each verified like the required one)."""
 
 HELLO_ROLES: frozenset[str] = frozenset({"validator", "trainer", "teacher", "evaluator", "reviewer"})
@@ -689,6 +693,36 @@ class PracticeOracleClient(PrivilegedAdapter):
                 result, in_text = redact_seed_text(result)
                 self.stats.redacted_seeds += in_text
         return result
+
+    def post(self, op: str, args: Mapping[str, Any] | None = None) -> "asyncio.Future[Any]":
+        """Send one op WITHOUT waiting (the remote-input event path, ``rsg.shell.mod_input``).
+
+        Authorised exactly like :meth:`request`; the line is written to the transport at once
+        (no drain), so posts keep their order relative to every other request on this session.
+        Returns the future of the ``result``; an error response sets the mapped error on it.
+        Must be called on the client's event loop thread while connected (never connects).
+        """
+        if op in ("hello", "subscribe", "unsubscribe", "bye"):
+            raise PracticeBadRequest("bad_request", f"{op} cannot be posted", op=op)
+        a = dict(args or {})
+        self._authorize(op, a)
+        conn = self._conn
+        if conn is None or conn.closed or conn.hello is None:
+            raise PracticeDisconnected("disconnected", "not connected (post never connects); call connect()", op=op)
+        rid = f"r{next(self._ids)}"
+        line = encode_request(rid, op, a)
+        if len(line) > self.config.mod_max_line_bytes:
+            raise PracticeBadRequest("bad_request", f"request line of {len(line)} bytes exceeds the mod's limit of {self.config.mod_max_line_bytes}", op=op)
+        fut: asyncio.Future[Any] = asyncio.get_running_loop().create_future()
+        self._pending[rid] = _Pending(op=op, future=fut)
+        try:
+            conn.writer.write(line)
+        except (ConnectionError, OSError) as exc:
+            self._pending.pop(rid, None)
+            raise PracticeDisconnected("disconnected", f"write failed: {exc}", op=op) from exc
+        self.stats.requests += 1
+        fut.add_done_callback(lambda f: f.cancelled() or f.exception())  # retrieved: a failure is read by the poster's callback
+        return fut
 
     async def call(self, op: str, args: Mapping[str, Any] | None = None, /, **kwargs: Any) -> Any:
         """``call(op, args)`` (training ``OracleSession``) or ``call(op, **args)`` (eval caller)."""

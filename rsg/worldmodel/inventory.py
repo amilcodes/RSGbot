@@ -194,6 +194,31 @@ class InventoryTracker:
                 out[c.key] = out.get(c.key, 0) + c.count
         return out
 
+    # -- declared start inventory (practice segments) -----------------------------------------------
+    def seed_declared(self, slots: Mapping[PlayerSlot, tuple[ItemKey, int] | None], evidence: Evidence, stamp: Stamp) -> dict[ItemKey, int]:
+        """Establish the inventory from an operator-declared start kit (a practice segment's
+        scenario kit, static data). It counts as a full read: every persistent slot not named is
+        empty. Refused (``EvidenceRequired``) where the evidence's provenance is not accepted, so
+        never in a ruleset run (declared state is not an observation there)."""
+        unknown = [s for s in slots if s not in PERSISTENT_SLOTS]
+        if unknown:
+            raise ValueError(f"unknown player slots in the declared kit: {unknown}")
+        contents: dict[PlayerSlot, SlotContent] = {}
+        for s in PERSISTENT_SLOTS:
+            v = slots.get(s)
+            contents[s] = EMPTY if v is None or v[1] <= 0 else SlotContent(v[0], int(v[1]))
+        counts: dict[ItemKey, int] = {}
+        for c in contents.values():
+            if c.key is not None:
+                counts[c.key] = counts.get(c.key, 0) + c.count
+        self._ledger.commit_full(counts, [evidence], key=self._key, stamp=stamp)
+        self.stats["full_commits"] += 1
+        self._slots = contents
+        self._floating = set()
+        self._changes.clear()
+        self._publish(LedgerCommitted(ledger="inventory", detail=f"declared start kit ({len(counts)} kinds) from {evidence.source}"))
+        return counts
+
     # -- pending bookkeeping -------------------------------------------------------------------------
     def note_pending(self, now: Stamp) -> None:
         """Record baselines for newly proposed deltas; resolve ones already explained by a read."""

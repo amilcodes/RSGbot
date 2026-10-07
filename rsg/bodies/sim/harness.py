@@ -109,6 +109,15 @@ class SimHarness:
     def metrics(self) -> dict[str, Any]:
         return self.scenario.metrics(self.world) if self.scenario else {}
 
+    def profile_extras(self) -> dict[str, Any]:
+        """The simulated client as the run's client profile (``extras["client_profile"]``): the
+        motor converts pixels to angles with its FOV and window size (rsg.motor.fov), so they must
+        be the simulator's, not the ruleset profiles' Quake Pro default."""
+        from rsg.core.config import ClientSettingsProfile
+
+        cfg = self.world.config
+        return {"client_profile": ClientSettingsProfile(fov_normal=int(round(cfg.fov)), window_width=int(cfg.window[0]), window_height=int(cfg.window[1]), gui_scale=int(cfg.gui_scale), render_distance=int(cfg.render_distance))}
+
     async def context(self, call: SkillCall, priority: Priority = Priority.SKILL, **extras: Any) -> tuple[SkillContext, Lease]:
         lease = await self.lock.acquire(f"skill:{call.skill}", priority)
         ctx = SkillContext(
@@ -124,7 +133,7 @@ class SimHarness:
             predicates=self.predicates,
             ruleset=self.ruleset,
             cancel=CancellationToken(),
-            extras={**self.extras, **extras},
+            extras={**self.profile_extras(), **self.extras, **extras},
         )
         return ctx, lease
 

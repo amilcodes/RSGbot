@@ -17,6 +17,7 @@ Skills (phase card ``overworld_kit``; routes ``overworld.structure_start`` and
     overworld.craft_kit             the goal-graph kit: recipe book first, manual fallback, stations placed
     overworld.gather                one raw material in view (logs, stone, ores, gravel, hay)
     overworld.enderman_cell_hunt    night pearl fallback from a 2-high roofed cell (look_at_enderman exception)
+    overworld.walk_to               walk to a surface (x, z): the continuous gait, no digging (bench W1)
 
 The portal set piece is :mod:`rsg.skills.portal`. Building blocks: :mod:`.triage` (pure decision
 tree), :mod:`.common` (verified looking, walking, breaking and looting), :class:`PillarTracker`
@@ -42,6 +43,7 @@ from .structures import BURIED_TREASURE, LOOT_SHIPWRECK, RUINED_PORTAL_LOOK
 from .survey import SPAWN_SURVEY
 from .triage import Sighting, StartOption, TriageResult, rank_starts
 from .village import LOOT_VILLAGE
+from .walk import WALK_TO
 
 OVERWORLD_SKILLS: tuple[FieldSkill, ...] = (
     SPAWN_SURVEY,
@@ -55,6 +57,7 @@ OVERWORLD_SKILLS: tuple[FieldSkill, ...] = (
     CRAFT_KIT,
     GATHER,
     ENDERMAN_CELL_HUNT,
+    WALK_TO,
 )
 OVERWORLD_SKILL_NAMES: tuple[str, ...] = tuple(s.spec.name for s in OVERWORLD_SKILLS)
 

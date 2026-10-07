@@ -7,6 +7,7 @@
     bossbar.BossBarSource   boss bar name + fraction (dragon HP via dragon_hp)
     death.DeathSource       death screen title + message -> DeathInfo
     factory                 build_overlay_sources / overlay_sources_from_settings
+    geometry                FrameGeometry, GeometryState: one capture-geometry decision per frame (shared with HUD / GUI)
     synth                   synthetic overlay screens (tests, calibration probes)
 
 All sources use provenance PIXEL_OVERLAY and share one :class:`OverlayContext`.
@@ -26,7 +27,8 @@ from .chat import (
     classify_death,
 )
 from .death import DeathScreenReader, DeathSource
-from .f3 import BastionCheck, F3Lines, F3Parse, F3Reader, F3Source, TextLine, bastion_check, lines_from_strings, parse_f3
+from .f3 import BastionCheck, DimEndProof, F3Lines, F3Parse, F3Reader, F3Source, TextLine, bastion_check, lines_from_strings, parse_f3
+from .geometry import FrameGeometry, GeometryState, shared_geometry_state
 from .factory import build_overlay_sources, overlay_context_from_settings, overlay_sources_from_settings, sound_events_from_jar
 from .pie import PieLegend, PieReader, PieSource, SpawnerSignal, parse_pie, spawner_signal
 from .subtitles import SoundEventIndex, SubtitleLine, SubtitleReader, SubtitleSource, normalise_subtitle_key
@@ -41,9 +43,12 @@ __all__ = [
     "ChatReader",
     "ChatSource",
     "DRAGON_NAME_KEY",
+    "DimEndProof",
     "DeathScreenReader",
     "DeathSource",
     "F3Lines",
+    "FrameGeometry",
+    "GeometryState",
     "LANG_SOURCE_PREFIX",
     "F3Parse",
     "F3Reader",
@@ -73,6 +78,7 @@ __all__ = [
     "overlay_sources_from_settings",
     "parse_f3",
     "parse_pie",
+    "shared_geometry_state",
     "sound_events_from_jar",
     "spawner_signal",
 ]

@@ -75,6 +75,7 @@ def test_probe_points_walk_the_quadrants_in_order():
     steps = [math.dist(a[1], b[1]) for a, b in zip(pts, pts[1:])]
     assert max(steps) <= 100.0 + 1e-6
     assert len(probe_points((0.0, 0.0), quads, 100.0, max_points=4)) == 4
+    assert probe_points((0.0, 0.0), quads, 100.0, max_points=1) == [("start", (0.0, 0.0))]
 
 
 def test_step_out_moves_one_region_away_from_the_entry():

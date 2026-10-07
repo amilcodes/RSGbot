@@ -146,6 +146,136 @@ class SurvivalConfig(BaseModel):
     """Retreat from a creeper only heard (hiss, no detection) for this many fuse times (fact
     ``creeper.fuse``)."""
 
+    # -- threat response (survival.threat_response, check six, fight skills) ---------------
+    check_six_max_steps: int = Field(4, ge=1, le=8)
+    """Yaw steps of the look-around (each at most ``check_six_step_deg``; a reversal is two)."""
+    check_six_step_deg: float = Field(90.0, gt=0.0, le=90.0)
+    check_six_fov_margin_deg: float = Field(10.0, ge=0.0, le=30.0)
+    """Bearings this close to the edge of the view are not counted as looked at."""
+    check_six_bearing_arc_deg: float = Field(30.0, gt=0.0, le=90.0)
+    """A hypothesis this narrow (nothing seen) is reported as a bearing only."""
+    check_six_scan_pitch_deg: float = Field(10.0, ge=-30.0, le=40.0)
+    """Pitch of the look-around steps (slightly down: a mob a block or two away has its centre
+    below eye level)."""
+    check_six_close_pitch_deg: float = Field(45.0, ge=0.0, le=70.0)
+    """Pitch once health dropped during the search (contact: the mob is right next to the player)."""
+    check_six_rear_check_blocks: float = Field(8.0, gt=0.0)
+    """Seen at once at least this far: look behind once (two steps) to count the others."""
+    check_six_contact_steps: int = Field(4, ge=1, le=8)
+    """Extra look steps after contact."""
+    check_six_look_up_deg: float = Field(40.0, ge=0.0, le=80.0)
+    check_six_look_down_deg: float = Field(35.0, ge=0.0, le=80.0)
+    check_six_face_tol_deg: float = Field(10.0, gt=0.0, le=30.0)
+    plug_layers: int = Field(2, ge=1, le=3)
+    """Layers of a tunnel plug or a wall (MC-2310: one block lets corner hits through)."""
+    plug_min_gap_blocks: float = Field(2.5, ge=1.5)
+    """A plug cell is placed only when the mob is at least this far (it must not stand in the cell)."""
+    threat_listen_s: float = Field(10.0, ge=1.0, le=60.0)
+    """Sealed or plugged: this long without the class's sound (and without damage) resolves the threat."""
+    threat_seal_max_s: float = Field(60.0, ge=10.0, le=600.0)
+    """Longest wait for silence behind a seal; still heard then (and no damage): stay sealed and return."""
+    blind_settle_s: float = Field(8.0, ge=1.0, le=60.0)
+    """Detections unknown: a shield wall that has taken no hit for this long stops and the player seals in
+    (pocket or box): quiet cannot be read without detections, and the shield alone never ends it."""
+    tunnel_flee_ticks: int = Field(30, ge=0, le=100)
+    """1-wide tunnel, threat not localised: a plug that will not take a block has the threat in it. Sprint
+    this long the other way (a zombie falls about 4 blocks behind), then plug toward it and behind,
+    instead of closing the other end first and leaving the player in a dead end with the mob."""
+    threat_walled_quiet_s: float = Field(120.0, ge=0.0, le=600.0)
+    """Quiet window asked of the supervisor after a mob was walled off (it may keep groaning behind the wall)."""
+    threat_no_damage_s: float = Field(5.0, ge=1.0, le=30.0)
+    """Health must not drop for this long after a plug or wall for it to count."""
+    threat_stale_hit_s: float = Field(30.0, ge=5.0, le=600.0)
+    """A bare hit cue (no class, no subtitle) at least this old, with no health lost since and no hostile
+    line on an OK subtitle reading, is answered "no threat" at once (row T3s): the supervisor re-offers an
+    alarm's cue after a response ends, and a melee mob would have hit again long before (I1 2026-10-07:
+    the same cue re-run three times, 120 s each)."""
+    threat_engaged_radius_blocks: float = Field(6.0, gt=0.0)
+    """Mobs this close count as engaged (the risk policy caps how many may be at once)."""
+    threat_reopen_box: bool = True
+    """Reopen a box shelter once the threat is resolved (never at night on the surface)."""
+    shelter_lava_gap_blocks: float = Field(4.0, ge=2.0, le=8.0)
+    """Before boxing in beside lava: back off until visible lava is this far (cell gap), so no wall, floor
+    or interior cell of the box is lava."""
+    pocket_depth_blocks: int = Field(3, ge=3, le=6)
+    """A refuge dug 1-wide into a wall: this deep, then the way in plugged ``plug_layers`` thick behind."""
+    pocket_avoid_half_angle_deg: float = Field(60.0, ge=30.0, le=90.0)
+    """A pocket's wall is never within this angle of the threat's bearing or of the nearest lava."""
+    pocket_max_wall_blocks: float = Field(16.0, gt=0.0, le=20.0)
+    """A wall for a pocket is looked for this far (the F3 targeted block reaches 20)."""
+    tunnel_retreat_cells: int = Field(2, ge=1, le=6)
+    """Hoglin in a 1-wide tunnel: cells to back off beyond its 1.9-block reach before plugging."""
+    axes: tuple[str, ...] = (
+        "minecraft:netherite_axe",
+        "minecraft:diamond_axe",
+        "minecraft:iron_axe",
+        "minecraft:stone_axe",
+        "minecraft:golden_axe",
+        "minecraft:wooden_axe",
+    )
+    """Weapons, best first: an axe only, never a sword (``gate.weapon.no_sword``)."""
+    fight_max_s: float = Field(60.0, ge=5.0, le=300.0)
+    fight_shield_beyond_blocks: float = Field(1.5, ge=0.0)
+    """Shield up while the target is farther than the entity reach plus this (it is still closing in)."""
+    fight_guard_cone_deg: float = Field(12.0, gt=0.0, le=30.0)
+    """A piglin, zombified piglin, enderman or golem this close to the line of a swing refuses it."""
+    fight_aim_tol_deg: float = Field(8.0, gt=0.0, le=20.0)
+    fight_regroup_spread_deg: float = Field(120.0, ge=60.0, le=180.0)
+    """Two engaged mobs this far apart in bearing: step across their line so both face the shield."""
+    fight_regroup_blocks: float = Field(3.5, gt=0.0, le=8.0)
+    fight_max_regroups: int = Field(2, ge=0, le=6)
+    fight_cooldown_full: float = Field(0.95, gt=0.5, le=1.0)
+    fight_blow_rhythm_ticks: int = Field(20, ge=0, le=60)
+    """Counter-timing behind the shield: a melee mob strikes once per this many ticks (the 1.16
+    melee attack goal's 20-tick interval; engineering value, unverified per mob). With the shield up
+    and a blow just taken or blocked, the swing waits for the window right after the next blow, so
+    the shield is back up and blocking (``shield.raise_delay_s``) before the one after. 0: swing as
+    soon as the cooldown is full."""
+    fight_blow_rhythm_by_class: dict[str, int] = Field(default_factory=lambda: {"slime": 0, "magma_cube": 0, "silverfish": 0})
+    """Per-class attack rhythm overriding ``fight_blow_rhythm_ticks`` (0: no counter-timing; a cube's
+    contact damage comes every 10 ticks, too fast to time a swing between)."""
+    fight_counter_margin_ticks: int = Field(6, ge=0, le=20)
+    """Ticks a swing plus the shield's re-raise take (look, attack, re-raise) beyond the raise delay:
+    the counter window is ``fight_blow_rhythm_ticks - raise delay - this`` ticks after a blow."""
+    shield_wall_clear_blocks: float = Field(4.0, gt=0.0)
+    """Shield wall: no threat this close (and none heard) for the quiet time ends it."""
+    shield_wall_reaim_deg: float = Field(15.0, gt=0.0, le=60.0)
+    shooter_wait_s: float = Field(10.0, ge=1.0, le=60.0)
+    """A shooter heard but not seen: shield toward the sound this long waiting for it to show itself."""
+    shield_wall_reacquire_reads: int = Field(3, ge=1, le=20)
+    """Shield wall: the threat out of view this many reads in a row (or a hit through): look round for it."""
+    close_fight_min_health: float = Field(6.0, ge=4.0, le=20.0)
+    """The close-contact exception (threat table T4/T16): ONE fightable mob already on top of the player,
+    localised, a shield held, Easy, no hazard near, is fought behind the shield down to this health (walking
+    away only gives it free hits); below it, the shield only. Every other fight aborts at the risk policy's
+    ``retreat_health_hp``."""
+    creeper_shield_blocks: float = Field(5.0, gt=0.0)
+    """A creeper this close (or hissing): the shield toward it through the fuse instead of running."""
+    creeper_shield_min_blocks: float = Field(0.6, gt=0.0)
+    """Closer than this (or above the player) the shield's front half-plane may not cover the blast: run."""
+    creeper_unseen_bolt_ticks: int = Field(2, ge=0, le=40)
+    """A hissing creeper not in view (on top of or right behind the player): sprint this long (0: not at
+    all), then turn toward where the arrow puts it and shield. A fall shortens its fuse to under a second
+    and the shield needs ``shield.raise_delay_s``: two ticks open a gap the shield half-plane covers."""
+    close_threat_blocks: float = Field(4.5, gt=0.0)
+    """A threat this close (or a hit taken) leaves no time to build: fight, pillar or shield instead."""
+    pillar_min_gap_blocks: float = Field(3.0, gt=0.0)
+    """Pillaring needs the nearest melee mob at least this far (a hit mid-jump knocks the player off)."""
+    hoglin_pillar_min_blocks: float = Field(6.0, gt=0.0)
+    """A hoglin closes fast: pillar only when it is at least this far (a hit mid-pillar launches the player)."""
+    hoglin_fight_min_health: float = Field(12.0, ge=6.0, le=20.0)
+    """Last resort against a hoglin on top of the player (no tunnel, fungus, pillar or pocket): a shielded
+    fight on flat ground with no lava or edge within the wider hoglin margin, only above this health."""
+    hoglin_hazard_extra_blocks: float = Field(4.0, ge=0.0, le=10.0)
+    """The hoglin last-resort fight needs lava and edges this much farther than an ordinary fight's margin
+    (``lava_avoid_margin_blocks`` + 1, ``edge_sneak_margin_blocks`` + 1): its throw carries the player."""
+    fire_res_contact_min_health: float = Field(14.0, ge=4.0, le=20.0)
+    """Beside lava with a mob in contact, fire resistance is drunk (shield down for 32+ ticks) only above
+    this health; below it the shield stays up."""
+    pillar_watch_s: float = Field(20.0, ge=1.0, le=300.0)
+    """Pillar refuge: how long to stand on the pillar watching once nothing is in reach."""
+    fire_resistance_variant: str = "fire_resistance"
+
     # -- beds and respawn ------------------------------------------------------------------
     base_max_blocks: float = Field(8.0, gt=0.0)
     """Bed and chests are placed within this distance of the base anchor (phases.yaml uses 8)."""

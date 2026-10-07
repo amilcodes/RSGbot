@@ -44,7 +44,7 @@ async def sweep_for_lava(run: FieldRun, *, pitches: tuple[float, ...], step_deg:
     for pitch in pitches:
         for off in offsets:
             yaw = wrap_degrees(base + off)
-            r = await run.m.aim.look_to(Facing(yaw, pitch), tol_deg=3.0, stepping=False)
+            r = await run.m.aim.look_to(Facing(yaw, pitch), tol_deg=3.0, stepping=None)
             if not r.ok and r.reason in ("core.death", "motor.f3_unreadable"):
                 run.keep(r)
             s = await run.snap(F3, HAZARDS)

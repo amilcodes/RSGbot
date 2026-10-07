@@ -45,6 +45,11 @@ class OverworldConfig(BaseModel):
     and sweep again; never above the voluntary-drop limit (the player steps off afterwards)."""
     survey_min_confidence: float = Field(0.5, ge=0.0, le=1.0)
     """Detections below this confidence are recorded as hints only (not as structures)."""
+    survey_blind_abort_captures: int = Field(3, ge=0, le=64)
+    """Stop the look early when this many captures in a row, with none readable yet, had the
+    detection channel unreadable (0 disables): a channel that is structurally unreadable (no
+    detector weights: classical CV is capped below the snapshot confidence floor) would
+    otherwise burn the whole look box, ~12 s IGT at every spawn (live S1 2026-10-07)."""
     survey_max_blind_share: float = Field(0.25, ge=0.0, lt=1.0)
     """Largest share of survey captures with the detection channel unreadable for which the
     survey still reports its ranking; above it the survey fails closed
@@ -164,7 +169,21 @@ class OverworldConfig(BaseModel):
 
     # -- crafting -------------------------------------------------------------------------------------------------
     craft_max_steps: int = Field(40, ge=1)
+    craft_max_passes: int = Field(16, ge=1, le=64)
+    """Plan, run the first runnable step, re-read the inventory and re-plan, at most this often."""
     gather_logs_radius_blocks: float = Field(24.0, gt=0.0)
+    gather_any_wood: bool = True
+    """A log gather step accepts any Overworld wood (the plan names oak; the goal graph then plans
+    the held wood's planks). Live 2026-10-06: spawns stand among birch / spruce as often as oak."""
+    explore_legs: int = Field(6, ge=0, le=20)
+    """When nothing of a gather source is in view, walk this many legs and look again."""
+    explore_leg_blocks: float = Field(14.0, gt=2.0, le=40.0)
+    explore_scan_pitches: tuple[float, ...] = (-8.0, 5.0)
+    stone_dig_max_steps: int = Field(14, ge=0, le=40)
+    stone_dig_rechecks: int = Field(4, ge=0, le=10)
+    """A staircase step stopped by motor.hazards_unreadable (an opened cell outside the verified view) is re-run this often."""
+    """Staircase steps dug to expose stone for cobblestone when none is around the feet (each step
+    clears three blocks of the front column; stone there drops cobblestone)."""
     pick_up_stations: bool = True
     """Break and pick up the crafting table and furnace after use (they are kit items)."""
 
@@ -203,6 +222,9 @@ class PortalConfig(BaseModel):
     # -- finding lava ---------------------------------------------------------------------------------------------
     lava_scan_step_deg: float = Field(30.0, gt=5.0, le=90.0)
     lava_scan_pitches: tuple[float, ...] = (20.0, 45.0, 5.0)
+    cave_lava_scan_pitches: tuple[float, ...] = (45.0, 65.0, 80.0, 25.0)
+    """Pitches of the cave-lava look: from the band just above the flooded layer the lava lies
+    below the feet, so the look is down first."""
     lava_approach_steps: int = Field(6, ge=1)
     min_sources: int | None = Field(None, ge=1)
     """Lava sources the pool must show (None: the frame's obsidian count from fact portal.frame)."""
@@ -229,6 +251,12 @@ class PortalConfig(BaseModel):
     scoop_attempts: int = Field(3, ge=1)
     pool_stand_max_tries: int = Field(6, ge=1)
     aim_tol_deg: float = Field(0.3, gt=0.0)
+    contact_water_max_ticks: int | None = Field(None, ge=1)
+    """Longest a contact water source outside the trench may stand (pour to scoop) before the
+    cast stops (``portal.water_window``). None: fact ``fluid.water_flow_interval_ticks`` times
+    ``reservoir_front_blocks - 1``, the time in which flowing water could not reach the
+    reservoir pit. Pause-stepping keeps the window to the action steps; without it (the
+    realtime tier) the agent's latency adds to it and this guard stops the cast."""
     keep_water_bucket: bool = True
     """End the cast holding the water bucket (kit and fall safety), not lava."""
 

@@ -198,7 +198,7 @@ async def read_marker(run: FieldRun) -> Vec3 | None:
             return None
     s = await run.snap(F3, DETECTIONS)
     if s.detections is None:
-        raise SkillFailure("overworld.perception_unknown", "the detection channel (map marker) is unreadable", partial=bool(run.evidence))
+        raise SkillFailure("overworld.perception_unknown", "the detection channel (map marker) is unreadable")
     marks = s.detections_of(MARKER)
     if not marks or s.position is None:
         return None

@@ -8,7 +8,20 @@ One :meth:`Executive.step`:
    forced over the arbiter's choice; timing-window reflexes such as the water-bucket clutch
    are not offered at all, ``pause_tier_reflex_denylist``), request a re-plan, and decide
    with the world frozen, then resume; realtime tier: run the reflex at once under a
-   REFLEX-priority lease (it preempts any skill);
+   REFLEX-priority lease (it preempts any skill). **Threat alarms** (hostile-mob subtitles,
+   ``alarm.health_drop``; ``ExecutiveConfig.alarm_advisories``) offer
+   ``survival.threat_response`` instead, with every threat hit of the frame merged into its
+   cues (:mod:`.threats`); a running threat skill absorbs the hits it already covers (its own
+   classes, classless damage: ``threats.absorbed_by_running``) but never a creeper or another
+   class's attack line, which pause and cancel it like any skill; a presence-only hit (a groan)
+   during a protected skill (sealing, the bunker, the endgame) queues the advisory without
+   pausing or cancelling; a classless health drop with a non-mob cause (fire, a fall, poison:
+   ``threats.explained_damage``) is not a threat alarm. In the realtime tier the threat response
+   itself is the reflex (a hazard reflex cancels it and runs first). The skill's
+   follow-ups (a fight) arrive as advisories whose ``on_blocked`` fallback (a forced seal)
+   replaces them when a gate removes them. An alarm pause taken while a call runs revokes the
+   call's body lease, so the cancelled skill cannot resume the world (a motor step that held its
+   own pause would otherwise resume it as it unwinds);
 3. **death**: while the death screen is up, only the supervisor's respawn click runs (a
    pending alarm pause is resumed first);
 4. **decide** (inside ``pause.think`` for slow arbiters in the pause tier): the option
@@ -68,11 +81,12 @@ from rsg.gates.policy import confident_value
 from rsg.gates.signals import COMBAT_TAGS
 
 from .actions import ActionSource, ForcedAction
-from .alarms import AlarmHit
+from .alarms import QUIET_SEVERITIES, AlarmHit
 from .config import ExecutiveConfig
-from .events import ExecutiveError, ForcedOverride, OptionsRestricted, ReflexUnavailable, RespawnClicked
+from .events import ExecutiveError, ForcedOverride, OptionsRestricted, ReflexUnavailable, RespawnClicked, ThreatAdvisoryQueued
 from .stall import params_key
 from .supervisor import Supervisor, SupervisorReport
+from .threats import THREAT_SOURCE_ID, ThreatFollowUps, absorbed_by_running, absorbing_follow_up, advisory_skill, cue_from_hit, explained_damage, matches, merge_cues
 
 __all__ = ["Executive", "ExecutiveResult", "StepReport"]
 
@@ -155,11 +169,16 @@ class Executive:
         self.config = config or supervisor.config.executive
         self.on_outcome = on_outcome
         self.context_extras = dict(context_extras or {})
+        self.context_extras.setdefault("motor.failed_steps", set())  # shared by every skill call's MotorContext (rsg.motor.primitives.move.failed_steps)
         self.last_option_set: OptionSet | None = None
         self._last_seq = -1
         self._running: _Running | None = None
         self._reflex_task: asyncio.Task[Outcome | None] | None = None
+        self._reflex_run: _Running | None = None  # the realtime reflex call in progress (untracked by _running)
         self._alarm_paused = False
+        # the frame that raised the alarm pause: the world is frozen since, and the pause menu
+        # occludes every later capture, so the decision after the alarm is made on this view
+        self._alarm_view: WorldView | None = None
         self._unavailable_streak = 0
         self._last_respawn_click = -1e18
         self._last_idle_replan_tick: int | None = None
@@ -169,8 +188,39 @@ class Executive:
         self._takes_forced = self._accepts_forced(options)
         self._forced_unsupported_reported = False
         self.steps = 0
+        # the danger sentinel (flag, OFF by default): answers its alarms and its own tick-rate triggers
+        # with release -> first aid -> freeze -> note (rsg.supervisor.sentinel; docs/DECISIONS.md)
+        self.sentinel: Any = None
+        scfg = getattr(supervisor.config, "sentinel", None)
+        if scfg is not None and scfg.enabled:
+            from .sentinel.hook import SentinelHook
+
+            self.sentinel = SentinelHook(self, scfg)
         supervisor.directives.set_offered_source(lambda: self.last_option_set)
         supervisor.set_skill_names(self.skills.names)
+        self.follow_ups = ThreatFollowUps(
+            self.bus,
+            supervisor.actions,
+            supervisor.watchdog,
+            alarms=supervisor.config.alarms,
+            now_tick=self._now_tick,
+            phase=lambda: self.supervisor.phase.value,
+            registered=lambda name: name in self.skills,
+            position=self._now_pos,
+        )
+
+    def _now_tick(self) -> int:
+        try:
+            return int(self.views.latest().clock.igt_ticks)
+        except Exception:  # noqa: BLE001 - no view yet
+            return 0
+
+    def _now_pos(self) -> Any:
+        try:
+            f3 = self.views.latest().f3.value_or_none()
+        except Exception:  # noqa: BLE001 - no view yet
+            return None
+        return None if f3 is None else f3.xyz
 
     @staticmethod
     def _accepts_forced(options: OptionGenerator) -> bool:
@@ -240,19 +290,188 @@ class Executive:
             self.bus.publish(ExecutiveError(step=f"{step}.resume", error="the world is still paused"))
             return False
         self._alarm_paused = False
+        self._alarm_view = None
         return True
+
+    async def _alarms(self, hits: Sequence[AlarmHit], view: WorldView, *, inline: bool) -> None:
+        """Handle one frame's hits: threat hits merge into one threat-skill advisory, the rest as before."""
+        if self.sentinel is not None:
+            hits = await self.sentinel.intercept(hits, view, inline=inline)  # the hits it does not answer
+        threat: list[AlarmHit] = []
+        skill: str | None = None
+        cause: str | None = None
+        for hit in hits:
+            adv = advisory_skill(hit, self.config, lambda n: n in self.skills)
+            if adv is not None and hit.mob_class is None and hit.alarm.trigger.kind == "health_drop":
+                cause = cause or explained_damage(view, self.supervisor.watchdog, landing_s=self.supervisor.config.alarms.explained_damage_s) or ""
+                if cause:
+                    # fire, lava, a fall, poison: not a mob. The hazard's own alarm answers it; the big
+                    # drop alarm keeps its reflex, the one-hit alarm is dropped
+                    self.bus.publish(ThreatAdvisoryQueued(skill=adv, source_id=THREAT_SOURCE_ID, alarm_ids=[hit.alarm_id], cues=0, explained=cause))
+                    if hit.alarm_id == "alarm.health_drop":
+                        await self._alarm(hit, view, inline=inline)
+                    continue
+            if adv is None:
+                await self._alarm(hit, view, inline=inline)
+                continue
+            skill = skill or adv
+            threat.append(hit)
+        if threat and skill is not None:
+            await self._threat_alarm(threat, skill, view, inline=inline)
+
+    def _take_over_from_running(self) -> None:
+        """The alarm pause now belongs to the executive: revoke the running call's body lease (as a
+        preempting owner would). A motor step that took its own pause, or reaches its pause just after
+        ours, would otherwise resume the world as the cancelled skill unwinds (``Stepper.finish`` resumes
+        only while its lease is active), and the decision would be made on a running world."""
+        run = self._running
+        if run is None or self.tier is not TimingTier.PAUSE:
+            return
+        lease = run.lease
+        if lease.active:
+            lease.active = False
+            lease.revoked_by = "supervisor.alarm_pause"
+            lease.revoked.set()
+            lease.release()
+
+    async def _pause_for_alarm(self, view: WorldView | None = None) -> None:
+        if self.tier is TimingTier.PAUSE and not self.clock.paused:
+            try:
+                await self.pause.pause(PauseReason.ALARM)
+                self._alarm_paused = True
+                self._alarm_view = view
+                self._interrupts += 1
+            except (Unavailable, RulesetViolation) as exc:
+                self.bus.publish(ExecutiveError(step="alarm_pause", error=repr(exc)))
+                return
+            self._take_over_from_running()
+        elif self.clock.paused:
+            # paused already: ours, or a running skill's own step pause, which the executive takes over
+            self._alarm_paused = True
+            if self._alarm_view is None:
+                self._alarm_view = view
+            self._take_over_from_running()
+
+    def _threat_runs(self) -> list[_Running]:
+        """Threat-skill calls in progress: the tracked call and the realtime reflex call."""
+        out = []
+        for r in (self._running, self._reflex_run):
+            if r is not None and not r.token.cancelled and matches(r.call.skill, self.config.threat_skills):
+                out.append(r)
+        return out
+
+    async def _threat_alarm(self, hits: Sequence[AlarmHit], skill: str, view: WorldView, *, inline: bool) -> None:
+        """Hostile-subtitle and damage alarms: one advisory for ``skill`` with the frame's cues."""
+        cfg = self.config
+        run = self._running
+        running = None if run is None or run.token.cancelled else run.call.skill
+        threat_runs = self._threat_runs()
+        if threat_runs:
+            # the hits a running threat skill already handles (its classes, classless damage) are absorbed;
+            # a creeper or another class's attack line is not: it pauses and cancels like any alarm
+            absorbed = [h for h in hits if any(absorbed_by_running(r.call.skill, r.call.params, h) for r in threat_runs)]
+            if absorbed:
+                self.bus.publish(ThreatAdvisoryQueued(skill=threat_runs[0].call.skill, source_id=THREAT_SOURCE_ID, alarm_ids=[h.alarm_id for h in absorbed], cues=0, absorbed=True))
+            hits = [h for h in hits if h not in absorbed]
+            if not hits:
+                return
+        ids = [h.alarm_id for h in hits]
+        held = absorbing_follow_up(self.supervisor.actions.pending(), hits, hits[0].tick, cfg.follow_up_hold_s)
+        if held is not None:
+            # the threat response just decided (a fight is queued): more of the same mob's groans,
+            # sightings or hits are what it decided on, not a new threat; re-assessing would cost
+            # the decision's ticks again under the mob's hits and drop the queued fight
+            self.bus.publish(ThreatAdvisoryQueued(skill=held.skill, source_id=held.source_id, alarm_ids=ids, cues=0, absorbed=True))
+            return
+        presence_only = all(h.severity in QUIET_SEVERITIES for h in hits)
+        protected = presence_only and (bool(threat_runs) or (running is not None and matches(running, cfg.presence_no_interrupt_globs)))
+        if not protected:
+            for r in threat_runs:
+                if r.action is not None:
+                    # the running response is cancelled and re-queued with the new cues: a new action, so the
+                    # cancelled call's outcome does not complete (and drop) the re-assessment
+                    self.supervisor.actions.drop(r.action, "superseded", ", ".join(ids))
+        mode = "pause" if self.tier is TimingTier.PAUSE else "realtime"
+        old = next((a for a in self.supervisor.actions.pending() if a.source is ActionSource.ALARM and a.source_id == THREAT_SOURCE_ID and a.skill == skill), None)
+        prior = list(old.params.get("cues", [])) if old is not None else []
+        for r in threat_runs:
+            prior.extend(r.call.params.get("cues") or [])  # a re-assessment keeps what the cancelled one knew
+        cues = merge_cues(prior, [cue_from_hit(h, view) for h in hits], cfg.max_threat_cues)
+        paused = cancelled = False
+        queue = self.tier is TimingTier.PAUSE or cfg.realtime_follow_up
+        if not protected:
+            if self.tier is TimingTier.PAUSE:
+                await self._pause_for_alarm(view)
+                paused = self._alarm_paused
+                cancelled = running is not None
+                self._cancel_running("supervisor.alarm")
+            elif cfg.realtime_threat_direct:
+                # the threat skill itself is the reflex (a scripted back-away in a 1-wide tunnel only
+                # trades hits): it runs at once under a REFLEX lease, in realtime mode. A threat call in
+                # progress that does not cover these hits is cancelled and replaced (same priority:
+                # the new lease would otherwise wait for it)
+                for r in threat_runs:
+                    cancelled = True
+                    self._interrupts += 1
+                    r.token.cancel("supervisor.alarm")
+                params = {"cues": cues, "mode": mode}
+                prev = self._reflex_task if self._reflex_task is not None and not self._reflex_task.done() else None
+                if prev is not None and not any(r is self._reflex_run for r in threat_runs):
+                    # a hazard reflex (lava, fire, a fall) is running: it keeps the body; the threat
+                    # response is queued for the decision after it
+                    queue = True
+                elif inline:
+                    if prev is not None:
+                        await self._await_quietly(prev)
+                    await self._run_skill_reflex(skill, params, ids[0], view)
+                    self.bus.publish(ThreatAdvisoryQueued(skill=skill, source_id=THREAT_SOURCE_ID, alarm_ids=ids, cues=len(cues), paused=False, cancelled=cancelled))
+                    return
+                else:
+                    self._reflex_task = asyncio.create_task(self._chain(prev, self._run_skill_reflex(skill, params, ids[0], view)), name=f"reflex:{skill}")
+                    self.bus.publish(ThreatAdvisoryQueued(skill=skill, source_id=THREAT_SOURCE_ID, alarm_ids=ids, cues=len(cues), paused=False, cancelled=cancelled))
+                    return
+            else:
+                reflex_hit = next((h for h in hits if not h.is_pause and h.action), None)
+                if reflex_hit is not None:
+                    if inline:
+                        await self._run_reflex(reflex_hit, view)
+                    elif self._reflex_task is None or self._reflex_task.done():
+                        self._reflex_task = asyncio.create_task(self._run_reflex(reflex_hit, view), name=f"reflex:{reflex_hit.action}")
+        if queue:
+            self.supervisor.actions.push(
+                ForcedAction(
+                    source=ActionSource.ALARM,
+                    source_id=THREAT_SOURCE_ID,
+                    skill=skill,
+                    params={"cues": cues, "mode": mode},
+                    priority=Priority.REFLEX,
+                    advisory=True,
+                    phase=self.supervisor.phase.value,
+                    phase_bound=False,
+                    created_tick=hits[0].tick,
+                    reason="; ".join(h.detail for h in hits)[:200],
+                )
+            )
+            self.bus.publish(ThreatAdvisoryQueued(skill=skill, source_id=THREAT_SOURCE_ID, alarm_ids=ids, cues=len(cues), paused=paused, cancelled=cancelled))
+        if not protected:
+            self.supervisor.request_replan_now(f"alarm {', '.join(ids)}: {hits[0].detail}", "alarm")
+
+    @staticmethod
+    async def _await_quietly(task: "asyncio.Task[Any]") -> None:
+        try:
+            await task
+        except (asyncio.CancelledError, Exception):  # noqa: BLE001 - its outcome was already reported
+            pass
+
+    async def _chain(self, prev: "asyncio.Task[Any] | None", coro: Any) -> Any:
+        """Run ``coro`` once ``prev`` (a cancelled reflex) has unwound."""
+        if prev is not None:
+            await self._await_quietly(prev)
+        return await coro
 
     async def _alarm(self, hit: AlarmHit, view: WorldView, *, inline: bool) -> None:
         if hit.is_pause:
-            if self.tier is TimingTier.PAUSE and not self.clock.paused:
-                try:
-                    await self.pause.pause(PauseReason.ALARM)
-                    self._alarm_paused = True
-                    self._interrupts += 1
-                except (Unavailable, RulesetViolation) as exc:
-                    self.bus.publish(ExecutiveError(step="alarm_pause", error=repr(exc)))
-            elif self.clock.paused:
-                self._alarm_paused = True
+            await self._pause_for_alarm(view)
             self._cancel_running("supervisor.alarm")
             reflex = hit.alarm.realtime_tier_action
             if reflex and reflex not in self.config.pause_tier_reflex_denylist:
@@ -272,10 +491,23 @@ class Executive:
                 )
             self.supervisor.request_replan_now(f"alarm {hit.alarm_id}: {hit.detail}", "alarm")
             return
+        prev = self._reflex_task if self._reflex_task is not None and not self._reflex_task.done() else None
+        threat = self._reflex_run if self._reflex_run is not None and matches(self._reflex_run.call.skill, self.config.threat_skills) else None
+        if threat is not None:
+            # a hazard reflex (lava, fire, a fall, air) preempts a threat response running as the reflex
+            # (run inline by the step or as the reflex task): same REFLEX priority, so it is cancelled
+            self._interrupts += 1
+            threat.token.cancel("supervisor.alarm")
+        else:
+            prev = None if inline else prev
+            if prev is not None:
+                return  # one hazard reflex at a time: the running one keeps the body
         if inline:
+            if prev is not None:
+                await self._await_quietly(prev)
             await self._run_reflex(hit, view)
-        elif self._reflex_task is None or self._reflex_task.done():
-            self._reflex_task = asyncio.create_task(self._run_reflex(hit, view), name=f"reflex:{hit.action}")
+        else:
+            self._reflex_task = asyncio.create_task(self._chain(prev, self._run_reflex(hit, view)), name=f"reflex:{hit.action}")
 
     async def _run_reflex(self, hit: AlarmHit, view: WorldView) -> Outcome | None:
         """Realtime tier: the reflex under a REFLEX lease (preempts the running skill)."""
@@ -298,6 +530,18 @@ class Executive:
         outcome, _ = await self._execute(call, Priority.REFLEX, view, None, track=False)
         return outcome
 
+    async def _run_skill_reflex(self, name: str, params: dict[str, Any], alarm_id: str, view: WorldView) -> Outcome | None:
+        """Realtime tier: a registered skill run as an alarm's reflex (REFLEX lease, preempts the skill)."""
+        if not await self._ensure_running("reflex"):
+            return None
+        try:
+            call = self.skills.make_call(name, params, issued_by=Issuer.REFLEX, stage_epoch=self.supervisor.stage_epoch)
+        except (ValueError, ValidationError) as exc:
+            self.bus.publish(ExecutiveError(step="reflex_call", error=repr(exc)))
+            return None
+        outcome, _ = await self._execute(call, Priority.REFLEX, view, None, track=False)
+        return outcome
+
     async def monitor_once(self, view: WorldView) -> SupervisorReport:
         """Frame-rate checks while a call runs: supervisor tick (when due), alarms, preemption."""
         sr = self.supervisor.tick(view)
@@ -305,8 +549,7 @@ class Executive:
         if sr.terminal is not None:
             self._cancel_running("supervisor.terminal")
         if not self._dead(view):
-            for hit in self.supervisor.watchdog.check(view):
-                await self._alarm(hit, view, inline=False)
+            await self._alarms(self.supervisor.watchdog.check(view), view, inline=False)
         return sr
 
     def _dead(self, view: WorldView) -> bool:
@@ -317,7 +560,7 @@ class Executive:
         seq = -1
         while not self._stopped:
             try:
-                if self._running is None and (self._reflex_task is None or self._reflex_task.done()):
+                if self._running is None and self._reflex_run is None and (self._reflex_task is None or self._reflex_task.done()):
                     await asyncio.sleep(self.config.monitor_poll_s)
                     continue
                 view = await self.views.next_view(seq, timeout_s=self.config.monitor_poll_s)
@@ -414,9 +657,45 @@ class Executive:
         mode = self.config.pause_for_decisions
         return mode == "always" or (mode == "slow_arbiters" and getattr(self.arbiter, "kind", None) not in FAST_ARBITERS)
 
+    def _substitute_blocked(self, os_: OptionSet, forced: Sequence[ForcedAction]) -> bool:
+        """Advisories with ``on_blocked`` that a gate removed: queue their fallback instead.
+        Returns True when anything was substituted (the option set must be generated again)."""
+        offered = set(os_.offered_names())
+        changed = False
+        for a in forced:
+            if not a.advisory or a.on_blocked is None or a.skill in offered:
+                continue
+            gates = [g for sk, g in os_.removed if sk == a.skill]
+            if not gates:
+                continue
+            fb_skill, fb_params = a.on_blocked
+            self.supervisor.actions.drop(a, "advisory_blocked", ",".join(gates))
+            if fb_skill not in self.skills:
+                continue
+            self.supervisor.actions.push(
+                ForcedAction(
+                    source=a.source,
+                    source_id=f"{a.source_id}.fallback",
+                    skill=fb_skill,
+                    params=dict(fb_params),
+                    priority=a.priority,
+                    advisory=True,
+                    phase=a.phase,
+                    phase_bound=False,
+                    created_tick=a.created_tick,
+                    reason=f"{a.skill} removed by {','.join(gates)}",
+                )
+            )
+            self.bus.publish(ThreatAdvisoryQueued(skill=fb_skill, source_id=f"{a.source_id}.fallback", alarm_ids=[], fallback=None))
+            changed = True
+        return changed
+
     async def _decide(self, view: WorldView, rep: StepReport) -> tuple[SkillCall | None, Priority, ForcedAction | None]:
         forced = self._usable_actions()
         os_ = self._generate(view, forced)
+        if self._substitute_blocked(os_, forced):
+            forced = self._usable_actions()
+            os_ = self._generate(view, forced)
         self.last_option_set = os_
         os_ = self._restrict(os_, forced, view.clock.igt_ticks)
         rep.option_set = os_
@@ -525,14 +804,19 @@ class Executive:
         token = CancellationToken()
         ctx = self._context(call, lease, token)
         interrupts = self._interrupts
+        me = _Running(call=call, token=token, lease=lease, action=action)
         if track:
-            self._running = _Running(call=call, token=token, lease=lease, action=action)
+            self._running = me
             self.supervisor.on_call_started(call, view)
+        else:
+            self._reflex_run = me
         try:
             outcome = await run_skill_call(skill, ctx)
         finally:
             if track:
                 self._running = None
+            elif self._reflex_run is me:
+                self._reflex_run = None
             if lease.active:
                 lease.release()
         interrupted = token.cancelled or self._interrupts != interrupts
@@ -596,6 +880,8 @@ class Executive:
     async def step(self) -> StepReport:
         """One decision cycle (see the module docstring)."""
         self.steps += 1
+        if self.sentinel is not None:
+            await self.sentinel.settle()  # a sentinel response in flight finishes (and freezes) first
         view = await self._next_view()
         rep = StepReport(view_seq=view.seq)
         self.supervisor.start(view)
@@ -608,8 +894,7 @@ class Executive:
             return rep
         if not self._dead(view):
             rep.alarms = self.supervisor.watchdog.check(view)
-            for hit in rep.alarms:
-                await self._alarm(hit, view, inline=True)
+            await self._alarms(rep.alarms, view, inline=True)
         if self._dead(view):
             if self._alarm_paused:
                 await self._ensure_running("dead")  # an alarm pause raised just before the death
@@ -625,13 +910,28 @@ class Executive:
             rep.terminal = self.supervisor.terminal
             return rep
         alarm = self._alarm_paused
+        if alarm and self.tier is TimingTier.PAUSE and not self.clock.paused:
+            # the alarm came during another holder's pause (a motor step), which the cancelled call
+            # released as it unwound: freeze the world again and decide on this frame (captured while
+            # running, unoccluded, a few ticks after the alarm)
+            try:
+                await self.pause.pause(PauseReason.ALARM)
+                self._alarm_view = view
+            except (Unavailable, RulesetViolation) as exc:
+                self.bus.publish(ExecutiveError(step="alarm_repause", error=repr(exc)))
+                self._alarm_paused = alarm = False
+                self._alarm_view = None
+        # after an alarm pause the world is frozen and the menu occludes this capture: decide on
+        # the frame that raised the alarm (the last unoccluded state, unchanged since)
+        decide_view = self._alarm_view if alarm and self._alarm_view is not None and self.clock.paused else view
         try:
             if self._should_think(alarm):
                 async with self.pause.think(PauseReason.THINK_ARBITER):
-                    call, priority, action = await self._decide(view, rep)
+                    call, priority, action = await self._decide(decide_view, rep)
             else:
-                call, priority, action = await self._decide(view, rep)
+                call, priority, action = await self._decide(decide_view, rep)
         finally:
+            self._alarm_view = None
             if self._alarm_paused:
                 self._alarm_paused = False
                 try:

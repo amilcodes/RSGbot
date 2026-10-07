@@ -20,6 +20,7 @@ from rsg.perception.gui.layouts import GuiLayout
 from rsg.perception.gui.screen import CURSOR_META_KEY, ScreenReader
 from rsg.perception.gui.source import ScreenSource
 from rsg.perception.gui.widgets import CLICKABLE_MENU_WIDGETS, denied_known_widgets, known_widgets, readable_widgets, recipe_widget
+from rsg.perception.hud.calibration import HudGuiCalibration
 from rsg.perception.hud.context import HudGuiContext
 from rsg.perception.hud.icons import IconLibrary
 from rsg.perception.hud.synth import HudScene, SyntheticHudAssets, render_hud
@@ -38,7 +39,8 @@ def screens(assets: SyntheticHudAssets, library: IconLibrary, font: BitmapFont, 
         "pause_menu": (ScreenType.PAUSE_MENU, lambda px, s: (hud(px, s), gs.render_pause_menu(px, assets, font, lang, s))),
         "pause_f3esc": (ScreenType.PAUSE_F3ESC, lambda px, s: (hud(px, s), gs.render_f3esc(px, font, lang, s))),
         "death": (ScreenType.DEATH, lambda px, s: gs.render_death(px, assets, font, lang, s, "Steve tried a lava bath")),
-        "chat": (ScreenType.CHAT, lambda px, s: (hud(px, s), gs.render_chat_screen(px, s))),
+        # the default profile ("Text Background: Everywhere", opacity 1.0) draws an opaque input box
+        "chat": (ScreenType.CHAT, lambda px, s: (hud(px, s), gs.render_chat_screen(px, s, HudGuiCalibration.default().gui))),
         "options": (ScreenType.OPTIONS, lambda px, s: gs.render_options(px, assets, font, lang, s, fov=lang["options.fov.min"])),
         "video_settings": (ScreenType.VIDEO_SETTINGS, lambda px, s: gs.render_list_screen(px, assets, font, lang, "video_settings", s, [("options.guiScale", "2", "generic")])),
         "loading": (ScreenType.LOADING, lambda px, s: gs.render_loading(px, font, s, lang["multiplayer.downloadingTerrain"])),

@@ -179,6 +179,7 @@ public final class OracleServer implements Streams.Transport {
     void removed(OracleSession s) {
         sessions.remove(s);
         updateFlag();
+        com.rsgagent.practice.core.api.SessionHooks.fireClosed(s.id());
     }
 
     void updateFlag() {

@@ -2,12 +2,15 @@
 
 Vanilla buttons (``AbstractButtonWidget``) are drawn from the ``widgets.png`` button strip:
 a rectangle with a one-unit black outline, 20 units tall, the label centred in white
-with a shadow (``0xA0A0A0`` when the button is inactive). Sliders use the inactive strip
-as the track and a small handle, with the label centred the same way.
+with a shadow (``0xA0A0A0`` when the button is inactive). The button under the mouse
+uses the hovered strip (``v = 86``), whose outline is *white* instead of black. Sliders
+use the inactive strip as the track and a small handle, with the label centred the
+same way.
 
-:class:`ButtonFinder` finds every outlined rectangle of button height (splitting
-abutting buttons such as Difficulty and its lock), reads its label with the bitmap
-font, and :func:`identify_buttons` maps each one to a widget id:
+:class:`ButtonFinder` finds every outlined rectangle of button height, black or white
+(hovered) outline (splitting abutting buttons such as Difficulty and its lock; a
+white-outlined box with a black interior is a text field, not a button), reads its label
+with the bitmap font, and :func:`identify_buttons` maps each one to a widget id:
 
 1. by label, through the language table (``"Save and Quit to Title"`` is
    ``menu.returnToMenu`` -> ``pause_menu.save_and_quit``), including ``Name: value``
@@ -23,7 +26,7 @@ screen's first second, Open to LAN when unavailable) stay in the parse.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Iterable
 
 import numpy as np
@@ -50,6 +53,7 @@ class ButtonRead:
     label: str | None
     active: bool | None  # None when no label ink was found
     label_confidence: float = 0.0
+    hovered: bool = False  # drawn with the hovered (white-outlined) strip: the mouse is over it
 
     @property
     def centre(self) -> tuple[int, int]:
@@ -77,27 +81,58 @@ class ButtonFinder:
         self.style = style
 
     def find(self, pixels: np.ndarray, scale: int, *, region: tuple[int, int, int, int] | None = None) -> list[ButtonRead]:
-        """Every outlined button rectangle (optionally inside ``region`` = x, y, w, h in GUI units)."""
+        """Every outlined button rectangle (optionally inside ``region`` = x, y, w, h in GUI units),
+        top to bottom, left to right. Hovered buttons (white outline) carry ``hovered=True``."""
         g = gui_grid(pixels, scale)
-        sh, sw = g.shape[:2]
-        black = g.max(axis=-1) <= self.style.black_max
+        c0, c1, c2 = g[..., 0], g[..., 1], g[..., 2]
+        hi = np.maximum(np.maximum(c0, c1), c2)
+        lo = np.minimum(np.minimum(c0, c1), c2)
+        black = hi <= self.style.black_max
+        white = lo >= self.style.hover_min
+        out = self._scan(pixels, scale, black, hi, region, hovered=False)
+        out += self._scan(pixels, scale, white, hi, region, hovered=True)
+        out.sort(key=lambda b: (b.y, b.x))
+        return out
+
+    def _scan(self, pixels: np.ndarray, scale: int, edge: np.ndarray, hi: np.ndarray, region: tuple[int, int, int, int] | None, *, hovered: bool) -> list[ButtonRead]:
+        sh, sw = edge.shape[:2]
         H = self.style.height
         x0r, y0r, wr, hr = region if region is not None else (0, 0, sw, sh)
+        x0r, y0r = max(0, x0r), max(0, y0r)
+        x1r = min(sw, x0r + wr)
+        y_end = min(sh - H + 1, y0r + hr)
+        if y_end <= y0r or x1r - x0r < self.style.min_width:
+            return []
+        # a button's top and bottom outlines run over its full width; its middle row is mostly not
+        # outline (dark scenery is black on all three rows and is dropped here, vectorised)
+        top = edge[y0r:y_end, x0r:x1r]
+        both = top & edge[y0r + H - 1 : y_end + H - 1, x0r:x1r]
+        open_mid = ~edge[y0r + H // 2 : y_end + H // 2, x0r:x1r]
+        rows = np.flatnonzero((both & open_mid).sum(axis=1) >= self.style.min_width // 2)
         out: list[ButtonRead] = []
-        for y in range(max(0, y0r), min(sh - H + 1, y0r + hr)):
-            row = black[y, x0r : x0r + wr]
-            if not row.any():
-                continue
-            padded = np.concatenate([[False], row, [False]])
+        for r in rows:
+            y = int(r) + y0r
+            padded = np.concatenate([[False], both[r], [False]])
             d = np.diff(padded.astype(np.int8))
             starts, ends = np.flatnonzero(d == 1), np.flatnonzero(d == -1)
-            for s, e in zip(starts, ends):
-                if e - s < self.style.min_width:
-                    continue
-                xa, xb = x0r + s, x0r + e  # [xa, xb)
-                for bx0, bx1 in self._boxes(black, xa, xb, y, H):
-                    out.append(self._read(pixels, scale, bx0, y, bx1 - bx0, H))
+            keep = (ends - starts) >= self.style.min_width
+            if not keep.any():
+                continue
+            cum = np.concatenate([[0], np.cumsum(open_mid[r])])
+            for s, e in zip(starts[keep], ends[keep]):
+                if (cum[e - 2] - cum[s + 2]) < 0.5 * (e - s - 4):
+                    continue  # the middle row is mostly outline colour: a filled area, not a button
+                xa, xb = x0r + int(s), x0r + int(e)  # [xa, xb)
+                for bx0, bx1 in self._boxes(edge, xa, xb, y, H):
+                    if hovered and self._dark_inside(hi, bx0, y, bx1 - bx0, H):
+                        continue  # a focused text field (white frame, black inside), not a button
+                    b = self._read(pixels, scale, bx0, y, bx1 - bx0, H)
+                    out.append(replace(b, hovered=True) if hovered else b)
         return out
+
+    def _dark_inside(self, hi: np.ndarray, x: int, y: int, w: int, h: int) -> bool:
+        inner = hi[y + 2 : y + h - 2, x + 2 : x + w - 2]
+        return inner.size == 0 or float((inner <= self.style.black_max).mean()) > 0.5
 
     def _boxes(self, black: np.ndarray, xa: int, xb: int, y: int, H: int) -> list[tuple[int, int]]:
         bottom = black[y + H - 1, xa:xb]
@@ -244,7 +279,8 @@ def identify_buttons(menu: MenuLayout, buttons: Iterable[ButtonRead], lexicon: L
                 parts = split_value_label(btn.label, lexicon)
                 if parts is not None:
                     name, value = parts
-                    nkeys = set(lexicon.keys_for_text(name))
+                    # "Allow Cheats: OFF": some option names carry the colon in the table ("Allow Cheats:")
+                    nkeys = set(lexicon.keys_for_text(name)) | set(lexicon.keys_for_text(name + ":"))
                     for mb, _ in expected:
                         if mb.value_label and mb.label_key in nkeys:
                             found = IdentifiedButton(mb.widget, btn, True, mb.label_key, value)
@@ -310,6 +346,8 @@ NAVIGATION_WIDGETS: frozenset[str] = frozenset(
         "controls.done",
         "options.sounds",
         "sound.done",
+        "options.accessibility",
+        "accessibility.done",
         "options.done",
     }
 )
@@ -321,6 +359,9 @@ CLICKABLE_MENU_WIDGETS: frozenset[str] = NAVIGATION_WIDGETS | frozenset(
         "death.respawn",
         "title.singleplayer",
         "options.fov",  # the FOV-30 eye-alignment procedure sets FOV through this slider
+        # ``options.fov.<value>``: a click on the FOV slider at the position of that value
+        # (rsg.perception.gui.sliders; the pixel actuator resolves it inside ``options.fov``)
+        *(f"options.fov.{v}" for v in range(30, 111)),
     }
 )
 """Menu widgets the agent may click. Everything else on a menu screen is refused by the input

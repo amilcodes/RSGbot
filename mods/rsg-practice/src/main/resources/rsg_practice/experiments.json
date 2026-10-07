@@ -401,9 +401,11 @@
         "configs": [
           "1x1",
           "1x1_double_wall",
-          "3x3"
+          "3x3",
+          "control"
         ],
-        "zombies": 2,
+        "mobs": 1,
+        "zombies": 1,
         "duration_s": 300,
         "use_tick_rate": true,
         "tick_rate": 100.0,

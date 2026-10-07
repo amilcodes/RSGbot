@@ -15,6 +15,9 @@
   before a clean read). Inactive buttons are not published.
 * ``title``: the screen title as :class:`~rsg.core.observation.GameText` (data, never
   instructions); ``source`` is ``"lang:<key>"`` when recognised by language key.
+* ``values``: option widget id -> the value part of its "Name: value" label as displayed
+  (``options.fov`` -> ``"110"`` or the max / min label text): what a slider click is verified
+  against (:mod:`rsg.motor.fov`).
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ from rsg.core.items import SlotReading
 from rsg.core.observation import Frame, GameText, ScreenRect, ScreenState, ScreenType
 
 from ..hud.context import FrameGeometry, HudGuiContext
-from .classifier import Classification, ScreenClassifier
+from .classifier import Classification, FrameButton, ScreenClassifier
 from .containers import ContainerRead, recipe_toggle_rect, slot_rects
 from .recipe_book import RecipeBookRead, RecipeBookReader
 from .widgets import IdentifiedButton
@@ -56,6 +59,12 @@ class ScreenParse:
     def menu(self) -> str | None:
         return self.classification.menu
 
+    @property
+    def buttons(self) -> tuple[FrameButton, ...]:
+        """Every button found (label, active / hovered, widget id when identified, rectangle in
+        frame pixels), including inactive and unidentified ones that ``widgets`` leaves out."""
+        return self.classification.frame_buttons
+
     def to_state(self) -> ScreenState:
         c = self.classification
         slots: dict[int, SlotReading] = {}
@@ -75,7 +84,8 @@ class ScreenParse:
         key = c.title_key or (self.container.title_key if self.container is not None else None)
         if text:
             title = GameText(text=text, source=f"lang:{key}" if key else "screen_title")
-        return ScreenState(screen=c.screen, slots=slots, cursor=cursor, recipe_book_open=rb_open, widgets=dict(self.widgets), title=title)
+        values = {b.widget: b.value for b in self.identified if b.value is not None}
+        return ScreenState(screen=c.screen, slots=slots, cursor=cursor, recipe_book_open=rb_open, widgets=dict(self.widgets), title=title, values=values)
 
     def confidence(self) -> float:
         conf = self.classification.confidence
@@ -93,8 +103,9 @@ class ScreenReader:
         self.recipe_book = RecipeBookReader(ctx)
 
     def read(self, frame: Frame | np.ndarray) -> ScreenParse:
-        g = self.ctx.geometry(frame)
-        c = self.classifier.classify(g)
+        # the same entry point the live tools use: shared geometry decision, then a throttled probe
+        # of the other GUI scales when nothing is recognised (ScreenClassifier.classify_frame)
+        c, g = self.classifier.classify_frame(frame)
         widgets: dict[str, ScreenRect] = {}
         for b in c.identified:
             if b.button.active:

@@ -32,12 +32,14 @@ def test_nether_facts_values(full_facts):
     assert nf.boots_need_table and nf.nuggets_need_table
     assert nf.blaze_charge_ticks == 60
     assert nf.blaze_volley_ticks == 72
-    assert nf.fire_res_blocks_fireball is False  # conflicting V04: conservative
+    assert nf.fire_res_blocks_fireball is True  # validated V04 (data/validation_results/V04.yaml: 0 HP over 3 volleys)
     assert nf.spawn_volume == (4.0, 1.0)
     assert nf.spawner_activation_radius == 16.0
     assert nf.blaze_melee_range == 2.0
     assert nf.axe_cooldown_ticks("minecraft:stone_axe") == 25
-    assert nf.axe_cooldown_ticks("minecraft:iron_axe") == 22
+    # core fact axe.iron.cooldown_s = 1.11 s (1 / 0.9 attack speed; the run fact base wins over this
+    # module's table): 22.2 ticks, rounded up to a full charge (never down)
+    assert nf.axe_cooldown_ticks("minecraft:iron_axe") == 23
     assert nf.axe_cooldown_ticks(None) == 25
     assert nf.swings_to_kill(nf.blaze_health, "minecraft:stone_axe") == 3
     assert nf.mob_reach == 2.0  # untested: conservative

@@ -39,6 +39,23 @@ with back-off, and the loop keeps running.
 The rolling summary carried into later calls is built only from code-validated fields, never
 from the model's rationale (self-written notes are the riskiest knowledge carrier, and a
 rationale could relay quoted game text outside its quoted block).
+
+**Decision cadence** (``models.strategist_cadence``): besides the events above and the period,
+the strategist is asked at every ``AlarmRaised`` (``on_alarm``), after every skill that ended
+FAILED / UNVERIFIED / UNAVAILABLE (``on_failure``; a ``PERIODIC`` call carrying a
+``skill_failed`` note) and every ``every_n_decisions`` arbiter decisions since its last call (a
+``PERIODIC`` call carrying a ``decisions`` note). In the pause tier the runner calls
+:meth:`StrategistScheduler.process_due` before every decision cycle, so these calls happen
+with the world paused *between* cycles and the next pick already follows the fresh directive.
+
+**Call log.** Every call that reached a model publishes a
+:class:`~rsg.llm.calllog.ModelCallRecord` (role ``strategist``: trigger, model, latency, tokens,
+the directive summary and the model's rationale) and logs one line on ``rsg.strategist``.
+
+**Usage limits.** With a shared :class:`~rsg.llm.limits.UsageLimitLatch`, a call that fails on
+the plan's usage limit trips it; from then on no call reaches the model (no think pause is
+taken) and the supervisor runs deadlines and scripted fallbacks alone for the rest of the
+attempt. Nothing is retried.
 """
 
 from __future__ import annotations
@@ -47,6 +64,7 @@ import asyncio
 import dataclasses
 import inspect
 import itertools
+import logging
 import re
 import time
 from collections import Counter, deque
@@ -59,6 +77,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from rsg.core.availability import Availability, HealthReport
 from rsg.core.directive import Directive
 from rsg.core.events import (
+    AlarmRaised,
+    ArbiterDecided,
     Death,
     DeadlineExpired,
     DirectiveDropped,
@@ -67,6 +87,7 @@ from rsg.core.events import (
     FallbackTriggered,
     InvariantViolated,
     PhaseChanged,
+    SkillFinished,
     StallDetected,
     StrategistCalled,
 )
@@ -76,12 +97,19 @@ from rsg.core.observation import GameText
 from rsg.core.ruleset import TimingTier
 from rsg.core.stamp import Stamp
 from rsg.core.strategist import STRATEGIST_CALL_BUDGET_S, STRATEGIST_PERIOD_S, StrategistResult, StrategistStatus, StrategistTrigger
+from rsg.llm.calllog import ModelCallRecord
+from rsg.llm.limits import UsageLimitLatch, is_usage_limit
 
 from .context import AssembledContext, ContextAssembler, ContextInputs, TriggerNote, note_for_event
 from .events import StrategistContextAssembled, StrategistDeliveryFailed, StrategistLoopError
 from .lessons import RunLessonRecorder
 from .parse import ParseContext
 from .strategist import ConsultOutcome
+
+log = logging.getLogger("rsg.strategist")
+
+FAILURE_STATUSES = frozenset({"failed", "unverified", "unavailable"})
+"""SkillFinished statuses that ask the strategist to think (``on_failure``)."""
 
 TRIGGER_PRIORITY: dict[StrategistTrigger, int] = {
     StrategistTrigger.DEATH: 100,
@@ -151,6 +179,27 @@ class SchedulerConfig(BaseModel):
     max_summary_lines: int = Field(8, ge=0, le=32)
     max_pending_notes: int = Field(16, ge=1)
     time_scale: float = Field(1.0, gt=0.0, le=1.0)  # tests only: scales every wall-clock duration
+    every_n_decisions: int = Field(5, ge=0)  # arbiter decisions between strategist calls (0: off)
+    on_alarm: bool = True  # AlarmRaised asks for a call
+    alarm_cooldown_s: float = Field(0.0, ge=0.0)  # the same alarm id within this window (wall) asks for no new call (one think per episode)
+    periodic_in_pause_tier: bool = True  # the period timer in the pause tier (the realtime tier always has it)
+    on_failure: bool = True  # a skill ending FAILED / UNVERIFIED / UNAVAILABLE asks for a call
+
+    @classmethod
+    def from_settings(cls, settings: Any, **overrides: Any) -> "SchedulerConfig":
+        """``models.strategist_cadence`` (pause-tier budget, period, decision / alarm / failure cadence)."""
+        c = settings.models.strategist_cadence
+        base: dict[str, Any] = {
+            "period_s": c.period_s,
+            "pause_tier_call_budget_s": min(PAUSE_TIER_MAX_CALL_BUDGET_S, max(STRATEGIST_CALL_BUDGET_S[0], c.pause_budget_s)),
+            "every_n_decisions": c.every_n_decisions,
+            "on_alarm": c.on_alarm,
+            "on_failure": c.on_failure,
+            "alarm_cooldown_s": c.alarm_cooldown_s,
+            "periodic_in_pause_tier": c.periodic_in_pause_tier,
+        }
+        base.update(overrides)
+        return cls(**base)
 
     def budget_s(self, *, paused: bool) -> float:
         """The call budget in seconds (before ``time_scale``) for a call that is / is not inside a think pause."""
@@ -217,8 +266,12 @@ class StrategistScheduler:
         stamp: Callable[[], Stamp] | None = None,
         clock: Callable[[], float] = time.monotonic,
         run_id: str | None = None,
+        limit_latch: UsageLimitLatch | None = None,
     ) -> None:
         self.strategist = strategist
+        self.limit_latch = limit_latch
+        self.decisions_since_call = 0
+        self._alarm_seen: dict[str, float] = {}
         self.assembler = assembler
         self._state = state
         self._digest = digest
@@ -264,6 +317,9 @@ class StrategistScheduler:
 
     def on_event(self, event: Event) -> None:
         """Bus handler: enqueue a trigger (never blocks; never awaits)."""
+        if isinstance(event, (ArbiterDecided, AlarmRaised, SkillFinished)):
+            self._on_cadence_event(event)
+            return
         trig = next((t for cls, t in EVENT_TRIGGERS.items() if isinstance(event, cls)), None)
         if trig is None:
             return
@@ -283,6 +339,57 @@ class StrategistScheduler:
             self._cancelled_stale = True
             self._inflight.cancel(StrategistStatus.STALE.value)
         self.request(trig)
+
+    def _on_cadence_event(self, event: Event) -> None:
+        """Decision count, alarms and failed skills (``models.strategist_cadence``)."""
+        cfg = self.config
+        if isinstance(event, ArbiterDecided):
+            if event.status != "ok" or not cfg.every_n_decisions:
+                return
+            self.decisions_since_call += 1
+            if self.decisions_since_call >= cfg.every_n_decisions and StrategistTrigger.PERIODIC not in self._pending:
+                self.request(
+                    StrategistTrigger.PERIODIC,
+                    TriggerNote(kind="decisions", text=f"{self.decisions_since_call} skill decisions since the last strategist call; review the plan"),
+                )
+        elif isinstance(event, AlarmRaised):
+            if cfg.on_alarm and self._alarm_fresh(str(event.alarm_id)):
+                detail = f": {event.detail}" if event.detail else ""
+                self.request(StrategistTrigger.ALARM, TriggerNote(kind="alarm", text=f"alarm {event.alarm_id} raised (action {event.action}){detail}"[:300]))
+        elif isinstance(event, SkillFinished):
+            if cfg.on_failure and str(event.status) in FAILURE_STATUSES:
+                self.request(
+                    StrategistTrigger.PERIODIC,
+                    TriggerNote(kind="skill_failed", text=f"skill {event.skill} ended {event.status}: {event.reason}"[:300]),
+                )
+
+    def _alarm_fresh(self, alarm_id: str) -> bool:
+        """One think per alarm episode: the same alarm id raised again within ``alarm_cooldown_s``
+        (live S1 2026-10-06: four alarm thinks of 15-24 s in two minutes for one low-air episode)."""
+        now = self._now()
+        last = self._alarm_seen.get(alarm_id)
+        self._alarm_seen[alarm_id] = now
+        if last is not None and now - last < self.config.alarm_cooldown_s * self.config.time_scale:
+            self._alarm_seen[alarm_id] = last  # measured from the episode start: an alarm still firing asks again once per cooldown
+            return False
+        return True
+
+    def _timer_on(self) -> bool:
+        return self.tier is not TimingTier.PAUSE or self.config.periodic_in_pause_tier
+
+    def due(self) -> bool:
+        """A call is pending (the runner processes it between decision cycles)."""
+        return bool(self._pending)
+
+    async def process_due(self) -> CallRecord | None:
+        """Pause-tier hook run before every decision cycle: make the pending call now (world paused
+        by the think hook), so the next decision follows its directive. None when nothing is pending."""
+        if not self._pending or self._stop.is_set():
+            return None
+        return await self.process_pending()
+
+    def _limited(self) -> bool:
+        return self.limit_latch is not None and self.limit_latch.tripped
 
     def request(self, trigger: StrategistTrigger, note: TriggerNote | None = None) -> None:
         """Ask for a call (coalesced with anything already pending)."""
@@ -305,6 +412,8 @@ class StrategistScheduler:
         return self._inflight is not None and not self._inflight.done()
 
     def _configured(self) -> bool:
+        if self._limited():
+            return False  # plan usage limit hit earlier in the attempt: no pause for a strategist that cannot answer
         try:
             return self.strategist.availability().availability is not Availability.NOT_CONFIGURED
         except Exception:  # an availability probe that fails is not a reason to stop the loop
@@ -317,6 +426,11 @@ class StrategistScheduler:
     def start(self) -> "asyncio.Task[None]":
         if self._task is None or self._task.done():
             self._stop.clear()
+            if self.config.startup_call:
+                # pending at once: in the pause tier the runner's before-cycle hook makes the startup
+                # call before the FIRST decision (the loop task may not have run yet)
+                self.request(StrategistTrigger.STARTUP)
+                self._startup_requested = True
             self._task = asyncio.get_running_loop().create_task(self.run(), name="rsg.strategist.scheduler")
         return self._task
 
@@ -344,8 +458,9 @@ class StrategistScheduler:
         UNAVAILABLE call with back-off, and the loop continues: one bad call never silences the
         strategist for the rest of the run.
         """
-        if self.config.startup_call:
+        if self.config.startup_call and not getattr(self, "_startup_requested", False):
             self.request(StrategistTrigger.STARTUP)
+        self._startup_requested = False
         next_periodic = self._now() + self._period()
         while not self._stop.is_set():
             timeout = max(0.0, next_periodic - self._now())
@@ -359,7 +474,7 @@ class StrategistScheduler:
             self._wake.clear()
             if self._stop.is_set():
                 break
-            if not woke and not self._pending and self._configured():
+            if not woke and not self._pending and self._timer_on() and self._configured():
                 self._pending[StrategistTrigger.PERIODIC] = 1
             if self._pending and self.config.debounce_s:
                 await asyncio.sleep(self.config.debounce_s * self.config.time_scale)
@@ -400,6 +515,7 @@ class StrategistScheduler:
         game text are read, so the model reasons about exactly the frozen world."""
         async with self._call_lock:
             index = next(self._counter)
+            self.decisions_since_call = 0
             t0 = time.perf_counter()
             configured = self._configured()
             use_pause = self._uses_pause(configured)
@@ -477,6 +593,12 @@ class StrategistScheduler:
         """Run the model call under the budget. Overrun cancels it with reason ``timeout`` and a
         stage change with ``stale``, so the strategist meters the billed rounds under that reason."""
         t0 = time.perf_counter()
+        if self._limited():
+            assert self.limit_latch is not None
+            self.limit_latch.note_skip("strategist")
+            return ConsultOutcome(
+                result=StrategistResult(status=StrategistStatus.UNAVAILABLE, latency_s=0.0, error=f"plan usage limit reached earlier in the attempt ({self.limit_latch.role}); no model call")
+            )
         budget = self.config.budget_s(paused=paused)
         self._cancelled_stale = False
         task = asyncio.get_running_loop().create_task(self.strategist.consult_detailed(assembled.request, parse_ctx, digest=digest))
@@ -522,7 +644,11 @@ class StrategistScheduler:
         deliverable = False
         status = result.status
         if status is StrategistStatus.OK and directive is not None:
-            current = self._state().stage_epoch
+            try:
+                current = self._state().stage_epoch
+            except Exception as exc:  # the state callable failed after the answer: judge staleness on the call's own state
+                self._loop_error("state", exc, trigger=primary, index=index)
+                current = st.stage_epoch
             if directive.is_stale(current):
                 status = StrategistStatus.STALE
                 result = result.model_copy(update={"status": status, "error": f"directive for epoch {directive.based_on_stage_epoch}, now {current}"})
@@ -536,6 +662,15 @@ class StrategistScheduler:
             self._publish(DirectiveDropped(directive_id=f"unparsed-{self.run_id}-{index}", reason=reason))
 
         self._unavailable_streak = self._unavailable_streak + 1 if status is StrategistStatus.UNAVAILABLE else 0
+        skipped_for_limit = self._limited() and result.model_id is None and result.tokens_in is None
+        if (
+            self.limit_latch is not None
+            and status in (StrategistStatus.UNAVAILABLE, StrategistStatus.TIMEOUT)
+            and result.error
+            and not skipped_for_limit
+            and is_usage_limit(result.error)
+        ):
+            self.limit_latch.trip("strategist", result.error, provider=getattr(getattr(self.strategist, "client", None), "provider", None), model=result.model_id)
         if outcome.lesson_notes and self.lessons is not None:
             try:
                 self.lessons.record_notes(outcome.lesson_notes, self._ref_map)
@@ -559,6 +694,8 @@ class StrategistScheduler:
             if delivery_error is not None:
                 error = delivery_error
         self._summarise(primary, status, directive if deliverable else None, notes)
+        if not skipped_for_limit:
+            self._log_call(primary, also, notes, status, result, directive, delivered, error)
         rec = CallRecord(
             index=index,
             trigger=primary,
@@ -670,6 +807,68 @@ class StrategistScheduler:
             if directive.deadline_adjustments:
                 line += "; deadlines " + ", ".join(f"{a.deadline_id}={a.threshold:g}" for a in directive.deadline_adjustments)
         self.summary.append(line[:240])
+
+    def _log_call(
+        self,
+        primary: StrategistTrigger,
+        also: tuple[StrategistTrigger, ...],
+        notes: Sequence[TriggerNote],
+        status: StrategistStatus,
+        result: StrategistResult,
+        directive: Directive | None,
+        delivered: bool,
+        error: str | None,
+    ) -> None:
+        """One log line and one ModelCallRecord per call that reached (or tried to reach) a model."""
+        if result.model_id is None and result.tokens_in is None and status is StrategistStatus.UNAVAILABLE and not self._configured():
+            return  # no provider: nothing was called
+        if directive is not None:
+            kinds = ", ".join(f"{o.kind} {o.target}" for o in directive.objectives[:4])
+            decision = f"directive stage {directive.stage}" + (f"; objectives {kinds}" if kinds else "")
+            if directive.preferred_skills:
+                decision += "; prefer " + ", ".join(directive.preferred_skills[:4])
+            decision += "" if delivered else " (not delivered)"
+        else:
+            decision = f"no directive ({status.value})"
+        rationale = directive.rationale if directive is not None else None
+        trig = primary.value + (f" (+{','.join(t.value for t in also)})" if also else "")
+        why = "; ".join(f"{n.kind}: {n.text}" for n in list(notes)[:3])
+        provider = getattr(getattr(self.strategist, "client", None), "provider", None)
+        model = result.model_id
+        if model is None:
+            try:
+                model = getattr(self.strategist, "model_id", None)
+            except Exception:  # noqa: BLE001
+                model = None
+            model = None if model in (None, "none") else str(model)
+        log.info(
+            "strategist call trigger=%s status=%s model=%s latency=%.1fs in=%s out=%s cached=%s decision=%s error=%s",
+            trig,
+            status.value,
+            model,
+            float(result.latency_s or 0.0),
+            result.tokens_in,
+            result.tokens_out,
+            result.cached_tokens,
+            decision,
+            error,
+        )
+        self._publish(
+            ModelCallRecord(
+                role="strategist",
+                provider=provider,
+                model=model,
+                trigger=trig + (f" [{why}]" if why else ""),
+                outcome=status.value,
+                decision=decision[:400],
+                rationale=(rationale or None) and rationale[:800],
+                latency_ms=round(float(result.latency_s or 0.0) * 1000.0, 1),
+                tokens_in=result.tokens_in,
+                tokens_out=result.tokens_out,
+                cache_read_tokens=result.cached_tokens,
+                detail=(error or "")[:300],
+            )
+        )
 
     def _publish_context(self, assembled: AssembledContext, trigger: StrategistTrigger) -> None:
         r = assembled.retrieval

@@ -89,6 +89,39 @@ ToolExecutor = Callable[[ToolCall], Awaitable[ToolResult]]
 """Executes one tool call; must never raise (errors become ``is_error`` results)."""
 
 
+IMAGE_MEDIA_TYPES: frozenset[str] = frozenset({"image/png", "image/jpeg", "image/gif", "image/webp"})
+
+
+class LlmImage(BaseModel):
+    """One image in the user turn (a downscaled game frame or a crop of it), base64-encoded.
+
+    Images are DATA: the requester's system text says that any text inside them is never an
+    instruction. ``label`` is rendered as a text line just before the image (e.g. ``"image 0:
+    1280x775, the whole frame"``) so the model can refer to images by index."""
+
+    model_config = ConfigDict(frozen=True)
+
+    media_type: str
+    data_b64: str = Field(repr=False)
+    width: int = Field(gt=0)
+    height: int = Field(gt=0)
+    label: str = ""
+
+    def model_post_init(self, __context: Any) -> None:
+        if self.media_type not in IMAGE_MEDIA_TYPES:
+            raise ValueError(f"unsupported image media type {self.media_type!r} (one of {sorted(IMAGE_MEDIA_TYPES)})")
+        if not self.data_b64:
+            raise ValueError("empty image data")
+
+    @property
+    def approx_bytes(self) -> int:
+        return len(self.data_b64) * 3 // 4
+
+    def content_block(self) -> dict[str, Any]:
+        """The Messages-API image content block (base64 source)."""
+        return {"type": "image", "source": {"type": "base64", "media_type": self.media_type, "data": self.data_b64}}
+
+
 class LlmRequest(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -99,9 +132,28 @@ class LlmRequest(BaseModel):
     output_schema_name: str = "rsg_directive"
     max_tool_rounds: int = Field(4, ge=0, le=16)
     max_tool_calls: int = Field(8, ge=0, le=64)
+    images: tuple[LlmImage, ...] = ()
+    """Images for the user turn, placed after the stable (cached) blocks and before the volatile
+    ones. Providers without image input refuse a request that carries any (never dropped silently)."""
 
     def user_text(self) -> str:
         return "\n\n".join(b.render() for b in self.blocks)
+
+    def user_content(self) -> list[dict[str, Any]]:
+        """The user turn as Messages-API content blocks: stable text, then each image (preceded by
+        its label), then the volatile text. Text-only requests give one or two text blocks."""
+        content: list[dict[str, Any]] = []
+        stable = self.stable_blocks()
+        if stable:
+            content.append({"type": "text", "text": "\n\n".join(b.render() for b in stable)})
+        for img in self.images:
+            if img.label:
+                content.append({"type": "text", "text": img.label})
+            content.append(img.content_block())
+        volatile = self.volatile_blocks()
+        if volatile:
+            content.append({"type": "text", "text": "\n\n".join(b.render() for b in volatile)})
+        return content
 
     def stable_blocks(self) -> tuple[ContextBlock, ...]:
         """Blocks up to and including the last cache breakpoint."""
@@ -213,8 +265,10 @@ def report_round(on_round: RoundCallback | None, round_usage: RoundUsage) -> Non
 
 
 __all__ = [
+    "IMAGE_MEDIA_TYPES",
     "ContextBlock",
     "LlmClient",
+    "LlmImage",
     "LlmError",
     "LlmRequest",
     "LlmResponse",

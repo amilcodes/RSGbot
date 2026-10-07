@@ -179,3 +179,22 @@ def test_ruleset_mode_without_a_supervisor_raises_the_alarm():
     bound = make_rig(mode=RunMode.RULESET_PAUSE)
     bound.feed(1, provenance=Provenance.PIXEL_HUD)
     assert bound.events(RulesetViolationAttempt) == []
+
+
+def test_continuous_xyz_keeps_the_held_dimension_current():
+    """Live S1 2026-10-06: over snow the F3 dimension line was missed for minutes while XYZ read
+    every frame; the held dimension went stale and every Overworld skill lost its precondition."""
+    from rsg.core.observation import ReadingStatus
+
+    rig = make_rig()
+    rig.feed(1, f3=f3((0.5, 64.0, 0.5)))
+    v = None
+    for t in range(20, 4000, 20):
+        v = rig.feed(t, f3=f3((0.5 + t / 400.0, 64.0, 0.5), dim=None))
+    assert v is not None and v.dimension.value is Dimension.OVERWORLD
+    assert v.dimension.status is not ReadingStatus.STALE and v.dimension.status is not ReadingStatus.UNKNOWN
+    # without position fixes the held dimension still ages out
+    rig2 = make_rig()
+    rig2.feed(1, f3=f3((0.5, 64.0, 0.5)))
+    v2 = rig2.feed(4000, f3=f3(None, dim=None))
+    assert v2.dimension.status in (ReadingStatus.STALE, ReadingStatus.UNKNOWN)

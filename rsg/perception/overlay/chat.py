@@ -27,7 +27,7 @@ import numpy as np
 from rsg.core.observation import ChatKind, ChatLine, DeathCause, Frame, GameText, ObsChannel, Reading
 from rsg.core.stamp import Stamp
 
-from ..calibration.layout import ActionBarLayout, ChatLayout
+from ..calibration.layout import ActionBarLayout, ChatLayout, F3Layout
 from ..text.decode import segments
 from ..text.ink import InkMode, InkSpec, reduce_channels, sample_grid, scaled_size
 from ..text.lexicon import LangLexicon, MessageMatch
@@ -146,16 +146,37 @@ class MessageRecogniser:
 class ChatReader:
     """Reads the chat lines and the action-bar line from fixed layouts."""
 
-    def __init__(self, reader: TextReader, chat: ChatLayout, actionbar: ActionBarLayout, *, ink_floor: int | None = None) -> None:
+    def __init__(
+        self,
+        reader: TextReader,
+        chat: ChatLayout,
+        actionbar: ActionBarLayout,
+        *,
+        ink_floor: int | None = None,
+        ink_mode: InkMode | None = None,
+        f3: F3Layout | None = None,
+        tint_argb: int | None = None,
+    ) -> None:
         self.reader = reader
+        self.tint_argb = tint_argb  # a full-screen overlay drawn over the chat (the death screen's red gradient)
+        self.f3 = f3 or F3Layout()  # the F3 left column reaches the chat area at large GUI scales
         self.chat = chat
         self.actionbar = actionbar
         self.ink_floor = chat.ink_floor if ink_floor is None else ink_floor  # lower under the death-screen tint
+        # MAX by default: formatted chat is coloured (the "[Debug]:" prefix is bold yellow,
+        # MIN 0x55) and inside the 50 % black background no scene pixel exceeds ~128 in any
+        # channel. The death screen's red tint needs MIN (its red channel is high).
+        self.ink_mode = InkMode(chat.ink_mode) if ink_mode is None else ink_mode
 
     def background_ceiling(self) -> int:
         """Brightest value a pixel under the chat background can have (plus margin)."""
         lay = self.chat
-        return int(np.ceil((1.0 - lay.background_alpha) * 255.0)) + lay.background_margin
+        base = (1.0 - lay.background_alpha) * 255.0
+        if self.tint_argb is not None:
+            ta = ((self.tint_argb >> 24) & 0xFF) / 255.0
+            tmax = max((self.tint_argb >> 16) & 0xFF, (self.tint_argb >> 8) & 0xFF, self.tint_argb & 0xFF)
+            base = base * (1.0 - ta) + ta * tmax  # an opaque black box turns tint-coloured under the overlay
+        return int(np.ceil(base)) + lay.background_margin
 
     def read_chat(self, pixels: np.ndarray, scale: int) -> list[LineRead]:
         """Visible chat lines, oldest first. Stops at the first slot above the newest line
@@ -163,7 +184,8 @@ class ChatReader:
         lay = self.chat
         h, w = pixels.shape[:2]
         sw, sh = scaled_size(w, h, scale)
-        spec = InkSpec(mode=InkMode.MIN, threshold=None, otsu_floor=self.ink_floor, otsu_ceiling=250)
+        floor = self.ink_floor if self.ink_mode is InkMode.MIN else max(self.ink_floor, self.background_ceiling() + 1)
+        spec = InkSpec(mode=self.ink_mode, threshold=None, otsu_floor=floor, otsu_ceiling=250)
         n_cols = max(0, min(lay.width + 2, sw - lay.x))
         ceiling = self.background_ceiling()
         out: list[LineRead] = []
@@ -184,9 +206,47 @@ class ChatReader:
             if not codes.any():
                 break
             sample = replace(sample, codes=codes)
-            out.append(self.reader.decode_span(sample, 0, n_cols, mode=spec.mode, starts=[0], approximate=False, stats=False))
+            line = self.reader.decode_span(sample, 0, n_cols, mode=spec.mode, starts=[0], approximate=False)
+            if line.text is None:  # formatted text: bold runs ("[Debug]:" prefixes, titles)
+                line = self.reader.decode_span(sample, 0, n_cols, mode=spec.mode, starts=[0], approximate=False, bold=True)
+            if self._f3_in_slot(pixels, scale, top, line):
+                break  # an F3 line, not chat: chat would cover it with its background, so no chat from here up
+            if line.text is None and not codes[: lay.start_probe].any():
+                break  # every chat line starts at the left edge: ink elsewhere on a dark scene is not chat
+            out.append(line)
         out.reverse()
         return out
+
+    def _f3_in_slot(self, pixels: np.ndarray, scale: int, top: int, line: LineRead) -> bool:
+        """True when the chat slot at ``top`` shows an F3 left-column line instead of chat.
+
+        With F3 open the left column runs into the chat area (at GUI scale 7 on a Retina
+        window it reaches the bottom), and its grey box passes for chat background. A chat
+        line is drawn over F3 with its own background, which dims the F3 text under the F3
+        ink threshold; so F3 text that still decodes at its own band position means no chat
+        line covers it. When the band coincides with the slot the colour decides (F3 text is
+        0xE0E0E0 grey without shadow, chat text is white or coloured).
+        """
+        f3 = self.f3
+        n_cols = max(0, (pixels.shape[1] // scale) - f3.left_x)
+        spec = InkSpec(mode=InkMode.MIN, threshold=f3.ink_threshold)
+        dec = self.reader.decoder(None)
+        for band_top in range(top - 7, top + 8):
+            if (band_top - f3.top_y) % f3.line_pitch or band_top < f3.top_y:
+                continue
+            if band_top == top:
+                if line.text is not None and line.exact and line.rgb is not None:
+                    r, g, b = line.rgb
+                    grey = max(r, g, b) - min(r, g, b) <= 12
+                    if grey and abs(min(r, g, b) - f3.text_rgb[0]) <= 12:
+                        return True
+                continue
+            sample = sample_grid(pixels, f3.left_x * scale, band_top * scale, n_cols, scale, spec)
+            found: list[tuple[str, int, int]] = []
+            dec.exact(sample.codes, [0], prefixes=found)
+            if any(len(t.strip()) >= 4 for t, _, _ in found):
+                return True
+        return False
 
     def read_action_bar(self, pixels: np.ndarray, scale: int) -> LineRead | None:
         """The centred action-bar message, if one decodes exactly and is centred."""
@@ -221,7 +281,7 @@ class ChatSource(OverlaySource):
 
     def __init__(self, ctx: OverlayContext) -> None:
         super().__init__(ctx)
-        self.chat_reader = ChatReader(ctx.reader, ctx.layout.chat, ctx.layout.actionbar)
+        self.chat_reader = ChatReader(ctx.reader, ctx.layout.chat, ctx.layout.actionbar, f3=ctx.layout.f3)
         self.recogniser = MessageRecogniser(ctx.lexicon) if ctx.lexicon is not None else None
 
     def kind_of(self, text: str) -> ChatKind:
@@ -230,9 +290,23 @@ class ChatSource(OverlaySource):
         return ChatKind.SYSTEM
 
     def read_lines(self, frame: Frame | np.ndarray) -> tuple[list[ChatLine], int]:
-        """Exact lines as ChatLines plus the number of chat slots that did not decode."""
+        """Exact lines as ChatLines plus the number of chat slots that did not decode.
+
+        Under a menu's dim (Esc menu open: the chat is drawn, then dimmed) the plain read
+        finds nothing; the lines are then read from the undimmed image.
+        """
         px = self.ctx.game_pixels(frame)
         scale = self.ctx.scale_for(frame)
+        lines, bad = self._read_pixels(px, scale)
+        if (bad or not lines) and self.ctx.is_dimmed(frame):
+            und = self.ctx.undimmed_pixels(frame)
+            if und is not None:
+                lines2, bad2 = self._read_pixels(und, scale)
+                if len(lines2) > len(lines) or (len(lines2) == len(lines) and bad2 < bad):
+                    return lines2, bad2
+        return lines, bad
+
+    def _read_pixels(self, px: np.ndarray, scale: int) -> tuple[list[ChatLine], int]:
         lines: list[ChatLine] = []
         bad = 0
         for ln in self.chat_reader.read_chat(px, scale):

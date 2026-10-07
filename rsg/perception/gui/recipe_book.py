@@ -21,7 +21,7 @@ from rsg.core.observation import ScreenRect, ScreenType
 from ..hud.context import FrameGeometry, HudGuiContext
 from ..hud.icons import ICON, IconMatch
 from ..hud.layout import SpriteRef
-from ..hud.sprites import Interval, sample_area, sample_centres, score
+from ..hud.sprites import Interval, sample_area, sample_centres, sample_native, score
 from ..text.font import DIGITS
 from ..text.ink import InkMode, InkSpec
 from .widgets import recipe_widget
@@ -163,7 +163,8 @@ class RecipeBookReader:
                 under = Interval.unknown(ICON, ICON)  # a second icon may show behind the front one
             centres = sample_centres(g.pixels, x + off[0], y + off[1], ICON, ICON, g.scale)
             area = sample_area(g.pixels, x + off[0], y + off[1], ICON, ICON, g.scale)
-            m = self.ctx.matcher.match(centres, area, under)
+            nat = sample_native(g.pixels, x + off[0], y + off[1], ICON, ICON, g.scale)
+            m = self.ctx.matcher.match(centres, area, under, native=nat)
             if m.state == "item":
                 match = m
                 break

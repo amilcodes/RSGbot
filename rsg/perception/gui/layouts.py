@@ -39,6 +39,9 @@ class SlotGeom(_Model):
     x: int  # item top-left relative to the container's top-left
     y: int
     big: bool = False  # 26 x 26 result frame instead of the 18 x 18 slot frame
+    empty_sprite: str | None = None
+    """Texture path (``item/empty_armor_slot_helmet``) the client draws in this slot while it is
+    empty (``Slot.getBackgroundSprite``: armour and offhand slots); None for a plain slot."""
 
 
 class ContainerLayout(_Model):
@@ -69,10 +72,21 @@ def _player(first: int, main_y: int, hotbar_y: int) -> list[SlotGeom]:
     return _grid(first, 8, main_y, 9, 3) + _grid(first + 27, 8, hotbar_y, 9, 1)
 
 
+ARMOR_EMPTY_SPRITES: tuple[str, ...] = (
+    "item/empty_armor_slot_helmet",
+    "item/empty_armor_slot_chestplate",
+    "item/empty_armor_slot_leggings",
+    "item/empty_armor_slot_boots",
+)
+"""Silhouettes of the empty armour slots 5-8 (head..feet), ``PlayerScreenHandler.EMPTY_ARMOR_SLOT_TEXTURES``."""
+OFFHAND_EMPTY_SPRITE = "item/empty_armor_slot_shield"
+"""Silhouette of the empty offhand slot 45 (``PlayerScreenHandler.EMPTY_OFFHAND_ARMOR_SLOT``)."""
+
+
 def inventory_layout() -> ContainerLayout:
     slots = [SlotGeom(id=0, x=154, y=28)] + _grid(1, 98, 18, 2, 2)
-    slots += [SlotGeom(id=5 + i, x=8, y=8 + i * 18) for i in range(4)]
-    slots += _player(9, 84, 142) + [SlotGeom(id=45, x=77, y=62)]
+    slots += [SlotGeom(id=5 + i, x=8, y=8 + i * 18, empty_sprite=ARMOR_EMPTY_SPRITES[i]) for i in range(4)]
+    slots += _player(9, 84, 142) + [SlotGeom(id=45, x=77, y=62, empty_sprite=OFFHAND_EMPTY_SPRITE)]
     return ContainerLayout(
         screen=ScreenType.INVENTORY, bg_w=176, bg_h=166, slots=tuple(slots), title_key="container.crafting", title_x=97,
         inventory_label=False, recipe_toggle=(104, -22, 20, 18), effects_shift=True, signature=(1, 2, 3, 4, 5, 6, 7, 8, 45),
@@ -166,7 +180,7 @@ class MenuButton(_Model):
 
 
 class MenuLayout(_Model):
-    menu: str  # pause_menu, pause_f3esc, death, options, video_settings, controls, mouse_settings, sound, title
+    menu: str  # pause_menu, pause_f3esc, death, options, video_settings, controls, mouse_settings, sound, title, select_world, create_world
     screen: ScreenType
     title_key: str | None
     title_y: int | None
@@ -227,6 +241,14 @@ def default_menus() -> tuple[MenuLayout, ...]:
         MenuLayout(menu="sound", screen=ScreenType.UNKNOWN, title_key="options.sounds.title", title_y=15, list_widget=True, buttons=(
             _b("sound.done", "gui.done", -100, 1, 6, 168),
         )),
+        # AccessibilityOptionsScreen (1.16.1 yarn): no scrolling list; ten 150-wide option buttons in
+        # two columns at (sw/2 - 155 + 160 * col, sh/6 + 24 * row) (Narrator, Subtitles, Text Background
+        # Opacity, Text Background, Chat Opacity, Line Spacing, Chat Delay, Auto-Jump, Sneak, Sprint),
+        # found by label (LIST_OPTION_WIDGETS), and a 200-wide Done at sh/6 + 144; title at y = 20.
+        # Read from the screen class, not yet seen live
+        MenuLayout(menu="accessibility", screen=ScreenType.UNKNOWN, title_key="options.accessibility.title", title_y=20, list_widget=True, buttons=(
+            _b("accessibility.done", "gui.done", -100, 1, 6, 144),
+        )),
         MenuLayout(menu="title", screen=ScreenType.TITLE, title_key=None, title_y=None, buttons=(
             _b("title.singleplayer", "menu.singleplayer", -100, 1, 4, 48),
             _b("title.multiplayer", "menu.multiplayer", -100, 1, 4, 72),
@@ -235,6 +257,28 @@ def default_menus() -> tuple[MenuLayout, ...]:
             _b("title.quit", "menu.quit", 2, 1, 4, 132, 98),
             MenuButton(widget="title.language", label_key=None, dx=-124, num=1, den=4, off=132, w=20),
             MenuButton(widget="title.accessibility", label_key=None, dx=104, num=1, den=4, off=132, w=20),
+        )),
+        # SelectWorldScreen (Singleplayer): no ScreenType of its own, so it classifies as UNKNOWN
+        # with this finer menu id; confirmed on the live client (1708 x 960 at GUI scale 3)
+        MenuLayout(menu="select_world", screen=ScreenType.UNKNOWN, title_key="selectWorld.title", title_y=8, buttons=(
+            MenuButton(widget="select_world.play_selected", label_key="selectWorld.select", dx=-154, from_bottom=52, w=150),
+            MenuButton(widget="select_world.create", label_key="selectWorld.create", dx=4, from_bottom=52, w=150),
+            MenuButton(widget="select_world.edit", label_key="selectWorld.edit", dx=-154, from_bottom=28, w=72),
+            MenuButton(widget="select_world.delete", label_key="selectWorld.delete", dx=-76, from_bottom=28, w=72),
+            MenuButton(widget="select_world.recreate", label_key="selectWorld.recreate", dx=4, from_bottom=28, w=72),
+            MenuButton(widget="select_world.cancel", label_key="gui.cancel", dx=82, from_bottom=28, w=72),
+        )),
+        # CreateWorldScreen (main page); UNKNOWN with this menu id. Buttons are identified by label
+        # first; the positions are the 1.16.1 layout as read from the screen class (not yet seen live)
+        MenuLayout(menu="create_world", screen=ScreenType.UNKNOWN, title_key="selectWorld.create", title_y=20, buttons=(
+            MenuButton(widget="create_world.game_mode", label_key="selectWorld.gameMode", dx=-155, num=0, den=1, off=100, w=150, value_label=True),
+            MenuButton(widget="create_world.difficulty", label_key="options.difficulty", dx=5, num=0, den=1, off=100, w=150, value_label=True),
+            MenuButton(widget="create_world.allow_cheats", label_key="selectWorld.allowCommands", dx=-155, num=0, den=1, off=151, w=150, value_label=True),
+            MenuButton(widget="create_world.data_packs", label_key="selectWorld.dataPacks", dx=5, num=0, den=1, off=151, w=150),
+            MenuButton(widget="create_world.game_rules", label_key="selectWorld.gameRules", dx=-155, num=0, den=1, off=185, w=150),
+            MenuButton(widget="create_world.more_options", label_key="selectWorld.moreWorldOptions", dx=5, num=0, den=1, off=185, w=150),
+            MenuButton(widget="create_world.create", label_key="selectWorld.create", dx=-155, from_bottom=28, w=150),
+            MenuButton(widget="create_world.cancel", label_key="gui.cancel", dx=5, from_bottom=28, w=150),
         )),
     )
 
@@ -256,6 +300,8 @@ LIST_OPTION_WIDGETS: dict[str, dict[str, str]] = {
         "options.particles": "video_settings.particles",
         "options.mipmapLevels": "video_settings.mipmap_levels",
         "options.entityShadows": "video_settings.entity_shadows",
+        # Distortion Effects / FOV Effects do not exist in 1.16.1 (added in 1.16.2; no lang keys in the
+        # 1.16.1 jar): never found there, kept so a later client's labels stay nameable
         "options.screenEffectScale": "video_settings.distortion_effects",
         "options.fovEffectScale": "video_settings.fov_effects",
         "options.biomeBlendRadius": "video_settings.biome_blend",
@@ -273,12 +319,21 @@ LIST_OPTION_WIDGETS: dict[str, dict[str, str]] = {
         "options.showSubtitles": "sound.subtitles",
         "soundCategory.master": "sound.master_volume",
     },
+    "accessibility": {
+        "options.accessibility.text_background_opacity": "accessibility.text_background_opacity",
+        "options.accessibility.text_background": "accessibility.text_background",
+        "options.chat.opacity": "accessibility.chat_opacity",
+        "options.chat.line_spacing": "accessibility.chat_line_spacing",
+        "options.showSubtitles": "accessibility.subtitles",
+        "options.autoJump": "accessibility.auto_jump",
+    },
 }
 """Option name keys -> widget ids for options found by label in list-style screens."""
 
 
 class ButtonStyle(_Model):
     black_max: int = 10  # a button outline pixel (max channel)
+    hover_min: int = 245  # an outline pixel of the hovered button strip (min channel; white in 1.16.1)
     min_width: int = 20
     height: int = 20
     label_dy: int = 6  # label top = button y + (20 - 8) / 2

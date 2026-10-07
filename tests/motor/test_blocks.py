@@ -171,3 +171,28 @@ async def test_break_through_a_chosen_face(rig):
     assert not res.ok and res.reason == "motor.face_not_hit"  # the far face is never visible
     res = await r.m.blocks.break_target(BlockFace(BlockPos(0, 70, 2), Face.UP), tool=PICK)
     assert res.ok and res.data["face"] == "up", res
+
+
+async def test_breaking_a_block_already_under_the_crosshair_does_not_re_aim(rig):
+    """Micro-bench T1 2026-10-06: a log was re-aimed to 0.3 degrees three times between reaching
+    it and the first hit. A break keeps a crosshair F3 already shows on the block."""
+    from rsg.motor.primitives.blocks import aim_at_block
+
+    w = flat_world(seed=1)
+    give(w, (PICK, 1))
+    set_block(w, 0, 70, 2, "minecraft:stone")
+    r = await rig(w)
+    s, _ = await aim_at_block(r.mc, BlockPos(0, 70, 2))
+    assert s.targeted_block == BlockPos(0, 70, 2)
+    looks: list = []
+    original = r.mc.body.look
+
+    async def look(*a, **k):
+        looks.append(a)
+        return await original(*a, **k)
+
+    r.mc.body.look = look
+    s2, _ = await aim_at_block(r.mc, BlockPos(0, 70, 2), accept_current=True)
+    assert s2.targeted_block == BlockPos(0, 70, 2) and looks == []
+    res = await r.m.blocks.break_target(BlockPos(0, 70, 2), tool=PICK)
+    assert res.ok and looks == []

@@ -12,17 +12,23 @@
     * exits are ordered: an exit toward frames / a spawner first, then toward silverfish or
       lava subtitles (a tie-breaker the tutorials give), straight ahead before turns, and,
       when ``use_pie_chart`` is on, a Shift+F3 spawner reading as the last tie-breaker only;
-    * rooms with three or more exits count as five-ways: the hidden-room rule is applied when
-      one is entered facing north or west (a flush wall with an indentation on its side gets
-      a probe through it);
+    * a room with three or more exits counts as a five-way only when its geometry fits one
+      (a heuristic: the interior size band on both axes and an opening at a second, raised
+      level, :meth:`StrongholdSearch._five_way_geometry`); larger rooms and junctions do not.
+      The hidden-room rule is applied when a five-way is entered facing north or west (a
+      flush wall with an indentation on its side gets a probe through it);
+    * a doorway is explored only once the F3 position is past its wall: one that cannot be
+      crossed is marked dead, never explored (and never its own child);
     * an explored exit is marked with a block on the doorway floor's corner when
       ``mark_exits`` is on, and every room is written to the coordinate book (``WAYPOINT``
       entries with ``stronghold_room`` attrs), so a later call (or the backtrack skill)
       continues the same tree.
 
 ``endgame.stronghold_backtrack``
-    Walks back up the tree to the last five-way that still has an unexplored exit and takes
-    that exit (one room), so the next ``stronghold_dfs`` call continues from there.
+    Walks back up the tree to the nearest five-way ancestor that still has an unexplored exit
+    within the depth limit (the root when no five-way qualifies), marking the exits of every
+    room passed on the way as skipped, and takes the best exit (one room), so the next
+    ``stronghold_dfs`` call continues from there.
 
 Every room visit publishes ``endgame.room_visited`` (the supervisor's ``endgame.stronghold_search``
 depth). Success is the portal room in view: a ``PORTAL_ROOM`` entry is proposed.
@@ -50,6 +56,7 @@ from .combat import clear_silverfish
 from .common import eat_if_needed, position, propose, require_dimension
 from .events import RoomVisited
 from .geometry import Exit, ScanRay, angle_between, axis_exits, axis_walls, direction_xz, hidden_room_sides, indentations, point_along, room_center, scan_centroid
+from .memory import memory_for
 from .signals import entries
 
 NAME_DFS = "endgame.stronghold_dfs"
@@ -65,6 +72,10 @@ LAVA_SUBTITLES = ("subtitles.block.lava.ambient", "subtitles.block.lava.pop")
 ROOM_ATTR = "stronghold_room"
 MIN_EXIT_WALL_BLOCKS = 1.6
 """An opening closer than this to the room centre is a gap in a partition (prison bars), not an exit."""
+DOORWAY_PASSED_BLOCKS = 0.5
+"""The doorway counts as crossed once the feet are this far past its wall along the exit axis."""
+ROOM_ARRIVAL_BLOCKS = 3.5
+"""Back in a room once within this of its recorded centre (the map's room radius)."""
 
 
 # --- the room tree ----------------------------------------------------------------------------------------------
@@ -80,13 +91,14 @@ class ExitRec:
     state: str = "open"  # open | explored | parent | dead | skipped
     child: int | None = None
     lateral: float = 0.0
+    reach: float = 0.0  # how far the scan rays ran through the opening (a corridor or a big room beyond)
 
     def as_list(self) -> list[Any]:
-        return [round(self.yaw, 1), round(self.wall_distance, 2), self.state, self.child, round(self.lateral, 2)]
+        return [round(self.yaw, 1), round(self.wall_distance, 2), self.state, self.child, round(self.lateral, 2), round(self.reach, 1)]
 
     @classmethod
     def from_list(cls, v: list[Any]) -> "ExitRec":
-        return cls(float(v[0]), float(v[1]), str(v[2]), None if v[3] is None else int(v[3]), float(v[4]) if len(v) > 4 else 0.0)
+        return cls(float(v[0]), float(v[1]), str(v[2]), None if v[3] is None else int(v[3]), float(v[4]) if len(v) > 4 else 0.0, float(v[5]) if len(v) > 5 else 0.0)
 
 
 @dataclass
@@ -135,7 +147,10 @@ class StrongholdMap:
 
     def __init__(self, run: EndgameRun) -> None:
         self.run = run
-        self.rooms: dict[int, Room] = {}
+        mem = memory_for(run)
+        self.rooms: dict[int, Room] = mem.rooms  # shared: later calls of this run see every update
+        if self.rooms:
+            return
         latest: dict[int, CoordEntry] = {}
         for e in entries(run.view, CoordKind.WAYPOINT, Dimension.OVERWORLD):
             rid = e.attrs.get(ROOM_ATTR)
@@ -246,19 +261,20 @@ def _subtitle_yaws(snap: Snapshot) -> list[float]:
     return out
 
 
-async def scan_room(run: EndgameRun) -> ScanResult:
-    """A full-circle range scan at body height with detections and subtitles recorded."""
+async def scan_room(run: EndgameRun, *, pitch: float | None = None, step_deg: float | None = None) -> ScanResult:
+    """A full-circle range scan (at body height by default) with detections and subtitles recorded."""
     cfg = run.ecfg
     s, pos = await position(run)
     far = _far(run)
     rays: list[ScanRay] = []
     dets: list[tuple[Detection, Snapshot]] = []
     subs: list[float] = []
-    n = max(8, int(round(360.0 / cfg.scan_step_deg)))
+    n = max(8, int(round(360.0 / (step_deg or cfg.scan_step_deg))))
+    look_pitch = cfg.scan_pitch_deg if pitch is None else pitch
     base = s.facing.yaw if s.facing else 0.0
     for k in range(n):
         yaw = wrap_degrees(base + k * 360.0 / n)
-        r = await run.m.aim.look_to(Facing(yaw, cfg.scan_pitch_deg), tol_deg=1.0, stepping=False)
+        r = await run.m.aim.look_to(Facing(yaw, look_pitch), tol_deg=1.0, stepping=False)
         snap = await run.snap(F3, ObsChannel.DETECTIONS)
         if not r.ok or snap.facing is None:
             rays.append(ScanRay(yaw, None))
@@ -307,14 +323,23 @@ class StrongholdSearch:
         self.run = run
         self.map = StrongholdMap(run)
         self.visited = 0
+        self.last_hp: float | None = None
 
     async def guard(self) -> None:
-        """Between rooms: swing at silverfish in reach; eat when health or hunger is low."""
+        """Between rooms and between the scans of a room: swing at silverfish in reach (looking
+        round pitched down whenever health fell since the last guard or is not full: silverfish
+        hug the feet, below the view, and a bite may not be heard); eat when health or hunger
+        is low."""
         run = self.run
-        await clear_silverfish(run)
+        s = await run.snap()
+        hp = s.health
+        hurt = hp is not None and ((self.last_hp is not None and hp < self.last_hp - 0.5) or hp < run.efacts.max_health)
+        await clear_silverfish(run, sweep=hurt)
         s = await run.snap()
         if s.health is not None and s.health <= run.risk.retreat_health_hp or (s.hunger is not None and s.hunger <= 14):
             await eat_if_needed(run, below_hunger=17, low_health=run.risk.retreat_health_hp)
+            s = await run.snap()
+        self.last_hp = s.health
 
     async def _record(self, room: Room) -> None:
         s, pos = await position(self.run)
@@ -349,14 +374,16 @@ class StrongholdSearch:
             wall = ex.wall_distance + shift_along
             if wall < MIN_EXIT_WALL_BLOCKS:
                 continue  # a gap in a partition right at the centre (bars), not a doorway
-            out.append(ExitRec(axis, wall, "open", None, lat))
+            out.append(ExitRec(axis, wall, "open", None, lat, ex.depth))
         return out
 
     async def read_room(self, *, parent: Room | None, entry_yaw: float | None) -> tuple[Room, ScanResult]:
         """Scan, settle between the walls, rescan; rooms split by iron bars are also scanned from
         both sides of the bars. Returns the (new or known) room."""
         run = self.run
+        await self.guard()
         scan = await scan_room(run)
+        await self.guard()
         scan, pos, centre = await self._centre(scan)
         known = self.map.at(centre)
         if known is not None:
@@ -395,7 +422,7 @@ class StrongholdSearch:
                     e.state = "dead"
         elif scan.portal_close:
             room.kind = "portal_room"
-        elif len(room.exits) >= 3:
+        elif len(room.exits) >= 3 and await self._five_way_geometry(scan):
             room.kind = "five_way"
         if room.five_way and entry_yaw is not None:
             notches = indentations(scan.rays)
@@ -405,6 +432,36 @@ class StrongholdSearch:
         self.visited += 1
         await self._record(room)
         return room, scan
+
+    async def _five_way_geometry(self, scan: ScanResult) -> bool:
+        """Heuristic: does a room with three or more exits look like a five-way crossing rather
+        than a large room or a junction? Its interior must fit the five-way size band on both
+        axes (``five_way_interior_blocks``) and it must show an opening at a second, raised
+        level (an upward range scan reaching past a wall where the body-height scan found no
+        doorway: the five-way's raised side). Only five-ways can hold hidden rooms, and the
+        supervisor's branch depth counts from the last five-way."""
+        run = self.run
+        cfg = run.ecfg
+        far = _far(run)
+        walls = axis_walls(scan.rays, far=far)
+        if not all(a in walls for a in (0.0, 90.0, 180.0, -90.0)):
+            return False
+        lo, hi = cfg.five_way_interior_blocks
+        ext_x, ext_z = walls[90.0] + walls[-90.0], walls[0.0] + walls[180.0]
+        if not (lo <= ext_x <= hi and lo <= ext_z <= hi):
+            return False
+        try:
+            upper = await scan_room(run, pitch=cfg.five_way_upper_pitch_deg, step_deg=20.0)
+        except SkillFailure:
+            return False
+        level_axes = {cardinal(e.yaw) for e in scan.exits}
+        for axis, w in walls.items():
+            if any(angle_between(axis, a) < 1.0 for a in level_axes):
+                continue
+            beyond = [r for r in upper.rays if abs(wrap_degrees(r.yaw - axis)) <= 25.0 and (r.distance if r.distance is not None else far) * math.cos(math.radians(wrap_degrees(r.yaw - axis))) > w + cfg.doorway_min_extra_blocks]
+            if len(beyond) >= 2:
+                return True
+        return False
 
     async def _probe_hidden(self, wall_yaw: float, scan: ScanResult) -> bool:
         """Break a 1x2 hole into a flush wall the hidden-room rule points at; True when air is behind."""
@@ -436,17 +493,29 @@ class StrongholdSearch:
                 score += 5.0
         if room.entry_yaw is not None and angle_between(ex.yaw, room.entry_yaw) <= 30.0:
             score += 1.0
+        # tie-breaker: a long opening (a corridor or a large room beyond) before a short one;
+        # the portal room needs open space away from the other pieces
+        score += min(ex.reach, 20.0) / 100.0
         return score
 
-    async def _order(self, room: Room, scan: ScanResult | None) -> list[ExitRec]:
+    async def _order(self, room: Room, scan: ScanResult | None, *, max_depth: int | None = None) -> list[ExitRec]:
+        """Open exits, best first (``_score``). The Shift+F3 spawner slice (``use_pie_chart``)
+        only breaks a tie between the exits sharing the top score; it never lifts a lower-scored
+        exit. With ``max_depth``, a room at that depth offers no exit (its children would be
+        deeper)."""
+        if max_depth is not None and room.depth + 1 > max_depth:
+            return []
         opts = room.open_exits()
-        scored = sorted(opts, key=lambda e: (-self._score(room, e, scan), e.yaw))
-        if self.run.ecfg.use_pie_chart and len(scored) >= 2 and self._score(room, scored[0], scan) == self._score(room, scored[1], scan):
-            readings = []
+        scores = {id(e): self._score(room, e, scan) for e in opts}
+        scored = sorted(opts, key=lambda e: (-scores[id(e)], e.yaw))
+        if self.run.ecfg.use_pie_chart and len(scored) >= 2 and scores[id(scored[0])] == scores[id(scored[1])]:
+            top = scores[id(scored[0])]
+            pies: dict[int, float] = {}
             for e in scored:
-                v = await pie_spawner(self.run, e.yaw)
-                readings.append((-(v or 0.0), scored.index(e), e))
-            scored = [e for _, _, e in sorted(readings, key=lambda t: (t[0], t[1]))]
+                if scores[id(e)] == top:
+                    v = await pie_spawner(self.run, e.yaw)
+                    pies[id(e)] = v or 0.0
+            scored = sorted(opts, key=lambda e: (-scores[id(e)], -pies.get(id(e), 0.0), e.yaw))
         return scored
 
     async def _mark(self, room: Room, ex: ExitRec) -> None:
@@ -475,17 +544,27 @@ class StrongholdSearch:
         if r.ok:
             run.keep(r)
 
-    async def _cross(self, room: Room, ex: ExitRec) -> None:
-        """From the room centre: line up with the doorway's centre, then walk straight through."""
+    async def _cross(self, room: Room, ex: ExitRec) -> bool:
+        """From the room centre: line up with the doorway's centre, then walk straight through.
+        True when the walk through reported success."""
         run = self.run
         axis = cardinal(ex.yaw)
         ax, az = point_along(room.center.x, room.center.z, wrap_degrees(axis - 90.0), ex.lateral)
         await walk(run, ax, az, tol=0.4)
         bx, bz = point_along(ax, az, axis, ex.wall_distance + 1.2)
-        await walk(run, bx, bz, tol=0.5)
+        return await walk(run, bx, bz, tol=0.5)
 
-    async def go_through(self, room: Room, ex: ExitRec, scan: ScanResult | None = None) -> tuple[Room, ScanResult]:
-        """Walk through ``ex`` into the next room and read it."""
+    async def _past_doorway(self, room: Room, ex: ExitRec) -> bool:
+        """Has the player left ``room`` through ``ex``: past its wall along the exit's axis (F3)?"""
+        s, pos = await position(self.run)
+        dx, dz = direction_xz(cardinal(ex.yaw))
+        along = (pos.x - room.center.x) * dx + (pos.z - room.center.z) * dz
+        return along >= ex.wall_distance + DOORWAY_PASSED_BLOCKS
+
+    async def go_through(self, room: Room, ex: ExitRec, scan: ScanResult | None = None) -> tuple[Room, ScanResult] | None:
+        """Walk through ``ex`` into the next room and read it. ``None`` when the player never got
+        past the doorway (blocked, a raised sill, stairs) or the room read back is ``room``
+        itself: the exit is marked ``dead`` instead of explored (never its own child)."""
         run = self.run
         await walk(run, room.center.x, room.center.z, tol=1.0)
         await self._mark(room, ex)
@@ -493,14 +572,26 @@ class StrongholdSearch:
         s, pos = await position(run)
         dx, dz = point_along(pos.x, pos.z, cardinal(ex.yaw), max(2.5, ex.wall_distance))
         await walk(run, dx, dz, tol=1.0)
+        if not await self._past_doorway(room, ex):
+            run.note(f"room {room.room_id}: the exit at {ex.yaw:.0f} deg could not be crossed; marked dead")
+            ex.state = "dead"
+            await self._record(room)
+            return None
         child, child_scan = await self.read_room(parent=room, entry_yaw=cardinal(ex.yaw))
+        if child.room_id == room.room_id:
+            run.note(f"room {room.room_id}: the exit at {ex.yaw:.0f} deg led back into the same room; marked dead")
+            ex.state = "dead"
+            await self._record(room)
+            return None
         ex.state = "explored"
         ex.child = child.room_id
         await self._record(room)
         return child, child_scan
 
     async def go_up(self, room: Room) -> Room | None:
-        """Walk back into the parent room through the doorway the room was entered by."""
+        """Walk back into the parent room through the doorway the room was entered by; the F3
+        position must end within ``ROOM_ARRIVAL_BLOCKS`` of the parent's centre (else
+        ``endgame.room_unreadable``: later walks are planned from that centre)."""
         run = self.run
         if room.parent is None or room.parent not in self.map.rooms:
             return None
@@ -509,13 +600,50 @@ class StrongholdSearch:
         await walk(run, room.center.x, room.center.z, tol=1.0)
         if back is not None:
             await self._cross(room, back)
-        await walk(run, parent.center.x, parent.center.z, tol=0.8)
-        return parent
+        for tol in (0.8, 1.5):
+            await walk(run, parent.center.x, parent.center.z, tol=tol)
+            s, pos = await position(run)
+            if pos.horizontal_distance(parent.center) <= ROOM_ARRIVAL_BLOCKS:
+                return parent
+        raise SkillFailure("endgame.room_unreadable", f"could not get back into room {parent.room_id} ({pos.horizontal_distance(parent.center):.1f} blocks from its centre)", partial=bool(run.evidence))
+
+    def has_open(self, room_id: int, limit: int | None = None) -> bool:
+        """Does the recorded subtree under ``room_id`` still have an open exit within the depth
+        limit?"""
+        lim = self.run.ecfg.dfs_max_depth if limit is None else limit
+        seen: set[int] = set()
+        todo = [room_id]
+        while todo:
+            rid = todo.pop()
+            if rid in seen or rid not in self.map.rooms:
+                continue
+            seen.add(rid)
+            r = self.map.rooms[rid]
+            if r.kind == "library":
+                continue
+            if r.kind == "portal_room" or (r.depth < lim and r.open_exits()):
+                return True
+            todo.extend(e.child for e in r.exits if e.state == "explored" and e.child is not None)
+        return False
+
+    def reopen(self, limit: int) -> int:
+        """Exits skipped at an earlier, smaller depth limit become open again for rooms above
+        ``limit`` (a later call may search deeper). Returns the exits reopened."""
+        n = 0
+        for room in self.map.rooms.values():
+            if room.depth < limit and room.kind != "library":
+                for e in room.exits:
+                    if e.state == "skipped":
+                        e.state = "open"
+                        n += 1
+        return n
 
     async def dfs(self, room: Room, scan: ScanResult | None, max_rooms: int) -> Room | None:
-        """Search below ``room``; returns the portal room, or None when the subtree is exhausted."""
+        """Depth-first search from ``room`` over the recorded tree: take the best open exit
+        within the depth limit, else go back up to the parent and continue there; ends at the
+        portal room (returned) or when the root has nothing left (``None``). The tree comes
+        from the coordinate book, so a later call continues where an earlier one stopped."""
         cfg = self.run.ecfg
-        stack: list[tuple[Room, ScanResult | None]] = [(room, scan)]
         cur, cur_scan = room, scan
         while self.visited <= max_rooms:
             if cur.kind == "portal_room":
@@ -524,26 +652,28 @@ class StrongholdSearch:
             if cur.depth < cfg.dfs_max_depth and cur.kind != "library":
                 order = await self._order(cur, cur_scan)
                 nxt = order[0] if order else None
+                if nxt is None:
+                    # nothing new here, but a recorded child may still have work below it
+                    nxt = next((e for e in cur.exits if e.state == "explored" and e.child is not None and self.has_open(e.child)), None)
             if nxt is None:
                 # dead end, library or depth limit: back up
                 if cur.depth >= cfg.dfs_max_depth:
                     self.run.note(f"depth limit at room {cur.room_id}")
-                for e in cur.open_exits():
-                    e.state = "skipped" if cur.depth >= cfg.dfs_max_depth else e.state
+                    for e in cur.open_exits():
+                        e.state = "skipped"
                 await self._record(cur)
-                if len(stack) <= 1:
-                    return None
-                stack.pop()
                 parent = await self.go_up(cur)
                 if parent is None:
                     return None
                 cur, cur_scan = parent, None
                 continue
-            child, child_scan = await self.go_through(cur, nxt, cur_scan)
+            went = await self.go_through(cur, nxt, cur_scan)
             await self.guard()
+            if went is None:
+                continue  # the exit is dead now: order the rest
+            child, child_scan = went
             if child.kind == "portal_room":
                 return child
-            stack.append((child, child_scan))
             cur, cur_scan = child, child_scan
         return None
 
@@ -569,8 +699,9 @@ async def _enter_portal_room(run: EndgameRun, room: Room, search: StrongholdSear
         return room
     yaw = sorted(frames_yaws)[len(frames_yaws) // 2]
     ex = min((e for e in room.exits if e.state in ("open", "skipped", "explored")), key=lambda e: angle_between(e.yaw, yaw), default=None)
-    if ex is not None and angle_between(ex.yaw, yaw) <= 60.0:
-        child, _ = await search.go_through(room, ex, None)
+    went = await search.go_through(room, ex, None) if ex is not None and angle_between(ex.yaw, yaw) <= 60.0 else None
+    if went is not None:
+        child = went[0]
     else:
         # the doorway reads short (the portal room's floor is raised): walk toward the frames
         # along the axis, through the middle of the wall's opening
@@ -609,6 +740,9 @@ async def _dfs(run: EndgameRun, p: DfsParams) -> Outcome:
         run.ecfg = cfg.model_copy(update={"dfs_max_depth": p.max_depth})
     await require_dimension(run, Dimension.OVERWORLD)
     search = StrongholdSearch(run)
+    reopened = search.reopen(run.ecfg.dfs_max_depth)
+    if reopened:
+        run.note(f"{reopened} exits skipped at a smaller depth limit reopened")
     s, pos = await position(run)
     room = search.map.at(pos)
     if room is None:
@@ -628,14 +762,31 @@ STRONGHOLD_DFS = EndgameSkill(
         DfsParams,
         12000,
         36000,
+        tags=('melee', 'combat'),
         phases=("stronghold",),
         milestones=("stronghold.portal_room",),
+        dimension=Dimension.OVERWORLD,
     ),
     _dfs,
 )
 
 
 # --- endgame.stronghold_backtrack --------------------------------------------------------------------------------
+
+
+def backtrack_target(ancestors: list[Room], limit: int) -> Room | None:
+    """Where ``stronghold_backtrack`` goes: the nearest five-way among ``ancestors`` (nearest
+    first, the root last) with an open exit whose child stays within the depth ``limit``;
+    else the root when it has one; else ``None``. A plain room with an open exit is never the
+    target: going back one room and down again would only re-enter the over-deep branch."""
+
+    def usable(r: Room) -> bool:
+        return r.kind != "library" and r.depth + 1 <= limit and bool(r.open_exits())
+
+    target = next((r for r in ancestors if r.five_way and usable(r)), None)
+    if target is None and ancestors and ancestors[-1].parent is None and usable(ancestors[-1]):
+        target = ancestors[-1]
+    return target
 
 
 async def _backtrack(run: EndgameRun, p: Any) -> Outcome:
@@ -647,14 +798,12 @@ async def _backtrack(run: EndgameRun, p: Any) -> Outcome:
         if not search.map.rooms:
             raise SkillFailure("endgame.no_backtrack", "no stronghold rooms recorded")
         room = max(search.map.rooms.values(), key=lambda r: r.depth)
-    # close the current branch, then walk up to the last five-way with an open exit
-    target = None
-    for r in search.map.path_up(room)[1:]:
-        if r.open_exits():
-            target = r
-            break
+    # close the current branch, then walk up to the last five-way with an open exit within
+    # the depth limit (the root when no five-way qualifies)
+    limit = run.ecfg.dfs_max_depth
+    target = backtrack_target(search.map.path_up(room)[1:], limit)
     if target is None:
-        raise SkillFailure("endgame.no_backtrack", "no ancestor room has an unexplored exit")
+        raise SkillFailure("endgame.no_backtrack", "no five-way ancestor (nor the root) has an unexplored exit within the depth limit")
     cur = room
     while cur.room_id != target.room_id:
         for e in cur.open_exits():
@@ -664,11 +813,15 @@ async def _backtrack(run: EndgameRun, p: Any) -> Outcome:
         if nxt is None:
             raise SkillFailure("endgame.no_backtrack", "lost the way back up the tree", partial=bool(run.evidence))
         cur = nxt
-    order = await search._order(cur, None)
-    if not order:
-        raise SkillFailure("endgame.no_backtrack", "the five-way has no open exit left", partial=bool(run.evidence))
-    child, _scan = await search.go_through(cur, order[0], None)
-    run.data.update({"five_way": cur.room_id, "entered": child.room_id, "depth": child.depth})
+    went = None
+    for ex in await search._order(cur, None, max_depth=limit):
+        went = await search.go_through(cur, ex, None)
+        if went is not None:
+            break
+    if went is None:
+        raise SkillFailure("endgame.no_backtrack", f"room {cur.room_id} has no exit that could be crossed", partial=bool(run.evidence))
+    child, _scan = went
+    run.data.update({"five_way": cur.room_id if cur.five_way else None, "back_to": cur.room_id, "entered": child.room_id, "depth": child.depth})
     if child.kind == "portal_room":
         return await _finish_portal_room(run, child, search)
     return run.succeeded(f"back at room {cur.room_id}; took its next exit into room {child.room_id} (depth {child.depth})")
@@ -681,13 +834,16 @@ STRONGHOLD_BACKTRACK = EndgameSkill(
         None,
         4000,
         12000,
+        tags=('melee', 'combat'),
         phases=("stronghold",),
+        dimension=Dimension.OVERWORLD,
     ),
     _backtrack,
 )
 
 __all__ = [
     "STRONGHOLD_BACKTRACK",
+    "backtrack_target",
     "STRONGHOLD_DFS",
     "DfsParams",
     "ExitRec",

@@ -27,7 +27,7 @@ from rsg.skills.survival.items import labels
 
 from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
 from .common import ENDER_EYE, inventory_counts, position
-from .portal_room import _enter_portal, fill_frames, portal_active, read_ring
+from .portal_room import _enter_portal, fill_frames, portal_active, read_ring, refresh_states
 from .signals import entries, latest_entry
 
 NAME_RESPAWN_REENTER = "endgame.respawn_and_reenter"
@@ -92,11 +92,12 @@ async def _respawn_and_reenter(run: EndgameRun, p: RespawnParams) -> Outcome:
     ring = await read_ring(run, hint=hint)
     act = await portal_active(run, ring)
     if act is None:
+        await refresh_states(run, ring)  # read_ring leaves every eye state unknown
         if ring.empty and (await inventory_counts(run)).get(ENDER_EYE, 0) > 0:
             await fill_frames(run, ring, leave=0)
             act = await portal_active(run, ring)
         if act is None:
-            raise SkillFailure("endgame.portal_not_active", f"portal unlit ({ring.filled} frames filled)", partial=bool(run.evidence))
+            raise SkillFailure("endgame.portal_not_active", f"portal unlit ({ring.filled} frames read filled, {len(ring.unknown)} unread)", partial=bool(run.evidence))
     s = await _enter_portal(run, ring)
     run.add_evidence([s.f3_evidence("back in the End")])
     s2 = await run.snap(F3)
@@ -110,7 +111,7 @@ RESPAWN_AND_REENTER = EndgameSkill(
         RespawnParams,
         2400,
         9600,
-        tags=("open_chest", "lava_adjacent"),
+        tags=('open_chest', 'lava_adjacent', 'melee', 'combat'),
         risk=RiskClass.MEDIUM,
         phases=("dragon",),
     ),

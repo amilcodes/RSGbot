@@ -128,10 +128,15 @@ def test_overlay_text_rows_are_rejected(facts: FactBase, cam70: CameraModel) -> 
         cv2.rectangle(img, (x, 20), (x + 9, 33), (240, 240, 240), 2)
     scan = HitboxExtractor().extract(img, gui_scale=2)
     assert scan.boxes == ()
-    # a single isolated small box is kept (it could be a distant mob)
+    # a single isolated small box with its blue look line is kept (it could be a distant mob)
     cv2.rectangle(img, (600, 300), (610, 330), (250, 250, 250), 2)
+    cv2.line(img, (605, 304), (608, 300), syn.BLUE, 1)
     scan2 = HitboxExtractor().extract(img, gui_scale=2)
     assert len(scan2.boxes) == 1
+    # without the F3+B colours (no red eye line, no blue look line) it is not a hitbox
+    img3 = syn.noise_background(720, 1280, seed=5)
+    cv2.rectangle(img3, (600, 300), (610, 330), (250, 250, 250), 2)
+    assert HitboxExtractor().extract(img3, gui_scale=2).boxes == ()
 
 
 def test_exclusion_rects_hide_boxes(facts: FactBase, cam70: CameraModel) -> None:
@@ -184,7 +189,7 @@ def test_dragon_main_box_contains_parts(facts: FactBase, cam70: CameraModel) -> 
     facing = Facing(0.0, 0.0)
     img = syn.noise_background(720, 1280, seed=13)
     main = AABB.centered(Vec3(0.0, 67.0, 30.0), 16.0, 8.0, 16.0)
-    syn.draw_aabb(img, cam70, EYE, facing, main, syn.WHITE, 2)
+    syn.draw_box_hitbox(img, cam70, EYE, facing, main, look_yaw=90.0)
     syn.draw_aabb(img, cam70, EYE, facing, AABB.centered(Vec3(-2.0, 66.0, 24.0), 1.0, 1.0, 1.0), syn.GREEN_PART, 2)
     syn.draw_aabb(img, cam70, EYE, facing, AABB.centered(Vec3(2.0, 67.0, 30.0), 5.0, 3.0, 5.0), syn.GREEN_PART, 2)
     _, hd = _detect(img, cam70, facing, facts, END_CANDS)
@@ -196,7 +201,7 @@ def test_flat_cloud_is_dragon_breath_in_the_end(facts: FactBase, cam70: CameraMo
     facing = Facing(0.0, 20.0)
     img = syn.noise_background(720, 1280, seed=14)
     cloud = AABB(Vec3(-3.0, 64.0, 6.0), Vec3(3.0, 64.5, 12.0))
-    syn.draw_aabb(img, cam70, EYE, facing, cloud, syn.WHITE, 2)
+    syn.draw_box_hitbox(img, cam70, EYE, facing, cloud)
     _, hd = _detect(img, cam70, facing, facts, END_CANDS, flat_cls="hazard.dragon_breath", eye_height=1.62)
     assert len(hd.flat) == 1
     d = hd.flat[0]

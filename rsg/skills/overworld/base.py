@@ -19,6 +19,7 @@ as the survival skills:
 
 from __future__ import annotations
 
+import logging
 from typing import Any, Awaitable, Callable
 
 from pydantic import BaseModel
@@ -26,7 +27,7 @@ from pydantic import BaseModel
 from rsg.core.outcome import Outcome
 from rsg.core.predicates import PredicateSpec
 from rsg.core.skill import RiskClass, SkillContext, SkillSpec
-from rsg.core.units import Dimension, Vec3
+from rsg.core.units import Dimension, Facing, Vec3
 from rsg.motor import MotorAbort
 from rsg.motor import safe_idle as motor_safe_idle
 from rsg.motor.context import F3
@@ -36,6 +37,8 @@ from rsg.skills.survival.base import SkillFailure, SurvivalRun
 from . import reasons  # noqa: F401  (registers the overworld.* and portal.* reason codes)
 from .config import OverworldConfig, PortalConfig
 from .facts import FieldFacts
+
+log = logging.getLogger("rsg.skills.overworld")
 
 IN_OVERWORLD = PredicateSpec(name="core.in_dimension", args={"dimension": Dimension.OVERWORLD.value})
 """Precondition shared by every skill of this module (the Overworld decision tree and the portal)."""
@@ -49,6 +52,17 @@ class FieldRun(SurvivalRun):
         self.ocfg = OverworldConfig.from_extras(ctx.extras)
         self.pcfg = PortalConfig.from_extras(ctx.extras)
         self.ff = FieldFacts(ctx.facts, self.mc.facts)
+        self.last_facing: Facing | None = None
+        """The facing of the last crosshair-scan look (open-loop scan turns start from it)."""
+
+    def note(self, text: str) -> None:
+        """A note for the outcome detail, also logged (the live run.log shows what a long skill did)."""
+        super().note(text)
+        log.info("%s: %s", self.name, text)
+
+    def trace(self, text: str) -> None:
+        """Log only (progress of a long skill; not part of the outcome detail)."""
+        log.info("%s: %s", self.name, text)
 
     async def feet(self) -> tuple[Snapshot, Vec3]:
         """A fresh F3 read with the feet position (``motor.f3_unreadable`` when unknown)."""

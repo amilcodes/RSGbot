@@ -88,6 +88,8 @@ public final class Labeller {
     private static long frame;
     private static volatile long clientTicks;
     private static double pendingFov = Double.NaN;
+    /** World FOV of the last world pass (render thread; read by frame export for its frame header). */
+    private static double lastWorldFov = Double.NaN;
 
     private static volatile LabelFileSink fileSink;
     private static boolean fileSinkFailed;
@@ -150,6 +152,12 @@ public final class Labeller {
     /** GameRenderer#getFov(camera, tickDelta, true) RETURN: the world FOV of the frame being rendered. */
     public static void onWorldFov(double fovDeg) {
         pendingFov = fovDeg;
+        lastWorldFov = fovDeg;
+    }
+
+    /** World FOV (degrees, sprint and effects applied) of the last rendered world pass, NaN before one. Render thread. */
+    public static double lastWorldFov() {
+        return lastWorldFov;
     }
 
     /** WorldRenderer#render HEAD. */

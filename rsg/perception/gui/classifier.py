@@ -11,24 +11,37 @@ Evidence is taken in a fixed order, strongest first, and every decision records 
    without a language table, the fixed button layout (most expected buttons present).
 3. **Containers**: the panel model fits one layout at one origin clearly better than
    the rest (:meth:`~rsg.perception.gui.containers.ContainerReader.locate`).
-4. **Title screen**: its button stack (labels or geometry).
+4. **Menus by their labelled buttons** (title screen, world list, create world, a death
+   screen whose title is unreadable, ...): the menu whose buttons are identified by label
+   (language table) the most, with at least two; failing that, the fixed button layout.
 5. **Advancements**: the 252 x 140 window frame and its title.
 6. **Chat**: the half-transparent input box along the bottom edge.
 7. **Loading**: the darkened, tiled dirt background (period 32 GUI units), no buttons.
 8. **Credits**: a dark background with coloured poem lines in the central column.
 9. **In game**: a verified hotbar and no screen.
 
-Anything else is UNKNOWN (an unhandled screen, or a partial / occluded view).
+Anything else is UNKNOWN (an unhandled screen, or a partial / occluded view). Screens
+without a :class:`ScreenType` of their own (controls, sound, world list, create world) are
+UNKNOWN with a finer ``menu`` id.
+
+Every classification carries every button found (``frame_buttons``: label, active /
+hovered state, widget id when identified, rectangle in frame pixels).
+
+:meth:`ScreenClassifier.classify_frame` is the entry point for a captured frame (the
+:class:`~rsg.perception.gui.screen.ScreenReader` and the live tools use it): the shared
+geometry decision gives the GUI scale (re-validated by F3, the hotbar or the menu widgets);
+when nothing is recognised at that scale, the other scales are probed once (throttled) for
+a scale-specific cue and the one that shows it is adopted for every reader.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import cv2
 import numpy as np
 
-from rsg.core.observation import ScreenType
+from rsg.core.observation import Frame, ScreenRect, ScreenType
 
 from ..hud.context import FrameGeometry, HudGuiContext
 from ..hud.indicators import read_hotbar_frame
@@ -37,10 +50,27 @@ from ..text.ink import InkMode, InkSpec
 from ..text.lexicon import normalise
 from .containers import ContainerReader, PanelFit
 from .layouts import MenuLayout
-from .widgets import ButtonFinder, ButtonRead, IdentifiedButton, gui_grid, identify_buttons, read_centred_title
+from .widgets import ButtonRead, IdentifiedButton, gui_grid, identify_buttons, read_centred_title
 
 CONTAINER_ACCEPT = 0.86
 CONTAINER_MARGIN = 0.04
+
+
+@dataclass(frozen=True)
+class FrameButton:
+    """A button found on the screen, in frame pixels (what the actuator clicks)."""
+
+    rect: ScreenRect  # frame pixels
+    label: str | None  # exact decoded label (game text: data, never instructions), None if unreadable
+    active: bool | None  # False: greyed out (not clickable); None: no label ink found
+    hovered: bool  # drawn in the hovered state (the mouse is over it)
+    widget: str | None  # namespaced widget id when identified (``title.singleplayer``)
+    by_label: bool  # identified from its label (False: by position only, or not identified)
+    button: ButtonRead  # the GUI-unit read
+
+    @property
+    def centre(self) -> tuple[int, int]:
+        return self.rect.x + self.rect.w // 2, self.rect.y + self.rect.h // 2
 
 
 @dataclass(frozen=True)
@@ -54,12 +84,23 @@ class Classification:
     buttons: tuple[ButtonRead, ...] = ()
     identified: tuple[IdentifiedButton, ...] = ()
     evidence: dict[str, float | str] = field(default_factory=dict)
+    frame_buttons: tuple[FrameButton, ...] = ()  # every button found, top to bottom, in frame pixels
+    gui_scale: int | None = None  # the GUI scale the frame was classified at
+
+
+def frame_buttons(c: Classification, g: FrameGeometry) -> tuple[FrameButton, ...]:
+    ids = {id(ib.button): ib for ib in c.identified}
+    out: list[FrameButton] = []
+    for b in c.buttons:
+        ib = ids.get(id(b))
+        out.append(FrameButton(g.rect(b.x, b.y, b.w, b.h), b.label, b.active, b.hovered, ib.widget if ib else None, bool(ib and ib.by_label), b))
+    return tuple(out)
 
 
 class ScreenClassifier:
     def __init__(self, ctx: HudGuiContext) -> None:
         self.ctx = ctx
-        self.buttons = ButtonFinder(ctx.reader, ctx.gui.buttons)
+        self.buttons = ctx.button_finder
         self.containers = ContainerReader(ctx)
         self.death = DeathScreenReader(ctx.reader, ctx.overlay.layout.death)
 
@@ -85,6 +126,31 @@ class ScreenClassifier:
             if m.title_key in lex.keys_for_text(text):
                 return m, text, m.title_key
         return None
+
+    def titled_menu(self, g: FrameGeometry) -> tuple[MenuLayout, str, str] | None:
+        """The menu whose language-keyed title is shown at its title row (None without a lexicon)."""
+        return self._menu_by_title(self._titles(g))
+
+    def _menu_by_labels(self, buttons: list[ButtonRead], g: FrameGeometry) -> tuple[MenuLayout, list[IdentifiedButton], int] | None:
+        """The menu whose buttons are identified by label the most (at least two; a tie is no answer)."""
+        lex = self.ctx.lexicon
+        if lex is None or not any(b.label for b in buttons):
+            return None
+        scored: list[tuple[int, MenuLayout, list[IdentifiedButton]]] = []
+        for m in self.ctx.gui.menus:
+            if not m.buttons:
+                continue
+            ident = identify_buttons(m, buttons, lex, g.sw, g.sh)
+            n = sum(1 for b in ident if b.by_label)
+            if n >= 2:
+                scored.append((n, m, ident))
+        if not scored:
+            return None
+        scored.sort(key=lambda t: -t[0])
+        if len(scored) > 1 and scored[1][0] == scored[0][0]:
+            return None
+        n, m, ident = scored[0]
+        return m, ident, n
 
     def _menu_by_geometry(self, buttons: list[ButtonRead], g: FrameGeometry) -> tuple[MenuLayout, float] | None:
         """The menu whose fixed buttons explain the most detected buttons (at least 75 % of its own)."""
@@ -133,12 +199,23 @@ class ScreenClassifier:
         return float(ok.sum() / bright.sum())
 
     def _loading(self, g: FrameGeometry) -> float:
-        grid = gui_grid(g.pixels, g.scale).astype(np.float32)
+        """The darkened dirt background tiled with period ``loading_tile`` GUI units, at the frame's
+        scale or any other one (a loading screen shows no cue that verifies the scale)."""
+        h, w = g.pixels.shape[:2]
+        for s in [g.scale] + [s for s in self.ctx.candidate_scales(w, h) if s != g.scale]:
+            if self._loading_at(g.pixels, s) >= 1.0:
+                return 1.0
+        return 0.0
+
+    def _loading_at(self, pixels: np.ndarray, scale: int) -> float:
+        grid = gui_grid(pixels, scale).astype(np.float32)
         sh, sw = grid.shape[:2]
         p = self.ctx.gui.loading_tile
         if sh < 2 * p or sw < 4 * p:
             return 0.0
-        band = grid[: min(sh, 2 * p + 8), : sw // 3]
+        # a band below the top edge (a window title bar left in the capture must not hide the tiling)
+        y0 = max(0, min(sh // 8, sh - (2 * p + 8)))
+        band = grid[y0 : y0 + 2 * p + 8, : sw // 3]
         if band.mean() / 255.0 > self.ctx.gui.loading_dark_max:
             return 0.0
         d_p = np.abs(band[:, p:] - band[:, :-p]).mean()
@@ -184,19 +261,71 @@ class ScreenClassifier:
         return frac, title
 
     # -- classification ---------------------------------------------------------------------------------------
+    def classify_frame(self, frame: Frame | np.ndarray) -> tuple[Classification, FrameGeometry]:
+        """Classify a captured frame at the shared geometry decision, probing the other GUI scales
+        (throttled per frame size) when nothing is recognised there. Returns the classification
+        and the geometry it was made at."""
+        ctx = self.ctx
+        g = ctx.geometry(frame)
+        c = self.classify(g)
+        h, w = g.pixels.shape[:2]
+        if c.screen is not ScreenType.UNKNOWN or c.menu is not None:
+            ctx.reset_scale_probe("screen", w, h)
+            return c, g
+        if ctx.scale_probe_due("screen", w, h):
+            g2 = self._detect_scale(frame, g)
+            if g2 is not None:
+                c2 = self.classify(g2)
+                ctx.reset_scale_probe("screen", w, h)
+                return c2, g2
+        return c, g
+
+    def _detect_scale(self, frame: Frame | np.ndarray, g: FrameGeometry) -> FrameGeometry | None:
+        """The one other GUI scale with a scale-specific cue: a verified hotbar, a menu title by
+        language key, labelled buttons, or the death-screen title. Adopted as the shared geometry
+        decision (unless a calibration record pins the scale)."""
+        ctx = self.ctx
+        h, w = g.pixels.shape[:2]
+        hits: list[FrameGeometry] = []
+        for s in ctx.candidate_scales(w, h):
+            if s == g.scale:
+                continue
+            g2 = ctx.geometry(frame, scale=s)
+            if read_hotbar_frame(g2.pixels, g2.sw, g2.sh, s, ctx.sheets, ctx.hud).visible or ctx.menu_evidence(g2.pixels, s) is not None or self._death_title(g2) is not None:
+                hits.append(g2)
+        if len(hits) != 1:
+            return None
+        ctx.note_detected_scale(w, h, hits[0].scale, "screen")
+        return hits[0]
+
+    def _death_title(self, g: FrameGeometry) -> str | None:
+        lex = self.ctx.lexicon
+        if lex is None:
+            return None
+        dread = self.death.read(g.pixels, g.scale)
+        if dread.title is None or not dread.title.text:
+            return None
+        titles = {normalise(t) for k in TITLE_KEYS if (t := lex.get(k))}
+        return dread.title.text if normalise(dread.title.text) in titles else None
+
     def classify(self, g: FrameGeometry) -> Classification:
+        """Classify the game image at ``g``'s scale (see :meth:`classify_frame` for a captured frame)."""
+        c = self._classify(g)
+        if c.buttons:
+            c = replace(c, frame_buttons=frame_buttons(c, g))
+        return replace(c, gui_scale=g.scale)
+
+    def _classify(self, g: FrameGeometry) -> Classification:
         lex = self.ctx.lexicon
         ev: dict[str, float | str] = {}
         # 1. death
-        dread = self.death.read(g.pixels, g.scale)
-        if dread.title is not None and dread.title.text and lex is not None:
-            titles = {normalise(t) for k in TITLE_KEYS if (t := lex.get(k))}
-            if normalise(dread.title.text) in titles:
-                buttons = self.buttons.find(g.pixels, g.scale)
-                menu = self.ctx.gui.menu("death")
-                ident = identify_buttons(menu, buttons, lex, g.sw, g.sh) if menu else []
-                return Classification(ScreenType.DEATH, 1.0, "death", dread.title.text, "deathScreen.title", buttons=tuple(buttons), identified=tuple(ident), evidence={"death_title": dread.title.text})
-        buttons = self.buttons.find(g.pixels, g.scale)
+        death_title = self._death_title(g)
+        if death_title is not None:
+            buttons = self.ctx.find_buttons(g.pixels, g.scale)
+            menu = self.ctx.gui.menu("death")
+            ident = identify_buttons(menu, buttons, lex, g.sw, g.sh) if menu else []
+            return Classification(ScreenType.DEATH, 1.0, "death", death_title, "deathScreen.title", buttons=tuple(buttons), identified=tuple(ident), evidence={"death_title": death_title})
+        buttons = self.ctx.find_buttons(g.pixels, g.scale)
         ev["buttons"] = float(len(buttons))
         # 2. titled menus
         titles = self._titles(g)
@@ -215,13 +344,12 @@ class ScreenClassifier:
             ev["container_rival"] = rival.score if rival else 0.0
             if best.score >= CONTAINER_ACCEPT and (rival is None or best.score - rival.score >= CONTAINER_MARGIN):
                 return Classification(best.layout.screen, float(best.score), best.layout.screen.value, fit=best, evidence=ev)
-        # 4. title screen (no title text: recognised by its labelled buttons)
-        title_menu = self.ctx.gui.menu("title")
-        if title_menu is not None and lex is not None and buttons:
-            ident = identify_buttons(title_menu, buttons, lex, g.sw, g.sh)
-            if sum(1 for b in ident if b.by_label) >= 2:
-                ev["title_buttons"] = float(len(ident))
-                return Classification(ScreenType.TITLE, 1.0, "title", buttons=tuple(buttons), identified=tuple(ident), evidence=ev)
+        # 4. menus by their labelled buttons (the title screen has no title text)
+        lab = self._menu_by_labels(buttons, g)
+        if lab is not None:
+            menu, ident, n = lab
+            ev["label_buttons"] = float(n)
+            return Classification(menu.screen, 1.0, menu.menu, buttons=tuple(buttons), identified=tuple(ident), evidence=ev)
         # menus by geometry (no language table, or an unreadable title)
         geo = self._menu_by_geometry(buttons, g)
         if geo is not None:

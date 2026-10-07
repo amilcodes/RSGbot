@@ -41,7 +41,7 @@ async def test_eat_when_already_fed_reports_the_observed_hunger(make_harness, ru
     tk.give(w, ("minecraft:bread", 2))
     h = await make_harness(w)
     out = await run_skill(h, EAT, {"before_fight": True})
-    assert out.status is OutcomeStatus.SUCCEEDED and "nothing to eat" in out.detail
+    assert out.status is OutcomeStatus.FAILED and out.reason == "survival.not_needed" and "nothing to eat" in out.detail
     assert w.player.inventory.count("minecraft:bread") == 2
 
 
@@ -50,7 +50,19 @@ async def test_eat_without_food(make_harness, run_skill):
     w.player.hunger = 10
     h = await make_harness(w)
     out = await run_skill(h, EAT)
-    assert out.status is OutcomeStatus.FAILED and out.reason == "motor.no_food"
+    assert out.status is OutcomeStatus.FAILED and out.reason in ("survival.no_food", "motor.no_food"), out.reason
+
+
+async def test_eat_without_food_says_so_before_the_hostile_check(make_harness, run_skill):
+    """C2 / D1 (live, 2026-10-07): with no food at all and the detection channel unknown (no detector
+    weights), every eat failed ``perception_unknown`` (9x and 5x), which reads as a perception problem
+    worth retrying. A known inventory without food now fails ``survival.no_food`` first."""
+    w = tk.flat_world(seed=4)
+    w.player.hunger = 10
+    w.config = w.config.model_copy(update={"perception_dropout": {"detections": 1.0}})
+    h = await make_harness(w)
+    out = await run_skill(h, EAT)
+    assert out.status is OutcomeStatus.FAILED and out.reason == "survival.no_food", (out.reason, out.detail)
 
 
 async def test_eat_runs_out_of_food_partway(make_harness, run_skill):

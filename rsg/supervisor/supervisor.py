@@ -118,6 +118,7 @@ class Supervisor:
         alarms: AlarmTable | None = None,
         replace_predicates: bool = False,
         subscribe_deaths: bool = True,
+        alarm_lang: Mapping[str, str] | None = None,
     ) -> None:
         if (milestones is None) != (key is None):
             raise ValueError("pass both the MilestoneLedger and its WriterKey, or neither")
@@ -166,7 +167,7 @@ class Supervisor:
         self._skill_names = skill_names
         self._unrunnable_reported: set[str] = set()
         self._no_action_violations: set[str] = set()
-        self.watchdog = AlarmWatchdog(ruleset.timing_tier, bus, risk=lambda: self.directives.policy_in_force, table=alarms, config=self.config.alarms)
+        self.watchdog = AlarmWatchdog(ruleset.timing_tier, bus, risk=lambda: self.directives.policy_in_force, table=alarms, config=self.config.alarms, lang=alarm_lang)
         if subscribe_deaths:
             bus.subscribe(self.deaths.on_death_event, Death)
             bus.subscribe(self.deaths.on_respawn_event, Respawned)

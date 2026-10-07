@@ -21,7 +21,7 @@ from typing import Any, Mapping
 
 from rsg.core.errors import NotConfigured
 from rsg.core.knowledge import FactBase
-from rsg.core.units import seconds_to_ticks
+from rsg.core.units import TICKS_PER_SECOND, seconds_to_ticks
 from rsg.motor.facts import MotorFacts
 from rsg.skills.survival.facts import SurvivalFacts
 
@@ -70,6 +70,7 @@ NUGGET_DROP = "nether_gold_ore.nugget_drop"
 FIRE_RES_SECONDS = "potion.fire_resistance_seconds"
 FUNGUS_SOIL = "warped_fungus.plantable_on"
 RAMPART_COUNT = "bastion.rampart_count"
+ENDERMAN_HEALTH = "enderman.health"
 
 STONE_AXE = "minecraft:stone_axe"
 IRON_AXE = "minecraft:iron_axe"
@@ -275,7 +276,7 @@ class NetherFacts(SurvivalFacts):
     def axe_cooldown_ticks(self, axe: str | None) -> int:
         """Full-charge cooldown of the held axe (a stone axe's when unknown: the longer, safer wait)."""
         s = self.num("axe.iron.cooldown_s") if axe == IRON_AXE and self.has("axe.iron.cooldown_s") else self.num(STONE_AXE_COOLDOWN)
-        return int(math.ceil(s * 20.0))
+        return int(math.ceil(s * TICKS_PER_SECOND - 1e-9))  # a full charge: round up, never down
 
     def swings_to_kill(self, health: float, axe: str | None) -> int:
         return max(1, int(math.ceil(health / max(1e-6, self.axe_damage(axe)))))
@@ -284,6 +285,10 @@ class NetherFacts(SurvivalFacts):
     @property
     def enderman_height(self) -> float:
         return self.num(ENDERMAN_HEIGHT)
+
+    @property
+    def enderman_health(self) -> float:
+        return self.num(ENDERMAN_HEALTH)
 
     @property
     def enderman_width(self) -> float:

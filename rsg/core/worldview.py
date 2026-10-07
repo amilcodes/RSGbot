@@ -141,11 +141,12 @@ class WorldView(BaseModel):
         return [d for d in dets if d.cls.startswith(cls_prefix)]
 
     def subtitle_seen(self, key_or_text: str, within_s: float | None = None) -> bool | None:
+        """A key matches in either form (a leading ``subtitles.`` is ignored on both sides); text verbatim."""
         subs = self.subtitles.value_or_none()
         if subs is None:
             return None
         for s in subs:
-            if s.key == key_or_text or s.text == key_or_text:
+            if s.matches_key(key_or_text) or s.text == key_or_text:
                 if within_s is None or s.age_s is None or s.age_s <= within_s:
                     return True
         return False

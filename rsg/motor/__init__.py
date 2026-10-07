@@ -45,13 +45,20 @@ from .stepping import Stepper
 
 
 def register(registry: SkillRegistry, *, policy: VisuomotorPolicy | None = None) -> list[str]:
-    """Register every ``motor.*`` and ``reflex.*`` skill (and ``motor.policy_run`` when a policy is given)."""
+    """Register every ``motor.*`` and ``reflex.*`` skill (and ``motor.policy_run`` when a policy is given,
+    unless it says ``task_skills_only``, plus the policy's ``task_skills()`` when it has them)."""
     names = register_motor_skills(registry)
     names += register_reflexes(registry)
     if policy is not None:
-        skill = PolicySkill(policy)
-        registry.register(skill)
-        names.append(skill.spec.name)
+        if not getattr(policy, "task_skills_only", False):
+            skill = PolicySkill(policy)
+            registry.register(skill)
+            names.append(skill.spec.name)
+        task_skills = getattr(policy, "task_skills", None)  # experimental learned tasks (rsg.policy_vpt), e.g. policy.chop_tree
+        if callable(task_skills):
+            for extra in task_skills():
+                registry.register(extra)
+                names.append(extra.spec.name)
     return names
 
 

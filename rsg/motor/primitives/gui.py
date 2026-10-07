@@ -11,11 +11,23 @@ intended. The recipe book is used first; the manual 2x2 / 3x3 placement from the
 ``motor.recipe_patterns`` fact is the fallback. An unreadable slot is never counted as empty:
 counts are re-read up to ``config.capture_retries`` times, then the primitive fails with
 ``motor.screen_unreadable``.
+
+**Unreadable player slots do not block crafting or smelting** (live FULL_to_nether F1 / F2,
+2026-10-07: one stone variant or one worn pickaxe the icon reader could not name failed
+every craft for 190-900 s IGT). ``craft``, ``smelt`` and ``furnace_collect`` re-read a slot
+that reads UNKNOWN, then *set it aside*: the slot is named in the result data
+(``unknown_slots`` / ``unknown_positions``), every other player slot is counted, and the
+primitive proceeds only when its inputs are certainly present in the readable slots. The
+result is verified over the slots readable both before and after (an item already in the
+set-aside slot can never be counted as made). Transfers between a chest and the player stay
+all-or-nothing (``count_in``): a transfer moves the stack whose contents are unknown.
 """
 
 from __future__ import annotations
 
+import asyncio
 import math
+from dataclasses import dataclass
 from typing import Any, Iterable, Mapping
 
 from rsg.core.body import MouseButton
@@ -71,6 +83,102 @@ def count_in(screen: ScreenState, ids: Iterable[int], item: str, variant: str | 
     return total
 
 
+def unreadable(screen: ScreenState, ids: Iterable[int]) -> list[int]:
+    """The slot ids among ``ids`` that read UNKNOWN (or were not read at all)."""
+    return [i for i in ids if (s := screen.slots.get(i)) is None or s.state is SlotState.UNKNOWN]
+
+
+def slot_names(lay: ScreenLayout, positions: Iterable[int]) -> list[str]:
+    """Player-slot positions (indices into ``lay.player_ids()``) as ``hotbar[k]`` / ``main[k]``."""
+    hot = len(lay.ids("hotbar"))
+    return [f"hotbar[{k}]" if k < hot else f"main[{k - hot}]" for k in sorted(positions)]
+
+
+@dataclass(frozen=True)
+class PlayerSlots:
+    """The player slots a GUI primitive counts: all of them except the set-aside unreadable ones.
+
+    ``skip`` holds *positions* in ``ScreenLayout.player_ids()`` (hotbar then main inventory), the
+    same player slot on every container screen, so a craft that moves from the inventory screen to
+    a crafting table (different window ids) keeps setting aside the same slot.
+    """
+
+    skip: frozenset[int] = frozenset()
+
+    def ids(self, lay: ScreenLayout) -> list[int]:
+        return [i for k, i in enumerate(lay.player_ids()) if k not in self.skip]
+
+    def window_ids(self, lay: ScreenLayout) -> list[int]:
+        pids = lay.player_ids()
+        return [pids[k] for k in sorted(self.skip) if k < len(pids)]
+
+    def names(self, lay: ScreenLayout) -> list[str]:
+        return slot_names(lay, self.skip)
+
+    def data(self, lay: ScreenLayout) -> dict[str, Any]:
+        return {"unknown_slots": self.window_ids(lay), "unknown_positions": self.names(lay)} if self.skip else {}
+
+    def note(self, lay: ScreenLayout) -> str:
+        if not self.skip:
+            return ""
+        n = len(lay.player_ids()) - len(self.skip)
+        return f"; set aside unreadable {', '.join(self.names(lay))} (window {self.window_ids(lay)}), counted the other {n}"
+
+
+async def readable_player_slots(mc: MotorContext, kinds: Iterable[ScreenType]) -> tuple[Snapshot, ScreenState, ScreenLayout, PlayerSlots]:
+    """A fresh screen read and the player slots to count on it.
+
+    A slot that reads UNKNOWN is re-read up to ``config.capture_retries`` times (a pick-up
+    animation, the cursor or a tooltip passing over it); one still unreadable after that is set
+    aside and named, never counted as empty.
+    """
+    kinds = tuple(kinds)
+    skip: frozenset[int] = frozenset()
+    for _ in range(mc.config.capture_retries + 1):
+        s, scr = await screen_snap(mc, kinds)
+        lay = layout_for(mc, scr.screen)
+        pids = lay.player_ids()
+        bad = set(unreadable(scr, pids))
+        skip = frozenset(k for k, i in enumerate(pids) if i in bad)
+        if not skip:
+            break
+    return s, scr, lay, PlayerSlots(skip)
+
+
+def missing_inputs(mc: MotorContext, screen: ScreenState, ids: Iterable[int], recipe: Mapping[str, Any], n: int) -> list[str]:
+    """Recipe inputs NOT certainly present in the readable slots ``ids`` for ``n`` results.
+
+    Each ingredient (an item or a ``#tag``) needs its cell count times the number of crafts;
+    ingredients whose members overlap are checked together against the union (two refs cannot
+    both claim the same planks). Empty list: every input is certainly there.
+    """
+    rows, _, _ = _recipe_shape(recipe)
+    crafts = max(1, math.ceil(n / max(1, int(recipe.get("count", 1)))))
+    need: dict[str, int] = {}
+    for row in rows:
+        for ref in row:
+            if ref is not None:
+                need[ref] = need.get(ref, 0) + crafts
+    groups: list[tuple[set[str], int, list[str]]] = []
+    for ref, k in need.items():
+        members = set(mc.facts.tag_members(ref)) or {ref}
+        merged = (members, k, [ref])
+        rest = []
+        for g in groups:
+            if g[0] & merged[0]:
+                merged = (g[0] | merged[0], g[1] + merged[1], g[2] + merged[2])
+            else:
+                rest.append(g)
+        groups = rest + [merged]
+    ids = list(ids)
+    out = []
+    for members, k, refs in groups:
+        have = sum(s.stack.count for i in ids if _matches(s := screen.slots.get(i), members, any_variant=True) and s is not None and s.stack is not None)
+        if have < k:
+            out.append(f"{'+'.join(refs)}: {have} of {k} readable")
+    return out
+
+
 def empty_slots(screen: ScreenState, ids: Iterable[int]) -> list[int]:
     return [i for i in ids if (s := screen.slots.get(i)) is not None and s.state is SlotState.EMPTY]
 
@@ -108,12 +216,14 @@ async def count_known(
     taken as 0) and still-unreadable slots raise ``motor.screen_unreadable``."""
     ids = list(ids)
     kinds = None if kinds is None else tuple(kinds)
+    bad: list[int] = []
     for _ in range(mc.config.capture_retries + 1):
         s, scr = await screen_snap(mc, kinds)
         n = count_in(scr, ids, item, variant, any_variant=any_variant)
         if n is not None:
             return s, scr, n
-    raise fail("motor.screen_unreadable", f"slots unreadable while counting {item}{' ' + what if what else ''}")
+        bad = unreadable(scr, ids)
+    raise fail("motor.screen_unreadable", f"slots {bad} unreadable while counting {item}{' ' + what if what else ''}", data={"unknown_slots": bad})
 
 
 async def click(mc: MotorContext, slot_id: int, *, right: bool = False, shift: bool = False) -> None:
@@ -189,6 +299,23 @@ async def read_full_inventory(mc: MotorContext, *, close: bool = True) -> MotorR
     read cannot establish the inventory).
     """
     s, scr, opened = await open_inventory(mc)
+    state = {"closed": False}
+    try:
+        return await _read_open_inventory(mc, s, scr, opened, close=close, state=state)
+    except BaseException:
+        # A read we opened must not outlive itself (live C1, 2026-10-07): a commander.reread was
+        # cancelled by a supervisor interrupt while this waited for the next view, the inventory stayed
+        # open, and every later skill failed perception_unknown behind it until the attempt stalled.
+        # Best effort, raw input only (no verify loop): the lease may already be gone.
+        if close and opened and not state["closed"]:
+            try:
+                await asyncio.wait_for(asyncio.shield(mc.body.close_screen()), timeout=1.0)
+            except BaseException:  # noqa: BLE001 - the original exception is the one that matters
+                pass
+        raise
+
+
+async def _read_open_inventory(mc: MotorContext, s: Snapshot, scr: ScreenState, opened: bool, *, close: bool, state: dict[str, bool]) -> MotorResult:
     if scr.screen is not ScreenType.INVENTORY:
         raise fail("motor.wrong_screen", f"{scr.screen.value} is open; close it first")
     lay = layout_for(mc, ScreenType.INVENTORY)
@@ -204,6 +331,7 @@ async def read_full_inventory(mc: MotorContext, *, close: bool = True) -> MotorR
         pass
     ev = s.screen_evidence(f"inventory screen: {sum(counts.values())} items in {len(counts)} kinds", after=dict(counts), kind=EvidenceKind.INVENTORY_READ)
     if close and opened:
+        state["closed"] = True  # set first: a failed verify must not send a second close (Escape in game = pause menu)
         await close_screen(mc)
     if unknown:
         raise fail("motor.screen_unreadable", f"{len(unknown)} slots unreadable", data={"unknown_slots": unknown, "counts": counts})
@@ -258,12 +386,15 @@ def _recipe_shape(recipe: Mapping[str, Any]) -> tuple[list[list[str | None]], in
     return rows[:h], h, w
 
 
-async def _reread_after_book(mc: MotorContext, item: str, opened: bool) -> tuple[Snapshot, ScreenState, ScreenLayout, int, bool]:
+async def _reread_after_book(mc: MotorContext, item: str, opened: bool, slots: PlayerSlots) -> tuple[Snapshot, ScreenState, ScreenLayout, int, bool]:
     await close_screen(mc)
     s, scr, _ = await open_inventory(mc)
     lay = layout_for(mc, scr.screen)
-    s, scr, n = await count_known(mc, lay.player_ids(), item, any_variant=True, kinds=CRAFTING_SCREENS, what="after the recipe book")
+    s, scr, n = await count_known(mc, slots.ids(lay), item, any_variant=True, kinds=CRAFTING_SCREENS, what="after the recipe book")
     return s, scr, lay, n, True
+
+
+RECIPE_BOOK_TOGGLE = "inventory.recipe_book_toggle"
 
 
 async def craft(mc: MotorContext, item: str, n: int = 1, *, use_recipe_book: bool = True, station: BlockPos | None = None) -> MotorResult:
@@ -275,6 +406,11 @@ async def craft(mc: MotorContext, item: str, n: int = 1, *, use_recipe_book: boo
     result is not visible on the open screen the primitive closes it and re-reads a fresh
     inventory screen; ``station`` (the crafting table's position) lets the manual fallback
     re-open a 3x3 grid after that.
+
+    A player slot that stays unreadable is set aside (:class:`PlayerSlots`): the craft goes
+    ahead only when the recipe's inputs are certainly present in the readable slots, and the
+    result is counted over the slots readable before and after (the set-aside slot is named
+    in the result data and never counted).
     """
     if is_sword(item):
         raise fail("motor.refused_sword", "gate.weapon.no_sword")
@@ -289,22 +425,37 @@ async def craft(mc: MotorContext, item: str, n: int = 1, *, use_recipe_book: boo
             if max(rh, rw) > 2:
                 raise fail("motor.screen_not_open", f"{item} needs a crafting table; open one first")
         s, _, opened = await open_inventory(mc)
-    s, scr = await screen_snap(mc, CRAFTING_SCREENS)
-    lay = layout_for(mc, scr.screen)
-    before = count_in(scr, lay.player_ids(), item, any_variant=True)
-    if before is None:
+    s, scr, lay, slots = await readable_player_slots(mc, CRAFTING_SCREENS)
+    if slots.skip:
+        names = ", ".join(slots.names(lay))
+        if recipe is None:
+            raise fail("motor.screen_unreadable", f"{names} unreadable and no pattern for {item} to prove its inputs present", data=slots.data(lay))
+        short = missing_inputs(mc, scr, slots.ids(lay), recipe, n)
+        if short:
+            raise fail("motor.screen_unreadable", f"{names} unreadable and the readable slots do not certainly hold the inputs for {n} {item} ({'; '.join(short)})", data={**slots.data(lay), "missing": short})
+    before = count_in(scr, slots.ids(lay), item, any_variant=True)
+    if before is None:  # pragma: no cover - readable_player_slots set every unknown player slot aside
         raise fail("motor.screen_unreadable", "player slots unreadable before crafting")
     evidence: list[Any] = []
     made_by = "recipe_book"
     after = before
     if use_recipe_book and mc.body.capabilities.recipe_book:
         await mc.ensure_running()
+        if scr.recipe_book_open is False and RECIPE_BOOK_TOGGLE in scr.widgets:
+            # the book starts closed on a fresh client; recipe_book_craft refuses a closed book
+            # (live run 2026-10-06: every craft fell back to manual placement)
+            tr = await mc.body.click_widget(RECIPE_BOOK_TOGGLE)
+            if tr.ok:
+                s, scr = await screen_snap(mc, CRAFTING_SCREENS)
+                lay = layout_for(mc, scr.screen)
         r = await mc.body.recipe_book_craft(item, n)
-        s, scr, after = await count_known(mc, lay.player_ids(), item, any_variant=True, kinds=CRAFTING_SCREENS, what="after the recipe book")
-        if r.ok and after < before + n:
+        s, scr, after = await count_known(mc, slots.ids(lay), item, any_variant=True, kinds=CRAFTING_SCREENS, what="after the recipe book")
+        if r.ok and after < before + n and scr.screen is ScreenType.INVENTORY:
             # The open screen may not have redrawn the result yet: re-read it from a freshly
             # opened inventory screen (also the station-free way to see the main inventory).
-            s, scr, lay, after, opened = await _reread_after_book(mc, item, opened)
+            # Never on a crafting table: closing it loses the 3x3 grid the manual fallback needs
+            # (live run 2026-10-06: wooden_pickaxe then failed "needs a 3x3 grid").
+            s, scr, lay, after, opened = await _reread_after_book(mc, item, opened, slots)
         if not r.ok:
             after = before
     if after < before + n:
@@ -319,19 +470,23 @@ async def craft(mc: MotorContext, item: str, n: int = 1, *, use_recipe_book: boo
             s, scr = await screen_snap(mc, CRAFTING_SCREENS)
             lay = layout_for(mc, scr.screen)
             opened = False
-        await _manual_craft(mc, item, n - (after - before), recipe, lay)
-        s, scr, after = await count_known(mc, lay.player_ids(), item, any_variant=True, kinds=CRAFTING_SCREENS, what="after crafting")
+        await _manual_craft(mc, item, n - (after - before), recipe, lay, slots)
+        s, scr, after = await count_known(mc, slots.ids(lay), item, any_variant=True, kinds=CRAFTING_SCREENS, what="after crafting")
+    extra = slots.data(lay)
     if after < before + n:
         if opened:
             await close_screen(mc)
-        raise fail("motor.craft_failed", f"{item}: {before} -> {after}, wanted +{n}", data={"before": before, "after": after})
-    evidence.append(s.screen_evidence(f"{item}: {before} -> {after} ({made_by})", before=before, after=after, kind=EvidenceKind.INVENTORY_READ))
+        raise fail("motor.craft_failed", f"{item}: {before} -> {after}, wanted +{n}{slots.note(lay)}", data={"before": before, "after": after, **extra})
+    evidence.append(s.screen_evidence(f"{item}: {before} -> {after} ({made_by}){slots.note(lay)}", before=before, after=after, kind=EvidenceKind.INVENTORY_READ))
     if opened:
         await close_screen(mc)
-    return MotorResult.success(keep(evidence), data={"item": item, "before": before, "after": after, "made_by": made_by}, deltas=(LedgerDelta(item=item, delta=after - before, reason="motor.craft"),))
+    return MotorResult.success(keep(evidence), data={"item": item, "before": before, "after": after, "made_by": made_by, **extra}, deltas=(LedgerDelta(item=item, delta=after - before, reason="motor.craft"),))
 
 
-async def _manual_craft(mc: MotorContext, item: str, n: int, recipe: Mapping[str, Any], lay: ScreenLayout) -> int:
+async def _manual_craft(mc: MotorContext, item: str, n: int, recipe: Mapping[str, Any], lay: ScreenLayout, slots: PlayerSlots = PlayerSlots()) -> None:
+    """Place the pattern by hand from the readable player slots and take the result ``ceil(n / count)`` times.
+
+    The caller verifies the count; ingredients are only ever taken from slots read as holding them."""
     rows, h, w = _recipe_shape(recipe)
     gw = lay.grid_width or 0
     if h > gw or w > gw:
@@ -348,9 +503,9 @@ async def _manual_craft(mc: MotorContext, item: str, n: int, recipe: Mapping[str
                 assert cell is not None
                 members = mc.facts.tag_members(ref)
                 _, scr = await screen_snap(mc, CRAFTING_SCREENS)
-                src = find_slots(scr, lay.player_ids(), members, any_variant=True)
+                src = find_slots(scr, slots.ids(lay), members, any_variant=True)
                 if not src:
-                    raise fail("motor.missing_ingredients", f"no {ref} for {item}")
+                    raise fail("motor.missing_ingredients", f"no {ref} for {item}{slots.note(lay)}")
                 await click(mc, src[0])
                 await click(mc, cell, right=True)
                 await click(mc, src[0])
@@ -360,12 +515,10 @@ async def _manual_craft(mc: MotorContext, item: str, n: int, recipe: Mapping[str
             await _clear_grid(mc, lay)
             raise fail("motor.craft_failed", f"the grid shows no {item} result")
         await click(mc, out_slot)
-        await _stow_cursor(mc, lay, item)
-    _, _, n_after = await count_known(mc, lay.player_ids(), item, any_variant=True, kinds=CRAFTING_SCREENS, what="after crafting")
-    return n_after
+        await _stow_cursor(mc, lay, item, slots)
 
 
-async def _stow_cursor(mc: MotorContext, lay: ScreenLayout, item: str) -> None:
+async def _stow_cursor(mc: MotorContext, lay: ScreenLayout, item: str, slots: PlayerSlots = PlayerSlots()) -> None:
     """Put the cursor stack into the player sections: merge into a same-item stack only when
     the item's stack size (knowledge item facts) leaves room, otherwise an empty slot. With no
     stack-size fact the item is never merged (an identical full stack would not take it)."""
@@ -376,8 +529,9 @@ async def _stow_cursor(mc: MotorContext, lay: ScreenLayout, item: str) -> None:
         cur = scr.cursor
         assert cur is not None and cur.stack is not None
         cap = mc.facts.stack_size(cur.stack.item)
-        same = [] if cap is None else [i for i in find_slots(scr, lay.player_ids(), (cur.stack.item,), cur.stack.variant) if (st := scr.slots[i].stack) is not None and st.count + cur.stack.count <= cap]
-        target = same[0] if same else (empty_slots(scr, lay.player_ids()) or [None])[0]
+        ids = slots.ids(lay)
+        same = [] if cap is None else [i for i in find_slots(scr, ids, (cur.stack.item,), cur.stack.variant) if (st := scr.slots[i].stack) is not None and st.count + cur.stack.count <= cap]
+        target = same[0] if same else (empty_slots(scr, ids) or [None])[0]
         if target is None:
             raise fail("motor.transfer_failed", f"no room for the {cur.stack.item} on the cursor")
         await click(mc, target)
@@ -505,7 +659,8 @@ async def smelt(
     s, scr = await screen_snap(mc, FURNACE)
     lay = layout_for(mc, ScreenType.FURNACE)
     in_slot, fuel_slot, out_slot = lay.ids("input")[0], lay.ids("fuel")[0], lay.ids("output")[0]
-    players = lay.player_ids()
+    _, scr, lay, slots = await readable_player_slots(mc, FURNACE)  # an unreadable player slot is set aside, not a blocker
+    players = slots.ids(lay)
     loaded: dict[str, tuple[int, int]] = {}
     load_snap: Snapshot | None = None
     for item, count, dest in ((fuel_item, fuel_n, fuel_slot), (input_item, n, in_slot)):  # fuel first: it burns once input arrives
@@ -513,6 +668,8 @@ async def smelt(
             continue
         _, scr, have = await count_known(mc, players, item, any_variant=True, kinds=FURNACE, what="before loading")
         if have < count:
+            if slots.skip:
+                raise fail("motor.screen_unreadable", f"{count} {item} needed, {have} in the readable slots{slots.note(lay)}", data={**slots.data(lay), "have": have})
             raise fail("motor.item_missing", f"{count} {item} needed, {have} visible")
         _, _, slot_before = await count_known(mc, (dest,), item, any_variant=True, kinds=FURNACE, what="in the furnace slot")
         placed = 0
@@ -567,11 +724,11 @@ async def smelt(
     await click(mc, out_slot, shift=True)
     s, scr, after = await count_known(mc, players, out_item, any_variant=True, kinds=FURNACE, what="after taking the output")
     if after <= before:
-        raise fail("motor.smelt_failed", f"{out_item} did not reach the inventory", evidence=keep([load_ev]))
-    ev = s.screen_evidence(f"{out_item}: {before} -> {after} from the furnace", before=before, after=after, kind=EvidenceKind.INVENTORY_READ)
+        raise fail("motor.smelt_failed", f"{out_item} did not reach the readable inventory slots{slots.note(lay)}", evidence=keep([load_ev]), data=slots.data(lay))
+    ev = s.screen_evidence(f"{out_item}: {before} -> {after} from the furnace{slots.note(lay)}", before=before, after=after, kind=EvidenceKind.INVENTORY_READ)
     result = MotorResult.success(
         keep([load_ev, ev]),
-        data={"output_item": out_item, "taken": after - before, "waited_ticks": waited},
+        data={"output_item": out_item, "taken": after - before, "waited_ticks": waited, **slots.data(lay)},
         deltas=(LedgerDelta(item=out_item, delta=after - before, reason="motor.smelt"),),
     )
     if after - before < n:
@@ -588,9 +745,10 @@ async def furnace_collect(mc: MotorContext) -> MotorResult:
     if o is None or o.stack is None:
         raise fail("motor.smelt_failed", "the output slot is empty")
     item = o.stack.item
-    _, _, before = await count_known(mc, lay.player_ids(), item, any_variant=True, kinds=(ScreenType.FURNACE,), what="before collecting")
+    _, _, lay, slots = await readable_player_slots(mc, (ScreenType.FURNACE,))
+    _, _, before = await count_known(mc, slots.ids(lay), item, any_variant=True, kinds=(ScreenType.FURNACE,), what="before collecting")
     await click(mc, out_slot, shift=True)
-    s, scr, after = await count_known(mc, lay.player_ids(), item, any_variant=True, kinds=(ScreenType.FURNACE,), what="after collecting")
+    s, scr, after = await count_known(mc, slots.ids(lay), item, any_variant=True, kinds=(ScreenType.FURNACE,), what="after collecting")
     if after <= before:
-        raise fail("motor.transfer_failed", f"{item} stayed in the furnace")
-    return MotorResult.success([s.screen_evidence(f"{item}: {before} -> {after}", before=before, after=after, kind=EvidenceKind.INVENTORY_READ)], data={"item": item, "taken": after - before}, deltas=(LedgerDelta(item=item, delta=after - before, reason="motor.furnace_collect"),))
+        raise fail("motor.transfer_failed", f"{item} stayed in the furnace or reached no readable slot{slots.note(lay)}", data=slots.data(lay))
+    return MotorResult.success([s.screen_evidence(f"{item}: {before} -> {after}{slots.note(lay)}", before=before, after=after, kind=EvidenceKind.INVENTORY_READ)], data={"item": item, "taken": after - before, **slots.data(lay)}, deltas=(LedgerDelta(item=item, delta=after - before, reason="motor.furnace_collect"),))

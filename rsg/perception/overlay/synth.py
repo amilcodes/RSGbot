@@ -22,12 +22,17 @@ import numpy as np
 from rsg.core.observation import SubtitleDirection
 from rsg.core.units import BlockPos, Dimension, Vec3, cardinal_from_yaw
 
+from rsg.core.config import ClientSettingsProfile
+
 from ..calibration.layout import OverlayLayout
+from ..calibration.store import layout_for_profile
 from ..text.font import BitmapFont
 from ..text.ink import scaled_size
 from ..text.render import RGB, argb_to_rgba, draw_text, fill, fill_argb
 
-DEFAULT_LAYOUT = OverlayLayout()
+DEFAULT_LAYOUT: OverlayLayout = layout_for_profile(ClientSettingsProfile())
+"""The default client profile's overlay (text background opacity 1.0, "Everywhere": solid black
+chat and subtitle boxes), the same layout ``CalibrationRecord.default()`` reads with."""
 
 # An INVENTED language table: real key names, wording deliberately unlike the real
 # 1.16.1 en_us strings (no Mojang text), so a test cannot pass through a hard-coded
@@ -78,6 +83,29 @@ SYNTHETIC_LANG: dict[str, str] = {
     "subtitles.block.generic.footsteps": "Feet patter",
     "subtitles.block.generic.break": "Something crumbles",
     "subtitles.entity.enderman.teleport": "Enderman warps",
+    # the 22 hostile-subtitle alarm keys of rsg/core/data/alarms.yaml (invented, unique wording)
+    "subtitles.entity.skeleton.shoot": "Bone archer looses",
+    "subtitles.entity.drowned.shoot": "Sunken one hurls a fork",
+    "subtitles.entity.witch.throw": "Hag tosses a flask",
+    "subtitles.entity.piglin.angry": "Pig brute snarls",
+    "subtitles.entity.zombified_piglin.angry": "Rotten pig snarls",
+    "subtitles.entity.hoglin.angry": "Tusker bellows",
+    "subtitles.entity.hoglin.attack": "Tusker gores",
+    "subtitles.entity.zoglin.angry": "Rotten tusker bellows",
+    "subtitles.entity.zombie.ambient": "Shambler moans",
+    "subtitles.entity.husk.ambient": "Dry shambler moans",
+    "subtitles.entity.zombie_villager.ambient": "Rotten villager moans",
+    "subtitles.entity.drowned.step": "Sunken one squelches",
+    "subtitles.entity.skeleton.ambient": "Bone archer clatters",
+    "subtitles.entity.stray.ambient": "Frost archer clatters",
+    "subtitles.entity.spider.ambient": "Crawler chitters",
+    "subtitles.entity.witch.ambient": "Hag cackles",
+    "subtitles.entity.wither_skeleton.ambient": "Ash knight clatters",
+    "subtitles.entity.magma_cube.squish": "Ember jelly splats",
+    "subtitles.entity.slime.squish": "Green jelly splats",
+    "subtitles.entity.silverfish.ambient": "Stone mite skitters",
+    "subtitles.entity.hoglin.ambient": "Tusker grunts",
+    "subtitles.entity.hoglin.step": "Tusker tramples",
     "biome.minecraft.plains": "Flatland",
     "biome.minecraft.nether_wastes": "Hot Barrens",
     "biome.minecraft.the_end": "Final Void",
@@ -266,7 +294,7 @@ def render_chat(
     *,
     layout: OverlayLayout = DEFAULT_LAYOUT,
     rgb: RGB = (255, 255, 255),
-    background_alpha: float = 0.5,
+    background_alpha: float | None = None,  # None: the layout's (the profile's text background opacity)
 ) -> None:
     """Draw chat lines; ``lines`` are oldest first (the last one is the newest, at the bottom)."""
     lay = layout.chat
@@ -274,7 +302,7 @@ def render_chat(
     _, sh = scaled_size(w, h, scale)
     for m, text in enumerate(reversed(list(lines))):
         top = sh - lay.bottom - m * lay.line_pitch
-        fill(pixels, lay.x - 2, top - 1, lay.x + lay.width + 4, top + lay.line_pitch - 1, (0, 0, 0), background_alpha, scale=scale)
+        fill(pixels, lay.x - 2, top - 1, lay.x + lay.width + 4, top + lay.line_pitch - 1, (0, 0, 0), lay.background_alpha if background_alpha is None else background_alpha, scale=scale)
         draw_text(pixels, font, text, lay.x, top, scale=scale, rgb=rgb, shadow=True)
 
 
@@ -440,3 +468,58 @@ def render_pie(
         draw_text(pixels, font, a, j + lay.parent_pct_right - font.text_width(a), y, scale=s, rgb=rgb, shadow=True)
         b = f"{pt:.2f}%"
         draw_text(pixels, font, b, j + lay.total_pct_right - font.text_width(b), y, scale=s, rgb=rgb, shadow=True)
+
+
+# -- live-capture conditions (window chrome, formatted chat, menus) ----------------------------------------------
+
+
+def render_title_bar(pixels: np.ndarray, height: int = 56, *, bar: int = 246, separator: tuple[int, int] = (208, 233), seed: int = 0) -> None:
+    """A macOS-style window title bar over the top ``height`` rows (light appearance).
+
+    Flat grey with a two-row separator at the bottom, three window buttons at the left and
+    a dark title in the middle: what a window capture (``kCGWindowImageBoundsIgnoreFraming``)
+    of a windowed client carries above the game image. Synthetic; no real UI is copied.
+    """
+    h, w = pixels.shape[:2]
+    pixels[:height] = bar
+    pixels[height - 2] = separator[0]
+    pixels[height - 1] = separator[1]
+    r = max(3, height // 5)
+    cy = height // 2 - 1
+    for i, col in enumerate(((95, 95, 255), (40, 190, 255), (65, 200, 40))):  # BGR
+        cx = 2 * r + 2 + i * (2 * r + r // 2 + 4)
+        yy, xx = np.ogrid[:height, :w]
+        pixels[:height][(yy - cy) ** 2 + (xx - cx) ** 2 <= r * r] = col
+    rng = np.random.default_rng(seed)
+    t0, t1 = w // 2 - w // 12, w // 2 + w // 12
+    title = rng.random((height // 3, t1 - t0)) < 0.3
+    pixels[cy - height // 6 : cy - height // 6 + height // 3, t0:t1][title] = 40
+
+
+def render_chat_runs(
+    pixels: np.ndarray,
+    font: BitmapFont,
+    scale: int,
+    runs: Sequence[tuple[str, RGB, bool]],
+    *,
+    m: int = 0,
+    layout: OverlayLayout = DEFAULT_LAYOUT,
+    background_alpha: float | None = None,  # None: the layout's (the profile's text background opacity)
+) -> None:
+    """One formatted chat line in slot ``m`` (0 = newest): runs of ``(text, rgb, bold)``,
+    e.g. ``[("[Debug]:", (255, 255, 85), True), (" Pause ...", (255, 255, 255), False)]``."""
+    lay = layout.chat
+    h, w = pixels.shape[:2]
+    _, sh = scaled_size(w, h, scale)
+    top = sh - lay.bottom - m * lay.line_pitch
+    fill(pixels, lay.x - 2, top - 1, lay.x + lay.width + 4, top + lay.line_pitch - 1, (0, 0, 0), lay.background_alpha if background_alpha is None else background_alpha, scale=scale)
+    x = lay.x
+    for text, rgb, bold in runs:
+        x += draw_text(pixels, font, text, x, top, scale=scale, rgb=rgb, shadow=True, bold=bold)
+
+
+def render_menu_buttons(pixels: np.ndarray, scale: int, rects: Sequence[tuple[int, int, int, int]], *, rgb: RGB = (110, 110, 110)) -> None:
+    """Opaque menu buttons (GUI-unit rects ``(x, y, w, h)``) drawn after the dim, as screens do."""
+    for x, y, bw, bh in rects:
+        fill(pixels, x, y, x + bw, y + bh, (0, 0, 0), 1.0, scale=scale)
+        fill(pixels, x + 1, y + 1, x + bw - 1, y + bh - 1, rgb, 1.0, scale=scale)

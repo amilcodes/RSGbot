@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -73,6 +73,9 @@ from .events import (
     PortalFramesRead,
     RoomVisited,
 )
+
+if TYPE_CHECKING:  # pragma: no cover
+    from .facts import EndgameFacts
 
 EXTRA_DIG = "endgame.dig"
 EXTRA_PORTAL_FRAMES = "endgame.portal_frames"
@@ -173,7 +176,7 @@ class EndgameSignals:
             total = prev.payload.total if prev is not None and prev.payload.total else None
             self._latest[EXTRA_PORTAL_FRAMES] = _Latest(PortalFrames(visible=True, filled=total, total=total), t, Provenance.CALCULATED)
         elif isinstance(ev, RoomVisited):
-            self._latest[EXTRA_STRONGHOLD_SEARCH] = _Latest(StrongholdSearch(depth_rooms=ev.depth), t, Provenance.CALCULATED)
+            self._latest[EXTRA_STRONGHOLD_SEARCH] = _Latest(StrongholdSearch(depth_rooms=ev.depth_below_five_way), t, Provenance.CALCULATED)
         elif isinstance(ev, ArrivalClassified):
             self._latest[EXTRA_END_ARRIVAL] = _Latest(EndArrivalState(kind=ev.arrival), t, Provenance.CALCULATED)  # type: ignore[arg-type]
         elif isinstance(ev, CrystalsCounted):
@@ -257,17 +260,23 @@ class DragonTracker:
 
     key = EXTRA_DRAGON
 
+    PERCH_MARGIN_BLOCKS = 3.0
+    """A still body within the exit bowl radius plus this margin of the fountain axis is perched
+    (the head reaches over the bowl's rim; the same rule as :func:`~.dragon.read_dragon`)."""
+
     def __init__(
         self,
         *,
-        fountain_xz: tuple[float, float] = (0.0, 0.0),
-        perch_radius_blocks: float = 6.0,
+        fountain_xz: tuple[float, float],
+        eye_height: float,
+        death_animation_ticks: int,
+        perch_radius_blocks: float,
         still_ticks: int = 10,
         still_blocks: float = 0.6,
         memory_ticks: int = 40,
-        death_animation_ticks: int = 200,
-        eye_height: float = 1.62,
     ) -> None:
+        """Game numbers (the fountain, the eye height, the death animation, the bowl) are
+        required: use :meth:`from_facts`. ``still_*`` and ``memory_ticks`` are tuning."""
         self.fountain_xz = fountain_xz
         self.perch_radius = perch_radius_blocks
         self.still_ticks = still_ticks
@@ -276,6 +285,20 @@ class DragonTracker:
         self.death_animation_ticks = death_animation_ticks
         self.eye_height = eye_height
         self.m = _DragonMemory()
+
+    @classmethod
+    def from_facts(cls, efacts: "EndgameFacts", **tuning: Any) -> "DragonTracker":
+        """A tracker whose game numbers come from the facts: the fountain (``end.exit_portal``),
+        the bowl radius, the eye height (motor ``player.eye_height``) and the death animation
+        (``dragon.death_animation_ticks``). ``tuning``: ``still_ticks``, ``still_blocks``,
+        ``memory_ticks``."""
+        return cls(
+            fountain_xz=efacts.exit_center_xz,
+            eye_height=efacts.eye_height,
+            death_animation_ticks=efacts.death_animation_ticks,
+            perch_radius_blocks=efacts.exit_bowl_radius + cls.PERCH_MARGIN_BLOCKS,
+            **tuning,
+        )
 
     # -- estimation -------------------------------------------------------------------------------------
     def _position(self, view: WorldView, d: Detection) -> Vec3 | None:

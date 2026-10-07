@@ -172,3 +172,13 @@ async def test_a_stalled_clock_cannot_keep_the_sample_running():
 
     out = await FrozenFrameConfirmer().sample(grab, sleep=sleep)
     assert len(out) == FreezeTuning().max_sample_frames
+
+
+def test_animated_water_behind_the_pause_screen_still_counts_as_paused():
+    """Live S1 attempt 9 (2026-10-06): a river kept animating behind the F3+Esc screen (~3% of the
+    frame per pair); every think pause failed 'the world moves' and the attempt froze."""
+    f3esc = ScreenState(screen=ScreenType.PAUSE_F3ESC)
+    water = FreezeVerdict(False, 0.03, 3, 0.2, 100, "0.0300 of the unmasked view changed")
+    assert judge_paused(f3esc, water, PauseVariant.F3_ESC).confirmed
+    assert not judge_paused(ScreenState(screen=ScreenType.IN_GAME), water, PauseVariant.F3_ESC).confirmed
+    assert not judge_paused(f3esc, MOVING, PauseVariant.F3_ESC).confirmed  # 10%: the world runs

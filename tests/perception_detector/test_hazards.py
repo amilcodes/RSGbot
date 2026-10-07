@@ -13,6 +13,9 @@ from rsg.perception.vision.frame_ops import exclusion_mask
 from rsg.perception.vision.hazards import LavaFireDetector, LavaParticleDetector, VoidEdgeDetector, region_to_observation
 
 EYE_H = 1.62
+DRIP_RGB = [(255, 73, 21), (213, 61, 18)]
+# procedural lava: HSV boxes (OpenCV units) with the statistics of the vanilla lava_still texture
+LAVA_LIKE_HSV = [((9, 12), (222, 246), (202, 222)), ((13, 17), (200, 240), (212, 232))]
 FEET = Vec3(0.5, 64.0, 0.5)
 EYE = Vec3(FEET.x, FEET.y + EYE_H, FEET.z)
 
@@ -94,7 +97,7 @@ def test_lava_particles_without_a_surface(book: ColourBook, palettes, cam70: Cam
     rng = np.random.default_rng(4)
     pts = [(int(x), int(y)) for x, y in zip(rng.integers(100, 1180, 7), rng.integers(80, 640, 7))]
     for i, (x, y) in enumerate(pts):
-        c = palettes["lava"][i % 3]
+        c = DRIP_RGB[i % 2]  # dripping-lava particles: a grey sprite tinted (1.0, 0.29, 0.08)
         img[y : y + 3, x : x + 3] = (c[2], c[1], c[0])
     det = LavaParticleDetector(book)
     assert det.available
@@ -147,7 +150,8 @@ def test_blank_and_plain_frames_have_no_hazards(book: ColourBook) -> None:
 def test_uncalibrated_defaults_still_find_lava_with_lower_confidence(palettes, cam70: CameraModel) -> None:
     facing = Facing(0.0, 35.0)
     img = syn.noise_background(720, 1280, seed=2)
-    syn.fill_world_quad(img, cam70, EYE, facing, _ground_quad(-1.5, 2.5, 6.5, 9.5), palettes["lava"], seed=1)
+    lava_tex = syn.procedural_texture(LAVA_LIKE_HSV, weights=(0.8, 0.2), seed=3)  # the recorded lava_still statistics
+    syn.fill_world_quad_texture(img, cam70, EYE, facing, _ground_quad(-1.5, 2.5, 6.5, 9.5), lava_tex, tiles=(4, 3))
     regions = LavaFireDetector(ColourBook.defaults()).regions(img)
     assert regions and regions[0].kind in (HazardKind.LAVA, HazardKind.FIRE)
     assert regions[0].confidence <= 0.7

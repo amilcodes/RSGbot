@@ -25,13 +25,13 @@ from __future__ import annotations
 
 import math
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 from rsg.core.input_policy import Chord
 from rsg.core.observation import ObsChannel
 from rsg.core.outcome import Outcome
-from rsg.core.units import BlockPos, Dimension, Facing, Vec3, wrap_degrees
-from rsg.motor.context import F3, HUD
+from rsg.core.units import Dimension, Facing, Vec3, wrap_degrees
+from rsg.motor.context import F3
 from rsg.motor.geometry import Heading, feet_block
 from rsg.motor.primitives.blocks import CellState
 from rsg.motor.sense import Snapshot
@@ -40,6 +40,7 @@ from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
 from .common import position, require_dimension
 from .events import ArrivalClassified
 from .geometry import ring_waypoint
+from .memory import memory_for
 from .signals import DRAGON_CLASSES
 
 NAME_ARRIVAL = "endgame.end_arrival"
@@ -50,40 +51,78 @@ NAME_STAIRCASE = "endgame.end_staircase_west"
 # --- shared --------------------------------------------------------------------------------------------------------
 
 
+HITBOX_TAG = "hitbox_visible"
+
+
+def _entity_dets(s: Snapshot) -> list:
+    return [d for d in (s.detections or ()) if d.cls.startswith(("entity.", "hitbox."))]
+
+
+async def press_hitboxes_once(run: EndgameRun) -> bool:
+    """Press F3+B, at most once per run (it is a toggle: a second blind press could turn the
+    hitboxes off again). True when the chord was pressed now."""
+    mem = memory_for(run)
+    if mem.hitbox_pressed or mem.hitboxes_seen:
+        return False
+    await run.mc.ensure_running()
+    r = await run.ctx.body.press_chord(Chord.F3_B)
+    mem.hitbox_pressed = True
+    if not r.ok:
+        run.note(f"F3+B refused ({r.reason})")
+        return False
+    await run.mc.wait(2)
+    return True
+
+
+def note_hitbox_tags(run: EndgameRun, s: Snapshot) -> bool:
+    """Record a ``hitbox_visible`` tag on any entity detection in ``s`` (hitboxes known on)."""
+    if any(HITBOX_TAG in d.tags for d in _entity_dets(s)):
+        memory_for(run).hitboxes_seen = True
+        return True
+    return False
+
+
 async def ensure_hitboxes(run: EndgameRun) -> bool | None:
-    """Turn F3+B hitboxes on when entity detections show them off (True on, None unknown)."""
+    """Turn F3+B hitboxes on: True when a detection shows them on, None when unknown.
+
+    The chord is a toggle and the detector may never emit the ``hitbox_visible`` tag, so a
+    missing tag is not "off": F3+B is pressed at most once per run (:func:`press_hitboxes_once`),
+    only while no detection of this run has shown the tag, and never again after that."""
+    mem = memory_for(run)
     for pitch in (-15.0, 10.0):
         s, pos = await position(run, ObsChannel.DETECTIONS)
         base = s.facing.yaw if s.facing else 0.0
         for k in range(4):
             await run.m.aim.look_to(Facing(wrap_degrees(base + 90.0 * k), pitch), tol_deg=5.0, stepping=False)
             s = await run.snap(F3, ObsChannel.DETECTIONS)
-            ents = [d for d in (s.detections or ()) if d.cls.startswith(("entity.", "hitbox."))]
-            if not ents:
+            if not _entity_dets(s):
                 continue
-            if any("hitbox_visible" in d.tags for d in ents):
+            if note_hitbox_tags(run, s):
                 return True
-            await run.mc.ensure_running()
-            r = await run.ctx.body.press_chord(Chord.F3_B)
-            if not r.ok:
-                run.note(f"F3+B refused ({r.reason})")
+            if not await press_hitboxes_once(run):
+                run.note("hitbox tag absent; F3+B already pressed this run (not toggled again)" if mem.hitbox_pressed else "hitbox state unknown")
                 return None
-            await run.mc.wait(2)
             s = await run.snap(F3, ObsChannel.DETECTIONS)
-            return any("hitbox_visible" in d.tags for d in (s.detections or ()) if d.cls.startswith(("entity.", "hitbox.")))
+            return True if note_hitbox_tags(run, s) else None
     run.note("hitbox state unknown (no entity in view)")
     return None
 
 
-async def dragon_clear(run: EndgameRun, radius: float = 20.0) -> bool:
-    """A standing look round (no movement) finds no dragon within ``radius`` blocks."""
+async def dragon_clear(run: EndgameRun, radius: float | None = None) -> bool:
+    """A standing look round (no movement) finds no dragon within ``radius`` blocks (default
+    the jump-guard radius of ``gate.dragon.never_jump_near``, ``dragon_jump_guard_blocks``).
+    An unreadable detection channel on any look is not "clear" (False)."""
+    guard = run.ecfg.dragon_jump_guard_blocks if radius is None else radius
     s, pos = await position(run, ObsChannel.DETECTIONS)
     base = s.facing.yaw if s.facing else 0.0
     for k in range(4):
         await run.m.aim.look_to(Facing(wrap_degrees(base + 90.0 * k), -10.0), tol_deg=5.0, stepping=False)
         s = await run.snap(F3, ObsChannel.DETECTIONS)
+        if s.detections is None:
+            await run.m.aim.look_to(Facing(base, run.mc.config.end_walk_pitch_deg), tol_deg=5.0, stepping=False)
+            return False
         for d in s.detections or ():
-            if d.cls.startswith(DRAGON_CLASSES) and (d.distance_est is None or d.distance_est <= radius):
+            if d.cls.startswith(DRAGON_CLASSES) and (d.distance_est is None or d.distance_est <= guard):
                 return False
     await run.m.aim.look_to(Facing(base, run.mc.config.end_walk_pitch_deg), tol_deg=5.0, stepping=False)
     return True
@@ -105,16 +144,29 @@ async def open_above(run: EndgameRun) -> bool:
     return out
 
 
-async def end_walk(run: EndgameRun, tx: float, tz: float, *, tol: float = 1.0, max_legs: int = 40, allow_outside_ring: bool = False) -> bool:
+PLATFORM_TOLERANCE_BLOCKS = 1.0
+"""The player counts as on the arrival platform within its half width plus this (one cell)."""
+
+RING_INSIDE_MARGIN_BLOCKS = 4.0
+"""``stop_inside_ring`` stops a walk this far inside the pillar ring (clear of the ring line)."""
+
+
+async def end_walk(run: EndgameRun, tx: float, tz: float, *, tol: float = 1.0, max_legs: int = 40, allow_outside_ring: bool = False, stop_inside_ring: bool = False, unsneaked_drops: bool = True) -> bool:
     """Walk on the island (camera down) to (tx, tz) in short legs: a blocked leg climbs one step
-    when a look round finds no dragon within 20 blocks, else side-steps; a short drop is taken
-    within the fall-damage budget; a void edge stops the walk. True when within ``tol``."""
+    when a look round finds no dragon within the jump-guard radius, else side-steps; a short
+    drop is taken within the fall-damage budget (an unsneaked step off an edge: callers declare
+    ``unsneaked_move_near_edge``; ``unsneaked_drops=False`` side-steps instead); a void edge
+    stops the walk. True when within ``tol`` (or, with ``stop_inside_ring``, once a few blocks
+    inside the pillar ring)."""
     cfg = run.ecfg
     detours = 0
+    cx, cz = run.efacts.exit_center_xz
     for _ in range(max_legs):
         s, pos = await position(run)
         d = math.hypot(tx - pos.x, tz - pos.z)
         if d <= tol:
+            return True
+        if stop_inside_ring and math.hypot(pos.x - cx, pos.z - cz) <= run.efacts.ring_radius - RING_INSIDE_MARGIN_BLOCKS:
             return True
         k = min(1.0, 8.0 / max(d, 1e-6))
         goal = Vec3(pos.x + (tx - pos.x) * k, pos.y, pos.z + (tz - pos.z) * k)
@@ -133,7 +185,7 @@ async def end_walk(run: EndgameRun, tx: float, tz: float, *, tol: float = 1.0, m
                 continue
         if r.reason == "motor.void_ahead":
             return False
-        if r.reason == "motor.drop_ahead" and isinstance(r.data.get("depth"), (int, float)):
+        if r.reason == "motor.drop_ahead" and unsneaked_drops and isinstance(r.data.get("depth"), (int, float)):
             # a short drop off a mound or a terrace: taken when the planning fall damage is
             # within the budget and health stays above the retreat threshold
             hp = (await run.snap()).health
@@ -156,11 +208,26 @@ async def end_walk(run: EndgameRun, tx: float, tz: float, *, tol: float = 1.0, m
 
 
 async def walk_into_ring(run: EndgameRun, *, max_legs: int = 40) -> Snapshot:
-    """Walk (camera down) to a point inside the ring between two pillars."""
+    """Walk (camera down) to a point inside the ring between two pillars (a terrace drop on the
+    island is taken within the fall budget; a void edge stops the walk)."""
     cfg = run.ecfg
     s, pos = await position(run)
     tx, tz = ring_waypoint(pos.x, pos.z, run.efacts.ring_radius, pillar_count=run.efacts.pillar_count, fraction=cfg.arrival_target_fraction)
-    await end_walk(run, tx, tz, tol=run.efacts.ring_radius * 0.3, max_legs=max_legs)
+    # the walk stops once inside the ring (checked every leg) or at the waypoint, which is
+    # inside the ring; a loose tolerance round the waypoint could stop it still outside
+    for _ in range(3):
+        s, pos = await position(run)
+        if inside_ring(run, pos):
+            return s
+        if await end_walk(run, tx, tz, tol=2.0, max_legs=max_legs, stop_inside_ring=True):
+            continue
+        s, pos = await position(run)
+        if inside_ring(run, pos):
+            return s
+        # blocked on the way to this gap between pillars: try the next gap round the ring
+        a = math.atan2(tz, tx) + 2.0 * math.pi / max(1, run.efacts.pillar_count)
+        r = math.hypot(tx, tz)
+        tx, tz = r * math.cos(a), r * math.sin(a)
     s, pos = await position(run)
     if inside_ring(run, pos):
         return s
@@ -287,6 +354,13 @@ async def _finish(run: EndgameRun, kind: str) -> Outcome:
 
 # --- skills -----------------------------------------------------------------------------------------------------------
 
+ARRIVAL_TAGS = ("leave_pillar_ring", "unsneaked_move_near_edge")
+"""The arrival paths outside the pillar ring (the platform, the bridge along Z = 0, the walk
+in): ``gate.end.inside_pillar_ring`` is inactive until the arrival is complete. The walk in
+takes measured terrace drops off the island's slopes (a buried platform's staircase ends on
+a terrace) by an unsneaked step: ``gate.edge.sneak_near_edge`` may withhold the arrival while
+an edge is within its margin (the gates request in docs/modules/skills_endgame.md)."""
+
 
 class ArrivalParams(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -301,7 +375,7 @@ async def _arrival(run: EndgameRun, p: ArrivalParams) -> Outcome:
     if inside_ring(run, pos):
         run.add_evidence([s.f3_evidence("already inside the pillar ring")])
         return run.succeeded("already inside the ring")
-    on_platform = math.hypot(pos.x - plat.x, pos.z - plat.z) <= 3.0
+    on_platform = math.hypot(pos.x - plat.x, pos.z - plat.z) <= run.efacts.platform_half_width + PLATFORM_TOLERANCE_BLOCKS
     if p.hitboxes:
         await ensure_hitboxes(run)
     await run.m.aim.look_to(Facing(90.0, run.mc.config.end_walk_pitch_deg), tol_deg=3.0, stepping=False)
@@ -322,8 +396,10 @@ END_ARRIVAL = EndgameSkill(
         ArrivalParams,
         4800,
         19200,
+        tags=ARRIVAL_TAGS,
         phases=("end_arrival",),
         milestones=("end.inside_ring",),
+        dimension=Dimension.END,
     ),
     _arrival,
 )
@@ -343,8 +419,10 @@ END_BRIDGE_WEST = EndgameSkill(
         None,
         4800,
         19200,
+        tags=ARRIVAL_TAGS,
         phases=("end_arrival",),
         milestones=("end.inside_ring",),
+        dimension=Dimension.END,
     ),
     _bridge,
 )
@@ -364,8 +442,10 @@ END_STAIRCASE_WEST = EndgameSkill(
         None,
         4800,
         19200,
+        tags=ARRIVAL_TAGS,
         phases=("end_arrival",),
         milestones=("end.inside_ring",),
+        dimension=Dimension.END,
     ),
     _staircase,
 )

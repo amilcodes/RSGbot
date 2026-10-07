@@ -16,9 +16,10 @@ Hold-off: an action dropped because it can never run (``attempts_exhausted``,
 not to push it again yet, so an unrunnable action cannot preempt or starve everything
 else forever. :meth:`ActionQueue.release` lifts the hold once the condition clears.
 
-Advisory actions (``advisory=True``, pause-tier alarm reflexes) are offered to the arbiter
-like forced options but never override its choice; the executive drops them after one
-decision.
+Advisory actions (``advisory=True``, pause-tier alarm reflexes and the threat response's
+follow-ups) are offered to the arbiter like forced options but never override its choice; the
+executive drops them after one decision. ``on_blocked`` names the advisory that replaces one a
+gate removed (a fight removed by ``gate.lava.no_fight_with_lava_behind`` becomes a forced seal).
 """
 
 import itertools
@@ -76,6 +77,7 @@ class ForcedAction(BaseModel):
     reason: str = ""
     attempts: int = 0
     advisory: bool = False  # offered, never forced over the arbiter's choice (pause-tier alarm reflexes)
+    on_blocked: tuple[str, dict[str, Any]] | None = None  # (skill, params) offered instead when a gate removes this one
 
     @property
     def key(self) -> tuple[str, str, str]:
@@ -199,8 +201,8 @@ class ActionQueue:
     def complete(self, action: ForcedAction, outcome: Outcome) -> None:
         """Record the outcome of the call that served ``action``."""
         cur = self._by_key.get(action.key)
-        if cur is None:
-            return
+        if cur is None or cur.action_id != action.action_id:
+            return  # gone, or superseded by a newer action with the same key (a re-assessment after an alarm)
         if outcome.status in _SUCCESS:
             self._by_key.pop(action.key, None)
         elif outcome.status in _NEUTRAL or outcome.reason in NEUTRAL_REASONS:

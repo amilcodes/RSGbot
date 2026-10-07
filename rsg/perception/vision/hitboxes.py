@@ -9,18 +9,26 @@ rendered entity:
 * for the ender dragon, each sub-hitbox (head, neck, body, tail, wings) as a GREEN
   wireframe in addition to the white main box.
 
-The lines are a few pixels wide and drawn on top of the scene. This module turns them
-into boxes:
+The colours are pure (#FFFFFF, #FF0000, #0000FF, #40FF00) and the strokes are at most
+the client's line width (``max(2.5, framebuffer width / 1920 * 2.5)`` px; 1 px on macOS,
+where wide GL lines are not supported). This module turns them into boxes:
 
-1. colour-keyed line masks: near-white low-saturation pixels, and pixels dominated by one
-   channel (red / green / blue), each AND-ed with a morphological top-hat so only THIN
-   bright structures survive (sky, snow and lava areas are removed). The crosshair plus
+1. colour-keyed line masks: pure-white pixels (every channel >= 232: the F3 text grey
+   #E0E0E0 is excluded), and pure red / green / blue (the other channels <= 80: the
+   #FF5555 / #55FF55 formatting colours of F3 values are excluded), each AND-ed with a
+   morphological top-hat, then with everything as thick as a stroke + 1 removed (glyph
+   blocks at a GUI scale above the stroke width, sky, snow). The crosshair plus
    (and, for the coloured masks, the F3 axis gizmo) is masked as thin strokes only, and
    white / red lines crossing it are bridged again (:class:`CrosshairGeometry`), so the
    entity under the crosshair is never cut apart;
 2. connected components of the dilated white+red+blue mask; each one's box is taken from
    its white and red pixels; components must be hollow outlines (low fill, enough
-   outline pixels), and rows of glyph-sized components are rejected as overlay text;
+   outline pixels) made of long STRAIGHT strokes (:func:`straight_fraction`), rows of
+   glyph-sized components are rejected as overlay text, and a whole box must carry the
+   F3+B pattern: the red eye-height line or blue look-line pixels (every entity draws its
+   look line from the eye). A CUT box (its lines may be out of view) is kept only when
+   hitboxes are known to be on: the body's hint, or another box with the pattern in the
+   same frame. :attr:`HitboxScan.pattern_found` is the per-frame "F3+B is on" evidence;
 3. TRUNCATION: a box within a stroke of the frame border, or touching an excluded overlay
    region, may continue out of view. It is reported as ``hitbox.entity`` with the tag
    ``truncated``, a bearing and NO distance, never named from its clipped aspect. A flat
@@ -73,12 +81,19 @@ SIDES = ("left", "top", "right", "bottom")
 class HitboxConfig:
     """Tuning parameters (pixel thresholds, not game facts)."""
 
-    white_min: int = 190  # every channel at least this bright
-    grey_tol: int = 45  # max - min channel spread for "white"
-    key_min: int = 150  # dominant channel value for red / green / blue keys
-    key_margin: int = 70  # dominant channel minus the larger other channel
+    white_min: int = 232  # every channel at least this bright: F3+B lines are pure white (F3 text is #E0E0E0)
+    grey_tol: int = 24  # max - min channel spread for "white"
+    key_min: int = 200  # dominant channel value for the pure red / green / blue line colours
+    key_margin: int = 150  # dominant channel minus the larger other channel
+    key_other_max: int = 80  # the other channels of a key colour (F3 "false" #FF5555 is text, not the eye line)
     tophat_kernel: int = 9  # structures narrower than this survive the top-hat
     tophat_min: int = 35
+    max_line_px: float | None = None  # thickest stroke kept; None: the client's line width for the frame,
+    # max(2.5, framebuffer width / 1920 * 2.5) (1 px on macOS, where wide GL lines are not supported)
+    min_straight: float = 0.8  # fraction of an outline's pixels on long straight segments
+    min_segment_px: int = 8  # shortest straight segment counted (glyph strokes are shorter)
+    require_pattern: bool = True  # a white box needs the red eye-height line or the blue look line
+    blue_min_px: int = 3  # blue look-line pixels in or next to a box that count as its look line
     dilate_iter: int = 2  # closes gaps where other coloured lines cross white edges
     min_box_px: int = 6
     max_fill: float = 0.6
@@ -121,6 +136,7 @@ class HitboxBox:
     line_px: float = 0.0  # stroke width removed from the geometry
     cut: tuple[str, ...] = ()  # cut by the frame / an exclusion: "left", "top", "right", "bottom", "interior";
     # "gizmo": the F3 axis gizmo may hide the red eye line (living state unknown)
+    pattern: bool = True  # carries F3+B colour evidence (red eye line / blue look line; green for dragon parts)
 
     @property
     def truncated(self) -> bool:
@@ -162,6 +178,12 @@ class HitboxScan:
     boxes: tuple[HitboxBox, ...]
     dragon_parts: tuple[HitboxBox, ...]
     dragon_parts_merged: bool = False  # a single green outline: parts may overlap on screen
+    rejected: int = 0  # candidate outlines dropped for lacking the F3+B pattern (straight strokes + red / blue lines)
+
+    @property
+    def pattern_found(self) -> bool:
+        """At least one outline with the F3+B line pattern: hitboxes are (very likely) toggled on."""
+        return bool(self.boxes) or bool(self.dragon_parts)
 
 
 # --- masks -------------------------------------------------------------------------------------------
@@ -186,17 +208,66 @@ def _thin(candidates: np.ndarray, channel: np.ndarray, cfg: HitboxConfig) -> np.
     return out
 
 
+def stroke_limit(width: int, cfg: HitboxConfig) -> int:
+    """Thickest F3+B stroke expected in a frame ``width`` pixels wide."""
+    if cfg.max_line_px is not None:
+        return max(1, int(math.ceil(cfg.max_line_px)))
+    return max(1, int(math.ceil(max(2.5, width / 1920.0 * 2.5))))
+
+
+def _thin_only(mask: np.ndarray, t: int) -> np.ndarray:
+    """``mask`` minus everything at least (t+1) x (t+1) solid: glyph blocks, bright areas, sprites."""
+    if not mask.any():
+        return mask
+    k = np.ones((t + 1, t + 1), np.uint8)
+    return cv2.bitwise_and(mask, cv2.bitwise_not(cv2.morphologyEx(mask, cv2.MORPH_OPEN, k)))
+
+
 def line_masks(bgr: np.ndarray, cfg: HitboxConfig) -> dict[str, np.ndarray]:
-    """Thin-line masks keyed 'white', 'red', 'green', 'blue' (uint8, 255 = line pixel)."""
+    """Thin-line masks keyed 'white', 'red', 'green', 'blue' (uint8, 255 = line pixel).
+
+    F3+B draws pure colours: white #FFFFFF boxes, the red #FF0000 eye-height box, the blue
+    #0000FF look line and #40FF00 dragon parts, as strokes at most :func:`stroke_limit`
+    pixels wide. Overlay text (#E0E0E0 F3 glyphs, the #FF5555 / #55FF55 formatting
+    colours) fails the colour keys, and anything thicker than a stroke (glyph blocks at a
+    GUI scale above the stroke width, sky, snow) is removed.
+    """
     b, g, r = cv2.split(bgr)
     mn = cv2.min(cv2.min(b, g), r)
     mx = cv2.max(cv2.max(b, g), r)
+    t = stroke_limit(bgr.shape[1], cfg)
     white_c = (mn >= cfg.white_min) & ((mx.astype(np.int16) - mn) <= cfg.grey_tol)
-    out = {"white": _thin(white_c, cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY) if white_c.any() else mn, cfg)}
+    white = _thin(white_c, cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY) if white_c.any() else mn, cfg)
+    out = {"white": _thin_only(white, t)}
     for name, ch, o1, o2 in (("red", r, g, b), ("green", g, r, b), ("blue", b, r, g)):
-        dom = (ch >= cfg.key_min) & ((ch.astype(np.int16) - cv2.max(o1, o2)) >= cfg.key_margin)
-        out[name] = _thin(dom, ch, cfg)
+        other = cv2.max(o1, o2)
+        dom = (ch >= cfg.key_min) & (other <= cfg.key_other_max) & ((ch.astype(np.int16) - other) >= cfg.key_margin)
+        out[name] = _thin_only(_thin(dom, ch, cfg), t)
     return out
+
+
+def straight_fraction(core: np.ndarray, cfg: HitboxConfig, line_px: float) -> float:
+    """Fraction of an outline's pixels lying on straight segments at least ``min_segment_px`` long.
+
+    A projected AABB is a few long straight edges; glyph strokes, foliage and flower
+    petals are not.
+    """
+    n = int(core.sum())
+    if n == 0:
+        return 0.0
+    h, w = core.shape
+    seg = max(cfg.min_segment_px, int(0.2 * min(h, w)))
+    img = np.zeros((h + 2, w + 2), np.uint8)
+    img[1:-1, 1:-1] = core.astype(np.uint8) * 255
+    gap = max(2, int(math.ceil(line_px)) + 1)
+    lines = cv2.HoughLinesP(img, 1, np.pi / 180.0, threshold=max(5, seg // 2), minLineLength=seg, maxLineGap=gap)
+    if lines is None:
+        return 0.0
+    drawn = np.zeros_like(img)
+    th = 2 * int(math.ceil(max(1.0, line_px))) + 1
+    for x0, y0, x1, y1 in np.asarray(lines).reshape(-1, 4):
+        cv2.line(drawn, (int(x0), int(y0)), (int(x1), int(y1)), 255, th)
+    return float(((drawn[1:-1, 1:-1] > 0) & core).sum()) / n
 
 
 def _bridge_bar(sub: np.ndarray, orig: np.ndarray, r0: int, r1: int, c0: int, c1: int, vertical: bool, max_run: int) -> None:
@@ -424,8 +495,15 @@ class HitboxExtractor:
         gui_scale: int | None = None,
         *,
         crosshair: CrosshairGeometry | None = None,
+        hitboxes_on: bool | None = None,
     ) -> HitboxScan:
-        """Boxes in ``bgr``; ``keep`` (255 = usable) masks overlays, ``crosshair`` the centre strokes."""
+        """Boxes in ``bgr``; ``keep`` (255 = usable) masks overlays, ``crosshair`` the centre strokes.
+
+        A whole white box must show the F3+B pattern itself (red eye line or blue look line).
+        A CUT box (frame edge, overlay, gizmo) whose red / blue lines may be out of view is
+        kept only when hitboxes are known to be on: ``hitboxes_on=True`` (the body toggled
+        F3+B), or another outline in the same frame shows the pattern.
+        """
         cfg = self.cfg
         masks = line_masks(bgr, cfg)
         for k in masks:
@@ -438,10 +516,16 @@ class HitboxExtractor:
                 gizmo = None
         text_h = cfg.text_height_per_gui * (gui_scale or cfg.default_gui_scale)
         masks["white"] = self._drop_text(masks["white"], text_h)
-        boxes = self._white_boxes(masks, excluded, gizmo)
+        t = stroke_limit(bgr.shape[1], cfg)
+        boxes, rej = self._white_boxes(masks, excluded, gizmo, t)
         green_excl = excluded if gizmo is None else (gizmo if excluded is None else (excluded | gizmo))
-        parts, merged = self._green_parts(masks["green"], green_excl)
-        return HitboxScan(tuple(boxes), tuple(parts), merged)
+        parts, merged, rej2 = self._green_parts(masks["green"], green_excl, t)
+        if cfg.require_pattern and hitboxes_on is not True:
+            evidence = bool(parts) or any(b.pattern for b in boxes)
+            if not evidence:
+                rej += len(boxes)
+                boxes = []  # only cut boxes without visible red / blue lines: not enough to say F3+B is on
+        return HitboxScan(tuple(boxes), tuple(parts), merged, rej + rej2)
 
     @staticmethod
     def _drop_text(white: np.ndarray, text_h: int) -> np.ndarray:
@@ -483,7 +567,15 @@ class HitboxExtractor:
             return None  # a short red stroke (F3 axis gizmo, a red mob texture), not the eye-height box
         return med + y0 + 0.5
 
-    def _white_boxes(self, masks: dict[str, np.ndarray], excluded: np.ndarray | None, gizmo: np.ndarray | None = None) -> list[HitboxBox]:
+    def _white_boxes(
+        self, masks: dict[str, np.ndarray], excluded: np.ndarray | None, gizmo: np.ndarray | None = None, stroke: int = 3
+    ) -> tuple[list[HitboxBox], int]:
+        """White outlines with the F3+B pattern; also returns how many candidates were rejected.
+
+        A candidate must be a hollow outline of long straight strokes and, unless
+        ``require_pattern`` is off, carry the red eye-height line (living entities) or blue
+        look-line pixels in or right next to it (every entity draws its look line from the eye).
+        """
         white, red, blue = masks["white"], masks["red"], masks["blue"]
         H, W = white.shape
         outline = cv2.bitwise_or(cv2.bitwise_or(white, red), blue)
@@ -491,6 +583,7 @@ class HitboxExtractor:
         wr = cv2.bitwise_or(white, red) > 0
         margin = self.cfg.edge_margin_px
         out: list[HitboxBox] = []
+        rejected = 0
         for c in comps:
             sub_lab = labels[c.y : c.y + c.h, c.x : c.x + c.w] == c.label
             core = sub_lab & wr[c.y : c.y + c.h, c.x : c.x + c.w]
@@ -502,12 +595,22 @@ class HitboxExtractor:
             cc = _Comp(x0, y0, x1 - x0, y1 - y0, int(core.sum()), c.label)
             if not _is_outline(cc, self.cfg):
                 continue
+            core_box = core[y0 - c.y : y1 - c.y, x0 - c.x : x1 - c.x]
+            if straight_fraction(core_box, self.cfg, stroke) < self.cfg.min_straight:
+                rejected += 1
+                continue  # not straight strokes: foliage, petals, glyph remnants
             red_sub = (red[y0:y1, x0:x1] > 0) & sub_lab[y0 - c.y : y1 - c.y, x0 - c.x : x1 - c.x]
             eye_y = self._eye_line(red_sub, y0, cc.w)
-            blue_any = bool(((blue[c.y : c.y + c.h, c.x : c.x + c.w] > 0) & sub_lab).any())
+            m = 2 * stroke + 1  # the look line starts at the eye, inside the box, and may leave it
+            n_blue = int((blue[max(0, y0 - m) : y1 + m, max(0, x0 - m) : x1 + m] > 0).sum())
+            blue_any = n_blue >= self.cfg.blue_min_px
             cut = cut_sides(sub_lab, (c.x, c.y), (x0, y0, x1, y1), (H, W), excluded, margin)
             if eye_y is None and gizmo is not None and gizmo[y0:y1, x0:x1].any():
                 cut = (*cut, "gizmo")  # the axis gizmo may hide the red eye line: living / not living unknown
+            has_pattern = eye_y is not None or blue_any
+            if self.cfg.require_pattern and not has_pattern and not cut:
+                rejected += 1
+                continue  # whole box with no red eye line and no blue look line: not an F3+B entity box
             out.append(
                 HitboxBox(
                     bbox=(float(x0), float(y0), float(x1), float(y1)),
@@ -518,11 +621,12 @@ class HitboxExtractor:
                     look_vector=blue_any,
                     line_px=self.cfg.line_px,
                     cut=cut,
+                    pattern=has_pattern,
                 )
             )
-        return out
+        return out, rejected
 
-    def _green_parts(self, green: np.ndarray, excluded: np.ndarray | None) -> tuple[list[HitboxBox], bool]:
+    def _green_parts(self, green: np.ndarray, excluded: np.ndarray | None, stroke: int = 3) -> tuple[list[HitboxBox], bool, int]:
         """Green part wireframes, one per connected outline.
 
         Wireframes are see-through, so the cells of one merged outline cannot be told apart
@@ -531,15 +635,19 @@ class HitboxExtractor:
         no head is named from it.
         """
         if not green.any():
-            return [], False
+            return [], False, 0
         H, W = green.shape
         labels, comps = self._components(green)
         margin = self.cfg.edge_margin_px
         parts: list[HitboxBox] = []
+        rejected = 0
         for c in comps:
             if c.w < self.cfg.min_box_px or c.h < self.cfg.min_box_px:
                 continue
             sub_lab = labels[c.y : c.y + c.h, c.x : c.x + c.w] == c.label
+            if straight_fraction(sub_lab & (green[c.y : c.y + c.h, c.x : c.x + c.w] > 0), self.cfg, stroke) < self.cfg.min_straight:
+                rejected += 1
+                continue  # green foliage edges, not part wireframes
             cut = cut_sides(sub_lab, (c.x, c.y), (c.x, c.y, c.x + c.w, c.y + c.h), (H, W), excluded, margin)
             parts.append(
                 HitboxBox(
@@ -551,7 +659,7 @@ class HitboxExtractor:
                     cut=cut,
                 )
             )
-        return parts, len(parts) == 1
+        return parts, len(parts) == 1, rejected
 
 
 # --- perspective geometry -----------------------------------------------------------------------------------

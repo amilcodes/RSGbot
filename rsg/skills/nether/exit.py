@@ -25,7 +25,7 @@ from rsg.core.units import BlockPos, Dimension, Vec3
 from rsg.motor.geometry import BlockFace, Face
 from rsg.motor.primitives.blocks import CellState, probe_cell
 from rsg.skills.survival.base import SkillFailure
-from rsg.skills.survival.common import portal_transit, read_inventory
+from rsg.skills.survival.common import portal_transit, read_inventory, travel_to
 from rsg.skills.survival.signals import active_respawn, portal_pair
 
 from .base import F3, NetherRun, NetherSkill, make_spec
@@ -106,39 +106,60 @@ async def relight(run: NetherRun, portal: Vec3) -> bool:
     return p.state is CellState.SOLID and p.block_id == PORTAL_BLOCK
 
 
+async def approach_portal(run: NetherRun, entry: CoordEntry, here: Vec3) -> tuple[Vec3, Vec3]:
+    """Get to the home portal: the fixed-height Nether travel while far, then a plain walk to the
+    point outside the walled portal's doorway, through the doorway into the portal plane.
+    Returns (the portal cell point to walk into, the standing point outside it)."""
+    portal = entry.pos
+    route = doorway_route(portal, entry.attrs)
+    near = route[0] if route is not None else portal
+    if here.horizontal_distance(near) > run.ncfg.exit_travel_switch_blocks:
+        await travel(run, near, stop_blocks=run.ncfg.exit_travel_switch_blocks / 2.0)
+    r = await travel_to(run, near, tol=0.8 if route is not None else 2.5)
+    run.keep(r)
+    _, outside = await run.position()
+    if route is None:
+        return portal, outside
+    _, door, inside = route
+    r = await run.m.move.walk_to(door, 0.35, sneak=True)  # into the doorway, not yet the portal
+    run.keep(r)
+    return inside, outside
+
+
 async def _exit(run: NetherRun, p: ExitParams) -> Outcome:
     s = await run.snap(F3)
     if s.dimension is Dimension.OVERWORLD:
         run.add_evidence([s.f3_evidence("already in the Overworld")])
         return run.succeeded("already in the Overworld")
+    if s.dimension is None:
+        raise SkillFailure("nether.perception_unknown", "dimension unknown (F3 unreadable)")
     if s.dimension is not Dimension.NETHER:
-        raise SkillFailure("nether.wrong_dimension", f"in {s.dimension.value if s.dimension else 'an unknown dimension'}")
+        raise SkillFailure("nether.wrong_dimension", f"in {s.dimension.value}")
     s, here = await run.position()
     entry = home_entry(run)
     if entry is None:
         raise SkillFailure("nether.no_home_portal", "no Nether portal is recorded")
-    portal = entry.pos
-    route = doorway_route(portal, entry.attrs)
     counts = await read_inventory(run)
     run.data["educated_travel_available"] = counts.get((OBSIDIAN, None), 0) >= run.nf.portal_frame_obsidian and any(counts.get((l, None), 0) > 0 for l in LIGHTERS)
-    if route is not None:
-        out, door, inside = route
-        if here.horizontal_distance(inside) > 1.5:
-            if here.horizontal_distance(out) > 1.0:
-                await travel(run, out, stop_blocks=0.8)
-            r = await run.m.move.walk_to(door, 0.35, sneak=True)  # into the doorway, not yet the portal
-            run.keep(r)
-        portal = inside
-    elif here.horizontal_distance(portal) > 4.0:
-        await travel(run, portal, stop_blocks=3.0)
-    # is it lit? look at the portal cell
-    r = await run.m.aim.look_at_point(portal.block().center())
-    run.keep(r)
-    probe = await probe_cell(run.mc, portal.block())
-    if not (probe.state is CellState.SOLID and probe.block_id == PORTAL_BLOCK):
-        if probe.state is CellState.UNKNOWN or not await relight(run, portal):
-            raise SkillFailure("nether.portal_unlit", f"no portal block at {portal.block()} and it could not be lit", partial=bool(run.evidence))
-    s = await portal_transit(run, Vec3(portal.x, portal.y, portal.z), Dimension.OVERWORLD, max_ticks=p.transit_ticks or run.ncfg.portal_transit_ticks)
+    portal, outside = await approach_portal(run, entry, here)
+    ticks = p.transit_ticks or run.ncfg.portal_transit_ticks
+    try:
+        # the transit itself is the evidence (F3 dimension): no separate lit check first
+        await portal_transit(run, Vec3(portal.x, portal.y, portal.z), Dimension.OVERWORLD, max_ticks=ticks)
+    except SkillFailure as f:
+        if f.reason != "survival.portal_failed":
+            raise
+        # not sent across: is the portal out (a ghast fireball)? Step back out of the frame and
+        # look; relight it with a carried lighter
+        r = await run.m.move.walk_to(outside, 0.4, sneak=True)
+        run.keep(r)
+        r = await run.m.aim.look_at_point(portal.block().center())
+        run.keep(r)
+        probe = await probe_cell(run.mc, portal.block())
+        lit = probe.state is CellState.SOLID and probe.block_id == PORTAL_BLOCK
+        if lit or not await relight(run, portal):
+            raise SkillFailure("nether.portal_unlit", f"no transit at {portal.block()} ({'lit' if lit else 'unlit'}; relight {'not tried' if lit else 'failed'})", partial=bool(run.evidence)) from f
+        await portal_transit(run, Vec3(portal.x, portal.y, portal.z), Dimension.OVERWORLD, max_ticks=ticks)
     run.publish(LeftNether(skill=run.name, portal=(portal.x, portal.y, portal.z), dimension_after=Dimension.OVERWORLD.value))
     run.data["portal"] = (portal.x, portal.y, portal.z)
     return run.succeeded("back in the Overworld through the home portal")
@@ -159,5 +180,5 @@ EXIT_HOME_PORTAL = NetherSkill(
     _exit,
 )
 
-__all__ = ["EXIT_HOME_PORTAL", "ExitParams", "doorway_route", "home_entry", "home_portal", "relight"]
+__all__ = ["EXIT_HOME_PORTAL", "ExitParams", "approach_portal", "doorway_route", "home_entry", "home_portal", "relight"]
 

@@ -113,3 +113,35 @@ async def test_sweep_without_signal(rig):
     r = await rig(w)
     res = await r.m.look.sweep(entities_rendered, step_deg=90.0, fov=None)
     assert not res.ok and res.reason == "motor.f3_unreadable"
+
+
+def _lagging_reads(body):
+    """The first capture after each turn returns the frame from before the turn (live background mode
+    2026-10-07: the mod's frame export lags the look event; the proportional loop then re-commanded the
+    same correction and pitch oscillated +-28 deg for 14 steps without converging)."""
+    state = {"last": None, "stale": False}
+    capture, look = body.capture, body.look
+
+    async def lagging_capture(*a, **k):
+        if state["stale"] and state["last"] is not None:
+            state["stale"] = False
+            return state["last"]
+        state["last"] = await capture(*a, **k)
+        return state["last"]
+
+    async def turning_look(*a, **k):
+        r = await look(*a, **k)
+        state["stale"] = True
+        return r
+
+    body.capture, body.look = lagging_capture, turning_look
+
+
+@pytest.mark.parametrize("target", [Facing(20.0, 70.0), Facing(-30.0, 31.0), Facing(10.0, -45.0)])
+async def test_look_to_converges_when_the_first_read_after_a_turn_is_stale(rig, target):
+    w = flat_world(seed=1)
+    r = await rig(w)
+    _lagging_reads(r.mc.body)
+    res = await r.m.aim.look_to(target, tol_deg=0.5)
+    assert res.ok, res
+    assert abs(r.player.pitch - target.pitch) <= 0.6

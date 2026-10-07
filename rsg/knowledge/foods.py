@@ -265,6 +265,35 @@ class FoodTable:
         return min(pool, key=lambda i: (self._foods[i].hunger - room, -self._foods[i].saturation, i))
 
 
+def held_counts(hotbar: Iterable[object] | None, inventory: InventorySnapshot | None) -> tuple[dict[str, int], bool]:
+    """Items held, from the HUD hotbar slots (``SlotReading``) and a known inventory ledger, and
+    whether the result is complete (the ledger is known; the hotbar alone says nothing about the
+    main inventory). The same union the motor ``eat`` primitive chooses from."""
+    out: dict[str, int] = {}
+    slots = list(hotbar or ())
+    for sl in slots:
+        stack = getattr(sl, "stack", None)
+        if stack is not None:
+            out[stack.item] = out.get(stack.item, 0) + int(stack.count)
+    known = bool(inventory is not None and inventory.known)
+    if known:
+        assert inventory is not None
+        for (item, variant), n in inventory.counts().items():
+            if variant is None and n > 0:
+                out[item] = max(out.get(item, 0), n)
+    return out, known
+
+
+def food_held(hotbar: Iterable[object] | None, inventory: InventorySnapshot | None, table: FoodTable, hunger: int, *, allow_reserved: bool = False) -> bool | None:
+    """Whether ``survival.eat`` has anything to eat: True when the hotbar or the inventory ledger shows
+    a food :meth:`FoodTable.choose_to_eat` would pick; False only when the inventory ledger is known and
+    shows none (the hotbar alone cannot rule out food in the main inventory); None otherwise."""
+    held, complete = held_counts(hotbar, inventory)
+    if table.choose_to_eat(held, hunger, allow_reserved=allow_reserved) is not None:
+        return True
+    return False if complete else None
+
+
 def food_points(inventory: InventoryLike | None, table: FoodTable | None = None, *, include_risky: bool = False) -> float | None:
     """Food points held (hunger + saturation summed over every food stack); ``None`` if unknown.
 

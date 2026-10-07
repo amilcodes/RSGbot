@@ -210,6 +210,10 @@ def dragon_hp(bar: BossBar, facts: FactBase, lexicon: LangLexicon | None = None)
     return bar.fraction * facts.num("dragon.health")
 
 
+def _complete(res: BossBarRead | None) -> bool:
+    return res is not None and res.name is not None and res.name.text is not None and res.fraction is not None
+
+
 class BossBarSource(OverlaySource):
     """ObservationSource for the BOSSBAR channel (first bar only)."""
 
@@ -226,10 +230,26 @@ class BossBarSource(OverlaySource):
         cal = self.ctx.calibration.bossbar
         calibrated = (cal.progress_rgb, cal.background_rgb) if cal.progress_rgb and cal.background_rgb else None
         res = self.bar_reader.read(px, scale, calibrated=calibrated)  # type: ignore[arg-type]
+        dim = ""
+        if not _complete(res) and self.ctx.is_dimmed(frame):
+            # a menu's dim covers the bar: the dimmed image is dark enough to match a bar's empty
+            # (background) texture anywhere, so a partial plain read is no evidence of a bar. Only
+            # what the undimmed image shows counts (a complete plain read still wins: a dark scene,
+            # e.g. the End, can pass the dim test)
+            und = self.ctx.undimmed_pixels(frame)
+            if und is not None:
+                res = self.bar_reader.read(und, scale, calibrated=calibrated)  # type: ignore[arg-type]
+                dim = " (read through the menu dim)"
+        if res is not None and (res.name is None or res.name.text is None) and res.filled == 0:
+            # no name and no progress: an empty bar texture without its name is indistinguishable
+            # from a dark scene strip (night sky, a dimmed or shadowed view)
+            res = None
         if res is None:
-            return self.unknown(stamp, "no boss bar visible")
+            return self.unknown(stamp, "no boss bar visible" + dim)
         if res.name is None or res.name.text is None:
-            return self.unknown(stamp, "boss bar visible but its name is unreadable")
+            return self.unknown(stamp, "boss bar visible but its name is unreadable" + dim)
         if res.fraction is None:
-            return self.unknown(stamp, res.detail or "boss bar fraction unreadable")
+            return self.unknown(stamp, (res.detail or "boss bar fraction unreadable") + dim)
+        if dim:
+            return self.ok(BossBar(name=res.name.text, fraction=res.fraction, color=res.colour), stamp, res.confidence, detail="read through the menu dim (game paused or a screen is open)")
         return self.ok(BossBar(name=res.name.text, fraction=res.fraction, color=res.colour), stamp, res.confidence)

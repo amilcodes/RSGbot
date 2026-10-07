@@ -44,6 +44,25 @@ public final class PracticeConfig {
     public Scenario scenario = new Scenario();
     public Validate validate = new Validate();
     public Events events = new Events();
+    /** Background (unfocused) input over the oracle: training / practice only. Off by default. */
+    @SerializedName("remote_input")
+    public RemoteInput remoteInput = new RemoteInput();
+    /** The rendered frame served to a background session over a sibling socket: training / practice only. Off by default. */
+    @SerializedName("frame_export")
+    public FrameExport frameExport = new FrameExport();
+
+    /**
+     * Folder name of a singleplayer world under {@code saves/} that the client opens by itself when
+     * the title screen first appears after launch ({@code dev_mode} only; empty = off). Lets a
+     * scripted restart need only the launcher's Play click. Never active in a ruleset run (the
+     * sentinel stops the game from starting at all).
+     */
+    @SerializedName("autoload_world")
+    public String autoloadWorld = "";
+
+    /** Allows the {@code client.quit} op (save the world and quit the game, as the Quit button). Off by default. */
+    @SerializedName("allow_client_quit")
+    public boolean allowClientQuit = false;
 
     /** Output root for labels, results and records, relative to the game directory. */
     @SerializedName("output_dir")
@@ -128,6 +147,83 @@ public final class PracticeConfig {
         public boolean items = true;
     }
 
+    /**
+     * {@code remote_input}: keyboard and mouse input sent over the oracle ({@code input.*} ops) and
+     * applied inside the client as if it came from the real keyboard and mouse, so the game does
+     * not need window focus (DESIGN.md "Remote input"). Read once at startup; no op changes it.
+     */
+    public static final class RemoteInput {
+        /** Also requires dev_mode, the oracle, a cheats-enabled singleplayer world not open to LAN. */
+        public boolean enabled = false;
+        /** Inputs are released when the owning session sent no heartbeat or event for this long. */
+        @SerializedName("heartbeat_timeout_ms")
+        public int heartbeatTimeoutMs = 500;
+        /** Backstop: a key the client did not re-assert (heartbeat {@code held}) for this long is released. */
+        @SerializedName("max_hold_ms")
+        public int maxHoldMs = 30_000;
+        @SerializedName("max_queue")
+        public int maxQueue = 4096;
+        @SerializedName("max_events_per_frame")
+        public int maxEventsPerFrame = 512;
+        /** While engaged, the client does not open the pause menu when its window loses focus. */
+        @SerializedName("suppress_focus_pause")
+        public boolean suppressFocusPause = true;
+        /** The game window gaining focus (the operator clicked it) suspends remote input. */
+        @SerializedName("suspend_on_focus_gain")
+        public boolean suspendOnFocusGain = true;
+        /** A real key or button press in the focused window suspends remote input. */
+        @SerializedName("suspend_on_physical_input")
+        public boolean suspendOnPhysicalInput = true;
+        /** Chat and command keys (refused unless true). */
+        @SerializedName("allow_chat")
+        public boolean allowChat = false;
+        /** F3+C (debug crash after 10 s; refused unless true). */
+        @SerializedName("allow_f3c")
+        public boolean allowF3c = false;
+        /** The fullscreen key (moves the window to its own Space; refused unless true). */
+        @SerializedName("allow_fullscreen")
+        public boolean allowFullscreen = false;
+    }
+
+    /**
+     * {@code frame_export}: the client reads its own rendered frame (world, HUD, F3, chat, screens:
+     * exactly what the window shows) on the render thread with asynchronous pixel-buffer readback
+     * and serves it on a sibling localhost socket (PROTOCOL.md section 15), so a background session
+     * sees the game while the window is covered. Read once at startup; no op changes it.
+     */
+    public static final class FrameExport {
+        /** Also requires dev_mode, the oracle, a cheats-enabled singleplayer world not open to LAN (gate FRAME_EXPORT). */
+        public boolean enabled = false;
+        /** Frame socket port on 127.0.0.1; 0 = oracle.port + 1. */
+        public int port = 0;
+        /** Highest capture rate while a client polls (frames per second; streams may ask for less). */
+        @SerializedName("max_hz")
+        public double maxHz = 30.0;
+        /** Capture keeps running this long after the last frame.get (so polling finds a fresh frame). */
+        @SerializedName("linger_ms")
+        public int lingerMs = 1500;
+        @SerializedName("max_clients")
+        public int maxClients = 4;
+        /** Pixel buffer objects in flight (asynchronous readback ring). */
+        @SerializedName("pbo_slots")
+        public int pboSlots = 3;
+        /** CPU-side frame copies (latest frame plus frames being encoded for clients). */
+        @SerializedName("cpu_buffers")
+        public int cpuBuffers = 3;
+        /** GPU and CPU frame buffers are freed after this long without any client demand. */
+        @SerializedName("idle_release_ms")
+        public int idleReleaseMs = 10_000;
+        /** Without pixel buffer objects (GL < 2.1), read synchronously (stalls the frame) instead of refusing. */
+        @SerializedName("allow_sync_readback")
+        public boolean allowSyncReadback = true;
+
+        /** The port actually bound. */
+        public int effectivePort(int oraclePort) {
+            if (port > 0) return port;
+            return oraclePort < 65535 ? oraclePort + 1 : oraclePort - 1;
+        }
+    }
+
     // --- loading ---------------------------------------------------------------------------
 
     private transient Path file;
@@ -164,6 +260,8 @@ public final class PracticeConfig {
         if (cfg.scenario == null) cfg.scenario = new Scenario();
         if (cfg.validate == null) cfg.validate = new Validate();
         if (cfg.events == null) cfg.events = new Events();
+        if (cfg.remoteInput == null) cfg.remoteInput = new RemoteInput();
+        if (cfg.frameExport == null) cfg.frameExport = new FrameExport();
         if (cfg.oracle.token == null || !cfg.oracle.token.matches("[0-9a-f]{64}")) {
             cfg.oracle.token = newToken();
             dirty = true;
@@ -195,6 +293,36 @@ public final class PracticeConfig {
         if (!(tick.maxTps >= tick.minTps)) tick.maxTps = Math.max(200.0, tick.minTps);
         tick.maxStep = clamp(tick.maxStep, 1, 72_000);
         if (outputDir == null || outputDir.trim().isEmpty()) outputDir = "rsg-practice";
+        if (remoteInput == null) remoteInput = new RemoteInput();
+        remoteInput.heartbeatTimeoutMs = clamp(remoteInput.heartbeatTimeoutMs, 250, 5000);
+        remoteInput.maxHoldMs = clamp(remoteInput.maxHoldMs, 1000, 600_000);
+        remoteInput.maxQueue = clamp(remoteInput.maxQueue, 16, 65_536);
+        remoteInput.maxEventsPerFrame = clamp(remoteInput.maxEventsPerFrame, 1, 4096);
+        if (frameExport == null) frameExport = new FrameExport();
+        if (frameExport.port != 0 && (frameExport.port < 1024 || frameExport.port > 65535 || frameExport.port == oracle.port)) {
+            ModInfo.LOG.warn("[rsg-practice] frame_export.port {} is invalid or equals oracle.port; using oracle.port + 1", frameExport.port);
+            frameExport.port = 0;
+        }
+        if (!(frameExport.maxHz >= 1.0)) frameExport.maxHz = 1.0;
+        if (frameExport.maxHz > 240.0) frameExport.maxHz = 240.0;
+        frameExport.lingerMs = clamp(frameExport.lingerMs, 100, 60_000);
+        frameExport.maxClients = clamp(frameExport.maxClients, 1, 8);
+        frameExport.pboSlots = clamp(frameExport.pboSlots, 2, 6);
+        frameExport.cpuBuffers = clamp(frameExport.cpuBuffers, 2, 8);
+        frameExport.idleReleaseMs = clamp(frameExport.idleReleaseMs, 1000, 600_000);
+        autoloadWorld = sanitizeWorldName(autoloadWorld);
+    }
+
+    /** A plain folder name under saves/ (no separators, no "..", no leading dot), else "" (off). */
+    static String sanitizeWorldName(String name) {
+        if (name == null) return "";
+        String n = name.trim();
+        if (n.isEmpty()) return "";
+        if (n.contains("/") || n.contains("\\") || n.contains("..") || n.startsWith(".") || n.length() > 128) {
+            ModInfo.LOG.warn("[rsg-practice] autoload_world {} is not a plain folder name under saves/; autoload is off", name);
+            return "";
+        }
+        return n;
     }
 
     private static int clamp(int v, int lo, int hi) {
@@ -247,6 +375,11 @@ public final class PracticeConfig {
                 "labels_enabled", labels.enabled,
                 "labels_sink", labels.sink,
                 "tick_enabled", tick.enabled,
+                "remote_input_enabled", remoteInput != null && remoteInput.enabled,
+                "frame_export_enabled", frameExport != null && frameExport.enabled,
+                "frame_export_port", frameExport == null ? null : frameExport.effectivePort(oracle.port),
+                "autoload_world", autoloadWorld == null || autoloadWorld.isEmpty() ? null : autoloadWorld,
+                "allow_client_quit", allowClientQuit,
                 "output_dir", outputRoot().toString());
         o.addProperty("config_file", file == null ? null : file.toString());
         return o;

@@ -615,3 +615,156 @@ async def test_in_force_deadlines_from_the_milestone_clock_reach_goal(make, worl
     trig = next(b for b in req.blocks if b.name == "TRIGGER").text
     assert "pearls.barter_budget 15 route IGT min in force (default 12)" in goal
     assert "pearls.barter_budget 4" in trig
+
+
+# --- decision cadence, call log, usage limit (Claude is the default top level) -----------------------------------------
+
+
+def _decided(skill: str = "overworld.gather", status: str = "ok"):
+    from rsg.core.events import ArbiterDecided
+
+    return ArbiterDecided(arbiter="llm", chosen=skill, call_id="c", latency_ms=5.0, status=status)
+
+
+async def test_every_n_decisions_asks_for_a_call_and_the_count_restarts(make, bus_sink):
+    bus, _ = bus_sink
+    sched = make(replies=[ScriptedReply(text=_answer()), ScriptedReply(text=_answer())], every_n_decisions=3)
+    for _ in range(2):
+        bus.publish(_decided())
+    bus.publish(_decided(status="unavailable"))  # only issued decisions count
+    assert not sched.due()
+    bus.publish(_decided())
+    assert sched.due() and sched.pending == (StrategistTrigger.PERIODIC,)
+    rec = await sched.process_due()
+    assert rec is not None and rec.trigger is StrategistTrigger.PERIODIC and sched.decisions_since_call == 0
+    assert await sched.process_due() is None  # nothing pending: no call
+    off = make(every_n_decisions=0)
+    for _ in range(10):
+        bus.publish(_decided())
+    assert StrategistTrigger.PERIODIC not in off.pending
+
+
+async def test_alarms_and_failed_skills_ask_for_a_call_with_a_note(make, bus_sink, assembler):
+    from rsg.core.events import AlarmRaised, SkillFinished
+
+    bus, sink = bus_sink
+    sched = make(replies=[ScriptedReply(text=_answer())])
+    bus.publish(SkillFinished(call_id="c1", skill="overworld.gather", status="succeeded", reason=""))
+    assert not sched.due()
+    bus.publish(SkillFinished(call_id="c2", skill="overworld.staircase_down", status="failed", reason="motor.no_support"))
+    bus.publish(AlarmRaised(alarm_id="alarm.falling", action="pause", detail="fell 4 blocks"))
+    assert set(sched.pending) == {StrategistTrigger.ALARM, StrategistTrigger.PERIODIC}
+    rec = await sched.process_due()
+    assert rec.trigger is StrategistTrigger.ALARM and StrategistTrigger.PERIODIC in rec.also
+    ctx = sink.of(StrategistContextAssembled)[-1]
+    assert ctx.trigger == "alarm"
+    quiet = make(on_alarm=False, on_failure=False)
+    bus.publish(AlarmRaised(alarm_id="alarm.falling", action="pause"))
+    bus.publish(SkillFinished(call_id="c3", skill="x.y", status="failed", reason="r"))
+    assert not quiet.due()
+
+
+async def test_every_call_is_logged_with_model_latency_tokens_decision_and_rationale(make, bus_sink):
+    from rsg.llm.calllog import ModelCallRecord
+
+    bus, sink = bus_sink
+    sched = make(replies=[ScriptedReply(text=_answer(rationale="Barter until 14 pearls, the booth is sealed."))])
+    rec = await sched.call_now(StrategistTrigger.PHASE_CHANGED)
+    assert rec.status is StrategistStatus.OK
+    mc = sink.of(ModelCallRecord)[-1]
+    assert mc.role == "strategist" and mc.outcome == "ok" and mc.model and mc.trigger.startswith("phase_changed")
+    assert mc.tokens_in is not None and mc.latency_ms >= 0.0
+    assert "directive stage pearls" in mc.decision and "nether.booth_barter" in mc.decision
+    assert mc.rationale == "Barter until 14 pearls, the booth is sealed."
+
+
+async def test_a_usage_limit_stops_the_strategist_for_the_rest_of_the_attempt(make, bus_sink):
+    from rsg.llm.calllog import ModelCallRecord
+    from rsg.llm.limits import UsageLimitLatch, UsageLimitReached
+
+    bus, sink = bus_sink
+    thinks: list[int] = []
+
+    @asynccontextmanager
+    async def think():
+        thinks.append(1)
+        yield
+
+    client = ScriptedLlmClient([ScriptedReply(raise_exc=LlmError("plan usage limit reached (429); resets at 1791273000", provider="claude_code", status_code=429))])
+    strat = LlmStrategist(client, bus=bus)
+    sched = make(strategist=strat, think=think)
+    sched.limit_latch = UsageLimitLatch(bus.publish)
+    rec = await sched.call_now(StrategistTrigger.STARTUP)
+    assert rec.status is StrategistStatus.UNAVAILABLE and sched.limit_latch.tripped and sched.limit_latch.role == "strategist"
+    assert len(thinks) == 1 and len(sink.of(UsageLimitReached)) == 1
+    calls_before = client.calls if hasattr(client, "calls") else None
+    for trig in (StrategistTrigger.PHASE_CHANGED, StrategistTrigger.ALARM):
+        rec = await sched.call_now(trig)
+        assert rec.status is StrategistStatus.UNAVAILABLE and "usage limit" in (rec.error or "")
+    assert len(thinks) == 1  # no think pause for a strategist that cannot answer
+    if calls_before is not None:
+        assert client.calls == calls_before  # never retried
+    assert len(sink.of(ModelCallRecord)) == 1  # only the call that reached the model is logged
+    assert sched.limit_latch.record()["calls_skipped"] == {"strategist": 2}
+
+
+def test_scheduler_config_from_settings():
+    from rsg.core.config import Settings
+
+    c = SchedulerConfig.from_settings(Settings())
+    assert c.every_n_decisions == 10 and c.on_alarm and c.on_failure and c.pause_tier_call_budget_s == 100.0 and c.period_s == 20.0
+    assert c.periodic_in_pause_tier is False and c.alarm_cooldown_s == 60.0
+    s = Settings.model_validate({"models": {"strategist_cadence": {"every_n_decisions": 0, "pause_budget_s": 120, "period_s": 30}}})
+    c2 = SchedulerConfig.from_settings(s)
+    assert c2.every_n_decisions == 0 and c2.pause_tier_call_budget_s == 120.0 and c2.period_s == 30.0
+
+
+# --- cadence (live S1 2026-10-06: 13 Opus thinks of 9-24 s in 14 min; four alarm thinks for one low-air episode) ----
+
+
+async def test_the_same_alarm_asks_once_per_episode(make, bus_sink):
+    from rsg.core.events import AlarmRaised
+
+    bus, _ = bus_sink
+    now = [100.0]
+    sched = make(replies=[ScriptedReply(text=_answer())] * 3, alarm_cooldown_s=60.0)
+    sched._now = lambda: now[0]
+    bus.publish(AlarmRaised(alarm_id="alarm.low_air", action="pause", detail="air 3"))
+    assert sched.pending == (StrategistTrigger.ALARM,)
+    await sched.process_due()
+    for dt in (10.0, 25.0, 50.0):  # the same episode: no new think
+        now[0] = 100.0 + dt
+        bus.publish(AlarmRaised(alarm_id="alarm.low_air", action="pause", detail="air 2"))
+        assert not sched.due()
+    bus.publish(AlarmRaised(alarm_id="alarm.falling", action="pause"))  # a different alarm still asks
+    assert sched.due()
+    await sched.process_due()
+    now[0] = 175.0  # the cooldown is over: the alarm asks again
+    bus.publish(AlarmRaised(alarm_id="alarm.low_air", action="pause"))
+    assert sched.due()
+
+
+async def test_no_period_timer_in_the_pause_tier_unless_configured(make):
+    calls = []
+
+    @asynccontextmanager
+    async def think():
+        calls.append(1)
+        yield
+
+    off = make(think=think, startup_call=False, periodic_in_pause_tier=False, period_s=10.0, time_scale=0.005, debounce_s=0.0)
+    task = off.start()
+    await asyncio.sleep(0.25)  # ~5 periods
+    await off.stop()
+    assert not calls and not off.history
+    on = make(think=think, startup_call=False, periodic_in_pause_tier=True, period_s=10.0, time_scale=0.005, debounce_s=0.0)
+    on.start()
+    await asyncio.sleep(0.25)
+    await on.stop()
+    assert on.history and on.history[0].trigger is StrategistTrigger.PERIODIC
+    rt = make(tier=TimingTier.REALTIME, startup_call=False, periodic_in_pause_tier=False, period_s=10.0, time_scale=0.005, debounce_s=0.0)
+    rt.start()
+    await asyncio.sleep(0.25)
+    await rt.stop()
+    assert rt.history  # the realtime tier keeps its period
+    del task

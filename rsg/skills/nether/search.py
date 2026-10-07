@@ -9,9 +9,16 @@ A probe at one point (:func:`probe`) reads, in this order:
    ``counter_partial_floor`` is "partial or false, re-test after moving"); when a bastion is
    loaded, a yaw sweep at the alignment FOV (30) takes the peak of ``E: a`` as its bearing;
 3. the Shift+F3 pie chart, descended tick > level > entities > blockEntities, for a
-   ``mob_spawner`` entry. It only breaks ties (V10): a spawner in render distance with no other
-   bearing is recorded as a signal, never as a fortress position;
-4. the F3 biome line (a warped forest underfoot is recorded with the exact position).
+   ``mob_spawner`` entry, then the pie-ray: render distance down ``pie_drop_chunks`` (F3+Shift+F),
+   read; up ``pie_raise_chunks`` (F3+F), chunk borders on (F3+G), and one step across the chunk
+   border in each cardinal direction (then the diagonals) until the entry comes back: that
+   direction is the spawner bearing; the render distance and the borders are restored. It only
+   breaks ties (V10; a treasure bastion's magma-cube spawner is a known false positive): a
+   spawner bearing is recorded as a signal, never as a fortress position. A body without the
+   chords skips the step it cannot do (noted);
+4. the F3 biome line (a warped forest underfoot is recorded with the exact position; one seen
+   with a distance estimate is proposed at that point, one seen without a distance is published
+   as a bearing only, never as a made-up position).
 
 Bearings become CoordinateBook proposals (BASTION / FORTRESS with ``bearing_yaw``, ``method``
 and a low confidence for counter-only bearings: a bearing is not a position) and
@@ -22,12 +29,13 @@ and publishes ``nether.search_progress`` (the supervisor's ``inner_quadrants_exh
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from rsg.calculators.structures import nether_quadrant_search_order
-from rsg.core.config import ClientSettingsProfile
+from rsg.motor.fov import client_profile
 from rsg.core.evidence import EvidenceKind
 from rsg.core.input_policy import PIE_DIGITS, Chord
 from rsg.core.ledger import CoordKind
@@ -35,6 +43,7 @@ from rsg.core.observation import ObsChannel
 from rsg.core.outcome import Outcome
 from rsg.core.skill import RiskClass
 from rsg.core.units import Dimension, Facing, Vec3
+from rsg.motor.geometry import Heading
 from rsg.motor.primitives.aim import entities_rendered
 from rsg.skills.survival.base import SkillFailure
 
@@ -60,7 +69,9 @@ class ProbeResult:
     fortress_yaw: float | None = None
     fortress_distance: float | None = None
     spawner_share: float | None = None
+    spawner_yaw: float | None = None
     warped_forest: tuple[float, float, float] | None = None
+    warped_forest_yaw: float | None = None
     found: list[str] = field(default_factory=list)
 
 
@@ -90,8 +101,11 @@ async def _turn_round(run: NetherRun, res: ProbeResult, here: Vec3) -> None:
         res.fortress_yaw, res.fortress_distance, _ = best["fortress"]
     if "warped_forest" in best:
         yaw, dist, _ = best["warped_forest"]
-        p = bearing_point(here, yaw, dist or run.ncfg.probe_step_blocks / 4)
-        res.warped_forest = (p.x, p.y, p.z)
+        if dist is not None:
+            p = bearing_point(here, yaw, dist)
+            res.warped_forest = (p.x, p.y, p.z)
+        else:
+            res.warped_forest_yaw = yaw  # a bearing only: no distance, no position
 
 
 async def _read_counter(run: NetherRun, res: ProbeResult) -> None:
@@ -113,7 +127,7 @@ async def _counter_bearing(run: NetherRun, res: ProbeResult) -> None:
     """Narrow the FOV, sweep the yaw and take the peak of ``E: a`` as the bastion bearing."""
     fov_set = False
     if run.mc.pause_tier:
-        r = await run.m.settings.set_fov(30)
+        r = await run.m.settings.set_fov(int(client_profile(run.mc).fov_alignment))
         run.keep(r)
         fov_set = r.ok
     try:
@@ -123,11 +137,89 @@ async def _counter_bearing(run: NetherRun, res: ProbeResult) -> None:
             res.bastion_yaw = float(r.data["peak_yaw"])
     finally:
         if fov_set:
-            run.keep(await run.m.settings.set_fov(int(ClientSettingsProfile().fov_normal)))
+            run.keep(await run.m.settings.set_fov(int(client_profile(run.mc).fov_normal)))
+
+
+async def _read_share(run: NetherRun, settle: int = 2) -> float | None:
+    """Wait ``settle`` ticks and read the chart's spawner share (None: not on the slice)."""
+    await run.mc.wait(settle)
+    s = await run.snap()
+    share = pie_spawner_share(s.value(ObsChannel.PIE_CHART), run.ncfg.pie_spawner_entry)
+    if share is not None:
+        run.add_evidence([s.evidence(ObsChannel.PIE_CHART, EvidenceKind.COUNTER, f"pie chart {run.ncfg.pie_spawner_entry}: {share:g}%")])
+    return share
+
+
+def border_step(pos: Vec3, dx: int, dz: int) -> Vec3:
+    """Just across the chunk border(s) from ``pos`` in the direction (dx, dz) (each -1, 0 or 1)."""
+    cx, cz = math.floor(pos.x / 16.0), math.floor(pos.z / 16.0)
+    x = pos.x if dx == 0 else ((cx + 1) * 16 + 0.5 if dx > 0 else cx * 16 - 0.5)
+    z = pos.z if dz == 0 else ((cz + 1) * 16 + 0.5 if dz > 0 else cz * 16 - 0.5)
+    return Vec3(x, pos.y, z)
+
+
+def _step_directions() -> list[tuple[int, int, float]]:
+    """(dx, dz, yaw) of the four cardinal border steps, then the four diagonals."""
+    cardinals = [(h.dx, h.dz, h.yaw) for h in (Heading.SOUTH, Heading.WEST, Heading.NORTH, Heading.EAST)]
+    diagonals = [(dx, dz, math.degrees(math.atan2(-dx, dz))) for dx in (1, -1) for dz in (1, -1)]
+    return cardinals + diagonals
+
+
+async def _pie_ray(run: NetherRun, res: ProbeResult) -> None:
+    """With the spawner entry showing: narrow the render distance, then step across chunk
+    borders until it comes back (the bearing). Restores the render distance and the borders."""
+    body = run.ctx.body
+    chords = set(body.capabilities.chords)
+    if not {Chord.F3_F, Chord.F3_SHIFT_F} <= chords:
+        run.note("no render-distance chords on this body: the spawner is in range, bearing not stepped")
+        return
+    settle = run.ncfg.pie_settle_ticks
+    net = 0  # render-distance presses still to undo (negative: lowered)
+    borders = False
+    _, start = await run.position()
+    try:
+        for _ in range(run.ncfg.pie_drop_chunks):
+            await body.press_chord(Chord.F3_SHIFT_F)
+            net -= 1
+        if (await _read_share(run, settle) or 0.0) > 0.0:
+            run.note(f"the spawner entry stays at {run.ncfg.pie_drop_chunks} chunks less render distance: it is near, no bearing stepped")
+            res.found.append("spawner_near")
+            return
+        for _ in range(run.ncfg.pie_raise_chunks):
+            await body.press_chord(Chord.F3_F)
+            net += 1
+        if (await _read_share(run, settle) or 0.0) > 0.0:
+            run.note("the spawner entry is back without a border step: no bearing")
+            return
+        if Chord.F3_G in chords:
+            await body.press_chord(Chord.F3_G)
+            borders = True
+        for dx, dz, yaw in _step_directions():
+            goal = border_step(start, dx, dz)
+            r = await run.m.move.walk_to(goal, 0.3)  # the primitive sneaks near edges itself
+            run.keep(r)
+            share = await _read_share(run, settle) if r.ok else None
+            back = await run.m.move.walk_to(start, 0.4)
+            run.keep(back)
+            if not back.ok and back.reason in ("core.death", "motor.f3_unreadable"):
+                raise SkillFailure.from_motor(back, partial=bool(run.evidence))
+            if share is not None and share > 0.0:
+                res.spawner_yaw = yaw
+                run.note(f"pie-ray: the spawner entry came back across the border at yaw {yaw:g}")
+                return
+            if not r.ok:
+                run.note(f"pie-ray: no step across the border ({dx},{dz}): {r.reason}")
+    finally:
+        if borders:
+            await body.press_chord(Chord.F3_G)
+        while net < 0:
+            await body.press_chord(Chord.F3_F)
+            net += 1
 
 
 async def _pie(run: NetherRun, res: ProbeResult) -> None:
-    """Shift+F3, descend to blockEntities, read the spawner share, close the chart."""
+    """Shift+F3, descend to blockEntities, read the spawner share (then the pie-ray for its
+    bearing when it shows), close the chart."""
     body = run.ctx.body
     if Chord.SHIFT_F3 not in body.capabilities.chords:
         run.note("no pie-chart chord on this body")
@@ -142,25 +234,25 @@ async def _pie(run: NetherRun, res: ProbeResult) -> None:
             if idx is None or not 1 <= idx <= 9:
                 return
             await body.press_chord(PIE_DIGITS[idx])
-        await run.mc.wait(2)
-        s = await run.snap()
-        share = pie_spawner_share(s.value(ObsChannel.PIE_CHART), run.ncfg.pie_spawner_entry)
+        share = await _read_share(run)
         res.spawner_share = share
-        if share is not None:
-            run.add_evidence([s.evidence(ObsChannel.PIE_CHART, EvidenceKind.COUNTER, f"pie chart {run.ncfg.pie_spawner_entry}: {share:g}%")])
+        if share is not None and share > 0.0:
+            await _pie_ray(run, res)
     finally:
         await body.press_chord(Chord.SHIFT_F3)
 
 
-async def probe(run: NetherRun) -> ProbeResult:
-    """One probe at the current position (see the module docstring); proposes what it found."""
+async def probe(run: NetherRun, *, use_pie: bool | None = None) -> ProbeResult:
+    """One probe at the current position (see the module docstring); proposes what it found.
+    ``use_pie`` overrides the config's ``use_pie_chart``."""
     s, here = await run.position()
     res = ProbeResult(position=(here.x, here.y, here.z))
     await _turn_round(run, res, here)
     await _read_counter(run, res)
     if res.counter_class is CounterClass.LOADED:
         await _counter_bearing(run, res)
-    if run.ncfg.use_pie_chart and res.fortress_yaw is None:
+    pie = run.ncfg.use_pie_chart if use_pie is None else use_pie
+    if pie and res.fortress_yaw is None:
         await _pie(run, res)
     s = await run.snap(F3)
     f3 = s.f3
@@ -186,14 +278,18 @@ def _record(run: NetherRun, s, here: Vec3, res: ProbeResult) -> None:  # noqa: A
         run.publish(StructureSignal(skill=run.name, structure="fortress", method="detection", from_pos=(here.x, here.y, here.z), bearing_yaw=res.fortress_yaw, distance_est=res.fortress_distance, confidence=0.6, entry_id=eid))
         res.found.append("fortress")
     elif res.spawner_share:
-        run.publish(StructureSignal(skill=run.name, structure="spawner", method="pie_chart", from_pos=(here.x, here.y, here.z), bearing_yaw=None, distance_est=None, signal=res.spawner_share, confidence=0.3))
+        run.publish(StructureSignal(skill=run.name, structure="spawner", method="pie_chart", from_pos=(here.x, here.y, here.z), bearing_yaw=res.spawner_yaw, distance_est=None, signal=res.spawner_share, confidence=0.3))
         res.found.append("spawner_signal")
     if res.warped_forest is not None:
         wf = Vec3(*res.warped_forest)
         exact = wf.horizontal_distance(here) < 1.0
         eid = run.propose(s, CoordKind.WARPED_FOREST, wf, confidence=0.9 if exact else 0.5, attrs={"method": "biome_line" if exact else "detection"})
-        run.publish(StructureSignal(skill=run.name, structure="warped_forest", method="biome_line" if exact else "detection", from_pos=(here.x, here.y, here.z), bearing_yaw=None, distance_est=None, confidence=0.9 if exact else 0.5, entry_id=eid))
+        run.publish(StructureSignal(skill=run.name, structure="warped_forest", method="biome_line" if exact else "detection", from_pos=(here.x, here.y, here.z), bearing_yaw=None, distance_est=None if exact else wf.horizontal_distance(here), confidence=0.9 if exact else 0.5, entry_id=eid))
         res.found.append("warped_forest")
+    elif res.warped_forest_yaw is not None:
+        # seen without a distance: a bearing for the search, never a coordinate-book position
+        run.publish(StructureSignal(skill=run.name, structure="warped_forest", method="detection", from_pos=(here.x, here.y, here.z), bearing_yaw=res.warped_forest_yaw, distance_est=None, confidence=0.3))
+        res.found.append("warped_forest_bearing")
     run.data.setdefault("probes", []).append({"pos": [round(v, 1) for v in res.position], "counter": res.counter, "class": res.counter_class.value, "found": list(res.found)})
 
 
@@ -232,6 +328,7 @@ async def _search(run: NetherRun, p: SearchParams) -> Outcome:
     found: set[str] = set()
     searched: set[str] = set()
     probes = 0
+    skipped = 0
     for qname, (x, z) in points:
         if probes:
             try:
@@ -240,21 +337,25 @@ async def _search(run: NetherRun, p: SearchParams) -> Outcome:
                 if f.reason in ("core.death", "motor.took_damage", "motor.fell"):
                     raise
                 run.note(f"probe point {x:.0f},{z:.0f} not reached: {f.reason}")
+                skipped += 1
                 continue
-        res = await probe(run)
+        res = await probe(run, use_pie=p.use_pie)
         probes += 1
         found.update(res.found)
-        if qname != "start":
-            searched.add(qname)
+        # a quadrant counts as searched only once a probe was actually taken inside it
+        px, _, pz = res.position
+        searched.update(q.name for q in quads if q.contains(px, pz))
         exhausted = len(searched) >= len(quads) and not (found & {"bastion", "fortress"})
         run.publish(SearchProgress(skill=run.name, quadrants_searched=len(searched), probe_points=probes, exhausted=exhausted, found=tuple(sorted(found))))
         if _done(p.want, found):
             run.data["found"] = sorted(found)
             return run.succeeded(f"found {sorted(found)} after {probes} probe points")
-    run.data["found"] = sorted(found)
-    exhausted = not (found & {"bastion", "fortress"})
+    run.data.update({"found": sorted(found), "quadrants_searched": sorted(searched), "points_skipped": skipped})
+    # exhausted only when every inner quadrant really had a probe: a walk cut short by
+    # ``max_points`` or by unreachable points is an incomplete search, not an exhausted one
+    exhausted = len(searched) >= len(quads) and not (found & {"bastion", "fortress"})
     run.publish(SearchProgress(skill=run.name, quadrants_searched=len(searched), probe_points=probes, exhausted=exhausted, found=tuple(sorted(found))))
-    raise SkillFailure("nether.quadrants_exhausted" if exhausted else "nether.no_structure_signal", f"{probes} probe points, found {sorted(found)}", partial=bool(run.evidence))
+    raise SkillFailure("nether.quadrants_exhausted" if exhausted else "nether.no_structure_signal", f"{probes} probe points ({skipped} not reached), quadrants searched {sorted(searched)} of {len(quads)}, found {sorted(found)}", partial=bool(run.evidence))
 
 
 STRUCTURE_SEARCH = NetherSkill(
@@ -288,6 +389,15 @@ async def _step_out(run: NetherRun, p: StepOutParams) -> Outcome:
     entry = entry_point(run, here)
     step = float(p.step_blocks or run.nf.region_size)
     heading, target = step_out_target(here, entry, step, p.axis, p.sign if p.sign else None)  # type: ignore[arg-type]
+    if p.axis is None and not p.sign:
+        # spatial memory (commander.spatial_memory; None when off): avoid a known-unsafe heading or explored ground
+        from rsg.worldmodel.spatial import step_out_override
+
+        alt = step_out_override(run.ctx.extras, (here.x, here.z), heading.yaw, (target.x, target.z), (entry.x, entry.z))
+        if alt is not None:
+            h2 = Heading.parse(alt[0])
+            heading, target = step_out_target(here, entry, step, "x" if h2.dx else "z", h2.dx or h2.dz)
+            run.note(f"step-out {heading.name.lower()}: {alt[1]} (spatial memory)")
     final = await travel(run, target, stop_blocks=6.0)
     s, final = await run.position()
     run.add_evidence([s.f3_evidence(f"stepped {heading.name.lower()} to {final.x:.0f},{final.z:.0f}")])
@@ -312,5 +422,5 @@ SEARCH_STEP_OUT = NetherSkill(
     _step_out,
 )
 
-__all__ = ["ProbeResult", "SEARCH_STEP_OUT", "STRUCTURE_SEARCH", "SearchParams", "StepOutParams", "entry_point", "probe"]
+__all__ = ["ProbeResult", "SEARCH_STEP_OUT", "STRUCTURE_SEARCH", "SearchParams", "StepOutParams", "border_step", "entry_point", "probe"]
 

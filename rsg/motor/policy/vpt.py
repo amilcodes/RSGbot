@@ -6,10 +6,18 @@ shared codec that :class:`~rsg.motor.policy.actions.ActionSpace` decodes: one lo
 button and one categorical per camera axis.
 
 The OpenAI VPT foundation checkpoint (``models.vpt_weights_path``) is *not* loadable here:
-it is a pickled PyTorch state dict with VPT's joint head (8,461 button combinations x 121
+it is a pickled PyTorch state dict with VPT's joint head (8,641 button combinations x 121
 camera actions), not a TorchScript module with this head. It must first be converted (and
 its head re-trained to the codec) by ``rsg.training``; until then a configured
 ``vpt_weights_path`` alone reports NOT_CONFIGURED with that hint.
+
+**Experimental native backend.** When ``models.policy_weights_path`` names an OpenAI VPT or
+STEVE-1 ``.weights`` checkpoint (``.model`` file beside it) or an experiment spec
+(``models/policy_vpt.yaml``/``.json``), the policy delegates to
+:class:`rsg.policy_vpt.policy.NativeVptPolicy`, which runs the original network with its own
+joint head and decodes it to this codec, and offers the learned task skills
+(``policy.chop_tree`` ...) through :meth:`VptPolicy.task_skills`. That path is research only:
+loaded and benchmarked offline, never validated in a live game.
 
 Fail-closed rules:
 
@@ -37,9 +45,12 @@ from .protocol import PolicyInput, PolicyOutput
 COMPONENT = "motor.policy"
 ENABLE = "set models.policy_weights_path (TorchScript export of the fine-tuned policy head of the shared codec) and install torch (pip install 'rsg-agent[ml]')"
 VPT_CONVERT_HINT = (
-    "models.vpt_weights_path is the OpenAI VPT foundation checkpoint (pickled state dict, joint 8461x121 head); "
-    "convert and fine-tune it with rsg.training into a TorchScript export, then set models.policy_weights_path"
+    "models.vpt_weights_path is the OpenAI VPT foundation checkpoint (pickled state dict, joint 8641x121 head); "
+    "convert and fine-tune it with rsg.training into a TorchScript export, then set models.policy_weights_path "
+    "(or, as an experiment, point models.policy_weights_path at the .weights file or at models/policy_vpt.yaml "
+    "to run it natively through rsg.policy_vpt)"
 )
+NATIVE_SUFFIXES = (".weights", ".yaml", ".yml", ".json")  # rsg.policy_vpt.model.NATIVE_SUFFIXES
 INPUT_SIZE = 128  # VPT's input resolution (a model parameter, not a game number)
 
 
@@ -63,6 +74,35 @@ class VptPolicy:
         self._model: Any = None
         self._state: Any = None
         self._torch: Any = None
+        self.task_skills_only = False  # set by the runner in the pause tier: no motor.policy_run, task skills only
+        self._native: Any = None
+        if self.weights_path is not None and self.weights_path.suffix.lower() in NATIVE_SUFFIXES:
+            from rsg.policy_vpt.policy import native_policy_for  # noqa: PLC0415 - experimental backend, torch-free import
+
+            height = settings.client.window_height if settings is not None else None  # frames taller than this carry a title bar
+            self._native = native_policy_for(self.weights_path, device=None if device == "cpu" else device, content_height=height)
+
+    @property
+    def native(self) -> Any:
+        """The experimental :class:`rsg.policy_vpt.policy.NativeVptPolicy`, or None (TorchScript path)."""
+        return self._native
+
+    @property
+    def goal_source(self) -> str | None:
+        return getattr(self._native, "goal_source", None)
+
+    @property
+    def chunk(self) -> Any:
+        return getattr(self._native, "chunk", None)
+
+    def task_skills(self) -> list[Any]:
+        """The learned task skills of the native backend (none for the TorchScript policy)."""
+        return self._native.task_skills() if self._native is not None else []
+
+    async def decide(self, frame: Any) -> Any:
+        if self._native is None:
+            raise NotConfigured(COMPONENT, "decide() needs the native VPT/STEVE-1 backend (rsg.policy_vpt)", config_key="models.policy_weights_path")
+        return await self._native.decide(frame)
 
     @staticmethod
     def _configured_path(settings: Settings | None) -> Path | None:
@@ -71,6 +111,8 @@ class VptPolicy:
         return Path(settings.models.policy_weights_path)
 
     def availability(self) -> HealthReport:
+        if self._native is not None:
+            return self._native.availability()
         if self.weights_path is None and self.unconverted_vpt_path is not None:
             return HealthReport(component=COMPONENT, availability=Availability.NOT_CONFIGURED, detail=VPT_CONVERT_HINT, enable_hint=ENABLE)
         if self.weights_path is None:
@@ -91,6 +133,10 @@ class VptPolicy:
         return self.weights_path
 
     def load(self) -> None:
+        if self._native is not None:
+            self._native.load()
+            self._model = self._native
+            return
         path = self._require_weights()
         try:
             import torch  # noqa: PLC0415 - heavy ML dependency, imported lazily
@@ -108,6 +154,9 @@ class VptPolicy:
     async def reset(self, instruction: str) -> None:
         if self._model is None:
             raise NotConfigured(COMPONENT, "VptPolicy.load() has not run: " + ENABLE, config_key="models.policy_weights_path")
+        if self._native is not None:
+            await self._native.reset(instruction)
+            return
         self._state = None
 
     async def act(self, inp: PolicyInput) -> PolicyOutput:
@@ -115,10 +164,12 @@ class VptPolicy:
             raise NotConfigured(COMPONENT, "VptPolicy.load() has not run: " + ENABLE, config_key="models.policy_weights_path")
         if inp.frame is None:
             raise NotConfigured(COMPONENT, "the policy needs frames; run it on a PixelBody with a frame source")
+        if self._native is not None:
+            return await self._native.act(inp)
         torch = self._torch
         import cv2  # noqa: PLC0415
 
-        rgb = cv2.cvtColor(cv2.resize(inp.frame.pixels, (INPUT_SIZE, INPUT_SIZE), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
+        rgb = cv2.cvtColor(cv2.resize(inp.frame.pixels, (INPUT_SIZE, INPUT_SIZE), interpolation=cv2.INTER_LINEAR), cv2.COLOR_BGR2RGB)
         x = torch.from_numpy(rgb).to(self.device).unsqueeze(0)
         with torch.no_grad():
             buttons_logits, camera_logits, self._state = self._model(x, self._state)

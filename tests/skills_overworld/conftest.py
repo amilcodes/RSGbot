@@ -18,8 +18,12 @@ from rsg.knowledge.facts import load_fact_base
 
 @pytest.fixture(scope="session")
 def full_facts() -> FactBase:
-    """Core facts + the knowledge module's data/facts (recipes, tags, gather rules, foods)."""
-    return load_fact_base()
+    """Core facts + the knowledge module's data/facts (recipes, tags, gather rules, foods).
+
+    Without the validation overlays in data/validation_results/ (live results since 2026-10-06,
+    e.g. V13): these tests pin the conservative values; overlays are tested explicitly
+    (``with_validated``)."""
+    return load_fact_base(include_overlays=False)
 
 
 @pytest.fixture

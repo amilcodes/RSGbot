@@ -19,6 +19,13 @@ import java.nio.file.Path;
  *       (singleplayer "Allow Cheats: ON") or a dedicated server.</li>
  *   <li>{@link Level#TICK}: tick freeze / step / rate. Needs MUTATE, {@code tick.enabled} and an
  *       integrated (singleplayer) server that is not open to LAN.</li>
+ *   <li>{@link Level#REMOTE_INPUT}: keyboard / mouse input delivered over the oracle into the
+ *       client (training / practice background input, {@code input.*} ops). Needs MUTATE,
+ *       {@code remote_input.enabled}, an integrated server that is not open to LAN, and the
+ *       physical client.</li>
+ *   <li>{@link Level#FRAME_EXPORT}: the client's own rendered frame served to a background
+ *       session (frame socket, PROTOCOL.md section 15). Same conditions as REMOTE_INPUT, with
+ *       {@code frame_export.enabled} instead of {@code remote_input.enabled}.</li>
  * </ul>
  * In every level, the ruleset sentinel file must be absent.
  *
@@ -31,7 +38,7 @@ import java.nio.file.Path;
 public final class SafetyGate {
     public static final String RULESET_SENTINEL = "rsg-ruleset-run.lock";
 
-    public enum Level { READ, MUTATE, TICK }
+    public enum Level { READ, MUTATE, TICK, REMOTE_INPUT, FRAME_EXPORT }
 
     /** Refusal codes (also the oracle error codes for gate failures; PROTOCOL.md). */
     public static final String DEV_MODE_OFF = "dev_mode_off";
@@ -41,6 +48,10 @@ public final class SafetyGate {
     public static final String NOT_INTEGRATED = "not_integrated";
     public static final String TICK_DISABLED = "tick_disabled";
     public static final String LAN_OPEN = "lan_open";
+    public static final String REMOTE_INPUT_DISABLED = "remote_input_disabled";
+    public static final String FRAME_EXPORT_DISABLED = "frame_export_disabled";
+    /** Also {@code OpException.NOT_AVAILABLE}: a client-only feature on a dedicated server. */
+    public static final String NOT_AVAILABLE = "not_available";
 
     private static volatile PracticeConfig config;
     private static volatile long sentinelCheckedAt;
@@ -94,6 +105,14 @@ public final class SafetyGate {
         if (server == null) return NO_WORLD;
         if (!server.isDedicated() && !server.getSaveProperties().areCommandsAllowed()) return CHEATS_DISABLED;
         if (level == Level.MUTATE) return null;
+        if (level == Level.REMOTE_INPUT || level == Level.FRAME_EXPORT) {
+            if (level == Level.REMOTE_INPUT && (c.remoteInput == null || !c.remoteInput.enabled)) return REMOTE_INPUT_DISABLED;
+            if (level == Level.FRAME_EXPORT && (c.frameExport == null || !c.frameExport.enabled)) return FRAME_EXPORT_DISABLED;
+            if (server.isDedicated()) return NOT_INTEGRATED;
+            if (server.isRemote()) return LAN_OPEN;
+            if (FabricLoader.getInstance().getEnvironmentType() != net.fabricmc.api.EnvType.CLIENT) return NOT_AVAILABLE;
+            return null;
+        }
         if (!c.tick.enabled) return TICK_DISABLED;
         if (server.isDedicated()) return NOT_INTEGRATED;
         // Open to LAN: freezing or re-timing ticks would also hit the other players.
@@ -120,9 +139,15 @@ public final class SafetyGate {
             case NOT_INTEGRATED:
                 return "tick control only runs on the integrated (singleplayer) server";
             case LAN_OPEN:
-                return "tick control is refused while the world is open to LAN (it would affect the other players)";
+                return "tick control, remote input and frame export are refused while the world is open to LAN";
             case TICK_DISABLED:
                 return "tick control is off (set \"tick\": {\"enabled\": true} in config/rsg-practice.json)";
+            case REMOTE_INPUT_DISABLED:
+                return "remote input is off (set \"remote_input\": {\"enabled\": true} in config/rsg-practice.json and restart the game)";
+            case FRAME_EXPORT_DISABLED:
+                return "frame export is off (set \"frame_export\": {\"enabled\": true} in config/rsg-practice.json and restart the game)";
+            case NOT_AVAILABLE:
+                return "remote input and frame export need the physical client";
             default:
                 return code;
         }

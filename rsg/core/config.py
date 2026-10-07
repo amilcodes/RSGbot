@@ -37,11 +37,15 @@ class PathsConfig(BaseModel):
     project_root: Path = PROJECT_ROOT
     data_dir: Path = PROJECT_ROOT / "data"
     runs_dir: Path = PROJECT_ROOT / "runs"
+    # live practice workspace (attempts/, night/, jobs/, operator_log.md, notes.md); persists across reboots,
+    # never under /tmp (rsg.live.paths refuses temporary roots). RSG__PATHS__LIVE_DIR overrides it.
+    live_dir: Path = PROJECT_ROOT.parent / "live"
     calibration_dir: Path = PROJECT_ROOT / "calibration"
     lessons_dir: Path = PROJECT_ROOT / "data" / "lessons"
     validation_results_dir: Path = PROJECT_ROOT / "data" / "validation_results"
     eval_sink_dir: Path = PROJECT_ROOT / "runs" / "_eval_sink"
     client_jar_path: Path | None = None  # .minecraft/versions/1.16.1/1.16.1.jar (user's own copy)
+    launcher_assets_dir: Path | None = None  # launcher assets/ (indexes/, objects/) for sounds.json; None: <jar>/../../../assets
     minecraft_dir: Path | None = None  # game directory of the 1.16.1 instance (forbidden to the agent at run time)
     extra_forbidden_dirs: list[Path] = Field(default_factory=list)  # server worlds, MultiMC instance dirs ...
     mc_data_dir: Path | None = None  # PrismarineJS minecraft-data checkout (MIT), optional cross-check
@@ -73,11 +77,33 @@ class ClientSettingsProfile(BaseModel):
     difficulty: Literal["easy"] = "easy"
     f3_open: bool = True
     subtitles: bool = True
-    gamma: float = 5.0
+    gamma: float = 5.0  # options.txt only: the Brightness slider stops at 1.0 ("Bright")
     entity_distance_scaling: float = 5.0  # "Entity Distance 500%"
     auto_jump: bool = False
-    fov_normal: int = 70
-    fov_alignment: int = 30
+    fov_normal: int = 110  # Quake Pro (options.txt ``fov:1.0``); vertical FOV
+    fov_alignment: int = 30  # eye alignment / entity-counter sweeps (slider minimum)
+    fov_precise: int = 70  # optional: precise aiming and distant-structure scans ("Normal")
+    # -- rendering / readability (rsg.core.client_options writes them; settings_check reads them) --
+    view_bobbing: bool = False
+    graphics: Literal["fast", "fancy", "fabulous"] = "fast"  # fast: no vignette, opaque leaves
+    clouds: Literal["off", "fast", "fancy"] = "off"
+    mipmap_levels: int = Field(0, ge=0, le=4)
+    biome_blend_radius: int = Field(0, ge=0, le=7)
+    entity_shadows: bool = False
+    particles: Literal["all", "decreased", "minimal"] = "all"  # all: eye trail and portal particles kept
+    text_background_opacity: float = Field(1.0, ge=0.0, le=1.0)  # solid box behind chat, subtitles, action bar
+    background_for_chat_only: bool = False  # "Text Background: Everywhere"
+    chat_opacity: float = Field(1.0, ge=0.0, le=1.0)
+    chat_scale: float = Field(1.0, ge=0.0, le=1.0)
+    chat_width: float = Field(1.0, ge=0.0, le=1.0)
+    chat_line_spacing: float = Field(0.0, ge=0.0, le=1.0)
+    attack_indicator: Literal["off", "crosshair", "hotbar"] = "hotbar"  # F3's axis crosshair hides the crosshair indicator
+    advanced_tooltips: bool = True  # F3+H (options.txt advancedItemTooltips)
+    held_item_tooltips: bool = True
+    force_unicode_font: bool = False  # on: an odd GUI scale is bumped to the next even one
+    reduced_debug_info: bool = False  # on: F3 hides coordinates
+    smooth_camera_unbound: bool = True  # key.smoothCamera unbound (smooth camera makes aiming nonlinear)
+    tutorial_step: Literal["none"] = "none"
     gui_scale: int = 2
     window_width: int = 1280
     window_height: int = 720
@@ -85,25 +111,169 @@ class ClientSettingsProfile(BaseModel):
     raw_input: bool = True
     render_distance: int | None = None  # must be declared by the user (calibration key)
     mouse_sensitivity: float | None = None  # options value; aim gain is calibrated per machine
+    max_fps: int | None = Field(None, ge=10, le=260)  # options.txt maxFps; None: not owned (the file's value is kept). Not in the key while None
     pause_on_lost_focus: bool = True
     key_bindings: dict[str, str] = Field(default_factory=dict)  # logical action -> physical key, if non-default
 
     def calibration_key(self) -> str:
-        payload = json.dumps(self.model_dump(mode="json"), sort_keys=True)
+        d = self.model_dump(mode="json")
+        for k in KEY_NEUTRAL_WHEN_NONE:
+            if d.get(k) is None:
+                d.pop(k, None)  # fields added later: a profile that does not declare them keeps its old key
+        payload = json.dumps(d, sort_keys=True)
         return hashlib.sha256(payload.encode()).hexdigest()[:16]
+
+    def render_cost(self) -> dict[str, Any]:
+        """The fields that only change rendering cost, not the HUD / GUI geometry or the aim gain
+        (:data:`RENDER_COST_FIELDS`)."""
+        return {k: getattr(self, k) for k in RENDER_COST_FIELDS}
+
+    def render_sibling(self, **render_cost: Any) -> "ClientSettingsProfile":
+        """This profile with other render-cost values (everything perception is keyed by kept)."""
+        bad = set(render_cost) - set(RENDER_COST_FIELDS)
+        if bad:
+            raise ValueError(f"not render-cost fields: {sorted(bad)}")
+        return self.model_copy(update=render_cost)
+
+    @classmethod
+    def preset(cls, name: str, **overrides: Any) -> "ClientSettingsProfile":
+        """A named profile from :data:`CLIENT_PROFILE_PRESETS` (``practice``, ``practice_lean`` or ``ruleset``)."""
+        try:
+            base = CLIENT_PROFILE_PRESETS[name]
+        except KeyError:
+            raise ValueError(f"unknown client profile {name!r} (one of {sorted(CLIENT_PROFILE_PRESETS)})") from None
+        return base.model_copy(update=overrides) if overrides else base
+
+
+_MACHINE_WINDOW: dict[str, Any] = {"gui_scale": 3, "window_width": 2880, "window_height": 1744}
+"""The 1440x900 pt Retina window (2880x1744 px of game image): GUI scale 3 gives a 960x582 GUI,
+15x21 px glyphs with 3 px strokes (about 0.8 px in the 768 px vision frame); scale 2 would leave
+the vision model sub-pixel strokes."""
+
+KEY_NEUTRAL_WHEN_NONE: tuple[str, ...] = ("max_fps",)
+"""Fields added to :class:`ClientSettingsProfile` after calibration records existed: left out of
+:meth:`ClientSettingsProfile.calibration_key` while None, so every older profile keeps its key."""
+
+RENDER_COST_FIELDS: tuple[str, ...] = ("render_distance", "max_fps", "entity_distance_scaling", "particles")
+"""Options that change what the client spends on rendering (chunks loaded and meshed, frames per
+second, entities and particles drawn) but not the GUI scale, window size, FOV, gamma, fonts or text
+backgrounds. Aim gain (counts per degree: mouse sensitivity, OS) and the overlay / HUD-GUI layout
+records do not depend on them, so :func:`rsg.runner.calibration_gate.derive_render_variant` copies
+a render sibling's records instead of measuring again."""
+
+PRACTICE_LEAN_RENDER: dict[str, Any] = {"render_distance": 8, "max_fps": 30, "entity_distance_scaling": 1.0, "particles": "minimal"}
+"""``practice_lean`` (2026-10-07, two practice instances on a 16 GB Mac): what it changes against
+``practice`` and why (docs/DECISIONS.md 2026-10-07 16:30 [instances]). Same look otherwise."""
+
+CLIENT_PROFILE_PRESETS: dict[str, ClientSettingsProfile] = {
+    # practice / training instance (minecraft-rsg-practice): keeps running when the window loses
+    # focus (operator at the Mac), F3+Esc pauses are allowed there
+    "practice": ClientSettingsProfile(**_MACHINE_WINDOW, render_distance=12, mouse_sensitivity=0.5, pause_on_lost_focus=False),
+    # practice at a lower rendering cost (second instance, parallel A/B): render distance 8, 30 fps,
+    # entity distance 100 %, minimal particles; FOV, gamma, GUI scale, text backgrounds, graphics, F3 unchanged
+    "practice_lean": ClientSettingsProfile(**_MACHINE_WINDOW, mouse_sensitivity=0.5, pause_on_lost_focus=False, **PRACTICE_LEAN_RENDER),
+    # ruleset runs: identical rendering, and the game pauses itself (500 ms) when focus is lost
+    "ruleset": ClientSettingsProfile(**_MACHINE_WINDOW, render_distance=12, mouse_sensitivity=0.5, pause_on_lost_focus=True),
+}
+"""The verified client profiles (options.txt encodings and the writer in
+:mod:`rsg.core.client_options`; ``rsg settings apply --profile practice|practice_lean|ruleset``).
+``practice`` and ``ruleset`` differ only in ``pause_on_lost_focus``; ``practice_lean`` differs from
+``practice`` only in :data:`RENDER_COST_FIELDS`. Each has its own calibration key (aim gain and
+HUD/GUI records are stored per key); :mod:`rsg.runner.calibration_gate` copies a render sibling's
+records or measures a missing one."""
+
+
+class LlmArbiterSettings(BaseModel):
+    """``models.llm_arbiter``: the LLM skill-picker arbiter (``models.arbiter: llm``, the DEFAULT; rsg.arbiter.llm_arbiter).
+
+    Claude picks the skill at every decision (``consult_on: [every]``) from the text state, the
+    current frame (downscaled, ``vision.frame_width``) and the vision spotter's latest targets.
+    Pause tier only unless ``allow_realtime`` is set. Every answer is validated against the
+    gated OptionSet; an invalid, unparseable, refused or late answer, a provider error and a
+    plan usage limit fall back to the coded scheduler (after a usage limit, for the rest of the
+    attempt). See docs/ENABLING.md#llm-arbiter.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    provider: str | None = None  # None: models.strategist_provider (claude_code); anthropic | openai | a provider registered with rsg.arbiter.register_llm_provider
+    model: str | None = "claude-sonnet-5-5"  # fast picker; claude-opus-5-5 for the strongest picks; None: the provider's model setting. A claude-* id is ignored for a non-Claude provider
+    effort: Literal["low", "medium", "high", "xhigh", "max"] | None = "low"  # providers without an effort knob ignore it
+    timeout_s: float = Field(30.0, gt=0.0)  # whole model call; the world is paused meanwhile (pause tier)
+    consult_on: list[Literal["every", "ambiguous", "after_failure", "alarm"]] = Field(default_factory=lambda: ["every"])
+    ambiguity_margin: float = Field(0.5, ge=0.0)  # "ambiguous": runner-up score within this of the coded phase-default pick
+    allow_realtime: bool = False  # refuse to build in the realtime tier unless explicitly enabled
+    include_frame: bool = True  # attach the current frame (vision.frame_width wide) and the spotter's targets to every pick
+
+
+class StrategistCadenceSettings(BaseModel):
+    """``models.strategist_cadence``: when the strategist thinks (pause tier: with the world paused, between decision cycles).
+
+    Besides the scheduler's events (phase change, deadline, fallback, death, invariant, stall)
+    the strategist is asked at every alarm (once per ``alarm_cooldown_s`` per alarm id), after
+    every failed skill and every ``every_n_decisions`` arbiter decisions; in the pause tier those
+    calls run before the next decision cycle, so the next pick follows the fresh directive. The
+    10-30 s period timer runs in the realtime tier, and in the pause tier only with
+    ``periodic_in_pause_tier``.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    every_n_decisions: int = Field(10, ge=0)  # 0: off (live S1 2026-10-06: 5 plus a 20 s timer made 13 Opus thinks in 14 min)
+    on_alarm: bool = True
+    on_failure: bool = True  # a skill ended FAILED / UNVERIFIED / UNAVAILABLE
+    period_s: float = Field(20.0, ge=10.0, le=30.0)
+    periodic_in_pause_tier: bool = False  # the period_s timer also runs in the pause tier (off: events, failures, alarms, deadlines and every_n_decisions only)
+    alarm_cooldown_s: float = Field(60.0, ge=0.0, le=600.0)  # one think per alarm episode: the same alarm id within this window asks for no new call
+    pause_budget_s: float = Field(100.0, ge=3.0, le=120.0)  # per call inside a think pause (Opus at high effort needs tens of seconds)
+
+
+class VisionConfig(BaseModel):
+    """``vision``: Claude looking at the actual frame (pause tier: the world is frozen while it looks).
+
+    The vision spotter selects targets on the frame (trees, ores, structures, mobs, hazards)
+    for the skills to aim at; the LLM skill picker gets the same downscaled frame and the
+    spotter's latest targets. Code still executes, gates and verifies every action. On a model
+    error, timeout or plan usage limit the skills fall back to their coded scans.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool = True
+    provider: str | None = None  # None: models.strategist_provider (claude_code)
+    model: str = "claude-sonnet-5-5"  # or claude-opus-5-5
+    effort: Literal["low", "medium", "high", "xhigh", "max"] | None = "low"
+    max_calls_per_decision: int = Field(2, ge=0, le=16)
+    frame_width: int = Field(768, ge=128, le=2048)  # downscaled width of every frame sent to a model (aspect kept)
+    image_format: Literal["jpeg", "png"] = "jpeg"
+    jpeg_quality: int = Field(80, ge=30, le=95)
+    timeout_s: float = Field(30.0, gt=0.0)
+    allow_realtime: bool = False  # the spotter looks while the world keeps running (realtime-tier comparison runs only)
 
 
 class ModelsConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    strategist_provider: Literal["anthropic", "openai", "none"] = "anthropic"
+    # Claude is the top level by default: the Opus strategist through the user's Claude Code
+    # login (Max plan, no API key), the Claude skill picker at every decision and the Claude
+    # vision spotter. "coded" / "none" stay available as fallbacks and comparison arms.
+    strategist_provider: Literal["anthropic", "openai", "claude_code", "none"] = "claude_code"
+    knowledge_mode: Literal["none", "phase_cards"] = "phase_cards"  # none: no strategist (comparison arm)
+    strategist_cadence: StrategistCadenceSettings = Field(default_factory=StrategistCadenceSettings)
     anthropic_model: str = "claude-opus-5-5"
     anthropic_effort: Literal["low", "medium", "high", "xhigh", "max"] = "high"
     anthropic_api_key_env: str = "ANTHROPIC_API_KEY"
+    # claude_code: Claude through the user's Claude Code login (subscription; no API key)
+    claude_code_model: str = "claude-opus-5-5"  # or claude-fable-5-1, claude-sonnet-5-5
+    claude_code_effort: Literal["low", "medium", "high", "xhigh", "max"] = "high"
+    claude_code_cli_path: Path | None = None  # None: `claude` on PATH, else the CLI bundled with claude-agent-sdk
+    claude_code_timeout_s: float = Field(90.0, gt=0, le=600)  # per attempt (CLI start-up included)
+    claude_code_max_retries: int = Field(1, ge=0, le=5)  # retryable failures before any round was billed
     openai_model: str | None = None  # GPT-6 Astra model id: set by the user once available
     openai_api_key_env: str = "OPENAI_API_KEY"
     openai_base_url: str | None = None
-    arbiter: Literal["coded", "jev", "openjev", "random"] = "coded"
+    arbiter: Literal["coded", "jev", "openjev", "random", "llm"] = "llm"  # coded: the fallback and the comparison arm
+    llm_arbiter: LlmArbiterSettings = Field(default_factory=LlmArbiterSettings)  # used only with arbiter: llm
     jev_endpoint: str | None = None  # TypeSafe hosted Jev
     jev_model: str | None = None
     jev_api_key_env: str = "TYPESAFE_API_KEY"
@@ -179,6 +349,7 @@ class Settings(BaseModel):
     paths: PathsConfig = Field(default_factory=PathsConfig)
     client: ClientSettingsProfile = Field(default_factory=ClientSettingsProfile)
     models: ModelsConfig = Field(default_factory=ModelsConfig)
+    vision: VisionConfig = Field(default_factory=VisionConfig)
     bridge: BridgeConfig = Field(default_factory=BridgeConfig)
     eval: EvalConfig = Field(default_factory=EvalConfig)
     audio: AudioConfig = Field(default_factory=AudioConfig)
@@ -288,6 +459,14 @@ ENABLEMENT: tuple[EnableItem, ...] = (
         anchor="anthropic",
     ),
     EnableItem(
+        component="strategist.claude_code",
+        config_key="models.claude_code_model",
+        env_var=None,
+        check="claude-agent-sdk importable, `claude` CLI found, `claude auth status` reports loggedIn (no model call)",
+        blocks="the DEFAULT Claude top level (Claude Code subscription strategist, skill picker and vision spotter); without it the coded scheduler and scripted fallbacks run alone",
+        anchor="claude-code",
+    ),
+    EnableItem(
         component="strategist.openai",
         config_key="models.openai_model",
         env_var="OPENAI_API_KEY",
@@ -302,6 +481,22 @@ ENABLEMENT: tuple[EnableItem, ...] = (
         check="endpoint + key; one typed-question request round-trips under 500 ms",
         blocks="JevArbiter (CodedScheduler stays default)",
         anchor="typesafe-jev",
+    ),
+    EnableItem(
+        component="arbiter.llm",
+        config_key="models.arbiter",
+        env_var=None,
+        check="models.arbiter: llm (default); the provider (models.llm_arbiter.provider, default models.strategist_provider) builds; pause tier (or allow_realtime)",
+        blocks="LlmArbiter, the default skill picker (the CodedScheduler is its fallback and the comparison arm)",
+        anchor="llm-arbiter",
+    ),
+    EnableItem(
+        component="vision.spotter",
+        config_key="vision.model",
+        env_var=None,
+        check="vision.enabled; the provider (vision.provider, default models.strategist_provider) builds and accepts images",
+        blocks="Claude looking at the frame: spotter targets for the skills and the frame in every skill pick (skills fall back to coded scans)",
+        anchor="vision",
     ),
     EnableItem(
         component="arbiter.openjev",

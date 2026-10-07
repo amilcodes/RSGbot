@@ -170,6 +170,21 @@ class PauseEnded(Event):
     duration_s: float
 
 
+class GaitReport(Event):
+    """One finished walk (``rsg.motor`` ``walk_to``): the per-walk gait trace (sneak toggles, jumps and
+    confirmed steps, stops, glances, probe tracking, ticks, blocks, blocks per IGT second), so the
+    micro-bench can score how the player moved without reading the motor's logs."""
+
+    kind: ClassVar[str] = "gait_report"
+    primitive: str = "walk_to"
+    ok: bool
+    reason: str = "core.ok"
+    target: tuple[float, float] | None = None
+    start: tuple[float, float, float] | None = None
+    end: tuple[float, float, float] | None = None
+    metrics: dict[str, Any] = {}
+
+
 class LatencyAlarm(Event):
     kind: ClassVar[str] = "latency_alarm"
     layer: str

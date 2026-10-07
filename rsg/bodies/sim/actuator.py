@@ -319,6 +319,9 @@ class SimActuator(PrivilegedAdapter):
         w = self.world
         w.action_close_screen()
         w.action_release_all()
+        if not w.paused:
+            # opening the pause costs real time; subtitle entries keep ageing meanwhile
+            w.advance_wall(int(w.rules.sound.get("pause_wall_ticks", 0)))
         w.paused = True
         w.pause_variant = variant.value
         return PrimitiveResult.success(ticks_elapsed=0)

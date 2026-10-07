@@ -17,9 +17,14 @@
    * ``preferred``: the directive's ``preferred_skills`` only BOOST a skill that is
      already a candidate from another source (core: "must be among offered options");
      a preferred name that is not a candidate is dropped as ``filter.not_offered``.
+   * ``situation``: a reflex the current reading calls for (``situational``; default:
+     ``reflex.breath_avoidance`` while the HUD reads fewer than 4 air bubbles, the
+     ``alarm.low_air`` threshold). In the pause tier an alarm only pauses; without this the
+     arbiter had no option that surfaces a drowning player (live S1 2026-10-06: air 3 -> 1
+     and 3 HP lost while forced and picked skills failed). Directives still cannot surface it.
    Namespaces in ``exclude_namespaces`` (reflexes and motor primitives, which sit below
-   the skill layer and need not declare gate tags) enter ONLY as forced options; from
-   any other source they are dropped as ``filter.excluded_namespace``.
+   the skill layer and need not declare gate tags) enter ONLY as forced or situational
+   options; from any other source they are dropped as ``filter.excluded_namespace``.
 2. **Filters**: unknown skill, phase (``SkillSpec.phases``), required body capabilities,
    preconditions (an unregistered precondition predicate, or one that raises, removes
    the skill).
@@ -54,6 +59,7 @@ from rsg.core.predicates import PredicateRegistry
 from rsg.core.skill import RiskClass, SkillRegistry, SkillSpec
 from rsg.core.worldview import WorldView
 
+from .policy import danger_value
 from .registry import GateRegistry
 from .signals import COMBAT_TAGS
 
@@ -79,6 +85,7 @@ ANY_SKILL = "*"
 
 class OptionSource(StrEnum):
     FORCED = "forced"
+    SITUATION = "situation"
     OBJECTIVE = "objective"
     PREFERRED = "preferred"
     ROUTE = "route"
@@ -138,6 +145,7 @@ class OptionScoring(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     forced: float = 100.0
+    situation: float = 90.0  # a reflex the reading calls for: above every directive source, at the arbiters' forced floor (50) so the coded screen takes it without a model call
     objective: float = 3.0
     objective_priority_scale: float = 0.1  # x ObjectiveSpec.priority (0..10)
     preferred: float = 2.0
@@ -150,6 +158,30 @@ class OptionScoring(BaseModel):
     )
     caution_multiplier: float = Field(2.0, ge=1.0)  # health below the retreat threshold, or unknown
     unfed_fight_penalty: float = Field(0.5, ge=0.0)  # fight-tagged skill with hunger below the pre-fight minimum
+
+
+@dataclass(frozen=True)
+class SituationalOption:
+    """A skill offered while ``when(view)`` returns a reason (``None``: not now)."""
+
+    skill: str
+    when: Callable[[WorldView], str | None]
+
+
+LOW_AIR_BUBBLES = 4
+"""``alarm.low_air`` trigger threshold (rsg/core/data/alarms.yaml: air_below bubbles 4)."""
+
+
+def low_air(view: WorldView) -> str | None:
+    """Fewer than :data:`LOW_AIR_BUBBLES` air bubbles on any HUD reading (a danger signal: low confidence counts)."""
+    hud = danger_value(view.hud)
+    air = getattr(hud, "air", None)
+    if air is None:
+        return None
+    return f"air {air} < {LOW_AIR_BUBBLES}" if air < LOW_AIR_BUBBLES else None
+
+
+DEFAULT_SITUATIONAL: tuple[SituationalOption, ...] = (SituationalOption("reflex.breath_avoidance", low_air),)
 
 
 @dataclass
@@ -177,6 +209,7 @@ class GatedOptionGenerator:
         capabilities: CapabilitySource = None,
         scoring: OptionScoring | None = None,
         exclude_namespaces: Sequence[str] = ("reflex", "motor"),
+        situational: Sequence[SituationalOption] = DEFAULT_SITUATIONAL,
     ) -> None:
         self.gates = gates
         self.bus = bus
@@ -185,6 +218,7 @@ class GatedOptionGenerator:
         self._capabilities = capabilities
         self.scoring = scoring or OptionScoring()
         self.exclude_namespaces = tuple(exclude_namespaces)
+        self.situational = tuple(situational)
 
     # -- public -------------------------------------------------------------------------------------------
     def options(
@@ -255,7 +289,7 @@ class GatedOptionGenerator:
             if name not in registry:
                 removed.append((name, FILTER_UNKNOWN_SKILL))
                 return None
-            if source is not OptionSource.FORCED and self._excluded(name):
+            if source not in (OptionSource.FORCED, OptionSource.SITUATION) and self._excluded(name):
                 removed.append((name, FILTER_EXCLUDED_NAMESPACE))
                 return None
             c = cands.get(name)
@@ -270,6 +304,18 @@ class GatedOptionGenerator:
             if c is not None:
                 c.params = dict(fo.params)
                 c.forced_reason = fo.reason
+
+        for sit in self.situational:
+            if sit.skill not in registry:
+                continue  # a registry without the reflex (tests, sim profiles): nothing to offer
+            try:
+                why = sit.when(view)
+            except Exception:  # noqa: BLE001 - an unreadable situation offers nothing extra
+                why = None
+            if why:
+                c = add(sit.skill, OptionSource.SITUATION)
+                if c is not None and not c.forced_reason:
+                    c.forced_reason = why
 
         for spec in self._phase_specs(view, specs, removed):
             add(spec.name, OptionSource.PHASE)
@@ -337,7 +383,7 @@ class GatedOptionGenerator:
 
     def _filter_reason(self, view: WorldView, c: _Candidate, caps: BodyCapabilities | None) -> str | None:
         spec = c.spec
-        if OptionSource.FORCED not in c.sources and spec.phases and view.phase not in spec.phases:
+        if not ({OptionSource.FORCED, OptionSource.SITUATION} & c.sources) and spec.phases and view.phase not in spec.phases:
             return FILTER_PHASE
         for flag in spec.required_capabilities:
             if caps is None:
@@ -401,6 +447,7 @@ class GatedOptionGenerator:
         w = self.scoring
         base_by_source = {
             OptionSource.FORCED: w.forced,
+            OptionSource.SITUATION: w.situation,
             OptionSource.OBJECTIVE: w.objective + w.objective_priority_scale * (c.objective_priority or 0),
             OptionSource.PREFERRED: w.preferred,
             OptionSource.ROUTE: w.route,

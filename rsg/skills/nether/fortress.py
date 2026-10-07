@@ -7,30 +7,48 @@ into a sealed chest beside the Nether portal of the respawn base, one fire resis
 ``nether.fortress_approach``: walk to the bunker site in short legs while counting how long
 each blaze has been in view (:class:`~rsg.skills.nether.reading.SightTracker`): before any blaze
 holds line of sight for its full charge (fact ``blaze.attack_cycle``) the shield goes up
-toward it, or the player backs out of its view; a blaze's charge resets the moment sight breaks.
+toward it; with no shield, or with two or more charging and no potion that stops fireballs, the
+player steps back along the path walked until out of every blaze's view (a blaze's charge
+resets the moment sight breaks). A blaze that comes within attack reach is answered with a
+full-cooldown axe swing (self-defence: blazes melee at close range, and in the simulator a
+shield-only approach died on every regression seed). That is blaze combat outside the bunker,
+so the approach and the bunker declare ``fight_blaze_open`` (with ``melee``/``combat``): under
+the gate catalog as written (``gate.blaze.doorway_only``) the generator removes them outside a
+verified 1-2-block bunker, which no route can reach; the conflict is filed as a core change
+request in docs/modules/skills_nether.md. The spec's "under 2-high cover" is approximated (no
+roofed corridor is built; see the deviations there).
 
-``nether.spawner_bunker`` (V-scenario ``spawner_bunker_site``): the bunker of
+``nether.spawner_bunker`` (scenario ``spawner_bunker_site``): the bunker of
 :class:`~rsg.skills.nether.geometry.BunkerPlan` - a 2-high fighting cell and a hidden side nook
-outside the spawner's spawn volume, a 1-high firing tunnel and a head-height window 1-2 blocks
-from the spawner. Blazes cannot enter or spawn inside, none outside the window is within its
-melee range, and the window is narrow, so only a blaze right in front of it sees the player.
-The fight is move-pause-free and perception-driven:
+outside the spawner's spawn volume, a 1-high firing tunnel and a head-height window. Blazes
+cannot enter or spawn inside, none outside the window is within its melee range, and the window
+is narrow, so only a blaze right in front of it sees the player.
 
-* shield up toward the tunnel; a blaze in reach (detection distance) is swung at with a
-  full-cooldown axe swing (3 per blaze);
-* when any blaze has been in view for its charge time minus a margin, the player steps into the
-  nook for a moment (its charge resets) - unless a validated fact says fire resistance stops
-  fireballs and the potion is active;
-* health under the risk policy's retreat threshold, or hunger at the eat threshold: hide in the
-  nook and eat (the fortress deadline's "seal the cell and eat");
-* fire resistance is drunk at the first blaze sighting;
-* rods are collected through the opened tunnel when no blaze is in view, at least every
+* the site (:func:`choose_site`): the closest one already under cover (a corridor roof), else the
+  gate policy's 1-2-block gap; chosen from outside the spawner's activation radius;
+* the build: sealed (the window filled) and front first, so blazes lose sight of the builder
+  early; the sight guard between placements (shield, out of view, and a self-defence swing at a
+  blaze within reach: ``fight_blaze_open``, declared);
+  health under the retreat threshold sends the player out of the activation radius to heal,
+  facing the blazes (:func:`retreat_and_recover`);
+* the fight: shield up toward the tunnel; a blaze in reach through the window is swung at with a
+  full-cooldown axe swing (3 per blaze); the player steps into the nook when two or more blazes
+  in view are charging, or with no raised shield before any one completes its charge (fact
+  ``blaze.attack_cycle``), unless a validated fact says fire resistance stops fireballs and the
+  potion is active; fire resistance is drunk at the first sighting; low health or hunger: hide in
+  the nook and eat (the fortress deadline's "seal the cell and eat");
+* rods are collected through the opened tunnel floor when no blaze is in view, at least every
   ``rod_collect_every_ticks`` (items despawn) and when the observed kills should have dropped
-  enough;
-* the count that decides success is a full inventory read: never a kill tally.
+  enough; the fight ends before the call's tick budget;
+* the count that decides success is an inventory read: never a kill tally;
+* leaving (``leave`` / ``leave_after_bunker``): back out along the covered route walked in
+  (reversed, under the sight guard), published in ``nether.bunker_left``; a resumed bunker
+  without a recorded route leaves straight back along the approach axis.
 """
 
 from __future__ import annotations
+
+import math
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -45,16 +63,16 @@ from rsg.motor.sense import Snapshot
 from rsg.skills.survival.base import SkillFailure
 from rsg.skills.survival.builder import Builder
 from rsg.skills.survival.chests import build_bank
-from rsg.skills.survival.common import collect_items, read_inventory, travel_to
+from rsg.skills.survival.common import read_inventory, travel_to
 from rsg.skills.survival.events import ItemsBanked
 from rsg.skills.survival.items import irreplaceables_in, labels, objectives_to_bank
 from rsg.skills.survival.signals import active_respawn, portal_pair
 
-from .base import DETECTIONS, F3, HUD, IN_NETHER, NetherRun, NetherSkill, make_spec
-from .cells import PlanBuilder, bunker_structure
+from .base import DETECTIONS, F3, HUD, IN_NETHER, NetherRun, NetherSkill, make_spec, patient
+from .cells import GuardedBuilder, PlanBuilder, bunker_structure, open_window
 from .combat import FightState, best_weapon, cooldown_left, has_shield, lower_shield, raise_shield, swing_at, swing_facing
 from .events import BunkerBuilt, BunkerLeft, FightProgress
-from .geometry import BunkerPlan, bunker_plan, heading_toward, slit_aim
+from .geometry import BunkerPlan, StructurePlan, bunker_plan, heading_toward, slit_aim
 from .reading import BLAZE, SightTracker
 
 SPAWNER_BLOCK = "minecraft:spawner"
@@ -121,12 +139,16 @@ class Exposure:
         self.limit = limit_ticks if limit_ticks is not None else max(1, charge - run.ncfg.peek_margin_ticks)
 
     def update(self, snap) -> int:  # noqa: ANN001 - a motor Snapshot
+        """Feed one read; the longest continuous exposure (ticks). A blaze in view whose exposure
+        cannot be timed (no track id and no bearing) counts as at the limit (fail closed)."""
         tick = self.run.now_tick()
-        self.tracker.update(tick, snap.detections)
-        return self.tracker.longest(tick)
+        f = snap.facing
+        self.tracker.update(tick, snap.detections, f.yaw if f is not None else None)
+        longest = self.tracker.longest(tick)
+        return max(longest, self.limit) if self.tracker.blind else longest
 
     def over(self, longest: int) -> bool:
-        return longest >= self.limit
+        return longest >= self.limit or self.tracker.blind
 
 
 def fire_res_active(snap) -> bool | None:  # noqa: ANN001 - a motor Snapshot
@@ -182,7 +204,7 @@ async def _bank_at_portal(run: NetherRun, p: BankAtPortalParams) -> Outcome:
     run.data.update({"deposit": labels(deposit), "keep": labels(keep)})
     if not deposit:
         return run.succeeded("nothing to bank: no pearls, rods or spare potions carried")
-    built = await build_bank(run, deposit)
+    built = await patient(run, lambda: build_bank(run, deposit))
     after = await read_inventory(run)
     left = {k: n for k, n in irreplaceables_in(after).items() if k not in keep or n > keep[k]}
     run.publish(ItemsBanked(skill=run.name, chest=(built.shell.chest.x, built.shell.chest.y, built.shell.chest.z), deposited=labels(built.contents), kept=labels(keep)))
@@ -214,19 +236,21 @@ STOP_REASONS = frozenset({"core.death", "motor.fell", "motor.lava_ahead", "motor
 """Walk failures that end a covered walk (damage does not: the guard answers it)."""
 
 
-async def shield_wait(run: NetherRun, st: FightState, exposure: Exposure, *, max_ticks: int) -> bool:
-    """Defend until no blaze charges in view and none is within attack reach (or the time runs out):
+async def shield_wait(run: NetherRun, st: FightState, exposure: Exposure, *, max_ticks: int, may_swing: bool = False) -> bool:
+    """Defend until no blaze charges in view and none is within attack reach (or ``max_ticks``
+    game ticks have passed, whatever happens in between):
 
-    * a blaze within reach is swung at whenever the axe cooldown allows (it melees at close range);
+    * with ``may_swing`` (only a skill that declares ``fight_blaze_open`` may pass it; none here
+      does), a blaze within reach is swung at whenever the axe cooldown allows;
     * otherwise the shield is held toward the most dangerous blaze: the nearest one within the
       blaze melee range (fact), else the nearest charging one.
 
-    Returns False when no shield is carried and no weapon either (nothing could be done)."""
+    Returns False when nothing could be done (no shield, and no swing allowed or no weapon)."""
     reach = run.mc.facts.entity_reach + run.nf.blaze_width / 2.0
     melee = run.nf.blaze_melee_range + run.nf.blaze_width
-    waited = 0
+    start = run.now_tick()
     raised = False
-    while waited < max_ticks:
+    while run.now_tick() - start < max_ticks:
         s = await run.snap(F3, HUD, DETECTIONS)
         run.raise_if_dead(s)
         exposure.update(s)
@@ -235,7 +259,7 @@ async def shield_wait(run: NetherRun, st: FightState, exposure: Exposure, *, max
         charging = [b for b in blazes if "charging" in b.tags]
         if not charging and not close:
             break
-        if close and st.weapon is not None and cooldown_left(run, st) == 0:
+        if may_swing and close and st.weapon is not None and cooldown_left(run, st) == 0:
             t = min(close, key=lambda d: d.distance_est or 9.0)
             await swing_at(run, st, t)
             raised = False
@@ -246,36 +270,73 @@ async def shield_wait(run: NetherRun, st: FightState, exposure: Exposure, *, max
         face = Facing(f.yaw + (t.yaw_offset_deg or 0.0), max(-40.0, min(40.0, f.pitch + (t.pitch_offset_deg or 0.0)))) if f is not None else None
         if await raise_shield(run, st, face):
             raised = True
-        elif st.weapon is None:
+        elif not (may_swing and st.weapon is not None):
             return False
         await run.mc.wait(3)
-        waited += 3
     if raised or st.shield_up:
         await lower_shield(run, st)
     return True
 
 
+def shield_facing(snap: Snapshot, blazes: list[Detection]) -> Facing | None:
+    """Where to hold the shield: the circular mean bearing of the charging blazes (the shield
+    covers the half-space in front), else the nearest blaze; pitch toward that blaze, bounded."""
+    f = snap.facing
+    if f is None or not blazes:
+        return None
+    charging = [b for b in blazes if "charging" in b.tags] or blazes
+    yaws = [f.yaw + (b.yaw_offset_deg or 0.0) for b in charging]
+    sx = sum(math.sin(math.radians(y)) for y in yaws)
+    cx = sum(math.cos(math.radians(y)) for y in yaws)
+    yaw = math.degrees(math.atan2(sx, cx)) if (sx or cx) else f.yaw
+    near = min(charging, key=lambda b: b.distance_est if b.distance_est is not None else 1e9)
+    pitch = max(-40.0, min(40.0, f.pitch + (near.pitch_offset_deg or 0.0)))
+    return Facing(yaw, pitch)
+
+
 class SightGuard:
-    """The exposure discipline while walking or building near a spawner.
+    """The exposure discipline while walking or building near a spawner, outside the bunker.
+
+    Blaze combat outside the bunker is what ``gate.blaze.doorway_only`` removes, so by default
+    the guard never swings; ``may_swing`` (passed only by skills that declare
+    ``fight_blaze_open``: ``nether.fortress_approach`` and ``nether.spawner_bunker``) adds a
+    self-defence swing at a blaze within attack reach:
 
     * the first blaze sighting drinks fire resistance (when carried);
     * a blaze in view that charges, or that has been in view for the charge time minus the
-      margin, gets the shield held toward it until no blaze charges in view;
+      margin (or whose exposure cannot be timed: fail closed), is answered with the shield held
+      toward the charging blazes (their mean bearing: the shield covers the front half-space)
+      until none charges in view; with no shield to raise, by breaking line of sight: the player
+      steps back along the path walked (:attr:`trail`) until no blaze is in view and stays out of
+      view ``break_sight_ticks``. (Stepping back with the shield lowered when two or more charge,
+      the research's rule in the bunker's nook, was measured worse in the open: blazes follow,
+      and the player is hit on the way; inside the bunker the nook rule applies unchanged);
     * health under the risk policy's retreat threshold is reported (the caller retreats).
     """
 
-    def __init__(self, run: NetherRun, st: FightState, limit_ticks: int | None = None) -> None:
+    def __init__(self, run: NetherRun, st: FightState, limit_ticks: int | None = None, *, may_swing: bool = False) -> None:
         self.run = run
         self.st = st
         self.exposure = Exposure(run, limit_ticks)
         self.drank = False
         self.shield_waits = 0
+        self.sight_breaks = 0
+        self.may_swing = may_swing
+        self.trail: list[Vec3] = []
+        """Positions the covered walk passed (oldest first): the way back out of a blaze's view."""
+
+    def mark(self, pos: Vec3) -> None:
+        """Remember a position the walk reached (the step-back path)."""
+        if not self.trail or self.trail[-1].horizontal_distance(pos) >= 0.75:
+            self.trail.append(pos)
 
     async def fight_close(self, max_rounds: int = 40) -> int:
-        """Blazes within attack reach (they melee at close range): swing at the nearest with the
-        full axe cooldown, the shield raised toward it between swings, until none is in reach.
-        Returns the swings made."""
+        """Only with ``may_swing``: blazes within attack reach (they melee at close range) are
+        swung at with the full axe cooldown, the shield raised toward them between swings, until
+        none is in reach. Returns the swings made (0 without ``may_swing``)."""
         run = self.run
+        if not self.may_swing:
+            return 0
         reach = run.mc.facts.entity_reach + run.nf.blaze_width / 2.0
         swings = 0
         for _ in range(max_rounds):
@@ -297,9 +358,45 @@ class SightGuard:
         await lower_shield(run, self.st)
         return swings
 
+    async def break_sight(self, *, max_steps: int = 4) -> bool:
+        """Step back along :attr:`trail` (at most ``max_steps`` points) until no blaze is in view,
+        then stay there ``break_sight_ticks`` (stepping farther back if one comes into view).
+        True when the player ended out of every blaze's view."""
+        run = self.run
+        await lower_shield(run, self.st)
+        _, here = await run.position()
+        back = [p for p in reversed(self.trail) if p.horizontal_distance(here) >= 0.75][:max_steps]
+        for p in back:
+            r = await run.m.move.walk_to(p, 0.4, sneak=True)
+            run.keep(r)
+            if not r.ok and r.reason in STOP_REASONS:
+                run.raise_if_dead(await run.snap())
+                if r.reason in ("core.death", "motor.f3_unreadable"):
+                    raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+                break
+            s = await run.snap(F3, HUD, DETECTIONS)
+            run.raise_if_dead(s)
+            if s.detections is None or s.detections_of(BLAZE):
+                continue
+            waited = 0
+            seen_again = False
+            while waited < run.ncfg.break_sight_ticks:
+                await run.mc.wait(5)
+                waited += 5
+                s = await run.snap(DETECTIONS, HUD)
+                run.raise_if_dead(s)
+                if s.detections is None or s.detections_of(BLAZE):
+                    seen_again = True
+                    break
+            if not seen_again:
+                self.sight_breaks += 1
+                self.exposure.tracker.reset()
+                return True
+        return False
+
     async def check(self) -> None:
         run = self.run
-        if self.st.weapon is not None:
+        if self.may_swing and self.st.weapon is not None:
             await self.fight_close()
         s = await run.snap(F3, HUD, DETECTIONS)
         run.raise_if_dead(s)
@@ -311,29 +408,95 @@ class SightGuard:
                 run.data["fire_resistance_drunk_tick"] = run.now_tick()
             if self.st.weapon is not None:
                 run.keep(await run.m.items.select(self.st.weapon, any_variant=True))
-        if self.exposure.over(longest) or any("charging" in d.tags for d in blazes):
+            s = await run.snap(F3, HUD, DETECTIONS)
+            blazes = s.detections_of(BLAZE)
+        charging = [d for d in blazes if "charging" in d.tags]
+        if self.exposure.over(longest) or charging:
             self.shield_waits += 1
-            if not await shield_wait(run, self.st, self.exposure, max_ticks=self.exposure.limit + run.nf.blaze_volley_ticks):
-                run.note("blaze charging and no shield")
+            if not has_shield(s) and await self.break_sight():
+                return
+            if not await shield_wait(run, self.st, self.exposure, max_ticks=self.exposure.limit + run.nf.blaze_volley_ticks, may_swing=self.may_swing):
+                run.note("blaze charging, no shield and no way out of its view")
             self.exposure.tracker.reset()
+
+    async def engage(self, *, max_ticks: int, quiet_ticks: int, retreat_on_low_health: bool = True) -> bool:
+        """Hold position, shield first: between (optional, ``may_swing``) swings the shield is
+        held toward the blazes (the circular mean bearing of the charging ones, else the
+        nearest); with no shield, or with ``hide_when_charging`` charging, the guard breaks line
+        of sight instead. Returns True once no blaze has been in view for ``quiet_ticks``, False
+        after ``max_ticks``. Health under the risk policy's retreat threshold raises
+        ``nether.health_low``."""
+        run = self.run
+        start = run.now_tick()
+        last_seen = start
+        reach = run.mc.facts.entity_reach + run.nf.blaze_width / 2.0 - run.ncfg.reach_margin_blocks
+        try:
+            while run.now_tick() - start < max_ticks:
+                s = await run.snap(F3, HUD, DETECTIONS)
+                run.raise_if_dead(s)
+                if retreat_on_low_health and s.health is not None and s.health < run.risk.retreat_health_hp:
+                    raise SkillFailure("nether.health_low", "health under the retreat threshold while blazes were about", partial=bool(run.evidence))
+                self.exposure.update(s)
+                blazes = s.detections_of(BLAZE)
+                if not blazes:
+                    if run.now_tick() - last_seen >= quiet_ticks:
+                        return True
+                    await lower_shield(run, self.st)
+                    await run.mc.wait(5)
+                    continue
+                last_seen = run.now_tick()
+                if not self.drank:
+                    self.drank = True
+                    await lower_shield(run, self.st)
+                    if await drink_fire_resistance(run):
+                        run.data["fire_resistance_drunk_tick"] = run.now_tick()
+                    if self.st.weapon is not None:
+                        run.keep(await run.m.items.select(self.st.weapon, any_variant=True))
+                    continue
+                close = [d for d in blazes if d.distance_est is not None and d.distance_est <= reach]
+                if self.may_swing and close and self.st.weapon is not None and cooldown_left(run, self.st) == 0:
+                    if await swing_at(run, self.st, min(close, key=lambda d: d.distance_est or 9.0)):
+                        continue
+                if not has_shield(s) and self.trail:
+                    if await self.break_sight():
+                        continue
+                face = shield_facing(s, blazes)
+                if not self.st.shield_up or face is not None:
+                    await raise_shield(run, self.st, face)
+                await run.mc.wait(3)
+            return False
+        finally:
+            await lower_shield(run, self.st)
 
     async def low_health(self) -> bool:
         s = await self.run.snap(HUD)
         return s.health is not None and s.health < self.run.risk.retreat_health_hp
 
 
-async def covered_walk(run: NetherRun, goal: Vec3, guard: SightGuard, *, tol: float, leg_blocks: float = 2.5) -> None:
+async def covered_walk(run: NetherRun, goal: Vec3, guard: SightGuard, *, tol: float, leg_blocks: float = 2.5, engage_first: bool = False) -> None:
     """Walk to ``goal`` in short legs with the :class:`SightGuard` between legs (``fortress_approach``).
+    Every position reached is added to the guard's :attr:`~SightGuard.trail` (the way back out of
+    a blaze's view, and the covered route out of the bunker later).
+
+    With ``engage_first`` the walk does not advance while a blaze is in view: the guard holds
+    position (shield, break line of sight) until it has been quiet (:meth:`SightGuard.engage`).
 
     Damage taken on a leg does not end the walk (the guard answers the shooter); a fall, lava,
     a void or a drop ahead, or an unreadable F3, does."""
     hits = 0
+    _, start = await run.position()
+    guard.mark(start)
     for _ in range(300):
         await guard.check()
         s, pos = await run.position()
+        guard.mark(pos)
         d = pos.horizontal_distance(goal)
         if d <= tol:
             return
+        if engage_first and (await run.snap(DETECTIONS)).detections_of(BLAZE):
+            # never walk into blazes: hold here (shield up, out of view) until quiet
+            await guard.engage(max_ticks=run.ncfg.engage_max_ticks, quiet_ticks=run.ncfg.collect_quiet_ticks)
+            continue
         k = min(1.0, leg_blocks / d)
         leg = Vec3(pos.x + (goal.x - pos.x) * k, goal.y, pos.z + (goal.z - pos.z) * k)
         r = await run.m.move.walk_to(leg, tol if k >= 1.0 else 0.4)
@@ -353,7 +516,28 @@ async def covered_walk(run: NetherRun, goal: Vec3, guard: SightGuard, *, tol: fl
     raise SkillFailure("nether.travel_blocked", f"did not reach {goal.x:.1f},{goal.z:.1f}", partial=bool(run.evidence))
 
 
-async def retreat_and_recover(run: NetherRun, guard: SightGuard, away: Vec3, *, heal_to: float) -> None:
+async def walk_route_covered(run: NetherRun, route: list[Vec3], guard: SightGuard, *, tol: float) -> list[Vec3]:
+    """:func:`covered_walk` through the waypoints in order (the last to ``tol``). Returns the
+    waypoints reached."""
+    done: list[Vec3] = []
+    for i, wp in enumerate(route):
+        await covered_walk(run, wp, guard, tol=tol if i == len(route) - 1 else 1.5)
+        done.append(wp)
+    return done
+
+
+def thin_route(points: list[Vec3], spacing: float) -> list[Vec3]:
+    """Every point at least ``spacing`` blocks (horizontally) after the last one kept, and the end."""
+    out: list[Vec3] = []
+    for p in points:
+        if not out or out[-1].horizontal_distance(p) >= spacing:
+            out.append(p)
+    if points and out[-1] is not points[-1]:
+        out.append(points[-1])
+    return out
+
+
+async def retreat_and_recover(run: NetherRun, guard: SightGuard, away: Vec3, *, heal_to: float, face_yaw: float | None = None) -> None:
     """Walk to ``away`` (out of the spawner's activation radius), wait until no blaze is in view,
     eat to the pre-fight hunger and wait for natural regeneration (bounded)."""
     try:
@@ -362,11 +546,16 @@ async def retreat_and_recover(run: NetherRun, guard: SightGuard, away: Vec3, *, 
         if f.reason == "core.death":
             raise
         run.note(f"retreat: {f.reason}")
+    if face_yaw is not None:
+        # face the way the blazes come from: a shield only covers the front
+        r = await run.m.aim.look_to(Facing(face_yaw, 0.0), tol_deg=5.0, stepping=False)
+        run.keep(r)
     for _ in range(120):
-        await guard.check()
         s = await run.snap(HUD, DETECTIONS)
+        run.raise_if_dead(s)
         if s.detections_of(BLAZE):
-            await run.mc.wait(10)
+            # out of the spawner's range but still in view: shield toward them, out of view if need be
+            await guard.engage(max_ticks=100, quiet_ticks=20, retreat_on_low_health=False)
             continue
         if s.hunger is not None and s.hunger < run.risk.pre_fight_min_hunger:
             r = await run.m.items.eat(until_hunger=run.risk.pre_fight_min_hunger, before_fight=True)
@@ -406,13 +595,16 @@ def choose_plan(run: NetherRun, spawner: BlockPos, here: Vec3, gap: int, depth: 
 
 
 async def covered(run: NetherRun, cell: BlockPos) -> bool:
-    """Is there a roof over ``cell`` (a solid block within the two cells above its 2-high space)?"""
+    """Is there a roof over ``cell`` (a solid block seen within the two cells above its 2-high
+    space)? Cover is a preference for the site, never a safety assumption: the bunker builds its
+    own roof and verifies it."""
     for dy in (2, 3):
-        p = await probe_cell(run.mc, cell.offset(0, dy, 0))
+        c = cell.offset(0, dy, 0)
+        # aim just inside the block's bottom face: a ceiling seen from below along a corridor is
+        # met at its underside, not through its nearer neighbours (a grazing ray to the centre is)
+        p = await probe_cell(run.mc, c, Vec3(c.x + 0.5, c.y + 0.05, c.z + 0.5))
         if p.state is CellState.SOLID:
             return True
-        if p.state is not CellState.EMPTY:
-            return False
     return False
 
 
@@ -443,27 +635,81 @@ async def choose_site(run: NetherRun, spawner: BlockPos, here: Vec3, depth: int,
     return first
 
 
+async def bunker_here(run: NetherRun, spawner: BlockPos, *, depth: int | None) -> BunkerPlan | None:
+    """The bunker the player is standing in, when a re-issued call finds one: a plan whose
+    fighting cell or nook holds the feet, every wall and roof cell verified solid by looking and
+    the window open. None otherwise (the caller chooses and builds a site)."""
+    _, pos = await run.position()
+    feet = pos.block()
+    d = depth if depth is not None else run.ncfg.bunker_tunnel_depth
+    approach = heading_toward(pos, spawner.center())
+    for gap in range(1, run.ncfg.bunker_max_gap + 1):
+        for side in (1, -1):
+            plan = bunker_plan(spawner, approach, gap=gap, depth=d, nook_side=side)
+            if feet not in (plan.fight, plan.nook) or not plan_ok(run, plan):
+                continue
+            if await looks_built(run, bunker_structure(plan, sealed=False)):
+                run.note(f"standing in a verified bunker (gap {gap}): fighting on")
+                return plan
+    return None
+
+
+async def looks_built(run: NetherRun, plan: StructurePlan) -> bool:
+    """No solid cell of ``plan`` seen open, at least the roof seen solid, and every opening seen
+    open (looking only: nothing is placed or broken). A wall cell hidden from inside (OCCLUDED)
+    has a solid block between it and the interior, which closes that line anyway. The cells the
+    body occupies count as open."""
+    b = GuardedBuilder(run, materials=run.ncfg.building_blocks)
+    _, feet, _ = await b.feet()
+    body = b.body_at(feet)
+    for c in plan.solid:
+        st = await b.probe(c)
+        if st is False or (st is None and c in plan.roof):
+            return False
+    for c in plan.open:
+        if c not in body and await b.probe(c) is not False:
+            return False
+    return True
+
+
+def plan_retreat_point(run: NetherRun, plan: BunkerPlan) -> Vec3:
+    """A point out of the spawner's activation radius straight back along the approach."""
+    back = int(run.nf.spawner_activation_radius) + 2 - (plan.depth + 2 + plan.gap)
+    return plan.frame.at(-max(1, back), 0).feet_center()
+
+
+async def bunker_site(run: NetherRun, spawner: BlockPos, *, gap: int | None, depth: int | None) -> tuple[BunkerPlan, Vec3]:
+    """Back out of the spawner's activation radius (while no blaze is about) and choose the bunker
+    plan: the given window gap, else :func:`choose_site` (a covered site preferred). Returns the
+    plan and the position out of range (the retreat point)."""
+    _, pos = await run.position()
+    pos = await step_out_of_range(run, spawner, pos)
+    d = depth if depth is not None else run.ncfg.bunker_tunnel_depth
+    if gap is not None:
+        return choose_plan(run, spawner, pos, gap, d), pos
+    return await choose_site(run, spawner, pos, d, min_gap=1, max_gap=run.ncfg.bunker_max_gap), pos
+
+
 async def _approach(run: NetherRun, p: ApproachParams) -> Outcome:
     await run.require_nether()
     spawner = await locate_spawner(run, p.spawner)
-    _, pos = await run.position()
-    plan = choose_plan(run, spawner, pos, p.gap or run.ncfg.bunker_window_gap, p.depth if p.depth is not None else run.ncfg.bunker_tunnel_depth)
-    guard = SightGuard(run, FightState(weapon=await best_weapon(run)), run.ncfg.approach_peek_ticks)
+    plan, _ = await bunker_site(run, spawner, gap=p.gap, depth=p.depth)
+    guard = SightGuard(run, FightState(weapon=await best_weapon(run)), run.ncfg.approach_peek_ticks, may_swing=True)
     await covered_walk(run, plan.fight.feet_center(), guard, tol=0.6)
     s, pos = await run.position()
     run.add_evidence([s.f3_evidence(f"at the bunker site {plan.fight.x},{plan.fight.y},{plan.fight.z}")])
-    run.data.update({"spawner": (spawner.x, spawner.y, spawner.z), "site": (plan.fight.x, plan.fight.y, plan.fight.z), "shield_waits": guard.shield_waits})
+    run.data.update({"spawner": (spawner.x, spawner.y, spawner.z), "site": (plan.fight.x, plan.fight.y, plan.fight.z), "shield_waits": guard.shield_waits, "sight_breaks": guard.sight_breaks, "approach_route": [(round(p.x, 2), round(p.y, 2), round(p.z, 2)) for p in guard.trail]})
     return run.succeeded(f"at the bunker site, the window {plan.spawner_distance:.0f} blocks from the spawner")
 
 
 FORTRESS_APPROACH = NetherSkill(
     make_spec(
         NAME_APPROACH,
-        "Walk to the spawner bunker site in short legs, shield up before any blaze completes its charge in view",
+        "Walk to the spawner bunker site in short legs: shield up, or out of view, before any blaze completes its charge; self-defence swings only",
         ApproachParams,
         2400,
         9600,
-        tags=("lava_adjacent",),
+        tags=("lava_adjacent", "melee", "combat", "fight_blaze_open"),
         risk=RiskClass.MEDIUM,
         phases=("fortress",),
         preconditions=(IN_NETHER,),
@@ -495,12 +741,16 @@ class Bunker:
         self.target = target
         self.st = FightState()
         self.exposure = Exposure(run)
-        self.guard = SightGuard(run, self.st)
+        self.guard = SightGuard(run, self.st, may_swing=True)
         self.facing = Facing(plan.frame.forward.yaw, -4.0)
         self.kills = 0
+        self.retreats = 0
         self.hides = 0
         self.collections = 0
         self.rods_held = 0
+        self.kills_at_collect = 0
+        """Kills observed at the last rod collection (the drops still lying out are estimated from
+        the kills since then only)."""
         self.last_collect = run.now_tick()
         self.recent_hit: dict[int, tuple[int, int]] = {}
 
@@ -614,7 +864,7 @@ class Bunker:
                 continue
             hp, hunger = s.health, s.hunger
             if hp is not None and hp < run.risk.retreat_health_hp:
-                await self.hide(run.ncfg.hide_ticks, eat=True, heal_to=min(run.facts.max_health, run.risk.retreat_health_hp + 6.0))
+                await self.hide(run.ncfg.hide_ticks, eat=True, heal_to=min(run.facts.max_health, run.risk.retreat_health_hp + run.ncfg.heal_margin_hp))
                 await self.to_fight()
                 continue
             if hunger is not None and hunger < run.facts.regen_min_hunger:
@@ -622,7 +872,11 @@ class Bunker:
                 await self.to_fight()
                 continue
             fr_blocks = run.nf.fire_res_blocks_fireball and fire_res_active(s) is True
-            if self.exposure.over(longest) and not fr_blocks:
+            charging = sum(1 for b in blazes if "charging" in b.tags)
+            shielded = has_shield(s) and self.st.shield_up
+            # the research rule: two or more charging (and no potion that stops the fireballs):
+            # step aside; without a raised shield, also before any one blaze completes its charge
+            if not fr_blocks and (charging >= run.ncfg.hide_when_charging or (not shielded and self.exposure.over(longest))):
                 await self.hide(run.ncfg.hide_ticks)
                 await self.to_fight()
                 continue
@@ -632,7 +886,7 @@ class Bunker:
             ready = [(d, a) for d, a in aims if a is not None]
             if ready:
                 d, aim = min(ready, key=lambda t: t[0].distance_est or 9.0)
-                if await swing_facing(run, self.st, aim):
+                if await swing_facing(run, self.st, aim, d):
                     if d.track_id is not None:
                         _, n = self.recent_hit.get(d.track_id, (0, 0))
                         self.recent_hit[d.track_id] = (run.now_tick(), n + 1)
@@ -641,8 +895,11 @@ class Bunker:
             if not self.st.shield_up:
                 await raise_shield(run, self.st, self.facing)
             due = run.now_tick() - self.last_collect >= run.ncfg.rod_collect_every_ticks
-            expected = self.rods_held + self.kills * rod_drop
-            if quiet >= run.ncfg.collect_quiet_ticks and (due or expected >= self.target):
+            # rods likely lying out: from the kills since the last collection only (the earlier
+            # ones are in ``rods_held``, an inventory read); one likely rod is worth a quiet trip
+            # (items despawn, and a late trip finds them gone)
+            pending = (self.kills - self.kills_at_collect) * rod_drop
+            if quiet >= run.ncfg.collect_quiet_ticks and (due or pending >= 1.0 or self.rods_held + pending >= self.target):
                 await self.collect()
                 if self.rods_held >= self.target:
                     return
@@ -717,9 +974,10 @@ class Bunker:
                     raise
                 run.note(f"reclose {cell}: {f.reason}")
         self.collections += 1
+        self.kills_at_collect = self.kills
         n = await self.rods_now()
         if n is not None:
-            self.rods_held = max(self.rods_held, n)
+            self.rods_held = n
         run.publish(FightProgress(skill=run.name, mob="blaze", kills_observed=self.kills, swings=self.st.swings, hides=self.hides, drops_held=self.rods_held))
 
     async def _threat(self) -> bool:
@@ -748,8 +1006,37 @@ class Bunker:
         return None if best is None else best[1]
 
     async def rods_now(self) -> int | None:
+        """Rods carried: a full inventory read (rods picked up into the main inventory count);
+        the hotbar count when the read fails (None: unknown)."""
+        try:
+            return (await read_inventory(self.run)).get((BLAZE_ROD, None), 0)
+        except SkillFailure as f:
+            if f.reason == "core.death":
+                raise
+            self.run.note(f"rod count: {f.reason}")
         s = await self.run.snap(HUD)
         return s.hotbar_count(BLAZE_ROD)
+
+
+async def open_back(run: NetherRun, plan: BunkerPlan) -> None:
+    """Break the back wall of the fighting cell (feet, then head level: never underfoot or
+    overhead), the way out on the side away from the spawner."""
+    b = GuardedBuilder(run, materials=run.ncfg.building_blocks)
+    for cell in (plan.frame.at(-1, 0, 0), plan.frame.at(-1, 0, 1)):
+        if await b.probe(cell, refresh=True) is True:
+            await b.clear(cell)
+
+
+def exit_route(run: NetherRun, plan: BunkerPlan, trail: list[Vec3]) -> list[Vec3]:
+    """The covered route out of the bunker: the approach walked in (the guard's trail), reversed
+    and thinned to leg-length waypoints, from the tunnel mouth back to where the walk began; a
+    bunker resumed without a recorded walk leaves straight back along the approach axis to a
+    point out of the spawner's activation radius."""
+    mouth = plan.frame.at(-1, 0).feet_center()
+    if len(trail) >= 2:
+        back = [p for p in reversed(trail) if p.block() not in (plan.fight, plan.nook)]
+        return thin_route([mouth, *back], 2.5)
+    return [mouth, plan_retreat_point(run, plan)]
 
 
 async def step_out_of_range(run: NetherRun, spawner: BlockPos, pos: Vec3) -> Vec3:
@@ -771,31 +1058,44 @@ async def step_out_of_range(run: NetherRun, spawner: BlockPos, pos: Vec3) -> Vec
     return pos
 
 
-async def build_bunker(run: NetherRun, fight: Bunker, *, attempts: int = 3) -> int:
-    """Walk to the site and build with the sight guard between legs and placements (shield
-    toward any blaze that charges in view). Damage does not stop the build: the bunker is the
-    safe place, so the build is pushed through (a placement that fails is retried). Returns the
-    blocks placed."""
+BUILD_FATAL = frozenset({"core.death", "survival.not_enough_blocks", "survival.lava_in_plan", "nether.bunker_incomplete", "motor.lava_exposed", "motor.f3_unreadable"})
+
+
+async def build_bunker(run: NetherRun, fight: Bunker, *, retreat_to: Vec3, attempts: int = 4) -> int:
+    """Walk to the site and build, never under fire: the walk holds and fights while a blaze is
+    in view (:meth:`SightGuard.engage`), and before every placement the same hold runs if a blaze
+    has come into view. Health under the risk policy's retreat threshold sends the player back to
+    ``retreat_to`` (out of the spawner's activation radius) to eat and heal before the next
+    attempt. Returns the blocks placed."""
     plan = fight.plan
     last: SkillFailure | None = None
+    g = fight.guard
 
-    async def guard() -> None:
-        await fight.guard.check()
+    async def hook() -> None:
+        if await g.low_health():
+            raise SkillFailure("nether.health_low", "health under the retreat threshold while building", partial=bool(run.evidence))
+        await g.check()
 
     for _ in range(attempts):
         try:
-            await covered_walk(run, plan.fight.feet_center(), fight.guard, tol=0.3)
-            pb = PlanBuilder(run, bunker_structure(plan), materials=run.ncfg.building_blocks, before_step=guard)
+            await covered_walk(run, plan.fight.feet_center(), g, tol=0.3, engage_first=run.ncfg.engage_on_approach)
+            pb = PlanBuilder(run, bunker_structure(plan, sealed=run.ncfg.seal_window_while_building), materials=run.ncfg.building_blocks, before_step=hook)
             res = await pb.build()
             if not res.verified:
                 raise SkillFailure("nether.bunker_incomplete", f"leaks {res.leaks[:3]}, unverified {res.unverified[:3]}", partial=bool(run.evidence))
+            if run.ncfg.seal_window_while_building and not await open_window(run, plan, materials=run.ncfg.building_blocks, before_step=hook):
+                raise SkillFailure("nether.bunker_incomplete", f"the window {plan.window} could not be opened", partial=bool(run.evidence))
             return res.placed
         except SkillFailure as f:
             last = f
-            if f.reason in ("core.death", "survival.not_enough_blocks", "survival.lava_in_plan", "nether.bunker_incomplete", "motor.lava_exposed", "motor.f3_unreadable"):
+            if f.reason in BUILD_FATAL:
                 raise
             run.note(f"build: {f.reason}")
-            await fight.guard.check()
+            if f.reason == "nether.health_low":
+                fight.retreats += 1
+                await retreat_and_recover(run, g, retreat_to, heal_to=min(run.facts.max_health, run.risk.retreat_health_hp + run.ncfg.heal_margin_hp), face_yaw=plan.frame.forward.yaw)
+            else:
+                await g.check()
     raise last or SkillFailure("nether.bunker_incomplete", "the bunker could not be built", partial=bool(run.evidence))
 
 
@@ -807,20 +1107,19 @@ async def _bunker(run: NetherRun, p: BunkerParams) -> Outcome:
     if have >= target:
         return run.succeeded(f"already holding {have} rods")
     spawner = await locate_spawner(run, p.spawner)
-    _, pos = await run.position()
-    pos = await step_out_of_range(run, spawner, pos)
-    depth = p.depth if p.depth is not None else run.ncfg.bunker_tunnel_depth
-    if p.gap is not None:
-        plan = choose_plan(run, spawner, pos, p.gap, depth)
+    resumed = await bunker_here(run, spawner, depth=p.depth)
+    if resumed is not None:
+        plan, pos = resumed, plan_retreat_point(run, resumed)
     else:
-        plan = await choose_site(run, spawner, pos, depth, min_gap=1, max_gap=run.ncfg.bunker_max_gap)
+        plan, pos = await bunker_site(run, spawner, gap=p.gap, depth=p.depth)
+    run.data["resumed"] = resumed is not None
     run.data.update({"spawner": (spawner.x, spawner.y, spawner.z), "gap": plan.gap, "fight_cell": (plan.fight.x, plan.fight.y, plan.fight.z), "nook": (plan.nook.x, plan.nook.y, plan.nook.z), "window": (plan.window.x, plan.window.y, plan.window.z)})
     fight = Bunker(run, plan, target)
     fight.st.weapon = await best_weapon(run)
     if fight.st.weapon is None:
         run.note("no axe: blazes are not attacked")
-    # 1. approach and build
-    placed = await build_bunker(run, fight)
+    # 1. approach and build (a re-issued call standing in its verified bunker fights on)
+    placed = 0 if resumed is not None else await build_bunker(run, fight, retreat_to=pos)
     s = await run.snap(F3)
     run.add_evidence([s.f3_evidence(f"bunker built: {placed} blocks placed, window {plan.window.x},{plan.window.y},{plan.window.z}")])
     run.publish(
@@ -840,20 +1139,25 @@ async def _bunker(run: NetherRun, p: BunkerParams) -> Outcome:
     )
     # 2. fight
     try:
-        await fight.fight(p.max_fight_ticks or run.ncfg.max_fight_ticks)
+        await fight.fight(max(200, min(p.max_fight_ticks or run.ncfg.max_fight_ticks, run.budget_left() - run.ncfg.fight_reserve_ticks)))
     finally:
         await lower_shield(run, fight.st)
-    run.data.update({"kills_observed": fight.kills, "swings": fight.st.swings, "hides": fight.hides, "collections": fight.collections})
+    run.data.update({"kills_observed": fight.kills, "swings": fight.st.swings, "hides": fight.hides, "collections": fight.collections, "retreats": fight.retreats})
     counts = await read_inventory(run)
     rods = counts.get((BLAZE_ROD, None), 0)
     run.data["rods"] = rods
     leave = p.leave if p.leave is not None else run.ncfg.leave_after_bunker
+    route = exit_route(run, plan, fight.guard.trail)
+    run.data["exit_route"] = [(round(q.x, 2), round(q.y, 2), round(q.z, 2)) for q in route]
     if leave:
-        out = plan.frame.at(-int(run.nf.spawner_activation_radius) - 2, 0)
+        out_guard = SightGuard(run, fight.st, may_swing=True)
         try:
-            await travel_to(run, out.feet_center(), tol=2.0)
-            run.publish(BunkerLeft(skill=run.name, dimension=Dimension.NETHER.value, fight_cell=(plan.fight.x, plan.fight.y, plan.fight.z)))
+            await open_back(run, plan)
+            await walk_route_covered(run, route, out_guard, tol=2.0)
+            run.publish(BunkerLeft(skill=run.name, dimension=Dimension.NETHER.value, fight_cell=(plan.fight.x, plan.fight.y, plan.fight.z), route=tuple((q.x, q.y, q.z) for q in route)))
         except SkillFailure as f:
+            if f.reason == "core.death":
+                raise
             run.note(f"leave: {f.reason}")
     if rods >= target:
         return run.succeeded(f"{rods} rods held (target {target}); {fight.kills} kills observed")
@@ -867,7 +1171,7 @@ SPAWNER_BUNKER = NetherSkill(
         BunkerParams,
         24_000,
         48_000,
-        tags=("melee", "combat", "lava_adjacent"),
+        tags=("melee", "combat", "fight_blaze_open", "lava_adjacent"),
         risk=RiskClass.HIGH,
         phases=("fortress",),
         preconditions=(IN_NETHER,),
@@ -884,7 +1188,13 @@ __all__ = [
     "SPAWNER_BUNKER",
     "SightGuard",
     "build_bunker",
+    "bunker_here",
+    "bunker_site",
+    "shield_facing",
     "step_out_of_range",
+    "exit_route",
+    "thin_route",
+    "walk_route_covered",
     "choose_plan",
     "covered_walk",
     "drink_fire_resistance",

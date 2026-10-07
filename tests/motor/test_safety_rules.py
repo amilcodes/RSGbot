@@ -73,16 +73,24 @@ async def test_unknown_hazards_refuse_bridging_and_flammables_and_slow_walking(r
     assert not res.ok and res.reason == "motor.hazards_unreadable"
     assert _name(w, 0, 70, 2) == "minecraft:air"
     seen = []
-    original = r.mc.move
+    original, original_set = r.mc.move, r.mc.set_keys
 
     async def record(keys, ticks):
-        seen.append(keys.sneak)
+        if keys.forward:
+            seen.append(keys.sneak)
         return await original(keys, ticks)
 
+    async def record_set(keys):  # the continuous gait holds its keys across captures
+        if keys.forward:
+            seen.append(keys.sneak)
+        return await original_set(keys)
+
     r.mc.move = record
+    r.mc.set_keys = record_set
     res = await r.m.move.walk_to((0.5, 4.5))
     assert res.ok, res
-    assert seen and all(seen)  # every chunk sneaked: an unknown hazard channel is never "no edge"
+    assert seen and all(seen)  # every move sneaked: an unknown hazard channel is never "no edge"
+    assert res.data["gait_metrics"]["sneak_toggles"] <= 1  # ... and the sneak is held, not toggled per chunk
 
 
 # --- items: use, throw, eat ------------------------------------------------------------------------------------------

@@ -19,7 +19,14 @@ SKIP_DIRS = {".venv", ".git", "node_modules", "__pycache__", ".pytest_cache", "r
 def test_settings_defaults_and_env_override(tmp_path):
     s = Settings.load(path=tmp_path / "missing.yaml", env={})
     assert s.models.anthropic_model == "claude-opus-5-5"
-    assert s.models.arbiter == "coded"
+    # Claude is the default top level: Opus strategist via the Claude Code login, the Claude skill
+    # picker at every decision, the vision spotter; coded stays the fallback / comparison arm.
+    assert s.models.arbiter == "llm" and s.models.strategist_provider == "claude_code" and s.models.knowledge_mode == "phase_cards"
+    assert s.models.claude_code_model == "claude-opus-5-5" and s.models.claude_code_effort == "high"
+    assert s.models.llm_arbiter.model == "claude-sonnet-5-5" and s.models.llm_arbiter.consult_on == ["every"] and s.models.llm_arbiter.include_frame
+    assert s.models.strategist_cadence.every_n_decisions == 10 and not s.models.strategist_cadence.periodic_in_pause_tier and s.models.strategist_cadence.on_alarm and s.models.strategist_cadence.on_failure
+    assert s.vision.enabled and s.vision.model == "claude-sonnet-5-5" and s.vision.max_calls_per_decision >= 1 and s.vision.frame_width == 768
+    assert Settings.load(path=tmp_path / "missing.yaml", env={"RSG__MODELS__ARBITER": "coded"}).models.arbiter == "coded"
     assert s.client.gamma == 5.0 and s.client.entity_distance_scaling == 5.0 and not s.client.auto_jump
     assert s.client.fov_alignment == 30 and s.client.subtitles and s.client.f3_open
     assert s.run.calculator_mode.value == "strict_pixel"

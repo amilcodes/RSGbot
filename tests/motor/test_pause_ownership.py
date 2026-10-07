@@ -17,17 +17,23 @@ async def test_an_alarm_pause_during_walk_to_is_not_resumed(rig):
     w = flat_world(seed=1, half=30)
     r = await rig(w)
     mc = r.mc
-    original = mc.body.move
+    original, original_wait = mc.body.move, mc.body.wait_ticks
     calls = {"n": 0}
 
-    async def move_then_alarm(keys, ticks):
-        res = await original(keys, ticks)
+    async def after_advance(res):
         calls["n"] += 1
         if calls["n"] == 2:
             await r.h.pause.pause(PauseReason.ALARM)  # the supervisor's alarm pause
         return res
 
+    async def move_then_alarm(keys, ticks):
+        return await after_advance(await original(keys, ticks))
+
+    async def wait_then_alarm(ticks):  # the continuous gait holds the keys and lets ticks pass
+        return await after_advance(await original_wait(ticks))
+
     mc.body.move = move_then_alarm
+    mc.body.wait_ticks = wait_then_alarm
     res = await r.m.move.walk_to((0.5, 20.5))
     assert not res.ok and res.reason == "core.world_paused", res
     assert r.h.clock.paused  # the alarm's pause is still in force

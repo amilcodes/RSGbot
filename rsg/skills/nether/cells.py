@@ -19,9 +19,10 @@ while a blaze charges). Nothing is assumed: the result lists what was verified.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Awaitable, Callable, Sequence
+from typing import Awaitable, Callable, Sequence, TypeVar
 
 from rsg.core.units import BlockPos, Dimension
+from rsg.motor import MotorAbort
 from rsg.motor.geometry import feet_block
 from rsg.skills.survival.base import SkillFailure
 from rsg.skills.survival.builder import HIDDEN_REASONS, Builder, walk_off
@@ -30,6 +31,7 @@ from .base import F3, NetherRun
 from .geometry import BunkerPlan, StructurePlan
 
 Hook = Callable[[], Awaitable[None]]
+T = TypeVar("T")
 
 
 @dataclass
@@ -46,25 +48,67 @@ class BuildResult:
         return not self.unverified and not self.leaks
 
 
-def keep_open(b: Builder, cells: Sequence[BlockPos]) -> None:
+def keep_open(b: Builder, cells: Sequence[BlockPos]) -> set[BlockPos]:
     """Stop the placement solver from filling ``cells`` as the foundation of another cell.
 
     The solver never fills a cell it knows holds lava (its ``lava`` set), so the openings of a
     plan (window, doorway, tunnel) are entered there; nothing ever places into them directly.
-    (A ``keep_open`` set in the survival Builder is requested in docs/modules/skills_nether.md.)
+    Returns the cells newly entered (the openings, as opposed to real lava the solver saw
+    itself): a caller that must break an opening again uses :func:`reopen`, which lifts the
+    marker for that one break. (A ``keep_open`` set in the survival Builder is requested in
+    docs/modules/skills_nether.md.)
     """
+    added: set[BlockPos] = set()
     for c in cells:
-        b.lava.add(c)
+        if c not in b.lava:
+            b.lava.add(c)
+            added.add(c)
+    return added
 
 
-def bunker_structure(plan: BunkerPlan) -> StructurePlan:
-    """The bunker as a :class:`StructurePlan`: raised on the first step block (no pillar)."""
+async def reopen(b: Builder, cell: BlockPos, openings: set[BlockPos]) -> None:
+    """Break whatever fills the opening ``cell``. The opening marker (see :func:`keep_open`) is
+    lifted for the break only, so the solver's lava refusal never fires on a cell that holds no
+    lava; a cell the solver itself saw lava in is never in ``openings`` and stays refused."""
+    lifted = cell in openings and cell in b.lava
+    if lifted:
+        b.lava.discard(cell)
+    try:
+        await b.clear(cell)
+    finally:
+        if lifted:
+            b.lava.add(cell)
+
+
+def bunker_structure(plan: BunkerPlan, *, sealed: bool = True) -> StructurePlan:
+    """The bunker as a :class:`StructurePlan`, raised on the first step block (no pillar).
+
+    ``sealed`` (default) builds the window closed (a filler block, opened by
+    :func:`open_window` once the bunker is verified) and orders the cells front first: the
+    window column and the tunnel, which face the spawner, go in before the side and back walls,
+    so blazes on the spawner side lose sight of the builder as early as possible."""
     raised = plan.raised_stand()
+    walls = plan.walls()
+    opened = plan.open_cells()
+    if sealed:
+        walls = walls + [plan.window]
+        opened = [c for c in opened if c != plan.window]
+        fr = plan.frame
+
+        def order(c: BlockPos) -> tuple[int, int, int, int]:
+            f, r, dy = fr.local(c)
+            if f >= 1:
+                # front section, the window column first: its sill, then the filler that cuts the
+                # line from the spawner, then the side walls; then the tunnel columns
+                return (0, -f, 1 if r else 0, dy)
+            return (1, dy, -(abs(f) + abs(r)), 0)
+
+        walls.sort(key=order)
     return StructurePlan(
         frame=plan.frame,
-        walls=plan.walls(),
+        walls=walls,
         roof=plan.roof(),
-        open=plan.open_cells(),
+        open=opened,
         stands=[plan.fight, plan.nook],
         raise_at=raised,
         raise_by_pillar=False,
@@ -78,14 +122,56 @@ async def _noop() -> None:
     return None
 
 
+REFUSED_LOOK = "motor.refused_enderman_look"
+
+
+class GuardedBuilder(Builder):
+    """The survival placement solver, patient with endermen: a probe, placement, break or walk
+    refused because an enderman wandered under the crosshair (the motor pitched down,
+    ``gate.enderman.never_look_at_head``) is retried after ``enderman_wait_ticks``, so the plan
+    keeps its order (a corner block must go in before the walls beside it hide its support)."""
+
+    enderman_retries: int = 8
+    enderman_wait_ticks: int = 30
+
+    async def _patient(self, fn: Callable[..., Awaitable[T]], *a: object, **kw: object) -> T:
+        for i in range(self.enderman_retries + 1):
+            try:
+                return await fn(*a, **kw)
+            except MotorAbort as abort:
+                if abort.result.reason != REFUSED_LOOK or i == self.enderman_retries:
+                    self.run.keep(abort.result)
+                    raise SkillFailure.from_motor(abort.result, partial=bool(self.run.evidence)) from abort
+            except SkillFailure as f:
+                if f.reason != REFUSED_LOOK or i == self.enderman_retries:
+                    raise
+            self.run.note("waiting for an enderman to leave the line of work")
+            await self.run.mc.wait(self.enderman_wait_ticks)
+        raise AssertionError("unreachable")  # pragma: no cover
+
+    async def probe(self, cell: BlockPos, *, refresh: bool = False) -> bool | None:
+        return await self._patient(super().probe, cell, refresh=refresh)
+
+    async def place(self, cell: BlockPos, *, stands: Sequence[BlockPos] = (), item: str | None = None, _depth: int = 0) -> bool:
+        return await self._patient(super().place, cell, stands=stands, item=item, _depth=_depth)
+
+    async def clear(self, cell: BlockPos, *, tool: str | None = None) -> None:
+        await self._patient(super().clear, cell, tool=tool)
+
+    async def goto(self, stand: BlockPos, *, tol: float = 0.25) -> None:
+        await self._patient(super().goto, stand, tol=tol)
+
+
 class PlanBuilder:
     """One build of one plan (see the module docstring)."""
 
     def __init__(self, run: NetherRun, plan: StructurePlan, *, materials: Sequence[str], before_step: Hook | None = None, builder: Builder | None = None) -> None:
         self.run = run
         self.plan = plan
-        self.b = builder or Builder(run, materials=tuple(materials))
+        self.b = builder or GuardedBuilder(run, materials=tuple(materials))
         self.hook: Hook = before_step or _noop
+        self.openings: set[BlockPos] = set()
+        """The plan's openings marked for the solver (:func:`keep_open`), never real lava."""
 
     async def _place(self, cell: BlockPos, stands: Sequence[BlockPos]) -> bool:
         await self.hook()
@@ -270,6 +356,9 @@ class PlanBuilder:
     async def verify(self) -> BuildResult:
         b = self.b
         plan = self.plan
+        # a verification on its own (a later check of a built cell) protects the openings too:
+        # the repair's foundation search must never fill one
+        self.openings |= keep_open(b, [c for c in plan.open if c not in plan.stands])
         _, feet, _ = await b.feet()
         body = b.body_at(feet)
         unverified: list[BlockPos] = []
@@ -292,10 +381,11 @@ class PlanBuilder:
             if st is None:
                 st = await b.probe(cell)
             if st is True:
-                # the solver may have filled an opening as the foundation of a crown: open it again
+                # the solver may have filled an opening as the foundation of a crown (or a mob
+                # pushed a block in): open it again
                 try:
                     await self.hook()
-                    await b.clear(cell)
+                    await reopen(b, cell, self.openings)
                     st = await b.probe(cell, refresh=True)
                 except SkillFailure as f:
                     if f.reason not in HIDDEN_REASONS:
@@ -308,7 +398,7 @@ class PlanBuilder:
     async def build(self) -> BuildResult:
         self.run.data["build_step"] = "interior"
         await self.clear_interior()
-        keep_open(self.b, [c for c in self.plan.open if c not in self.plan.stands])
+        self.openings |= keep_open(self.b, [c for c in self.plan.open if c not in self.plan.stands])
         await self.b.goto(self.plan.stands[0])
         self.run.data["build_step"] = "walls"
         await self.walls()
@@ -339,10 +429,55 @@ class PlanBuilder:
         return await self.verify()
 
 
+async def open_window(run: NetherRun, plan: BunkerPlan, *, materials: Sequence[str], before_step: Hook | None = None) -> bool:
+    """Break the window filler of a sealed bunker and check, by looking, that the window is open."""
+    b = GuardedBuilder(run, materials=tuple(materials))
+    if before_step is not None:
+        await before_step()
+    st = await b.probe(plan.window, refresh=True)
+    if st is True:
+        await b.clear(plan.window)
+        st = await b.probe(plan.window, refresh=True)
+    return st is False
+
+
 async def build_plan(run: NetherRun, plan: StructurePlan, *, materials: Sequence[str], before_step: Hook | None = None) -> BuildResult:
     """Build ``plan`` around the player (see the module docstring)."""
     return await PlanBuilder(run, plan, materials=materials, before_step=before_step).build()
 
 
+RETRY_REASONS = frozenset({"motor.refused_enderman_look", "motor.took_damage", "motor.aim_not_converged", "motor.place_unverified", "motor.no_progress"})
+"""Build interruptions worth another attempt: an enderman wandered under the crosshair (the motor
+looked down), a hit, or a placement the next look will verify. Everything else ends the build."""
 
-__all__ = ["BuildResult", "PlanBuilder", "build_plan", "bunker_structure", "keep_open"]
+
+async def build_plan_retrying(run: NetherRun, plan: StructurePlan, *, materials: Sequence[str], before_step: Hook | None = None, attempts: int = 5, wait_ticks: int = 60) -> BuildResult:
+    """:func:`build_plan` with the same placement solver re-run after a retryable interruption
+    (:data:`RETRY_REASONS`); the cells already placed are probed again, never assumed. Health
+    under the risk policy's retreat threshold ends the attempts. Each attempt starts a fresh
+    placement solver (its cell map is re-read: nothing from the interrupted attempt is trusted)."""
+    last: SkillFailure | None = None
+    for i in range(max(1, attempts)):
+        try:
+            try:
+                return await PlanBuilder(run, plan, materials=materials, before_step=before_step).build()
+            except MotorAbort as abort:
+                run.keep(abort.result)
+                raise SkillFailure.from_motor(abort.result, partial=bool(run.evidence)) from abort
+        except SkillFailure as f:
+            if f.reason not in RETRY_REASONS:
+                raise
+            last = f
+            run.note(f"build attempt {i + 1}: {f.reason}")
+            s = await run.snap(F3)
+            run.raise_if_dead(s)
+            hp = (await run.snap()).health
+            if hp is not None and hp < run.risk.retreat_health_hp:
+                raise
+            await run.mc.wait(wait_ticks)  # let the wandering mob move off the line of work
+    assert last is not None
+    raise last
+
+
+
+__all__ = ["RETRY_REASONS", "BuildResult", "PlanBuilder", "build_plan", "build_plan_retrying", "GuardedBuilder", "open_window", "bunker_structure", "keep_open", "reopen"]

@@ -44,14 +44,18 @@ def watch(h):
 
 
 def check_cast_invariants(h, events):
-    checks = [e for e in events if isinstance(e, FrameCellChecked)]
+    """``events`` in publication order: every CellCast directly follows a water check of its own
+    target that read water in or beside it (never only below), with nothing in between."""
     casts = [e for e in events if isinstance(e, CellCast)]
     assert casts, "no cell was cast"
-    for c in casts:
-        before = [k for k in checks if tuple(k.target) == tuple(c.target) and (k.tick or 0) <= (h.world.tick)]
-        assert before, f"{c.label}: lava with no water check"
-        k = before[-1]
+    for i, c in enumerate(events):
+        if not isinstance(c, CellCast):
+            continue
+        k = events[i - 1] if i > 0 else None
+        assert isinstance(k, FrameCellChecked), f"{c.label}: lava with no water check right before it"
+        assert tuple(k.target) == tuple(c.target), f"{c.label}: the last check was for {k.target}"
         assert k.water_in_or_beside and not k.water_only_below, f"{c.label}: lava without water beside"
+        assert k.tick is not None and k.tick <= h.world.tick
     alive = [c.ticks_water_alive for c in casts if c.ticks_water_alive is not None]
     assert alive and max(alive) <= 20, alive  # a few ticks per pour, never left to spread
     assert sum(1 for c in casts if c.result == "minecraft:obsidian") >= 10

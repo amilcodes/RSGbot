@@ -65,7 +65,7 @@ async def test_consecutive_aims_use_the_post_turn_pitch(make_rig):
     assert pitch_after < -20
     facing = r.client.facing
     u, v = 1150.0, 120.0
-    ray = CameraModel(1280, 720, 70.0).ray(u, v, facing)
+    ray = CameraModel(1280, 720, 110.0).ray(u, v, facing)  # the profile default FOV (Quake Pro)
     second = await r.body.aim_at_screen(u, v)  # must read the new pitch, not reuse the stale level one
     assert second.ok and not second.detail["assumed_level"]
     d = r.client.facing.direction()
@@ -310,3 +310,78 @@ async def test_a_confirmed_pause_is_not_reported_as_unexpected(make_rig):
         r.body.view.pause_requested_wall = r.body.view.wall() - 60.0  # a long think
         await r.body.observe(frozenset({ObsChannel.SCREEN}))
     assert not r.sink.of(UnexpectedPause)
+
+
+async def test_an_unowned_pause_is_resumed_when_auto_resume_is_on(make_rig):
+    """Live S1 attempt 1 (2026-10-06): a late move-pause-check pause froze the world behind the
+    controller's back. With ``auto_resume_unexpected`` the body resumes such a pause screen."""
+    import asyncio
+
+    r = await make_rig()
+    r.body.auto_resume_unexpected = True
+    r.body.auto_resume_delay_s = 0.0
+    r.client.screen = "pause_menu"
+    await r.body.capture()
+    for _ in range(50):
+        if r.client.screen == "in_game":
+            break
+        await asyncio.sleep(0.01)
+    assert r.client.screen == "in_game" and r.body.auto_resumes == 1
+
+
+async def test_an_unowned_pause_is_left_alone_by_default(make_rig):
+    import asyncio
+
+    r = await make_rig()
+    r.client.screen = "pause_menu"
+    await r.body.capture()
+    await asyncio.sleep(0.05)
+    assert r.client.screen == "pause_menu" and r.body.auto_resumes == 0
+
+
+def test_detector_facts_carry_the_player_eye_heights():
+    """Live S1 2026-10-06: without the player's eye heights the classical hazard readings had no
+    ground distances and the motor refused every flammable placement and break lava check."""
+    from rsg.bodies.pixel import body_fact_view
+    from rsg.core.knowledge import FactBase
+    from rsg.perception.detector.entity_sizes import EntitySizeTable
+
+    core = FactBase.load_core()
+    assert EntitySizeTable(core).player_eye_height() is None  # perception itself still fails closed
+    view = body_fact_view(core)
+    t = EntitySizeTable(view)
+    assert t.standing_eye_height() == 1.62 and t.sneak_eye_height() == 1.27 and t.player_eye_height() == 1.27
+    assert "player.eye_height" in view and set(core.ids()) <= set(view.ids())
+
+
+async def test_a_closed_f3_overlay_is_reopened_in_game_when_keep_f3_open(make_rig):
+    """Live micro-bench T1 (2026-10-06, snowy anchors): a pause chord left the F3 overlay closed;
+    the skill failed motor.f3_unreadable and the attempt froze. With ``keep_f3_open`` the body
+    taps F3 once the overlay has read closed in game for a moment, and reads it again."""
+    r = await make_rig()
+    r.body.keep_f3_open = True
+    r.body.f3_heal_after_s = 0.0
+    r.client.f3 = False
+    obs = await r.body.capture()  # first "not visible": remembered, no tap yet
+    assert obs.f3.value_or_none() is None and r.body.f3_heals == 0
+    obs = await r.body.capture()  # still closed: one F3 tap, then a fresh capture
+    assert r.client.f3 is True and r.body.f3_heals == 1
+    assert obs.f3.value_or_none() is not None
+    r.client.f3 = False
+    await r.body.capture()
+    await r.body.capture()
+    assert r.body.f3_heals == 1 and r.client.f3 is False  # rate-limited: never toggles in a loop
+
+
+async def test_a_closed_f3_overlay_is_left_alone_by_default_and_on_pause_screens(make_rig):
+    r = await make_rig()
+    r.client.f3 = False
+    await r.body.capture()
+    await r.body.capture()
+    assert r.body.f3_heals == 0 and r.client.f3 is False
+    r.body.keep_f3_open = True
+    r.body.f3_heal_after_s = 0.0
+    r.client.screen = "pause_menu"
+    await r.body.capture()
+    await r.body.capture()
+    assert r.body.f3_heals == 0 and r.client.f3 is False

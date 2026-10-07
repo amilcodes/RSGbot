@@ -88,8 +88,8 @@ def sample_centres(pixels: np.ndarray, x: int, y: int, w: int, h: int, scale: in
         y0, x0 = y * scale + off, x * scale + off
         block = pixels[y0 : y0 + (h - 1) * scale + 1 : scale, x0 : x0 + (w - 1) * scale + 1 : scale]
         return block[..., ::-1].astype(np.float32)
-    ys = (y + np.arange(h)) * scale + off
-    xs = (x + np.arange(w)) * scale + off
+    ys = _clip_partial((y + np.arange(h)) * scale, scale, H)
+    xs = _clip_partial((x + np.arange(w)) * scale, scale, W)
     out = np.full((h, w, 3), np.nan, dtype=np.float32)
     vy = (ys >= 0) & (ys < H)
     vx = (xs >= 0) & (xs < W)
@@ -97,6 +97,19 @@ def sample_centres(pixels: np.ndarray, x: int, y: int, w: int, h: int, scale: in
         block = pixels[np.ix_(ys[vy], xs[vx])]
         out[np.ix_(vy, vx)] = block[..., ::-1].astype(np.float32)
     return out
+
+
+def _clip_partial(starts: np.ndarray, scale: int, limit: int) -> np.ndarray:
+    """Sample positions for blocks starting at ``starts``: the block centre, or, for a block that the
+    frame edge cuts (the client's ceil-rounded scaled size puts the last GUI row partly below a window
+    whose height is not a multiple of the scale), the visible pixel nearest the centre. Blocks wholly
+    outside the frame get an out-of-range position (read as NaN)."""
+    centre = starts + scale // 2
+    ends = starts + scale  # exclusive
+    partial_hi = (centre >= limit) & (starts < limit)
+    partial_lo = (centre < 0) & (ends > 0)
+    out = np.where(partial_hi, limit - 1, centre)
+    return np.where(partial_lo, 0, out)
 
 
 def sample_area(pixels: np.ndarray, x: int, y: int, w: int, h: int, scale: int) -> np.ndarray:
@@ -116,6 +129,16 @@ def sample_area(pixels: np.ndarray, x: int, y: int, w: int, h: int, scale: int) 
     if scale > 1:
         crop = crop.reshape(h, scale, w, scale, 3).mean(axis=(1, 3))
     return crop[..., ::-1]
+
+
+def sample_native(pixels: np.ndarray, x: int, y: int, w: int, h: int, scale: int) -> np.ndarray | None:
+    """RGB float32 (h * scale, w * scale, 3): every screen pixel of a GUI rectangle; None when not fully inside."""
+    H, W = pixels.shape[:2]
+    x0, y0 = x * scale, y * scale
+    x1, y1 = x0 + w * scale, y0 + h * scale
+    if x0 < 0 or y0 < 0 or x1 > W or y1 > H:
+        return None
+    return pixels[y0:y1, x0:x1, ::-1].astype(np.float32)
 
 
 # -- interval model --------------------------------------------------------------------------------------------

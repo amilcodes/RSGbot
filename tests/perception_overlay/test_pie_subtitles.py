@@ -201,12 +201,16 @@ def test_pixel_subtitle_keys_match_safety_consumers(ctx: OverlayContext, font: B
     assert seen == {"entity.creeper.primed"}
 
 
-@pytest.mark.xfail(strict=False, reason="core change request: WorldView.subtitle_seen should strip a leading 'subtitles.' (alarms.yaml form)")
 def test_alarm_table_form_matches_verbatim(ctx: OverlayContext, font: BitmapFont) -> None:
+    """WorldView.subtitle_seen ignores a leading 'subtitles.' on either side (alarms.yaml form vs pixel stem)."""
     px = scene(1280, 720, seed=4, kind="bright")
     render_subtitles(px, font, 2, [("Creeper fizzes", SubtitleDirection.LEFT, 0.3)])
     rd = SubtitleSource(ctx).read_frame(Frame(1, px, 0.0, gui_scale=2), STAMP)
-    assert make_view(subtitles=rd).subtitle_seen("subtitles.entity.creeper.primed") is True
+    assert rd.value[0].key == "entity.creeper.primed"  # pixels emit the stem
+    view = make_view(subtitles=rd)
+    assert view.subtitle_seen("subtitles.entity.creeper.primed") is True
+    assert view.subtitle_seen("entity.creeper.primed") is True
+    assert view.subtitle_seen("subtitles.entity.zombie.ambient") is False
 
 
 def _walk_alarms(node):

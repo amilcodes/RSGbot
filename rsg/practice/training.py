@@ -19,7 +19,7 @@ from typing import Any, Callable, Mapping
 
 from rsg.core.availability import untested
 from rsg.core.events import Event
-from rsg.core.ruleset import CapabilityToken, Channel
+from rsg.core.ruleset import CapabilityToken, Channel, Ruleset
 from rsg.training.label_source import ClockSync, OracleLabelSource, sync_clock
 from rsg.training.scenarios import PracticeScenarioControl
 from rsg.training.stepping import PracticeTickStepper
@@ -74,6 +74,17 @@ def practice_tick_stepper(
         return PracticeTickStepper(client, token, max_step=cap, timeout_ms=timeout_ms, await_frame=await_frame)
 
     return mode.sync_stepper(factory)
+
+
+def grant_tick_control(ruleset: Ruleset, client: PracticeOracleClient) -> PracticeTickStepper:
+    """Give ``client`` the mod's tick control (``tick.freeze`` / ``unfreeze`` / ``step``) in a
+    TRAINING / TRAINER process, for the live harness's think and operator pauses.
+
+    The SYNC_STEPPING token is minted by :class:`~rsg.training.training_mode.TrainingMode`, the
+    only minter (``tests/training/test_training_mode.py``), for a :class:`PracticeTickStepper`
+    whose factory grants it to ``client``; the stepper is returned for callers that step. Raises
+    ``RulesetViolation`` outside TRAINING / TRAINER (the ruleset never grants the channel there)."""
+    return practice_tick_stepper(TrainingMode(ruleset), client)
 
 
 def practice_scenario_control(client: PracticeOracleClient, token: CapabilityToken) -> PracticeScenarioControl:

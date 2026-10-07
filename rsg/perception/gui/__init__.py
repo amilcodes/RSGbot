@@ -4,7 +4,7 @@
     widgets                     button finder, label reading, widget ids, known_widgets() / readable_widgets()
     containers.ContainerReader  panel location, slots, cursor stack, tooltip, titles, effect list
     recipe_book.RecipeBookReader open state, recipe buttons (recipe_book.recipe.<item>), page
-    classifier.ScreenClassifier every ScreenType (plus finer menu ids)
+    classifier.ScreenClassifier every ScreenType (plus finer menu ids), every button in frame pixels
     screen.ScreenReader         frame -> ScreenParse -> ScreenState
     source.ScreenSource         ObservationSource (SCREEN, PIXEL_GUI)
     settings_check              ClientSettingsProfile verification through the options screens
@@ -22,6 +22,7 @@ from typing import Any
 
 _EXPORTS: dict[str, str] = {
     "Classification": "classifier",
+    "FrameButton": "classifier",
     "ScreenClassifier": "classifier",
     "ContainerRead": "containers",
     "ContainerReader": "containers",

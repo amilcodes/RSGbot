@@ -69,6 +69,26 @@ async def test_creeper_evade_without_a_threat(rig):
     assert out.status is OutcomeStatus.FAILED and out.reason == "reflex.no_threat"
 
 
+async def test_creeper_evade_hears_the_pixel_form_hiss(rig):
+    """Pixel perception emits the stem key ('entity.creeper.primed'), the reflex asks for the
+    language key ('subtitles.entity.creeper.primed'): the lookup matches both forms."""
+    from rsg.core.observation import Subtitle
+    from rsg.motor.reflexes.skills import CREEPER_HISS
+
+    assert CREEPER_HISS.startswith("subtitles.")
+    stem = CREEPER_HISS[len("subtitles.") :]
+    assert Subtitle(text="x", key=stem).matches_key(CREEPER_HISS) and Subtitle(text="x", key=CREEPER_HISS).matches_key(stem)
+    w = flat_world(seed=1, half=30, clear=12)
+    p = w.player
+    src = (p.x, p.y, p.z - 3.0)
+    w.play_sound(stem, p.dim, src)  # an unseen creeper's hiss, as the pixel reader names it
+    r, out = await _run(rig, w, "reflex.creeper_evade")
+    # without the both-forms lookup this is FAILED reflex.no_threat (no creeper seen, no hiss matched)
+    assert out.status is OutcomeStatus.UNVERIFIED, out
+    assert "unseen creeper" in (out.detail or "")
+    assert ((w.player.x - src[0]) ** 2 + (w.player.z - src[2]) ** 2) ** 0.5 > 3.0
+
+
 async def test_lava_ledge_guard_steps_away(rig):
     w = flat_world(seed=2)
     fill(w, -2, 69, 2, 2, 69, 3, "minecraft:lava")

@@ -1,0 +1,347 @@
+"""``direct.prims``: the hybrid per-step policy's exact primitives as one registered skill
+(docs/DIRECT.md), so ``run_skill_call``, the body lease, abort polling, cancellation, key release,
+the supervisor's alarms / reflexes and the Commander's interrupt apply to them like to any skill.
+
+One call runs 1-3 primitives in order. Each primitive goes straight to the leased body (mod input
+in TRAINING) or, where a verified primitive already exists, to that motor skill:
+
+====================  =====================================================================
+``look``              ``motor.look_to`` (closed loop on F3) to facing + delta; REL look without F3
+``look_abs``          ``motor.look_to`` (``look_at`` resolved to an absolute yaw / pitch by the planner)
+``move``              keys held in chunks of ``chunk_ticks``; hazard gate + damage check between chunks
+``attack``            attack held in chunks; damage check between chunks
+``mine_target``       ``motor.break_block`` on the F3 targeted block (never underfoot / overhead, lava checks)
+``use``               ``motor.use_item`` (refuses pearls, beds, lava buckets, flammables near lava)
+``hotbar``            ``body.select_slot``
+``inventory``         ``body.open_inventory`` / ``body.close_screen``
+``click_slot``        ``body.gui_click``
+``drop``              ``body.drop`` (refused when the held item is irreplaceable)
+``wait_ticks``        ``body.wait_ticks`` in chunks with abort polling
+``craft_item``        ``motor.craft`` (recipe book)
+====================  =====================================================================
+
+Hard gates (only where they cannot be wrong): a move whose corridor holds VISIBLE located lava,
+or a KNOWN drop deeper than ``drop_limit`` blocks, is refused before the keys go down and
+re-checked every chunk (the corridor covers the next chunk at the fastest speed the keys allow
+plus a stopping margin); any health loss (against the previous reading, so regeneration cannot
+mask a hit) releases every key and ends the call (``direct.damaged``), checked between chunks and
+after every primitive; ``drop`` is refused unless the held slot is read and not irreplaceable.
+Unverified columns do NOT block a move (that over-caution is what made walk_to sneak at 1.3 b/s).
+
+Exactness: timed primitives count the game clock's ticks, not the requested chunk sizes, so the
+captures between chunks (world running, keys held) do not stretch ``move ticks=20`` past 20 ticks
+by more than one chunk's capture latency; the outcome detail names the ticks actually held.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from rsg.core.body import KeyState, LookMode, MouseButton
+from rsg.core.items import IRREPLACEABLE_ITEMS, SlotState
+from rsg.core.observation import HazardKind
+from rsg.core.outcome import Outcome, OutcomeStatus, register_reason_codes
+from rsg.core.skill import RiskClass, SkillContext, SkillRegistry, SkillSpec
+from rsg.core.units import wrap_degrees
+
+from .macros import delegate, poll_aborts
+
+SKILL = "direct.prims"
+
+REASONS = {
+    "lava_ahead": "the move's corridor holds visible lava (hard gate)",
+    "drop_ahead": "the move's corridor holds a known drop deeper than the limit (hard gate)",
+    "damaged": "health dropped during the primitive: keys released",
+    "no_target": "mine_target: the F3 targeted-block line names no block",
+    "target_mismatch": "mine_target: the targeted block is not the expected one",
+    "refused_irreplaceable": "drop refused: the held item is irreplaceable",
+    "held_unknown": "drop refused: the held slot is not read (could be irreplaceable)",
+    "primitive_error": "the body refused or failed the primitive",
+}
+register_reason_codes("direct", REASONS)
+
+IRREPLACEABLE_IDS = frozenset(i for i, _v in IRREPLACEABLE_ITEMS)
+SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # upper bounds for the corridor length only (never a plan input)
+STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
+TIMED = frozenset({"move", "attack", "wait_ticks"})
+
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item"]
+
+
+class PrimAction(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    do: PrimName
+    dyaw: float | None = Field(None, ge=-180.0, le=180.0)
+    dpitch: float | None = Field(None, ge=-90.0, le=90.0)
+    yaw: float | None = Field(None, ge=-180.0, le=180.0)
+    pitch: float | None = Field(None, ge=-90.0, le=90.0)
+    keys: tuple[str, ...] = ()
+    ticks: int | None = Field(None, ge=1, le=600)
+    expect: str | None = None
+    slot: int | None = Field(None, ge=0, le=89)
+    action: Literal["open", "close"] | None = None
+    button: Literal["left", "right"] | None = None
+    shift: bool = False
+    stack: bool = False
+    item: str | None = None
+    n: int | None = Field(None, ge=1, le=64)
+
+    def label(self) -> str:
+        bits = [self.do]
+        for k in ("dyaw", "dpitch", "yaw", "pitch", "ticks", "slot", "action", "item", "n"):
+            v = getattr(self, k)
+            if v is not None:
+                bits.append(f"{k}={v:g}" if isinstance(v, float) else f"{k}={v}")
+        if self.keys:
+            bits.append("keys=" + ",".join(self.keys))
+        return " ".join(bits)
+
+
+class PrimsParams(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    actions: list[PrimAction] = Field(min_length=1, max_length=3)
+    hazard_gate: bool = True
+    drop_limit: int = Field(3, ge=1, le=10)
+    chunk_ticks: int = Field(5, ge=1, le=20)
+
+
+def heading_of(facing_yaw: float, keys: tuple[str, ...]) -> float | None:
+    """F3 yaw of the horizontal motion the held keys produce (None: no horizontal motion).
+    Facing south (yaw 0), the left hand points east (yaw -90)."""
+    vx = vz = 0.0
+    for k, off in (("forward", 0.0), ("back", 180.0), ("left", -90.0), ("right", 90.0)):
+        if k in keys:
+            r = math.radians(facing_yaw + off)
+            vx += -math.sin(r)
+            vz += math.cos(r)
+    if abs(vx) < 1e-9 and abs(vz) < 1e-9:
+        return None
+    return wrap_degrees(math.degrees(math.atan2(-vx, vz)))
+
+
+def corridor_hit(px: float, pz: float, heading: float, length: float, qx: float, qz: float, *, half_width: float = 1.3, behind: float = 0.5) -> bool:
+    """Whether point (qx, qz) lies in the corridor of ``length`` blocks from (px, pz) along ``heading``."""
+    r = math.radians(heading)
+    ux, uz = -math.sin(r), math.cos(r)
+    dx, dz = qx - px, qz - pz
+    along = dx * ux + dz * uz
+    lateral = abs(dx * uz - dz * ux)
+    return -behind <= along <= length and lateral <= half_width
+
+
+def corridor_length(keys: tuple[str, ...], ticks: int) -> float:
+    """Blocks the gate checks ahead for the next ``ticks``: the fastest speed the keys allow, plus the stopping margin."""
+    if "sneak" in keys:
+        speed = SPEED_BPS["sneak"]
+    elif "sprint" in keys:
+        speed = SPEED_BPS["sprint_jump"] if "jump" in keys else SPEED_BPS["sprint"]
+    else:
+        speed = SPEED_BPS["walk"]
+    return speed * ticks / 20.0 + STOP_MARGIN_BLOCKS
+
+
+async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, float | None], during: str) -> Outcome | None:
+    """``direct.damaged`` (keys released) when health fell below the previous reading; else note the reading."""
+    h = s.health
+    if h is None:
+        return None
+    ref = hp.get("ref")
+    hp["ref"] = h
+    if ref is not None and h < ref - 0.25:
+        await mc.release()
+        return Outcome.failed(ctx.call, "direct.damaged", f"health {ref:g} -> {h:g} during {during}")
+    return None
+
+
+def hazard_block(snap: Any, mc: Any, keys: tuple[str, ...], ticks: int, drop_limit: int) -> tuple[str, str] | None:
+    """(reason, detail) when a move of ``ticks`` with ``keys`` would enter visible lava or a known
+    drop deeper than ``drop_limit``; None when the gate has nothing certain against it."""
+    pos, fac = snap.position, snap.facing
+    if pos is None or fac is None:
+        return None  # nothing located: the gate never blocks on unknowns (reflexes / alarms still run)
+    h = heading_of(fac.yaw, keys)
+    if h is None:
+        return None
+    length = corridor_length(keys, ticks)
+    try:
+        from rsg.motor.hazards import lava_evidence
+
+        lava, _unlocated = lava_evidence(mc, snap)
+    except Exception:  # noqa: BLE001 - no hazard channel: nothing certain to block on
+        lava = []
+    for q in lava:
+        if abs(q.y - pos.y) <= 2.5 and corridor_hit(pos.x, pos.z, h, length, q.x, q.z):
+            return "direct.lava_ahead", f"lava at {q.x:.0f},{q.y:.0f},{q.z:.0f} within {length:.1f} blocks along yaw {h:.0f}"
+    for o in snap.hazards_of(HazardKind.DROP, HazardKind.VOID) or []:
+        deep = o.kind is HazardKind.VOID or (o.depth_blocks is not None and o.depth_blocks > drop_limit)
+        if not deep:
+            continue
+        if o.position is not None:
+            hit = corridor_hit(pos.x, pos.z, h, length, o.position.x, o.position.z)
+        elif o.yaw_offset_deg is not None and o.distance_est is not None:
+            rel = wrap_degrees(h - fac.yaw)
+            hit = abs(wrap_degrees(o.yaw_offset_deg - rel)) <= 25.0 and o.distance_est <= length
+        else:
+            hit = False
+        if hit:
+            depth = "void" if o.kind is HazardKind.VOID else f"{o.depth_blocks:.0f}-block drop"
+            return "direct.drop_ahead", f"{depth} within {length:.1f} blocks along yaw {h:.0f}"
+    return None
+
+
+class DirectPrims:
+    spec = SkillSpec(
+        name=SKILL,
+        summary="1-3 exact primitives chosen by the per-step policy (look, move, attack, mine, use, hotbar, GUI clicks)",
+        params_model=PrimsParams,
+        default_tick_budget=200,
+        max_tick_budget=2400,
+        risk=RiskClass.LOW,
+    )
+
+    def __init__(self, registry: SkillRegistry) -> None:
+        self.registry = registry
+
+    async def safe_idle(self, ctx: SkillContext) -> None:
+        await ctx.body.release_all()
+
+    async def run(self, ctx: SkillContext) -> Outcome:
+        from rsg.motor.context import MotorAbort, MotorContext
+
+        p = PrimsParams(**ctx.call.params)
+        mc = MotorContext(ctx)
+        done: list[str] = []
+        try:
+            s0 = await mc.snap_motor()
+            hp: dict[str, float | None] = {"ref": s0.health}
+            for a in p.actions:
+                try:
+                    out = await self._one(ctx, mc, a, p, hp)
+                    if out is None and a.do not in TIMED:  # timed primitives check between chunks
+                        out = await hurt(ctx, mc, await mc.snap_motor(), hp, a.do)
+                except MotorAbort as abort:
+                    r = abort.result
+                    if r.reason in ("core.cancelled", "core.aborted", "core.preempted"):
+                        return Outcome.cancelled(ctx.call, r.reason, f"after {done}: {r.detail}"[:300])
+                    out = Outcome.failed(ctx.call, r.reason, r.detail[:300])
+                except (ValueError, RuntimeError) as exc:  # ContractViolation / WorldPausedError are RuntimeErrors
+                    out = Outcome.failed(ctx.call, "direct.primitive_error", f"{a.do}: {type(exc).__name__}: {exc}"[:300])
+                if out is not None:
+                    detail = f"{a.label()} -> {out.reason}" + (f" ({out.detail})" if out.detail else "") + (f"; done before: {', '.join(done)}" if done else "")
+                    return out.model_copy(update={"skill": ctx.call.skill, "call_id": ctx.call.call_id, "detail": detail[:400]})
+                held = hp.pop("held", None)
+                done.append(a.label() + (f" (held {held:.0f}t)" if held is not None else ""))
+        finally:
+            try:
+                await mc.release()
+            except Exception:  # noqa: BLE001 - a revoked lease: the keys belong to the new owner, who released them
+                pass
+        s = await mc.snap_motor()
+        ev = s.f3_evidence(f"ran {', '.join(done)}") or s.hud_evidence(f"ran {', '.join(done)}")
+        return Outcome.succeeded(ctx.call, [ev]) if ev is not None else Outcome.unverified(ctx.call, f"ran {', '.join(done)}; no F3 / HUD reading after")
+
+    # -- one primitive (None: done; an Outcome: stop the call with it) ----------------------------------------------
+    async def _one(self, ctx: SkillContext, mc: Any, a: PrimAction, p: PrimsParams, hp: dict[str, float | None]) -> Outcome | None:
+        body = ctx.body
+        if a.do in ("look", "look_abs"):
+            s = await mc.snap_motor()
+            fac = s.facing
+            if a.do == "look_abs":
+                yaw = a.yaw if a.yaw is not None else (fac.yaw if fac is not None else None)
+                pitch = a.pitch if a.pitch is not None else (fac.pitch if fac is not None else 0.0)
+                if yaw is None:
+                    return Outcome.failed(ctx.call, "direct.primitive_error", "look_at without an F3 facing to keep")
+            elif fac is not None:
+                yaw, pitch = wrap_degrees(fac.yaw + (a.dyaw or 0.0)), max(-90.0, min(90.0, fac.pitch + (a.dpitch or 0.0)))
+            else:
+                await mc.ensure_running()
+                await body.look(float(a.dyaw or 0.0), float(a.dpitch or 0.0), LookMode.REL)  # no F3 facing: open-loop turn
+                return None
+            out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+            return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else out
+        if a.do in TIMED:
+            keys = KeyState(**{k: True for k in a.keys}) if a.do == "move" else KeyState(attack=True) if a.do == "attack" else KeyState()
+            want = int(a.ticks or 1)
+            if a.do == "move" and p.hazard_gate:
+                s = await mc.snap_motor()
+                blk = hazard_block(s, mc, a.keys, min(want, p.chunk_ticks), p.drop_limit)
+                if blk is not None:
+                    return Outcome.failed(ctx.call, blk[0], blk[1])
+            held = 0
+            async with mc.holding(keys):
+                t0 = ctx.clock.igt_ticks()
+                while held < want:
+                    n = min(p.chunk_ticks, want - held)
+                    await mc.wait(n)
+                    # the game clock, not the chunk sizes: the captures below run with the keys held
+                    held = max(held + n, ctx.clock.igt_ticks() - t0)
+                    hp["held"] = held
+                    stop = await poll_aborts(ctx)
+                    if stop is not None:
+                        return stop
+                    s = await mc.snap_motor()
+                    out = await hurt(ctx, mc, s, hp, a.do)
+                    if out is not None:
+                        return out
+                    if a.do == "move" and p.hazard_gate and held < want:
+                        blk = hazard_block(s, mc, a.keys, min(want - held, p.chunk_ticks), p.drop_limit)
+                        if blk is not None:
+                            await mc.release()
+                            return Outcome.failed(ctx.call, blk[0], blk[1] + f" ({held} of {want} ticks done)")
+            return None
+        if a.do == "mine_target":
+            s = await mc.snap_motor()
+            tb, bid = s.targeted_block, s.targeted_block_id
+            if tb is None or not bid or bid.endswith(":air"):
+                return Outcome.failed(ctx.call, "direct.no_target", "the F3 targeted-block line names no block")
+            if a.expect:
+                from .dsl import item_members
+
+                if bid not in set(item_members(a.expect)):
+                    return Outcome.failed(ctx.call, "direct.target_mismatch", f"targeting {bid}, expected {a.expect}")
+            out = await delegate(ctx, self.registry, "motor.break_block", {"x": tb.x, "y": tb.y, "z": tb.z, "expect_id": bid})
+            return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else out
+        if a.do == "use":
+            out = await delegate(ctx, self.registry, "motor.use_item", {"hold_ticks": int(a.ticks or 1)})
+            return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL, OutcomeStatus.UNVERIFIED) else out
+        if a.do == "craft_item":
+            out = await delegate(ctx, self.registry, "motor.craft", {"item": a.item, "n": int(a.n or 1)})
+            return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else out
+        await mc.ensure_running()
+        if a.do == "hotbar":
+            r = await body.select_slot(int(a.slot or 1) - 1)
+        elif a.do == "inventory":
+            r = await (body.open_inventory() if a.action == "open" else body.close_screen())
+        elif a.do == "click_slot":
+            r = await body.gui_click(int(a.slot or 0), MouseButton.RIGHT if a.button == "right" else MouseButton.LEFT, bool(a.shift))
+        elif a.do == "drop":
+            s = await mc.snap_motor()
+            slot = s.held()
+            if slot is None or slot.state is SlotState.UNKNOWN:
+                return Outcome.failed(ctx.call, "direct.held_unknown", "the held hotbar slot is not read")
+            held = s.held_item()
+            if held is not None and held in IRREPLACEABLE_IDS:
+                return Outcome.failed(ctx.call, "direct.refused_irreplaceable", f"holding {held}")
+            r = await body.drop(bool(a.stack))
+        else:  # pragma: no cover - the params model admits no other name
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"unknown primitive {a.do}")
+        if not getattr(r, "ok", True):
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"{a.do}: {getattr(r, 'reason', '')}")
+        await mc.wait(2)  # let the client apply it before the next primitive reads the frame
+        return None
+
+
+def install_direct_skills(registry: SkillRegistry) -> list[str]:
+    """Register ``direct.prims`` (idempotent). Returns the names added."""
+    if SKILL in registry:
+        return []
+    registry.register(DirectPrims(registry))
+    return [SKILL]
+
+
+__all__ = ["IRREPLACEABLE_IDS", "REASONS", "SKILL", "TIMED", "DirectPrims", "PrimAction", "PrimsParams", "corridor_hit", "corridor_length", "hazard_block", "heading_of", "hurt", "install_direct_skills"]

@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
 
-from rsg.core.assets import JarAssetSource
+from rsg.core.assets import JarAssetSource, launcher_sounds_json
 from rsg.core.errors import NotConfigured
 from rsg.core.observation import Subtitle, SubtitleDirection
 from rsg.core.units import Facing, Vec3
@@ -48,17 +48,25 @@ class SubtitleCatalog:
         return cls(out)
 
     @classmethod
-    def from_jar(cls, jar_path: Path | str | None) -> "SubtitleCatalog":
-        """Read sounds.json and en_us.json from the user's client jar (raises NotConfigured without it)."""
+    def from_jar(cls, jar_path: Path | str | None, assets_dir: Path | str | None = None) -> "SubtitleCatalog":
+        """Read sounds.json and en_us.json from the user's client jar (raises NotConfigured without it).
+
+        The 1.16.1 jar has no sounds.json: it is then read from the launcher asset index next to
+        the jar (or under ``assets_dir``); events newer than 1.16.1 drop out in :meth:`from_mappings`
+        (their subtitle keys are not in the jar's en_us.json). NotConfigured when neither has it."""
         src = JarAssetSource(jar_path)
         lang = src.lang()
         try:
             with zipfile.ZipFile(Path(jar_path).expanduser()) as z:  # type: ignore[arg-type]
                 sounds = json.loads(z.read(SOUNDS_JSON))
         except KeyError as exc:
-            raise NotConfigured(
-                "bridge.subtitles", f"{SOUNDS_JSON} is missing from the client jar", config_key="paths.client_jar_path"
-            ) from exc
+            sounds = launcher_sounds_json(jar_path, assets_dir)
+            if sounds is None:
+                raise NotConfigured(
+                    "bridge.subtitles",
+                    f"{SOUNDS_JSON} is missing from the client jar and from the launcher asset index next to it",
+                    config_key="paths.launcher_assets_dir",
+                ) from exc
         return cls.from_mappings(sounds, lang)
 
     def lookup(self, event: str | None) -> tuple[str, str] | None:

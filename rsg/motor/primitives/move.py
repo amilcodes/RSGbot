@@ -18,6 +18,12 @@ Every step is checked against the F3 position. The hard-safety rules live here:
 * an unknown hazard channel is never "no hazards": walking sneaks (sneak-speed chunks),
   bridging refuses (``motor.hazards_unreadable``) and digs stop when a break's lava check
   could not be made;
+* a view-limited hazard reading (the pixel body: :mod:`rsg.motor.hazards`) is "no hazards"
+  only where a view verified it: walking sneaks while lava is seen within the margin, while a
+  column of the corridor the next move sweeps (plus the lava margin beyond it) is not verified
+  free of lava, or (the colour cues cannot see drops) while the next move's floor was not
+  confirmed by the F3 ground probe; a walk or a bridge first looks around when the columns it
+  needs were never in view;
 * Nether digs stay ``config.lava_sea_clearance_blocks`` above the lava sea
   (``nether.lava_sea_y``; ``motor.below_lava_sea``);
 * the trench tunnel keeps a 2-wide cut with the left floor one block lower (Tutorial:Nether
@@ -26,8 +32,10 @@ Every step is checked against the F3 position. The hard-safety rules live here:
 
 from __future__ import annotations
 
+import contextlib
 import math
 from dataclasses import dataclass, field
+from typing import Any
 
 from rsg.core.body import KeyState, LookMode
 from rsg.core.evidence import EvidenceKind
@@ -35,21 +43,30 @@ from rsg.core.observation import HazardKind, HazardObservation, ObsChannel
 from rsg.core.units import BlockPos, Dimension, Facing, Vec3, wrap_degrees, yaw_to
 
 from ..context import F3, MotorAbort, MotorContext, fail
+from ..gait import GaitTrace, SneakLatch, expected_progress, glide, ticks_to_cover, walk_distance
 from ..geometry import BlockFace, Heading, cell_feet_center, feet_block, horizontal_distance
+from ..hazards import FALL_CARRY_MIN_DEPTH, GROUND_PLANTS, corridor_columns, lava_check, memory, path_support, path_supported, supported_distance, survey_lava
 from ..result import MotorResult
 from ..sense import Snapshot, keep
 from .aim import look_to
-from .blocks import CellState, aim_at_block, break_target, guard_use_target, lava_near, probe_cell
+from .blocks import CellProbe, CellState, aim_at_block, break_target, guard_use_target, lava_near, probe_cell
 
 HAZARDS = ObsChannel.HAZARDS
 
 
 @dataclass
 class HazardAssessment:
-    hazards_known: bool = True  # False: the hazard channel was unknown; ``near_edge`` is then forced
+    hazards_known: bool = True  # False: the hazard channel was unknown or the relevant area unverified; ``near_edge`` is then forced
     near_edge: bool = False
+    lava_unverified: bool = False  # view-limited reading: a lava column in the walking sector was not seen (or lava could not be placed)
+    lava_unverified_dist: float | None = None  # horizontal distance to the nearest unverified corridor column (None: none / lava unplaceable)
+    edge_unverified: bool = False  # view-limited reading without drop checks: the next move's floor was not confirmed
     drop_ahead: HazardObservation | None = None
     void_ahead: HazardObservation | None = None
+    edge_seen: bool = False  # the hazard channel SAW a drop deeper than the voluntary-drop limit within the edge margin
+    probe_drop: bool = False  # the F3 ground probe (walking pitch, along the heading) hit floor deeper than the limit
+    probe_blind: bool = False  # the F3 ground probe hit nothing within reach (unverified, not a confirmed edge)
+    water_ahead: HazardObservation | None = None  # a complete reading's water in the cells the next move sweeps
     lava_ahead: list[Vec3] = field(default_factory=list)
     lava_near: list[Vec3] = field(default_factory=list)
 
@@ -69,23 +86,62 @@ def _ahead_cells(pos: Vec3, yaw: float, reach: float = 0.9, half_width: float = 
     return out
 
 
-def assess_hazards(mc: MotorContext, snap: Snapshot, pos: Vec3, heading_yaw: float, *, reach: float = 0.9) -> HazardAssessment:
+def drop_limits(mc: MotorContext, health: float | None, *, allow_drop: bool = False) -> tuple[int, int]:
+    """(step-down limit, deliberate-drop limit) of a walk, in blocks.
+
+    The step-down limit is the voluntary-drop limit (3: no fall damage in 1.16, damage = distance - 3).
+    A walk that starts with at least ``walk_drop_healthy_min_hp`` health may also drop down to
+    ``walk_drop_healthy_blocks`` (5: at most 2 HP) onto a landing the F3 probe reached with nothing
+    fluid on it (:meth:`~rsg.motor.hazards.HazardMemory.deep_floor_ok`). Live S1 2026-10-07 (attempt
+    162022, a snowy peak at y 110): walks refused every drop deeper than 2 blocks and the mountain
+    could not be descended for 13 minutes."""
+    cfg = mc.config
+    step = mc.risk.max_voluntary_drop_blocks if allow_drop else min(mc.risk.max_voluntary_drop_blocks, cfg.walk_max_step_down)
+    deep = step
+    if health is not None and health >= cfg.walk_drop_healthy_min_hp and cfg.walk_drop_healthy_blocks > step:
+        deep = int(cfg.walk_drop_healthy_blocks)
+    return step, deep
+
+
+def assess_hazards(mc: MotorContext, snap: Snapshot, pos: Vec3, heading_yaw: float, *, reach: float = 0.9, path: float | None = None, deep_limit: int | None = None) -> HazardAssessment:
     """Classify the hazard channel relative to the feet and the travel heading (``reach``:
-    how far the next move can carry the hitbox centre).
+    how far the next move can carry the hitbox centre; ``path``: the length of the next
+    unsneaked move, for the floor check, default ``reach``).
 
     An unknown hazard channel forces ``near_edge`` (sneak) and ``hazards_known=False``; the
-    F3 ground probe and the targeted fluid still apply.
+    F3 ground probe and the targeted fluid still apply. A view-limited reading (a coverage,
+    :mod:`rsg.motor.hazards`) counts as known only when the lava columns of the walking
+    corridor (:func:`walk_corridor`: swept by the next move of ``path``, plus the lava margin
+    beyond it) are verified by this view or a recent one, and, when the reading does not check
+    drops, when the F3 ground probe confirmed the floor under the whole next move
+    (:func:`~rsg.motor.hazards.path_supported`); otherwise ``near_edge`` (sneak) is forced.
+    Lava and drops it SAW count at any confidence. ``deep_limit`` (a healthy walk's deliberate-drop
+    limit, :func:`drop_limits`): a drop down to it is no edge when the F3 probe reached its landing
+    with nothing fluid on it (:meth:`~rsg.motor.hazards.HazardMemory.deep_floor_ok`), whatever the
+    reading (a hazard channel's depth alone proves no landing: it may be capped).
     """
-    out = HazardAssessment(hazards_known=snap.hazards_known)
-    if not out.hazards_known:
+    complete = snap.hazards_known
+    cov = None if complete else snap.hazard_coverage
+    out = HazardAssessment(hazards_known=complete)
+    if not complete and cov is None:
         out.near_edge = True
     limit = mc.risk.max_voluntary_drop_blocks
     margin = mc.risk.edge_sneak_margin_blocks
     ahead = _ahead_cells(pos, heading_yaw, reach + 0.3, mc.facts.player_width / 2.0)
-    for hz in snap.hazards_of(HazardKind.DROP, HazardKind.VOID):
+    landing = limit if deep_limit is None else max(limit, deep_limit)
+    mem = memory(mc)
+    from ..hazards import _now
+
+    now_t, ttl = _now(snap), mc.config.hazard_memory_ticks
+    level = math.floor(pos.y + 1e-3)
+    for hz in snap.hazard_items(HazardKind.DROP, HazardKind.VOID):
         if hz.position is None:
             continue
         deep = hz.kind is HazardKind.VOID or hz.depth_blocks is None or hz.depth_blocks > limit
+        if deep and landing > limit and hz.kind is HazardKind.DROP and hz.depth_blocks is not None and hz.depth_blocks <= landing:
+            # a deeper landing only where the F3 probe reached it with nothing fluid on it: a depth from
+            # the hazard channel alone may be capped (the simulator reports 5 for a hole to the lava sea)
+            deep = not mem.deep_floor_ok((math.floor(hz.position.x), math.floor(hz.position.z)), level, landing, now_t, ttl)
         if not deep:
             continue
         cell = (math.floor(hz.position.x), math.floor(hz.position.z))
@@ -93,6 +149,7 @@ def assess_hazards(mc: MotorContext, snap: Snapshot, pos: Vec3, heading_yaw: flo
         gz = max(cell[1] - pos.z, 0.0, pos.z - (cell[1] + 1))
         if math.hypot(gx, gz) <= margin:
             out.near_edge = True
+            out.edge_seen = True
         if cell in ahead:
             if hz.kind is HazardKind.VOID:
                 out.void_ahead = hz
@@ -104,8 +161,14 @@ def assess_hazards(mc: MotorContext, snap: Snapshot, pos: Vec3, heading_yaw: flo
     if f is not None and f.facing is not None and f.facing.pitch >= 10.0 and abs(wrap_degrees(f.facing.yaw - heading_yaw)) <= 30.0:
         tb = f.targeted_block
         floor_y = math.floor(pos.y + 1e-3) - 1
-        if tb is None or tb.y < floor_y - limit:
+        if tb is None or (tb.y < floor_y - limit and not (landing > limit and mem.deep_floor_ok((tb.x, tb.z), level, landing, now_t, ttl))):
             out.near_edge = True
+            out.probe_blind = tb is None
+            out.probe_drop = tb is not None
+    if complete:
+        for hz in snap.hazard_items(HazardKind.WATER):
+            if hz.position is not None and (math.floor(hz.position.x), math.floor(hz.position.z)) in ahead and hz.position.y <= math.floor(pos.y + 1e-3) + 0.5:
+                out.water_ahead = out.water_ahead or hz
     near = lava_near(mc, snap, pos)
     out.lava_near = near
     if near:
@@ -117,7 +180,101 @@ def assess_hazards(mc: MotorContext, snap: Snapshot, pos: Vec3, heading_yaw: flo
         bearing = yaw_to(pos, p)
         if abs(wrap_degrees(bearing - heading_yaw)) <= mc.config.hazard_cone_deg:
             out.lava_ahead.append(p)
+    if cov is not None:
+        cols = walk_corridor(mc, pos, heading_yaw, reach if path is None else path)
+        chk = lava_check(mc, snap, pos, mc.risk.lava_avoid_margin_blocks, columns=cols)
+        out.lava_unverified = bool(chk.unverified) or chk.lava_unlocated
+        if chk.unverified and not chk.lava_unlocated:
+            out.lava_unverified_dist = min(_gap(c, pos) for c in chk.unverified)
+        if not cov.checks(HazardKind.DROP):
+            out.edge_unverified = not path_supported(mc, snap, pos, heading_yaw, reach if path is None else path)
+        out.hazards_known = not (out.lava_unverified or out.edge_unverified)
+        if not out.hazards_known:
+            out.near_edge = True
     return out
+
+
+def _gap(col: tuple[int, int], pos: Vec3) -> float:
+    """Horizontal distance from ``pos`` to the nearest point of column ``col``."""
+    gx = max(col[0] - pos.x, 0.0, pos.x - (col[0] + 1))
+    gz = max(col[1] - pos.z, 0.0, pos.z - (col[1] + 1))
+    return math.hypot(gx, gz)
+
+
+def walk_corridor(mc: MotorContext, pos: Vec3, heading_yaw: float, move: float) -> list[tuple[int, int]]:
+    """Columns a view-limited reading must verify free of lava before an unsneaked move of
+    ``move`` blocks: those the hitbox sweeps over the move plus the lava margin beyond it (where
+    lava would stop the next move). Lava SEEN anywhere within the margin forces a sneak anyway."""
+    return corridor_columns(pos, heading_yaw, move + mc.risk.lava_avoid_margin_blocks, mc.facts.player_width / 2.0)
+
+
+def step_ahead(mc: MotorContext, snap: Snapshot, pos: Vec3, heading_yaw: float, *, max_dist: float = 1.8) -> bool:
+    """F3 shows a 1-high step right ahead: walking pitched down along ``heading_yaw``, the
+    targeted block sits at FEET level within ``max_dist`` (horizontally) in front. The walking
+    ray passes the next cell at about knee-to-head height, so a block one level up there (a
+    2-high wall) would be targeted instead; a targeted feet-level block means the cell above it
+    is open at its near face."""
+    f = snap.f3
+    if f is None or f.facing is None or f.targeted_block is None:
+        return False
+    if f.facing.pitch < 10.0 or abs(wrap_degrees(f.facing.yaw - heading_yaw)) > 30.0:
+        return False
+    tb = f.targeted_block
+    if tb.y != math.floor(pos.y + 1e-3) or f.targeted_block_id in GROUND_PLANTS:
+        return False  # a grass / flower / snow layer at the feet level is walked through, not climbed
+    cx, cz = tb.x + 0.5, tb.z + 0.5
+    if math.hypot(cx - pos.x, cz - pos.z) > max_dist:
+        return False
+    if (tb.x, tb.z) not in _ahead_cells(pos, heading_yaw, max_dist, mc.facts.player_width / 2.0):
+        return False  # a step beside the path (live W1 2026-10-06: a corner block diagonal to a wall drew 61 jumps)
+    if (tb.x, tb.y, tb.z) in failed_steps(mc):
+        return False  # a jump at it already left the feet where they were (this run, any skill call)
+    # headroom: the crosshair ray must enter the block through its TOP face, i.e. it crossed the cell
+    # above the step first. A ray entering a side face (a steep probe, or a step still far away) cannot
+    # tell a 1-high step from the foot of a 2-high wall (sim 2026-10-06: probe aiming made the walk
+    # jump into a wall); the walk gets closer, or the probe looks again, before it jumps.
+    eye_h = mc.facts.eye_height_for(mc.sneak_held)
+    return _ray_entry_face(Vec3(pos.x, pos.y + eye_h, pos.z), f.facing.yaw, f.facing.pitch, tb) == "top"
+
+
+def failed_steps(mc: MotorContext) -> set[tuple[int, int, int]]:
+    """Step blocks a jump did not climb. Kept for the whole run when the executive shares a set
+    under ``ctx.extras["motor.failed_steps"]`` (every skill call has its own MotorContext: a walk
+    re-issued after ``motor.blocked`` must not jump at the same block again), else per context."""
+    shared = getattr(getattr(mc, "ctx", None), "extras", {}).get("motor.failed_steps") if hasattr(getattr(mc, "ctx", None), "extras") else None
+    if isinstance(shared, set):
+        return shared
+    local = getattr(mc, "_failed_steps", None)
+    if not isinstance(local, set):
+        local = set()
+        mc._failed_steps = local  # type: ignore[attr-defined]
+    return local
+
+
+def _ray_entry_face(eye: Vec3, yaw: float, pitch: float, block: Any) -> str | None:
+    """Which face of ``block``'s unit cube the ray from ``eye`` along (``yaw``, ``pitch``) enters
+    through: "top", "bottom" or "side" (None: it misses the cube)."""
+    y, p = math.radians(yaw), math.radians(pitch)
+    d = (-math.sin(y) * math.cos(p), -math.sin(p), math.cos(y) * math.cos(p))
+    o = (eye.x, eye.y, eye.z)
+    lo = (float(block.x), float(block.y), float(block.z))
+    t_near, t_far, axis = -math.inf, math.inf, None
+    for i in range(3):
+        if abs(d[i]) < 1e-12:
+            if not (lo[i] <= o[i] <= lo[i] + 1.0):
+                return None
+            continue
+        t1, t2 = (lo[i] - o[i]) / d[i], (lo[i] + 1.0 - o[i]) / d[i]
+        if t1 > t2:
+            t1, t2 = t2, t1
+        if t1 > t_near:
+            t_near, axis = t1, i
+        t_far = min(t_far, t2)
+    if t_near > t_far or t_far < 0 or axis is None:
+        return None
+    if axis == 1:
+        return "top" if d[1] < 0 else "bottom"
+    return "side"
 
 
 def _walk_pitch(mc: MotorContext, snap: Snapshot, pitch: float | None) -> float:
@@ -178,18 +335,40 @@ async def walk_to(
     sneak: bool | None = None,
     allow_jump: bool | None = None,
     allow_drop: bool = False,
+    allow_water: bool = False,
     allow_outside_ring: bool = False,
     pitch: float | None = None,
     max_ticks: int | None = None,
 ) -> MotorResult:
-    """Walk to the (x, z) of ``target`` within ``tol`` blocks, F3-guided.
+    """Walk to the (x, z) of ``target`` within ``tol`` blocks, F3-guided, with a continuous gait.
 
-    Sneaks near edges and lava, whenever the hazard channel is unknown, and for the final
-    approach; jumps single-block steps when blocked (``allow_jump``; default: not in the End,
-    where jumping near the dragon is gated); stops with a typed reason before lava, a void
-    edge or a deep drop ahead. Never sprints. In the End a target beyond the pillar ring
-    (moving outward) is refused unless ``allow_outside_ring``.
+    The movement keys stay held across captures while the heading continues; small heading errors
+    are corrected with the camera while walking, and the keys are released only at decision points
+    (arrival, a hazard stop, a big turn, a glance that must happen at rest, a stall). Near the
+    target the walk releases early and coasts (the vanilla glide), then taps.
+
+    Gait rules (live micro-bench T1 2026-10-06, requests.md 14:58):
+
+    * **Sneak** only for a reason: lava seen within the margin or a lava column of the corridor
+      not verified, a drop deeper than the voluntary-drop limit SEEN (hazard channel or the F3
+      probe) within the edge margin, an unknown hazard channel, floor the F3 probe could not
+      confirm after the walk's glances, or (tight tolerances only) the final approach. A
+      :class:`~rsg.motor.gait.SneakLatch` keeps the key on until the reason has been gone for a
+      while, so it never toggles chunk by chunk.
+    * **Floor** under the next move must be F3-confirmed (cached in the hazard memory with a TTL);
+      when it is not, the walk glances down the heading (keys held when there is room to stop)
+      instead of sneaking. Confirmed floor deeper than ``config.walk_max_step_down`` ends the walk
+      with ``motor.drop_ahead`` and probed water with ``motor.water_ahead`` (unless ``allow_drop``
+      / ``allow_water``).
+    * **Jump** only when :func:`step_ahead` confirms a 1-high step (the F3 targeted block at the
+      feet level right ahead), never on a generic stall. Stalls are judged against the vanilla
+      acceleration model for the ticks the keys were really held.
+
+    Never sprints. In the End a target beyond the pillar ring (moving outward) is refused unless
+    ``allow_outside_ring``. ``data["gait"]`` counts cycles by gait reason; ``data["gait_metrics"]``
+    holds the per-walk gait trace (:class:`~rsg.motor.gait.GaitTrace`).
     """
+    path_surveys = 0
     tx, tz = (target.x, target.z) if isinstance(target, Vec3) else (float(target[0]), float(target[1]))
     goal = Vec3(tx, 0.0, tz)
     cfg = mc.config
@@ -200,68 +379,522 @@ async def walk_to(
     refuse_outside_ring(mc, s, (pos.x, pos.z), (tx, tz), allow=allow_outside_ring)
     if allow_jump is None:
         allow_jump = not end_or_unknown(s)
+    v_walk = mc.facts.speed_bps("walk") / 20.0
+    v_sneak = mc.facts.speed_bps("sneak") / 20.0
+    lat = float(cfg.walk_input_latency_ticks)
+    if sneak is None and not s.hazards_known and s.hazard_coverage is not None and horizontal_distance(pos, goal) > tol:
+        # a view-limited hazard reading: look at the corridor's lava columns no view has covered yet
+        d0 = horizontal_distance(pos, goal)
+        cols = walk_corridor(mc, pos, yaw_to(pos, goal), min(d0, _lookahead(cfg, v_walk, lat, float(cfg.walk_poll_ticks))))
+        s = await survey_lava(mc, s, pos, mc.risk.lava_avoid_margin_blocks, columns=cols)
+        pos = s.position or pos
+        if d0 > cfg.walk_path_survey_min_blocks and pitch is None and not end_or_unknown(s) and s.facing is not None:
+            # one look along the whole path at a shallow pitch: its corridor columns stay verified in
+            # the hazard memory for the walk (live W1 2026-10-06: at 854x480 points and GUI 3 the
+            # overlays leave ~4 % of a frame verifiable, and only its centre strip, far ahead at
+            # shallow pitches; every walk sneaked on "lava unverified" columns the walking pitch never covered)
+            await mc.ensure_running()
+            await mc.body.look(wrap_degrees(yaw_to(pos, goal) - s.facing.yaw), cfg.walk_path_survey_pitch_deg - s.facing.pitch, LookMode.REL)
+            s = await mc.snap(F3, HAZARDS)
+            pos = s.position or pos
+            path_surveys = 1
     start, start_health = pos, s.health
+    trace = GaitTrace()
+    trace.path_surveys = path_surveys
+    latch = SneakLatch(min_on_ticks=cfg.walk_sneak_min_on_ticks, clear_ticks=cfg.walk_sneak_clear_ticks)
+    glances = cfg.walk_floor_glances
+    drop_limit, deep_limit = drop_limits(mc, start_health, allow_drop=allow_drop)
+    clock = mc.ctx.clock
+    t0 = _tick(s, clock)
+    t_prev = t0
+    held: KeyState | None = None  # the movement keys this walk holds right now (None: released)
+    cycle_ticks = float(cfg.walk_poll_ticks)  # measured ticks per perception cycle (EMA)
+    v_est = 0.0  # measured horizontal blocks per tick
+    win_pos, win_tick, win_v0 = pos, t0, 0.0  # stall window (keys continuously held since)
     best = horizontal_distance(pos, goal)
     stall = 0
-    ticks_used = 0
-    limit = max_ticks if max_ticks is not None else 10**9
-    for _ in range(cfg.walk_max_steps):
-        mc.check_cancel()
-        dist = horizontal_distance(pos, goal)
-        if dist <= tol:
-            s = await mc.settle(4)
-            pos = s.position or pos
-            if horizontal_distance(pos, goal) <= tol + 0.1:
-                ev = s.f3_evidence(f"at {pos.x:.2f},{pos.z:.2f} ({horizontal_distance(pos, goal):.2f} from target)", before=(start.x, start.y, start.z), after=(pos.x, pos.y, pos.z))
-                return MotorResult.success([ev], data={"position": (pos.x, pos.y, pos.z), "ticks": ticks_used})
-        if ticks_used >= limit:
-            break
-        heading = yaw_to(pos, goal) if dist > 1e-6 else (s.facing.yaw if s.facing else 0.0)
-        s = await _face_heading(mc, s, heading, _walk_pitch(mc, s, pitch), need=(F3, HAZARDS))
-        pos = s.position or pos
-        hz = assess_hazards(mc, s, pos, heading, reach=min(0.6, dist))
-        progressed = horizontal_distance(start, pos) > 0.5
-        if hz.lava_ahead:
-            ev = s.evidence(ObsChannel.HAZARDS, EvidenceKind.READING, f"lava within {mc.risk.lava_avoid_margin_blocks:g} blocks ahead")
-            raise fail("motor.lava_ahead", f"lava within {mc.risk.lava_avoid_margin_blocks:g} blocks ahead", evidence=keep([ev]), partial=progressed, data={"lava": [(p.x, p.y, p.z) for p in hz.lava_ahead]})
-        if hz.void_ahead is not None:
-            raise fail("motor.void_ahead", "void edge ahead", partial=progressed)
-        if hz.drop_ahead is not None and not allow_drop:
-            d = hz.drop_ahead
-            raise fail("motor.drop_ahead", f"drop of {d.depth_blocks} blocks ahead", partial=progressed, data={"depth": d.depth_blocks})
-        sneaking = sneak if sneak is not None else (hz.near_edge or dist < cfg.fine_approach_blocks)
-        speed = mc.facts.speed_bps("sneak" if sneaking else "walk") / 20.0
-        ticks = max(1, min(cfg.walk_chunk_ticks, int(math.floor(dist / speed)) or 1))
-        hud = s.hud
-        swim = bool(hud.underwater) if hud is not None and hud.underwater is not None else False
-        await mc.move(KeyState(forward=True, sneak=sneaking, jump=swim), ticks)
-        ticks_used += ticks
-        s = await mc.snap(F3, HAZARDS)
-        new = s.position
-        if new is None:
-            raise fail("motor.f3_unreadable", "position unknown while walking")
-        if s.dead:
-            raise fail("core.death", "died while walking")
-        if start_health is not None and s.health is not None and start_health - s.health >= mc.risk.alarm_health_drop_hp:
-            raise fail("motor.took_damage", f"health {start_health:g} -> {s.health:g}", evidence=keep([s.hud_evidence("health dropped")]), partial=True)
-        if pos.y - new.y > mc.risk.max_voluntary_drop_blocks + 0.5:
-            raise fail("motor.fell", f"dropped {pos.y - new.y:.1f} blocks", evidence=keep([s.f3_evidence("fell")]), partial=True)
-        moved = horizontal_distance(pos, new)
-        d_new = horizontal_distance(new, goal)
-        if moved < 0.3 * ticks * speed or d_new > best + 0.5:
-            stall += 1
-            if allow_jump and not sneaking and stall <= 3:
-                await mc.move(KeyState(forward=True, jump=True), cfg.walk_jump_ticks)
-                ticks_used += cfg.walk_jump_ticks
-                s = await mc.snap(F3, HAZARDS)
-                new = s.position or new
-            if stall >= cfg.walk_stall_steps:
-                raise fail("motor.blocked", f"no progress at {new.x:.1f},{new.y:.1f},{new.z:.1f}", evidence=keep([s.f3_evidence("stuck")]), partial=horizontal_distance(start, new) > 0.5)
+    last_jump = -1e9
+    force_glance = False
+    prev_y: float | None = None
+    track_pitch: float | None = None  # the walking pitch raised to aim the F3 probe at unconfirmed floor
+    track_col: tuple[int, int] | None = None
+    edge_probe = False  # a sneaking stall: look straight down at the column ahead next cycle
+    jump_from: tuple[float, tuple[int, int, int] | None] | None = None  # feet y and the step block of the last jump
+    track_until = -1e9
+    track_fine = False  # the tracked column lies past a deep step down's edge: hold its pitch to a degree, not 5
+
+    async def apply(keys: KeyState) -> None:
+        """Hold exactly keys (counting crouches: a sneak key going down is one toggle)."""
+        nonlocal held
+        if keys.sneak and not (held is not None and held.sneak):
+            trace.sneak_toggles += 1
+        await mc.set_keys(keys)
+        held = keys
+
+    async def stop(*, counted: bool = True, keep_sneak: bool = True) -> None:
+        """Release the movement keys. A latched sneak stays held through a stop (a glance, a turn):
+        un-crouching and re-crouching around every stop is the flicker the user saw."""
+        nonlocal held
+        if held is None or not (held.forward or held.jump or held.back):
+            if held is not None and not keep_sneak:
+                await mc.release()
+                held = None
+            return
+        if counted:
+            trace.stops += 1
+        if keep_sneak and held.sneak and (sneak or latch.on):
+            await apply(KeyState(sneak=True))
         else:
-            stall = 0
-        best = min(best, horizontal_distance(new, goal))
-        pos = new
-    raise fail("motor.no_progress", f"{horizontal_distance(pos, goal):.2f} blocks short", evidence=keep([s.f3_evidence("walk ended")]), partial=horizontal_distance(start, pos) > 0.5)
+            await mc.release()
+            held = None
+            if sneak is None:
+                latch.force_off()
+
+    reported = False
+
+    def done(ok: bool = False, reason: str = "", **extra: Any) -> dict[str, Any]:
+        """The result data (gait counts and metrics); publishes the walk's GaitReport once."""
+        nonlocal reported
+        trace.ticks = max(0, int(round(_tick(s, clock) - t0)))
+        metrics = trace.as_dict()
+        if not reported:
+            reported = True
+            _publish_gait(mc, ok, reason, (tx, tz), start, pos, metrics)
+        return {"gait": dict(trace.reasons), "gait_metrics": metrics, **extra}
+
+    try:
+        for _ in range(cfg.walk_max_steps):
+            mc.check_cancel()
+            now = _tick(s, clock)
+            dist = horizontal_distance(pos, goal)
+            if dist <= tol:
+                await stop(counted=False, keep_sneak=False)
+                s = await mc.settle(4)
+                # the arrival frame gets the same checks as every step: a walk that reaches the target's
+                # (x, z) while falling (a hole at the target) is a fall, never "arrived"
+                pos = _after_step(mc, s, pos, start, start_health, trace, fall_limit=deep_limit)
+                if horizontal_distance(pos, goal) <= tol + 0.1:
+                    ev = s.f3_evidence(f"at {pos.x:.2f},{pos.z:.2f} ({horizontal_distance(pos, goal):.2f} from target)", before=(start.x, start.y, start.z), after=(pos.x, pos.y, pos.z))
+                    return MotorResult.success([ev], data={"position": (pos.x, pos.y, pos.z), "ticks": int(round(now - t0)), **done(True, "core.ok")})
+                continue
+            if max_ticks is not None and now - t0 >= max_ticks:
+                break
+            f = s.facing
+            if f is None:
+                raise fail("motor.f3_unreadable", "facing unknown")
+            heading = yaw_to(pos, goal) if dist > 1e-6 else f.yaw
+            want_pitch = _walk_pitch(mc, s, pitch)
+            dyaw = wrap_degrees(heading - f.yaw)
+            moving = held is not None and held.forward
+            if moving and abs(dyaw) > cfg.walk_steer_max_deg:
+                await stop()  # a big turn (an overshoot, a detour): never sweep the hitbox sideways at speed
+                moving = False
+            v_now = v_est if moving else 0.0
+            look = _lookahead(cfg, v_walk, lat, cycle_ticks)
+            path = min(dist, look)
+            hz = assess_hazards(mc, s, pos, heading, reach=min(0.6, dist), path=path, deep_limit=deep_limit)
+            progressed = horizontal_distance(start, pos) > 0.5
+            if hz.lava_ahead:
+                await stop()
+                ev = s.evidence(ObsChannel.HAZARDS, EvidenceKind.READING, f"lava within {mc.risk.lava_avoid_margin_blocks:g} blocks ahead")
+                raise fail("motor.lava_ahead", f"lava within {mc.risk.lava_avoid_margin_blocks:g} blocks ahead", evidence=keep([ev]), partial=progressed, data={"lava": [(p.x, p.y, p.z) for p in hz.lava_ahead], **done(False, "motor.lava_ahead")})
+            if hz.void_ahead is not None:
+                await stop()
+                raise fail("motor.void_ahead", "void edge ahead", partial=progressed, data=done(False, "motor.void_ahead"))
+            if hz.drop_ahead is not None and not allow_drop:
+                await stop()
+                d = hz.drop_ahead
+                raise fail("motor.drop_ahead", f"drop of {d.depth_blocks} blocks ahead", partial=progressed, data={"depth": d.depth_blocks, **done(False, "motor.drop_ahead")})
+            swim = _swimming(mc, s)
+            if hz.water_ahead is not None and not allow_water and not swim:
+                await stop()
+                raise fail("motor.water_ahead", "water ahead", partial=progressed, data=done(False, "motor.water_ahead"))
+            # floor under the next move: F3-confirmed columns (cached), unless the reading checks drops itself
+            trusts_drops = s.hazards_known or (s.hazard_coverage is not None and s.hazard_coverage.checks(HazardKind.DROP))
+            floor_unverified = False
+            if not trusts_drops and not swim:
+                sup = supported_distance(mc, s, pos, heading, path, drop_limit=drop_limit, deep_limit=deep_limit)
+                stop_d = v_now * lat + glide(v_now) + 0.25
+                if sup.blocker == "water" and not allow_water and sup.distance <= stop_d + 1.0:
+                    await stop()
+                    raise fail("motor.water_ahead", f"water at {sup.column} ahead", partial=progressed, data={"column": sup.column, **done(False, "motor.water_ahead")})
+                if sup.blocker == "drop" and not allow_drop and sup.distance <= stop_d + 1.0:
+                    await stop()
+                    raise fail("motor.drop_ahead", f"floor deeper than {drop_limit} blocks at {sup.column} ahead", partial=progressed, data={"column": sup.column, **done(False, "motor.drop_ahead")})
+                if (sup.blocker == "unverified" or force_glance) and (pitch is not None or end_or_unknown(s)):
+                    force_glance = False  # the camera is pinned (caller pitch, the End): no probe aim, sneak over it
+                    floor_unverified = sup.blocker == "unverified"
+                elif sup.blocker == "unverified" or force_glance:
+                    # aim the walking F3 probe at the first unconfirmed floor column. Plants and step
+                    # edges hide the cell behind them from a fixed pitch (sim gait course 2026-10-06:
+                    # six glances were spent in ten blocks of grass, then the walk sneaked, and a sneak
+                    # at a step-down edge cannot leave the plateau). The same column still unconfirmed
+                    # a cycle later: aim steeper (the cell lies below a ledge or behind a plant).
+                    col = sup.column if sup.blocker == "unverified" else None
+                    # a column past a deep step down's edge (where the fall lands, hazards.path_support):
+                    # aimed at its expected depth, as steep as an edge probe, never replaced by the edge probe
+                    carry_drop = sup.drop if sup.blocker == "unverified" else 0
+                    steepest = cfg.walk_edge_probe_pitch_deg if carry_drop > 0 else cfg.walk_probe_max_pitch_deg
+                    if edge_probe and not carry_drop:
+                        yh = math.radians(heading)
+                        col = (math.floor(pos.x - math.sin(yh) * 0.65), math.floor(pos.z + math.cos(yh) * 0.65))
+                    tried_max = col is not None and col == track_col and track_pitch is not None and track_pitch >= steepest - 0.5
+                    # the first aim at a column stays at most walk_probe_pitch_deg (a steeper view stops
+                    # covering the lava corridor ahead); steeper only when that did not confirm it
+                    aim = _probe_pitch(mc, pos, col, heading, v_now * (lat + cycle_ticks), want_pitch, cap=cfg.walk_probe_pitch_deg, drop=carry_drop)
+                    if col is not None and col == track_col and track_pitch is not None:
+                        aim = max(aim, min(steepest, track_pitch + cfg.walk_probe_escalate_deg))
+                    elif force_glance:
+                        aim = max(aim, min(cfg.walk_probe_pitch_deg, f.pitch + cfg.walk_probe_escalate_deg))
+                    if edge_probe:
+                        if not carry_drop:
+                            aim = cfg.walk_edge_probe_pitch_deg
+                        edge_probe = False
+                        trace.edge_probes += 1
+                    track_pitch, track_col, track_until = aim, col, now + cfg.walk_probe_hold_ticks
+                    track_fine = carry_drop > 0
+                    trace.probe_tracks += 1
+                    if moving and (sup.distance >= stop_d or (force_glance and col is None)):
+                        force_glance = False  # room to stop beyond it (or a stall): aim while the keys stay held
+                    else:
+                        if moving:
+                            if glances > 0:  # no room to stop beyond the unconfirmed column: stop, then look
+                                glances -= 1
+                                trace.glances += 1
+                                await stop()
+                                moving = False
+                        if not moving and not tried_max:
+                            # at rest: look before moving onto floor nobody confirmed
+                            force_glance = False
+                            await mc.ensure_running()
+                            await mc.body.look(dyaw, aim - f.pitch, LookMode.REL)
+                            s, t_prev, cycle_ticks, v_est = await _advance(mc, s, clock, t_prev, cycle_ticks, poll=0, held=held is not None)
+                            pos = _after_step(mc, s, pos, start, start_health, trace, fall_limit=deep_limit)
+                            continue
+                        force_glance = False
+                        floor_unverified = sup.blocker == "unverified"
+            if track_pitch is not None and pitch is None:
+                if now >= track_until:  # ease back toward the walking pitch, a few degrees per cycle
+                    track_pitch = track_pitch - cfg.walk_probe_relax_deg
+                    if track_pitch <= want_pitch:
+                        track_pitch = None
+                if track_pitch is not None:
+                    want_pitch = max(want_pitch, track_pitch)
+            reason: str | None
+            if sneak is not None:
+                reason = "sneak:caller" if sneak else None
+            elif hz.lava_near:
+                reason = "sneak:lava_seen"
+            elif hz.lava_unverified and not (moving and pitch is None and hz.lava_unverified_dist is not None and hz.lava_unverified_dist > v_now * lat + glide(v_now) + mc.risk.lava_avoid_margin_blocks):
+                reason = "sneak:lava_unverified"
+            elif hz.lava_unverified:
+                # the unverified columns are farther than the stop distance plus the lava margin: keep
+                # walking and raise the camera toward them (the next views verify them before they matter)
+                reason = None
+                lava_pitch = max(cfg.walk_path_survey_pitch_deg, math.degrees(math.atan2(mc.facts.eye_height_for(mc.sneak_held), hz.lava_unverified_dist + 0.5)))
+                want_pitch = min(want_pitch, lava_pitch)
+                track_pitch = None
+                trace.lava_looks += 1
+            elif hz.edge_seen or _edges_near(mc, pos, now, deep_limit):
+                reason = "sneak:edge_seen"
+            elif not s.hazards_known and s.hazard_coverage is None:
+                reason = "sneak:hazards_unknown"
+            elif floor_unverified:
+                reason = "sneak:floor_unverified"
+            elif tol < cfg.fine_approach_tol and dist < cfg.fine_approach_blocks:
+                reason = "sneak:final_approach"
+            else:
+                reason = None
+            if sneak is None and reason in UNVERIFIED_SNEAK_REASONS + (None,) and _step_down_ahead(mc, pos, heading, now, drop_limit, deep_limit):
+                # sneaking keeps the player on the edge of a confirmed step down (sim gait course
+                # 2026-10-06: a sneak latched for an unverified lava column left the walk stuck on a
+                # plateau edge until motor.blocked): step down unsneaked, the floor below is confirmed
+                reason = None
+                latch.force_off()
+            sneaking = bool(sneak) if sneak is not None else latch.update(reason, now)
+            trace.count(("sneak:latched" if reason is None else reason) if sneaking else "walk")
+            speed = v_sneak if sneaking else v_walk
+            # arrival by coasting: released now, the glide (plus the input latency) ends near the target
+            if moving and dist <= v_now * lat + glide(v_now) + cfg.walk_coast_margin:
+                await stop(counted=False, keep_sneak=False)
+                s = await mc.settle(8)
+                pos = _after_step(mc, s, pos, start, start_health, trace, fall_limit=deep_limit)
+                t_prev = _tick(s, clock)
+                continue
+            if not moving and dist <= walk_distance(cfg.walk_poll_ticks + 2, speed) + glide(speed):
+                # close and at rest: one sized tap (hold, release, glide), then look again
+                n = max(1, ticks_to_cover(max(0.0, dist - 0.5 * tol), speed))
+                if abs(dyaw) > 2.0 or abs(want_pitch - f.pitch) > (1.0 if track_fine and track_pitch is not None else 5.0):
+                    await mc.ensure_running()
+                    await mc.body.look(dyaw, want_pitch - f.pitch, LookMode.REL)
+                if sneaking and not (held is not None and held.sneak):
+                    trace.sneak_toggles += 1
+                await mc.move(KeyState(forward=True, sneak=sneaking), n)  # releases every key at the end
+                held = None
+                if sneak is None:
+                    latch.force_off()
+                trace.cycles += 1
+                s = await mc.settle(8)
+                pos = _after_step(mc, s, pos, start, start_health, trace, fall_limit=deep_limit)
+                t_prev = _tick(s, clock)
+                if horizontal_distance(pos, goal) >= dist - 1e-3:
+                    stall += 1
+                    trace.stalls += 1
+                    if stall >= cfg.walk_stall_steps:
+                        raise fail("motor.blocked", f"no progress at {pos.x:.1f},{pos.y:.1f},{pos.z:.1f}", evidence=keep([s.f3_evidence("stuck")]), partial=horizontal_distance(start, pos) > 0.5, data=done(False, "motor.blocked"))
+                continue
+            # jump only onto a confirmed 1-high step, on the ground, not right after a jump
+            on_ground = prev_y is not None and abs(pos.y - prev_y) < 1e-3
+            jump = False
+            if jump_from is not None and now - last_jump >= cfg.walk_jump_cooldown_ticks + 4:
+                # the last jump is over: did it lift the feet onto the step? if not, never that block again
+                if pos.y < jump_from[0] + 0.5 and jump_from[1] is not None:
+                    failed_steps(mc).add(jump_from[1])
+                    trace.failed_jumps += 1
+                jump_from = None
+            # never a new jump before the last one was judged (live W1 2026-10-06: the next jump came
+            # inside the judging window, so failed steps were never recorded: 5 jumps per walk, 13
+            # walks in a row at the same 2-high obstacle)
+            if allow_jump and not swim and on_ground and jump_from is None and now - last_jump >= cfg.walk_jump_cooldown_ticks and step_ahead(mc, s, pos, heading, max_dist=cfg.walk_step_jump_dist):
+                jump = True
+                last_jump = now
+                trace.jumps += 1
+                trace.step_jumps += 1
+                tb = s.f3.targeted_block if s.f3 is not None else None
+                jump_from = (pos.y, None if tb is None else (tb.x, tb.y, tb.z))
+            if swim:
+                trace.swim_ticks += int(round(cycle_ticks))
+            keys = KeyState(forward=True, sneak=sneaking, jump=jump or swim)
+            if abs(dyaw) > cfg.walk_steer_tol_deg or abs(want_pitch - f.pitch) > (1.0 if track_fine and track_pitch is not None else 5.0):
+                await mc.ensure_running()
+                await mc.body.look(dyaw, want_pitch - f.pitch, LookMode.REL)  # steer while the keys stay held
+                trace.steer_looks += 1
+            if keys != held:
+                if held is None or not held.forward:
+                    win_pos, win_tick, win_v0 = pos, now, 0.0
+                await apply(keys)
+            trace.cycles += 1
+            if sneaking:
+                trace.sneak_ticks += int(round(cycle_ticks))
+            s, t_prev, cycle_ticks, v_est = await _advance(mc, s, clock, t_prev, cycle_ticks, poll=cfg.walk_poll_ticks, held=True)
+            prev_y = pos.y
+            new = _after_step(mc, s, pos, start, start_health, trace, fall_limit=deep_limit)
+            # stall: judged over a window of continuously held keys against the acceleration model
+            t_now = _tick(s, clock)
+            if t_now - win_tick >= cfg.walk_stall_window_ticks:
+                exp = expected_progress(t_now - win_tick, speed, win_v0, latency_ticks=lat)
+                got = horizontal_distance(win_pos, new)
+                d_new = horizontal_distance(new, goal)
+                if got < cfg.walk_stall_frac * exp or d_new > best + 0.5:
+                    stall += 1
+                    trace.stalls += 1
+                    if not (allow_jump and step_ahead(mc, s, new, heading, max_dist=cfg.walk_step_jump_dist)):
+                        force_glance = True  # look at what blocks the way before deciding; never a blind jump
+                        if sneaking and sneak is None and latch.reason in UNVERIFIED_SNEAK_REASONS + (None,):
+                            # the sneak itself may hold the player on an edge whose floor nobody saw:
+                            # look straight down at the column ahead (a step down releases the sneak)
+                            edge_probe = True
+                    if stall >= cfg.walk_stall_steps:
+                        await stop()
+                        raise fail("motor.blocked", f"no progress at {new.x:.1f},{new.y:.1f},{new.z:.1f}", evidence=keep([s.f3_evidence("stuck")]), partial=horizontal_distance(start, new) > 0.5, data=done(False, "motor.blocked"))
+                else:
+                    stall = 0
+                win_pos, win_tick, win_v0 = new, t_now, v_est
+            best = min(best, horizontal_distance(new, goal))
+            pos = new
+        await stop()
+        raise fail("motor.no_progress", f"{horizontal_distance(pos, goal):.2f} blocks short", evidence=keep([s.f3_evidence("walk ended")]), partial=horizontal_distance(start, pos) > 0.5, data=done(False, "motor.no_progress"))
+    except MotorAbort as exc:
+        if not reported:  # a stop raised outside the walk loop's own checks (fell, damage, F3 unreadable, cancel)
+            done(False, exc.result.reason)
+        raise
+    except BaseException:
+        if not reported:  # the task was cancelled (the attempt ended: the exit gate passed mid-walk)
+            done(False, "core.cancelled")
+        raise
+    finally:
+        if held is not None:
+            with contextlib.suppress(Exception):
+                await mc.release()
+
+
+def _publish_gait(mc: MotorContext, ok: bool, reason: str, target: tuple[float, float], start: Vec3, end: Vec3, metrics: dict[str, Any]) -> None:
+    """One GaitReport per walk on the run's event bus (never raises: the walk's result stands)."""
+    bus = getattr(mc.ctx, "bus", None)
+    if bus is None:
+        return
+    try:
+        from rsg.core.events import GaitReport
+
+        bus.publish(GaitReport(stamp=getattr(mc.last, "stamp", None), ok=ok, reason=reason or ("core.ok" if ok else "motor.unknown"), target=target, start=(start.x, start.y, start.z), end=(end.x, end.y, end.z), metrics=metrics))
+    except Exception:  # noqa: BLE001 - reporting only
+        pass
+
+
+def _tick(s: Snapshot, clock: Any) -> float:
+    t = s.tick
+    if t is not None:
+        return float(t)
+    try:
+        return float(clock.igt_ticks())
+    except Exception:  # noqa: BLE001 - a clock without ticks: count captures instead
+        return 0.0
+
+
+def _lookahead(cfg: Any, v_walk: float, lat: float, cycle_ticks: float) -> float:
+    """How far ahead the floor and the lava corridor must be verified before an unsneaked cycle:
+    the distance one perception cycle plus the input latency carries the player, the glide after
+    a release, and a margin."""
+    return v_walk * (max(1.0, cycle_ticks) + lat) + glide(v_walk) + 0.3
+
+
+FAST_READ_RETRIES = 2
+"""Full re-reads after a fast motor frame whose F3 position line was unreadable, before a walk fails."""
+
+UNVERIFIED_SNEAK_REASONS: tuple[str | None, ...] = ("sneak:lava_unverified", "sneak:floor_unverified", "sneak:hazards_unknown")
+"""Sneak reasons that are about what has not been seen (not a confirmed edge, lava or a caller's wish)."""
+
+
+def _edges_near(mc: MotorContext, pos: Vec3, now: float, deep_limit: int) -> bool:
+    """Confirmed drops within the edge margin, other than landings this walk may drop onto."""
+    mem = memory(mc)
+    level = math.floor(pos.y + 1e-3)
+    ttl = mc.config.hazard_memory_ticks
+    return any(not mem.deep_floor_ok(c, level, deep_limit, now, ttl) for c in mem.drop_near(pos, mc.risk.edge_sneak_margin_blocks, now, ttl))
+
+
+def _step_down_ahead(mc: MotorContext, pos: Vec3, heading: float, now: float, drop_limit: int, deep_limit: int | None = None) -> bool:
+    """The column right ahead holds F3-confirmed floor one to ``drop_limit`` blocks below the feet
+    level's floor (a step down, not a drop), or a fluid-free landing down to ``deep_limit``. A step
+    down of ``FALL_CARRY_MIN_DEPTH`` or more also needs its landing confirmed where the fall carries
+    the player (:func:`~rsg.motor.hazards.path_support`), else the sneak stays on at the edge."""
+    mem = memory(mc)
+    y = math.radians(heading)
+    level = math.floor(pos.y + 1e-3)
+    ttl = mc.config.hazard_memory_ticks
+
+    def landing_ok(floor_y: int) -> bool:
+        if level - 1 - floor_y < FALL_CARRY_MIN_DEPTH:
+            return True
+        return path_support(mc, pos, heading, 0.8, now, drop_limit=drop_limit, deep_limit=deep_limit).blocker is None
+
+    for d in (0.0, 0.25, 0.5, 0.8):
+        col = (math.floor(pos.x - math.sin(y) * d), math.floor(pos.z + math.cos(y) * d))
+        if deep_limit is not None and deep_limit > drop_limit and mem.deep_floor_ok(col, level, deep_limit, now, ttl):
+            return landing_ok(mem.deep_clear[col][0])
+        e = mem.floor.get(col)
+        fresh = e is not None and mem._fresh(e[1], now, ttl)
+        if fresh and level - 1 - drop_limit <= e[0] <= level - 2:
+            return landing_ok(e[0])
+        if not (fresh and e[0] == level - 1):
+            # an unconfirmed (or deeper) column comes first, the one under the centre included: the
+            # step down lies beyond it. Live T1 2026-10-06 trial 07 / sim: the centre already over a
+            # 1x1 cave opening on the line (the hitbox on its rim), its far wall read as a step down
+            # 0.8 blocks ahead; the sneak was released and the player fell 7 blocks
+            return False
+    return False
+
+
+def _probe_pitch(mc: MotorContext, pos: Vec3, column: tuple[int, int] | None, heading: float, lead: float, base: float, *, cap: float = 89.0, drop: int = 0) -> float:
+    """The pitch at which the F3 probe (the crosshair ray) meets the floor top at the middle of
+    ``column`` (the first unconfirmed floor column), seen from where the eye will be once the look
+    lands (``lead`` blocks further along ``heading``: the motion during the input latency and the
+    cycle). Never shallower than ``base``, never steeper than ``walk_probe_max_pitch_deg``.
+    ``drop``: the column lies past a deep step down's edge, its floor expected that many blocks
+    below the feet level's (:class:`~rsg.motor.hazards.PathSupport`); it is aimed that deep, as
+    steep as ``walk_edge_probe_pitch_deg`` (a landing below a ledge is only seen from its rim)."""
+    eh = mc.facts.eye_height_for(mc.sneak_held) + max(0, int(drop))
+    if column is None:
+        return base
+    y = math.radians(heading)
+    ex, ez = pos.x - math.sin(y) * lead, pos.z + math.cos(y) * lead
+    gd = max(0.45, math.hypot(column[0] + 0.5 - ex, column[1] + 0.5 - ez) - 0.15)
+    steepest = mc.config.walk_edge_probe_pitch_deg if drop > 0 else min(cap, mc.config.walk_probe_max_pitch_deg)
+    return max(base, min(steepest, math.degrees(math.atan2(eh, gd))))
+
+
+def _swimming(mc: MotorContext, s: Snapshot) -> bool:
+    hud = s.hud
+    swim = bool(hud.underwater) if hud is not None and hud.underwater is not None else False
+    if hud is not None and hud.air is not None and hud.air < mc.facts.max_air_bubbles:
+        swim = True  # bubbles below full: the head is in water even when the overlay flag is unread (live S1 2026-10-06)
+    return swim
+
+
+async def _capture_motor(mc: MotorContext) -> Snapshot:
+    """A fast motor capture (F3 + hazards), re-read on the full path when its position is unreadable."""
+    s2 = await mc.snap_motor(F3, HAZARDS)
+    for _ in range(FAST_READ_RETRIES):
+        if s2.position is not None:
+            break
+        # one fast frame without a readable position line is not a lost overlay (live W1 2026-10-06:
+        # 10 of 70 walks ended motor.f3_unreadable on a single fast read while the full reads around
+        # it read the position): read again (the full path) before giving up
+        s2 = await mc.snap(F3, HAZARDS)
+    return s2
+
+
+async def _advance(mc: MotorContext, s: Snapshot, clock: Any, t_prev: float, cycle_ticks: float, *, poll: int, held: bool) -> tuple[Snapshot, float, float, float]:
+    """Let at least ``poll`` ticks pass since the last capture (a slow capture already used them),
+    then capture. Returns (snapshot, its tick, the cycle-length EMA, the measured speed)."""
+    if poll > 0:
+        try:
+            elapsed = float(clock.igt_ticks()) - t_prev
+        except Exception:  # noqa: BLE001
+            elapsed = 0.0
+        if elapsed < poll:
+            await mc.wait(max(1, int(math.ceil(poll - elapsed))))
+    prev_pos = s.position
+    s2 = await _capture_motor(mc)
+    t = _tick(s2, clock)
+    if poll > 0 and t - t_prev < 0.5:
+        # no tick since the previous capture: the snapshot's tick lags the live clock (perception
+        # lag: the elapsed time above was measured across two clocks and never waited), so nothing
+        # moved. Wait the poll on the live clock and read again: a walk loop never spins without
+        # game time passing (threat sweep, lag 2-6 ticks: 3000 cycles in 3 ticks, motor.no_progress
+        # on every 1-block walk; DEBT P0-2 b, 2026-10-07)
+        await mc.wait(poll)
+        s2 = await _capture_motor(mc)
+        t = _tick(s2, clock)
+    dt = max(1e-6, t - t_prev)
+    cyc = 0.7 * cycle_ticks + 0.3 * dt if dt >= 0.5 else cycle_ticks
+    v = horizontal_distance(prev_pos, s2.position) / dt if (held and prev_pos is not None and s2.position is not None and dt >= 0.5) else 0.0
+    return s2, t, cyc, v
+
+
+def _after_step(mc: MotorContext, s: Snapshot, pos: Vec3, start: Vec3, start_health: float | None, trace: GaitTrace, *, fall_limit: int | None = None) -> Vec3:
+    """Safety checks on a fresh snapshot (position, death, damage, a fall deeper than the walk's
+    drop limit); returns the new position."""
+    new = s.position
+    if new is None:
+        raise fail("motor.f3_unreadable", "position unknown while walking")
+    if s.dead:
+        raise fail("core.death", "died while walking")
+    if start_health is not None and s.health is not None and start_health - s.health >= mc.risk.alarm_health_drop_hp:
+        raise fail("motor.took_damage", f"health {start_health:g} -> {s.health:g}", evidence=keep([s.hud_evidence("health dropped")]), partial=True)
+    if pos.y - new.y > max(mc.risk.max_voluntary_drop_blocks, fall_limit or 0) + 0.5:
+        raise fail("motor.fell", f"dropped {pos.y - new.y:.1f} blocks", evidence=keep([s.f3_evidence("fell")]), partial=True)
+    trace.blocks += horizontal_distance(pos, new)
+    return new
+
+
+def _sneak_reason(hz: HazardAssessment, forced: bool | None, fine: bool) -> str:
+    """Why a walk chunk sneaked (first reason wins): the trace's gait counts."""
+    if forced:
+        return "sneak:caller"
+    if hz.lava_near or hz.lava_ahead:
+        return "sneak:lava_seen"
+    if not hz.hazards_known and hz.lava_unverified:
+        return "sneak:lava_unverified"
+    if not hz.hazards_known and hz.edge_unverified:
+        return "sneak:floor_unverified"
+    if not hz.hazards_known:
+        return "sneak:hazards_unknown"
+    if hz.near_edge:
+        return "sneak:edge_seen"
+    if fine:
+        return "sneak:final_approach"
+    return "sneak:other"
 
 
 async def center(mc: MotorContext, cell: BlockPos | None = None, tol: float | None = None) -> MotorResult:
@@ -282,14 +915,20 @@ async def center(mc: MotorContext, cell: BlockPos | None = None, tol: float | No
 # --- digging helpers ----------------------------------------------------------------------------------------------------
 
 
-async def ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None = None, evidence: list | None = None) -> None:
-    """Make ``cell`` passable: break it if solid, refuse lava, stop on exposed lava."""
+async def ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None = None, evidence: list | None = None, stop_on_water: bool = False) -> None:
+    """Make ``cell`` passable: break it if solid, refuse lava, stop on exposed lava.
+
+    ``stop_on_water``: water in the cell (F3 targets a fluid in it, a source or flowing), or water read
+    in it once broken, stops with ``motor.water_ahead`` instead of counting as passable (a staircase
+    must not dig into a flooded channel: live S1b 2026-10-07, the descent got trapped in flowing water)."""
     probe = await probe_cell(mc, cell)
     if probe.state is CellState.UNKNOWN:
         raise fail("motor.f3_unreadable", f"cannot probe {cell}")
     if probe.state is CellState.FLUID:
         if probe.block_id is not None and "lava" in probe.block_id:
             raise fail("motor.lava_ahead", f"lava in {cell}", data={"lava": [(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5)]})
+        if stop_on_water and probe.block_id is not None and "water" in probe.block_id:
+            raise fail("motor.water_ahead", f"{probe.block_id} in {cell}", data={"water": [(cell.x, cell.y, cell.z)]})
         return
     if probe.state is CellState.EMPTY:
         return
@@ -305,15 +944,23 @@ async def ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None = N
         raise fail("motor.lava_exposed", f"breaking {cell} exposed lava", evidence=r.evidence, data={"lava": r.data.get("lava")})
     if exposed is None:
         raise fail("motor.hazards_unreadable", f"broke {cell} but the hazard channel is unknown: exposed lava cannot be ruled out", evidence=r.evidence)
+    fluid = r.data.get("fluid")
+    if stop_on_water and fluid and "water" in str(fluid):
+        raise fail("motor.water_ahead", f"breaking {cell} let {fluid} in", evidence=r.evidence, data={"water": [(cell.x, cell.y, cell.z)]})
 
 
 async def _solid(mc: MotorContext, cell: BlockPos, *, top: bool = True) -> CellState:
     """Probe ``cell`` through its top face centre (what the feet would stand on)."""
+    return (await _floor_probe(mc, cell, top=top)).state
+
+
+async def _floor_probe(mc: MotorContext, cell: BlockPos, *, top: bool = True) -> CellProbe:
+    """:func:`_solid` keeping the probe (its snapshot's F3 targeted fluid shows water the ray crossed)."""
     point = Vec3(cell.x + 0.5, cell.y + 0.98, cell.z + 0.5) if top else None
     p = await probe_cell(mc, cell, point)
     if p.state is CellState.FLUID and p.block_id and "lava" in p.block_id:
         raise fail("motor.lava_ahead", f"lava in {cell}")
-    return p.state
+    return p
 
 
 async def _feet(mc: MotorContext) -> tuple[Snapshot, Vec3, BlockPos]:
@@ -359,7 +1006,7 @@ async def staircase_down(mc: MotorContext, target_y: int, heading: Heading | str
     Each step clears the front column (head, feet, one below), checks the block two below
     the front (the next floor) is solid, and steps down. Stops with ``motor.opening_found``
     when the next floor is air (a cave or structure), ``motor.lava_exposed`` / ``lava_ahead``
-    on lava, ``motor.hazards_unreadable`` when a break's lava check could not be made, and
+    on lava, ``motor.water_ahead`` on water in the front column (still or flowing, or let in by a break), ``motor.hazards_unreadable`` when a break's lava check could not be made, and
     ``motor.unbreakable`` at bedrock. In the Nether the target stays above the lava-sea
     clearance (``motor.below_lava_sea``); in the End no step leaves the pillar ring outward.
     """
@@ -379,8 +1026,14 @@ async def staircase_down(mc: MotorContext, target_y: int, heading: Heading | str
             front = h.step(here)
             refuse_outside_ring(mc, s, (here.x + 0.5, here.z + 0.5), (front.x + 0.5, front.z + 0.5), allow=allow_outside_ring)
             for dy in (1, 0, -1):
-                await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence)
-            floor_state = await _solid(mc, front.offset(0, -2, 0))
+                await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence, stop_on_water=True)
+            floor = await _floor_probe(mc, front.offset(0, -2, 0))
+            tf = floor.snapshot.targeted_fluid if floor.snapshot is not None else None
+            if tf is not None and "water" in tf[1] and tf[0] in {front.offset(0, dy, 0) for dy in (1, 0, -1, -2)}:
+                # the look at the next floor crosses the cleared column: water let in by the breaks
+                # (it flows in a few ticks after a cell is opened) shows here at no extra look
+                raise fail("motor.water_ahead", f"{tf[1]} in {tf[0]} (flowed into the cleared column)", data={"water": [(tf[0].x, tf[0].y, tf[0].z)]})
+            floor_state = floor.state
             if floor_state is CellState.EMPTY:
                 raise fail("motor.opening_found", f"air below {front.offset(0, -1, 0)}", data={"opening": (front.x, front.y - 2, front.z)})
             if floor_state is not CellState.SOLID:
@@ -574,10 +1227,8 @@ async def sneak_bridge(mc: MotorContext, heading: Heading | str | float, n: int,
     s, pos, here = await _feet(mc)
     s = await mc.snap(F3, HAZARDS)
     pos = s.position or pos
-    if not allow_over_lava and not s.hazards_known:
-        raise fail("motor.hazards_unreadable", "lava next to the bridge cannot be ruled out")
-    if not allow_over_lava and lava_near(mc, s, pos):
-        raise fail("motor.refused_over_lava", "lava within the margin (gate.nether.walled_crossings)")
+    if not allow_over_lava:
+        s = await _bridge_lava_check(mc, s, pos, stepping=False)
     r = await center(mc, here)
     if not r.ok:
         return r
@@ -593,10 +1244,11 @@ async def sneak_bridge(mc: MotorContext, heading: Heading | str | float, n: int,
         for _ in range(n):
             mc.check_cancel()
             s = await mc.snap(F3, HAZARDS)
-            if not allow_over_lava and not s.hazards_known:
-                raise fail("motor.hazards_unreadable", "lava next to the bridge cannot be ruled out", evidence=keep(evidence), partial=placed > 0)
-            if s.position is not None and not allow_over_lava and lava_near(mc, s, s.position):
-                raise fail("motor.refused_over_lava", "lava within the margin", evidence=keep(evidence), partial=placed > 0)
+            if not allow_over_lava:
+                try:
+                    s = await _bridge_lava_check(mc, s, s.position, stepping=False)
+                except MotorAbort as abort:
+                    raise MotorAbort(abort.result.model_copy(update={"evidence": tuple(keep(evidence)) + abort.result.evidence, "partial": placed > 0}))
             if stop_at_ground:
                 nxt = h.step(support)
                 if (await _solid(mc, nxt)) is CellState.SOLID:
@@ -664,6 +1316,25 @@ async def sneak_bridge(mc: MotorContext, heading: Heading | str | float, n: int,
         await look_to(mc, Facing(s.facing.yaw, mc.config.end_walk_pitch_deg), tol_deg=2.0, stepping=False)
         s = await mc.snap(F3)
     return MotorResult.success(keep(evidence), data={"placed": placed, "reached": reached, "last_block": (support.x, support.y, support.z), "position": (s.position.x, s.position.y, s.position.z) if s.position else None})
+
+
+async def _bridge_lava_check(mc: MotorContext, s: Snapshot, pos: Vec3 | None, *, stepping: bool | None) -> Snapshot:
+    """No lava within the lava margin of the feet, and (a view-limited reading) every column
+    there verified, looking around first if needed (``gate.nether.walled_crossings``)."""
+    if pos is None:
+        if s.hazards_known:
+            return s  # a whole-range reading with no lava to place: nothing to check against
+        raise fail("motor.hazards_unreadable", "lava next to the bridge cannot be ruled out (position unknown)")
+    margin = mc.risk.lava_avoid_margin_blocks
+    chk = lava_check(mc, s, pos, margin)
+    if chk.readable and not chk.complete and chk.unverified and not chk.lava and not chk.lava_unlocated:
+        s = await survey_lava(mc, s, pos, margin, stepping=stepping)
+        chk = lava_check(mc, s, pos, margin)
+    if chk.lava or chk.lava_unlocated:
+        raise fail("motor.refused_over_lava", f"lava within the margin (gate.nether.walled_crossings): {chk.describe()}")
+    if not chk.readable or chk.unverified:
+        raise fail("motor.hazards_unreadable", f"lava next to the bridge cannot be ruled out: {chk.describe()}")
+    return s
 
 
 def _low_near_face_point(mc: MotorContext, snap: Snapshot, cell: BlockPos, h: Heading) -> Vec3 | None:

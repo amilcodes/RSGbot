@@ -164,7 +164,7 @@ def classify_cause(
     lava = [h.position.distance(death_pos) for h in hazards if h.kind is HazardKind.LAVA and h.position is not None]
     if any(d <= lava_radius for d in lava):
         return DeathCause.LAVA, "hazards"
-    if any(s.key in LAVA_SUBTITLE_KEYS for s in subtitles) and any(d <= subtitle_lava_radius for d in lava):
+    if any(s.matches_key(k) for s in subtitles for k in LAVA_SUBTITLE_KEYS) and any(d <= subtitle_lava_radius for d in lava):
         return DeathCause.LAVA, "hazards+subtitles"
     return DeathCause.UNKNOWN, "unknown"
 

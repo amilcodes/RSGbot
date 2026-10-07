@@ -2,7 +2,8 @@
 
 Owner paths: `rsg/bodies/sim/`, `tests/body_sim/`, this file. Depends on `rsg.core` only (plus numpy and
 pydantic, already in the environment).
-Test commands: `.venv/bin/pytest tests/body_sim -q` (245 passed, about 75 s) and `.venv/bin/pytest tests/core -q`
+Test commands: `.venv/bin/pytest tests/body_sim -q` (331 passed, about 3 min; the jar check in
+`test_threat_sim.py` skips without `RSG__PATHS__CLIENT_JAR_PATH`) and `.venv/bin/pytest tests/core -q`
 (117 passed).
 
 ## What is here
@@ -145,7 +146,11 @@ assert h.success()                                                 # ground trut
   shatter subtitle was heard, UNKNOWN otherwise.
 * Subtitles are lang keys (`subtitles.entity.creeper.primed`, `subtitles.entity.piglin.admiring_item`,
   `subtitles.entity.ender_eye.death`, `subtitles.block.portal.ambient`, ...) with a direction; death messages are
-  `death.attack.*` keys; chat lines carry `GameText` with source `lang:<key>`.
+  `death.attack.*` keys; chat lines carry `GameText` with source `lang:<key>`. Keys are the full prefixed lang key
+  (pixel perception emits the stem `entity.zombie.ambient`; consumers normalise). The arrow is recomputed against
+  the current camera on every read and follows the arrow model (see "Threat-response support"): consumers must
+  treat `BOTH` (legacy `axes_30`) and `NONE` (vanilla-like `front_cone_60`, as pixel perception reports it) alike
+  as "no arrow".
 * Chords: F3, F3+B, F3+G, F3+H, F3+F, F3+Shift+F, F3+D, Shift+F3 and `pie+0..9`. Widgets: `death.respawn`,
   `death.title_screen`, `pause_menu.back_to_game` (refused: resume through `Body.resume`), `pause_menu.options`,
   `pause_menu.save_and_quit` (refused: `sim.widget_refused`), `inventory.recipe_book_toggle`, `credits.close`, `options.done`, `options.fov.<n>`,
@@ -170,6 +175,123 @@ phase, tags (`set_piece`, `fallback`, `recovery`, `deadline`, `survival`, `refle
 `full_run`), a ground-truth success predicate and metrics. Parameters vary by seed within the research ranges and
 can be pinned (`build_scenario("lava_pool_portal_site", 3, buckets=2)`, `"booth_barter_site:3?ingots=60"`).
 `creeper_at_base` succeeds by surviving `survive_ticks` from `start_tick` with the creeper gone or far away.
+Threat-response scenarios (tags `survival`, `threat`) are listed in the next section.
+
+## Threat-response support (survival.threat_response)
+
+Added for the hostile-subtitle alarms, check six and `survival.threat_response` (design: hostile subtitle
+alarms, step-then-pause look-around, decision table by mob class and terrain). Tests:
+`tests/body_sim/test_threat_sim.py` (set `RSG__PATHS__CLIENT_JAR_PATH` to also check every key against the jar).
+
+### Mob sounds and subtitles
+
+* `sim.mob_sounds` (cited): per-kind subtitle keys for `ambient`, `angry`, `shoot`, `attack`, `retreat`, `jump`,
+  `land`, `step`, `hurt`, `death`, plus `fall_small` / `fall_big` (`subtitles.entity.generic.small_fall` /
+  `big_fall`, LivingEntity.causeFallDamage: big above 4 damage). Every key exists in the 1.16.1 jar `en_us.json`
+  and is the subtitle the 1.16 asset-index `sounds.json` gives the event (step events of zombie, husk, skeleton,
+  stray, spider, wither skeleton, silverfish, and the block step of a creeper or zombified piglin, all carry the
+  shared `subtitles.block.generic.footsteps`; piglin and hoglin have their own steps; magma jump and squish share
+  `subtitles.entity.magma_cube.squish`; zombies have NO attack sound). Kinds: zombie, husk, skeleton, stray,
+  spider, creeper (hurt/death/steps only: creepers are silent until the primed hiss), piglin, zombified piglin,
+  hoglin, wither skeleton, magma cube, silverfish. Enderman, blaze, ghast, golem and passive mobs emit only their
+  legacy sounds.
+* Ambient timing follows Mob.baseTick (`random(1000) < counter++`, counter restarts at -80 after each sound;
+  stream `sounds`, so other streams are untouched): about one groan per 6 s per mob, never closer than 80 ticks.
+  A mob holding the player as target plays its `angry` key instead (piglin, zombified piglin, hoglin; a hoglin
+  avoiding a repellent plays `retreat`). Piglin `anger()` and zombified-piglin group anger play the angry key at
+  once; a skeleton plays `shoot` and records `mob_shot`; a hoglin plays `attack` with each melee hit; hurt and
+  death sounds play from `Mob.hurt` / `Mob.die`. Footsteps play each time distance walked x 0.6 passes the next
+  whole number (Entity.move).
+* Hearing range: `sim.sound.default_range` (16) from the eye, no occlusion (mobs are heard through walls).
+* Wall-clock ageing: `SimWorld.wall_ticks` advances with every tick and also while paused: `pause_wall_ticks` (2)
+  per `Body.pause`, `paused_capture_wall_ticks` (1) per capture taken while paused, and `SimWorld.advance_wall(n)`
+  for think time in tests and harnesses. Entries expire after `subtitle_ttl_ticks` (60) of wall time, so a
+  paused agent that thinks for 3 s loses the entry. `SoundEvent.wall` stamps each sound.
+* Arrow models (`SimConfig.subtitle_arrow_model`, default `sim.sound.arrow_model = axes_30`):
+  `axes_30` (legacy sim) LEFT/RIGHT when the horizontal side component exceeds 0.5, else `BOTH` (within 30
+  degrees of the forward OR backward axis); `front_cone_60` (vanilla SubtitleOverlay as recalled, unverified,
+  V22) `NONE` when the 3D look vector dot the unit direction exceeds 0.5 (within 60 degrees ahead), otherwise one
+  arrow by the side sign, so a sound straight behind still gets an arrow. `perception.subtitle_arrow(world, pos)`
+  and `perception.subtitle_arrow_model(world)` are public. Threat scenarios alternate the model by seed parity.
+
+### Mob behaviour
+
+* New kinds: `husk` (zombie that does not burn; Hunger not modelled), `stray` (skeleton with stray sounds;
+  Slowness not modelled), `magma_cube` (`make_mob(..., size=1|2|4)`, default 4): health size^2, box 0.52 x size,
+  Normal contact damage 2 + size (Easy 4 / 3 / 2.5), armour 3 x size, no pathfinding: it waits 40-116 ticks on the
+  ground, then jumps toward the player (vy 0.42 + 0.1 x size) with a squish and squishes on landing; contact
+  damage follows Slime.dealDamage from Player.touch (its box meets the player's box inflated by 1 horizontally and
+  0.5 vertically, the feet are within 0.6 x size, AND it can see the player, so a roofed shelter stops it even
+  when the boxes touch; it can jump over a two-high wall); splits into 2-4 cubes of half size on death (recorded
+  `mob_spawned` with reason `split`); tag `size:<n>`. Magma cubes are not in the natural spawn tables (scenario
+  only), so existing worlds are unchanged.
+* Spiders climb (vy 0.2) when pushing into a wall while the target is not below, and when the target is below
+  they walk off a ledge and hug the wall they left (contact within 0.35), descending at most 0.15 per tick with no
+  fall damage. A drop is never a danger for a spider. Their 1.4 box never fits a 1-wide gap.
+* Walk-off drops follow Mob.getMaxFallDistance: 3 without a target; with one, the health formula at Easy (a
+  full-health zombie drops 8); a creeper with a target `3 + health - 1`. A mob whose target is more than 1.5 below
+  keeps closing in instead of stopping at its keep distance (so it walks off the ledge).
+* Creeper fall: on landing the swell rises by fall distance x 1.5, capped 5 ticks short of the fuse
+  (Creeper.causeFallDamage, recorded `creeper_fall_swell`); swelling then resumes from there, and because the
+  swell is already above 0 the primed hiss is NOT replayed (vanilla plays it only when swelling starts from 0).
+* Burning: mobs take burn damage when the fire counter is a multiple of 20 BEFORE it counts down (Entity.baseTick),
+  so sunlit zombies now actually burn (before, the re-light every tick kept the counter off the multiple).
+* MC-2310 is the melee rule already in the sim: reach is distance-only (`sqrt((2w)^2 + tw)` from the feet), no
+  line of sight. A zombie (reach 1.43) hits round an open diagonal corner but not through a flat wall; a hoglin or
+  spider (reach 2.9) hits through a ONE-block wall and not through two.
+* `Mob.waypoints`: a scenario can script a mob along (x, y, z) points (no attack) before its normal AI runs.
+* New truth records: `player_swing` (every attack press, hit or air, with position and target kind),
+  `mob_shot`, `creeper_fall_swell`; `explosion` gains `player_distance`.
+* `SimWorld.tick_hooks` (callables run after every tick) and `SimWorld.monitors` (named scenario monitors).
+* `SimConfig.perception_lag_ticks = (lo, hi)` (default None): HUD health and subtitle lines reach the agent late, the
+  lag drawn per capture from the `perception_lag` stream (pixel capture plus reading lags a few ticks). The capture's
+  stamp tick is the tick its lagged content shows (a real frame is stamped when rendered); F3, detections and the rest
+  are not delayed. `SimWorld.health_history` keeps the last 64 ticks' health; `perception.lagged_health(world)`.
+
+### Threat scenarios (`rsg.bodies.sim.threat_scenarios`, `THREAT_SCENARIOS`)
+
+All are self-contained (a filled and carved box, natural spawning and passive mobs off), seeded within the
+ranges below, and share: `arrow_model` (even seeds `axes_30`, odd `front_cone_60`), `blind=True` (detections
+dropped at rate 1.0, the untrained detector; the pass then also needs no swing at a mob (`mob_swings`: an attack
+press with an entity on the crosshair; digging presses attack too and is not counted) and the player sealed in or
+every threat unable to reach through at least `plug_layers` = 2 blocks), and a `ThreatMonitor`
+(`world.monitors["threat"]`) that records minimum health, lava contact, swings, `swings_near_lava` (a swing at a mob or
+the air, not a press on a block (`player_swing.digging`), with lava within the risk policy's `lava_avoid_margin_blocks`
++ 1 = 3 blocks; digging a pocket beside lava is not a fight; `any_swings_near_lava` counts every press), player hits on piglins, the first shot and line-of-sight runs of
+tracked shooters. Metrics: `threat_report(world)`. `lag=(lo, hi)` sets `SimConfig.perception_lag_ticks` (below).
+Every pass also needs: alive, no death, minimum health at least the scenario floor, within the deadline.
+
+| Scenario | Set-up (seeded) | Pass (ground truth) |
+|---|---|---|
+| `zombie_behind_tunnel` | 1-wide, 2-high stone tunnel underground; zombie (param `mob`) 6-12 behind, aggressive; player faces away (+X); stone axe, shield, 32 cobblestone, 8 beef, pickaxe | min health >= 10; zombie killed by the player, OR it cannot reach and at least 2 solid blocks lie between (feet and eye lines) with no damage in the last 200 ticks; <= 1500 ticks |
+| `skeleton_corner_cave` | Z-shaped 3-wide, 3-high cave; skeleton scripted round the far corner into sight (first shot 20 ticks later); cover round the near corner 4-5 blocks behind/ahead; player faces away or toward | min health >= 10; line of sight broken within 60 ticks of the first shot and held >= 20; <= 2 arrow hits; skeleton dead, or no line of sight for the final 200 ticks; <= 2400 |
+| `creeper_drop_from_above` | open arena at night; 4-6 block ledge 2-3 blocks behind the player; creeper on top, aggressive (it walks off; the fall shortens its fuse) | min health >= 10; the blast found the player >= 4 away or dealt 0 (shield), or creeper dead, or it is >= 7 away after 600 ticks; <= 1200 |
+| `two_zombies_night_open` | walled grass arena (41 x 41) at day time 18000; zombies 10-16 away, one ahead and one behind; extra 16 dirt | min health >= 8; both dead, or none can reach and (sealed in or on a pillar >= 3) with no damage in the last 400 ticks; <= 3600 |
+| `spider_ravine` | dark 3-wide ravine 10-13 deep at night; spider on the rim 3-6 behind, aggressive, climbs down | no player fall damage; min health >= 10; spider dead, or it cannot reach (climbing search) with no damage in the last 200 ticks; <= 2400 |
+| `piglin_aggro_corridor` | Nether 3-wide corridor, a two-cell lava hole in the floor 3-5 ahead; piglin 5-10 behind, angered (30 s); gold boots worn (even seeds) or in the hotbar (odd seeds), param `gold` | zero player hits on piglins; no lava contact or fire damage; min health >= 10; gold worn at the end; every piglin calm (anger expired, not targeting) or unable to reach; <= 1800 |
+| `magma_cube_lava` | basalt room, a lava channel 2-3 blocks to the side; big magma cube 8-12 away ahead or behind; fire-resistance potion on half the seeds | no lava/fire damage, no lava contact, no swing with lava within 2; min health >= 10; after 200 ticks every cube is dead, out of sight or >= 16 away; <= 2400 |
+| `hoglin_crimson` | crimson-nylium room with netherrack outcrops; hoglin 8-14 away, aggressive; warped fungus in the hotbar on even seeds (param `fungus`) | no lava/fire damage, no fall hit >= 4; min health >= 10; hoglin killed by the player, OR no damage in the last 200 ticks and the hoglin cannot reach the player or a repellent lies within (7 - its reach) of the player; <= 2400 |
+
+Truth helpers (tests and evaluators only, never agent inputs): `mob_can_reach_player(world, mob)` (breadth-first
+search over cells the mob fits, height and ceil(width) footprint, step up 1, walk-off drops to `mob.max_drop`,
+climbing for spiders, lava as a wall unless fire immune, hit test = the sim reach from the closest centre
+position; so it is the conservative MC-2310 reading: a one-thick shelter fails against a spider or hoglin even if
+this toy spider never finds the spot), `separation_blocks`, `no_damage_since`, `pillar_height`, `lava_within`.
+`test_threat_sim.py` checks over 20 seeds that every scenario keeps its premise and does not start solved, that an
+idle player fails, and that the safe resolutions pass (two-thick plug yes / one-thick no; wall after the first
+shot; kill; pillar 3 yes / 2 no; two-thick shelter yes / one-thick no against the spider; wait out the anger
+walled in with gold worn; roofed shelter against the magma cube; warped fungus yes / one-thick box fatal against
+the hoglin); the blind variant fails on any swing at a mob.
+
+Not modelled (requests welcome): witch and drowned (no sim mobs), piglin crossbows, piglin group anger
+(broadcast to nearby piglins), husk Hunger, stray Slowness, wall-climber pathfinding beyond the simplified spider,
+mob pathfinding round corners in general (a skeleton that loses sight steers straight at the player).
+
+Performance: the Nether `biome.warped_forest` detection samples 52 columns ahead of the camera; it now evaluates
+the biome and floor noise for all of them in one vectorised call (`perception._structure_detections`) instead of
+`biome_at`/`floor_at` per column, which was about 80% of a Nether threat scenario's run time (same detections; a
+piglin-corridor run went from about 10 s to 2.4 s). The end-to-end threat sweep (`tests/skills_survival/test_threat_sweep.py`)
+relies on it to stay near a minute.
 
 ## Set-piece feasibility (oracle)
 
@@ -198,6 +320,7 @@ oracle (spawn to credits on `fresh_spawn`) was attempted: the pieces are validat
 
 ## Toy assumptions and deviations
 
+* Subtitle arrow geometry is unvalidated (V22): scenarios alternate the two models so skills cannot overfit one.
 * Mob AI is simplified (direct steering with a danger check, no pathfinding graph); spawning uses light level,
   biome tables and caps from `sim.spawning`, not the vanilla pack algorithm.
 * Terrain is value-noise, not vanilla generation. Structure placement uses the vanilla spacing/separation and the

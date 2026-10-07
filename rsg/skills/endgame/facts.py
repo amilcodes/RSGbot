@@ -22,6 +22,7 @@ from typing import Any
 from rsg.core.errors import FactNotFound, NotConfigured
 from rsg.core.knowledge import FactBase, FactLookup
 from rsg.core.units import Vec3
+from rsg.core.version import TICKS_PER_SECOND
 from rsg.motor.facts import MotorFacts
 
 ENDGAME_FACTS_PATH = Path(__file__).resolve().parent / "data" / "endgame_facts.yaml"
@@ -99,6 +100,11 @@ class EndgameFacts:
         return self.num("eye.sink_distance_blocks")
 
     @property
+    def eye_flight_distance(self) -> float:
+        """Horizontal flight of a thrown eye before it hovers (where a dropped eye lies)."""
+        return self.num("eye.flight_distance_blocks")
+
+    @property
     def shatter_chance(self) -> float:
         return self.num("eye.shatter_chance")
 
@@ -145,6 +151,11 @@ class EndgameFacts:
         return str(self.mapping("end.platform").get("facing", "west"))
 
     @property
+    def platform_half_width(self) -> float:
+        """Blocks from the arrival platform's centre column to its edge column (5x5: 2)."""
+        return self.num("end.platform_half_width_blocks")
+
+    @property
     def ring_radius(self) -> float:
         return float(self.mapping("end.pillars")["ring_radius"])
 
@@ -155,6 +166,11 @@ class EndgameFacts:
     @property
     def caged_tops(self) -> tuple[int, ...]:
         return tuple(int(v) for v in self.mapping("end.pillars")["caged_tops_y"])
+
+    @property
+    def pillar_top_max(self) -> int:
+        """The tallest spike's top block y (fact ``end.pillar_top_y``)."""
+        return int(self.mapping("end.pillar_top_y")["max"])
 
     @property
     def pillar_centres(self) -> list[tuple[float, float]]:
@@ -186,6 +202,17 @@ class EndgameFacts:
     @property
     def crystal_heal_range(self) -> float:
         return float(self.mapping("dragon.crystal_heal")["range_blocks"])
+
+    # -- the player ----------------------------------------------------------------------------------
+    @property
+    def max_health(self) -> float:
+        """Full health (fact ``player.max_health``)."""
+        return self.num("player.max_health")
+
+    @property
+    def eye_height(self) -> float:
+        """Standing eye height (motor fact ``player.eye_height``)."""
+        return float(self.motor.eye_height)
 
     # -- the dragon ----------------------------------------------------------------------------------
     @property
@@ -253,6 +280,11 @@ class EndgameFacts:
     @property
     def axe_cooldown_s(self) -> float:
         return self.num("axe.stone.cooldown_s")
+
+    @property
+    def axe_cooldown_ticks(self) -> float:
+        """The stone axe's attack cooldown in game ticks (fact seconds times the core tick rate)."""
+        return self.axe_cooldown_s * TICKS_PER_SECOND
 
     @property
     def silverfish_health(self) -> float:

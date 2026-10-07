@@ -24,6 +24,13 @@ Behaviour summary (all deterministic given the world seed):
 * Ghast, wither skeleton, zombified piglin (group anger), hoglin (avoids warped fungus
   and portals), iron golem (cannot hit targets ``golem.cannot_attack_above`` higher),
   silverfish (call for help), passive animals.
+* Threat-response additions: husk (a zombie that does not burn), stray, magma cube
+  (sizes, jumps, Player.touch contact damage with line of sight, splitting), spiders that
+  climb and descend walls, a creeper whose fall shortens its fuse, targeted mobs that walk
+  off higher drops (``Mob.getMaxFallDistance``), scripted ``waypoints`` for scenario set-up,
+  and mob sounds from ``sim.mob_sounds`` (ambient on the vanilla timer, angry ambient while
+  targeting, shoot / attack / hurt / death, footsteps by distance walked). Melee reach stays
+  distance-only (MC-2310): a wide mob (hoglin, spider) still hits through a one-block wall.
 """
 
 import math
@@ -40,7 +47,7 @@ from .physics import AABB, has_collision, line_of_sight, move_entity
 if TYPE_CHECKING:  # pragma: no cover
     from .world import SimWorld
 
-__all__ = ["MOB_CLASSES", "Mob", "barter_stack", "make_mob"]
+__all__ = ["MOB_CLASSES", "Husk", "MagmaCube", "Mob", "Spider", "Stray", "barter_stack", "make_mob"]
 
 _FACT_HEALTH = {"blaze": "blaze.health", "silverfish": "silverfish.health", "iron_golem": "golem.health"}
 
@@ -82,6 +89,14 @@ class Mob(Entity):
         self.killed_by_player = False
         self.last_player_hit = -(10**9)
         self.lost_sight_ticks = 0
+        sounds = world.rules.table("mob_sounds")
+        self.sounds: dict[str, str] = dict(sounds["kinds"].get(kind, {}))
+        self.ambient_time = -int(sounds["ambient_interval_ticks"])
+        self.move_dist = 0.0
+        self.next_step = 1.0
+        # scenario scripting: walk these (x, y, z) points in order before the normal AI runs
+        self.waypoints: list[tuple[float, float, float]] = []
+        self.last_move: Any = None
 
     # -- perception helpers -------------------------------------------------------------------------------------
     def can_see_player(self, world: "SimWorld") -> bool:
@@ -118,7 +133,54 @@ class Mob(Entity):
             t.append("persistent")
         return tuple(t)
 
+    # -- sounds ------------------------------------------------------------------------------------------------------
+    def play(self, world: "SimWorld", slot: str) -> bool:
+        """Play this mob's ``slot`` sound (ambient, angry, shoot, attack, step, hurt, death ...)."""
+        key = self.sounds.get(slot)
+        if not key:
+            return False
+        world.play_sound(key, self.dim, self.pos)
+        return True
+
+    def targeting(self, world: "SimWorld") -> bool:
+        """Does the mob currently hold the player as its attack target (angry sounds)?"""
+        return bool(self.aggro or self.angry_ticks > 0)
+
+    def ambient_slot(self, world: "SimWorld") -> str:
+        """The ambient sound now: the angry one while targeting the player (piglin, hoglin ...)."""
+        return "angry" if "angry" in self.sounds and self.targeting(world) else "ambient"
+
+    def sound_tick(self, world: "SimWorld") -> None:
+        """Mob.baseTick ambient timer: play when random(divisor) < counter++, then restart."""
+        if "ambient" not in self.sounds and "angry" not in self.sounds:
+            return
+        cfg = world.rules.table("mob_sounds")
+        rng = world.rng.stream("sounds")
+        if rng.randrange(int(cfg["ambient_chance_divisor"])) < self.ambient_time:
+            self.ambient_time = -int(cfg["ambient_interval_ticks"])
+            self.play(world, self.ambient_slot(world))
+        else:
+            self.ambient_time += 1
+
+    def _step_sounds(self, world: "SimWorld", dx: float, dz: float) -> None:
+        if not self.on_ground or "step" not in self.sounds:
+            return
+        self.move_dist += math.hypot(dx, dz) * float(world.rules.table("mob_sounds")["step_distance_factor"])
+        if self.move_dist > self.next_step:
+            self.next_step = math.floor(self.move_dist) + 1
+            self.play(world, "step")
+
     # -- movement ----------------------------------------------------------------------------------------------------
+    def max_drop(self, world: "SimWorld") -> int:
+        """Mob.getMaxFallDistance: 3 without a target, more with one (health and difficulty)."""
+        mm = world.rules.mob_motion
+        if not self.targeting(world):
+            return int(mm["untargeted_max_drop"])
+        from .formula import compile_formula
+
+        f = mm["creeper_targeted_max_drop_formula"] if self.kind == "creeper" else mm["targeted_max_drop_formula"]
+        return int(compile_formula(str(f))(health=self.health, max_health=self.max_health, difficulty=float(mm["difficulty_id"])))
+
     def _danger_ahead(self, world: "SimWorld", nx: float, nz: float) -> bool:
         store = world.store(self.dim)
         reg = store.reg
@@ -128,7 +190,7 @@ class Mob(Entity):
             b = store.get(bx, by + dy, bz)
             if b == reg.LAVA or b == reg.FIRE or reg.defs[b].magma:
                 return not self.fire_immune
-        for drop in range(0, 4):
+        for drop in range(0, self.max_drop(world) + 1):
             if reg.SOLID[store.get(bx, by - 1 - drop, bz)] or reg.FLUID[store.get(bx, by - 1 - drop, bz)] == "water":
                 return False
         return True
@@ -146,6 +208,8 @@ class Mob(Entity):
             self.vx, self.vy, self.vz = dx / d3 * sp, dy / d3 * sp, dz / d3 * sp
             self.yaw = math.degrees(math.atan2(-dx, dz))
             return
+        if ty < self.y - 1.5:
+            keep = 0.0  # the target is below: keep closing in (walk off the ledge if the drop allows)
         if d <= keep + 0.05:
             self.vx = self.vz = 0.0
             return
@@ -173,27 +237,39 @@ class Mob(Entity):
         mm = world.rules.mob_motion
         self.vy -= float(mm["gravity"])
         res = move_entity(store, self.box(), self.vx, self.vy, self.vz, on_ground=self.on_ground, step_height=step)
+        self.last_move = res
         self.x += res.dx
         self.y += res.dy
         self.z += res.dz
         if res.dy < 0:
             self.fall_distance -= res.dy
         if res.on_ground:
+            landed_from = self.fall_distance
+            was_airborne = not self.on_ground
             dmg = world.rules.fall_damage(self.fall_distance)
             if dmg > 0:
+                # LivingEntity.causeFallDamage: hostile.big_fall above 4 damage, else small_fall
+                cfg = world.rules.table("mob_sounds")
+                world.play_sound(str(cfg["fall_big" if dmg > 4 else "fall_small"]), self.dim, self.pos)
                 self.hurt(world, dmg, DamageKind.FALL)
             self.fall_distance = 0.0
             self.vy = 0.0
+            if was_airborne and not self.removed:
+                self.on_land(world, landed_from)
         elif res.hit_ceiling:
             self.vy = 0.0
         else:
             self.vy *= float(mm["vertical_drag"])
         self.on_ground = res.on_ground
+        self._step_sounds(world, res.dx, res.dz)
         if res.hit_horizontal and self.on_ground and moving:
             # jump one block if the space above the obstacle is free
             if not has_collision(store, self.box().offset(self.vx * 2, 1.05, self.vz * 2)):
                 self.vy = float(mm["jump_velocity"])
                 self.on_ground = False
+
+    def on_land(self, world: "SimWorld", fall_distance: float) -> None:
+        """Called once when the mob touches down after being airborne."""
 
     # -- life -----------------------------------------------------------------------------------------------------------
     def tick(self, world: "SimWorld") -> None:
@@ -204,13 +280,26 @@ class Mob(Entity):
             self.attack_cd -= 1
         if self.angry_ticks > 0:
             self.angry_ticks -= 1
-            if self.angry_ticks == 0 and self.kind not in ("zombie", "skeleton", "spider", "creeper", "blaze", "ghast", "wither_skeleton", "silverfish", "hoglin"):
+            if self.angry_ticks == 0 and self.kind not in ("zombie", "husk", "skeleton", "stray", "spider", "creeper", "blaze", "ghast", "wither_skeleton", "silverfish", "hoglin", "magma_cube"):
                 self.aggro = False
         self.environment(world)
         if self.removed:
             return
-        self.ai(world)
+        self.sound_tick(world)
+        if self.waypoints:
+            self.follow_waypoints(world)
+        else:
+            self.ai(world)
         self.physics(world)
+
+    def follow_waypoints(self, world: "SimWorld") -> None:
+        """Scenario scripting: walk to the next waypoint (no attack) and drop it once reached."""
+        tx, ty, tz = self.waypoints[0]
+        if math.hypot(tx - self.x, tz - self.z) < 0.35:
+            self.waypoints.pop(0)
+            self.vx = self.vz = 0.0
+            return
+        self.steer(world, tx, ty, tz)
 
     def environment(self, world: "SimWorld") -> None:
         store = world.store(self.dim)
@@ -229,9 +318,11 @@ class Mob(Entity):
         if reg.FLUID[b] == "water":
             self.fire_ticks = 0
         if self.fire_ticks > 0:
-            self.fire_ticks -= 1
+            # Entity.baseTick: burn when the counter is a multiple of the interval, THEN count
+            # down (a sunlit undead re-lit to 8 s every tick keeps burning)
             if not self.fire_immune and self.fire_ticks % int(mm["burn_interval_ticks"]) == 0:
                 self.hurt(world, float(mm["burn_damage"]), DamageKind.ON_FIRE)
+            self.fire_ticks -= 1
         if self.y < world.void_y:
             self.remove(world)
 
@@ -327,6 +418,7 @@ class Mob(Entity):
         if self.health <= 0:
             self.die(world)
             return True
+        self.play(world, "hurt")
         self.on_survived_hit(world, by_player)
         return False
 
@@ -355,6 +447,7 @@ class Mob(Entity):
             return
         for st in self.drops(world):
             world.drop_item(self.dim, self.center(), st, pickup_delay=10)
+        self.play(world, "death")
         world.record("mob_killed", mob=self.kind, id=self.id, by_player=self.killed_by_player, dim=self.dim.value, pos=(round(self.x, 2), round(self.y, 2), round(self.z, 2)))
         self.remove(world)
 
@@ -363,12 +456,61 @@ class Zombie(Mob):
     pass
 
 
+class Husk(Zombie):
+    """A zombie that does not burn in daylight (``sim.mobs.husk.burns`` false)."""
+
+
 class Spider(Mob):
+    """Wall climber (WallClimberNavigation, simplified): pushing into a wall while the target
+    is not below makes it climb (``spider_climb_velocity``); with the target below it walks off
+    a ledge and hugs the wall it left, descending at most ``climb_max_descent`` per tick with no
+    fall damage. A drop is never a danger for it. Its 1.4 box never fits a 1-wide gap."""
+
+    WALL_CONTACT = 0.35  # blocks: a tick or two of overshoot past the ledge still counts as on the wall
+
     def ai(self, world: "SimWorld") -> None:
         if not self.aggro and self.dim is Dimension.OVERWORLD and world.light_at(self.dim, self.x, self.y + 0.5, self.z) > 11:
             self.idle(world)
             return
+        if self.aggro and not self.on_ground and self._target_below(world) and self.on_wall(world):
+            self.vx = self.vz = 0.0  # hug the wall on the way down
+            return
         super().ai(world)
+
+    def _target_below(self, world: "SimWorld") -> bool:
+        p = world.player
+        return p.alive and p.dim is self.dim and self.y - p.y > 1.0
+
+    def on_wall(self, world: "SimWorld", tol: float | None = None) -> bool:
+        t = self.WALL_CONTACT if tol is None else tol
+        return has_collision(world.store(self.dim), self.box().inflate(t, -0.05, t))
+
+    def _danger_ahead(self, world: "SimWorld", nx: float, nz: float) -> bool:
+        store = world.store(self.dim)
+        reg = store.reg
+        bx, bz = math.floor(nx), math.floor(nz)
+        by = math.floor(self.y + 0.01)
+        for dy in (0, -1):
+            b = store.get(bx, by + dy, bz)
+            if b == reg.LAVA or b == reg.FIRE or reg.defs[b].magma:
+                return True
+        return False
+
+    def physics(self, world: "SimWorld", *, step: float = 0.6) -> None:
+        moving = abs(self.vx) > 1e-6 or abs(self.vz) > 1e-6
+        self.last_move = None
+        super().physics(world, step=step)
+        res = self.last_move
+        if self.removed or res is None:
+            return
+        mm = world.rules.mob_motion
+        if res.hit_horizontal and moving and not (self.aggro and self._target_below(world)):
+            self.vy = float(mm["spider_climb_velocity"])
+            self.on_ground = False
+            self.fall_distance = 0.0
+        elif not self.on_ground and self.on_wall(world):
+            self.vy = max(self.vy, -float(mm["climb_max_descent"]))
+            self.fall_distance = 0.0
 
 
 class Skeleton(Mob):
@@ -396,6 +538,8 @@ class Skeleton(Mob):
             self.shoot_cd = int(rng_cfg["interval"])
             lo, hi = rng_cfg["damage"]
             dmg = world.rng.stream("combat").uniform(float(lo), float(hi))
+            self.play(world, "shoot")
+            world.record("mob_shot", mob=self.kind, id=self.id, distance=round(d, 2))
             world.shoot_at_player(
                 self,
                 "arrow",
@@ -404,6 +548,10 @@ class Skeleton(Mob):
                 inaccuracy_deg=float(rng_cfg["inaccuracy_deg"]),
                 gravity=float(world.rules.projectiles["arrow"]["gravity"]),
             )
+
+
+class Stray(Skeleton):
+    """A skeleton with stray sounds (its Slowness arrows are not modelled)."""
 
 
 class Creeper(Mob):
@@ -466,6 +614,18 @@ class Creeper(Mob):
             self.steer(world, p.x, p.y, p.z, keep=1.5)
         else:
             self.idle(world)
+
+    def on_land(self, world: "SimWorld", fall_distance: float) -> None:
+        """Creeper.causeFallDamage: the fall adds to the swell (capped short of the fuse), so a
+        creeper that dropped near the player blows sooner and, swell already above 0, without
+        the primed hiss."""
+        if fall_distance <= 0:
+            return
+        mm = world.rules.mob_motion
+        cap = world.rules.creeper_fuse_ticks - int(mm["creeper_fall_swell_cap_margin"])
+        boosted = int(self.swell + fall_distance * float(mm["creeper_fall_swell_per_block"]))
+        self.swell = min(cap, boosted)
+        world.record("creeper_fall_swell", id=self.id, fall=round(fall_distance, 2), swell=self.swell)
 
 
 class Enderman(Mob):
@@ -701,7 +861,11 @@ class Piglin(Mob):
         self.angry_ticks = int(world.rules.mob_motion["piglin_anger_ticks"])
         self.aggro = True
         if first:
+            self.play(world, "angry")
             world.record("piglin_angered", id=self.id, reason=reason)
+
+    def targeting(self, world: "SimWorld") -> bool:
+        return self.angry_ticks > 0 or (self.aggro and not self._neutral(world))
 
     def on_hurt_by_player(self, world: "SimWorld") -> None:
         if world.rules.value("piglin.hit_stops_bartering") is True:
@@ -792,23 +956,45 @@ class ZombifiedPiglin(Mob):
         if world.rules.value("zombified_piglin.group_anger") is True:
             for e in world.entities_near(self.dim, self.pos, 33.0):
                 if isinstance(e, ZombifiedPiglin) and abs(e.y - self.y) <= 11:
+                    if e.angry_ticks <= 0:
+                        e.play(world, "angry")
                     e.angry_ticks = ticks
                     e.aggro = True
+        if self.angry_ticks <= 0:
+            self.play(world, "angry")
         self.angry_ticks = ticks
         self.aggro = True
 
+    def targeting(self, world: "SimWorld") -> bool:
+        return self.angry_ticks > 0
+
 
 class Hoglin(Mob):
+    def __init__(self, *a: Any, **kw: Any) -> None:
+        super().__init__(*a, **kw)
+        self.retreating = False
+
     def ai(self, world: "SimWorld") -> None:
         repel = world.rules.num("hoglin.avoids_warped_fungus_blocks")
         src = world.nearest_hoglin_repellent(self.dim, self.pos, repel)
         if src is not None:
+            if not self.retreating:
+                self.play(world, "retreat")
+            self.retreating = True
             self.aggro = False
             self.steer(world, 2 * self.x - src[0], self.y, 2 * self.z - src[2])
             return
+        self.retreating = False
+        was = self.aggro
         super().ai(world)
+        if self.aggro and not was:
+            self.play(world, "angry")
+
+    def ambient_slot(self, world: "SimWorld") -> str:
+        return "retreat" if self.retreating else super().ambient_slot(world)
 
     def on_melee_hit(self, world: "SimWorld", lost: float) -> None:
+        self.play(world, "attack")
         world.player.vy = max(world.player.vy, 0.5)  # hoglins launch upward even through a shield
 
 
@@ -816,6 +1002,102 @@ class WitherSkeleton(Mob):
     def on_melee_hit(self, world: "SimWorld", lost: float) -> None:
         if lost > 0:
             world.player.add_effect("wither", int(world.rules.effects["wither_skeleton_wither_ticks"]), 0)
+
+
+class MagmaCube(Mob):
+    """Sizes 1/2/4; no pathfinding: waits ``jump_delay_ticks`` on the ground, then jumps toward the
+    player (or a random heading) with the squish sound, squishes again on landing. Contact
+    damage follows Slime.dealDamage from Player.touch: the cube's box meets the player's box
+    inflated by ``touch_inflate``, the feet are within ``0.6 x size`` and it can see the player
+    (so a two-high wall stops it even when the boxes touch). Splits on death."""
+
+    def __init__(self, world: "SimWorld", kind: str, dim: Dimension, x: float, y: float, z: float, *, size: int | None = None, **kw: Any) -> None:
+        super().__init__(world, kind, dim, x, y, z, **kw)
+        st = self.stats
+        sizes = [int(v) for v in st["sizes"]]
+        self.size = int(size) if size is not None else max(sizes)
+        if self.size not in sizes:
+            raise ValueError(f"magma cube size must be one of {sizes}")
+        unit = float(st["size_unit_box"])
+        self.width = self.height = unit * self.size
+        self.max_health = self.health = float(self.size * self.size)
+        self.normal_damage = float(st["damage_base"]) + self.size
+        self.armor = float(st["armor_per_size"]) * self.size
+        self.speed = 0.0
+        self.jump_timer = self._jump_delay(world)
+
+    def eye(self) -> tuple[float, float, float]:
+        return (self.x, self.y + self.height * 0.625, self.z)
+
+    def tags(self, world: "SimWorld") -> tuple[str, ...]:
+        return super().tags(world) + (f"size:{self.size}",)
+
+    def _jump_delay(self, world: "SimWorld") -> int:
+        lo, hi = self.stats["jump_delay_ticks"]
+        return world.rng.stream("mobs").randint(int(lo), int(hi))
+
+    def ai(self, world: "SimWorld") -> None:
+        p = world.player
+        target = self.notices_player(world)
+        if target:
+            self.aggro = True
+        if self.on_ground:
+            self.vx = self.vz = 0.0
+            self.jump_timer -= 1
+            if self.jump_timer <= 0:
+                self.jump_timer = self._jump_delay(world)
+                if target:
+                    dx, dz = p.x - self.x, p.z - self.z
+                else:
+                    a = world.rng.stream("mobs").random() * 2 * math.pi
+                    dx, dz = math.cos(a), math.sin(a)
+                n = math.hypot(dx, dz) or 1.0
+                st = self.stats
+                sp = float(st["jump_speed_bpt"][str(self.size)])
+                self.vx, self.vz = dx / n * sp, dz / n * sp
+                self.vy = float(st["jump_velocity_base"]) + float(st["jump_velocity_per_size"]) * self.size
+                self.yaw = math.degrees(math.atan2(-dx, dz))
+                self.on_ground = False
+                self.play(world, "jump")
+        self.try_contact(world)
+
+    def physics(self, world: "SimWorld", *, step: float = 0.6) -> None:
+        super().physics(world, step=0.0)
+        if self.on_ground and self.vy == 0.0:
+            self.vx = self.vz = 0.0
+
+    def on_land(self, world: "SimWorld", fall_distance: float) -> None:
+        self.play(world, "land")
+
+    def try_contact(self, world: "SimWorld") -> bool:
+        p = world.player
+        if not p.alive or p.dim is not self.dim or self.attack_cd > 0:
+            return False
+        ih, iv = (float(v) for v in self.stats["touch_inflate"])
+        if not p.box().inflate(ih, iv, ih).intersects(self.box()):
+            return False
+        if self.distance_to(p.x, p.y, p.z) >= float(self.stats["contact_radius_per_size"]) * self.size:
+            return False
+        if not self.can_see_player(world):
+            return False
+        self.attack_cd = self.attack_interval
+        hurt_player(world, self.normal_damage, DamageKind.MELEE, source_pos=self.center(), source=self.kind)
+        return True
+
+    def die(self, world: "SimWorld") -> None:
+        if self.removed:
+            return
+        super().die(world)
+        if self.size > 1:
+            lo, hi = self.stats["split_count"]
+            rng = world.rng.stream("mobs")
+            n = rng.randint(int(lo), int(hi))
+            half = self.size // 2
+            for k in range(n):
+                ox = ((k % 2) - 0.5) * self.size / 4.0
+                oz = ((k // 2) - 0.5) * self.size / 4.0
+                child = world.spawn_mob("magma_cube", self.dim, (self.x + ox, self.y + 0.5, self.z + oz), reason="split", size=half, persistent=self.persistent)
+                child.aggro = self.aggro
 
 
 class Ghast(Mob):
@@ -910,7 +1192,9 @@ class Animal(Mob):
 
 MOB_CLASSES: dict[str, type[Mob]] = {
     "zombie": Zombie,
+    "husk": Husk,
     "skeleton": Skeleton,
+    "stray": Stray,
     "spider": Spider,
     "creeper": Creeper,
     "enderman": Enderman,
@@ -921,6 +1205,7 @@ MOB_CLASSES: dict[str, type[Mob]] = {
     "wither_skeleton": WitherSkeleton,
     "ghast": Ghast,
     "silverfish": Silverfish,
+    "magma_cube": MagmaCube,
     "iron_golem": IronGolem,
     "cow": Animal,
     "pig": Animal,

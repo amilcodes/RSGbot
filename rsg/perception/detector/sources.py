@@ -6,10 +6,24 @@ All three carry provenance ``PIXEL_DETECTOR`` and honour ``CHANNEL_PAYLOAD``:
   regions, enderman gaze regions, crystals with pillar / cage tags, the dragon and its
   head hypothesis, flat dragon-breath clouds in the End), colour-mass bearings in the
   Nether, and the learned detector's classes when it is configured; one IoU tracker
-  assigns ``track_id``s with ego-motion compensation from the facing hint.
+  assigns ``track_id``s with ego-motion compensation from the facing hint. When the body
+  does not know the F3+B state, :attr:`DetectionSource.hitboxes_on` reports what the
+  pixels show (False without the F3+B line pattern).
+
+Every frame's GUI (HUD, F3 / chat / subtitle text boxes, toasts, container panels) is
+excluded by :mod:`..vision.gui_mask` from the GUI scale and the pixels, on top of any
+``perception.exclude_rects`` the body passes (``DetectorSourceConfig.auto_gui_mask``).
 * :class:`HazardSource` -> ``tuple[HazardObservation, ...]``: lava / fire / magma by colour
   (lower-bound distances), lava particles (no distance), void edges in the End
-  (calibrated model only), and learned ``hazard.*`` classes.
+  (calibrated model only), and learned ``hazard.*`` classes. The payload is a
+  :class:`~rsg.perception.vision.coverage.HazardScan`: the same tuple plus its
+  :class:`~rsg.perception.vision.coverage.HazardCoverage`, the part of the view the reading
+  verified (in frame, not under a GUI overlay, not a reported region) with the kinds checked
+  there and the confidence that nothing of those kinds was missed inside it. The reading's
+  own confidence stays the COMPLETENESS prior for the whole surroundings (classical only:
+  ``classical_only_coverage``): nothing behind or beside the player, below the frame or under
+  the hotbar was looked at, so a consumer that ignores the coverage never reads "no hazards"
+  as "clear around the player".
 * :class:`EyeTrackSource` -> ``EyeThrow``: the thrown-eye state machine.
 
 Fail-closed behaviour (never a fabricated value):
@@ -36,7 +50,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Mapping
 
 from rsg.core.availability import Availability, HealthReport
@@ -56,7 +70,7 @@ from rsg.core.observation import (
 )
 from rsg.core.provenance import Provenance
 from rsg.core.stamp import Stamp
-from rsg.core.units import Dimension, Facing
+from rsg.core.units import Dimension, Facing, Vec3
 
 from ..vision.colour import (
     BASALT,
@@ -65,6 +79,7 @@ from ..vision.colour import (
     FIRE,
     IRON_BARS,
     LAVA,
+    MAGMA,
     NETHER_BRICKS,
     OBSIDIAN,
     PURPLE_PARTICLES,
@@ -72,12 +87,15 @@ from ..vision.colour import (
     WARPED,
     ColourBook,
 )
+from ..vision.coverage import CLASSICAL_KINDS, CoverageRegion, HazardCoverage, HazardScan
 from ..vision.crystals import CrystalAnnotator
 from ..vision.eye import EyeConfig, EyeSpriteDetector, EyeThrowTracker
 from ..vision.frame_ops import CrosshairGeometry, FrameQuality, exclusion_mask, frame_quality
+from ..vision.gui_mask import GuiExclusion, GuiMaskConfig, gui_exclusion
 from ..vision.hazards import (
     HazardConfig,
     LavaFireDetector,
+    HazardRegion,
     LavaParticleDetector,
     VoidEdgeDetector,
     plane_above_feet_for,
@@ -120,12 +138,29 @@ class DetectorSourceConfig:
     classical_only_coverage: float = 0.5  # completeness prior of a classical-only detection list
     learned_coverage: float = 0.8  # completeness prior with the learned detector running
     void_unchecked_coverage: float = 0.4  # hazard completeness cap in the End while void edges are not checked
+    # In-view coverage (HazardCoverage): the confidence that the colour cues missed no lava / fire / magma
+    # INSIDE the verified part of the view with calibrated or jar palettes. Basis: jar-texture recall at
+    # 2.5-20 blocks under three shades (tests/perception_detector/test_live_false_positives.py) and zero
+    # false positives on the live 1.16.1 negatives (vision_check, 2026-10-06). Uncalibrated default models
+    # scale it down (below any risk-policy floor), an assumed FOV (bearings may be scaled) too.
+    classical_in_view_confidence: float = 0.85
+    coverage_fov_assumed_mult: float = 0.9
+    coverage_cell_px: int = 8  # mask resolution (frame pixels per cell); a cell counts only when all its pixels are usable
+    coverage_border_frac: float = 0.02  # points this close to the frame border (x the shorter side) are not verified
+    coverage_hole_pad_frac: float = 0.02  # reported regions are excluded with this padding (x the shorter side)
+    coverage_max_distance: float = 16.0  # horizontal blocks; farther ground is not vouched for (small pools shrink)
+    # first-person hands / held items (main hand bottom right, offhand bottom left) hide the ground behind
+    # them; they are not GUI, so the detectors still run there, but nothing behind them is vouched for
+    # (x0, y0, x1, y1 as fractions of the frame; live 2880x1744 frames: a held block spans x >= 0.72, y >= 0.70)
+    coverage_hand_rects: tuple[tuple[float, float, float, float], ...] = ((0.62, 0.58, 1.0, 1.0), (0.0, 0.58, 0.38, 1.0))
     crosshair_half_len_per_gui: float = 8.0  # crosshair arm half-length per GUI scale unit (thin strokes only)
     crosshair_half_width_per_gui: float = 0.5  # arm half-thickness per GUI scale unit
     gizmo_radius_per_gui: float = 11.0  # F3 axis gizmo reach per GUI scale unit (coloured masks only)
     max_learned_failures: int = 3  # consecutive inference failures before the detector is disabled
     fov_assumed_confidence_mult: float = 0.5  # eye-track confidence when the FOV is a configured default
     default_gui_scale: int = 2
+    auto_gui_mask: bool = True  # exclude the HUD, overlay text boxes, toasts and container panels found from the GUI scale + pixels
+    gui: GuiMaskConfig = field(default_factory=GuiMaskConfig)
     max_detections: int = 64
     merge_iou: float = 0.5
     hitbox: HitboxConfig = field(default_factory=HitboxConfig)
@@ -152,15 +187,23 @@ class SceneContext:
     quality: FrameQuality
     keep: Any  # uint8 mask (255 = usable) or None: overlay rectangles removed
     crosshair: CrosshairGeometry  # thin crosshair / gizmo strokes (hitbox line work only)
+    gui: GuiExclusion | None = None  # GUI regions found in the frame itself (HUD, text boxes, toasts, panels)
+
+    @property
+    def gui_screen(self) -> bool:
+        """A container panel was found while the body did not say the scene is visible."""
+        return self.gui is not None and self.gui.gui_screen and self.hints.scene_visible is not True
 
     @property
     def usable(self) -> bool:
-        return self.quality.informative and self.hints.scene_visible is not False
+        return self.quality.informative and self.hints.scene_visible is not False and not self.gui_screen
 
     @property
     def unusable_reason(self) -> str:
         if self.hints.scene_visible is False:
             return "a GUI screen covers the 3D view"
+        if self.gui_screen:
+            return "a GUI screen covers the 3D view (container panel in the frame)"
         return self.quality.reason or "uninformative frame"
 
 
@@ -226,18 +269,19 @@ class SharedPerception:
         w, h = frame.size
         camera = CameraModel(w, h, hints.fov_deg) if hints.fov_deg is not None else None
         quality = frame_quality(frame.pixels)
-        keep = exclusion_mask((h, w), hints.exclude_rects)
         cfg = self.config
+        gui = gui_exclusion(frame.pixels, hints.gui_scale, cfg.gui) if cfg.auto_gui_mask and quality.informative else None
+        keep = exclusion_mask((h, w), [*hints.exclude_rects, *(gui.rects if gui is not None else ())])
         xh = CrosshairGeometry.for_frame(
             w,
             h,
-            hints.gui_scale or cfg.default_gui_scale,
+            hints.gui_scale or (gui.gui_scale if gui is not None else cfg.default_gui_scale),
             half_len_per_gui=cfg.crosshair_half_len_per_gui,
             half_width_per_gui=cfg.crosshair_half_width_per_gui,
             gizmo_radius_per_gui=cfg.gizmo_radius_per_gui,
             gizmo=hints.debug_screen is not False,  # unknown: assume the gizmo may be drawn
         )
-        c = SceneContext(frame=frame, hints=hints, camera=camera, quality=quality, keep=keep, crosshair=xh)
+        c = SceneContext(frame=frame, hints=hints, camera=camera, quality=quality, keep=keep, crosshair=xh, gui=gui)
         self._ctx = c
         return c
 
@@ -336,6 +380,7 @@ class DetectionSource:
         self.structures = ColourMassBearing(shared.book, cfg.structure)
         self.tracker = IoUTracker()
         self._prev_facing: Facing | None = None
+        self.hitboxes_on: bool | None = None  # F3+B state of the last frame: the body's hint, else seen in the pixels
 
     async def read(self, frame: Frame | None, stamp: Stamp) -> Reading[tuple[Detection, ...]]:
         if frame is None:
@@ -344,12 +389,19 @@ class DetectionSource:
         sh.report_not_configured()
         ctx = sh.context(frame)
         if not ctx.usable:
+            self.hitboxes_on = None
             return Reading.unknown(provenance=PROVENANCE, stamp=stamp, source=self.source_id, detail=ctx.unusable_reason)
         hints = ctx.hints
         dets: list[Detection] = []
         notes: list[str] = []
         if hints.hitboxes_on is not False:
-            scan = self.extractor.extract(frame.pixels, ctx.keep, hints.gui_scale, crosshair=ctx.crosshair)
+            scan = self.extractor.extract(
+                frame.pixels, ctx.keep, hints.gui_scale or (ctx.gui.gui_scale if ctx.gui is not None else None), crosshair=ctx.crosshair, hitboxes_on=hints.hitboxes_on
+            )
+            # F3+B state seen in the pixels: True with the line pattern, False without (when the body does not know)
+            self.hitboxes_on = True if hints.hitboxes_on else scan.pattern_found
+            if not scan.pattern_found and hints.hitboxes_on is None:
+                notes.append("hitboxes not seen (no F3+B line pattern): hitboxes_on=False")
             flat_cls = "hazard.dragon_breath" if hints.dimension is Dimension.END else None
             hd = hitbox_detections(
                 scan,
@@ -367,6 +419,7 @@ class DetectionSource:
             dets.extend(hd.dragon)
             dets.extend(hd.flat)
         else:
+            self.hitboxes_on = False
             notes.append("hitboxes off")
         if hints.dimension is Dimension.NETHER:
             dets.extend(self.structures.detect(frame.pixels, ctx.camera, hints.facing, ctx.keep))
@@ -389,6 +442,62 @@ class DetectionSource:
         return _reading(tuple(dets), stamp, self.source_id, coverage, "; ".join(notes) or None)
 
 
+LAVA_SOURCE_SURFACE = 8.0 / 9.0  # a lava source block's surface height above its cell floor
+LAVA_CELL_MARGIN = 1.0  # blocks around a verified lava cell taken as the same surface
+
+
+def lava_surface_plane(r: HazardRegion, hints: ViewHints, camera: CameraModel | None, eye_height: float | None, default: float) -> float:
+    """The plane (blocks above the feet) a lava region's distance is measured to.
+
+    Default: the conservative raised plane (lava may flow across the floor at the feet's level). When
+    a lava cell read exactly on the F3 targeted-fluid line (``hints.lava_cells``) projects inside the
+    region, the region is that cell's surface: its source surface height is used, and only when it is
+    LOWER than the default (a pool below the floor), so a reading never moves nearer. Several matching
+    cells: the highest surface (the most conservative). Live S2 2026-10-07: a pool one block down,
+    7.5 blocks ahead, read 1.5-1.6 blocks with the raised plane and the sneaking eye, so the lava alarm
+    and every walk toward it (motor.lava_ahead) fired."""
+    feet, facing = hints.position, hints.facing
+    if r.kind is not HazardKind.LAVA or not hints.lava_cells or feet is None or facing is None or camera is None or eye_height is None or r.touches_bottom:
+        return default
+    eye = Vec3(feet.x, feet.y + eye_height, feet.z)
+    x0, y0, x1, y1 = r.bbox
+    best: float | None = None
+    for cx, cy, cz in hints.lava_cells:
+        surface = float(cy) + LAVA_SOURCE_SURFACE
+        # the cell's surface square widened by LAVA_CELL_MARGIN (its same-level neighbours): the
+        # verified cell itself is often just outside the visible part of the region (clipped by the
+        # F3 / HUD exclusion masks or the frame edge)
+        m = LAVA_CELL_MARGIN
+        pts = [camera.project_point(eye, facing, Vec3(x, surface, z)) for x in (cx - m, cx + 1 + m) for z in (cz - m, cz + 1 + m)]
+        if any(p is None for p in pts):
+            continue
+        us, vs = [p[0] for p in pts if p], [p[1] for p in pts if p]
+        if min(us) > x1 or max(us) < x0 or min(vs) > y1 or max(vs) < y0:
+            continue
+        plane = surface - float(feet.y)
+        best = plane if best is None else max(best, plane)
+    return default if best is None else min(default, best)
+
+
+_LAVA_PLANE_LOG: dict[str, float] = {"last": 0.0}
+
+
+def _log_lava_plane(hints: ViewHints, eye_h: float | None, default: float, plane: float, r: HazardRegion) -> None:
+    """Diagnostic (live S2 2026-10-07), at most one line every 5 wall seconds: whether the verified
+    lava cells reached this read and which plane a lava region got."""
+    import time as _time
+
+    now = _time.monotonic()
+    if now - _LAVA_PLANE_LOG["last"] < 5.0:
+        return
+    _LAVA_PLANE_LOG["last"] = now
+    log.info(
+        "lava plane: cells=%d first=%s feet=%s facing=%s eye=%s plane %.2f -> %.2f bbox=%s nearest=%s",
+        len(hints.lava_cells), hints.lava_cells[:1], hints.position, hints.facing, eye_h, default, plane,
+        tuple(round(b) for b in r.bbox), tuple(round(c) for c in r.nearest_px),
+    )
+
+
 class HazardSource:
     channel = ObsChannel.HAZARDS
     provenance = PROVENANCE
@@ -405,6 +514,18 @@ class HazardSource:
         scales = [m.confidence_scale if not m.calibrated else 1.0 for m in (self.shared.book.get(LAVA), self.shared.book.get(FIRE)) if m is not None]
         return min(scales) if scales else 1.0
 
+    def _classical_kinds(self) -> frozenset[HazardKind]:
+        """Kinds the colour cues check (each needs its colour model)."""
+        book = self.shared.book
+        have = {LAVA: HazardKind.LAVA, FIRE: HazardKind.FIRE, MAGMA: HazardKind.MAGMA}
+        return frozenset(k for name, k in have.items() if book.get(name) is not None and k in CLASSICAL_KINDS)
+
+    @staticmethod
+    def _region(r: HazardRegion, plane: float, *, located: bool = True) -> CoverageRegion:
+        return CoverageRegion(
+            kind=r.kind, nearest_px=r.nearest_px, bbox=r.bbox, plane_above_feet=plane, touches_bottom=r.touches_bottom, located=located, confidence=r.confidence
+        )
+
     async def read(self, frame: Frame | None, stamp: Stamp) -> Reading[tuple[HazardObservation, ...]]:
         if frame is None:
             return Reading.unavailable(provenance=PROVENANCE, stamp=stamp, source=self.source_id, detail="hazards need frames")
@@ -419,49 +540,70 @@ class HazardSource:
         eye_h = sh.eye_height(hints)
         eye_pos = hints.eye_position(eye_h)
         out: list[HazardObservation] = []
+        regions: list[CoverageRegion] = []
         notes: list[str] = []
         coverage = cfg.classical_only_coverage
+        kinds: set[HazardKind] = set()
+        in_view = cfg.classical_in_view_confidence
         if self.lava.available:
+            kinds |= self._classical_kinds()
             for r in self.lava.regions(frame.pixels, ctx.keep):
+                default_plane = plane_above_feet_for(r.kind, cfg.hazard.raised_plane_blocks)
+                plane = lava_surface_plane(r, hints, ctx.camera, eye_h, default_plane)
+                if r.kind is HazardKind.LAVA:
+                    _log_lava_plane(hints, eye_h, default_plane, plane, r)
+                regions.append(self._region(r, plane))
                 out.append(
                     region_to_observation(
                         r, ctx.camera, hints.facing, eye_height=eye_h, eye_position=eye_pos,
-                        plane_above_feet=plane_above_feet_for(r.kind, cfg.hazard.raised_plane_blocks),
+                        plane_above_feet=plane,
                         edge_confidence_mult=cfg.hazard.edge_confidence_mult,
                     )
                 )
             for r in self.particles.specks(frame.pixels, ctx.keep):
+                regions.append(self._region(r, 0.0, located=False))
                 out.append(region_to_observation(r, ctx.camera, hints.facing, eye_height=eye_h, eye_position=None, distance_known=False))
             scale = self._lava_model_scale()
             if scale < 1.0:
                 coverage *= scale
+                in_view *= scale
                 notes.append("uncalibrated lava/fire colour model")
         void_checked = False
         if hints.dimension in (Dimension.END, None):
             if self.void.available and ctx.camera is not None and hints.facing is not None:
                 void_checked = True
                 for r in self.void.regions(frame.pixels, ctx.camera, hints.facing, ctx.keep):
+                    regions.append(self._region(r, 0.0))
                     out.append(
                         region_to_observation(
                             r, ctx.camera, hints.facing, eye_height=eye_h, eye_position=eye_pos, plane_above_feet=0.0,
                             edge_confidence_mult=cfg.hazard.edge_confidence_mult,
                         )
                     )
+        if void_checked:
+            kinds.add(HazardKind.VOID)
         learned = await sh.learned(ctx)
         if learned is not None and sh.detector is not None:
             coverage = cfg.learned_coverage
             h_frame = frame.size[1]
+            kinds |= {c.hazard for c in sh.detector.class_map.classes if c.hazard is not None}
             for d in learned:
                 spec = sh.detector.class_map.by_cls(d.cls)
                 if spec is None or spec.hazard is None:
                     continue
                 dist = None
-                if d.bbox_px is not None and d.bbox_px[3] >= h_frame - 1:
+                bottom = d.bbox_px is not None and d.bbox_px[3] >= h_frame - 1
+                plane = plane_above_feet_for(spec.hazard, cfg.hazard.raised_plane_blocks)
+                if bottom:
                     dist = 0.0  # continues below the frame, towards the player
                 elif ctx.camera is not None and eye_h is not None and d.bbox_px is not None and d.center_px is not None:
-                    drop = eye_h - plane_above_feet_for(spec.hazard, cfg.hazard.raised_plane_blocks)
+                    drop = eye_h - plane
                     if drop > 0:
                         dist = ctx.camera.ground_distance(d.center_px[0], float(d.bbox_px[3]), hints.facing, drop)
+                if d.bbox_px is not None:
+                    x0, y0, x1, y1 = (float(v) for v in d.bbox_px)
+                    u = float(d.center_px[0]) if d.center_px is not None else (x0 + x1) / 2.0
+                    regions.append(CoverageRegion(kind=spec.hazard, nearest_px=(u, y1), bbox=(x0, y0, x1, y1), plane_above_feet=plane, touches_bottom=bottom, confidence=d.confidence))
                 out.append(
                     HazardObservation(kind=spec.hazard, yaw_offset_deg=d.yaw_offset_deg, distance_est=dist, confidence=d.confidence)
                 )
@@ -480,8 +622,35 @@ class HazardSource:
             notes.append("FOV unknown: no bearings")
         elif hints.fov_assumed:
             notes.append("FOV assumed from configuration (no per-frame FOV hint)")
+            in_view *= cfg.coverage_fov_assumed_mult
+        cov = self._coverage(ctx, frozenset(kinds), in_view, regions)
+        notes.append(f"view only: {cov.detail}")
         out.sort(key=lambda o: (o.distance_est is None, o.distance_est if o.distance_est is not None else 0.0, -o.confidence))
-        return _reading(tuple(out), stamp, self.source_id, coverage, "; ".join(notes) or None)
+        return _reading(HazardScan(out, cov), stamp, self.source_id, coverage, "; ".join(notes) or None)
+
+    def _coverage(self, ctx: SceneContext, kinds: frozenset[HazardKind], confidence: float, regions: list[CoverageRegion]) -> HazardCoverage:
+        """The verified part of this frame's view: usable pixels minus the reported regions."""
+        cfg = self.shared.config
+        if ctx.camera is None:
+            return HazardCoverage.nothing("FOV unknown: no point of the view can be placed", kinds)
+        cam = ctx.camera
+        short = min(cam.width, cam.height)
+        cov = HazardCoverage.from_keep(
+            cam,
+            ctx.keep,
+            kinds=kinds,
+            confidence=confidence,
+            holes=[r.bbox for r in regions] + [(x0 * cam.width, y0 * cam.height, x1 * cam.width, y1 * cam.height) for x0, y0, x1, y1 in cfg.coverage_hand_rects],
+            hole_pad_px=cfg.coverage_hole_pad_frac * short,
+            cell_px=cfg.coverage_cell_px,
+            border_frac=cfg.coverage_border_frac,
+            max_distance=cfg.coverage_max_distance,
+            regions=regions,
+            facing_hint=ctx.hints.facing,
+        )
+        checked = ", ".join(sorted(k.value for k in kinds)) or "nothing"
+        detail = f"{100.0 * cov.fraction_verified():.0f}% of the frame verified for {checked}; behind / beside the player, below the frame and behind the hands are unknown"
+        return replace(cov, detail=detail)
 
 
 class EyeTrackSource:

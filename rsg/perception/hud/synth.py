@@ -90,6 +90,30 @@ SYNTHETIC_GUI_LANG: dict[str, str] = {
     "options.attackIndicator": "Hit Meter",
     "options.attack.crosshair": "Centre",
     "options.attack.hotbar": "Bar",
+    "options.viewBobbing": "Head Sway",
+    "options.graphics": "Render Mode",
+    "options.graphics.fast": "Quick",
+    "options.graphics.fancy": "Pretty",
+    "options.graphics.fabulous": "Gorgeous!",
+    "options.renderClouds": "Sky Puffs",
+    "options.clouds.fast": "Quick",
+    "options.clouds.fancy": "Pretty",
+    "options.particles": "Sparkles",
+    "options.particles.all": "Every",
+    "options.particles.decreased": "Fewer",
+    "options.particles.minimal": "Least",
+    "options.mipmapLevels": "Texture Blur",
+    "options.biomeBlendRadius": "Colour Mix",
+    "options.biomeBlendRadius.1": "NO (Speedy)",
+    "options.biomeBlendRadius.3": "3x3 (Quick)",
+    "options.biomeBlendRadius.5": "5x5 (Usual)",
+    "options.entityShadows": "Mob Shadows",
+    "options.accessibility.text_background": "Text Backdrop",
+    "options.accessibility.text_background.chat": "Talk Only",
+    "options.accessibility.text_background.everywhere": "All Over",
+    "options.accessibility.text_background_opacity": "Backdrop Opacity",
+    "options.chat.opacity": "Talk Opacity",
+    "options.chat.line_spacing": "Row Gap",
     "options.autoJump": "Step Up",
     "options.rawMouseInput": "Direct Pointer",
     "options.realmsNotifications": "Cloud News",
@@ -135,6 +159,11 @@ SYNTH_BLOCK_ITEMS: frozenset[str] = frozenset(
 )
 SYNTH_SPECIAL_ITEMS: frozenset[str] = frozenset({"shield", "chest"})
 """Items whose synthetic model is ``builtin/entity`` (like the real shield, beds and chest)."""
+
+EMPTY_SLOT_PREFIX = "empty_armor_slot_"
+"""``item/empty_armor_slot_<helmet|chestplate|leggings|boots|shield>``: drawn in empty armour / offhand slots."""
+EMPTY_SLOT_RGB = (30, 36, 40)
+"""Outline colour of the synthetic empty-slot silhouettes (invented; dark on the slot grey)."""
 
 EFFECT_NAMES: tuple[str, ...] = (
     "fire_resistance", "regeneration", "absorption", "resistance", "poison", "wither", "hunger", "weakness", "slowness",
@@ -249,6 +278,8 @@ class SyntheticHudAssets:
         if kind == "item":
             if name == "potion_overlay":
                 return self._potion_overlay()
+            if name.startswith(EMPTY_SLOT_PREFIX):
+                return self._empty_slot_sprite(name)
             if name in SYNTH_BLOCK_ITEMS or name in SYNTH_SPECIAL_ITEMS:
                 return None
             return self._item(name)
@@ -275,6 +306,18 @@ class SyntheticHudAssets:
         img[..., 3] = np.where(mask, 255, 0)
         if name in ("potion", "splash_potion"):
             img[4:12, 5:11, 3] = 0  # leave room for the tinted liquid
+        return img
+
+    def _empty_slot_sprite(self, name: str) -> np.ndarray:
+        """An empty armour / offhand slot silhouette: a one-texel dark outline of an invented shape
+        (the real ones are opaque outlines of a helmet, chestplate, leggings, boots and a shield)."""
+        rng = _rng(self.seed, "empty_slot", name)
+        yy, xx = np.mgrid[0:16, 0:16]
+        cy, cx = 7.5 + rng.uniform(-1, 1), 7.5 + rng.uniform(-1, 1)
+        ry, rx = rng.uniform(4.5, 6.5), rng.uniform(3.5, 6.0)
+        shape = ((yy - cy) / ry) ** 2 + ((xx - cx) / rx) ** 2 <= 1.0
+        img = np.zeros((16, 16, 4), np.uint8)
+        img[_outline(shape)] = (*EMPTY_SLOT_RGB, 255)
         return img
 
     def _potion_overlay(self) -> np.ndarray:
@@ -382,13 +425,15 @@ class SyntheticHudAssets:
             slot = np.zeros((ref.h, ref.w), bool)
             slot[4:20, ix : ix + 16] = True
             _paint(sheet, ref, slot, (36, 36, 44), alpha=150)
-        for v, fillc in ((46, (44, 44, 44)), (66, (111, 111, 111)), (86, (126, 136, 191))):
+        # inactive, normal, hovered (as the 1.16.1 strips: the inactive one is nearly flat, its bevels
+        # are not black; the hovered one is outlined in white instead of black)
+        for v, fillc, light, dark, edge in ((46, 44, 45, 40, 0), (66, 111, 161, 71, 0), (86, 121, 171, 81, 255)):
             btn = sheet[v : v + 20, 0:200]
-            btn[...] = (*fillc, 255)
-            btn[1, 1:-1] = btn[1:-1, 1] = (min(255, fillc[0] + 50), min(255, fillc[1] + 50), min(255, fillc[2] + 50), 255)
-            btn[-2, 1:-1] = btn[1:-1, -2] = (max(0, fillc[0] - 40), max(0, fillc[1] - 40), max(0, fillc[2] - 40), 255)
-            btn[0, :] = btn[-1, :] = (0, 0, 0, 255)
-            btn[:, 0] = btn[:, -1] = (0, 0, 0, 255)
+            btn[...] = (fillc, fillc, fillc, 255)
+            btn[1, 1:-1] = btn[1:-1, 1] = (light, light, light, 255)
+            btn[-2, 1:-1] = btn[1:-1, -2] = (dark, dark, dark, 255)
+            btn[0, :] = btn[-1, :] = (edge, edge, edge, 255)
+            btn[:, 0] = btn[:, -1] = (edge, edge, edge, 255)
         return sheet
 
     def _inventory(self) -> np.ndarray:
@@ -499,8 +544,30 @@ def glint_layer(phase: float = 0.0, rgb_max: tuple[int, int, int] = (72, 24, 168
     return w[..., None] * np.asarray(rgb_max, np.float32)[None, None]
 
 
-def draw_item(pixels: np.ndarray, rgba: np.ndarray, x: int, y: int, scale: int, *, glint: np.ndarray | None = None) -> None:
-    """Draw an item icon; ``glint`` (16 x 16 x 3, RGB) is added over the icon's own pixels."""
+def blit_native(pixels: np.ndarray, rgba: np.ndarray, x: int, y: int, scale: int) -> None:
+    """Draw an RGBA image already at screen resolution with its top-left at GUI ``(x, y)``."""
+    h, w = pixels.shape[:2]
+    px, py = x * scale, y * scale
+    x0, y0, x1, y1 = max(0, px), max(0, py), min(w, px + rgba.shape[1]), min(h, py + rgba.shape[0])
+    if x1 <= x0 or y1 <= y0:
+        return
+    sub = rgba[y0 - py : y1 - py, x0 - px : x1 - px].astype(np.float32)
+    a = sub[..., 3:4] / 255.0
+    region = pixels[y0:y1, x0:x1].astype(np.float32)
+    pixels[y0:y1, x0:x1] = np.clip(region * (1 - a) + sub[..., 2::-1] * a + 0.5, 0, 255).astype(np.uint8)
+
+
+def draw_item(pixels: np.ndarray, rgba: "np.ndarray | ItemTemplate", x: int, y: int, scale: int, *, glint: np.ndarray | None = None) -> None:
+    """Draw an item icon; ``glint`` (16 x 16 x 3, RGB) is added over the icon's own pixels.
+
+    An :class:`ItemTemplate` of a 3-D block item (or a native capture at this scale) is drawn
+    as the client draws it: rendered at screen resolution (:meth:`ItemTemplate.render`).
+    """
+    if isinstance(rgba, ItemTemplate):
+        if rgba.native_at(scale) and glint is None:
+            blit_native(pixels, rgba.render(scale), x, y, scale)
+            return
+        rgba = rgba.rgba
     if glint is None:
         blit(pixels, rgba, x, y, scale)
         return
@@ -608,11 +675,11 @@ def render_hud(pixels: np.ndarray, assets: TextureSource, library: IconLibrary, 
             continue
         x, y = L.hotbar_item(sw, sh, n)
         g = glint_layer(scene.glint[n], L.tolerances.glint_rgb_max) if n in scene.glint else None
-        draw_item(pixels, icon_for(library, s[0], s[2]).rgba, x, y, scale, glint=g)
+        draw_item(pixels, icon_for(library, s[0], s[2]), x, y, scale, glint=g)
         draw_stack_overlay(pixels, font, x, y, scale, s[1], scene.durability.get(n))
     if off is not None:
         x, y = L.offhand_item(sw, sh)
-        draw_item(pixels, icon_for(library, off[0], off[2]).rgba, x, y, scale)
+        draw_item(pixels, icon_for(library, off[0], off[2]), x, y, scale)
         draw_stack_overlay(pixels, font, x, y, scale, off[1])
     # status bars
     hs = L.hearts

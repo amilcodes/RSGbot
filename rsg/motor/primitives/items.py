@@ -30,7 +30,7 @@ from rsg.core.units import Dimension
 from ..context import F3, HUD, MotorContext, fail
 from ..result import MotorResult
 from ..sense import Snapshot, keep
-from .blocks import HAZARDS, LAVA_BUCKET, guard_use_target, lava_near
+from .blocks import HAZARDS, LAVA_BUCKET, check_flammable_place, guard_use_target
 from .gui import click, close_screen, find_slots, layout_for, open_inventory, screen_snap
 
 CARVED_PUMPKIN = "minecraft:carved_pumpkin"
@@ -147,10 +147,11 @@ async def use(
             raise fail("motor.refused_pumpkin", "gate.pumpkin.never_wear")
         if mc.facts.is_flammable(held) and not allow_flammable_near_lava:
             s = await mc.snap(HUD, F3, HAZARDS)
-            if not s.hazards_known:
-                raise fail("motor.hazards_unreadable", f"cannot rule out lava near a flammable {held}")
-            if s.position is not None and lava_near(mc, s, s.position, margin=mc.facts.block_reach):
-                raise fail("motor.refused_flammable_near_lava", f"{held} near visible lava (gate.portal.scaffold_not_wood)")
+            if s.position is None:
+                raise fail("motor.hazards_unreadable", f"cannot rule out lava near a flammable {held} (position unknown)")
+            s = await check_flammable_place(mc, s, held)
+            if s.hud is None:
+                s = await mc.snap(HUD, F3)
     guard_use_target(mc, s, allow_bed=allow_bed, allow_guarded=allow_guarded)
     before = s.hotbar_count(held) if held else None
     await mc.ensure_running()
@@ -200,16 +201,9 @@ async def throw(mc: MotorContext, item: str | None = None) -> MotorResult:
 
 
 def _available_foods(mc: MotorContext, s: Snapshot) -> dict[str, int]:
-    out: dict[str, int] = {}
-    for sl in s.hotbar or ():
-        if sl.stack is not None:
-            out[sl.stack.item] = out.get(sl.stack.item, 0) + sl.stack.count
-    inv = mc.ctx.view.inventory
-    if inv.known:
-        for (item, variant), n in inv.counts().items():
-            if variant is None and n > 0:
-                out[item] = max(out.get(item, 0), n)
-    return out
+    from rsg.knowledge.foods import held_counts
+
+    return held_counts(s.hotbar, mc.ctx.view.inventory)[0]
 
 
 async def eat(mc: MotorContext, *, food: str | None = None, until_hunger: int | None = None, before_fight: bool = False, allow_reserved: bool = False, max_items: int = 8) -> MotorResult:

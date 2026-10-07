@@ -27,6 +27,14 @@ dependencies = [
 # Heavyweight ML stacks are NOT installed by default. Code that needs them imports
 # lazily and is marked UNTESTED (see docs/ENABLING.md).
 ml = ["torch", "onnxruntime"]
+# Experimental VPT / STEVE-1 movement controller (rsg.policy_vpt; vendored code in third_party/).
+# Installed 2026-10-06 with torch 2.14.1 (cp314 macOS arm64 wheel, sha256 cee091ca...fef03).
+vpt = ["torch==2.14.1", "einops", "x-transformers==0.27.1", "dm-tree", "kornia", "pillow"]
+# Experimental ROCKET-3 + SAM 2 pointing controller (rsg.policy_rocket). MineStudio is deliberately
+# NOT a dependency (1.1.6 pins a withdrawn OpenCV build). SAM 2 is installed from the official repo:
+#   SAM2_BUILD_CUDA=0 pip install --no-deps --no-build-isolation \
+#     "git+https://github.com/facebookresearch/sam2.git@2b90b9f5ceec907a1c18123530e92e794ad901a4"
+rocket = ["timm==1.0.20", "torchvision==0.29.1", "hydra-core>=1.3.2", "iopath>=0.1.10", "tqdm"]
 dev = ["pytest>=8", "pytest-asyncio>=0.23"]
 
 [project.scripts]
@@ -37,6 +45,7 @@ include = ["rsg*"]
 
 [tool.setuptools.package-data]
 "rsg.core" = ["data/*.yaml"]
+"rsg.live" = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

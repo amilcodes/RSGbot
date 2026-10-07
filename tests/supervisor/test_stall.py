@@ -160,6 +160,35 @@ def test_different_args_success_and_preemption_do_not_count():
     assert not of(sink, LoopDetected)
 
 
+def test_same_call_blocked_partial_three_times_is_a_loop():
+    """Live A/B 2026-10-07 (20261007-154250-commander): a PARTIAL motor.blocked walk_to (rocking 1 block
+    in a pit) re-issued 15 times; every PARTIAL reset the count. Blocked partials now count; other
+    partials still reset it."""
+    import rsg.motor.reasons  # noqa: F401 - registers the motor.* reason codes
+    from rsg.core.outcome import OutcomeStatus
+
+    sup, _bus, sink = make_supervisor()
+    v = sup_view(100)
+    call = _call(skill="overworld.walk_to", x=-646.7, z=727.8)
+
+    def partial(reason):
+        return Outcome(call_id=call.call_id, skill=call.skill, status=OutcomeStatus.PARTIAL, reason=reason, detail="no progress", evidence=(evidence(),))
+
+    sup.on_outcome(call, partial("motor.blocked"), v)
+    sup.on_outcome(call, partial("motor.blocked"), v)
+    assert not of(sink, LoopDetected)
+    sup.on_outcome(call, partial("motor.blocked"), v)
+    loops = of(sink, LoopDetected)
+    assert len(loops) == 1 and loops[0].skill == "overworld.walk_to"
+    assert ("overworld.walk_to", '{"x":-646.7,"z":727.8}') in sup.loops.cooling(100)
+    other = _call(skill="overworld.walk_to", x=1)
+    for _ in range(2):
+        sup.on_outcome(other, Outcome.failed(other, "motor.blocked"), v)
+    sup.on_outcome(other, Outcome(call_id=other.call_id, skill=other.skill, status=OutcomeStatus.PARTIAL, reason="motor.aim_not_converged", evidence=(evidence(),)), v)
+    sup.on_outcome(other, Outcome.failed(other, "motor.blocked"), v)
+    assert len(of(sink, LoopDetected)) == 1  # a partial for another reason still clears the count
+
+
 def test_cooldown_expires():
     sup, _bus, _sink = make_supervisor()
     call = _call()

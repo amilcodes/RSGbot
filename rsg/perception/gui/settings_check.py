@@ -11,7 +11,16 @@ Options files are never read: the agent process may not open ``options.txt``.
 
 Procedure (:func:`settings_plan`): from the title screen or the pause menu, open
 Options, read it, open Video Settings, read, go back, open Controls, read, open Mouse
-Settings, read, back, back, open Music & Sounds, read, back, Done. Only navigation and
+Settings, read, back, back, open Music & Sounds, read, back, open Accessibility Settings
+(text background opacity, "Text Background: Chat / Everywhere"), read, back, Done.
+
+Every expected value comes from the profile (``attack_indicator``, ``graphics``, ``clouds``,
+``particles``, ``view_bobbing``, ``mipmap_levels``, ``biome_blend_radius``, ``entity_shadows``,
+``text_background_opacity``, ``background_for_chat_only`` ...), so the practice and ruleset
+presets (:data:`rsg.core.config.CLIENT_PROFILE_PRESETS`) are each verified against their own
+values. Options without a menu (``advancedItemTooltips``, ``pauseOnLostFocus``, the unbound
+smooth-camera key, ``tutorialStep``) are verified from options.txt by the operator-side
+preflight (:mod:`rsg.runner.client_settings`), never by the agent. Only navigation and
 "Done" buttons are clicked; option buttons are never clicked, and the ruleset-denied
 ones (language, difficulty, resource packs) are only read.
 
@@ -172,6 +181,9 @@ def settings_plan(start: Literal["title", "pause_menu"] = "title") -> tuple[Sett
         s(action="click", widget="options.sounds", expect_menu="options"),
         s(action="read", expect_menu="sound"),
         s(action="click", widget="sound.done", expect_menu="sound"),
+        s(action="click", widget="options.accessibility", expect_menu="options"),
+        s(action="read", expect_menu="accessibility"),
+        s(action="click", widget="accessibility.done", expect_menu="accessibility"),
         s(action="click", widget="options.done", expect_menu="options"),
     )
 
@@ -255,9 +267,35 @@ class ValueParser:
         if name_key == "options.attackIndicator":
             keys = [k for k in self.lex.keys_for_text(v) if k.startswith("options.attack.")]
             return keys[0].rsplit(".", 1)[1] if keys else None
-        if name_key in ("options.fullscreen", "options.rawMouseInput", "options.showSubtitles", "options.autoJump", "options.invertMouse"):
+        if name_key in ("options.fullscreen", "options.rawMouseInput", "options.showSubtitles", "options.autoJump", "options.invertMouse",
+                        "options.viewBobbing", "options.entityShadows"):
             return self._bool(v)
+        if name_key == "options.graphics":
+            return self._enum(v, "options.graphics.", ("fast", "fancy", "fabulous"))
+        if name_key == "options.particles":
+            return self._enum(v, "options.particles.", ("all", "decreased", "minimal"))
+        if name_key == "options.renderClouds":
+            if self._is(v, "options.off"):
+                return "off"
+            return self._enum(v, "options.clouds.", ("fast", "fancy"))
+        if name_key == "options.mipmapLevels":
+            if self._is(v, "options.off"):
+                return 0
+            return self._int(v)
+        if name_key == "options.biomeBlendRadius":
+            keys = [k for k in self.lex.keys_for_text(v) if k.startswith("options.biomeBlendRadius.")]
+            if keys:
+                return (int(keys[0].rsplit(".", 1)[1]) - 1) // 2  # "options.biomeBlendRadius.<2r+1>"
+            return None
+        if name_key in ("options.accessibility.text_background_opacity", "options.chat.opacity", "options.chat.line_spacing"):
+            return self._percent(v)
+        if name_key == "options.accessibility.text_background":
+            return self._enum(v, "options.accessibility.text_background.", ("chat", "everywhere"))
         return v
+
+    def _enum(self, text: str, prefix: str, values: tuple[str, ...]) -> str | None:
+        keys = [k for k in self.lex.keys_for_text(text) if k.startswith(prefix) and k[len(prefix):] in values]
+        return keys[0][len(prefix):] if keys else None
 
 
 # -- the checker ----------------------------------------------------------------------------------------------------
@@ -389,7 +427,16 @@ class SettingsChecker:
         check("entity_distance_scaling", profile.entity_distance_scaling, "video_settings", "video_settings.entity_distance", compare="float")
         self._check_gamma(checks, profile, opt)
         check("fullscreen", profile.fullscreen, "video_settings", "video_settings.fullscreen")
-        check("attack_indicator", "crosshair", "video_settings", "video_settings.attack_indicator")
+        check("attack_indicator", profile.attack_indicator, "video_settings", "video_settings.attack_indicator")
+        check("view_bobbing", profile.view_bobbing, "video_settings", "video_settings.view_bobbing")
+        check("graphics", profile.graphics, "video_settings", "video_settings.graphics")
+        check("clouds", profile.clouds, "video_settings", "video_settings.clouds")
+        check("particles", profile.particles, "video_settings", "video_settings.particles")
+        check("mipmap_levels", profile.mipmap_levels, "video_settings", "video_settings.mipmap_levels")
+        check("biome_blend_radius", profile.biome_blend_radius, "video_settings", "video_settings.biome_blend")
+        check("entity_shadows", profile.entity_shadows, "video_settings", "video_settings.entity_shadows")
+        check("text_background_opacity", profile.text_background_opacity, "accessibility", "accessibility.text_background_opacity", compare="float")
+        check("text_background", "chat" if profile.background_for_chat_only else "everywhere", "accessibility", "accessibility.text_background")
         check("auto_jump", profile.auto_jump, "controls", "controls.auto_jump")
         # raw input: listed only where GLFW supports raw mouse motion (never on macOS)
         mouse = by_menu.get("mouse_settings")
@@ -424,6 +471,11 @@ class SettingsChecker:
             "f3_open": "the debug screen is verified in game by the overlay reader (F3 lines present)",
             "pause_on_lost_focus": "only toggled by F3+P (denied in ruleset runs); not shown on any options screen",
             "key_bindings": "the key list scrolls and is not parsed; non-default bindings must be declared and are trusted",
+            "advanced_tooltips": "only toggled by F3+H; verified from options.txt by the operator preflight (rsg settings verify)",
+            "smooth_camera_unbound": "a key binding (the key list is not parsed); verified from options.txt by the operator preflight",
+            "tutorial_step": "not shown on any options screen; verified from options.txt by the operator preflight",
+            "force_unicode_font": "on the Language screen (ruleset-denied, never opened); verified from options.txt by the operator preflight",
+            "reduced_debug_info": "on the Chat Settings screen (not walked); the F3 reader sees coordinates only when it is off",
         }
         for name, detail in why.items():
             checks.append(SettingCheck(name=name, expected=getattr(profile, name), status=CheckStatus.NOT_CHECKABLE, detail=detail))

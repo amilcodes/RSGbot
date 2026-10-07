@@ -82,6 +82,7 @@ public final class EyeTargetExperiment extends StagedExperiment {
         JsonObject m = new JsonObject();
         double[] maxY = {-1e9};
         Vec3d[] start = new Vec3d[1];
+        BlockPos[] located = new BlockPos[1];
         action("move to throw point d=" + distance, 15, r -> {
             double a = Math.toRadians(bearingDeg);
             double x = target0.getX() + Math.cos(a) * distance;
@@ -102,6 +103,7 @@ public final class EyeTargetExperiment extends StagedExperiment {
                 EyeOfEnderEntity e = new EyeOfEnderEntity(world, p.getX(), p.getBodyY(0.5), p.getZ());
                 e.setItem(new ItemStack(Items.ENDER_EYE));
                 e.moveTowards(tgt);
+                located[0] = tgt;
                 world.spawnEntity(e);
                 r.lab.track(e);
                 eye[0] = e;
@@ -128,6 +130,8 @@ public final class EyeTargetExperiment extends StagedExperiment {
             if (!e.removed && t < trackTicks) return AGAIN;
             Vec3d end = e.getPos();
             m.add("end_pos", Json.of(end));
+            if (located[0] != null) // horizontal distance from where the eye stopped to the located target (Python's end_to_target)
+                m.addProperty("end_to_target", Stats.round(Math.hypot(end.x - located[0].getX(), end.z - located[0].getZ())));
             m.addProperty("max_y", Stats.round(maxY[0]));
             m.addProperty("rose", maxY[0] > start[0].y + 0.5);
             m.addProperty("sank", end.y < start[0].y - 0.5 && maxY[0] <= start[0].y + 0.5);

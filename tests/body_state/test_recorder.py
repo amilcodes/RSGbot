@@ -54,7 +54,7 @@ async def test_records_m21_layout_actions_camera_cursor_and_teacher_state(tmp_pa
     m = ep.manifest
     assert m["schema"] == EPISODE_SCHEMA and m["complete"] and m["n_steps"] == len(ep.steps)
     assert m["source"] == "teacher_los" and m["run_mode"] == "teacher" and m["teacher"]["los_restricted"]
-    assert m["camera"] == {"width": W, "height": H, "vfov_deg": 70.0, "gui_scale": 2}
+    assert m["camera"] == {"width": W, "height": H, "vfov_deg": 110.0, "gui_scale": 2}  # the profile default FOV (Quake Pro)
     assert "/spectate" in m["notes"]
     assert [s["index"] for s in ep.steps] == list(range(len(ep.steps)))
     assert all(s["executed"] == s["target"] and s["executed_by"] == "teacher" for s in ep.steps)

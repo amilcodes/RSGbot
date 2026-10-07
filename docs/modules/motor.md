@@ -124,6 +124,39 @@ needed channel is UNKNOWN, then hands the caller whatever it got; the caller fai
 still lets the primitives succeed (tests), and a hidden F3 makes every F3 primitive fail with
 `motor.f3_unreadable` without moving the body.
 
+## PixelBody notes from the live run (2026-10-06)
+
+The overnight run on the real 1.16.1 client drove every primitive through the PixelBody (look 10/10, walk 5/5,
+break 5/5, place 4/5, select 20/20, inventory open/close 5/5, eat 4/4, craft chain 3 x 6/6 via the recipe book). What
+motor code (and skills calling it) must assume of a pixel body; the body side is described in
+`docs/modules/body_pixel.md`, "Live-run API notes":
+
+* **`body.recipe_book_craft(item, count)`: `count` is result items, on every body.** `craft(item, n)` passes `n`
+  straight through. The PixelBody crafts whole batches (a recipe click fills the grid, a shift-click on the output
+  takes one batch), so it may make more than `n` when the batch is larger (`n=1` stick yields 4) and it never
+  crafts all. `craft` verifies the player-section count rose by at least `n`; the body's `detail` (`clicks`,
+  `taken`, `made_seen`, `stop`) is not evidence. A closed recipe book is opened first through
+  `inventory.recipe_book_toggle` (a fresh client starts with it closed and the body refuses a closed book with
+  `pixel.recipe_book_closed`). The close-and-re-read fallback runs only on the inventory screen, never on a crafting
+  table: closing the table loses the 3x3 grid the manual fallback needs.
+* **The cursor is parked (`park_cursor`).** After `open_inventory`, on the first capture of a container the client
+  opened (`open_block`), and after every `gui_click`, the body moves the cursor to `screen.neutral`, so no slot is
+  hidden by the hover highlight or a tooltip. A slot that still reads UNKNOWN is a perception problem: re-read it,
+  never count it as 0. `read_full_inventory` includes armour and offhand slots (5-8, 45); with the perception fix of
+  2026-10-06 their empty-slot silhouettes read EMPTY, so "N slots unreadable" no longer fires on an empty armour row.
+* **Captures happen after the input rendered (`key_settle_s`, `turn_settle_s`).** `ctx.snap()` / `body.capture()`
+  right after `select_slot`, `gui_click`, `open_inventory` or a turn waits up to `key_settle_s` (0.1 s) or
+  `turn_settle_s` (0.08 s) before grabbing, so the first read after an action already shows its result. Primitives
+  need no sleeps of their own for this; they should not add `capture_retries` to work around stale frames.
+* **The first turn after any screen is primed (`relock_pending`).** After a pause, resume, inventory or any other
+  screen, the body's next turn is preceded by a +1/-1 count pair the client swallows while re-locking the cursor.
+  `look_to` and the steppers need no special case; a REL look after a screen may be off by at most one mouse count,
+  which the ABS loop corrects.
+* **Hazards are UNKNOWN on a PixelBody without detector weights.** `walk_to` then sneaks (and sneak-jumps a 1-high
+  step confirmed by the F3 ground probe), `place_on` refuses flammable blocks (`motor.hazards_unreadable`) and
+  `break_target` reports `lava_exposed=None`. Every `snap(F3, HAZARDS)` re-captures `capture_retries` times waiting
+  for the channel; snap only the channels a primitive needs.
+
 ## Hard-safety rules enforced inside the primitives
 
 * `gate.dig.never_underfoot_or_overhead`: `break_target` refuses every cell under any footprint column of the player
@@ -131,7 +164,8 @@ still lets the primitives succeed (tests), and a hidden F3 makes every F3 primit
   clear only the front (and trench-side) columns. Tests record every block the world removes with the player's
   position at that moment and check the rule on all of them.
 * `gate.dig.never_straight_down`: the staircase descends diagonally and checks the next floor before stepping;
-  air under the next step stops it (`motor.opening_found`, which is also the stronghold dig's stop signal).
+  air under the next step stops it (`motor.opening_found`, which is also the stronghold dig's stop signal);
+  water in the front column, or flowing into it after a break, stops it with `motor.water_ahead`.
 * Staircase up never breaks overhead. Each step clears the destination column's third block (the next jump's
   overhead) from the cell before; a roofed start first cuts one cell forward on the level.
 * `gate.edge.sneak_near_edge`: `walk_to` sneaks within the risk policy's edge margin of a drop deeper than the
@@ -211,10 +245,17 @@ Preemption: a REFLEX lease revokes the running skill (`core.preempted`) and the 
   again. The skill refuses in the pause tier (`policy.realtime_only`) unless `allow_pause_tier=True`.
 * `VptPolicy` is `@placeholder("motor.policy", ...)` and `@untested`: it loads only `models.policy_weights_path` (a
   TorchScript export of the shared codec's head). The OpenAI VPT foundation checkpoint (`models.vpt_weights_path`) is
-  a pickled state dict with VPT's joint 8461 x 121 head, not loadable as TorchScript and not this head: configured
+  a pickled state dict with VPT's joint 8641 x 121 head, not loadable as TorchScript and not this head: configured
   alone it reports NOT_CONFIGURED with a hint to convert and fine-tune it through `rsg.training`. `load()` raises
   `NotConfigured` without the file, without torch (imported lazily), or when `torch.jit.load` fails; `reset`/`act`
   raise `NotConfigured` until loaded. The forward pass is written but never executed here.
+  **Experimental native backend (2026-10-06):** when `models.policy_weights_path` is a VPT/STEVE-1 `.weights`
+  file or an experiment spec (`models/policy_vpt.yaml`), `VptPolicy` delegates to
+  `rsg.policy_vpt.policy.NativeVptPolicy` (original network and joint head, decoded to this codec) and exposes
+  `task_skills()` (`policy.chop_tree`, `policy.mine_stone`, `policy.mine_ore`, `policy.explore`), which
+  `rsg.motor.register` registers; a policy with `task_skills_only` (the runner sets it in the pause tier) gets no
+  `motor.policy_run`. The TorchScript path now resizes with `INTER_LINEAR` (VPT's resize; was `INTER_AREA`).
+  See docs/modules/policy_vpt.md.
 
 ## Facts (game numbers)
 
@@ -348,3 +389,14 @@ force cannot be told apart.
 * Everything on a real client: the PixelBody path of every primitive (latency of capture-then-pause, real mouse gain
   drift, F3 parse noise), the `aim_at_screen` pixel path against real frames, `set_fov` clicks on real option widgets,
   the realtime pacing of `PolicySkill` on wall-clock bodies.
+
+## Live S1 fix (2026-10-06)
+
+* `Snapshot.targeted_fluid` returns None for `minecraft:empty`. The 1.16.1 overlay prints "Targeted Fluid: x, y, z
+  minecraft:empty" for any block the fluid ray reaches; read as a fluid it made `probe_cell` classify every solid cell
+  as FLUID, so `ensure_clear` never broke a staircase step's lower block, the next floor read "occluded"
+  (`motor.no_support` in all four headings) and no stone around the feet was ever SOLID (live S1 attempt 6, frames
+  0041/0042). Test: `tests/motor/test_result_sense.py::test_an_empty_targeted_fluid_is_no_fluid`.
+* Open (seen live, not fixed): on the classical hazard reading (drops not checked) `walk_to` walked off a 4-deep pit
+  edge at the v2 spawn several times (S1 attempts 6-8; `alarm.falling` then preempted the skill). `path_supported`
+  passed although the pit is deeper than `max_voluntary_drop_blocks`; the floor memory around a narrow pit needs a look.

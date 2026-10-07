@@ -29,6 +29,15 @@ when the food facts are missing.
 | `eat.py` | `survival.eat`, `eat_to` |
 | `sight.py` | `survival.break_line_of_sight` |
 | `threats.py` | `survival.evade_threat` (extra skill, see deviations) |
+| `threat_response.py` | `survival.threat_response`: check six, terrain, gear, the table, the acts (see "Threat response") |
+| `threat_table.py` | pure: `Situation` -> `Plan` (rows T0-T16) |
+| `checksix.py` | `check_six` (paused look-around), `ThreatCue`, `Localisation`, the union arrow model, `Hypothesis` |
+| `hearing.py` | `MOB_SOUNDS` (jar-verified subtitle stems per mob class: presence, attack, hurt, death), `heard`, key normalisation |
+| `terrain.py` | `read_terrain`: 1-wide tunnel / cave / open, lava and edges near (probed) |
+| `plugs.py` | `plug_toward` (tunnel plugs, walls), `find_wall` + `pocket_into_wall` (a 1-wide refuge dug into rock, plugged behind) |
+| `defence.py` | `shield_wall` (hold the shield toward the nearest threat), `bolt` (sprint clear of a blast) |
+| `combat.py` | `ShieldStance`, `strike` (one full-cooldown swing with the crosshair guard), `select_axe`, kill evidence |
+| `fight.py` | `survival.fight_threat`, `survival.pillar_fight`, `pillar_refuge` |
 | `common.py` | inventory reads, threat checks, segmented travel with detours and climbing, portal transit, item collection, respawn click |
 | `deathplan.py` | pure: `DeathPoint` (from the view), `classify_cause`, `plan_corpse_run`, `DespawnClock` |
 | `items.py` | pure: M06 contents labels, `objectives_to_bank`, `irreplaceables_to_bank`, `plan_spare_kit`, `shortfall` |
@@ -44,7 +53,7 @@ when the food facts are missing.
 
 ```python
 from rsg.skills.survival import register, SURVIVAL_SKILL_NAMES
-register(skill_registry)            # the twelve survival.* skills below
+register(skill_registry)            # the fifteen survival.* skills below
 
 # building blocks for M13-M15 (inside a skill: run = SurvivalRun(ctx))
 from rsg.skills.survival import SurvivalRun, Builder, build_box_shelter, ShelterTracker, plan_corpse_run, DeathPoint
@@ -265,6 +274,263 @@ shelter skills and `evade_threat` declare `shelter`.
   verified wall ring is the one exception (no edge is reachable sideways).
 * **`death_recovery` in the End** returns `survival.end_death` (the endgame owns re-entry).
 
+## Threat response: a mob heard behind the player (cave, Nether)
+
+The answer to "in a cave or the Nether you hear a mob behind you: how does the system get out?".
+
+**Warning.** 22 hostile-subtitle alarms (`alarm.hostile.*`, keys verified in the 1.16.1 jar, events from the asset index
+`sounds.json`; the jar carries none), 13 detection alarms for hostile mobs in view within 12 blocks
+(`alarm.hostile.seen_*`), `alarm.hit_taken` (2+ HP within 1 s: an Easy zombie hit, 2.5 once a second, is under
+`alarm.health_drop`'s 4) and the existing damage and creeper alarms all lead to one skill: the supervisor pauses (pause
+tier) and offers `survival.threat_response` with the frame's cues (class, kind, severity, subtitle key, arrow, the yaw it
+was read at, age, health). Realtime tier: the same skill runs at once as the reflex (`realtime_threat_direct`).
+
+**Check six** (`checksix.py`). A 36-bin bearing hypothesis from the arrows (union of the vanilla and simulator overlay
+geometries until V22), turned in steps of at most 90 degrees, each one Stepper step (resume, one relative mouse move,
+capture while the world runs, pause). A known detection channel that shows nothing clears the bins in view; an unknown one
+clears nothing (unknown is never clear). After a hit (a damage cue or health lost during the search) the search goes
+close: pitched 45 degrees down (a spider at the feet is 64 degrees down), then up for climbers. A threat seen at once and
+far gets one look behind (two steps) to count others. It ends facing the threat (steps of at most 90 degrees).
+
+**Decision** (`threat_table.py`, first match): T0 F3 unknown: hold, shield. T1 creeper (fast path, below). T2
+enderman: the motor water/roof reflex. T3s a re-offered bare hit (no class, kind or subtitle; at least
+`threat_stale_hit_s` old, no health lost since, OK subtitles with no hostile line): no threat, nothing done.
+T3 forced seal, health unknown, or detections unknown and not localised: seal
+(never a fight). T4 health under the retreat threshold or contact with two or more: break contact, seal, eat; the one
+documented exception: a SINGLE fightable mob already on top of the player, localised, shield held, Easy, health at least
+`close_fight_min_health` (6): fought behind the shield down to that floor (`fight_threat(min_health=6)`), since walking
+away only gives it free hits. T5 lava or an edge near (or unknown) with a melee or contact mob: never fight there; close:
+the shield first (fire resistance only out of contact or above 14 HP), then a pocket, the box or the shield. T6 angry
+piglin: gold armour on if held (an EMPTY slot: 1.16.1 does not swap), never hit, plug or shield until the angry snorts
+stop. T7 angry zombified piglin: break the line of sight (plugs, a pocket, the box; its anger does not wear off while it
+sees the player) and wait the forgiveness window behind it; the shield only while it is too close to build, until it backs
+off. T8 hoglin/zoglin: tunnel (back off, plug), warped fungus, a pillar (handed on, no swing) when at least 6 away, a
+pocket, else the last resort (below). T9 wither skeleton: a two-layer tunnel plug, a pocket or the box (2 high: it cannot
+enter), never a one-layer column; too close: the shield. T10 witch: break line of sight, else seal. T11
+skeleton/stray/trident drowned: cover (plug in a tunnel, a two-high column toward it once seen, step behind cover), never
+a chase. T12 1-wide tunnel, threat along the axis: two-layer plug toward it. T13 one fightable mob (zombie, husk,
+drowned, spider; a silverfish only with an axe that kills it in one blow; never slimes or magma cubes: they split, a large
+cube has 12 armour), axe AND shield, a known Easy difficulty (the ruleset's), at most `max_hostiles_engaged`: hand on
+`survival.fight_threat`. T14 several melee mobs in the Overworld, Easy, not yet adjacent: hand on
+`survival.pillar_fight`. T15 every direction the cues allow looked at with known detections and clear
+(`Localisation.cleared_all`), no hit: heard through rock, quiet window; a look-around that ran out of steps is not that
+(T16). T16 otherwise seal.
+
+**Acts.** Sealing is, in order: plug the tunnel ends; a pocket (`pocket_into_wall`: find a wall within 16 blocks away from
+the threat and the nearest lava, tunnel 3 cells in, plug 2 behind: natural rock on every other side, cheap, INV-F thick);
+the 3x3 box. A threat already on top of the player (contact, or under 4.5 blocks) leaves no time to build: fight it if
+fightable (shield between swings), pillar if melee mobs are still 3+ blocks off in the open, else `shield_wall` (the shield
+toward the nearest threat, re-aimed, re-found by a look-around when it leaves the view; blocked hits do not knock the
+player back). A plug or wall counts after `threat_no_damage_s` without damage (a zombie may groan behind it forever); a
+box is reopened once quiet for `threat_listen_s`, except on the surface at night. A creeper hissing goes straight to the
+fast path: seen at 0.6+ blocks, the shield toward it through the fuse (a raised shield takes the whole blast); not in view
+(on top of the player after a fall, or behind), two sprinting ticks away from where the arrow model puts it, then turn
+and shield. Fights (`fight.py`): the best axe, the shield up while the mob closes in and while the cooldown charges, one
+full-cooldown swing (shield lowered a tick before, fact `shield.no_attack_while_blocking`), straight back behind the
+shield; a hit while the shield faced the target means a flanker: a few steps across the mobs' line so both face the
+shield; kills from the death subtitle or the detection gone after enough landed hits.
+
+**Hand-off.** The skill never swings and never pillars itself. A fight or a pillar is published as
+`survival.threat_assessed` with `follow_up_skill` and a `fallback` (a forced seal); the supervisor queues it as an
+advisory and substitutes the fallback when a gate removes it (`gate.lava.no_fight_with_lava_behind`; the pillar's
+`climb_pillar`/`stand_on_pillar` gates). A hand-off decided while acting is published only when the act succeeded. A
+resolved threat asks for a quiet window for its classes' presence lines (30 s; 120 s only behind a two-layer plug, a
+pocket or a box left closed; never for attack lines or sightings; it ends when the player moves 2 blocks).
+
+**Scenario results** (SimBody, the full stack: supervisor, executive, gates, coded arbiter, every survival skill, the
+motor reflexes). Harness `tests/skills_survival/threat_sweep.py` (`run_threat`; command line
+`python -m tests.skills_survival.threat_sweep [names|all] [first] [last] [--realtime|--blind|--lag LO,HI|--task-monitor|--step-monitor]`):
+the supervisor drives the response as in production, its monitor seeing every frame of EVERY running call (the task
+the player is busy with, the threat response, the fight, the pillar, a realtime reflex), so the alarm fires the frame
+after the hit or the hiss, pauses the world (Esc menu: the capture is occluded), cancels the call unless a running
+threat skill covers the hit, and queues the advisory, which the coded arbiter takes on the paused world. Runs go to
+worker processes. `tests/skills_survival/test_threat_sweep.py` (default suite, about two minutes): pause tier seeds 1-20
+per scenario (bar: 19/20, and no piglin hit, swing near lava or lava contact in any run), realtime seeds 1-2 (all
+pass), perception lag 2-6 ticks seeds 1-10 (bar 9/10), blind seeds 21-25 (no attack, no fight, no piglin hit).
+`test_threat_scenarios.py` (slow): seeds 21-60, a step-only monitor, realtime seeds 1-10.
+
+| Scenario | Pause 1-20 | Pause 21-60 | Lag 2-6 ticks, 1-20 | Realtime 1-10 | Step monitor 1-20 | Typical answer |
+|---|---|---|---|---|---|---|
+| zombie_behind_tunnel | 20/20 | 40/40 | 20/20 | 10/10 | 20/20 | hit or groan, check six behind, fight behind the shield (or plug when 2.5+ away) |
+| skeleton_corner_cave | 20/20 | 40/40 | 20/20 | 10/10 | 20/20 | shield until it shows itself, then a two-high wall toward it |
+| creeper_drop_from_above | 20/20 | 40/40 | 20/20 | 10/10 | 19/20 | shield toward it, or two ticks clear then shield (it landed on the player) |
+| two_zombies_night_open | 20/20 | 40/40 | 20/20 | 10/10 | 20/20 | seen at 12 blocks, a look behind counts two, pillar 3 (handed on) and swing down |
+| spider_ravine | 20/20 | 40/40 | 20/20 | 10/10 | 20/20 | close search at the feet then up the wall, fight behind the shield |
+| piglin_aggro_corridor | 20/20 | 40/40 | 20/20 | 10/10 | 20/20 | gold boots on, shield toward it until the anger ends, never a hit |
+| magma_cube_lava | 20/20 | 40/40 | 20/20 | 10/10 | 20/20 | step back from the lava, pocket into the wall, plugged behind (never a fight) |
+| hoglin_crimson | 20/20 | 40/40 | 20/20 | 10/10 | 20/20 | warped fungus (even seeds), pillar (handed on, no swing), pocket, or the shielded last-resort fight |
+
+Round 2 (after the review fixes, with the every-call monitor): before the flank test used the capture tick, the lag
+column was 13/20 in the tunnel (a blow taken before the shield came up read as a flanker; the regroup walk dropped the
+shield). The step-monitor miss (creeper seed 11) is the known late alarm after a fall-shortened fuse. Blind, seeds
+21-30: 44/80 pass; deaths only in the known gaps (two zombies in the open 7/10, magma cubes beside lava 2/10); no swing
+at a mob, no fight and no piglin hit in any blind run (piglin 10/10, was 9/10 with one death after a blind pocket dug
+into the piglin).
+
+Integration fixes (the earlier harness ran `Executive.step` only, so alarms were checked between calls and the decision
+always saw the alarm's own frame; run through the frame monitor as the runner does, the stack failed almost everything):
+
+* **Decision on the occluded pause** (supervisor). A monitor alarm pauses with the Esc menu, and the next capture has no
+  F3: the dimension is unknown, `gate.dragon.first_perch_in_open` (End only) fails closed and removes every
+  `shelter`/`hide` skill, the threat response included, so the advisory was dropped (`advisory_not_offered`) and the mob
+  hit on until the low-health alarm. The executive
+  now decides on the frame that raised the alarm while its own alarm pause holds (the world is frozen since).
+* **Re-assessing over a queued fight** (supervisor). The response hands on a fight and ends; the zombie's next sighting,
+  groan or hit raised a new alarm, a new threat response won the decision and the queued fight was dropped, two or three
+  times, 11-13 ticks each under the zombie's hits (health 8 at the end of the fight: the 19/20 zombie seed). A follow-up
+  queued less than `ExecutiveConfig.follow_up_hold_s` (3 s) ago now absorbs hits of its own class or with no class (a
+  hit, low health; event `ThreatAdvisoryQueued(absorbed=True)`); another class still pauses and re-assesses.
+* **Counter-timing behind the shield** (`fight.py`). A full-cooldown swing as soon as the axe charged (25 ticks for a
+  stone axe) drifts against the zombie's 20-tick blows and lowers the shield into one about every other swing. The fight
+  now notes each blow (a health drop or a new "Shield blocks" subtitle, `subtitles.item.shield.block`, checked against the
+  jar) and, with the shield up and ready, holds the swing until the window right after the next blow
+  (`fight_blow_rhythm_ticks` 20, window = rhythm - shield raise delay - `fight_counter_margin_ticks`), so the shield is
+  back up before the one after. With no blows on a rhythm it swings as soon as charged.
+* **Sim speed** (`rsg/bodies/sim/perception.py`): the warped-forest scan evaluated the Nether noise per sample column (80%
+  of a Nether scenario's run time); now one vectorised call, same results, about 4x faster.
+
+Pass rates of the frame-monitor sweep, seeds 1-20, before the fixes: zombie 0, skeleton 0, creeper 0, two zombies 9,
+spider 0, piglin 20, magma cube 10, hoglin 4 (63/160); after: 160/160. The step-only harness: 157/160 before
+(zombie seed 20, creeper 11, spider 17, all under the health floor), 158/160 after (creeper 11 and spider 17 remain: the
+alarm comes up to 20 ticks late in that harness, after a fall-shortened creeper fuse ran out).
+
+**Untrained detector** (`blind`: the detection channel always UNKNOWN, which is the state of the real
+stack until the detector is trained). Seeds 21-30 per scenario, frame monitor, pause tier:
+
+| Scenario | Before: pass / dead | After: pass / dead | What changed |
+|---|---|---|---|
+| zombie_behind_tunnel | 0 / 5 | 10 / 0 | the plug that will not close finds the zombie: run the other way, plug toward it, then behind |
+| skeleton_corner_cave | 0 / 0 | 0 / 0 | pocketed and sealed; the line of sight breaks about 64 ticks after the first shot (bar: 60) |
+| creeper_drop_from_above | 10 / 0 | 10 / 0 | |
+| two_zombies_night_open | 0 / 10 | 0 / 9 | known gap (below) |
+| spider_ravine | 0 / 5 | 0 / 0 | the shield finds its side (hits through it turn it); alive at 16+ HP, but never sealed |
+| piglin_aggro_corridor | 0 / 10 | 9 / 1 | its own row (gold on, shield), then sealed once the blows stop |
+| magma_cube_lava | 8 / 2 | 8 / 2 | known gap (below) |
+| hoglin_crimson | 1 / 7 | 5 / 0 | its own row: the warped fungus (even seeds) is safe but not "sealed", so it does not pass blind |
+| total | 19 / 39 | 42 / 12 | |
+
+"Before" already counts the corrected criterion: the sim's blind pass needed zero attack presses, and digging a
+pocket or a plug cell presses attack, so every seal by digging failed (11/80 under that rule); it now needs no
+swing at a mob (`ThreatMonitor.mob_swings`: an attack press with an entity on the crosshair). In every blind
+run no mob was attacked and no fight was handed on. The blind changes (all fail safe, none fires with the
+detection channel known, the sighted sweeps are unchanged):
+
+* **Tunnel, side unknown** (`_tunnel_seal_unlocalised`): plug one end; if it will not take its blocks the mob
+  stands in it, so sprint `tunnel_flee_ticks` (30) the other way, plug toward it, then behind. Before, the other
+  end was plugged next, which shut the player in a dead end with the zombie (shield until the time limit, then
+  death).
+* **Hits through the shield** (`defence.shield_wall`, detections unknown): a hit while the raised shield was
+  ready came from outside its front half-plane, so the shield turns behind, then to each flank in turn. A
+  "Shield blocks" line or a hit keeps the attack alive; with no blow at all for `blind_settle_s` (8 s) the wall
+  stops (`settled`) and the player seals in (tunnel plugs, pocket, box), since quiet can never be read blind.
+* **Own rows for heard neutral mobs and hoglins** (`threat_table.BLIND_OWN_ROWS`): an angry piglin, zombified
+  piglin or hoglin heard but not seen goes to T6-T8 (gold on, plug, fungus, pillar, the shield, never a fight)
+  instead of the T3 box, which was built beside the angry mob under its hits.
+* **A hit at the cue is contact** (`_situation`, blind): a damage cue with no shooter heard means the mob is on
+  top of the player even when no second hit lands during the look-around; building the box beside it took
+  seven hits in the two-zombie ambush.
+* **Pillar refuge, blind** (`fight.pillar_refuge`): quiet cannot be read; no hit for `blind_settle_s` ends it.
+
+Known gaps (blind): two zombies that hit before any groan in the open (one shield side, no room to build,
+a pillar cannot be jumped with a mob on top in the sim, and running blind runs into the other one); two magma
+cubes beside lava (no pocket or box closes beside them). A blind pillar after a sprint was tried and dropped:
+it killed the spider seeds (a spider climbs) and still failed for the zombies (the sprint is blocked). Options for the
+two-zombie ambush, not built (each needs a decision above this module): a strategist or gate rule "no surface travel at
+night while the detection channel is UNKNOWN" (the dusk seal-in already exists), or a 2-deep hole dug at the feet and
+capped above, which breaks the "never dig straight down" rule unless the F3 targeted block is probed for air and lava
+below first (request to M10 for such a primitive).
+
+**Review round 2 (two reviews, 30 findings).** Fixed in `rsg/supervisor/` and `rsg/skills/survival/`; each has a test.
+
+* Supervisor: a running threat skill absorbs only the hits it covers (a creeper hiss or another class's attack line
+  during a zombie fight now pauses and cancels it; the fight and the pillar also abort on a creeper themselves and hand
+  it to the response with its cue); quiet windows silence presence lines only and only near the spot; an alarm pause
+  revokes the running call's lease (a motor step could resume the world under the decision); low health is never
+  absorbed by a queued fight; a non-mob health drop (fire, a fall, poison) is not a threat alarm; realtime: hazard
+  reflexes preempt the threat reflex, which the monitor now also watches. See docs/modules/supervisor.md.
+* Table: T15 needs `cleared_all`; T13 needs the shield and a known Easy difficulty; T16 never fights two
+  (`_close_defence` requires a single mob in every case); slimes and magma cubes are never fought, a silverfish only with a
+  one-blow axe; the fight's floor is the risk policy's retreat threshold except the documented close-contact exception.
+* Acts: `bolt` stops on an unknown hazard reading and sneak-walks near an edge (`gates.near_edge` removes sprinting); a
+  failed tunnel plug means "the mob is there" only on evidence (a refused placement, a blow), never from running out of
+  blocks (checked first); a hissing creeper with no arrow and the view unknown is answered by a step sideways and the
+  shield back toward where the player stood (never a sprint along the look axis); wither skeletons and witches get a
+  seal or broken line of sight, never a column; zombified piglins always lose sight of the player; beside lava the
+  shield comes before the potion; the hoglin last resort needs lava and edges `hoglin_hazard_extra_blocks` (4) farther
+  than an ordinary fight; gold armour goes to an empty slot; the starting health is the newest cue's; seals that succeed
+  carry HUD and subtitle evidence.
+* Check six: arrows read with the look pitched more than 20 degrees are not used (the vanilla cone is 3-D), and for
+  climbers and unknown sources a side arrow only says "that side".
+* Fights under perception lag: blows are stamped with the frame's capture tick, the flank test asks whether the shield
+  was ready AT that tick (`ShieldStance.ready_at`; with 2-6 ticks of lag a blow taken before the raise read as a flanker
+  and the regroup walk dropped the shield: 13/20 in the tunnel), and the contact classes have no counter rhythm.
+* Never hit a piglin while digging: with an angry piglin or zombified piglin heard, `Builder.clear` and the pocket refuse
+  to dig (`survival.dig_refused`) unless detections show none within reach (holding attack hits the entity in front of
+  the block; blind piglin seed 27 hit it twice and died).
+* Harness: the sweep now monitors the frames of every call (the reviewers' finding: alarms during the threat skills
+  never ran), and has a perception-lag group (`--lag 2,6`); the "swing near lava" metric counts swings at a mob within
+  the policy margin + 1 (3 blocks).
+
+**Deviations from the design** (`reports` threat-response design):
+
+* Damage cues: `alarm.hit_taken` added (the design's first warning, "taking damage", was invisible to the 4-HP drop alarm
+  on Easy); `alarm.low_health` and `alarm.creeper_hiss` also offer the threat response.
+* Detection alarms `alarm.hostile.seen_*` added (severity `seen`, treated like presence): a mob in view walking up was not
+  an alarm at all.
+* Fact `axe.use_passes_to_offhand`: conservative value true, not false (if wrong, holding use with the axe does nothing,
+  which is no worse than swapping to an inert item: the swap restarts the axe cooldown and the player is unshielded
+  through it). The stance still refuses strippable and guarded targets.
+* T11 shooters get cover, never a shielded chase (the chase leaves cover and loses the line-of-sight criterion).
+* Hoglin last resort (T8's one exception): a shielded fight on flat ground with the hazard channel known and clear for
+  `hoglin_hazard_extra_blocks` (4) beyond an ordinary fight's lava and edge margins, health 12+, Easy, a single hoglin,
+  only when no tunnel, fungus, pillar or pocket is possible (the design said never on the ground; the reason, the launch,
+  is a hop there, and the shield blocks the hits). Dropping it (shield, then a box beside the hoglin) died in seed 3.
+* Magma cubes: no two-high wall (a large cube jumps 3.4 blocks) and no fight (they split; 12 armour): a pocket into rock,
+  else the box, else the shield.
+* No 1x1 cocoon anywhere (`gate.shelter.geometry`).
+* The realtime reflex is the threat response itself (`ExecutiveConfig.realtime_threat_direct`); `reflex.retreat_and_eat`
+  backs away, which in a 1-wide tunnel only gives the mob free hits (2/5 vs 5/5 in the tunnel scenario).
+
+**Requests from the threat response** (see also the lists below):
+
+* **M03 perception (blocker for `tests/perception_overlay/test_pie_subtitles.py::test_pixel_subtitle_keys_match_safety_consumers`):**
+  add invented `SYNTHETIC_LANG` wording (unique text each) for the 22 hostile keys in `rsg/core/data/alarms.yaml`
+  (suggested, deliberately unlike the real strings: `subtitles.entity.skeleton.shoot` "Bone archer looses",
+  `.drowned.shoot` "Sunken one hurls a fork", `.witch.throw` "Hag tosses a flask", `.piglin.angry` "Pig brute snarls",
+  `.zombified_piglin.angry` "Rotten pig snarls", `.hoglin.angry` "Tusker bellows", `.hoglin.attack` "Tusker gores",
+  `.zoglin.angry` "Rotten tusker bellows", `.zombie.ambient` "Shambler moans", `.husk.ambient` "Dry shambler moans",
+  `.zombie_villager.ambient` "Rotten villager moans", `.drowned.step` "Sunken one squelches", `.skeleton.ambient`
+  "Bone archer clatters", `.stray.ambient` "Frost archer clatters", `.spider.ambient` "Crawler chitters",
+  `.witch.ambient` "Hag cackles", `.wither_skeleton.ambient` "Ash knight clatters", `.magma_cube.squish` "Ember jelly
+  splats", `.slime.squish` "Green jelly splats", `.silverfish.ambient` "Stone mite skitters", `.hoglin.ambient` "Tusker
+  grunts", `.hoglin.step` "Tusker tramples"); until then that one perception test fails; and
+  build the sound-event index from the launcher's asset index `sounds.json` (`assets/indexes/1.16.json` ->
+  `objects/eb/eba408d9...`), not the jar (the jar has no `sounds.json`, so `sound_events_from_jar` returns None today).
+* **M10 motor (new):** `blocks.break_target` should release attack when an entity is on the crosshair line (F3
+  "Targeted Entity", or a detection within reach on the ray): holding attack to dig hits a mob standing in front of
+  the block (a blind pocket dug beside an angry piglin hit it twice). `survival` refuses to dig near a heard piglin until then.
+* **M03 perception (new):** a class-level match for the two drowned gurgle lines (same text, both drowned), so they can
+  become alarms; and note that piglins snort angrily and hoglins growl at each other (hunting), which can raise
+  spurious pause alarms in crimson forests (harmless: no swing follows).
+* **M10 motor:** (1) `Snapshot.subtitle(key)` should accept both the `subtitles.` and the stem form (pixel perception emits
+  the stem: `reflex.creeper_evade` never sees a hiss on real pixels); (2) a public `items.raise_shield` / `lower_shield`;
+  (3) a shared `combat.strike` with the entity-under-crosshair guard (`survival.combat.strike` composes it today);
+  (4) `reflex.check_six` and a hostile reflex that is not a back-away; (5) `SHOOTER_PREFIXES` and the reflex subtitle list
+  for skeleton, stray, drowned, witch; (6) `move.shield_walk` (walk with use held; `walk_to` resets the keys).
+* **M11 gates:** `gate.combat.no_fight_near_edge` (melee, combat removed when `gates.near_edge`); the fight skills check
+  it themselves (fail closed) until then.
+* **M06 worldmodel:** produce `worldmodel.mob_tracks` (check six would start from where a mob was last seen).
+* **M22 runner:** pass the jar's language table to the alarm watchdog (`Supervisor(alarm_lang=...)` or
+  `watchdog.set_lang(...)`), so a subtitle whose key perception could not name (shared stem: the magma cube's jump) still
+  matches by text.
+* **Core owner:** validation facts V22 (subtitle arrow geometry; entry lifetime behind the Esc pause), V23 (axe-in-hand
+  shield, attack while blocking), V24 (melee-safe pillar height), V25 (hearing range); `AlarmSpec.pause_tier_advisory`
+  (the advisory mapping lives in `ExecutiveConfig.alarm_advisories` today).
+
+**Untested until enabled:** everything on a real client (the overlay's arrow geometry, subtitle ageing behind the Esc
+pause, the shield raised with an axe held, aiming 64 degrees down at a spider, F3 targeted-block wall finding at 16
+blocks), and the learned detector (the scenario numbers above assume the simulator's detections).
+
 ## Core change requests
 
 1. **Gate exceptions for the banking skills** (`rsg/core/data/gates.yaml`, entry `gate.bank.sealed_near_respawn_only`).
@@ -314,8 +580,8 @@ shelter skills and `evade_threat` declare `shelter`.
 * **M11 gates:** `container_not_sealed_near_respawn` should accept a Nether BANK_CHEST whose `respawn_entry_id` is the
   active bed and whose `near_respawn_basis` is `"linked_portal"` (the INV-C bank), so the bank gate does not stay closed
   for the bank the playbook asks for.
-* **M16 supervisor:** offer `survival.evade_threat` for `alarm.creeper_hiss` in the pause tier (with `watch_s` for the
-  rest of the night); treat `survival.bank_unreachable` from `bank_or_retrieve` as "go to that dimension first", not as
+* **M16 supervisor:** (done: `alarm.creeper_hiss` now offers `survival.threat_response`, whose creeper fast path
+  shields or runs); treat `survival.bank_unreachable` from `bank_or_retrieve` as "go to that dimension first", not as
   a retry here; `run.data["respawn_invalidated"]` from `sleep_or_seal_in` means INV-D needs `set_respawn` again; `survival.death_recovery` also clicks Respawn itself if the death screen is still up and reads the
   death message first, so it can be forced before or after the supervisor's own click.
 * **M03 / M04 perception:** tag the bed messages with `lang:<key>` (`block.minecraft.set_spawn`, `.bed.not_safe`,

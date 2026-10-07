@@ -46,6 +46,11 @@ __all__ = ["AntiStall", "LoopDetector", "LoopVerdict", "ProgressTracker", "Stall
 
 NOT_PROGRESS_KINDS = frozenset({CoordKind.HAZARD, CoordKind.WAYPOINT, CoordKind.DEATH_POINT})
 FAILURES = frozenset({OutcomeStatus.FAILED, OutcomeStatus.UNVERIFIED, OutcomeStatus.UNAVAILABLE})
+STUCK_PARTIAL_REASONS = frozenset({"motor.blocked"})
+"""PARTIAL outcomes that still count toward the same-call loop: ``motor.blocked`` is PARTIAL once
+the body moved more than 0.5 blocks from where the call started, which an agent rocking in a pit
+does every time (live A/B 2026-10-07 attempt 20261007-154250-commander: the coded fallback re-issued
+the same blocked ``walk_to`` 15 times over 400 s, each PARTIAL clearing the count)."""
 
 
 def params_key(params: Mapping[str, Any] | None) -> str:
@@ -221,10 +226,11 @@ class LoopDetector:
     # -- same call failing ----------------------------------------------------------------------------------
     def note_outcome(self, call: SkillCall, outcome: Outcome, tick: int) -> LoopVerdict | None:
         key = (call.skill, params_key(call.params))
-        if outcome.status is OutcomeStatus.SUCCEEDED or outcome.status is OutcomeStatus.PARTIAL:
+        stuck_partial = outcome.status is OutcomeStatus.PARTIAL and outcome.reason in STUCK_PARTIAL_REASONS
+        if not stuck_partial and (outcome.status is OutcomeStatus.SUCCEEDED or outcome.status is OutcomeStatus.PARTIAL):
             self._failures.pop(key, None)
             return None
-        if outcome.status not in FAILURES or outcome.reason in NEUTRAL_REASONS:
+        if not stuck_partial and (outcome.status not in FAILURES or outcome.reason in NEUTRAL_REASONS):
             return None
         window = int(self.config.loop_failure_window_s * TICKS_PER_SECOND)
         hist = [t for t in self._failures.get(key, []) if tick - t <= window]

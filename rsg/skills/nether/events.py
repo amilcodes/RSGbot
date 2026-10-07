@@ -28,6 +28,7 @@ class PortalWalled(Event):
     doorway: tuple[Triple, ...]
     placed: int
     unplaced: tuple[Triple, ...] = ()
+    materials: tuple[str, ...] = ()  # the block ids the walls were seen placed with (ghast-proof only)
 
 
 class StructureSignal(Event):
@@ -68,6 +69,7 @@ class BastionClassified(Event):
     candidates: tuple[str, ...] = ()
     bearing_yaw: float | None = None
     entry_id: str | None = None
+    confidence: float | None = None  # the pooled detection confidence the call rests on
 
 
 class GoldMined(Event):
@@ -125,10 +127,13 @@ class BunkerBuilt(Event):
 
 
 class BunkerLeft(Event):
+    """The player left the spawner bunker (by the covered route it came in by, reversed)."""
+
     kind: ClassVar[str] = "nether.bunker_left"
     skill: str
     dimension: str
     fight_cell: Triple
+    route: tuple[tuple[float, float, float], ...] = ()  # the waypoints walked out, in order
 
 
 class FightProgress(Event):

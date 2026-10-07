@@ -88,3 +88,33 @@ facts:
     source_url: https://minecraft.wiki/w/End_Spike
     status: cited
     notes: Every world uses the same ten centres (the heights are shuffled per world); a crystal sighting is matched to the nearest centre to know which pillars are done.
+  - id: eye.flight_distance_blocks
+    title: Horizontal distance an eye of ender flies from the throw before it hovers and drops or shatters
+    value: 12
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Eye_of_Ender
+    status: cited
+    notes: The eye heads for a point at most twelve blocks away along the bearing to its target (closer when the target itself is nearer); a dropped eye lies about there.
+  - id: end.platform_half_width_blocks
+    title: Half width of the 5x5 obsidian arrival platform in the End (blocks from its centre column to its edge column)
+    value: 2
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/The_End
+    status: cited
+  - id: end.pillar_top_y
+    title: Lowest and highest top of the ten End spikes (heights 76 + 3i, shuffled per world)
+    value: {min: 76, max: 103}
+    unit: block_y
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/End_Spike
+    status: cited
+    notes: The two lowest caged towers top out at 79 and 82 (fact end.pillars); the crystal stands on a bedrock block one above the top.
+  - id: player.max_health
+    title: Player maximum health (full health bar); fallback when the knowledge facts are not loaded
+    value: 20
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Health
+    status: cited

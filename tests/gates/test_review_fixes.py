@@ -460,3 +460,50 @@ def test_capability_object_that_raises_is_unknown():
     gen, _ = _gen(capabilities=caps)
     os_ = gen.options(_nview(), None, skill_registry(EAT, CAPPED))
     assert "survival.capped" not in os_.offered_names() and "survival.eat" in os_.offered_names()
+
+
+BREATH = make_spec("reflex.breath_avoidance")
+
+
+def _air_view(air: int | None) -> Any:
+    return gate_view(dimension=NETHER, phase="pearls", detections=[], hazards=[], hud=HudState(health=20.0, hunger=20, air=air))
+
+
+def test_low_air_offers_the_breath_reflex_first_without_a_directive():
+    # live S1 2026-10-06 (pause tier): air 3 -> 1 and 3 HP lost; no offered option could surface the player
+    gen, _ = _gen()
+    reg = skill_registry(EAT, BREATH)
+    os_ = gen.options(_air_view(2), None, reg)
+    assert os_.offered[0].skill == "reflex.breath_avoidance"
+    assert "survival.eat" in os_.offered_names()
+
+
+def test_breath_reflex_not_offered_with_air_to_spare_or_unknown():
+    gen, _ = _gen()
+    reg = skill_registry(EAT, BREATH)
+    for air in (10, 4, None):
+        assert "reflex.breath_avoidance" not in gen.options(_air_view(air), None, reg).offered_names()
+
+
+def test_directive_still_cannot_surface_the_breath_reflex_and_situations_can_be_disabled():
+    reg = skill_registry(EAT, BREATH)
+    d = _directive(objectives=(ObjectiveSpec(kind="skill", target="reflex.breath_avoidance"),))
+    gen, _ = _gen()
+    os_ = gen.options(_air_view(10), d, reg)
+    assert ("reflex.breath_avoidance", FILTER_EXCLUDED_NAMESPACE) in os_.removed
+    off, _ = _gen(situational=())
+    assert "reflex.breath_avoidance" not in off.options(_air_view(1), None, reg).offered_names()
+
+
+async def test_coded_screen_takes_the_situational_breath_reflex_before_a_supervisor_fallback():
+    # the LLM arbiter runs the coded screen first: the low-air reflex (score 90 >= the forced floor) is an
+    # alarm response and beats the iron-deadline staircase the supervisor forced in live S1
+    from rsg.arbiter import CodedScheduler
+    from rsg.arbiter.testing import arbiter_view, offer, option_set
+
+    gen, _ = _gen()
+    reg = skill_registry(EAT, BREATH)
+    score = next(o.score for o in gen.options(_air_view(1), None, reg).offered if o.skill == "reflex.breath_avoidance")
+    os_ = option_set(offer("overworld.staircase_down", 100.0), offer("reflex.breath_avoidance", score), offer("survival.eat", 1.0))
+    d = await CodedScheduler(facts=CORE).choose(arbiter_view(), None, os_)
+    assert d.chosen == "reflex.breath_avoidance"

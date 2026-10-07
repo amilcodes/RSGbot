@@ -11,6 +11,10 @@ with its source, and a deployment can pass its own table to :class:`~rsg.llm.usa
   cache-read rate is unpublished here, so cached tokens are priced at the full input rate
   (an upper bound) and the cost is flagged as an estimate.
 
+* Calls through the ``claude_code`` provider run on the user's Claude subscription (Claude Code
+  login): there is no per-token charge, so they are priced at :data:`SUBSCRIPTION_PRICE` ($0)
+  whatever the model. Their tokens are still metered (plan limits are token-based).
+
 A model missing from the table has no cost (``None``): the usage meter counts the call as
 unpriced instead of inventing a number.
 """
@@ -64,15 +68,29 @@ PRICES: dict[str, ModelPrice] = {
     "claude-opus-5": ModelPrice(input=5.0, output=25.0, cache_read=0.50, source=ANTHROPIC_SOURCE),
     "claude-opus-4-8": ModelPrice(input=5.0, output=25.0, cache_read=0.50, source=ANTHROPIC_SOURCE),
     "claude-sonnet-5-5": ModelPrice(input=2.0, output=10.0, cache_read=0.20, source=ANTHROPIC_SOURCE),
+    "claude-haiku-4-5": ModelPrice(input=1.0, output=5.0, cache_read=0.10, source=ANTHROPIC_SOURCE),
 }
 """Known prices by exact model id. Astra's id is configured by the user; see :func:`price_for`."""
+
+SUBSCRIPTION_PROVIDERS = frozenset({"claude_code"})
+SUBSCRIPTION_PRICE = ModelPrice(
+    input=0.0,
+    output=0.0,
+    cache_read=0.0,
+    cache_write=0.0,
+    cache_write_1h=0.0,
+    source="Claude subscription via the Claude Code login: no per-token charge (plan usage limits apply)",
+)
 
 ASTRA_LIST_PRICE = ModelPrice(input=10.0, output=50.0, cache_read=None, source="Vals AI on X, 4 Sept 2026 (design report)")
 
 
 def price_for(model: str, table: Mapping[str, ModelPrice] | None = None, *, provider: str | None = None) -> ModelPrice | None:
-    """Price of ``model``: exact id in ``table`` (default :data:`PRICES`), else Astra's list price
-    for an OpenAI model whose id names Astra, else ``None``."""
+    """Price of ``model``: :data:`SUBSCRIPTION_PRICE` for a subscription provider (``claude_code``),
+    else the exact id in ``table`` (default :data:`PRICES`), else Astra's list price for an OpenAI
+    model whose id names Astra, else ``None``."""
+    if provider in SUBSCRIPTION_PROVIDERS:
+        return SUBSCRIPTION_PRICE
     t = PRICES if table is None else table
     if model in t:
         return t[model]
@@ -86,4 +104,14 @@ def cost_usd(model: str, usage: TokenUsage, table: Mapping[str, ModelPrice] | No
     return None if p is None else p.cost_usd(usage)
 
 
-__all__ = ["ASTRA_LIST_PRICE", "CACHE_WRITE_MULTIPLIER_1H", "CACHE_WRITE_MULTIPLIER_5M", "PRICES", "ModelPrice", "cost_usd", "price_for"]
+__all__ = [
+    "ASTRA_LIST_PRICE",
+    "CACHE_WRITE_MULTIPLIER_1H",
+    "CACHE_WRITE_MULTIPLIER_5M",
+    "PRICES",
+    "SUBSCRIPTION_PRICE",
+    "SUBSCRIPTION_PROVIDERS",
+    "ModelPrice",
+    "cost_usd",
+    "price_for",
+]

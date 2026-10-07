@@ -393,6 +393,41 @@ def ballistic_pitch(horizontal: float, height: float, speed: float, gravity: flo
     return (lo + hi) / 2.0
 
 
+def angle_of(x: float, z: float) -> float:
+    """Polar angle (degrees, atan2(z, x)) of (x, z) around the origin (the fountain axis)."""
+    return math.degrees(math.atan2(z, x))
+
+
+def on_circle(angle_deg: float, radius: float, center: tuple[float, float] = (0.0, 0.0)) -> tuple[float, float]:
+    """The point at polar ``angle_deg`` on the circle of ``radius`` around ``center``."""
+    a = math.radians(angle_deg)
+    return center[0] + radius * math.cos(a), center[1] + radius * math.sin(a)
+
+
+def arc_waypoints(from_deg: float, to_deg: float, radius: float, *, step_deg: float = 30.0, center: tuple[float, float] = (0.0, 0.0)) -> list[tuple[float, float]]:
+    """Points along the shorter arc of the circle of ``radius`` from polar angle ``from_deg`` to
+    ``to_deg`` (exclusive of the start, inclusive of the end), at most ``step_deg`` apart: a
+    walk round the island that never crosses the fountain."""
+    span = wrap_degrees(to_deg - from_deg)
+    n = max(1, int(math.ceil(abs(span) / max(1e-6, step_deg))))
+    return [on_circle(from_deg + span * k / n, radius, center) for k in range(1, n + 1)]
+
+
+def opposite_station_angle(pillar: tuple[float, float], center: tuple[float, float] = (0.0, 0.0)) -> float:
+    """Polar angle of the shooting station across the island from ``pillar``: the crystal on a
+    wide pillar top shows over the top's edge only at a shallow elevation, i.e. from far away."""
+    return wrap_degrees(math.degrees(math.atan2(pillar[1] - center[1], pillar[0] - center[0])) + 180.0)
+
+
+def crystal_visible_from(distance: float, rise: float, top_radius: float, crystal_height: float) -> bool:
+    """Can the top of a crystal (``crystal_height`` above a pillar top of radius ``top_radius``)
+    be seen from ``distance`` blocks away (horizontal) and ``rise`` blocks below the pillar top?
+    The sight line to the crystal's top must clear the top's near edge."""
+    if distance <= top_radius:
+        return False
+    return (rise + crystal_height) / distance < crystal_height / top_radius
+
+
 def melee_stances(head: Vec3, body: Vec3, side: float, back: float) -> list[tuple[float, float]]:
     """Standing points beside a perched dragon's head: ``side`` blocks to either side of the
     head's axis and ``back`` blocks toward the body (out of the breath footprint in front)."""
@@ -431,7 +466,12 @@ __all__ = [
     "Exit",
     "ScanRay",
     "angle_between",
+    "angle_of",
+    "arc_waypoints",
     "ballistic_pitch",
+    "crystal_visible_from",
+    "on_circle",
+    "opposite_station_angle",
     "baseline_point",
     "bearing_to",
     "chunk_of",

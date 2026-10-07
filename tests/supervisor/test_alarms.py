@@ -45,9 +45,19 @@ def test_health_drop_within_the_window():
     w, sink = wd()
     assert w.check(sup_view(0, hud=HudState(health=20, hunger=20))) == []
     hits = w.check(sup_view(10, hud=HudState(health=15.5, hunger=20)))
-    assert ids(hits) == ["alarm.health_drop"]
+    assert ids(hits) == ["alarm.health_drop", "alarm.hit_taken"]  # a 4.5 drop is also more than one hit
     assert hits[0].action == "pause"
-    assert sink.events[-1].alarm_id == "alarm.health_drop"
+    assert [e.alarm_id for e in sink.events[-2:]] == ["alarm.health_drop", "alarm.hit_taken"]
+
+
+def test_one_mob_hit_is_a_hit_alarm_not_a_drop_alarm():
+    """An Easy zombie hit (2.5) is under the 4-HP drop alarm but trips alarm.hit_taken (2 within 1 s)."""
+    w, _ = wd()
+    assert w.check(sup_view(0, hud=HudState(health=20, hunger=20))) == []
+    assert ids(w.check(sup_view(10, seq=2, hud=HudState(health=17.5, hunger=20)))) == ["alarm.hit_taken"]
+    w2, _ = wd()
+    w2.check(sup_view(0, hud=HudState(health=20, hunger=20)))
+    assert w2.check(sup_view(10, seq=2, hud=HudState(health=19, hunger=20))) == []  # a 1-HP tick (starving, a cactus) is not
 
 
 def test_slow_health_loss_is_not_a_drop_alarm():
@@ -137,7 +147,7 @@ def test_same_frame_twice_is_evaluated_once():
     w.check(v)
     assert len(w._health) == 1  # one health sample, not two
     drop = sup_view(10, seq=2, hud=HudState(health=15, hunger=20))
-    assert ids(w.check(drop)) == ["alarm.health_drop"] and w.check(drop) == []
+    assert ids(w.check(drop)) == ["alarm.health_drop", "alarm.hit_taken"] and w.check(drop) == []
 
 
 def _table_with(trigger_kind, params):

@@ -20,7 +20,7 @@ def test_register_everything_once():
     reg = SkillRegistry()
     names = register(reg)
     assert names == list(OVERWORLD_SKILL_NAMES) + list(PORTAL_SKILL_NAMES)
-    assert len(set(names)) == len(names) == 16
+    assert len(set(names)) == len(names) == 17
     reg2 = SkillRegistry()
     assert register(reg2, with_portal=False) == list(OVERWORLD_SKILL_NAMES)
     assert get_skill("overworld.craft_kit").spec.name == "overworld.craft_kit"

@@ -1,12 +1,12 @@
 """``endgame.dig_to_stronghold``: dig down into the stronghold at chunk-relative (3, 3).
 
-Preconditions checked in the skill (fail closed):
+Preconditions checked in the skill (fail closed, never call parameters: no decision layer
+can switch them off):
 
-* a sinking eye recorded within the sink distance of the estimate's eye target ("a final
-  throw must sink before any digging"), unless the caller passes an explicit dig spot and
-  ``require_sinking=False``;
-* the water bucket on the hotbar (it is brought there from the inventory), unless
-  ``require_water=False``.
+* a sinking eye recorded within the sink distance of the dig chunk's eye target ("a final
+  throw must sink before any digging"), for the estimate and for an explicit ``x``/``z`` alike;
+* the water bucket on the hotbar (it is brought there from the inventory);
+* the chunk was not already dug to bedrock without stone bricks (``endgame.dig_excluded``).
 
 The descent is a staircase, never a shaft under the feet: the motor's one-step
 ``staircase_down`` alternately toward east and west, so the dig stays in two adjacent columns
@@ -16,12 +16,14 @@ diagonally down into it (``gate.dig.never_straight_down``, ``never_underfoot_or_
 * An air opening below the next step (``motor.opening_found``) stops the dig. The drop is
   measured by looking down the opening (the F3 targeted block); stone bricks there, or in
   view, mean the stronghold. The player drops in only when the planning fall damage (fact
-  formula, rounded up) is within ``max_entry_drop_damage_hp`` and leaves at least the retreat
+  formula, rounded up) is within ``entry_drop_max_damage_hp`` (config) and leaves at least the retreat
   health, or when the water bucket can be emptied on the landing block (in reach); otherwise
   ``endgame.drop_unsafe``. A cave (no stone bricks) is entered the same way and the dig goes
   on from its floor.
 * Bedrock (``motor.unbreakable``) without stone bricks ends with
-  ``endgame.bedrock_no_bricks`` (fallback ``endgame.remeasure_stronghold``).
+  ``endgame.bedrock_no_bricks`` (fallback ``endgame.remeasure_stronghold``); the chunk is
+  recorded as excluded (run memory and a ``WAYPOINT`` entry), so the re-measured estimate
+  moves to another chunk.
 * Exposed lava ends with the motor's reason (``endgame.dig_blocked`` when nothing else applies).
 
 Evidence: the F3 position at each step and the stone-brick reading; the entrance is proposed as
@@ -32,7 +34,7 @@ from __future__ import annotations
 
 import math
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 from rsg.core.body import KeyState
 from rsg.core.ledger import CoordKind
@@ -44,24 +46,23 @@ from rsg.motor.geometry import Heading, feet_block
 from rsg.motor.sense import Snapshot
 
 from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
-from .common import WATER_BUCKET, BUCKET, position, propose, require_dimension
+from .common import BUCKET, PICKAXES, WATER_BUCKET, exclude_chunk, excluded_chunks, position, propose, require_dimension
 from .events import DigProgress
 from .geometry import dig_spot
+from .memory import memory_for
 from .signals import latest_entry
 from .travel import travel_overland
 
 NAME_DIG = "endgame.dig_to_stronghold"
-PICKAXES = ("minecraft:netherite_pickaxe", "minecraft:diamond_pickaxe", "minecraft:iron_pickaxe", "minecraft:stone_pickaxe", "minecraft:golden_pickaxe", "minecraft:wooden_pickaxe")
 
 
 class DigParams(BaseModel):
+    """``x``/``z``: an explicit dig spot (its chunk still needs a sinking eye)."""
+
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     x: float | None = None
     z: float | None = None
-    require_sinking: bool = True
-    require_water: bool = True
-    max_entry_drop_damage_hp: float = Field(4.0, ge=0.0, le=10.0)
 
 
 def is_brick(run: EndgameRun, block_id: str | None) -> bool:
@@ -73,32 +74,39 @@ def bricks_in_view(run: EndgameRun, snap: Snapshot) -> bool:
 
 
 def _sinking_near(run: EndgameRun, target: tuple[float, float]) -> bool:
+    """A throw of this run sank within the sink distance of ``target`` (memory or book)."""
     sink = run.efacts.sink_distance
+    for t in memory_for(run).throws.values():
+        if t.behaviour == "sinking" and math.hypot(t.x - target[0], t.z - target[1]) <= sink + 1.0:
+            return True
     for e in run.view.coords.query(CoordKind.EYE_THROW, Dimension.OVERWORLD, include_proposed=True):
         if str(e.attrs.get("behaviour")) == "sinking" and math.hypot(e.pos.x - target[0], e.pos.z - target[1]) <= sink + 1.0:
             return True
     return False
 
 
-def dig_target(run: EndgameRun, p: DigParams) -> tuple[float, float]:
-    """The dig cell centre: explicit params, else the latest estimate's ``dig_at``."""
+def dig_target(run: EndgameRun, p: DigParams) -> tuple[tuple[float, float], tuple[int, int]]:
+    """The dig cell centre and its chunk: explicit params, else the latest estimate's
+    ``dig_at``. Always needs a sinking eye at the chunk's eye target, and a chunk not already
+    dug to bedrock without bricks."""
+    off = run.efacts.eye_target_offset
     if p.x is not None and p.z is not None:
-        if p.require_sinking:
-            off = run.efacts.eye_target_offset
-            chunk = (math.floor(p.x) >> 4, math.floor(p.z) >> 4)
-            target = (chunk[0] * 16 + off[0], chunk[1] * 16 + off[1])
-            if not _sinking_near(run, target):
-                raise SkillFailure("endgame.no_sinking_eye", "no sinking eye recorded at this chunk: confirm before digging")
-        return math.floor(p.x) + 0.5, math.floor(p.z) + 0.5
-    est = latest_entry(run.view, CoordKind.STRONGHOLD_ESTIMATE, Dimension.OVERWORLD)
-    if est is None or not isinstance(est.attrs.get("chunk"), (list, tuple)):
-        raise SkillFailure("endgame.no_estimate", "no stronghold estimate recorded")
-    chunk = (int(est.attrs["chunk"][0]), int(est.attrs["chunk"][1]))
-    if p.require_sinking:
-        target = tuple(est.attrs.get("target") or (est.pos.x, est.pos.z))
-        if not _sinking_near(run, (float(target[0]), float(target[1]))):
-            raise SkillFailure("endgame.no_sinking_eye", "no eye has sunk at the estimate: confirm before digging")
-    return dig_spot(chunk, run.efacts.dig_offset)
+        chunk = (math.floor(p.x) >> 4, math.floor(p.z) >> 4)
+        spot = (math.floor(p.x) + 0.5, math.floor(p.z) + 0.5)
+        target: tuple[float, float] = (chunk[0] * 16 + off[0], chunk[1] * 16 + off[1])
+    else:
+        est = latest_entry(run.view, CoordKind.STRONGHOLD_ESTIMATE, Dimension.OVERWORLD)
+        if est is None or not isinstance(est.attrs.get("chunk"), (list, tuple)):
+            raise SkillFailure("endgame.no_estimate", "no stronghold estimate recorded")
+        chunk = (int(est.attrs["chunk"][0]), int(est.attrs["chunk"][1]))
+        t = est.attrs.get("target") or (est.pos.x, est.pos.z)
+        target = (float(t[0]), float(t[1]))
+        spot = dig_spot(chunk, run.efacts.dig_offset)
+    if chunk in excluded_chunks(run):
+        raise SkillFailure("endgame.dig_excluded", f"chunk {chunk} was already dug to bedrock without stone bricks: re-measure")
+    if not _sinking_near(run, target):
+        raise SkillFailure("endgame.no_sinking_eye", f"no eye has sunk at chunk {chunk}: confirm before digging")
+    return spot, chunk
 
 
 async def _water_on_hotbar(run: EndgameRun) -> bool:
@@ -157,7 +165,7 @@ async def _enter_opening(run: EndgameRun, here: BlockPos, front: BlockPos, p: Di
     water_ok = math.dist((eye.x, eye.y, eye.z), (floor.x + 0.5, floor.y + 1.0, floor.z + 0.5)) <= reach - 0.2
     run.note(f"opening: drop {drop:.1f} blocks onto {floor_id} (planning damage {dmg:g})")
     used_water = False
-    if dmg > 0 and not (dmg <= p.max_entry_drop_damage_hp and health is not None and health - dmg >= run.risk.retreat_health_hp):
+    if dmg > 0 and not (dmg <= run.ecfg.entry_drop_max_damage_hp and health is not None and health - dmg >= run.risk.retreat_health_hp):
         if not water_ok or drop > run.ecfg.max_opening_drop_blocks:
             raise SkillFailure("endgame.drop_unsafe", f"a {drop:.0f}-block drop ({dmg:g} hp) with the landing block out of the bucket's reach", partial=bool(run.evidence))
         sel = run.keep(await run.m.items.select(WATER_BUCKET))
@@ -196,8 +204,8 @@ async def _enter_opening(run: EndgameRun, here: BlockPos, front: BlockPos, p: Di
 async def _dig(run: EndgameRun, p: DigParams) -> Outcome:
     cfg = run.ecfg
     await require_dimension(run, Dimension.OVERWORLD)
-    tx, tz = dig_target(run, p)
-    if p.require_water and not await _water_on_hotbar(run):
+    (tx, tz), chunk = dig_target(run, p)
+    if not await _water_on_hotbar(run):
         raise SkillFailure("endgame.missing_items", "the dig needs the water bucket on the hotbar")
     tool = None
     s = await run.snap(HUD)
@@ -246,7 +254,8 @@ async def _dig(run: EndgameRun, p: DigParams) -> Outcome:
         if r.reason == "motor.unbreakable" and (r.data.get("block_id") == cfg.bedrock_id or "bedrock" in str(r.detail)):
             run.emit(DigProgress, bedrock_reached=True, stone_bricks_seen=bricks_seen, feet_y=here.y, result="bedrock")
             if not bricks_seen:
-                raise SkillFailure("endgame.bedrock_no_bricks", f"bedrock at y {here.y - 2} without stone bricks", partial=bool(run.evidence))
+                exclude_chunk(run, s, chunk)
+                raise SkillFailure("endgame.bedrock_no_bricks", f"bedrock at y {here.y - 2} without stone bricks: chunk {chunk} excluded", partial=bool(run.evidence))
             raise SkillFailure("endgame.dig_blocked", "bedrock reached after stone bricks were seen (the room is beside the shaft)", partial=bool(run.evidence))
         if r.reason in ("motor.lava_exposed", "motor.lava_ahead", "motor.hazards_unreadable", "motor.no_support"):
             # try the other column once before giving up
@@ -270,9 +279,10 @@ DIG_TO_STRONGHOLD = EndgameSkill(
         DigParams,
         6000,
         24000,
-        tags=("lava_adjacent",),
+        tags=("lava_adjacent", "unsneaked_move_near_edge"),
         phases=("exit_locate", "stronghold"),
         milestones=("stronghold.entered",),
+        dimension=Dimension.OVERWORLD,
     ),
     _dig,
 )

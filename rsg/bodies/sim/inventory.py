@@ -159,10 +159,10 @@ class PlayerInventory:
     def clear(self) -> list[SimStack]:
         """Empty everything (death drop). Returns the removed stacks."""
         out = list(self.all_stacks())
-        self.main = [None] * 36
+        self.main[:] = [None] * 36  # in place: open Windows hold references to these lists
         self.armor = {k: None for k in ARMOR_ORDER}
         self.offhand = None
-        self.craft = [None] * 4
+        self.craft[:] = [None] * 4
         self.cursor = None
         return out
 
@@ -322,7 +322,9 @@ class RecipeBook:
                         probe.main[idx] = None
                 if probe.add(SimStack(r.result, r.count)) > 0:
                     continue  # no room
-                inv.main = probe.main
+                # in place: an open Window reads the player slots through references to this list
+                # (a new list left a crafting table screen showing the inventory before the craft)
+                inv.main[:] = probe.main
                 made += r.count
                 done = True
                 break
@@ -575,7 +577,7 @@ class Window:
                 probe = [s.copy() if s else None for s in inv.main]
                 left = inv.add(SimStack(r.result, r.count))
                 if left:
-                    inv.main = probe
+                    inv.main[:] = probe
                     break
                 self._consume_grid()
             return

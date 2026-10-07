@@ -5,7 +5,7 @@ import pytest
 
 from rsg.bodies.sim.inventory import SimStack
 from rsg.bodies.sim.testkit import chest, flat_world, give, set_block
-from rsg.core.clock import PauseVariant
+from rsg.core.clock import PauseReason, PauseVariant
 from rsg.core.errors import NotConfigured
 from rsg.core.evidence import EvidenceKind
 from rsg.core.observation import Observation, Reading, ScreenType
@@ -220,7 +220,89 @@ async def test_set_fov_refusals(rig):
     assert not res.ok and res.reason == "motor.realtime_no_menu"
     r2 = await rig(flat_world(seed=9))
     r2.h.pause.variant = PauseVariant.F3_ESC
+    # F3+Esc preferred (practice profile): the FOV switch takes its own pause WITH the Esc menu
     res = await r2.m.settings.set_fov(30)
+    assert res.ok and r2.world.client.fov == 30.0
+    assert r2.h.pause.accountant.records[-1].variant is PauseVariant.ESC_MENU and r2.h.pause.variant is PauseVariant.F3_ESC
+    # ... but an F3+Esc pause another owner holds has no menu
+    await r2.h.pause.pause(PauseReason.OPERATOR)
+    res = await r2.m.settings.set_fov(110)
     assert not res.ok and res.reason == "motor.menu_unavailable"
+    await r2.h.pause.resume()
     res = await r2.m.settings.set_fov(10)  # the slider range comes from the options.fov_range fact
     assert not res.ok and res.reason == "motor.fov_out_of_range"
+
+
+async def test_craft_opens_a_closed_recipe_book_first(rig):
+    """Regression (live PixelBody run 2026-10-06): the recipe book starts closed on a real client
+    and PixelBody.recipe_book_craft refuses a closed book (pixel.recipe_book_closed), so every
+    craft fell back to manual placement. craft() now clicks inventory.recipe_book_toggle first."""
+    from rsg.core.body import PrimitiveResult
+
+    w = flat_world(seed=5)
+    give(w, ("minecraft:oak_log", 2))
+    r = await rig(w)
+    assert w.client.recipe_book_open is False
+    raw = r.h.body
+    orig = raw.recipe_book_craft
+
+    async def pixel_like(item_id, count=1):
+        if not w.client.recipe_book_open:
+            return PrimitiveResult.failure("pixel.recipe_book_closed")
+        return await orig(item_id, count)
+
+    raw.recipe_book_craft = pixel_like
+    res = await r.m.gui.craft("minecraft:oak_planks", 4)
+    assert res.ok and res.data["made_by"] == "recipe_book", res
+    assert w.client.recipe_book_open is True
+    assert w.player.inventory.count("minecraft:oak_planks") == 4
+
+
+async def test_a_book_shortfall_on_the_crafting_table_keeps_the_table_open(rig):
+    """Regression (live PixelBody run 2026-10-06): when the recipe book made too few items on a
+    crafting table, craft() closed the table and re-read a 2x2 inventory, so the manual fallback
+    failed with 'needs a 3x3 grid' instead of working on (or reporting) the table's grid."""
+    w = flat_world(seed=5)
+    give(w, ("minecraft:oak_planks", 2), ("minecraft:stick", 2))  # one plank short of a wooden pickaxe
+    set_block(w, 0, 70, 2, "minecraft:crafting_table")
+    r = await rig(w)
+    res = await r.m.gui.open_block(BlockPos(0, 70, 2), (ScreenType.CRAFTING_TABLE,))
+    assert res.ok, res
+    res = await r.m.gui.craft("minecraft:wooden_pickaxe", 1)
+    assert not res.ok and res.reason == "motor.missing_ingredients", res
+    s = await r.mc.snap()
+    assert s.screen_type is ScreenType.CRAFTING_TABLE
+    await r.m.gui.close()  # the grid's planks go back to the inventory
+    assert w.player.inventory.count("minecraft:oak_planks") == 2
+
+
+@pytest.mark.parametrize("seed", [5, 6, 7])
+async def test_open_block_accepts_the_targeted_block_when_the_fine_aim_does_not_settle(rig, seed):
+    """Opening needs the F3 targeted block, not a 0.3 degree face-centre aim (live S1 2026-10-07:
+    craft_kit failed 5x with ``motor.aim_not_converged`` while the crosshair was on the table)."""
+    from rsg.motor.context import MotorConfig
+
+    w = flat_world(seed=seed, look_noise_deg=3.0)
+    set_block(w, 0, 70, 2, "minecraft:crafting_table")
+    r = await rig(w, config=MotorConfig(aim_max_steps=1))
+    res = await r.m.gui.open_block(BlockPos(0, 70, 2), (ScreenType.CRAFTING_TABLE,))
+    assert res.ok, res
+
+
+async def test_read_full_inventory_closes_the_screen_it_opened_when_cancelled(rig):
+    # live C1 2026-10-07: commander.reread was cancelled (supervisor interrupt) while the read waited for the
+    # next view; the inventory stayed open and every later skill failed perception_unknown behind it
+    import asyncio
+
+    w = flat_world(seed=4)
+    give(w, ("minecraft:cobblestone", 3))
+    r = await rig(w, inventory_mode="observed")
+
+    async def cancelled(*_a, **_k):
+        assert w.player.window is not None  # the inventory is open at this point
+        raise asyncio.CancelledError
+
+    r.h.views.next_view = cancelled
+    with pytest.raises(asyncio.CancelledError):
+        await r.m.gui.read_full_inventory()
+    assert w.player.window is None

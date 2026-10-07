@@ -21,6 +21,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from rsg.core.knowledge import PhaseId
 
+from .sentinel.config import SentinelConfig
+
 __all__ = [
     "DEFAULT_MOVEMENT_SKILL_GLOBS",
     "DEFAULT_STALL_FALLBACKS",
@@ -87,8 +89,11 @@ class StallConfig(_Cfg):
 
 
 class AlarmConfig(_Cfg):
-    refire_s: float = Field(3.0, ge=0.0)  # IGT seconds before the same alarm may fire again
-    subtitle_fresh_s: float = Field(1.5, ge=0.0)  # a subtitle older than this is a lingering line, not a new event
+    refire_s: float = Field(3.0, ge=0.0)  # IGT seconds before the same alarm may fire again (per-alarm refire_s overrides)
+    subtitle_fresh_s: float = Field(1.5, ge=0.0)  # a subtitle older than this is a lingering line, not a new event (per-alarm max_age_s overrides)
+    hostile_quiet_s: float = Field(30.0, ge=0.0)  # IGT quiet window (presence lines only) for a mob class after the threat response resolved it
+    quiet_radius_blocks: float = Field(2.0, gt=0.0)  # the quiet window ends once the player moves this far from where it opened
+    explained_damage_s: float = Field(1.5, ge=0.0)  # a landing (fall damage) this recent explains a classless health drop
     fall_reset_samples: int = Field(2, ge=1)  # non-falling samples that end a fall episode
     fall_epsilon_blocks: float = Field(0.05, ge=0.0)
 
@@ -120,6 +125,48 @@ class ExecutiveConfig(_Cfg):
     # Pause tier: reflexes that only work inside a real-time timing window (the water-bucket
     # clutch) are never offered after an alarm pause; the safe route replaces them with nothing.
     pause_tier_reflex_denylist: tuple[str, ...] = ("reflex.water_bucket_save",)
+    # Alarms whose advisory (pause tier) and follow-up (realtime tier, after the reflex) is a
+    # skill rather than the alarm's reflex: alarm-id glob -> skill. Used only when the skill is
+    # registered; otherwise the reflex is offered as before.
+    alarm_advisories: dict[str, str] = Field(
+        default_factory=lambda: {
+            "alarm.hostile.*": "survival.threat_response",
+            "alarm.health_drop": "survival.threat_response",
+            "alarm.hit_taken": "survival.threat_response",
+            "alarm.low_health": "survival.threat_response",
+            "alarm.creeper_hiss": "survival.threat_response",
+        }
+    )
+    # Skills that handle hostile and damage alarms themselves while they run (they watch the
+    # subtitles and the health): a hit of a mob class the running call covers (its cues, its target,
+    # its pillar classes) or a classless damage hit neither pauses nor cancels them. Any other class
+    # at attack severity (a creeper hiss during a zombie fight, a skeleton's shot) pauses and cancels
+    # them like any other skill (``threats.absorbed_by_running``).
+    threat_skills: tuple[str, ...] = ("survival.threat_response", "survival.fight_threat", "survival.pillar_fight")
+    # A presence-only hostile hit (an ambient groan, footsteps) while one of these runs does not
+    # pause or cancel it: the advisory is queued for the next decision instead.
+    presence_no_interrupt_globs: tuple[str, ...] = (
+        "survival.threat_response",
+        "survival.fight_threat",
+        "survival.pillar_fight",
+        "survival.seal*",
+        "survival.reinforce_shelter",
+        "survival.sleep_or_seal_in",
+        "nether.*bunker*",
+        "nether.*blaze*",
+        "endgame.*",
+    )
+    realtime_follow_up: bool = True  # realtime tier: after the reflex, offer the advisory skill for the next decision
+    # Realtime tier: run the threat skill itself as the reflex of hostile and damage alarms (REFLEX lease,
+    # mode "realtime") instead of the alarm's scripted reflex (reflex.retreat_and_eat backs away, which in a
+    # 1-wide tunnel only gives the mob free hits). False: the alarm's reflex, then the advisory.
+    realtime_threat_direct: bool = True
+    max_threat_cues: int = Field(4, ge=1, le=4)
+    # A threat follow-up (the fight the threat response handed on) queued less than this many IGT
+    # seconds ago absorbs further hostile/damage hits of its own mob class (or a classless hit or
+    # health drop, never ``alarm.low_health``): they neither pause nor queue a new threat response
+    # over it. A hit of another class (a creeper hiss) and low health still do. 0 disables.
+    follow_up_hold_s: float = Field(3.0, ge=0.0)
 
 
 class SupervisorPolicy(_Cfg):
@@ -142,3 +189,5 @@ class SupervisorConfig(_Cfg):
     executive: ExecutiveConfig = ExecutiveConfig()
     policy: SupervisorPolicy = SupervisorPolicy()
     strict_directives: bool = False  # True: any dropped directive part drops the whole directive
+    # the tick-rate danger sentinel (rsg/supervisor/sentinel; docs/DECISIONS.md). OFF unless RSG_SENTINEL=1
+    sentinel: SentinelConfig = Field(default_factory=SentinelConfig.from_env)

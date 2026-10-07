@@ -96,3 +96,41 @@ attempt_record.llm = strategist.usage.snapshot()   # plus strategist.usage.incom
 * `knowledge_plan` passes the digest inventory as `inventory=`, so its provenance label comes only from M01's `inventory_source`.
 * In the pause tier, the state, digest, options and game text are read inside the think pause.
 * API changes, all backward compatible: `LlmClient.complete` gained the keyword-only `on_round`; `TokenUsage` gained `cache_write_1h_tokens`; `StrategistState` / `ContextInputs` gained `deadlines` and `deadline_remaining`; `SchedulerConfig` gained `pause_tier_call_budget_s`, and `call_budget_s` is narrowed to 3-5 s (values above 5 s now fail validation); `LlmStrategist` gained `phase_table` and `known_routes`; `UsageMeter` gained `add_round`, `count_call`, `incomplete_calls` and `total_usage`; `ScriptedReply` gained `tool_round_usage` and `delay_after_tools_s`. The `knowledge_plan` result no longer has `have_source`; use `inventory_source` instead.
+
+
+## Claude as the default strategist and the decision cadence (2026-10-06)
+
+* `models.strategist_provider: claude_code` (Opus 5.5, effort high, the user's Claude Code login)
+  is the default; `models.knowledge_mode: phase_cards` keeps it on (`none` is the comparison arm).
+* `SchedulerConfig` gained `every_n_decisions` (5), `on_alarm`, `on_failure` and
+  `SchedulerConfig.from_settings(settings)` (`models.strategist_cadence`: period, the pause-tier
+  budget `pause_budget_s` = 100 s, the cadence). `build_strategist_loop` uses it when no config is
+  passed (before, a claude_code strategist got the 5 s default budget and timed out every call).
+* The scheduler subscribes to `ArbiterDecided` (counts issued decisions; at N asks for a `PERIODIC`
+  call with a `decisions` note), `AlarmRaised` (`ALARM`) and failed `SkillFinished` (`PERIODIC` with a
+  `skill_failed` note); the core trigger enum is unchanged. `process_due()` is the runner's
+  before-cycle hook in the pause tier, so these calls think with the world paused between cycles
+  and the next decision follows the fresh directive. `start()` makes the startup call pending at
+  once, so it runs before the first decision.
+* Every call that reached a model logs one `rsg.strategist` line and publishes `ModelCallRecord`
+  (role `strategist`: trigger and notes, model, latency, tokens, the directive summary and its
+  rationale; the rationale is still never fed back into the rolling summary).
+* `limit_latch` (`rsg.llm.limits.UsageLimitLatch`): a call failing on the plan's usage limit trips
+  it; afterwards no call reaches the model, no think pause is taken, and the supervisor's
+  deadlines and scripted fallbacks run alone for the rest of the attempt.
+
+## Cadence fix (2026-10-06, live S1 attempt 20261006-123000-llm)
+
+13 Opus thinks of 9-24 s in 14 minutes (4 of them alarm thinks for one low-air episode, most of the
+rest from the 20 s period timer) held the world paused for 126 s and starved the skills.
+
+* `models.strategist_cadence` gained `periodic_in_pause_tier` (default **false**: in the pause tier
+  the strategist thinks only at startup, phase change, deadline / fallback / death / invariant /
+  stall, alarm, failed skill and every `every_n_decisions`, now **10**) and `alarm_cooldown_s`
+  (default 60: the same alarm id within the window asks for no new call; measured from the
+  episode start, so an alarm still firing asks again once per window). The realtime tier keeps its
+  period timer. `SchedulerConfig` defaults stay backward compatible (`periodic_in_pause_tier` true,
+  `alarm_cooldown_s` 0); `from_settings` carries the new settings.
+* Tests: `tests/strategist/test_scheduler.py::test_the_same_alarm_asks_once_per_episode`,
+  `::test_no_period_timer_in_the_pause_tier_unless_configured`.
+

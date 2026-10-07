@@ -12,11 +12,13 @@ is missing; callers that can degrade (an unknown despawn time) catch it and fail
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from rsg.core.errors import FactNotFound, NotConfigured
 from rsg.core.knowledge import FactBase
 from rsg.core.units import seconds_to_ticks
+from rsg.core.version import TICKS_PER_SECOND
 from rsg.motor.facts import MotorFacts
 
 DESPAWN_FACT = "items.despawn_ticks_loaded"
@@ -112,8 +114,9 @@ class SurvivalFacts:
     def respawn_needs_message(self) -> bool:
         """True unless a validated overlay says a daytime click sets the spawn without fail.
 
-        Today the fact is untested and resolves to the policy ``require_respawn_message``; the
-        skills read the message in every case, so this only changes the reported basis.
+        Untested, the fact resolves to the policy ``require_respawn_message`` (True here); the V08
+        overlay validates it (``true``), so with overlays loaded this is False. The skills read the
+        message in every case, so this only changes the reported basis.
         """
         return self.value(DAYTIME_CLICK_FACT) is not True
 
@@ -159,6 +162,97 @@ class SurvivalFacts:
         if r is not None:
             return r >= self.num(GHAST_PROOF_FACT)
         return block in fallback
+
+    # -- threats ---------------------------------------------------------------------------------------
+    def num_or(self, fact_id: str, default: float) -> float:
+        """A numeric fact, or ``default`` when the fact base does not carry it (planning knobs only)."""
+        if not self.has(fact_id):
+            return default
+        v = self.motor.value(fact_id)
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else default
+
+    def flag(self, fact_id: str, default: bool) -> bool:
+        """A boolean fact (its conservative value until validated), else ``default``."""
+        if not self.has(fact_id):
+            return default
+        v = self.motor.value(fact_id)
+        return v if isinstance(v, bool) else default
+
+    def field(self, fact_id: str, key: str, default: float) -> float:
+        """One numeric field of a dict-valued fact (``skeleton.ranged`` -> ``range_blocks``)."""
+        if not self.has(fact_id):
+            return default
+        v = self.motor.value(fact_id)
+        x = v.get(key) if isinstance(v, dict) else None
+        if isinstance(x, (list, tuple)) and x:
+            x = max(x)
+        return float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) else default
+
+    @property
+    def subtitle_display_s(self) -> float:
+        """Seconds a subtitle line stays on screen (fact ``subtitles.display_s``, conservative 3)."""
+        return self.num_or("subtitles.display_s", 3.0)
+
+    def is_night(self, day_time: int | None) -> bool | None:
+        """Surface monsters may be about (first outdoor spawn to the end of the night facts)."""
+        if day_time is None or not self.has(FIRST_SPAWN_FACT):
+            return None
+        t = int(day_time) % 24000
+        return int(self.num(FIRST_SPAWN_FACT)) <= t < int(self.num_or("daycycle.surface_spawn_end_tick", 24000.0))
+
+    @property
+    def pillar_safe_height(self) -> int:
+        """Blocks under the feet that melee mobs cannot reach (conflicting fact: conservative 3)."""
+        return max(2, int(round(self.num_or("pillar.melee_safe_height_blocks", 3.0))))
+
+    @property
+    def piglin_anger_s(self) -> float:
+        return self.num_or("piglin.anger_s", 30.0)
+
+    @property
+    def zombified_piglin_forgive_max_s(self) -> float:
+        if not self.has("zombified_piglin.forgive_s"):
+            return 55.0
+        v = self.motor.value("zombified_piglin.forgive_s")
+        return float(max(v)) if isinstance(v, (list, tuple)) and v else 55.0
+
+    @property
+    def axe_use_passes_to_offhand(self) -> bool:
+        """Holding use with an axe raises the offhand shield (untested: conservative True, see the fact's notes)."""
+        return self.flag("axe.use_passes_to_offhand", True)
+
+    @property
+    def no_attack_while_blocking(self) -> bool:
+        """Attacking needs the shield lowered first (untested: conservative True)."""
+        return self.flag("shield.no_attack_while_blocking", True)
+
+    def axe_damage(self, axe: str | None) -> float:
+        name = (axe or "minecraft:stone_axe").split(":", 1)[-1].replace("_axe", "")
+        return self.num_or(f"axe.{name}.damage", self.num_or("axe.stone.damage", 9.0))
+
+    def axe_cooldown_ticks(self, axe: str | None) -> int:
+        """Full-charge cooldown of ``axe`` (the stone axe's, the longer wait, when unknown)."""
+        name = (axe or "minecraft:stone_axe").split(":", 1)[-1].replace("_axe", "")
+        s = self.num_or(f"axe.{name}.cooldown_s", self.num_or("axe.stone.cooldown_s", 1.25))
+        return int(math.ceil(s * TICKS_PER_SECOND - 1e-9))
+
+    def mob_health(self, mob_class: str) -> float | None:
+        """Full health of a mob class from the facts (the large size of a cube); None when unknown."""
+        if mob_class == "silverfish":
+            return self.num_or("silverfish.health", math.nan) if self.has("silverfish.health") else None
+        if mob_class in ("spider", "hoglin") and self.has(f"{mob_class}.stats"):
+            return self.field(f"{mob_class}.stats", "health", math.nan)
+        if mob_class == "magma_cube" and self.has("magma_cube.stats"):
+            v = self.motor.value("magma_cube.stats")
+            h = v.get("health", {}) if isinstance(v, dict) else {}
+            return float(h["large"]) if isinstance(h, dict) and isinstance(h.get("large"), (int, float)) else None
+        if self.has("mob.health"):
+            v = self.motor.value("mob.health")
+            if isinstance(v, dict):
+                x = v.get(mob_class, v.get(f"{mob_class}_large"))
+                if isinstance(x, (int, float)) and not isinstance(x, bool):
+                    return float(x)
+        return None
 
     @property
     def corner_hits(self) -> bool:

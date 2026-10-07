@@ -4,6 +4,7 @@
     textures.TextureSource      jar textures + item models (JarTextureSource), core-asset adapter
     sprites                     sprite sheets, frame sampling, interval matching
     icons.IconLibrary           item icon templates (flat / tinted / 3-D block / captured) + IconMatcher
+    blocks                      exact GUI renders of 3-D block items (model, display transform, GUI lighting)
     counts.CountReader          verified stack counts; slots.SlotReader -> SlotReading
     bars.StatusBarReader        hearts (all variants), hunger, armour, air, mount hearts
     indicators                  hotbar selection, offhand, XP, effects, attack indicator, overlays
@@ -28,6 +29,11 @@ if TYPE_CHECKING:
 _EXPORTS: dict[str, str] = {
     "HudGuiCalibration": "calibration",
     "HudGuiCalibrationStore": "calibration",
+    "BlockSample": "calibration",
+    "capture_icon": "calibration",
+    "fit_block_projection": "calibration",
+    "BlockModel": "blocks",
+    "render_block_gui": "blocks",
     "FrameGeometry": "context",
     "HudGuiContext": "context",
     "BlockProjection": "icons",

@@ -6,7 +6,7 @@ facts) for the plan that turns it into the Overworld exit gate's kit (bucket, fl
 iron pickaxe, shield, stone axe, boat, bed, 64 cobblestone) or into explicit targets, and runs
 the plan's craft and smelt steps whose inputs are held: the recipe book first, the manual grid
 as the motor's fallback, a crafting table or furnace placed (and picked up again) when a step
-needs one. Gather steps run only with ``gather=True`` (logs from trees in view, stone around
+needs one. Gather steps run with ``gather=True``, the default (logs from trees in view, stone around
 the feet, ores in view, gravel for flint, hay bales); what remains is reported, never assumed.
 The exit-gate kit is complete only when the whole item part *and* the food budget
 (``food_points_min`` of the gate, about 245 points, fact ``food.hour_budget_points``) are
@@ -28,7 +28,7 @@ from rsg.core.knowledge import load_phase_table
 from rsg.core.observation import ScreenType
 from rsg.core.outcome import Outcome
 from rsg.core.skill import RiskClass
-from rsg.core.units import BlockPos, Vec3
+from rsg.core.units import BlockPos, Facing, Vec3
 from rsg.motor import run_primitive
 from rsg.motor.geometry import feet_block
 from rsg.motor.primitives import gui as mgui
@@ -39,7 +39,7 @@ from rsg.skills.survival.common import read_inventory
 from rsg.skills.survival.items import ItemKey
 
 from .base import FieldRun, FieldSkill, field_spec
-from .common import best_tool, break_block, collect, count_of, look_for_block, reach_cell
+from .common import DEATHLY, approach, best_tool, break_block, can_target, collect, count_of, look_for_block, reach_cell, reach_trunk
 from .events import KitCrafted
 
 OVERWORLD_PHASE = "overworld_kit"
@@ -101,26 +101,88 @@ def kit_missing(run: FieldRun, counts: dict[str, int] | None, targets: dict[str,
 # --- stations ----------------------------------------------------------------------------------------------------------
 
 
+class OverworldMemory:
+    """Run-scoped memory of the overworld skills (the runner puts one in the skill context extras
+    as ``overworld_memory``): stations placed by earlier ``craft_kit`` calls, so a later call walks
+    back to its crafting table instead of crafting a second one (live S1 2026-10-06: a re-chosen
+    call gathered another log for a new table). Positions are only hints: a station is probed
+    before it is used."""
+
+    def __init__(self) -> None:
+        self.stations: list[tuple[BlockPos, str]] = []
+
+
+OVERWORLD_MEMORY_KEY = "overworld_memory"
+
+
+def station_memory(run: FieldRun) -> list[tuple[BlockPos, str]]:
+    mem = run.ctx.extras.get(OVERWORLD_MEMORY_KEY)
+    return mem.stations if isinstance(mem, OverworldMemory) else []
+
+
+STATION_SITES: tuple[tuple[int, int, int], ...] = (
+    (0, 0, 2), (2, 0, 0), (0, 0, -2), (-2, 0, 0), (1, 0, 1), (-1, 0, 1), (1, 0, -1), (-1, 0, -1),
+    (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1),
+    (1, 1, 0), (-1, 1, 0), (0, 1, 1), (0, 1, -1), (1, -1, 0), (-1, -1, 0), (0, -1, 1), (0, -1, -1),
+)
+"""Station placement sites relative to the feet: two out on the level first (room to stand), then
+adjacent cells, then one up or down (a staircase's previous step or next floor: live 2026-10-06
+the stone tools were never crafted because every level site in a 1-wide staircase is rock)."""
+
+
 async def ensure_station(run: FieldRun, block: str, placed: list[tuple[BlockPos, str]]) -> BlockPos:
-    """A crafting table or furnace within reach: one in view, else one placed from the inventory."""
-    _, feet = await run.feet()
-    for c in await look_for_block(run, [block], near=feet, radius=6.0, pitches=(30.0,)):
-        try:
-            await reach_cell(run, c, tries=3)
-            return c
-        except SkillFailure:
+    """A crafting table or furnace within reach: one this call placed (walked back to), one in
+    view, else one placed from the inventory. While one is held, a remembered station is used only
+    when it can be targeted from here: placing the held one (~2 s) beats a walk back (live S1
+    2026-10-07: from a staircase pit craft_kit spent its whole 60 s step on walk_to motor.blocked
+    x10 towards the table at the surface, a table in the inventory)."""
+    held_early = await count_of(run, block)
+    for cell, b in reversed(placed):
+        if b != block:
             continue
+        probe = await run.m.blocks.probe(cell)
+        if probe.state is CellState.SOLID and probe.block_id != block:
+            continue
+        if held_early:
+            if await can_target(run, cell):
+                probe = await run.m.blocks.probe(cell)
+                if probe.state is CellState.SOLID and probe.block_id == block:
+                    return cell
+            run.note(f"{block} held: not walking back to the one at {cell.x},{cell.y},{cell.z}")
+            continue
+        try:
+            await reach_cell(run, cell, tries=4)
+        except SkillFailure as f:
+            if f.reason in DEATHLY:
+                raise
+            run.note(f"placed {block} at {cell.x},{cell.y},{cell.z} out of reach ({f.reason})")
+            continue
+        probe = await run.m.blocks.probe(cell)
+        if probe.state is CellState.SOLID and probe.block_id == block:
+            return cell
     have = await count_of(run, block)
+    _, feet = await run.feet()
     if not have:
+        for c in await look_for_block(run, [block], near=feet, radius=6.0, pitches=(30.0,)):
+            try:
+                await reach_cell(run, c, tries=3)
+                return c
+            except SkillFailure:
+                continue
         raise SkillFailure("overworld.no_station", f"no {block} in view or held", partial=bool(run.evidence))
     b = Builder(run, materials=(block,))
     s, feet = await run.feet()
     here = feet_block(feet)
     last = "no site"
-    for dx, dz in ((0, 2), (2, 0), (0, -2), (-2, 0), (1, 1), (-1, 1), (1, -1), (-1, -1)):
-        cell = BlockPos(here.x + dx, here.y, here.z + dz)
+    body = {here, here.offset(0, 1, 0)}
+    for dx, dy, dz in STATION_SITES:
+        cell = BlockPos(here.x + dx, here.y + dy, here.z + dz)
+        if cell in body:
+            continue
         if await b.probe(cell) is not False or await b.probe(cell.offset(0, -1, 0)) is not True:
             continue
+        if dy > 0 and await b.probe(cell.offset(0, 1, 0)) is not False:
+            continue  # keep a site one up usable (and reachable) only with air above it
         try:
             await b.place(cell, item=block)
         except SkillFailure as f:
@@ -129,6 +191,34 @@ async def ensure_station(run: FieldRun, block: str, placed: list[tuple[BlockPos,
         placed.append((cell, block))
         return cell
     raise SkillFailure("overworld.no_station", f"could not place a {block} ({last})", partial=bool(run.evidence))
+
+
+def plan_counts(counts: dict[str, int], placed: list[tuple[BlockPos, str]]) -> dict[str, int]:
+    """Inventory counts for planning: a station this call placed (and can walk back to) counts as
+    held, so the plan does not craft a second one (sim 2026-10-06: a second crafting table)."""
+    out = dict(counts)
+    for _, block in placed:
+        out[block] = max(out.get(block, 0), 1)
+    return out
+
+
+async def carry_stations(run: FieldRun, placed: list[tuple[BlockPos, str]]) -> None:
+    """Pick up the stations this run placed that are still within reach, verified by the held
+    count rising (``collect_drop``); a station out of reach stays remembered."""
+    for cell, block in list(placed):
+        try:
+            if not await can_target(run, cell):
+                continue
+            before = await count_of(run, block) or 0
+            r = await break_block(run, cell, block)
+            if not r.ok:
+                continue
+            if await collect_drop(run, cell, [block], before):
+                placed.remove((cell, block))
+                run.trace(f"carried the {block} from {cell.x},{cell.y},{cell.z}")
+        except SkillFailure as f:
+            if f.reason in DEATHLY:
+                raise
 
 
 async def pick_up(run: FieldRun, cell: BlockPos, block: str) -> None:
@@ -197,19 +287,53 @@ async def smelt(run: FieldRun, input_item: str, runs: int, counts: dict[str, int
 # --- gathering -------------------------------------------------------------------------------------------------------------
 
 
+OVERWORLD_WOODS = ("oak", "birch", "spruce", "jungle", "acacia", "dark_oak")
+LOG_IDS = tuple(f"minecraft:{w}_log" for w in OVERWORLD_WOODS)
+STONE = "minecraft:stone"
+
+
+def source_ids(run: FieldRun, item: str, source: str) -> tuple[list[str], list[str]]:
+    """(blocks to look for, items that count as gathered) for one gather step. A log step takes
+    any Overworld wood when ``gather_any_wood`` (the plan's oak is only the goal graph's pick)."""
+    if run.ocfg.gather_any_wood and item in LOG_IDS and source in LOG_IDS:
+        rest = [i for i in LOG_IDS if i != source]
+        return [source, *rest], [item, *[i for i in LOG_IDS if i != item]]
+    return [source], [item]
+
+
+async def count_items(run: FieldRun, items: list[str]) -> int:
+    """Sum of :func:`count_of` over ``items`` (unknown counts as 0), from ONE capture: the
+    six log kinds read one by one took six full captures (~1 s of in-game time) per check,
+    and the drop collection checks after every step (micro-bench T1 2026-10-06)."""
+    from .common import HUD
+
+    s = await run.snap(HUD)
+    total = 0
+    for it in items:
+        hb = s.hotbar_count(it, None)
+        led = run.view.inventory.count(it, None)
+        if hb is not None or led is not None:
+            total += max(hb or 0, led or 0)
+    return total
+
+
 async def gather_item(run: FieldRun, item: str, n: int) -> int:
     """Gather ``n`` of ``item`` from the goal graph's primary gather rule (chop, mine, harvest).
 
     Returns the count gained (inventory-verified). Kill, loot, barter and fill rules are not
-    gathered here (other skills own them)."""
+    gathered here (other skills own them). Logs: any Overworld wood counts (``gather_any_wood``).
+    Nothing in view: the camera scan is repeated from up to ``explore_legs`` spots further out.
+    Stone with none around the feet: a staircase is dug down (never straight down) until enough
+    cobblestone came out of the cleared front columns."""
     g = goal_graph(run)
-    rule = g.primary_acquisition(item)
+    rule = g.gather_rule(item)  # any log kind via the logs tag (the primary rule is keyed per item: oak only)
     if rule is None:
         raise SkillFailure("overworld.no_source", f"no gather rule for {item}", partial=bool(run.evidence))
     _, acq = rule
     if acq.method not in ("chop", "mine", "harvest"):
         raise SkillFailure("overworld.no_source", f"{item} is gathered by {acq.method} (not here)", partial=bool(run.evidence))
     source = acq.source
+    tool_needed: str | None = None
     if acq.tool_any_of:
         tool = await best_tool(run, source)
         if tool is None or tool not in acq.tool_any_of:
@@ -220,12 +344,26 @@ async def gather_item(run: FieldRun, item: str, n: int) -> int:
                     break
             if held is None:
                 raise SkillFailure("overworld.no_tool", f"{source} needs one of {', '.join(acq.tool_any_of)}", partial=bool(run.evidence))
-    start = await count_of(run, item) or 0
+            tool_needed = held
+        else:
+            tool_needed = tool
+    blocks, counted = source_ids(run, item, source)
+    start = await count_items(run, counted)
     got = 0
+    legs = 0
+    skip: set[BlockPos] = set()  # cells that could not be reached or broken: never chosen again this call
+    # trunks (columns) whose approach already failed: another log of the same tree is not walked at
+    # again this call (live S1 2026-10-07: the next scan chose the same leaf-hidden tree, and the
+    # player ran at it, backed off and repeated)
+    dead_cols: dict[tuple[int, int], int] = {}
+    column: list[BlockPos] = []  # the rest of a trunk above a log just broken: probed before any new scan
     for _ in range(run.ocfg.mine_max_blocks_per_call):
         if got >= n:
             break
-        cells = await _sources_near(run, source)
+        cells = await _column_next(run, column, blocks) if column else []
+        from_column = bool(cells)
+        if not cells:
+            cells = [c for c in await _sources_near(run, blocks, explored=legs > 0) if c not in skip and dead_cols.get((c.x, c.z), 0) < TRUNK_APPROACH_MAX]
         if source == IRON_ORE:
             # iron only at or below its height range (never mountain faces): ore seen above it is left
             high = [c for c in cells if c.y > run.ff.iron_y_max]
@@ -235,42 +373,281 @@ async def gather_item(run: FieldRun, item: str, n: int) -> int:
                     raise SkillFailure("overworld.iron_above_range", f"iron ore seen only above y {run.ff.iron_y_max} (e.g. {high[0].x},{high[0].y},{high[0].z})", partial=bool(run.evidence))
                 break
         if not cells:
-            break
+            if source == STONE:
+                dug = await dig_for_stone(run, item, n - got, tool_needed, counted)
+                got = await count_items(run, counted) - start
+                if dug and got < n:
+                    continue
+                if got < n and legs < run.ocfg.explore_legs:
+                    # no heading could be dug from here (caves, water, a pit: live S1 attempt 6): move on and dig again
+                    legs += 1
+                    if await explore_leg(run, legs, purpose=f"exposed {source.split(':')[-1]} (hillsides, cliffs, caves)"):
+                        continue
+                break
+            if legs >= run.ocfg.explore_legs:
+                break
+            legs += 1
+            if not await explore_leg(run, legs, purpose=source.split(":")[-1].replace("_", " ")):
+                break
+            continue
         cell = cells[0]
         try:
-            await reach_cell(run, cell, tries=4)
+            if all(b.endswith("_log") for b in blocks) and not from_column:
+                cell = await reach_trunk(run, cell, blocks, tries=4)
+            else:
+                await reach_cell(run, cell, tries=4)
         except SkillFailure as f:
             if f.reason in ("core.death", "motor.took_damage", "motor.fell", "motor.f3_unreadable"):
                 raise
-            run.note(f"{source} at {cell.x},{cell.y},{cell.z} unreachable")
+            run.note(f"{source} at {cell.x},{cell.y},{cell.z} unreachable ({f.detail or f.reason})")
+            skip.add(cell)
+            dead_cols[(cell.x, cell.z)] = dead_cols.get((cell.x, cell.z), 0) + 1
             continue
-        r = await break_block(run, cell, source)
+        last = run.mc.last
+        if last is not None and last.targeted_block == cell and last.targeted_block_id in blocks:
+            bid = last.targeted_block_id  # reach_cell just targeted it (F3): no second probe look
+        else:
+            p = await run.m.blocks.probe(cell)
+            bid = p.block_id if p.state is CellState.SOLID and p.block_id in blocks else source
+        if not from_column and bid.endswith("_log"):
+            cell, bid = await trunk_base(run, cell, bid, blocks)
+        r = await break_block(run, cell, bid)
+        if not r.ok and r.reason in ("motor.refused_overhead", "motor.refused_underfoot") and await step_off(run, cell):
+            # standing in the trunk's column (the drop pickup walks there): step aside and retry
+            r = await break_block(run, cell, bid)
         if not r.ok:
             if r.reason in ("motor.lava_exposed", "core.death", "motor.took_damage"):
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+            run.note(f"{source} at {cell.x},{cell.y},{cell.z} not broken ({r.reason})")
+            skip.add(cell)
             continue
-        await collect(run, Vec3(cell.x + 0.5, float(cell.y), cell.z + 0.5), wanted=[item], radius=3.0)
-        now = await count_of(run, item) or 0
-        got = now - start
+        before = start + got
+        # quick, count-verified collection only: the survival module's item sweep needs item
+        # detections the weight-less detector never makes and cost minutes per log live (S1 attempt 7)
+        await collect_drop(run, cell, counted, before)
+        got = await count_items(run, counted) - start
+        if bid.endswith("_log"):
+            # a trunk goes on up: the next logs are probed in place, not found by another camera scan
+            # (live S1 2026-10-06: a 30-60 s scan after every log)
+            # the log below first (its drop lands on the ground, where the player can reach it; a
+            # drop resting on a lower log stayed out of reach live), then up the trunk
+            column = [cell.offset(0, -1, 0)] + [cell.offset(0, dy, 0) for dy in (1, 2, 3)]
     return got
 
 
-async def _sources_near(run: FieldRun, source: str) -> list[BlockPos]:
-    """Visible blocks of ``source`` (detections); for plain stone, the floor around the feet."""
-    if source in ("minecraft:stone",):
+TRUNK_APPROACH_MAX = 1
+"""Failed approaches to one trunk (block column) before the gather leaves that tree for this call."""
+
+
+async def trunk_base(run: FieldRun, cell: BlockPos, block_id: str, blocks: list[str], *, max_down: int = 4) -> tuple[BlockPos, str]:
+    """The lowest log of the trunk under ``cell`` down to the feet level (F3 probes, one per level).
+
+    A log found high on a trunk (the spotter's pixel or the crosshair scan hit it above the feet)
+    is not broken first: its drop came to rest on the log below, out of reach of the quick
+    collection (live T1 2026-10-06 trial 01: 12 s of walking round the trunk for one log).
+    From the base up, every drop falls through the opened column to the ground."""
+    _, feet = await run.feet()
+    floor_y = math.floor(feet.y + 1e-3)
+    low, low_id = cell, block_id
+    for _ in range(max_down):
+        if low.y <= floor_y:
+            break
+        below = low.offset(0, -1, 0)
+        p = await run.m.blocks.probe(below)
+        if p.state is not CellState.SOLID or p.block_id not in blocks:
+            break
+        low, low_id = below, str(p.block_id)
+    if low != cell:
+        run.trace(f"log at {cell.x},{cell.y},{cell.z}: the trunk's lowest log {low.x},{low.y},{low.z} first")
+    return low, low_id
+
+
+DROP_WAIT_TICKS = 8
+DROP_STEPS: tuple[tuple[float, float, float], ...] = ((0.0, 0.0, 0.9), (0.0, 0.0, 0.35), (0.9, 0.0, 0.35), (-0.9, 0.0, 0.35), (0.0, 0.9, 0.35), (0.0, -0.9, 0.35))
+"""(dx, dz, tolerance) round the broken cell. The first step stops beside the cell: a drop resting
+in it is inside the pickup reach (about 1.4 blocks from the player's centre), and the player does
+not end up under the rest of the trunk, where the next log would be overhead (refused, a step off)."""
+
+
+async def collect_drop(run: FieldRun, cell: BlockPos, counted: list[str], before: int) -> bool:
+    """Pick up the drop of the block just broken at ``cell``, verified by the hotbar count rising
+    above ``before``: it is often picked up at once (the break is made from beside the cell);
+    otherwise walk onto the cell's column at the feet level and a few points round it, looking
+    at the count after each. True as soon as the count rose.
+
+    Live S1 2026-10-06: the survival module's collection sweeps for item detections, which the
+    classical detector (no weights) never produces, then grid-walks 25 points: minutes per log."""
+    for step in (None, *DROP_STEPS):
+        if step is None:
+            await run.mc.wait(DROP_WAIT_TICKS)
+        else:
+            dx, dz, tol = step
+            _, feet = await run.feet()
+            goal = Vec3(cell.x + 0.5 + dx, feet.y, cell.z + 0.5 + dz)
+            if tol > 0.5 and feet.horizontal_distance(goal) <= tol:
+                continue  # already beside the cell (and the drop was not picked up: look closer)
+            r = await run.m.move.walk_to(goal, tol)
+            run.keep(r)
+            if not r.ok and r.reason in DEATHLY:
+                raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+            await run.mc.wait(DROP_WAIT_TICKS)
+        if await count_items(run, counted) > before:
+            return True
+    run.trace(f"drop of {cell.x},{cell.y},{cell.z} not picked up by the quick collection")
+    return False
+
+
+async def step_off(run: FieldRun, cell: BlockPos) -> bool:
+    """Leave the column of ``cell`` for a level stand beside it from which it can be targeted
+    (the motor never breaks a block overhead or underfoot). True when such a stand was reached."""
+    from .common import can_target, walk_through
+
+    _, feet = await run.feet()
+    here = feet_block(feet)
+    ring = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1), (2, 0), (-2, 0), (0, 2), (0, -2))
+    for dx, dz in ring:
+        stand = BlockPos(cell.x + dx, here.y, cell.z + dz)
+        try:
+            await walk_through(run, Vec3(stand.x + 0.5, float(stand.y), stand.z + 0.5), tol=0.3, max_breaks=2)
+        except SkillFailure as f:
+            if f.reason in DEATHLY:
+                raise
+            continue
+        if await can_target(run, cell):
+            return True
+    return False
+
+
+async def _column_next(run: FieldRun, column: list[BlockPos], blocks: list[str]) -> list[BlockPos]:
+    """Pop the remembered trunk cells until one probes as a wanted log (empty list: none left)."""
+    while column:
+        c = column.pop(0)
+        p = await run.m.blocks.probe(c)
+        if p.state is CellState.SOLID and p.block_id in blocks:
+            return [c]
+    return []
+
+
+async def explore_leg(run: FieldRun, leg: int, *, purpose: str | None = None) -> bool:
+    """Walk one exploration leg (``explore_leg_blocks``) from here.
+
+    The Claude vision spotter picks the heading first (:func:`~rsg.skills.overworld.vision.vision_explore_heading`:
+    the most promising waypoint it marked on the frames, away from the pits and edges it
+    reported, path-checked when hazards lie near it). Without a spotter heading, or when that
+    leg is blocked: straight on along the current facing's cardinal heading, turning right each
+    time a leg is blocked. False when no leg could be walked."""
+    from rsg.motor.geometry import Heading
+    from rsg.worldmodel.spatial import frontier_cardinal, unsafe_bearing
+
+    from .vision import vision_explore_heading
+
+    yaw = await vision_explore_heading(run, purpose, leg_blocks=run.ocfg.explore_leg_blocks)
+    if yaw is not None:
+        bad = unsafe_bearing(run.ctx.extras, None, None, yaw)  # spatial memory (commander.spatial_memory; None when off)
+        if bad is not None:
+            run.note(f"explore leg {leg}: spotter heading {yaw:.0f} skipped (spatial memory: {bad})")
+            yaw = None
+    if yaw is not None:
+        _, here = await run.feet()
+        hx, hz = Facing(yaw, 0.0).horizontal_direction()
+        goal = Vec3(here.x + hx * run.ocfg.explore_leg_blocks, here.y, here.z + hz * run.ocfg.explore_leg_blocks)
+        try:
+            await approach(run, goal, tol=2.0)
+            run.note(f"explore leg {leg}: walked toward the spotter's heading {yaw:.0f}")
+            return True
+        except SkillFailure as f:
+            if f.reason in DEATHLY:
+                raise
+            _, now = await run.feet()
+            if now.horizontal_distance(here) >= run.ocfg.explore_leg_blocks * 0.5:
+                run.note(f"explore leg {leg}: spotter heading {yaw:.0f} cut short ({f.reason})")
+                return True
+            run.note(f"explore leg {leg}: spotter heading {yaw:.0f} blocked ({f.reason}); cardinal legs")
+
+    s, feet = await run.feet()
+    h = Heading.parse(s.facing.yaw if s.facing is not None else 0.0)
+    fy = frontier_cardinal(run.ctx.extras, feet.x, feet.z, heading=h.yaw)  # least explored, unblocked cardinal (None when off)
+    if fy is not None and Heading.parse(fy) is not h:
+        h = Heading.parse(fy)
+        run.note(f"explore leg {leg}: spatial memory prefers {h.name.lower()} (least explored, not blocked)")
+    for _ in range(4):
+        goal = Vec3(feet.x + h.dx * run.ocfg.explore_leg_blocks, feet.y, feet.z + h.dz * run.ocfg.explore_leg_blocks)
+        try:
+            await approach(run, goal, tol=2.0)
+            run.note(f"explore leg {leg}: walked {h.name.lower()}")
+            return True
+        except SkillFailure as f:
+            if f.reason in DEATHLY:
+                raise
+            _, here = await run.feet()
+            if here.horizontal_distance(feet) >= run.ocfg.explore_leg_blocks * 0.5:
+                run.note(f"explore leg {leg}: {h.name.lower()} cut short ({f.reason})")
+                return True
+            run.note(f"explore leg {leg}: {h.name.lower()} blocked ({f.reason})")
+            h = h.right
+            # face the new heading so the next leg (and its scan) starts there
+            await run.m.aim.look_to(Facing(h.yaw, 0.0), tol_deg=3.0, stepping=False)
+    return False
+
+
+async def dig_for_stone(run: FieldRun, item: str, need: int, tool: str | None, counted: list[str]) -> bool:
+    """Dig a 1-wide staircase down (``motor.staircase_down``, one step at a time) until ``need``
+    more ``item`` (cobblestone) came out of the cleared front columns or ``stone_dig_max_steps``
+    is reached. Returns True when at least one step was dug."""
+    from rsg.motor.geometry import Heading
+
+    s, feet = await run.feet()
+    h = Heading.parse(s.facing.yaw if s.facing is not None else 0.0)
+    start = await count_items(run, counted)
+    dug = 0
+    turns = 0
+    rechecks = 0
+    while dug < run.ocfg.stone_dig_max_steps:
+        here_y = feet_block(feet).y
+        r = await run.m.move.staircase_down(here_y - 1, h, tool=tool, max_steps=1)
+        run.keep(r)
+        if not r.ok:
+            if r.reason in DEATHLY or r.reason == "motor.lava_exposed":
+                raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+            if r.reason == "motor.hazards_unreadable" and rechecks < run.ocfg.stone_dig_rechecks:
+                # the block was broken but the opened cell lay outside the verified view: run the
+                # same step again; it re-probes every cell of the front column (an opened lava cell
+                # reads as lava on the F3 targeted-fluid line and stops the step with lava_ahead)
+                rechecks += 1
+                continue
+            if turns < 3 and r.reason in ("motor.opening_found", "motor.lava_ahead", "motor.unbreakable", "motor.no_support", "motor.target_occluded"):
+                turns += 1
+                h = h.right
+                run.note(f"stone dig turned {h.name.lower()} ({r.reason})")
+                continue
+            run.note(f"stone dig stopped ({r.reason} {r.detail})")
+            break
+        dug += 1
+        rechecks = 0
+        s, feet = await run.feet()
+        if await count_items(run, counted) - start >= need:
+            break
+    return dug > 0
+
+
+async def _sources_near(run: FieldRun, sources: list[str], *, explored: bool = False) -> list[BlockPos]:
+    """Visible blocks of ``sources`` (detections / crosshair); for plain stone, the floor and
+    walls around the feet."""
+    if STONE in sources:
         s, feet = await run.feet()
         here = feet_block(feet)
         out: list[BlockPos] = []
         for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1), (2, 0), (0, 2), (-2, 0), (0, -2)):
-            for dy in (0, -1):
+            for dy in (1, 0, -1):
                 c = BlockPos(here.x + dx, here.y + dy, here.z + dz)
                 p = await run.m.blocks.probe(c)
-                if p.state is CellState.SOLID and p.block_id == source:
+                if p.state is CellState.SOLID and p.block_id in sources:
                     out.append(c)
             if len(out) >= 2:
                 break
         return out
-    return await look_for_block(run, [source], pitches=(10.0, 40.0))
+    # after an exploration leg the scan uses the cheaper rows (trunks and canopies at eye level)
+    return await look_for_block(run, sources, pitches=(10.0, 40.0), scan_pitches=tuple(run.ocfg.explore_scan_pitches) if explored else None)
 
 
 # --- the skills ---------------------------------------------------------------------------------------------------------------
@@ -281,8 +658,12 @@ class CraftKitParams(BaseModel):
 
     items: dict[str, int] | None = None
     """Explicit targets (item id -> count); default: the Overworld exit gate's kit."""
-    gather: bool = False
-    """Also gather the plan's raw materials that are in view (logs, stone, ores, gravel, hay)."""
+    gather: bool = True
+    """Also gather the plan's raw materials (logs, stone, ores, gravel, hay; the vision spotter
+    finds them first). On by default: a Claude strategist directive that names
+    ``overworld.craft_kit`` without params must still get logs (live S1 2026-10-06 11:03: the
+    Opus directive replaced the segment goal's ``gather: true``, craft_kit failed
+    kit_incomplete in 5 s and no offered option gathered). ``gather: false`` = craft only."""
     pick_up_stations: bool | None = None
 
 
@@ -292,14 +673,19 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
     counts = _plain(await read_inventory(run))
     targets = dict(p.items) if p.items else None
     made: dict[str, int] = {}
-    placed: list[tuple[BlockPos, str]] = []
-    for _pass in range(3):
-        plan = kit_plan(run, counts, targets)
+    placed = station_memory(run)  # shared with earlier calls of this run (a fresh list without the runner's memory)
+    for _pass in range(run.ocfg.craft_max_passes):
+        plan = kit_plan(run, plan_counts(counts, placed), targets)
         progressed = False
+        run.trace(f"pass {_pass}: counts {counts}; plan {[(st.kind, st.item, st.count) for st in plan.steps]}")
         for step in plan.steps[: run.ocfg.craft_max_steps]:
             if step.kind == "gather":
                 if not p.gather:
                     continue
+                if any(st.station == "crafting_table" for st in plan.steps if st.kind == "craft") and placed:
+                    # the table goes along: later station crafts happen where the gather ends (live S1
+                    # attempt 10: 6 cobblestone at 495 s, then 100 s climbing back to the table)
+                    await carry_stations(run, placed)
                 try:
                     got = await gather_item(run, step.item, step.count)
                 except SkillFailure as f:
@@ -310,6 +696,10 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
                 if got > 0:
                     made[step.item] = made.get(step.item, 0) + got
                     progressed = True
+                    # re-read and re-plan: the plan's later steps name the planned wood (oak), the
+                    # held logs may be another wood (live 2026-10-06; sim: stale counts re-gathered)
+                    counts = _plain(await read_inventory(run))
+                    break
                 continue
             short = {k: v for k, v in step.inputs.items() if counts.get(k, 0) < v}
             if step.kind == "smelt":
@@ -337,16 +727,18 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
                 made[step.item] = made.get(step.item, 0) + got
                 progressed = True
                 counts = _plain(await read_inventory(run))
+                break
         if not progressed:
             break
     pick = run.ocfg.pick_up_stations if p.pick_up_stations is None else p.pick_up_stations
     if pick:
-        for cell, block in placed:
+        for cell, block in list(placed):
             probe = await run.m.blocks.probe(cell)
             if probe.state is CellState.SOLID and probe.block_id == block:
                 try:
                     await reach_cell(run, cell, tries=3)
                     await pick_up(run, cell, block)
+                    placed.remove((cell, block))
                 except SkillFailure as f:
                     if f.reason in ("core.death", "motor.took_damage", "motor.fell"):
                         raise
@@ -361,7 +753,7 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
 
 
 CRAFT_KIT = FieldSkill(
-    field_spec("overworld.craft_kit", "Craft the kit from the goal-graph plan: recipe book first, manual grid fallback; stations placed and picked up", CraftKitParams, 2400, 9600, risk=RiskClass.SAFE, milestones=("ow.bucket", "ow.flint_and_steel", "ow.iron_pickaxe", "ow.shield", "ow.boat", "ow.bed", "ow.kit_complete")),
+    field_spec("overworld.craft_kit", "Craft the kit from the goal-graph plan: recipe book first, manual grid fallback; stations placed and picked up", CraftKitParams, 12000, 12000, risk=RiskClass.SAFE, milestones=("ow.bucket", "ow.flint_and_steel", "ow.iron_pickaxe", "ow.shield", "ow.boat", "ow.bed", "ow.kit_complete")),
     _craft_kit,
 )
 

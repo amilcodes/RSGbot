@@ -160,8 +160,24 @@ def test_lint_flags_bad_overlay_files(tmp_path, facts):
 
 
 def test_shipped_overlay_directory_is_clean(facts):
-    """data/validation_results/ ships no fabricated overlay and lints clean."""
+    """data/validation_results/ ships no fabricated overlay and lints clean.
+
+    It held no rows until a real world ran; since 2026-10-06 it holds the overlays of the first
+    1.16.1 validation runs (DECISIONS 2026-10-07 "validation overlays are validated facts"). Every
+    row must come from the writer: a pinned version, a run record under runs/validation/<V>/
+    (git-ignored, so it is checked only where it exists), and a run on a verified 1.16.1 world."""
     d = ROOT / "data" / "validation_results"
     assert d.is_dir()
     assert lint_overlays(d, facts) == []
-    assert read_overlays(d) == {}  # nothing validated until a real world ran
+    for vid, rows in read_overlays(d).items():
+        header = yaml.safe_load((d / f"{vid}.yaml").read_text(encoding="utf-8"))
+        assert header["version"] == "1.16.1" and header["validation_id"] == vid
+        for row in rows:
+            runs = [r for r in row.evidence_refs if r.startswith(f"runs/validation/{vid}/") and r.endswith("/run.json")]
+            assert runs, (vid, row.fact_id)
+            for ref in runs:
+                path = ROOT / ref
+                if path.exists():
+                    run = json.loads(path.read_text(encoding="utf-8"))
+                    assert run["minecraft_version"] == "1.16.1" and run.get("version_source"), (vid, ref)
+                    assert run["status"] == "completed" and row.fact_id in run["fact_ids"], (vid, ref)

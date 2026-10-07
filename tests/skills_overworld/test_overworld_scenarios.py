@@ -47,9 +47,13 @@ def unhurt(h) -> bool:
 # --- kit -------------------------------------------------------------------------------------------------------
 
 
+HOUR_OF_FOOD = ("minecraft:cooked_beef", 12)
+"""12 x 20.8 food points (hunger + saturation) = 249.6 >= the exit gate's food_points_min 245."""
+
+
 async def test_craft_kit_from_held_materials(make_harness, run_skill):
     w = flat_world(seed=3)
-    give(w, ("minecraft:oak_log", 12), ("minecraft:iron_ingot", 8), ("minecraft:flint", 1), ("minecraft:cobblestone", 64), ("minecraft:cobblestone", 10), ("minecraft:white_wool", 3))
+    give(w, ("minecraft:oak_log", 12), ("minecraft:iron_ingot", 8), ("minecraft:flint", 1), ("minecraft:cobblestone", 64), ("minecraft:cobblestone", 10), ("minecraft:white_wool", 3), HOUR_OF_FOOD)
     h = await make_harness(w, inventory_mode="observed")
     made = events_of(h, KitCrafted)
     out = await run_skill(h, CRAFT_KIT)
@@ -64,7 +68,7 @@ async def test_craft_kit_from_held_materials(make_harness, run_skill):
 
 async def test_craft_kit_smelts_the_iron(make_harness, run_skill):
     w = flat_world(seed=4)
-    give(w, ("minecraft:oak_log", 12), ("minecraft:iron_ore", 8), ("minecraft:coal", 2), ("minecraft:flint", 1), ("minecraft:cobblestone", 64), ("minecraft:cobblestone", 20), ("minecraft:white_wool", 3))
+    give(w, ("minecraft:oak_log", 12), ("minecraft:iron_ore", 8), ("minecraft:coal", 2), ("minecraft:flint", 1), ("minecraft:cobblestone", 64), ("minecraft:cobblestone", 20), ("minecraft:white_wool", 3), HOUR_OF_FOOD)
     h = await make_harness(w, inventory_mode="observed")
     out = await run_skill(h, CRAFT_KIT)
     assert out.status is OutcomeStatus.SUCCEEDED, out.detail
@@ -72,11 +76,25 @@ async def test_craft_kit_smelts_the_iron(make_harness, run_skill):
     assert w.player.inventory.count("minecraft:iron_pickaxe") == 1 and w.player.inventory.count("minecraft:furnace") == 1
 
 
+async def test_craft_kit_without_food_is_not_complete(make_harness, run_skill):
+    """Every kit item crafted but no food held: the exit gate's food budget (245 points) is
+    short, so the kit is reported incomplete with the shortfall, never 'kit complete'."""
+    w = flat_world(seed=3)
+    give(w, ("minecraft:oak_log", 12), ("minecraft:iron_ingot", 8), ("minecraft:flint", 1), ("minecraft:cobblestone", 64), ("minecraft:cobblestone", 10), ("minecraft:white_wool", 3), ("minecraft:bread", 5))
+    h = await make_harness(w, inventory_mode="observed")
+    made = events_of(h, KitCrafted)
+    out = await run_skill(h, CRAFT_KIT)
+    assert out.status is OutcomeStatus.PARTIAL and out.reason == "overworld.kit_incomplete", (out.status, out.detail)
+    assert "{'food_points': 190}" in out.detail  # 245 - 5 bread x 11 points
+    assert w.player.inventory.count("minecraft:iron_pickaxe") == 1  # the items themselves were made
+    assert made and made[-1].missing == {"food_points": 190}
+
+
 async def test_craft_kit_reports_what_is_missing(make_harness, run_skill):
     w = flat_world(seed=5)
     give(w, ("minecraft:oak_log", 4))
     h = await make_harness(w, inventory_mode="observed")
-    out = await run_skill(h, CRAFT_KIT)
+    out = await run_skill(h, CRAFT_KIT, {"gather": False})  # craft-only mode (gathering is the default)
     assert out.status in (OutcomeStatus.PARTIAL, OutcomeStatus.FAILED)
     assert out.reason == "overworld.kit_incomplete"
     assert "minecraft:bucket" in out.detail

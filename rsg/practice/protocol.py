@@ -8,7 +8,9 @@ privilege map the client enforces before anything reaches the socket:
   eye target, the dragon and the event stream need ``MINEFLAYER_STATE_FULL``; anything
   that changes the world (``world.command``, ``scenario.start/stop/reset``,
   ``kit.apply``, ``validate.run/mark/abort``) needs ``COMMANDS``; labels need
-  ``TEACHER_LABELS``; tick control needs ``SYNC_STEPPING`` (TRAINING only);
+  ``TEACHER_LABELS``; tick control needs ``SYNC_STEPPING`` (TRAINING only); remote
+  (background) input ``input.*`` and its ``input`` channel need ``INPUT_MOD`` (TRAINING /
+  VALIDATION only);
 * the world seed is passed through only with a ``SEED`` token (:func:`redact_seed`).
 
 Unknown ops fall back to a prefix rule and finally to ``COMMANDS`` (fail closed: an op this
@@ -68,6 +70,7 @@ class PushChannel(StrEnum):
     SCENARIO = "scenario"
     VALIDATE = "validate"
     LOG = "log"
+    INPUT = "input"
 
 
 class GateLevel(StrEnum):
@@ -77,6 +80,8 @@ class GateLevel(StrEnum):
     READ = "read"
     MUTATE = "mutate"
     TICK = "tick"
+    REMOTE_INPUT = "remote_input"
+    FRAME_EXPORT = "frame_export"
 
 
 SESSION_OPS: frozenset[str] = frozenset({"hello", "subscribe", "unsubscribe", "clock.sync", "bye"})
@@ -97,6 +102,8 @@ _STATE = Channel.MINEFLAYER_STATE_FULL
 _CMD = Channel.COMMANDS
 _LBL = Channel.TEACHER_LABELS
 _TICK = Channel.SYNC_STEPPING
+_INPUT = Channel.INPUT_MOD
+_FRAMES = Channel.FRAME_MOD
 
 OP_TABLE: dict[str, OpSpec] = {
     s.name: s
@@ -147,12 +154,25 @@ OP_TABLE: dict[str, OpSpec] = {
         OpSpec("validate.mark", GateLevel.MUTATE, _CMD, mutates=True),
         OpSpec("validate.abort", GateLevel.MUTATE, _CMD, mutates=True),
         OpSpec("validate.results", GateLevel.READ, _STATE),
+        # remote (background) input: TRAINING / VALIDATION only (PROTOCOL.md section 14)
+        OpSpec("input.engage", GateLevel.REMOTE_INPUT, _INPUT, mutates=True),
+        OpSpec("input.events", GateLevel.REMOTE_INPUT, _INPUT, mutates=True),
+        OpSpec("input.heartbeat", GateLevel.READ, _INPUT, mutates=True),
+        OpSpec("input.release_all", GateLevel.READ, _INPUT, mutates=True),
+        OpSpec("input.disengage", GateLevel.READ, _INPUT, mutates=True),
+        OpSpec("input.status", GateLevel.READ, _INPUT),
+        # frame export (the frames themselves travel on the frame socket, PROTOCOL.md section 15)
+        OpSpec("frame.status", GateLevel.READ, _FRAMES),
+        # client control: save the world and quit the game (needs allow_client_quit in the mod config)
+        OpSpec("client.quit", GateLevel.READ, _CMD, timeout_s=10.0, mutates=True),
     )
 }
 """Every op of PROTOCOL.md section 6 plus the session ops of section 3."""
 
 _PREFIX_CHANNELS: tuple[tuple[str, Channel], ...] = (
     ("tick.", _TICK),
+    ("input.", _INPUT),
+    ("frame.", _FRAMES),
     ("labels.", _LBL),
     ("state.", _STATE),
 )
@@ -164,6 +184,7 @@ CHANNEL_GRANTS: dict[PushChannel, Channel] = {
     PushChannel.LOG: _STATE,
     PushChannel.LABELS: _LBL,
     PushChannel.TICK: _TICK,
+    PushChannel.INPUT: _INPUT,
 }
 """The capability channel a subscription to each push channel needs."""
 
@@ -239,6 +260,8 @@ class GateState(BaseModel):
     read: str | None = None
     mutate: str | None = None
     tick: str | None = None
+    remote_input: str | None = None
+    frame_export: str | None = None
 
     def refusal(self, level: GateLevel) -> str | None:
         if level is GateLevel.SESSION:
@@ -246,7 +269,7 @@ class GateState(BaseModel):
         return getattr(self, level.value)
 
     def any_code(self, code: str) -> bool:
-        return code in (self.read, self.mutate, self.tick)
+        return code in (self.read, self.mutate, self.tick, self.remote_input, self.frame_export)
 
 
 class HelloInfo(BaseModel):

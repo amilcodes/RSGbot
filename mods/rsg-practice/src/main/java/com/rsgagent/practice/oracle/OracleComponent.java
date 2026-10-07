@@ -138,10 +138,7 @@ public final class OracleComponent implements PracticeComponent {
                 "minecraft_version", ModInfo.GAME_VERSION,
                 "config", ctx.config().publicSummary(),
                 "world_loaded", s != null,
-                "gate", Json.obj(
-                        "read", SafetyGate.refusal(SafetyGate.Level.READ, s),
-                        "mutate", SafetyGate.refusal(SafetyGate.Level.MUTATE, s),
-                        "tick", SafetyGate.refusal(SafetyGate.Level.TICK, s)),
+                "gate", OracleSession.gates(s),
                 "components", ComponentRegistry.statusAll());
     }
 }

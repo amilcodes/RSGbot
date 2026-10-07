@@ -84,15 +84,17 @@ def draw_text(
     shadow: bool = False,
     alpha: float = 1.0,
     origin_px: tuple[int, int] = (0, 0),
+    bold: bool = False,
 ) -> int:
     """Draw ``text`` with its top-left at GUI ``(x, y)``; returns the advance width in GUI units.
 
     ``origin_px`` shifts everything by whole pixels (window-chrome offsets in calibration tests).
+    ``bold`` draws the client's bold style (each glyph twice, one unit apart, one unit wider).
     """
-    width = font.text_width(text)
+    bitmap = font.text_bitmap(text, bold=bold)
+    width = int(bitmap.shape[1])
     if not text.strip():
         return width
-    bitmap = font.text_bitmap(text)
     mask = np.kron(bitmap, np.ones((scale, scale), dtype=bool)) if scale > 1 else bitmap
     ox, oy = origin_px
     if shadow:

@@ -154,6 +154,21 @@ class BitmapFont:
             return list(self._glyphs.values())
         return [g for ch in dict.fromkeys(charset) if ch != " " and (g := self._glyphs.get(ch)) is not None]
 
+    def bold_glyphs(self, charset: Iterable[str] | None = None) -> list[Glyph]:
+        """Bold variants: the client draws a bold glyph twice, one GUI unit apart, and
+        advances one unit further (``Glyph.getBoldOffset() == 1`` for bitmap fonts)."""
+        out = []
+        for g in self.glyphs(charset):
+            ink = np.frombuffer(g.columns, dtype=np.uint8)[: g.ink_width]
+            bold = np.zeros(len(ink) + 1, dtype=np.uint8)
+            bold[:-1] |= ink
+            bold[1:] |= ink
+            adv = g.advance + 1
+            codes = bold.tobytes()[:adv]
+            cols = codes + bytes(max(0, adv - len(codes)))
+            out.append(Glyph(g.char, unpack_columns(bold).astype(bool), adv, cols))
+        return out
+
     def supports(self, text: str) -> bool:
         return all(ch == " " or ch in self._glyphs for ch in text)
 
@@ -169,19 +184,31 @@ class BitmapFont:
         """Width as the game's ``TextRenderer.getWidth`` reports it: the sum of advances."""
         return sum(self.advance(ch) for ch in text)
 
-    def column_codes(self, text: str) -> bytes:
-        """Column codes of ``text`` as rendered (no shadow) at font resolution."""
+    def column_codes(self, text: str, *, bold: bool = False) -> bytes:
+        """Column codes of ``text`` as rendered (no shadow) at font resolution.
+
+        ``bold`` renders every glyph bold (drawn twice one unit apart, one unit wider; a
+        bold space is one unit wider too).
+        """
         out = bytearray()
+        table = self._bold_table() if bold else self._glyphs
         for ch in text:
             if ch == " ":
-                out += bytes(self.space_advance)
+                out += bytes(self.space_advance + (1 if bold else 0))
             else:
-                g = self._glyphs.get(ch)
+                g = table.get(ch)
                 if g is None:
                     raise KeyError(f"character {ch!r} is not in the font")
                 out += g.columns
         return bytes(out)
 
-    def text_bitmap(self, text: str) -> np.ndarray:
+    def _bold_table(self) -> dict[str, Glyph]:
+        tab = getattr(self, "_bold", None)
+        if tab is None:
+            tab = {g.char: g for g in self.bold_glyphs()}
+            self._bold = tab
+        return tab
+
+    def text_bitmap(self, text: str, *, bold: bool = False) -> np.ndarray:
         """Bool (FONT_ROWS, text_width) ink mask of ``text`` at font resolution."""
-        return unpack_columns(self.column_codes(text))
+        return unpack_columns(self.column_codes(text, bold=bold))

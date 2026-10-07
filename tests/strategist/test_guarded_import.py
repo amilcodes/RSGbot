@@ -26,9 +26,10 @@ def test_strategist_builds_under_process_guards(tmp_path):
         rs = install_ruleset(Ruleset.ruleset_run())
         install_process_guards(rs, forbidden_roots=[{str(game)!r}])
         from rsg.strategist import LlmStrategist, UnavailableStrategist, build_strategist
-        s = build_strategist(Settings(), rs, env={{}})
+        api = Settings.model_validate({{"models": {{"strategist_provider": "anthropic"}}}})  # the default is claude_code (a real login): not used here
+        s = build_strategist(api, rs, env={{}})
         assert isinstance(s, UnavailableStrategist), type(s)
-        s = build_strategist(Settings(), rs, env={{"ANTHROPIC_API_KEY": "k"}})
+        s = build_strategist(api, rs, env={{"ANTHROPIC_API_KEY": "k"}})
         assert isinstance(s, LlmStrategist) and "knowledge_plan" in s.toolbox.names
         forbidden = [m for m in sys.modules if m.startswith(("rsg.supervisor", "rsg.worldmodel", "rsg.runner", "rsg.bodies.", "rsg.eval", "rsg.knowledge.promote", "rsg.knowledge.importers"))]
         assert forbidden == [], forbidden

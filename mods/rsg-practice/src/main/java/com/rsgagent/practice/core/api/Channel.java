@@ -13,7 +13,9 @@ public enum Channel {
     /** Validation experiment progress and results. */
     VALIDATE("validate"),
     /** Mod log lines at WARN and above (diagnostics). */
-    LOG("log");
+    LOG("log"),
+    /** Remote (background) input engagement: engaged, suspended, released, disengaged, refused. */
+    INPUT("input");
 
     public final String wire;
 

@@ -33,8 +33,9 @@ from rsg.core.evidence import EvidenceKind
 from rsg.core.ledger import CoordKind
 from rsg.core.observation import EyeBehaviour, EyeOutcome, ObsChannel
 from rsg.core.outcome import Outcome
-from rsg.core.units import BlockPos, Dimension, Facing, Vec3
+from rsg.core.units import BlockPos, Dimension, Facing, Vec3, wrap_degrees
 from rsg.motor.context import F3, HUD, run_primitive
+from rsg.motor.fov import fov_in_force  # no switch possible: align at the FOV still in force (110), not the profile's 30
 from rsg.motor.primitives import aim as _aim
 from rsg.motor.primitives.blocks import CellState
 from rsg.skills.survival.common import collect_items
@@ -43,6 +44,7 @@ from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
 from .common import BLAZE_POWDER, BLAZE_ROD, ENDER_EYE, ENDER_PEARL, inventory_counts, position, propose, require_dimension
 from .events import EyeMeasured
 from .geometry import point_along
+from .memory import memory_for
 
 NAME_CRAFT_EYES = "endgame.craft_eyes"
 NAME_THROW_AND_ALIGN = "endgame.throw_and_align"
@@ -90,19 +92,26 @@ class ThrowRecord:
         }
 
 
-def record_from_entry(e: Any) -> ThrowRecord | None:
-    """A :class:`ThrowRecord` from an EYE_THROW coordinate entry (None when it has no yaw)."""
+def record_from_entry(e: Any, *, base_sigma_deg: float = 0.3) -> ThrowRecord | None:
+    """A :class:`ThrowRecord` from an EYE_THROW coordinate entry: this module's proposals carry
+    ``sigma_deg``; the WorldModel's own records carry ``alignment_error_deg``, added in
+    quadrature to ``base_sigma_deg`` (the honest aim error). ``None`` without a yaw or a
+    behaviour."""
     a = e.attrs
     yaw = a.get("yaw")
     if not isinstance(yaw, (int, float)) and a.get("behaviour") not in ("rising", "sinking"):
         return None
+    sigma = a.get("sigma_deg")
+    if not isinstance(sigma, (int, float)):
+        err = a.get("alignment_error_deg")
+        sigma = math.hypot(base_sigma_deg, float(err)) if isinstance(err, (int, float)) else max(base_sigma_deg, 0.5)
     return ThrowRecord(
         throw_id=a.get("throw_id"),
         x=e.pos.x,
         y=e.pos.y,
         z=e.pos.z,
         yaw=float(yaw) if isinstance(yaw, (int, float)) else None,
-        sigma_deg=float(a.get("sigma_deg") or 0.5),
+        sigma_deg=float(sigma),
         residual_deg=a.get("residual_deg"),
         behaviour=str(a.get("behaviour", "unknown")),
         outcome=str(a.get("outcome", "unknown")),
@@ -112,6 +121,14 @@ def record_from_entry(e: Any) -> ThrowRecord | None:
 
 
 # --- measuring a throw -----------------------------------------------------------------------------------------
+
+
+def normal_fov(run: EndgameRun) -> int:
+    """The FOV restored after an alignment: the config's, else the run's client profile ``fov_normal``."""
+    from rsg.motor.fov import client_profile
+
+    v = run.ecfg.normal_fov
+    return int(v) if v is not None else int(client_profile(run.mc).fov_normal)
 
 
 async def _set_fov(run: EndgameRun, value: int) -> bool | None:
@@ -134,6 +151,19 @@ async def _stand_still(run: EndgameRun) -> None:
     s = await run.snap(F3)
     if p0 is not None and s.position is not None and p0.distance(s.position) > 0.05:
         await run.mc.settle(STILL_TICKS)
+
+
+async def _look_round_for_eye(run: EndgameRun, yaw0: float) -> bool:
+    """Turn right round (quarter turns, level then a little up) looking for an eye in flight;
+    True when the eye tracker has one in view."""
+    for k in (1, 2, 3):
+        for pitch in (0.0, -15.0):
+            await run.m.aim.look_to(Facing(wrap_degrees(yaw0 + 90.0 * k), pitch), tol_deg=4.0, stepping=False)
+            s = await run.snap(F3, ObsChannel.EYE_TRACK)
+            e = s.eye
+            if e is not None and e.outcome is EyeOutcome.IN_FLIGHT and e.samples:
+                return True
+    return False
 
 
 async def _watch_eye(run: EndgameRun, throw_id: int | None, ticks: int) -> tuple[str, str, Any, tuple[float, float] | None]:
@@ -214,9 +244,10 @@ async def _pick_up(run: EndgameRun, origin: Vec3, yaw: float, end: Vec3 | None =
     up; an eye caught on leaves above head height is knocked down first."""
     s = await run.snap(HUD)
     before = s.hotbar_count(ENDER_EYE, any_variant=True)
-    center_xz = point_along(origin.x, origin.z, yaw, run.efacts.sink_distance)
+    flight = run.efacts.eye_flight_distance
+    center_xz = point_along(origin.x, origin.z, yaw, flight)
     center = Vec3(center_xz[0], origin.y, center_xz[1])
-    radius = run.ecfg.eye_pickup_radius_blocks + run.efacts.sink_distance / 2.0
+    radius = run.ecfg.eye_pickup_radius_blocks + flight / 2.0
     for attempt in range(2):
         try:
             await collect_items(run, center, radius=radius, rounds=3, wanted=frozenset({ENDER_EYE}))
@@ -236,6 +267,21 @@ async def _pick_up(run: EndgameRun, origin: Vec3, yaw: float, end: Vec3 | None =
     return False
 
 
+async def _prepare_precise(run: EndgameRun) -> Any:
+    """``EndgameConfig.precise_eye``: anchor the exact yaw ledger before the throw (None = unavailable)."""
+    from .precise_eye import PreciseEye
+
+    f3c = None
+    if run.ecfg.precise_f3c:
+        from .f3c_reader import AppKitClipboard, F3CReader
+
+        try:
+            f3c = F3CReader(run.ctx.body, AppKitClipboard(), enabled=True)
+        except Exception as e:  # noqa: BLE001 - no pasteboard: the F3 probes anchor instead
+            run.note(f"F3+C reader unavailable: {e}")
+    return await PreciseEye.prepare(run, f3c=f3c)
+
+
 async def measure_throw(run: EndgameRun, *, bearing_hint: float | None = None, pickup: bool | None = None) -> ThrowRecord:
     """Throw one eye and measure it (module docstring). Raises :class:`SkillFailure` on failure."""
     cfg = run.ecfg
@@ -251,10 +297,17 @@ async def measure_throw(run: EndgameRun, *, bearing_hint: float | None = None, p
         s, pos = await position(run)
         yaw0 = bearing_hint if bearing_hint is not None else (s.facing.yaw if s.facing else 0.0)
         run.keep(await run.m.aim.look_to(Facing(yaw0, cfg.throw_pitch_deg), tol_deg=2.0, stepping=False))
+        precise = await _prepare_precise(run) if cfg.precise_eye and fov_state else None  # flag OFF by default
         r = run.require(await run.m.items.throw(ENDER_EYE))
         throw_id = r.data.get("throw_id")
-        a = await run_primitive(_aim.align_on_eye(run.mc, alignment_fov=cfg.alignment_fov if fov_state is not None else None, search_pitches=SEARCH_PITCHES))
+        pm = await precise.measure(throw_id, frames=cfg.precise_frames, centre_tol_deg=cfg.precise_centre_tol_deg) if precise is not None else None
+        a = await run_primitive(_aim.align_on_eye(run.mc, alignment_fov=cfg.alignment_fov if fov_state is not None else fov_in_force(run.mc), search_pitches=SEARCH_PITCHES))
         run.keep(a)
+        if not a.ok and a.reason == "motor.eye_not_tracked" and await _look_round_for_eye(run, yaw0):
+            # the eye flew out of the view it was thrown in (the stronghold is behind or beside
+            # the camera): found by a look round while it hovers, then aligned on
+            a = await run_primitive(_aim.align_on_eye(run.mc, alignment_fov=cfg.alignment_fov if fov_state is not None else fov_in_force(run.mc), search_pitches=SEARCH_PITCHES))
+            run.keep(a)
         yaw: float | None
         frm: Any = None
         residual: Any = None
@@ -275,6 +328,10 @@ async def measure_throw(run: EndgameRun, *, bearing_hint: float | None = None, p
             yaw = None
             run.note(f"no alignment ({a.reason}); behaviour only")
             await run.m.aim.look_to(Facing(yaw0, 8.0), tol_deg=3.0, stepping=False)
+        if pm is not None:  # the precise bearing replaces the aligned yaw; the alignment stays as a cross-check
+            run.note(f"precise eye: {pm.bearing_deg:.4f} (sigma {pm.sigma_deg:.4f}) vs aligned {'none' if yaw is None else f'{yaw:.2f}'}")
+            run.data.setdefault("precise_eye", []).append({"bearing": pm.bearing_deg, "sigma": pm.sigma_deg, "aligned_yaw": yaw, "components": pm.components})
+            yaw, err, residual = wrap_degrees(pm.bearing_deg), pm.sigma_deg, None
         beh2, outcome, last, last_dir = await _watch_eye(run, throw_id, cfg.watch_after_align_ticks)
         if beh2 != "unknown":
             behaviour = beh2
@@ -284,17 +341,18 @@ async def measure_throw(run: EndgameRun, *, bearing_hint: float | None = None, p
             raise SkillFailure("endgame.eye_not_seen", f"{a.reason}: {a.detail}", partial=bool(run.evidence))
     finally:
         if fov_state is not None:
-            await _set_fov(run, cfg.normal_fov)
+            await _set_fov(run, normal_fov(run))
     origin = Vec3(float(frm[0]), float(frm[1]), float(frm[2])) if frm else pos
-    sigma = math.hypot(cfg.solver_sigma_deg, err)
+    sigma = math.hypot(cfg.solver_sigma_deg, err) if pm is None else err
     if fov_state is None:
-        sigma *= max(1.0, cfg.normal_fov / cfg.alignment_fov)
+        sigma *= max(1.0, normal_fov(run) / cfg.alignment_fov)
     rec = ThrowRecord(throw_id, origin.x, origin.y, origin.z, yaw, sigma, residual if isinstance(residual, (int, float)) else None, behaviour, outcome, bool(fov_state))
     s = await run.snap(F3)
     rec.entry_id = propose(run, s, CoordKind.EYE_THROW, origin, {"yaw": yaw, "sigma_deg": sigma, "behaviour": behaviour, "outcome": outcome, "throw_id": throw_id, "residual_deg": rec.residual_deg, "fov_verified": rec.fov_verified})
+    memory_for(run).add_throw(rec)
     run.emit(EyeMeasured, throw_id=throw_id, position=(origin.x, origin.y, origin.z), yaw=yaw, sigma_deg=sigma, residual_deg=rec.residual_deg, behaviour=behaviour, outcome=outcome, fov_verified=rec.fov_verified)
     if outcome == "dropped" and (cfg.pickup_dropped_eyes if pickup is None else pickup):
-        end = eye_end_point(origin, run.mc.facts.eye_height, last_dir, run.efacts.sink_distance) if last_dir is not None and behaviour == "rising" else None
+        end = eye_end_point(origin, run.mc.facts.eye_height, last_dir, run.efacts.eye_flight_distance) if last_dir is not None and behaviour == "rising" else None
         rec.picked_up = await _pick_up(run, origin, yaw if yaw is not None else yaw0, end)
     return rec
 
@@ -327,6 +385,7 @@ THROW_AND_ALIGN = EndgameSkill(
         3000,
         phases=("exit_locate",),
         milestones=(),
+        dimension=Dimension.OVERWORLD,
     ),
     _throw_and_align,
 )

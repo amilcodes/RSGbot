@@ -20,7 +20,12 @@ Timing: the aims of the cycle use the motor's move-pause-check (``stepping=None`
 config's default, on in the pause tier), so in the pause tier the world advances only while a
 mouse move, a click or a capture runs, never while the agent decides. The water's lifetime in
 world ticks is therefore the sum of the action steps between the water pour and the scoop, not
-the agent's latency (``CellCast.ticks_water_alive`` records it per cell).
+the agent's latency (``CellCast.ticks_water_alive`` records it per cell). A contact outside
+the trench (in the open frame plane) is guarded by :func:`water_window_ticks`: when the water
+already stood longer than that before the lava pour, the lava goes back and the water is
+scooped without pouring; when the scoop came later than that, the cell is finished but the
+cast stops. Either ends with ``portal.water_window`` (a realtime-tier cast whose latency
+cannot keep the window stops after one cell instead of flooding the site cell after cell).
 
 Lava supply (:class:`CastState`): with two buckets the spare one carries a trip's lava; with a
 single bucket the water is parked in the trench while the bucket fetches lava into the
@@ -240,6 +245,20 @@ async def scoop(run: FieldRun, cell: BlockPos, fluid: str, solid: dict[BlockPos,
 
 
 # --- geometry helpers ----------------------------------------------------------------------------------------------
+
+
+def water_window_ticks(run: FieldRun) -> int:
+    """Longest a contact water source in the open frame plane may stand (see the module
+    docstring): the config's value, else fact ``fluid.water_flow_interval_ticks`` times the cells
+    between the frame plane and the reservoir pit, so flowing water cannot have reached it."""
+    if run.pcfg.contact_water_max_ticks is not None:
+        return run.pcfg.contact_water_max_ticks
+    return run.ff.water_flow_interval_ticks * max(1, run.pcfg.reservoir_front_blocks - 1)
+
+
+def contained(plan: FramePlan, contact: BlockPos) -> bool:
+    """A contact cell sunk in the trench (local v <= 0): its water cannot leave the trench."""
+    return plan.site.local(contact)[1] <= 0
 
 
 def eye_at(run: FieldRun, stand: BlockPos, *, sneaking: bool = False) -> Vec3:
@@ -541,8 +560,11 @@ async def clear_water(run: FieldRun, st: CastState) -> list[BlockPos]:
     this call's water (each one also noted)."""
     if st.water_cells and run.can_act():
         try:
-            counts = await bucket_counts(run)
-            if not counts.empty and counts.lava and st.supply is LavaSupply.RESERVOIR and st.plan.reservoir and not st.reservoir_full:
+            # the hotbar as read now (the ledger may still list the bucket as it was before the
+            # failed cycle filled it)
+            hud = await run.snap(HUD)
+            empty, lava = hud.hotbar_count(BUCKET), hud.hotbar_count(LAVA_BUCKET)
+            if not empty and lava and st.supply is LavaSupply.RESERVOIR and st.plan.reservoir and not st.reservoir_full:
                 await return_lava(run, st)
         except (SkillFailure, MotorAbort) as exc:
             run.note(f"cleanup: lava not returned ({_why(exc)})")
@@ -630,12 +652,18 @@ async def _cast_attempt(run: FieldRun, st: CastState, step: CastStep, target: Bl
     if s_w is None or not wc.ready:
         raise SkillFailure("portal.water_not_ready", f"no water read in the contact cell {contact} for {step.label}", partial=bool(run.evidence))
     run.add_evidence([s_w.f3_evidence(f"water in {contact.x},{contact.y},{contact.z} beside {step.label} before the lava")])
+    guarded = not contained(plan, contact)
+    window = water_window_ticks(run)
     # 2. lava into the target
     if st.supply is LavaSupply.RESERVOIR:
         if not await scoop(run, plan.reservoir_cell(), "lava", st.solid):
             st.reservoir_full = False
             raise SkillFailure("portal.scoop_failed", "the reservoir did not fill the bucket", partial=bool(run.evidence))
         st.reservoir_full = False
+    if guarded and t_water is not None and run.now_tick() - t_water > window:
+        # the water stood too long already: no lava onto water that may be spreading (the
+        # failure path returns the lava to the reservoir and scoops the water back)
+        raise SkillFailure("portal.water_window", f"{step.label}: the contact water stood {run.now_tick() - t_water} ticks before the lava pour (window {window})", partial=bool(run.evidence))
     s_l, _ = await pour(run, LAVA_BUCKET, _visible_first(run, stand, lava_faces, st.solid))
     result = s_l.targeted_block_id if s_l.targeted_block == target else None
     tf = s_l.targeted_fluid
@@ -659,11 +687,16 @@ async def _cast_attempt(run: FieldRun, st: CastState, step: CastStep, target: Bl
     if t_water is not None:
         st.water_ticks.append(back - t_water)
     run.publish(CellCast(skill=run.name, label=step.label, target=(target.x, target.y, target.z), result=result or ("lava" if lava_left else "unknown"), attempt=attempt, ticks_water_alive=None if t_water is None else back - t_water))
+    overrun = guarded and t_water is not None and back - t_water > window
     if result == OBSIDIAN:
         run.add_evidence([s_l.f3_evidence(f"{step.label} at {target.x},{target.y},{target.z} reads obsidian")])
         st.solid[target] = True
         st.cast[step.label] = OBSIDIAN
+        if overrun:
+            raise SkillFailure("portal.water_window", f"{step.label} cast, but its contact water stood {back - t_water} ticks (window {window}): the cast stops", partial=True)
         return OBSIDIAN
+    if overrun:
+        raise SkillFailure("portal.water_window", f"{step.label}: {result or 'lava'} and the contact water stood {back - t_water} ticks (window {window})", partial=bool(run.evidence))
     n = st.recasts.get(step.label, 0) + 1
     st.recasts[step.label] = n
     if n > run.pcfg.recast_budget or not run.ff.recast_on_cobble:
@@ -779,6 +812,7 @@ __all__ = [
     "cast_progress",
     "check_contact",
     "clear_water",
+    "contained",
     "ensure_lava",
     "faces_toward",
     "fluid_at",
@@ -792,5 +826,6 @@ __all__ = [
     "keep_out_boxes",
     "legs_to",
     "walk_legs",
+    "water_window_ticks",
     "withdraw_check",
 ]

@@ -14,15 +14,17 @@ failure; ``NotConfigured``, lease loss, pause errors and cancellation propagate 
 
 from __future__ import annotations
 
+import logging
+import time
 from typing import Any, Awaitable, Callable, Literal, TypeVar
 
-from rsg.core.config import ClientSettingsProfile
 
 from rsg.core.observation import Detection, ScreenType
 from rsg.core.skill import SkillContext
 from rsg.core.units import BlockPos, Facing, Vec3
 
 from ..context import MotorConfig, MotorContext, run_primitive
+from ..fov import client_profile
 from ..geometry import BlockFace, Heading
 from ..result import MotorResult
 from . import aim as _aim
@@ -35,12 +37,51 @@ from . import settings as _settings
 T = TypeVar("T")
 
 
+TRACE = logging.getLogger("rsg.motor.trace")
+"""One line per primitive call (name, arguments, result, wall and IGT-estimate time). Off by
+default (level WARNING); the micro-bench turns it on (INFO) so every trial's run.log shows where
+the in-game time went (walks, looks, breaks)."""
+TRACE.setLevel(logging.WARNING)
+
+
+def _short(v: Any) -> str:
+    if isinstance(v, float):
+        return f"{v:.2f}"
+    if isinstance(v, Vec3):
+        return f"({v.x:.1f},{v.y:.1f},{v.z:.1f})"
+    if isinstance(v, BlockPos):
+        return f"[{v.x},{v.y},{v.z}]"
+    if isinstance(v, Facing):
+        return f"<{v.yaw:.1f},{v.pitch:.1f}>"
+    return str(v)[:40]
+
+
 class _Group:
     def __init__(self, mc: MotorContext) -> None:
         self._mc = mc
 
     async def _run(self, fn: Callable[..., Awaitable[MotorResult]], *args: Any, **kw: Any) -> MotorResult:
-        return await run_primitive(fn(self._mc, *args, **kw))
+        if not TRACE.isEnabledFor(logging.INFO):
+            return await run_primitive(fn(self._mc, *args, **kw))
+        clock = getattr(self._mc.ctx, "clock", None)
+        t0, g0 = time.monotonic(), _igt(clock)
+        r = await run_primitive(fn(self._mc, *args, **kw))
+        g1 = _igt(clock)
+        a = ", ".join([_short(x) for x in args] + [f"{k}={_short(v)}" for k, v in kw.items() if v is not None])
+        data = {k: r.data[k] for k in ("ticks", "steps", "block_id", "refills", "gait") if isinstance(r.data, dict) and k in r.data}
+        TRACE.info(
+            "%s(%s) -> %s%s wall %.2fs igt %s%s",
+            fn.__name__, a, "ok" if r.ok else r.reason, f" {r.detail[:80]}" if (not r.ok and r.detail) else "",
+            time.monotonic() - t0, "?" if g0 is None or g1 is None else f"{g1 - g0:.2f}s", f" {data}" if data else "",
+        )
+        return r
+
+
+def _igt(clock: Any) -> float | None:
+    try:
+        return float(clock.igt_seconds_estimate()) if clock is not None else None
+    except Exception:  # noqa: BLE001 - tracing never breaks a primitive
+        return None
 
 
 class AimPrimitives(_Group):
@@ -56,11 +97,15 @@ class AimPrimitives(_Group):
     async def align_on_eye(self, *, tol_deg: float | None = None, alignment_fov: float | None = None) -> MotorResult:
         return await self._run(_aim.align_on_eye, tol_deg=tol_deg, alignment_fov=alignment_fov)
 
+    async def align_on_eye_at_fov(self, *, tol_deg: float | None = None, alignment_fov: float | None = None) -> MotorResult:
+        """Switch the slider to the alignment FOV (pause tier), align, and restore the FOV."""
+        return await self._run(_aim.align_on_eye_at_fov, tol_deg=tol_deg, alignment_fov=alignment_fov)
+
 
 class LookPrimitives(_Group):
     async def sweep(self, read_fn: _aim.ReadFn, *, step_deg: float = 10.0, span_deg: float = 360.0, fov: float | None | Literal["alignment"] = "alignment", pitch: float | None = None) -> MotorResult:
         """``fov="alignment"`` checks against the client profile's alignment FOV; ``None`` skips the check."""
-        f = float(ClientSettingsProfile().fov_alignment) if fov == "alignment" else fov
+        f = float(client_profile(self._mc).fov_alignment) if fov == "alignment" else fov
         return await self._run(_aim.sweep, read_fn, step_deg=step_deg, span_deg=span_deg, fov=f, pitch=pitch)
 
 
@@ -141,6 +186,10 @@ class GuiPrimitives(_Group):
 class SettingsPrimitives(_Group):
     async def set_fov(self, value: int) -> MotorResult:
         return await self._run(_settings.set_fov, value)
+
+    async def restore_fov(self) -> MotorResult:
+        """Back to the run's client profile ``fov_normal`` (110, Quake Pro)."""
+        return await self._run(_settings.set_fov, int(client_profile(self._mc).fov_normal))
 
 
 class Motor:

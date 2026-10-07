@@ -1,7 +1,7 @@
 """rsg.skills.survival (M12): cross-phase survival, banking, respawn and death recovery.
 
     from rsg.skills.survival import register
-    names = register(skill_registry)          # the twelve survival.* skills
+    names = register(skill_registry)          # the fifteen survival.* skills
 
 Skills (all accept empty params, as the supervisor's forced actions send none):
 
@@ -17,6 +17,10 @@ Skills (all accept empty params, as the supervisor's forced actions send none):
     survival.bank_objectives        INV-C: pearls and spare potions sealed in at the Nether portal
     survival.bank_or_retrieve       INV-A: irreplaceables carried or sealed beside the respawn point
     survival.death_recovery         corpse run within the despawn window; lava/void: restock
+    survival.threat_response        a mob heard (or an unseen hit): check six in paused steps, then
+                                    plug / seal / cover / hand on a fight by the threat table
+    survival.fight_threat           one fightable mob: full-cooldown axe swings behind the shield
+    survival.pillar_fight           several melee mobs: pillar out of reach, swing down or wait
 
 Supporting pieces other modules may use: :class:`Builder` (the placement solver),
 :func:`build_box_shelter`, :class:`ShelterTracker` (the ``survival.enclosure`` signal),
@@ -43,6 +47,10 @@ from .sealing import REINFORCE_SHELTER, SEAL_AND_EAT, SEAL_IN, SLEEP_OR_SEAL_IN
 from .shelter import ShelterResult, build_box_shelter, open_shelter
 from .sight import BREAK_LINE_OF_SIGHT
 from .signals import EXTRA_ENCLOSURE, ShelterTracker
+from .checksix import Localisation, LocStatus, ThreatCue, check_six
+from .fight import FIGHT_THREAT, PILLAR_FIGHT
+from .threat_response import THREAT_RESPONSE
+from .threat_table import Act, Plan, Situation, decide
 from .threats import EVADE_THREAT
 
 SURVIVAL_SKILLS: tuple[SurvivalSkill, ...] = (
@@ -58,6 +66,9 @@ SURVIVAL_SKILLS: tuple[SurvivalSkill, ...] = (
     BANK_OBJECTIVES,
     BANK_OR_RETRIEVE,
     DEATH_RECOVERY,
+    THREAT_RESPONSE,
+    FIGHT_THREAT,
+    PILLAR_FIGHT,
 )
 SURVIVAL_SKILL_NAMES: tuple[str, ...] = tuple(s.spec.name for s in SURVIVAL_SKILLS)
 
@@ -77,6 +88,17 @@ def register(registry: SkillRegistry) -> list[str]:
 
 
 __all__ = [
+    "Act",
+    "FIGHT_THREAT",
+    "LocStatus",
+    "Localisation",
+    "PILLAR_FIGHT",
+    "Plan",
+    "Situation",
+    "THREAT_RESPONSE",
+    "ThreatCue",
+    "check_six",
+    "decide",
     "BANK_OBJECTIVES",
     "BANK_OR_RETRIEVE",
     "BREAK_LINE_OF_SIGHT",

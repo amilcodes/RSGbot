@@ -8,8 +8,13 @@ non-netherrack blocks near three or more adult piglins, the window toward the gr
 Procedure:
 
 1. gold armour verified worn (an inventory read of the armour slots), else nothing is done;
-2. the piglins are found by turning round; the window faces the adults' mean bearing;
-3. the booth is built and verified (every wall and roof cell seen solid, the window seen open);
+2. the piglins are found by turning round; the window faces the adults' mean bearing (else the
+   next cardinal heading toward them);
+3. the site is checked first (:func:`site_safe`): the floor under both columns and an apron
+   ``booth_apron_blocks`` out in front of the window, three wide, must be seen solid with no
+   lava (thrown items land there; an item over lava or a ledge is lost); no safe heading is
+   ``nether.booth_site``. The booth is built and verified (every wall and roof cell seen solid,
+   the window seen open);
 4. batches: gold blocks are converted to ingots when the ingots run low (2x2 grid), ``batch``
    ingots are dropped one at a time through the window (hotbar count verified), then the
    player waits the examine time (fact ``barter.examine_seconds``) plus a margin while watching
@@ -17,8 +22,11 @@ Procedure:
 5. collection: the sill under the window is broken (only with no piglin on the crosshair line,
    so the attack press can never hit one), the player walks out wearing gold, collects what was
    thrown, walks back in and closes the sill again; every ``collect_every_ingots`` and at the end;
-6. the pearl count is read after each collection; the skill stops at the target or when the gold
-   is gone (``nether.gold_exhausted``, which also feeds the ``nether.bastion_gold`` signal).
+6. after every batch the pearl items in view outside the window are counted (each stack at least
+   one pearl): when the pearls known plus that lower bound reach the target, the player collects
+   at once; the exact count is the inventory read after each collection. The skill stops at the
+   target or when the gold is gone (``nether.gold_exhausted``, which also feeds the
+   ``nether.bastion_gold`` signal).
 
 Never: an attack aimed at a piglin, a chest opened or broken, a gold block broken. A piglin seen
 aggro closes the window (one block) and waits out the anger (fact ``piglin.anger_seconds``).
@@ -38,7 +46,7 @@ from rsg.skills.survival.builder import Builder
 from rsg.skills.survival.common import collect_items, read_inventory
 
 from .base import DETECTIONS, F3, HUD, IN_NETHER, SUBTITLES, NetherRun, NetherSkill, make_spec
-from .cells import PlanBuilder
+from .cells import GuardedBuilder, PlanBuilder
 from .events import BarterProgress, BoothBuilt
 from .geometry import StructurePlan, two_cell_plan
 from .reading import TAG_ADMIRING, TAG_AGGRO, is_piglin, piglin_group
@@ -49,6 +57,7 @@ GOLD_BLOCK = "minecraft:gold_block"
 PEARL = "minecraft:ender_pearl"
 GOLD_ARMOUR = ("minecraft:golden_boots", "minecraft:golden_helmet", "minecraft:golden_chestplate", "minecraft:golden_leggings")
 ADMIRING_SUBTITLE = "subtitles.entity.piglin.admiring_item"
+PEARL_ITEM_DET = "item.minecraft.ender_pearl"
 
 
 class BoothParams(BaseModel):
@@ -86,6 +95,46 @@ async def find_piglins(run: NetherRun, max_distance: float) -> tuple[list, float
     return list(g.adults), g.bearing_yaw, g.distance
 
 
+def apron_cells(plan: StructurePlan, depth: int) -> tuple[list[BlockPos], list[BlockPos]]:
+    """(floor cells that must be solid, landing cells that must hold no lava) for a booth plan:
+    the floor under both columns and ``depth`` cells out in front of the window, three wide, and
+    the cells above that apron floor where thrown items land."""
+    fr = plan.frame
+    floor = [c.offset(0, -1, 0) for c in plan.stands]
+    landing: list[BlockPos] = []
+    for f in range(1, depth + 1):
+        for r in (-1, 0, 1):
+            floor.append(fr.at(f, r, -1))
+            if f >= 2:
+                landing.append(fr.at(f, r, 0))
+    return floor, landing
+
+
+async def site_safe(run: NetherRun, plan: StructurePlan) -> str | None:
+    """None when the booth site is safe to throw items onto (see :func:`apron_cells`), else why
+    not. Every cell is looked at (F3 targeted block); an unseen floor cell is not safe."""
+    b = GuardedBuilder(run, materials=run.ncfg.booth_blocks)
+    floor, landing = apron_cells(plan, run.ncfg.booth_apron_blocks)
+    for c in floor:
+        st = await b.probe(c)
+        if c in b.lava:
+            return f"lava in the floor at {c}"
+        if st is not True:
+            return f"floor {c} {'open' if st is False else 'not seen'}"
+    for c in landing:
+        await b.probe(c)
+        if c in b.lava:
+            return f"lava where items land at {c}"
+    return None
+
+
+def site_headings(bearing: float) -> list[Heading]:
+    """The cardinal heading toward the group first, then the two beside it (nearer the bearing first)."""
+    h = Heading.from_yaw(bearing)
+    side = sorted((h.left, h.right), key=lambda c: abs(wrap_degrees(c.yaw - bearing)))
+    return [h, *side]
+
+
 class Booth:
     """One booth session (see the module docstring)."""
 
@@ -103,6 +152,9 @@ class Booth:
         self.since_collect = 0
         self.pearls: int | None = None
         self.collections = 0
+        self.stacks_left = 0
+        """Pearl stacks still seen outside right after the last collection (not picked up: they
+        never count toward the target again)."""
 
     async def stand_at_window(self) -> None:
         run = self.run
@@ -154,6 +206,14 @@ class Booth:
             run.add_evidence([s.hud_evidence(f"dropped {gone} gold ingots through the window: {before} -> {after}", before=before, after=after, kind=EvidenceKind.INVENTORY_READ)])
         return gone
 
+    async def pearls_in_view(self) -> int:
+        """Pearl item stacks seen outside the window (a lower bound of one pearl each)."""
+        run = self.run
+        r = await run.m.aim.look_to(Facing(self.forward.yaw, 30.0), tol_deg=4.0, stepping=False)
+        run.keep(r)
+        s = await run.snap(DETECTIONS)
+        return len(s.detections_of(PEARL_ITEM_DET))
+
     async def watch(self, ticks: int) -> tuple[int, bool]:
         """Wait ``ticks`` watching the piglins: (admiring cues seen, a piglin turned aggro)."""
         run = self.run
@@ -183,8 +243,11 @@ class Booth:
         await self.safe_break(b, self.window)
 
     async def safe_break(self, b: Builder, cell: BlockPos) -> None:
-        """Break a booth block only when no piglin stands between the eye and the block (the attack
-        press goes to the first thing on the crosshair line; a piglin beyond the block is safe)."""
+        """Break a booth block only when no piglin stands on the line to the block within the
+        player's attack reach (fact) plus a margin, beyond the block too: the attack press goes to the first thing on the
+        crosshair line, and the press held for the break can reach a piglin pressed against the
+        far side the moment the block goes (measured: booth_barter_site seed 1, a piglin hit and
+        the player killed)."""
         run = self.run
         for _ in range(30):
             s = await run.snap(F3, DETECTIONS)
@@ -200,7 +263,7 @@ class Booth:
             for d in s.detections or ():
                 if not is_piglin(d) or d.world_yaw is None:
                     continue
-                inside = d.distance_est is None or d.distance_est <= dist + 0.3
+                inside = d.distance_est is None or d.distance_est <= max(dist, run.mc.facts.entity_reach) + 0.5
                 if inside and abs(wrap_degrees(d.world_yaw - bearing)) <= 25.0:
                     blocking.append(d)
             if not blocking:
@@ -299,6 +362,7 @@ class Booth:
         self.since_collect = 0
         counts = await read_inventory(run)
         self.pearls = counts.get((PEARL, None), 0)
+        self.stacks_left = await self.pearls_in_view()
 
 
 async def _booth(run: NetherRun, p: BoothParams) -> Outcome:
@@ -324,7 +388,21 @@ async def _booth(run: NetherRun, p: BoothParams) -> Outcome:
         raise SkillFailure("nether.too_few_piglins", f"{len(adults)} adult piglins within {run.ncfg.booth_max_piglin_distance:g} blocks (need {need})", partial=bool(run.evidence))
     s, pos = await run.position()
     here = pos.block()
-    plan = two_cell_plan(here, Heading.from_yaw(bearing), "back", "window")
+    plan: StructurePlan | None = None
+    why: list[str] = []
+    for h in site_headings(bearing):
+        # the floor is checked by looking (site_safe) before anything is built; it is not added
+        # to the plan's cells (measured: listing it slowed the build enough on booth_barter_site
+        # seed 2 for the group to wander off: stalled both attempts)
+        cand = two_cell_plan(here, h, "back", "window")
+        reason = await site_safe(run, cand)
+        if reason is None:
+            plan = cand
+            break
+        why.append(f"{h.name.lower()}: {reason}")
+    if plan is None:
+        raise SkillFailure("nether.booth_site", "; ".join(why), partial=bool(run.evidence))
+    run.data["booth_heading"] = plan.frame.forward.name.lower()
     builder = PlanBuilder(run, plan, materials=run.ncfg.booth_blocks)
     res = await builder.build()
     if not res.verified:
@@ -362,6 +440,15 @@ async def _booth(run: NetherRun, p: BoothParams) -> Outcome:
             if booth.pearls is not None and booth.pearls >= target:
                 break
             raise SkillFailure("nether.barter_stalled", f"{booth.stalled} batches without a piglin picking up", partial=True)
+        # count after each batch: the stacks thrown out (a lower bound) can already make the target
+        seen = max(0, await booth.pearls_in_view() - booth.stacks_left)
+        run.data["pearl_stacks_seen"] = seen
+        if seen and booth.pearls is not None and booth.pearls + seen >= target:
+            await booth.collect()
+            if booth.pearls is not None and booth.pearls >= target:
+                break
+            await booth.stand_at_window()
+            continue
         if booth.since_collect >= run.ncfg.collect_every_ingots:
             await booth.collect()
             if booth.pearls is not None and booth.pearls >= target:
@@ -397,5 +484,5 @@ BOOTH_BARTER = NetherSkill(
     _booth,
 )
 
-__all__ = ["BOOTH_BARTER", "Booth", "BoothParams", "find_piglins", "gold_worn"]
+__all__ = ["BOOTH_BARTER", "Booth", "BoothParams", "apron_cells", "find_piglins", "gold_worn", "site_headings", "site_safe"]
 

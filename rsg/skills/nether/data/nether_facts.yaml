@@ -76,7 +76,7 @@ facts:
     status: cited
   - id: axe.iron.cooldown_s
     title: Iron axe full attack cooldown
-    value: 1.1
+    value: 1.11
     unit: s
     version: "1.16.1"
     source_url: https://minecraft.wiki/w/Axe
@@ -111,3 +111,10 @@ facts:
     extra_sources: ["https://minecraft.wiki/w/Tutorial:Looting_a_bastion_remnant"]
     status: cited
     notes: Bridge ramparts stand apart with the bridge between them; Housing and Treasure ramparts are adjacent.
+  - id: enderman.health
+    title: Enderman maximum health
+    value: 40
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Enderman
+    status: cited

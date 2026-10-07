@@ -14,7 +14,7 @@ the survival skills do:
 
 from __future__ import annotations
 
-from typing import Any, Awaitable, Callable
+from typing import Any, Awaitable, Callable, TypeVar
 
 from pydantic import BaseModel
 
@@ -48,6 +48,17 @@ class NetherRun(SurvivalRun):
         super().__init__(ctx)
         self.ncfg = NetherConfig.from_extras(ctx.extras)
         self.facts = NetherFacts(ctx.facts, self.mc.facts)
+        self.start_tick = ctx.clock.igt_ticks()
+
+    def budget_left(self) -> int:
+        """Game ticks left of this call's tick budget (``run_skill_call`` times the call out after)."""
+        return self.ctx.call.tick_budget - (self.now_tick() - self.start_tick)
+
+    def ghast_proof_materials(self) -> tuple[str, ...]:
+        """The building blocks a ghast fireball cannot break (blast resistance at least the fact
+        ``ghast.min_unbreakable_blast_resistance``; the survival config's list decides for a block
+        without its own fact; without the threshold fact none counts: fail closed), best first."""
+        return tuple(b for b in self.ncfg.building_blocks if self.nf.ghast_proof(b, self.cfg.ghast_proof_blocks))
 
     @property
     def nf(self) -> NetherFacts:
@@ -97,6 +108,28 @@ class NetherRun(SurvivalRun):
 
 
 Body = Callable[[NetherRun, Any], Awaitable[Outcome]]
+T = TypeVar("T")
+
+REFUSED_LOOK = "motor.refused_enderman_look"
+
+
+async def patient(run: NetherRun, step: Callable[[], Awaitable[T]], *, retries: int = 3, wait_ticks: int = 40) -> T:
+    """Run ``step``; when it stops because an enderman wandered under the crosshair (the motor
+    pitched the camera down, ``gate.enderman.never_look_at_head``), wait and run it again. Any
+    other failure, and the last refusal, propagate (a MotorAbort as a :class:`SkillFailure`)."""
+    for i in range(retries + 1):
+        try:
+            try:
+                return await step()
+            except MotorAbort as abort:
+                run.keep(abort.result)
+                raise SkillFailure.from_motor(abort.result, partial=bool(run.evidence)) from abort
+        except SkillFailure as f:
+            if f.reason != REFUSED_LOOK or i == retries:
+                raise
+            run.note("an enderman crossed the line of work: waiting")
+            await run.mc.wait(wait_ticks)
+    raise AssertionError("unreachable")  # pragma: no cover
 
 
 class NetherSkill:
@@ -143,4 +176,4 @@ def make_spec(
 IN_NETHER = PredicateSpec(name="core.in_dimension", args={"dimension": Dimension.NETHER.value})
 """Precondition shared by every Nether skill except the exit (F3 dimension)."""
 
-__all__ = ["IN_NETHER", "NetherRun", "NetherSkill", "SkillFailure", "make_spec"]
+__all__ = ["IN_NETHER", "REFUSED_LOOK", "NetherRun", "NetherSkill", "SkillFailure", "make_spec", "patient"]

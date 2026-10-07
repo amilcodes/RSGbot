@@ -110,3 +110,76 @@ async def test_ruleset_capture_refuses_the_practice_window():
     src = frame_source_from_settings(Settings(), ruleset=Ruleset.ruleset_run(), lister=StaticWindowLister([gw]), grabber=CallableGrabber(np.zeros((720, 1280, 3), np.uint8)))
     with pytest.raises(WindowRefused):
         await src.grab()
+
+
+def test_mss_backing_resolution_clears_nominal_option() -> None:
+    """Regression (live run 2026-10-06): mss 10 on macOS grabbed the Retina window at point
+    resolution (1440x872 for a 2880x1744 content area) because IMAGE_OPTIONS carries
+    kCGWindowImageNominalResolution; MssGrabber must clear it."""
+    import types
+
+    from rsg.shell.capture import backing_resolution_options
+
+    nominal = 1 << 4
+    mod = types.SimpleNamespace(IMAGE_OPTIONS=(1 << 0) | (1 << 8) | nominal, kCGWindowImageNominalResolution=nominal)
+    out = backing_resolution_options(mod)
+    assert out & nominal == 0
+    assert mod.IMAGE_OPTIONS == (1 << 0) | (1 << 8)
+    assert backing_resolution_options(mod) == out  # idempotent
+    no_const = types.SimpleNamespace(IMAGE_OPTIONS=nominal | 1)
+    assert backing_resolution_options(no_const) == 1
+
+
+def test_installed_mss_darwin_options_are_cleared_by_grabber_setup() -> None:
+    import sys
+
+    import pytest
+
+    if sys.platform != "darwin":
+        pytest.skip("macOS only")
+    darwin = pytest.importorskip("mss.darwin")
+    from rsg.shell.capture import backing_resolution_options
+
+    saved = darwin.IMAGE_OPTIONS
+    try:
+        backing_resolution_options(darwin)
+        assert darwin.IMAGE_OPTIONS & darwin.kCGWindowImageNominalResolution == 0
+    finally:
+        darwin.IMAGE_OPTIONS = saved
+
+
+class _ModPathGrabber(CallableGrabber):
+    capture_path = "mod"
+
+
+async def test_mod_frames_ignore_os_window_changes():
+    """Live W1 2026-10-06: with capture_path 'mod' the user shrinking or minimizing the covered game
+    window ("window size changed (1708, 960) -> (410, 188)") must not stop perception; the change is
+    only recorded. A window-image grabber still refuses a resized window."""
+    px = np.zeros((96, 160, 3), np.uint8)
+    gw = game_window(content_px=(160, 96))
+    lister = StaticWindowLister([gw])
+    win = GameWindow(WindowFinder(lister, InputConfig().window_title_regex), ClientSettingsProfile(window_width=160, window_height=96))
+    cap = ScreenCapture(win, _ModPathGrabber(px), use_thread=False, verify_every=1)
+    f0 = await cap.grab()
+    assert "shell.os_window_changed" not in f0.meta
+    lister.windows = [game_window(content_px=(410, 188))]  # the OS window shrank; the mod's framebuffer did not
+    f1 = await cap.grab()
+    assert f1.pixels.shape == (96, 160, 3) and f1.meta["shell.size_mismatch"] is False
+    assert "window size changed" in f1.meta["shell.os_window_changed"] or "resized" in f1.meta["shell.os_window_changed"]
+    lister.windows = []  # minimized / off screen
+    f2 = await cap.grab()
+    assert "gone" in f2.meta["shell.os_window_changed"]
+    lister.windows = [gw]  # back: the note clears
+    f3 = await cap.grab()
+    assert "shell.os_window_changed" not in f3.meta
+
+    lister2 = StaticWindowLister([gw])
+    win2 = GameWindow(WindowFinder(lister2, InputConfig().window_title_regex), ClientSettingsProfile(window_width=160, window_height=96))
+    cap2 = ScreenCapture(win2, CallableGrabber(px), use_thread=False, verify_every=1)
+    await cap2.grab()
+    lister2.windows = [game_window(content_px=(410, 188))]
+    from rsg.shell.errors import GeometryChanged
+
+    with pytest.raises(GeometryChanged):
+        await cap2.grab()

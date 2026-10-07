@@ -1,0 +1,278 @@
+"""Direct v2's answer schema, parser, block-interaction actions and system prompt (docs/DIRECT_V2.md section 3).
+
+The vocabulary is v1 Direct's (primitives and every Commander skill op, compiled by the same
+StepCompiler) plus three actions that act on exactly what the model points at:
+
+* ``mine_at``: aim exactly at a frame point and break that block (clearing soft blocks in front of
+  it first), checked against the F3 targeted block;
+* ``clear_path_to``: break soft blocks and step toward a target until it is in reach under the crosshair;
+* ``scan``: views in several directions in a split second, returned as thumbnails on the next turn.
+
+The answer envelope gains ``reasoning`` (the why and what the next frame should show: it stays in the
+conversation, because the model's thinking does not) and ``summary`` (only when a SUMMARY REQUEST asks);
+``escalate`` is gone (one model decides every step).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from .direct_actions import ACTION_NAMES, DIRECT_RULES, DirectAction, DirectAnswer, PrimSpec, _clauses, direct_reference, parse_action, parse_spec
+from .dsl import Arg, DslError, TargetRef, load_json
+from .prompts import ROUTE
+
+V2_ACTIONS: dict[str, PrimSpec] = {
+    p.name: p
+    for p in (
+        PrimSpec(
+            "mine_at",
+            "aim exactly at a point of image 0 and break that block, verified by the F3 targeted block (must be within reach, 4.5 blocks); soft blocks in front of it (leaves, grass, dirt, sand, gravel, snow) are broken first, up to max_blocks; code picks the best hotbar tool",
+            {"target": Arg("target", True), "expect": Arg("item"), "max_blocks": Arg("int", default=3, lo=1, hi=6)},
+            1200,
+        ),
+        PrimSpec(
+            "clear_path_to",
+            "get a target block within reach under the crosshair: aim at it, break soft blocks in the way, step toward it (hazard-gated) and re-aim, until `expect` is in reach (then mine_at it)",
+            {"target": Arg("target", True), "expect": Arg("item", True), "max_blocks": Arg("int", default=6, lo=1, hi=12)},
+            1600,
+        ),
+        PrimSpec(
+            "scan",
+            "look in 4 or 8 directions at once and get every view back as a thumbnail on the next turn (facing restored; the world is frozen while it turns where the motor supports it)",
+            {"views": Arg("int", default=4, choices=("4", "8")), "pitch": Arg("num", default=0.0, lo=-60, hi=60)},
+            400,
+        ),
+    )
+}
+V2_NAMES: tuple[str, ...] = tuple(V2_ACTIONS)
+ACTION_NAMES_V2: tuple[str, ...] = ACTION_NAMES + V2_NAMES
+TARGET_KINDS = {"mine_at": ("pixel", "mark", "cell"), "clear_path_to": ("pixel", "mark", "cell", "bearing")}
+
+
+@dataclass
+class Direct2Answer(DirectAnswer):
+    reasoning: str = ""
+    summary: str | None = None
+
+
+CROSSHAIR = "crosshair"  # mine_at / clear_path_to target: wherever the crosshair points when the action runs
+
+
+def _crosshair_args(do: str, args: Any) -> tuple[Any, bool]:
+    """``target=crosshair`` swapped for a placeholder the spec parser accepts (and whether it was there)."""
+    if do not in TARGET_KINDS:
+        return args, False
+    try:
+        if isinstance(args, dict):
+            raw = dict(args)
+        else:  # the bare form ("mine_at crosshair") as parse_spec takes it for the one required argument
+            raw = _clauses(" ".join(f"target={t}" if t.lower() == CROSSHAIR else t for t in str(args or "").split()))
+    except DslError:
+        return args, False
+    if str(raw.get("target", "")).strip().lower() != CROSSHAIR:
+        return args, False
+    raw["target"] = "px:0/0"
+    return raw, True
+
+
+def parse_v2_action(do: str, args: Any, why: str = "", *, gather_budget_s: float | None = None) -> DirectAction:
+    if do in V2_ACTIONS:
+        args, crosshair = _crosshair_args(do, args)
+        out = parse_spec(V2_ACTIONS[do], args)
+        if crosshair:
+            # 2026-10-07 [direct2-replay]: px / cell / mark targets are resolved against image 0 at decision time,
+            # so "clear_path_to X; mine_at px:<centre>" re-aimed at the OLD centre after the walk; crosshair keeps
+            # the facing the earlier actions left
+            out["target"] = CROSSHAIR
+        elif do in TARGET_KINDS:
+            t = out["target"]
+            kinds = TARGET_KINDS[do]
+            if not isinstance(t, TargetRef) or t.kind not in kinds:
+                forms = {"pixel": "px:U/V", "mark": "mark:C", "cell": "cell:e2", "bearing": "bearing:YAW"}
+                raise DslError(f"{do}: target=" + ", ".join([*(forms[k] for k in kinds), CROSSHAIR]))
+        if do == "scan":
+            out["views"] = int(out.get("views", 4))
+        return DirectAction(do, "v2", out, why[:160])  # type: ignore[arg-type]
+    if do == "gather" and gather_budget_s is not None and "budget_s" not in str(args if not isinstance(args, dict) else " ".join(args)):
+        # v2: gather defaults to a short budget (it ate 268 of 595 s in the run the user watched); the model may ask for more
+        raw = dict(args) if isinstance(args, dict) else _clauses(args or "")
+        raw["budget_s"] = str(gather_budget_s)
+        return parse_action(do, raw, why)
+    return parse_action(do, args, why)
+
+
+def parse_direct2(text: str | dict[str, Any], *, max_actions: int = 4, notes_chars: int = 600, summary_chars: int = 1500, tree: bool = False, gather_budget_s: float | None = 20.0) -> Direct2Answer:
+    """Validate a v2 answer (all errors collected; only over-long text is cut, with a warning)."""
+    ans = Direct2Answer()
+    try:
+        obj = text if isinstance(text, dict) else load_json(text)
+    except DslError as exc:
+        ans.errors.append(str(exc))
+        return ans
+    if not isinstance(obj, dict):
+        ans.errors.append("the answer must be a JSON object")
+        return ans
+    allowed = {"observation", "reasoning", "plan", "actions", "notes", "summary"} | ({"tree"} if tree else set())
+    extra = set(obj) - allowed
+    if extra:
+        ans.errors.append(f"unknown top-level fields: {', '.join(sorted(extra))}")
+    if tree:
+        from .tree_ops import parse_tree_ops
+
+        ans.tree, tw = parse_tree_ops(obj.get("tree"))
+        ans.warnings += tw
+    ans.observation = str(obj.get("observation") or "")[:400]
+    ans.reasoning = str(obj.get("reasoning") or "")[:600]
+    ans.plan = str(obj.get("plan") or "")[:400]
+    for key, limit in (("notes", notes_chars), ("summary", summary_chars)):
+        v = obj.get(key)
+        if v is not None and not isinstance(v, str):
+            ans.errors.append(f"{key}: a string or null")
+        elif isinstance(v, str):
+            if len(v) > limit:
+                ans.warnings.append(f"{key} cut to {limit} chars")
+            setattr(ans, key, v[:limit] if v.strip() else None)
+    acts = obj.get("actions")
+    if not isinstance(acts, list) or not acts:
+        ans.errors.append(f"actions: 1 to {max_actions} actions")
+        return ans
+    if len(acts) > max_actions:
+        ans.errors.append(f"actions: at most {max_actions}")
+    for i, a in enumerate(acts[:max_actions]):
+        if not isinstance(a, dict):
+            ans.errors.append(f"actions[{i}]: must be an object")
+            continue
+        do = a.get("do")
+        if do not in ACTION_NAMES_V2:
+            ans.errors.append(f"actions[{i}].do: unknown action {do!r}")
+            continue
+        try:
+            ans.actions.append(parse_v2_action(do, a.get("args", ""), str(a.get("why") or ""), gather_budget_s=gather_budget_s))
+        except DslError as exc:
+            ans.errors.append(f"actions[{i}] {do}: {exc}")
+    return ans
+
+
+def direct2_wire_schema(tree: bool = False) -> dict[str, Any]:
+    """Provider-safe JSON schema of one v2 answer (bounds in descriptions; code validates)."""
+    action = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["do", "args", "why"],
+        "properties": {
+            "do": {"type": "string", "enum": list(ACTION_NAMES_V2)},
+            "args": {"type": "string", "description": "key=value clauses, e.g. 'target=cell:e2 expect=#logs' or 'keys=forward ticks=10'"},
+            "why": {"type": "string", "description": "<= 100 chars"},
+        },
+    }
+    out: dict[str, Any] = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["observation", "reasoning", "plan", "actions", "notes", "summary"],
+        "properties": {
+            "observation": {"type": "string", "description": "<= 300 chars: what the frame, the numbers, EFFECTS and SOUND show now"},
+            "reasoning": {"type": "string", "description": "<= 400 chars: why these actions, and what the next frame should show if they work"},
+            "plan": {"type": "string", "description": "<= 200 chars: the current sub-goal and the next few steps"},
+            "actions": {"type": "array", "items": action, "description": "1..4 actions, run in order"},
+            "notes": {"type": ["string", "null"], "description": "pinned facts to keep across sessions (replaces the old notes), or null to keep them"},
+            "summary": {"type": ["string", "null"], "description": "only when a SUMMARY REQUEST asks: the episodic summary (<= 1500 chars); else null"},
+        },
+    }
+    if tree:
+        from .tree_ops import tree_property
+
+        out["required"] = [*out["required"], "tree"]
+        out["properties"] = {**out["properties"], "tree": tree_property()}
+    return out
+
+
+# --- the stable system prompt -----------------------------------------------------------------------------------
+
+DIRECT2_SESSION = """\
+This is ONE conversation for the whole attempt. Each user turn is one step: a STEP header, an EFFECTS line (what your last actions changed, measured by code), the packet blocks that changed since the last step (unchanged blocks are listed by name; their last text above still holds), a SOUND block, earlier frames as small thumbnails when useful, and image 0, the current frame. Your earlier answers and frames stay above: use them as your memory (what you tried, what you saw, where things are). The world is frozen while you think.
+
+When a long attempt is split into chapters, a new conversation starts with a SEED turn: the story so far (your own summaries), the facts code tracks, and the last steps with thumbnails. A SUMMARY REQUEST on a step asks you to fill `summary` (the episodic summary for your successor: sub-goal, what you tried and how it went, places with F3 coordinates, what to do next, what to avoid) while you still act normally.
+"""
+
+DIRECT2_CONTRACT = """\
+Output: one JSON object matching the schema, through the structured-output channel only: observation, reasoning, plan, 1-4 actions, notes, summary.
+- reasoning is the only part of your thinking that stays in the conversation: say why, and what the next frame should show if the actions work. Judge the next step against it.
+- Targets: px:U/V, cell:e2 and mark:C always mean that point of image 0 AS SENT; code turns them into absolute angles when you answer, so they stay right after earlier looks in the same answer, but they never follow a walk. target=crosshair means wherever the crosshair points when the action runs: use it for any block action that comes after a walk, a clear_path_to or a look in the same answer.
+- Block actions act on exactly what you point at. To get a block you can see: clear_path_to its cell / pixel with expect=<item> (it breaks leaves or dirt in the way and steps closer until the block is in reach, leaving the crosshair on it), then mine_at target=crosshair; for the next log of a trunk, look dpitch=-30 and mine_at target=crosshair again. EFFECTS shows each block broken and each item gained.
+- clear_path_to walks at most about 12 one-block steps: for a target farther than about 10 blocks, first approach it (approach target=cell:.. expect_block=..) or walk_bearing toward it, then clear_path_to on the next step.
+- Bearings are F3 yaws: 0 south (+Z), 90 west (-X), 180 north (-Z), -90 east (+X); turning right raises the yaw. To face something you see, look_at its cell instead of working out a bearing.
+- Primitives are exact and cheap (aiming, short walks, hotbar, GUI clicks). Skill actions run whole routines (craft, goto, mine_down, build_portal ...): prefer one when it does exactly what you need. gather searches by itself and often wanders: use it only when no target is in view, and watch its record in SKILLS.
+- scan costs no game time: use it instead of look_around (slow, and it timed out) or turning step by step when you need to see what is around you. One scan is enough: after it, act on the thumbnails.
+- After a skill or block action you are called again, so put it last (later actions are dropped if it fails). Any refused or failed action ends the batch.
+- notes: optional pinned facts that must survive a chapter change (coordinates, the plan of record). null keeps them.
+- If two steps in a row changed nothing (EFFECTS), change the approach: another target, another bearing, another action. REFLECT on a step asks you to review the last steps against the goal before acting.
+"""
+
+DIRECT2_EXAMPLES = """\
+EXAMPLES (each is one whole answer; notes and summary null unless needed)
+
+1) A trunk at cell e1 about 6 blocks away up a slope, leaves around it:
+{"observation": "Oak trunk at e1 on the hill, ~6 blocks; grass slope between.", "reasoning": "clear_path_to walks up and breaks leaves until the log is in reach; next frame should show bark filling the centre and F3 targeting oak_log.", "plan": "Logs x4: trunk at e1, then the next tree.", "actions": [
+  {"do": "clear_path_to", "args": "target=cell:e1 expect=#logs", "why": "get the trunk in reach"},
+  {"do": "mine_at", "args": "target=crosshair expect=#logs", "why": "the log clear_path_to left under the crosshair"}], "notes": null, "summary": null}
+
+2) F3 targets birch_log at reach; 1 log so far:
+{"observation": "Birch log under the crosshair, 2.5 blocks; inventory birch_log 1.", "reasoning": "Mine upward: each look up exposes the next log; EFFECTS should show birch_log +1 per mine_at.", "plan": "Logs 4, then planks, table, pickaxe.", "actions": [
+  {"do": "mine_at", "args": "target=crosshair expect=#logs", "why": "this log"},
+  {"do": "look", "args": "dpitch=-30", "why": "next log up"},
+  {"do": "mine_at", "args": "target=crosshair expect=#logs", "why": "next log"}], "notes": null, "summary": null}
+
+3) Nothing useful in view:
+{"observation": "Open plain, no trees in this frame.", "reasoning": "A scan shows all four sides at no game time; pick the nearest tree from the thumbnails next step.", "plan": "Find trees.", "actions": [
+  {"do": "scan", "args": "views=4", "why": "look around"}], "notes": null, "summary": null}
+
+4) 4 logs, no table:
+{"observation": "oak_log 4, no table.", "reasoning": "craft plans planks, sticks and the table; EFFECTS should show wooden_pickaxe +1.", "plan": "Wooden pickaxe, then stone.", "actions": [
+  {"do": "craft", "args": "items=wooden_pickaxe:1", "why": "craft_kit plans the chain"}], "notes": "S1: logs -> wooden pickaxe -> 3 cobblestone -> stone pickaxe + axe.", "summary": null}
+"""
+
+
+def direct2_reference() -> str:
+    lines = [direct_reference(), "", "Block actions (Direct v2):"]
+    for p in V2_ACTIONS.values():
+        args = []
+        for k, a in p.args.items():
+            t = a.kind if not a.choices else "|".join(a.choices)
+            req = "" if a.required else f"={a.default}" if a.default is not None else "?"
+            args.append(f"{k}:{t}{req}")
+        lines.append(f"- {p.name}({', '.join(args)}) {p.summary}")
+    lines.append("Targets: px:U/V (pixel of image 0), cell:e2, mark:C (points of image 0 as sent), crosshair (wherever the crosshair points when the action runs); clear_path_to also bearing:YAW (absolute F3 yaw, looking level). gather's default budget here is 20 s (budget_s= up to its max).")
+    return "\n".join(lines)
+
+
+DIRECT2_RULES = DIRECT_RULES.replace("(the DIRECT block lists what your last actions changed)", "(the EFFECTS line lists what your last actions changed)")
+DIRECT2_SYSTEM = "\n".join([DIRECT2_RULES, DIRECT2_SESSION, DIRECT2_CONTRACT, direct2_reference(), "", DIRECT2_EXAMPLES, ROUTE])
+
+SUMMARY_REQUEST = (
+    "SUMMARY REQUEST: this chapter of the conversation ends after this step. Besides acting, fill `summary` (<= {n} chars) for "
+    "your successor session: the sub-goal, what you tried and how it went, places with F3 coordinates, what to do next, what to avoid."
+)
+
+
+def lint_direct2_prefix() -> list[str]:
+    from rsg.core.knowledge import lint_text_against_rejected_claims
+
+    return lint_text_against_rejected_claims(DIRECT2_SYSTEM)
+
+
+__all__ = [
+    "ACTION_NAMES_V2",
+    "CROSSHAIR",
+    "DIRECT2_SYSTEM",
+    "SUMMARY_REQUEST",
+    "TARGET_KINDS",
+    "V2_ACTIONS",
+    "V2_NAMES",
+    "Direct2Answer",
+    "direct2_reference",
+    "direct2_wire_schema",
+    "lint_direct2_prefix",
+    "parse_direct2",
+    "parse_v2_action",
+]

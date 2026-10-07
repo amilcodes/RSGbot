@@ -102,6 +102,27 @@ def test_recipe_book_respects_grid_size_and_tags(w):
     assert w.player.inventory.count("minecraft:cobblestone") == 0
 
 
+def test_open_crafting_table_screen_shows_the_recipe_book_result(w):
+    """Regression (DEBT P0-2, 2026-10-07): the recipe book replaced the inventory's slot list, so an
+    open crafting table kept showing the inventory before the craft; the motor (which no longer
+    re-opens a table, live 2026-10-06) fell back to a manual craft with the wrong recipe
+    (``nether.gold_boots`` from ore: "no gold_block for gold_ingot")."""
+    from rsg.bodies.sim.perception import screen_state
+
+    give(w, ("minecraft:gold_nugget", 38))
+    set_block(w, 0, 70, 2, "minecraft:crafting_table")
+    w.player.yaw, w.player.pitch = 0.0, 30.0
+    w.press_use()
+    w.release_use()
+    assert w.player.window.kind == "crafting_table"
+    w.action_recipe_book_craft("minecraft:gold_ingot", 4)
+    shown = {}
+    for sid, slot in screen_state(w).slots.items():
+        if slot.stack is not None:
+            shown[slot.stack.item] = shown.get(slot.stack.item, 0) + slot.stack.count
+    assert shown.get("minecraft:gold_ingot") == 4 and shown.get("minecraft:gold_nugget") == 2, shown
+
+
 def test_kit_recipes_cost_eight_iron(w):
     give(w, ("minecraft:iron_ingot", 8), ("minecraft:flint", 1), ("minecraft:oak_planks", 20), ("minecraft:stick", 4))
     set_block(w, 0, 70, 2, "minecraft:crafting_table")

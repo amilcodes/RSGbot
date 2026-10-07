@@ -125,16 +125,20 @@ class WindowFinder:
         *,
         refuse_markers: Sequence[str] = (),
         layer: int | None = 0,
+        owner_pid: int | None = None,
     ) -> None:
         self.lister = lister
         self.pattern = re.compile(title_regex)
         self.refuse_markers = tuple(refuse_markers)
         self.layer = layer
+        self.owner_pid = owner_pid  # several clients with the same title (practice instances): only this process's window
 
     def candidates(self) -> list[WindowInfo]:
         out = []
         for w in self.lister.list_windows():
             if not w.on_screen or (self.layer is not None and w.layer != self.layer):
+                continue
+            if self.owner_pid is not None and w.owner_pid != self.owner_pid:
                 continue
             if self.pattern.search(w.title or ""):
                 out.append(w)

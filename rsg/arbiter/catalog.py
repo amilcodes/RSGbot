@@ -8,6 +8,9 @@ which offered skills are protective. The names come from core data:
   (``survival.bank_or_retrieve``, ``survival.eat`` ...);
 * ``phases.yaml``: every fallback of kind ``skill`` whose target is in the ``survival``
   namespace (``survival.sleep_or_seal_in``, ``survival.break_line_of_sight`` ...).
+
+The alarm-response set (:func:`alarm_response_skills`) adds the threat response and the fights
+it hands on to the reflexes: after an alarm these are the options the arbiters put first.
 """
 
 import re
@@ -23,6 +26,29 @@ _SKILL_IN_TEXT = re.compile(r"\b((?:survival|reflex|endgame|nether|overworld|por
 def reflex_actions() -> frozenset[str]:
     """Realtime-tier reflex skills named by the alarm table."""
     return frozenset(a.realtime_tier_action for a in load_alarms().alarms)
+
+
+THREAT_RESPONSE_SKILLS: frozenset[str] = frozenset({"survival.threat_response", "survival.fight_threat", "survival.pillar_fight"})
+"""The hostile-subtitle alarms' advisory skill and the fights it hands on (supervisor ``alarm_advisories``)."""
+
+
+@lru_cache(maxsize=1)
+def alarm_response_skills() -> frozenset[str]:
+    """Skills offered because an alarm fired: the reflexes and the threat-response skills."""
+    return reflex_actions() | THREAT_RESPONSE_SKILLS
+
+
+@lru_cache(maxsize=1)
+def attack_subtitle_keys() -> frozenset[str]:
+    """Subtitle keys (stem form) of the attack-severity hostile alarms (a mob acting on the player)."""
+    out: set[str] = set()
+    for a in load_alarms().alarms:
+        p = a.trigger.params
+        if a.trigger.kind == "subtitle" and p.get("severity") == "attack":
+            key = str(p["key"])
+            out.add(key[len("subtitles.") :] if key.startswith("subtitles.") else key)
+            out.update(str(e) for e in p.get("events") or ())
+    return frozenset(out)
 
 
 @lru_cache(maxsize=1)
@@ -58,6 +84,7 @@ HEALING_OR_SHELTER_SKILLS: frozenset[str] = frozenset(
         "survival.reinforce_shelter",
         "reflex.retreat_and_eat",
         "reflex.break_line_of_sight",
+        "survival.threat_response",
     }
 )
 """Skills that restore health or break contact with a threat (a design policy, not a catalog copy).

@@ -120,6 +120,8 @@ class Channel(StrEnum):
     SPEEDRUN_IGT_RECORD = "speedrun_igt_record"  # SpeedRunIGT record.json (evaluator)
     SEED = "seed"
     SYNC_STEPPING = "sync_stepping"  # MCio-style tick stepping: TRAINING only
+    INPUT_MOD = "input_mod"  # keyboard/mouse delivered through the practice mod (background input): TRAINING / VALIDATION only
+    FRAME_MOD = "frame_mod"  # rendered frames read inside the client by the practice mod (background capture): TRAINING / VALIDATION only
     TEACHER_LABELS = "teacher_labels"
     VIDEO_RECORD = "video_record"  # screen recording for verification (evaluator)
     RUN_LOG_READ = "run_log_read"  # reading an agent's logs (post-run evaluator, reviewer, trainer)
@@ -229,12 +231,23 @@ GRANTS: dict[tuple[RunMode, ProcessRole], frozenset[Channel]] = {
             Channel.MINEFLAYER_STATE_LOS,
             Channel.INPUT_PROTOCOL,
             Channel.INPUT_OS,
+            # Background input through the practice mod (rsg.shell.mod_input): live practice segments
+            # keep playing while the operator uses the Mac. Attempts record input_path "mod".
+            Channel.INPUT_MOD,
+            # ... and the frames the mod reads inside the client (rsg.shell.mod_frames): a fully covered
+            # window's own image goes stale, the mod's copy of its framebuffer does not. capture_path "mod".
+            Channel.FRAME_MOD,
             Channel.FRAME,
             Channel.AUDIO,
             Channel.CLIENT_ASSETS,
             Channel.STATIC_GAME_DATA,
             Channel.CALIBRATION,
             Channel.MODEL_WEIGHTS,
+            # Live practice segments (rsg.live) run the agent's full stack in this role: Claude is
+            # the default strategist, skill picker and vision spotter, so the model endpoint must be
+            # granted here too (it is human-analogous; the pixel-only audit still guards what the
+            # agent, and so the model, ever sees). Without it every model role was silently coded.
+            Channel.LLM_API,
             Channel.FACT_WRITE,
             Channel.RUN_LOG_WRITE,
             Channel.RUN_LOG_READ,

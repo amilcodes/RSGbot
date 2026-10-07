@@ -9,7 +9,15 @@
     "oracle.client.MinecraftClientScreenMixin",
     "label.WorldRendererMixin",
     "label.GameRendererMixin",
-    "tick.client.RenderTickCounterMixin"
+    "tick.client.RenderTickCounterMixin",
+    "input.MouseInvoker",
+    "input.KeyboardInvoker",
+    "input.InputUtilMixin",
+    "input.MouseMixin",
+    "input.KeyboardMixin",
+    "input.GameRendererFocusMixin",
+    "input.MinecraftClientInputMixin",
+    "frame.MinecraftClientFrameMixin"
   ],
   "injectors": {
     "defaultRequire": 1

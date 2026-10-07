@@ -294,7 +294,7 @@ def test_malformed_class_map_does_not_crash_body_construction(facts: FactBase, t
 async def test_hazards_without_eye_height_fact(facts_factory, book: ColourBook, palettes, cam70) -> None:
     facing = Facing(0.0, 35.0)
     img = syn.noise_background(720, 1280, seed=2)
-    syn.fill_screen_rect(img, (500, 600, 200, 80), palettes["lava"])
+    syn.fill_screen_rect(img, (100, 560, 200, 80), palettes["lava"])  # left of the HUD strip (lava under the HUD reads 0.0)
     f = syn.make_frame(img, meta={META_FOV: 70.0, META_FACING: facing})
     r = await make_sources(facts_factory(with_player_eye=False), book).hazards.read(f, stamp())
     assert r.value and r.value[0].distance_est is None

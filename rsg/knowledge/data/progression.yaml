@@ -1,0 +1,862 @@
+# Progression ladder: the safe structureless route as ordered milestones, with how-to tactics,
+# time targets, fallbacks and cues, plus the general rules that apply whatever the milestone.
+# Read by rsg.knowledge.progression (schema, loader, lint) and rendered by code into the NEXT
+# packet block when commander.progression_context is on (OFF by default; DECISIONS 2026-10-07).
+#
+# Authority: the safe-completion playbook (reports/Minecraft safe completion strategies.md) and the
+# 1.16.1 jar fact-check of 2026-10-07 (errata applied: bed usable from tick 12541 in clear weather,
+# surface spawning 13188-22812, iron practically never above Y 64, sandstone is never stone,
+# no sprinting at hunger 6 or less, ghast-proof needs blast resistance about 4+, no piglin brutes,
+# 1.16.1 barter odds only). Our own words; numbers that the supervisor enforces live in
+# rsg/core/data/phases.yaml and are not repeated as rules here.
+#
+# Conditions (When): every given key must hold; unknown readings never hold. Keys:
+#   have {item: n} (all), lacks [items], weighted {items: {item: weight}, n}, y_above / y_below (feet Y),
+#   dim, day_between [a, b] (day tick mod 24000, inclusive), food_at_most, health_below, sky_light_at_least,
+#   target [fnmatch on the F3 targeted block id], seen [substrings of detections / spots / hazards],
+#   heard [substrings of subtitles], biome [fnmatch], landmark / no_landmark [kinds], landmark_within (blocks:
+#   the landmark must be that close; a table 300 blocks back is no table), milestone [ids, any],
+#   food_points_at_least, failing [actions, all unreliable this attempt].
+# Items are minecraft ids (prefix optional) or the Commander's groups (#logs, #planks, #pickaxes, #axes, #beds, #boats).
+# Milestone: done is a list of alternatives (any holds); a done milestone also marks what it `implies` as done
+#   (default: its requires; set implies [] when the done condition does not prove them, e.g. cobblestone without a pickaxe).
+#   held: true marks a tool the route keeps using (a stone pickaxe breaks after 131 blocks): it counts as done only while
+#   held (the Commander hook drops it after 3 straight reads without it). target_s is the cumulative IGT target from world start (safe tier,
+#   structureless). Tactics: the first whose `when` holds is shown; when its `skill` has failed at least twice
+#   and more often than it worked this attempt, its `alt` lines are shown instead.
+# Templates in text: {y} {y-6} {y+3} (feet Y), {lm:kind} or {lm:kind|kind} (nearest landmark of those kinds),
+#   {have:item}, {target}, {food} (food points), {health}, {hunger}.
+# Done is sticky for the attempt (ore in a furnace leaves the inventory) until a death clears it.
+version: "1.16.1"
+authority: "safe-completion playbook (pause tier) + 1.16.1 jar fact-check 2026-10-07"
+sources:
+  - "reports/Minecraft safe completion strategies.md"
+  - "research_notes/Minecraft safe completion strategies/overworld_and_nether_entry.md"
+  - "https://github.com/Metacor/Minecraft-Speedrun-Guide"
+  - "https://minecraft.wiki/w/Tutorial:Speedrun"
+
+milestones:
+  # ---------------------------------------------------------------- overworld_kit (structureless) --
+  - id: logs
+    phase: overworld_kit
+    title: "3+ logs"
+    done:
+      - weighted: {items: {"#logs": 1, "#planks": 0.25, crafting_table: 1, stick: 0.125}, n: 3}
+      - milestone: [ow.logs]
+    target_s: 60
+    skills: [gather, mine_target, look_at, move]
+    card_steps: [4]
+    tactics:
+      - when: {target: ["*_log"]}
+        do:
+          - "Crosshair is on {target}: mine_target expect=#logs now, then look dpitch=-25 for the log above. Any wood counts (birch is fine)."
+      - when: {seen: ["log", "tree", "wood", "leaves"]}
+        skill: gather
+        do:
+          - "Trees in view: gather item=#logs count=4, or look_at the trunk, move to within 4 blocks, mine_target expect=#logs."
+        alt:
+          - "gather keeps failing here: aim yourself. look_at the trunk, move until F3 targets a *_log (reach 4.5), mine_target expect=#logs."
+      # the code detector is often off (classical CV only): the biome says trees are here even when nothing is "seen"
+      - when: {biome: ["*forest*", "*taiga*", "*jungle*", "*wooded*", "*swamp*"]}
+        skill: gather
+        do:
+          - "Forest biome: trunks are a few blocks away. gather item=#logs count=4, or look_at the nearest trunk in the frame, move within 4 blocks, mine_target expect=#logs."
+        alt:
+          - "gather keeps failing here: aim yourself. look_at the trunk, move until F3 targets a *_log (reach 4.5), mine_target expect=#logs."
+      - do:
+          - "Code sees no tree (check the frame yourself): a trunk in the frame, look_at it and approach; none, look_around once, then walk_bearing about 30 blocks toward the nearest canopy. Do not dig for wood."
+    behind:
+      - "Behind on wood: stop scanning and commit to one bearing toward trees for 40 blocks."
+    cues: ["A log takes about 3.3 s by hand; 3 logs make 12 planks: table 4, sticks 2, pickaxe 3, spare."]
+    splits: [aim_and_mine]
+    aim: ["*_log"]
+
+  - id: crafting_table
+    phase: overworld_kit
+    title: "crafting table placed or held"
+    requires: [logs]
+    done:
+      - have: {crafting_table: 1}
+      - landmark: [crafting_table]
+    target_s: 90
+    skills: [craft, craft_item, place]
+    card_steps: [4, 5]
+    tactics:
+      - when: {}
+        skill: craft
+        do:
+          - "craft items=wooden_pickaxe:1 makes planks, the table and sticks in one call (planks unlock per wood: birch logs give birch_planks)."
+        alt:
+          - "craft keeps failing: craft_item item=<wood>_planks n=4, craft_item item=crafting_table n=1 (2x2 grid), then place it in reach."
+
+  - id: wooden_pickaxe
+    phase: overworld_kit
+    title: "wooden pickaxe"
+    requires: [crafting_table]
+    done:
+      - have: {"#pickaxes": 1}
+    target_s: 110
+    skills: [craft, craft_item]
+    card_steps: [4]
+    tactics:
+      - when: {landmark: [crafting_table], landmark_within: 32, lacks: [crafting_table]}
+        skill: craft
+        do:
+          - "Table at {lm:crafting_table}: stand within 4 blocks, craft items=wooden_pickaxe:1 (3 planks + 2 sticks)."
+        alt:
+          - "craft keeps failing: aim at the table {lm:crafting_table}, use it, craft_item item=wooden_pickaxe n=1, close the screen."
+      - do:
+          - "craft items=wooden_pickaxe:1 (the craft skill places a table if none is in reach)."
+    splits: [place_table_craft, manual_grid]
+
+  - id: cobblestone_3
+    phase: overworld_kit
+    title: "first 3 cobblestone"
+    requires: [wooden_pickaxe]
+    done:
+      - weighted: {items: {cobblestone: 1, stone_pickaxe: 3, stone_axe: 3, furnace: 8}, n: 3}
+    target_s: 180
+    skills: [mine_down, mine_target, gather, approach]
+    card_steps: [4]
+    tactics:
+      - when: {target: ["minecraft:stone"]}
+        do:
+          - "Crosshair on stone: hotbar the pickaxe, mine_target expect=minecraft:stone (about 1.2 s each with wood), three times."
+      - when: {target: ["*andesite", "*granite", "*diorite"]}
+        do:
+          - "That is {target}: it drops itself and is NOT a tool material. Mine plain grey minecraft:stone (it drops cobblestone)."
+      - when: {biome: ["*desert*", "*beach*"]}
+        skill: mine_down
+        do:
+          - "Sand here: about 3 sand, then sandstone, which never counts as stone. mine_down target_y_min={y-8} target_y_max={y-5}, or go to a cliff."
+        alt:
+          - "mine_down stalls: walk to the nearest cliff, cave mouth or river bank and mine the grey stone there."
+      - when: {seen: ["stone", "cave", "cliff", "ore"]}
+        do:
+          - "Exposed stone in view: approach it (stop_within=3) and mine_target 3 stone; cobblestone drops."
+      - skill: mine_down
+        do:
+          - "Stone lies under 1-6 (usually 3) blocks of grass and dirt right here: mine_down target_y_min={y-6} target_y_max={y-3}. Do not wander for exposed stone."
+        alt:
+          - "mine_down stalls: dig a hand staircase, 1 block down per step: mine_target ahead at pitch 0, again at pitch ~35, the block ahead-below at pitch ~60, then move forward 1. Never straight down."
+          - "look is relative: dpitch = the pitch you want minus the F3 pitch (positive looks down)."
+    behind:
+      - "Behind: dig down where you stand; every minute spent looking for exposed stone is wasted."
+    cues: ["Dirt 0.75 s, grass 0.9 s, stone about 1.2 s with a wooden pickaxe (+0.25 s per block)."]
+    # objective tree (docs/OBJECTIVE_TREE.md): alternatives the model can choose between; NEXT ignores routes
+    routes:
+      - {id: dig_here, title: "dig down where you stand", tactics: [0, 1, 2, 4], default: true}
+      - {id: exposed_stone, title: "mine exposed stone in view", tactics: [0, 1, 3]}
+    splits: [hand_staircase, aim_and_mine]
+    aim: ["minecraft:stone"]
+
+  - id: stone_pickaxe
+    phase: overworld_kit
+    title: "stone pickaxe"
+    requires: [cobblestone_3]
+    held: true
+    done:
+      - have: {"#stone_or_better_pickaxes": 1}
+      - milestone: [ow.stone_pickaxe]
+    target_s: 210
+    skills: [craft, craft_item]
+    card_steps: [4]
+    tactics:
+      # both crafting routes failing for the same reason: switching between them is a loop (replay 2026-10-07, F2 run)
+      - when: {failing: [craft, craft_item], have: {crafting_table: 1}}
+        do:
+          - "craft and craft_item both keep failing and the table is still in the inventory: do not alternate them. Place it on open floor within reach (F3 targets that floor block), use it, check the frame shows the grid, then one craft_item."
+      - when: {failing: [craft, craft_item]}
+        do:
+          - "craft and craft_item both keep failing: the route is not the cause, so do not alternate them. Change the setup once: close every screen, find an odd or held item in the frame, move or drop it, reread, then one craft_item."
+          - "Still failing: fill the grid by hand at the open table: left-click the cobblestone stack, right-click slots 1, 2, 3, put it back; sticks into 5 and 8 the same way; shift-click slot 0."
+      - when: {landmark: [crafting_table], landmark_within: 32, lacks: [crafting_table]}
+        skill: craft
+        do:
+          - "craft items=stone_pickaxe:1,stone_axe:1 at the table {lm:crafting_table} (3 cobblestone + 2 sticks each; the 2x2 grid cannot)."
+        alt:
+          - "craft keeps failing: aim at the table {lm:crafting_table}, use it, craft_item item=stone_pickaxe n=1, close the screen."
+      - when: {have: {crafting_table: 1}}
+        skill: craft
+        do:
+          - "craft items=stone_pickaxe:1 (the craft skill places the table; pick the table up afterwards)."
+        alt:
+          - "craft keeps failing: place the table in reach, use it, craft_item item=stone_pickaxe n=1, close, mine the table back."
+      - do:
+          - "craft items=stone_pickaxe:1 needs a table: 4 planks make one (craft makes it if you hold planks or a log)."
+    behind:
+      - "Far behind at stone tools: make the stone pickaxe now (one craft call, or the table by hand), then move on; do not tidy the inventory."
+    splits: [place_table_craft, manual_grid]
+    budget: {attempts: 4, late_s: 60}
+
+  - id: cobblestone_16
+    phase: overworld_kit
+    title: "cobblestone for furnace, axe and spare"
+    requires: [stone_pickaxe]
+    implies: []
+    done:
+      - weighted: {items: {cobblestone: 1, furnace: 8, stone_axe: 3}, n: 14}
+    target_s: 260
+    skills: [mine_down, tunnel, mine_target]
+    card_steps: [4]
+    tactics:
+      - when: {y_above: 62}
+        skill: mine_down
+        do:
+          - "Get cobblestone on the way to iron height: mine_down target_y_min=40 target_y_max=55 (every stone block is one cobblestone)."
+        alt:
+          - "mine_down stalls: hand staircase, 1 block down per step: mine_target ahead at pitch 0, at pitch ~35, ahead-below at pitch ~60, move forward 1 (look dpitch = wanted pitch minus F3 pitch)."
+      - do:
+          - "Keep mining stone here (cobblestone {have:cobblestone}): tunnel n=8 along one bearing also exposes ore."
+    splits: [hand_staircase]
+
+  - id: stone_axe
+    phase: overworld_kit
+    title: "stone axe"
+    requires: [stone_pickaxe]
+    implies: [cobblestone_3]
+    done:
+      - have: {stone_axe: 1}
+      - have: {iron_axe: 1}
+    target_s: 280
+    skills: [craft]
+    card_steps: [5]
+    tactics:
+      - do:
+          - "craft items=stone_axe:1 (3 cobblestone + 2 sticks at a table): logs then chop about twice as fast."
+    splits: [place_table_craft, manual_grid]
+
+  - id: iron_ore
+    phase: overworld_kit
+    title: "8 iron (ore or ingots)"
+    requires: [stone_pickaxe]
+    implies: []
+    done:
+      - weighted: {items: {iron_ore: 1, iron_ingot: 1, bucket: 3, water_bucket: 3, lava_bucket: 3, iron_pickaxe: 3, flint_and_steel: 1, shield: 1}, n: 8}
+      - milestone: [ow.iron_8]
+    target_s: 480
+    skills: [mine_target, mine_down, tunnel, approach]
+    card_steps: [4]
+    card_fallbacks: [2]
+    tactics:
+      - when: {target: ["minecraft:iron_ore"]}
+        do:
+          - "Crosshair on iron ore (beige-spotted stone): mine_target with the stone pickaxe (a wooden one cannot harvest it); clear the whole vein (about 4-10)."
+      - when: {y_above: 64}
+        skill: mine_down
+        do:
+          - "Feet Y {y}: iron is practically never above Y 64 (cliff faces up here show coal, not iron). mine_down target_y_min=40 target_y_max=55."
+        alt:
+          - "mine_down stalls: hand staircase to Y 50, 1 block down per step: mine_target ahead at pitch 0, at pitch ~35, ahead-below at pitch ~60, move forward 1. Level tunnels up here find no iron."
+          - "look is relative: dpitch = the pitch you want minus the F3 pitch (positive looks down)."
+      - when: {seen: ["iron"]}
+        do:
+          - "Iron in view: approach it (code refuses steps into lava) and mine_target each ore block."
+      - when: {seen: ["cave", "ravine"]}
+        do:
+          - "Cave or ravine: its walls below Y 63 are the fastest iron. Walk in along the wall and mine visible ore; leave if it is dark and mobs show."
+      - when: {y_below: 12}
+        do:
+          - "Y {y}: cave air at Y 10 and below is lava. Tunnel sideways at Y 15-50 instead: tunnel n=20 along one bearing."
+      - skill: tunnel
+        do:
+          - "At Y {y}: tunnel n=20 along one bearing, watching both walls; 20 vein attempts per chunk, so 2-3 chunks of wall usually show iron."
+        alt:
+          - "tunnel keeps failing: mine a 1x2 corridor by hand (mine_target eye level, then feet level, move forward 1) and check the walls."
+    behind:
+      - "IGT minute 8 without iron: staircase to Y 40-50 and strip-mine (the supervisor's iron deadline)."
+    cues: ["1.16.1 iron ore drops the ore block (no raw iron): smelt it. Also take coal ore you pass (smelts 8 each)."]
+    routes:
+      - {id: cave_walls, title: "cave and ravine walls below Y 63", tactics: [0, 1, 2, 3, 4, 5], default: true}
+      - {id: strip_mine, title: "staircase to Y 40-50 and strip-mine", tactics: [0, 1, 2, 4, 5], fallback: ow.staircase_y40_50, deadline: ow.iron_deadline}
+    splits: [strip_mine, hand_staircase, aim_and_mine]
+    aim: ["minecraft:iron_ore"]
+
+  - id: furnace
+    phase: overworld_kit
+    title: "furnace placed"
+    requires: [cobblestone_16]
+    done:
+      - have: {furnace: 1}
+      - landmark: [furnace]
+    target_s: 490
+    skills: [craft, place]
+    card_steps: [4]
+    tactics:
+      - do:
+          - "craft items=furnace:1 (8 cobblestone at a table); smelt places it. Remember where it stands."
+
+  - id: iron_ingots
+    phase: overworld_kit
+    title: "8 iron ingots"
+    requires: [iron_ore, furnace]
+    done:
+      - weighted: {items: {iron_ingot: 1, bucket: 3, water_bucket: 3, lava_bucket: 3, iron_pickaxe: 3, flint_and_steel: 1, shield: 1}, n: 8}
+    target_s: 600
+    skills: [smelt]
+    card_steps: [4, 5]
+    tactics:
+      - when: {landmark: [furnace], landmark_within: 32}
+        skill: smelt
+        do:
+          - "smelt item=iron_ingot n=8 at the furnace {lm:furnace} (10 s each; coal smelts 8, a plank 1.5). While it burns: logs, gravel, animals."
+        alt:
+          - "smelt keeps failing: aim at the furnace {lm:furnace}, use it, then put ore in the top slot and fuel below (click_slot)."
+      - skill: smelt
+        do:
+          - "smelt item=iron_ingot n=8 (it places the furnace; fuel: coal, else planks or logs)."
+    cues: ["8 iron = bucket 3 + pickaxe 3 + flint and steel 1 + shield 1."]
+    splits: [smelt_by_hand]
+
+  - id: bucket
+    phase: overworld_kit
+    title: "bucket"
+    requires: [iron_ingots]
+    implies: []
+    done:
+      - have: {bucket: 1}
+      - have: {water_bucket: 1}
+      - have: {lava_bucket: 1}
+      - milestone: [ow.bucket]
+    target_s: 615
+    skills: [craft]
+    card_steps: [5]
+    tactics:
+      - do:
+          - "craft items=bucket:1 (3 iron ingots in a V at the table). The bucket comes first: water plus lava make the portal."
+
+  - id: flint
+    phase: overworld_kit
+    title: "flint"
+    done:
+      - have: {flint: 1}
+      - have: {flint_and_steel: 1}
+    target_s: 660
+    skills: [mine_target, approach, place]
+    card_steps: [4]
+    tactics:
+      - when: {target: ["minecraft:gravel"]}
+        do:
+          - "Crosshair on gravel: mine_target it; flint drops 10% per break (about 10 breaks). Re-place and re-break the gravel if it is the only block."
+      - when: {seen: ["gravel"]}
+        do:
+          - "Gravel in view: approach it and break it until flint drops (10% each; a shovel is faster)."
+      - do:
+          - "Gravel lies in river and lake beds, beaches, cave floors and gravelly mountains; dig it while the iron smelts."
+    splits: [aim_and_mine]
+    aim: ["minecraft:gravel"]
+
+  - id: flint_and_steel
+    phase: overworld_kit
+    title: "flint and steel"
+    requires: [flint, iron_ingots]
+    implies: [flint]
+    done:
+      - have: {flint_and_steel: 1}
+      - milestone: [ow.flint_and_steel]
+    target_s: 670
+    skills: [craft, craft_item]
+    card_steps: [5]
+    tactics:
+      - do:
+          - "craft items=flint_and_steel:1 (1 iron ingot + 1 flint; the 2x2 grid works)."
+
+  - id: iron_pickaxe
+    phase: overworld_kit
+    title: "iron pickaxe"
+    requires: [iron_ingots]
+    implies: []
+    held: true
+    done:
+      - have: {iron_pickaxe: 1}
+      - milestone: [ow.iron_pickaxe]
+    target_s: 680
+    skills: [craft]
+    card_steps: [5]
+    tactics:
+      - do:
+          - "craft items=iron_pickaxe:1 (3 iron + 2 sticks at the table)."
+
+  - id: shield
+    phase: overworld_kit
+    title: "shield"
+    requires: [iron_ingots]
+    implies: []
+    done:
+      - have: {shield: 1}
+      - milestone: [ow.shield]
+    target_s: 690
+    skills: [craft]
+    card_steps: [5, 7]
+    tactics:
+      - do:
+          - "craft items=shield:1 (6 planks + 1 iron at the table); it blocks arrows and creeper blasts from the front."
+
+  - id: boat
+    phase: overworld_kit
+    title: "boat"
+    requires: [crafting_table]
+    done:
+      - have: {"#boats": 1}
+      - milestone: [ow.boat]
+    target_s: 700
+    skills: [craft, craft_item]
+    card_steps: [5]
+    tactics:
+      - do:
+          - "craft items=<wood>_boat:1 (5 planks of one wood in a U at the table). The recipe book lists it only after you touch water; the grid always works."
+
+  - id: food
+    phase: overworld_kit
+    title: "food for an hour"
+    done:
+      - food_points_at_least: 245
+      - milestone: [ow.food_hour]
+    target_s: 710
+    skills: [fight, eat, use_skill]
+    card_steps: [6, 7]
+    tactics:
+      - when: {seen: ["cow", "pig", "sheep", "chicken"]}
+        do:
+          - "Animals in view: kill them one at a time (cows and pigs give up to 3 meat). Killed while burning (flint and steel) they drop cooked meat."
+      - do:
+          - "Food {food}/245 points: kill passing cows, pigs, sheep and chickens; hay bales give bread. About 12 steaks or 22 bread."
+    cues: ["Steak or porkchop: 8 hunger + 12.8 saturation. Rotten flesh 80% Hunger effect, raw chicken 30%."]
+
+  - id: bed
+    phase: overworld_kit
+    title: "bed"
+    requires: [crafting_table]
+    implies: []
+    done:
+      - have: {"#beds": 1}
+      - landmark: [bed]
+      - milestone: [ow.bed]
+    target_s: 720
+    skills: [fight, craft]
+    card_steps: [2, 5]
+    card_fallbacks: [4]
+    tactics:
+      - when: {seen: ["sheep"]}
+        do:
+          - "Sheep: 3 wool of ONE colour (1 per kill) + 3 planks make that colour's bed at the table (white_bed needs white wool)."
+      - do:
+          - "Bed: 3 same-colour wool from sheep + 3 planks, or a village bed. It sets spawn and skips the night (usable from tick 12542)."
+
+  - id: cobblestone_64
+    phase: overworld_kit
+    title: "64 cobblestone"
+    requires: [stone_pickaxe]
+    implies: []
+    done:
+      - have: {cobblestone: 64}
+      - milestone: [ow.cobblestone_64]
+    target_s: 720
+    skills: [mine_down, tunnel, mine_target]
+    card_steps: [4]
+    tactics:
+      - do:
+          - "Cobblestone {have:cobblestone}/64: take it while staircasing and tunnelling for iron (1 per stone block); no separate trip."
+
+  # ------------------------------------------------------------------------------------- portal --
+  - id: water_bucket
+    phase: portal
+    title: "water bucket"
+    requires: [bucket]
+    done:
+      - have: {water_bucket: 1}
+      - milestone: [portal.frame_cast, portal.lit]
+    target_s: 780
+    skills: [bucket, goto]
+    card_steps: [2]
+    tactics:
+      - when: {seen: ["water"]}
+        skill: bucket
+        do:
+          - "Water in view: walk to its edge, aim at it, bucket action=fill fluid=water."
+        alt:
+          - "bucket keeps failing: hotbar the bucket, look_at the water surface within reach, use."
+      - when: {landmark: [water], landmark_within: 150}
+        do:
+          - "Water recorded at {lm:water}: goto it and bucket action=fill fluid=water."
+      - do:
+          - "Fill the bucket at the nearest water (lakes, rivers, the sea) before looking for lava."
+
+  - id: lava_found
+    phase: portal
+    title: "lava pool found"
+    requires: [bucket]
+    implies: []
+    done:
+      - landmark: [lava, lava_pool, cave_lava]
+      - milestone: [portal.lava_found, portal.frame_cast, portal.lit]
+    target_s: 900
+    skills: [find_lava, look_around, walk_bearing]
+    card_steps: [1]
+    card_fallbacks: [1]
+    tactics:
+      - when: {seen: ["lava"]}
+        do:
+          - "Lava in view: record it (landmarks) and walk to a safe edge; code refuses steps into visible lava."
+      - when: {y_below: 15}
+        do:
+          - "Y {y}: cave air at Y 10 and below is lava; follow the cave down a staircase and look along the floor."
+      - when: {day_between: [12000, 23999]}
+        skill: find_lava
+        do:
+          - "Dark: lava glows. Look from high ground (look_around), or find_lava. The 'Lava pops' subtitle means within about 16 blocks."
+      - skill: find_lava
+        do:
+          - "find_lava (surface pools are rare; lava lakes also sit under or near surface water lakes). After about 3 minutes: cave lava at Y 10 or below."
+        alt:
+          - "find_lava keeps failing: mine_down target_y_min=11 target_y_max=14 and look along cave floors (lava is at Y 10 and below)."
+    behind:
+      - "No surface lava within 3 minutes: cast at cave lava at Y 10 or below (supervisor route portal.cave_lava)."
+    routes:
+      - {id: surface_lava, title: "surface lava pool", tactics: [0, 2, 3], default: true, splits: []}
+      - {id: cave_lava, title: "cave lava at Y 10 or below", tactics: [0, 1], fallback: portal.cave_lava_y10, deadline: portal.surface_lava, splits: [hand_staircase]}
+    splits: [hand_staircase]
+
+  - id: portal_frame
+    phase: portal
+    title: "obsidian frame cast"
+    requires: [water_bucket, lava_found]
+    done:
+      - milestone: [portal.frame_cast, portal.lit]
+    target_s: 1020
+    skills: [goto, build_portal]
+    card_steps: [2, 3]
+    tactics:
+      - when: {landmark: [lava, lava_pool, cave_lava]}
+        skill: build_portal
+        do:
+          - "goto the lava {lm:lava|lava_pool|cave_lava} (tol=3), then build_portal: only lava SOURCE blocks touched by water on top or sides become obsidian (10 needed)."
+        alt:
+          - "build_portal keeps failing: act on its last reason. no_lava: find_lava first (it records the pool). gate_blocked / cooldown: goto the lava {lm:lava|lava_pool|cave_lava} (tol=3), wait seconds=10, then one build_portal."
+      - do:
+          - "build_portal at the lava pool; flowing lava makes cobblestone, lava falling into water makes stone, so recast those cells."
+
+  - id: portal_lit
+    phase: portal
+    title: "portal lit"
+    requires: [portal_frame, flint_and_steel]
+    done:
+      - milestone: [portal.lit]
+      - landmark: [nether_portal, ow_portal]
+    target_s: 1040
+    skills: [light_portal]
+    card_steps: [4]
+    tactics:
+      - do:
+          - "light_portal: flint and steel on the inside bottom of the frame; the fire must be the last block placed."
+
+  - id: respawn_set
+    phase: portal
+    title: "respawn set at the portal"
+    requires: [portal_lit]
+    done:
+      - milestone: [portal.respawn_set]
+    target_s: 1080
+    skills: [set_base]
+    card_steps: [5, 6]
+    tactics:
+      - do:
+          - "set_base respawn=true spare_kit=true: place the bed beside the portal and click it; read 'Respawn point set'."
+
+  - id: enter_nether
+    phase: portal
+    title: "in the Nether"
+    requires: [respawn_set]
+    done:
+      - dim: the_nether
+      - milestone: [portal.entered_nether]
+    target_s: 1100
+    skills: [enter_portal]
+    card_steps: [6]
+    tactics:
+      - do:
+          - "enter_portal. Fill the bucket with lava first if it is empty: water cannot be placed in the Nether."
+
+  # ---------------------------------------------------------------------------- nether onward --
+  - id: nether_secured
+    phase: nether_search
+    title: "arrival secured"
+    requires: [enter_nether]
+    done:
+      - milestone: [nether.portal_walled]
+    target_s: 1160
+    skills: [nether_arrival]
+    card_steps: [1]
+    tactics:
+      - do:
+          - "nether_arrival: wall the portal in cobblestone (blast resistance 6 survives ghasts; netherrack 0.4 does not)."
+
+  - id: gold_boots
+    phase: nether_search
+    title: "gold boots on"
+    requires: [nether_secured]
+    implies: []
+    done:
+      - have: {golden_boots: 1}
+      - milestone: [nether.gold_boots_on]
+    target_s: 1300
+    skills: [gold_boots]
+    card_steps: [2]
+    tactics:
+      - do:
+          - "gold_boots: nether gold ore gives 2-6 nuggets (any pickaxe); 4 ingots = 36 nuggets, about 9 ores. Mine 16+ blocks from piglins."
+
+  - id: structure_bearing
+    phase: nether_search
+    title: "bearing to a bastion or fortress"
+    requires: [gold_boots]
+    implies: []
+    done:
+      - milestone: [nether.bastion_bearing, nether.fortress_bearing]
+      - landmark: [bastion, fortress]
+    target_s: 1440
+    skills: [find_structure]
+    card_steps: [3, 4, 5]
+    card_fallbacks: [1]
+    tactics:
+      - do:
+          - "find_structure want=bastion (pearls are the long pole); fortress next. The +x+z region spans 0-368 blocks, negative regions 80-432."
+    routes:
+      - {id: bastion_first, title: "bastion first (pearls are the long pole)", tactics: [0], default: true}
+      - {id: fortress_first, title: "fortress first", do: ["find_structure want=fortress (rods first); a bastion bearing seen on the way still counts."]}
+
+  - id: pearls_12
+    phase: pearls
+    title: "12 ender pearls"
+    requires: [structure_bearing]
+    implies: []
+    done:
+      - weighted: {items: {ender_pearl: 1, ender_eye: 1}, n: 12}
+      - milestone: [pearls.pearls_12]
+    target_s: 2340
+    skills: [classify_bastion, bastion_gold, barter, pearls_endermen]
+    card_steps: [1, 4, 5, 6]
+    card_fallbacks: [1, 2]
+    tactics:
+      - do:
+          - "barter from a booth: 1.16.1 pearls are 20/423 per ingot at 4-8 each; 81 ingots give about 84% for 12. Never open chests or break gold near piglins."
+    routes:
+      - {id: barter, title: "barter gold at a bastion booth", tactics: [0], default: true}
+      - {id: warped_forest, title: "endermen in a warped forest", fallback: pearls.warped_forest, deadline: pearls.barter_budget}
+      - {id: overworld_endermen, title: "endermen in the Overworld at night", fallback: pearls.overworld_endermen, deadline: pearls.endermen_budget}
+
+  - id: blaze_rods_7
+    phase: fortress
+    title: "7 blaze rods"
+    requires: [structure_bearing]
+    implies: []
+    done:
+      - weighted: {items: {blaze_rod: 1, blaze_powder: 0.5, ender_eye: 0.5}, n: 7}
+      - milestone: [fortress.rods_7]
+    target_s: 3060
+    skills: [bank, blaze_rods]
+    card_steps: [1, 3, 4, 5]
+    card_fallbacks: [1, 2]
+    tactics:
+      - do:
+          - "bank at the portal first, then blaze_rods from a bunker beside the spawner; eat to full before each fight."
+
+  - id: eyes_12
+    phase: exit_locate
+    title: "12+ eyes of ender"
+    requires: [pearls_12, blaze_rods_7]
+    done:
+      - have: {ender_eye: 12}
+      - milestone: [exit.eyes_crafted]
+    target_s: 3150
+    skills: [craft_eyes]
+    card_steps: [2]
+    tactics:
+      - do:
+          - "craft_eyes (1 rod = 2 powder; 1 powder + 1 pearl = 1 eye)."
+
+  - id: back_overworld
+    phase: exit_locate
+    title: "back in the Overworld"
+    requires: [eyes_12]
+    done:
+      - milestone: [exit.overworld_return]
+    target_s: 3300
+    skills: [exit_nether]
+    card_steps: [1]
+    tactics:
+      - do:
+          - "exit_nether through the home portal (collect anything banked first)."
+
+  - id: stronghold_estimate
+    phase: exit_locate
+    title: "stronghold located"
+    requires: [back_overworld]
+    done:
+      - milestone: [exit.estimate, exit.eye_sank]
+      - landmark: [stronghold_estimate]
+    target_s: 3780
+    skills: [triangulate]
+    card_steps: [4, 5, 6]
+    tactics:
+      - do:
+          - "triangulate: throw, walk about 300 blocks across the bearing, throw again; dig only after a throw sinks (3-5 throws)."
+
+  - id: portal_room
+    phase: stronghold
+    title: "portal room found"
+    requires: [stronghold_estimate]
+    done:
+      - milestone: [stronghold.portal_room]
+      - landmark: [portal_room]
+    target_s: 4000
+    skills: [goto, dig_to_stronghold, stronghold_search]
+    card_steps: [1, 2, 3]
+    card_fallbacks: [1]
+    tactics:
+      - do:
+          - "goto the estimate, dig_to_stronghold (staircase, never straight down), then stronghold_search."
+
+  - id: in_the_end
+    phase: stronghold
+    title: "in the End"
+    requires: [portal_room]
+    done:
+      - dim: the_end
+    target_s: 4080
+    skills: [portal_room]
+    card_steps: [4, 5, 6]
+    tactics:
+      - do:
+          - "portal_room: break the spawner, bed and chest beside the room, fill the frames, place the last eye last."
+
+  - id: on_island
+    phase: end_arrival
+    title: "on the island inside the pillars"
+    requires: [in_the_end]
+    done:
+      - milestone: [end.inside_ring, dragon.crystals_cleared, dragon.killed]
+    target_s: 4200
+    skills: [end_arrival]
+    card_steps: [1, 2, 3, 4, 5]
+    card_fallbacks: [1, 2]
+    tactics:
+      - do:
+          - "end_arrival: read F3 first; a void gap is sneak-bridged due west along Z = 0; never throw a pearl over the void."
+
+  - id: dragon_killed
+    phase: dragon
+    title: "dragon killed"
+    requires: [on_island]
+    done:
+      - milestone: [dragon.killed, dragon.exit_portal_entered]
+    target_s: 4680
+    skills: [end_arrival, crystals, dragon, exit_end]
+    card_steps: [1, 3, 4, 6]
+    tactics:
+      - do:
+          - "end_arrival, crystals (all ten first), then dragon on the perch only; exit_end after the death animation."
+
+# Objective-tree split procedures (docs/OBJECTIVE_TREE.md 7): a stuck node may be split into these steps, only when
+# its milestone lists the procedure under `splits`. Each step's `done` is code evidence (When keys, plus the tree-only
+# screen / holding / moved_at_least / descended_at_least, bound to the position when the step became active), or
+# `milestone` (the milestone's own done; last step only). A target of "{aim}" means the splitting milestone's `aim`
+# patterns (logs: *_log, first cobblestone: minecraft:stone ...). NEXT ignores this section.
+procedures:
+  place_table_craft:
+    - id: place_table
+      do: "Place the table on open floor within reach (F3 targets the floor block first), not inside a wall."
+      done: [{landmark: [crafting_table], landmark_within: 5}]
+    - id: open_table
+      do: "Aim until F3 targets minecraft:crafting_table, use it, and check the frame shows the 3x3 grid."
+      done: [{screen: [crafting_table]}]
+    - id: craft
+      do: "One craft_item for the milestone's item at the open table, then close the screen."
+      done: milestone
+  manual_grid:
+    - id: open_table
+      do: "Aim until F3 targets minecraft:crafting_table, use it, and check the frame shows the 3x3 grid."
+      done: [{screen: [crafting_table]}]
+    - id: fill_grid
+      do: "Fill the grid by hand with click_slot: pick up a stack, right-click one per recipe slot, put the rest back; then shift-click result slot 0."
+      done: milestone
+  hand_staircase:
+    - id: step_down
+      do: "Hand staircase, 1 block down per step: mine_target ahead at pitch 0, at pitch ~35, ahead-below at pitch ~60, move forward 1. Never straight down."
+      done: [{descended_at_least: 3}]
+    - id: keep_going
+      do: "Keep the same staircase bearing until the milestone's depth or count holds; read F3 Y every few steps."
+      done: milestone
+  strip_mine:
+    - id: staircase_to_y50
+      do: "Staircase down (never straight down) to Y 40-50: mine_down target_y_min=40 target_y_max=50, else by hand."
+      done: [{y_below: 56}]
+    - id: tunnel
+      do: "tunnel n=20 along one bearing at Y 40-50, watching both walls; mine every ore you expose."
+      done: [{moved_at_least: 16}]
+    - id: turn_and_tunnel
+      do: "Turn 90 degrees and tunnel another 20 blocks; clear each vein you expose."
+      done: milestone
+  aim_and_mine:
+    - id: aim
+      do: "look_at the block in the frame, then move until the F3 targeted block names it within 4.5 blocks."
+      done: [{target: ["{aim}"]}]  # the milestone's aim patterns, bound at split time
+    - id: mine
+      do: "mine_target with expect= set to the item, then aim at the next block the same way."
+      done: milestone
+  smelt_by_hand:
+    - id: open_furnace
+      do: "Aim until F3 targets minecraft:furnace, use it, and check the frame shows the furnace screen."
+      done: [{screen: [furnace]}]
+    - id: load
+      do: "click_slot: ore into the top slot, fuel (coal, else planks) into the bottom; take the ingots from the result slot."
+      done: milestone
+
+rules:
+  - id: low_health
+    priority: 1
+    when: {health_below: 8}
+    text: "Health {health} is low: retreat or seal in and eat before anything else."
+  - id: creeper
+    priority: 0
+    when: {heard: ["creeper"]}
+    text: "Creeper hisses: raise the shield toward it or get 7+ blocks away (about 22 damage point blank on Easy)."
+  - id: night_surface
+    priority: 2
+    when: {dim: overworld, day_between: [13188, 22812], sky_light_at_least: 8}
+    text: "Night on the surface (monsters spawn until tick 22812): work underground or seal in; creepers and spiders stay after dawn."
+  - id: dusk_soon
+    priority: 2
+    when: {dim: overworld, day_between: [10800, 12541]}
+    text: "Dusk soon (bed usable from tick 12542, monsters from 13188): finish near shelter; sleep in a bed (sets spawn) or seal in underground."
+  - id: deep_lava
+    priority: 3
+    when: {dim: overworld, y_below: 12}
+    text: "Y {y}: cave air at Y 10 and below is lava; dig sideways, never down."
+  - id: no_sprint
+    priority: 3
+    when: {food_at_most: 6}
+    text: "Hunger {hunger} (6 or less): you cannot sprint; eat now."
+  - id: eat
+    priority: 4
+    when: {food_at_most: 17, health_below: 20}
+    text: "Hunger {hunger} and health not full: eat (regeneration needs hunger 18+)."
+  - id: bed_outside_overworld
+    priority: 2
+    when: {dim: the_nether, have: {"#beds": 1}}
+    text: "Never place or use a bed in the Nether: it explodes."
+
+skill_hints:
+  gather: "aim yourself instead: look_at the block, move within reach (4.5), mine_target"
+  mine_down: "hand staircase: per step mine_target ahead at pitch 0, ~35 and ~60, then move forward 1 (look dpitch = wanted minus F3 pitch)"
+  tunnel: "dig by hand: mine_target eye level, then feet level, move forward 1"
+  craft: "aim at the table, use it, craft_item the item, close the screen"
+  craft_item: "use the craft skill (it opens the table itself) or reopen the screen first"
+  smelt: "aim at the furnace, use it, place ore and fuel with click_slot"
+  goto: "turn with look_at / look and move in short chunks, checking F3"
+  walk_bearing: "turn with look and move in short chunks, checking F3"
+  approach: "look_at the target and move in short chunks"
+  place: "aim at a solid block face within reach first (F3 targeted block)"
+  find_lava: "look from high ground at dusk, or staircase to Y 11-14 and look along cave floors"
+  mine_target: "check the F3 targeted block names what you want and that it is within 4.5 blocks"
+  bucket: "hotbar the bucket, look_at the fluid surface within reach, use"

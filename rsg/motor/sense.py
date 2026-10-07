@@ -42,6 +42,10 @@ FOV_EXTRA_KEY = "perception.fov_detected"
 screen or measured from the frame. Motor treats it as the only FOV verification."""
 
 
+EMPTY_FLUID_IDS = frozenset({"minecraft:empty", "empty"})
+"""F3 fluid ids that mean "no fluid here"."""
+
+
 class Snapshot:
     """One observation with typed, confidence-floored accessors (``None`` = unknown)."""
 
@@ -59,6 +63,20 @@ class Snapshot:
     @property
     def stamp(self) -> Any:
         return self.obs.stamp
+
+    @property
+    def hazard_source(self) -> "Snapshot | None":
+        """The motor fast path's slow observation (:attr:`Observation.hazard_source`) as a snapshot:
+        the frame the HAZARDS reading was taken on, with its own F3 pose (coverage geometry must use
+        that view's eye and facing, not this fresher frame's). None: the readings share one frame."""
+        src = self.obs.hazard_source
+        if src is None:
+            return None
+        cached = self.__dict__.get("_hazard_source_snap")
+        if cached is None or cached.obs is not src:
+            cached = Snapshot(src, self.min_confidence)
+            self.__dict__["_hazard_source_snap"] = cached
+        return cached
 
     @property
     def tick(self) -> int | None:
@@ -105,8 +123,12 @@ class Snapshot:
 
     @property
     def targeted_fluid(self) -> tuple[BlockPos, str] | None:
+        """The fluid under the crosshair, or None. The 1.16.1 overlay prints "Targeted Fluid" for
+        every block the fluid ray reaches, with ``minecraft:empty`` when it holds no fluid: that is
+        no fluid (live S1 2026-10-06: every solid cell probed as FLUID "minecraft:empty", so
+        staircase steps were never cleared and stone around the feet was never found)."""
         f = self.f3
-        if f is None or f.targeted_fluid is None or f.targeted_fluid_id is None:
+        if f is None or f.targeted_fluid is None or f.targeted_fluid_id is None or f.targeted_fluid_id in EMPTY_FLUID_IDS:
             return None
         return f.targeted_fluid, f.targeted_fluid_id
 
@@ -194,17 +216,49 @@ class Snapshot:
 
     @property
     def hazards_known(self) -> bool:
-        """The hazard channel was read (and is at or above the confidence floor).
+        """The hazard channel vouches for the WHOLE surroundings: read at or above the
+        confidence floor and not limited to the view (no coverage attached).
 
         An unknown channel is *not* "no hazards": callers that consult hazards must fail
-        closed (sneak, slow down, or refuse) when this is ``False``.
+        closed (sneak, slow down, or refuse) when this is ``False``. A pixel reading carries a
+        coverage (:attr:`hazard_coverage`: only the visible, unobstructed part of the view was
+        checked) and is never "known" here; coverage-aware callers (:mod:`rsg.motor.hazards`)
+        verify the area they need instead.
         """
-        return self.hazards is not None
+        return self.hazards is not None and self.raw_hazard_coverage is None
+
+    @property
+    def raw_hazard_coverage(self) -> Any | None:
+        """The coverage the HAZARDS payload carries (any confidence), or None (plain tuple / unknown)."""
+        r = self.obs.get(ObsChannel.HAZARDS)
+        if not r.known:
+            return None
+        cov = getattr(r.value, "coverage", None)
+        return cov if cov is not None and hasattr(cov, "sees_many") else None
+
+    @property
+    def hazard_coverage(self) -> Any | None:
+        """The part of the view the hazard reading verified, when its in-view confidence is at
+        or above the floor (``None`` otherwise). Duck-typed
+        (:class:`rsg.perception.vision.coverage.HazardCoverage`): ``kinds``, ``confidence``,
+        ``checks(*kinds)``, ``sees_many(eye, facing, points)``, ``regions``, ``locate(...)``."""
+        cov = self.raw_hazard_coverage
+        if cov is None or float(getattr(cov, "confidence", 0.0)) < self.min_confidence:
+            return None
+        return cov
 
     def hazards_of(self, *kinds: HazardKind) -> list[HazardObservation]:
         """Hazards of the given kinds; ``[]`` both for "none seen" and for an unknown channel
         (check :attr:`hazards_known` before treating ``[]`` as safe)."""
         return [h for h in (self.hazards or ()) if h.kind in kinds]
+
+    def hazard_items(self, *kinds: HazardKind) -> list[HazardObservation]:
+        """EVIDENCE of hazards of the given kinds at any confidence (a low-confidence or
+        view-limited reading still proves what it saw). Never use ``[]`` as "safe"."""
+        r = self.obs.get(ObsChannel.HAZARDS)
+        if not r.known or not isinstance(r.value, (tuple, list)):
+            return []
+        return [h for h in r.value if isinstance(h, HazardObservation) and h.kind in kinds]
 
     def slot_known(self) -> bool:
         """The hotbar and the selected slot were read (so :meth:`held` is meaningful)."""
@@ -215,8 +269,9 @@ class Snapshot:
         return self.value(ObsChannel.SUBTITLES)
 
     def subtitle(self, key: str) -> Subtitle | None:
+        """The first line carrying ``key`` in either form (``subtitles.`` language key or the stem pixels emit)."""
         for s in self.subtitles or ():
-            if s.key == key:
+            if s.matches_key(key):
                 return s
         return None
 

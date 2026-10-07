@@ -17,6 +17,9 @@ This is the wire contract between the rsg-practice mod (Minecraft 1.16.1, Fabric
 11. [Tick control API](#11-tick-control-api)
 12. [Versioning](#12-versioning)
 13. [Python client sketch](#13-python-client-sketch)
+14. [Remote input API](#14-remote-input-api)
+15. [Frame export (frame socket)](#15-frame-export-frame-socket)
+16. [Client control](#16-client-control)
 
 ---
 
@@ -104,7 +107,13 @@ Mod to client:
 | `cheats_disabled` | the loaded world does not allow cheats (MUTATE/TICK gate) |
 | `tick_disabled` | `tick.enabled` is false (TICK gate) |
 | `not_integrated` | tick control on a dedicated server (TICK gate) |
-| `lan_open` | tick control while the integrated world is open to LAN (TICK gate) |
+| `lan_open` | tick control or remote input while the integrated world is open to LAN (TICK / REMOTE_INPUT gate) |
+| `remote_input_disabled` | `remote_input.enabled` is false (REMOTE_INPUT gate) |
+| `frame_export_disabled` | `frame_export.enabled` is false (FRAME_EXPORT gate) |
+| `client_quit_disabled` | `client.quit` without `allow_client_quit: true` in the config |
+| `not_engaged` | an `input.*` op without the current lease of this session |
+| `suspended` | remote input was suspended (operator focus or input, heartbeat lapse, release); call `input.engage` again |
+| `denied` | an `input.events` key press the mod refuses (F3+C, chat, command, fullscreen keys) |
 | `not_available` | feature absent in this environment (e.g. CLIENT op on a dedicated server, End not loaded) |
 | `not_implemented` | op declared but not implemented yet |
 | `conflict` | state does not allow it (e.g. `tick.step` while not frozen or while a menu pauses the game; scenario already starting) |
@@ -139,6 +148,8 @@ The gate column is the `SafetyGate.Level` checked per request:
 * **READ** needs `dev_mode`.
 * **MUTATE** also needs a cheats-enabled world or a dedicated server.
 * **TICK** also needs `tick.enabled` and an integrated server.
+* **REMOTE_INPUT** needs MUTATE, `remote_input.enabled`, an integrated server that is not open to LAN, and the physical client (section 14).
+* **FRAME_EXPORT** is REMOTE_INPUT with `frame_export.enabled` instead of `remote_input.enabled` (section 15). It gates the frame socket's requests, not an oracle op.
 
 All levels refuse while the ruleset sentinel exists. The thread column is where the handler runs. `ops.list` returns the live table, including which ops are still `[NOT IMPLEMENTED]`.
 
@@ -179,6 +190,14 @@ All levels refuse while the ruleset sentinel exists. The thread column is where 
 | `validate.mark` | validate | MUTATE | SERVER | `{"key": "respawn_message_seen", "value": <any>}` | `{"marks": n}` |
 | `validate.abort` | validate | MUTATE | SERVER | `{"reason"?}` | final ValidationResult (`verdict: "aborted"`) |
 | `validate.results` | validate | READ | IO | `{"since_ms"?}` | `[{"run_id","experiment","validation_id","path","verdict"}]` |
+| `input.engage` | input | REMOTE_INPUT | IO | `{"heartbeat_timeout_ms"?: 500, "client"?}` | `{"lease", "session", "window", "fb", "gui_scale", "mouse_sensitivity", "invert_y", "smooth_camera", "deg_per_count", "max_fps", "vsync", "focused", "screen", "fps", "frame", "heartbeat_timeout_ms"}` (section 14) |
+| `input.events` | input | REMOTE_INPUT | IO | `{"lease", "seq"?, "events": [...]}` | `{"accepted", "seq", "queued"}` (section 14) |
+| `input.heartbeat` | input | READ | IO | `{"lease", "held": [codes], "held_buttons": [0..7]}` | InputStatus; keys not listed are released |
+| `input.release_all` | input | READ | IO | `{"reason"?}` (any session) | `{"released": [codes], "phase"}` |
+| `input.disengage` | input | READ | IO | `{"lease"}` | `{"disengaged", "phase"}` |
+| `input.status` | input | READ | IO | - | InputStatus plus `gate` |
+| `frame.status` | frame | READ | IO | - | `{"enabled", "state", "port", "clients", "gate", "installed", "mode", "fps", "render_cost_us", "store", ...}` (section 15) |
+| `client.quit` | control | READ | IO | `{"reason"?}` (needs `allow_client_quit`) | `{"quitting": true, "reason"}`; the game saves the world and exits (section 16) |
 
 Session ops not in the table: `hello`, `subscribe`, `unsubscribe`, `clock.sync` (its `frame` is `LabelComponent.currentFrame()`, null before the first rendered frame or on a dedicated server) and `bye`.
 
@@ -574,3 +593,90 @@ class PracticeOracleClient:  # (PrivilegedAdapter) REQUIRED_CHANNELS = (Channel.
 # await c.call("subscribe", channels=["events", "validate"])
 # await c.call("validate.run", experiment="v14_boat_fall")
 ```
+
+## 14. Remote input API
+
+Remote input is for TRAINING and practice segments only (Python `Channel.INPUT_MOD`, granted to TRAINING / TRAINER and VALIDATION / VALIDATOR; never to a ruleset AGENT). The agent still perceives only rendered pixels. Its keyboard and mouse events arrive over this socket instead of the OS event stream, and the mod applies them inside the client through the vanilla GLFW handlers (`Keyboard#onKey`, `Keyboard#onChar`, `Mouse#onMouseButton`, `Mouse#onCursorPos`, `Mouse#onMouseScroll`) at the head of the next rendered frame. Minecraft therefore does not need window focus. Design and the vanilla analysis: DESIGN.md section 12.
+
+**Gate** `REMOTE_INPUT` (section 6) for `input.engage` and `input.events`. `input.heartbeat`, `input.release_all`, `input.disengage` and `input.status` are READ, so a release is never refused while `dev_mode` is on. The gate is re-checked every 250 ms on the render thread; losing it releases everything and pushes `disengaged` with the refusal code.
+
+**Lease.** `input.engage` returns a 32-hex `lease` bound to the calling session. One session holds it at a time (`conflict` otherwise, while engaged). Every other `input.*` op except `release_all` and `status` must present it (`not_engaged` otherwise; compared in constant time). Engaging again from the owning session releases everything and issues a new lease.
+
+**Phases.** `idle`: vanilla behaviour. `engaged`: events are accepted and the focus overrides are active. `suspended`: events fail with `suspended`; vanilla behaviour; call `input.engage` again.
+
+**Events** (`input.events`, at most 1024 per request, validated as a whole before any is queued; queue limit `remote_input.max_queue`, else `busy`):
+
+| `t` | Fields | Applied as |
+|---|---|---|
+| `key` | `code` (GLFW key code, 32..348, US layout), `action` `down` / `up` | `Keyboard#onKey(window, code, 0, 1/0, mods)`; the virtual key reads as pressed in `InputUtil.isKeyPressed` (modifiers, F3 combinations, shift-click). A printable key pressed while a screen is open also gets the US-layout character (`Keyboard#onChar`) |
+| `button` | `button` 0 left, 1 right, 2 middle (up to 7), `action` | `Mouse#onMouseButton(window, button, 1/0, mods)` (screens, bindings, drags, the macOS Ctrl+click rule) |
+| `look` | `dx`, `dy` integer mouse counts | added before vanilla's `Mouse#updateMouse` with its arithmetic: yaw/pitch change = `0.15 * g * counts`, `g = (0.6 * sensitivity + 0.2)^3 * 8`; dropped (counted) with a screen or overlay open; refused (`conflict`) with smooth camera on |
+| `cursor` | `x`, `y` window content points (GLFW coordinates, origin top left, inside `[0, window)`, else `bad_request` `out_of_window`) | `Mouse#onCursorPos` (hover, slot highlight, drag) |
+| `scroll` | `dy` | `Mouse#onMouseScroll(window, 0, dy)` |
+| `char` | `cp` printable code point | `Keyboard#onChar` |
+
+Refused key presses (`denied`, unless the config allows them): F3+C (`remote_input.allow_f3c`), the chat and command keys (`allow_chat`), the fullscreen key (`allow_fullscreen`). Releases are never refused.
+
+**Heartbeat.** The owner sends `input.heartbeat {"lease", "held", "held_buttons"}` well within `heartbeat_timeout_ms` (default 500, range 250-5000; any accepted `input.events` also counts). A key or button the mod holds that `held` does not list is released (a normal key-up, counted as `reconciled`); `remote_input.max_hold_ms` (default 30 s) is the backstop for keys never re-listed. No heartbeat within the timeout: hard release, phase `suspended`, reason `heartbeat_timeout`.
+
+**Hard release** (every virtual key and button up on the next frame, silently: no screen callbacks, no F3 toggles; queue cleared; `KeyBinding.unpressAll()`): session close (`session_closed`), heartbeat lapse, gate loss or the ruleset sentinel, world unload, the game window gaining focus (`operator_focus`) or a real key or click in the focused window (`operator_input`), `input.release_all`, `input.disengage`, re-engage, and an exception in a vanilla input handler while an event is applied (`apply_error`) or in the render-thread hook itself (`controller_error`; the game is never crashed from it). Both errors suspend; the Python backend re-engages after them like after a heartbeat lapse. Every queued event carries the release epoch it was queued in: an event polled by the render thread after a later release is dropped (`stale_dropped`), never applied after that release.
+
+**Focus.** While engaged and unfocused: the pause menu is not opened on lost focus (`remote_input.suppress_focus_pause`; `options.txt` is untouched); `Mouse#isCursorLocked()` reads true in game so holding attack mines; real presses, cursor moves, scrolls and characters reaching the covered window are dropped (`physical_dropped`; releases pass). `isWindowFocused` itself is never faked and the cursor is never grabbed.
+
+**InputStatus** (`input.heartbeat`, `input.status`):
+
+```json
+{"enabled": true, "client_installed": true, "phase": "engaged", "engaged": true, "session": "s3", "reason": null,
+ "held": [87], "held_buttons": [], "applied_held": [87], "queued": 0, "heartbeat_timeout_ms": 500, "last_beat_age_ms": 12,
+ "focused": false, "screen": null, "cursor": [427.0, 240.0], "fps": 59.8, "frame": 18231, "last_frame_age_ms": 9,
+ "counters": {"events": 912, "applied": 912, "look_dropped": 0, "physical_dropped": 3, "denied": 0, "releases": 1, "reconciled": 0, "apply_errors": 0, "stale_dropped": 0}}
+```
+
+**Channel `input`** (Python: `INPUT_MOD`): `{"kind": "engaged" | "suspended" | "released" | "disengaged" | "refused", "reason", "session", "phase", "seq", "wall_ms", "held"?, "held_buttons"?}`.
+
+**Disclosure.** The F3 tag shows `input=REMOTE` (or `input=SUSPENDED`) while engaged, and the world marker records `features_used.remote_input`, so `EVAL_POSTRUN` refuses to certify that world.
+
+## 15. Frame export (frame socket)
+
+Frame export is for TRAINING and practice segments only (Python `Channel.FRAME_MOD`, granted to TRAINING / TRAINER and VALIDATION / VALIDATOR; never to a ruleset AGENT, and a ruleset PixelBody refuses the `mod` capture path). The client copies its own finished frame inside the game, so a background session (section 14) keeps seeing the game while its window is fully covered: the window server stops refreshing a fully covered window's image (measured 2026-10-06: byte-identical `CGWindowListCreateImage` frames while the client rendered at 58 fps). Design: DESIGN.md section 13. The mod only ever has the game's own pixels.
+
+**What is captured.** `MinecraftClient#render(boolean)` just before its only `Framebuffer#endWrite()`: the main framebuffer then holds exactly what the window shows next (world, hand, HUD, F3, chat, the open screen, the loading overlay, toasts, the profiler pie); vanilla only blits it unchanged and swaps afterwards. Size: the framebuffer, i.e. the window content at backing resolution (Retina: 2 px per point, e.g. 2880x1744 for a 1440x872 pt window), the same size and layout as the window image's content crop.
+
+**Enable.** `"frame_export": {"enabled": true}` in `config/rsg-practice.json` (read at game start, no op changes it), plus `dev_mode` and `oracle.enabled` (same token). Optional keys: `port` (0 = `oracle.port + 1`, default **47616**), `max_hz` (30: highest capture rate), `linger_ms` (1500: capture keeps running after the last `frame.get`), `max_clients` (4), `pbo_slots` (3), `cpu_buffers` (3), `idle_release_ms` (10000: GPU and CPU buffers are freed after this long without demand), `allow_sync_readback` (true: without pixel buffer objects read synchronously).
+
+**Gate** `FRAME_EXPORT` (section 6), checked for every `frame.get` / `frame.subscribe` request, for every stream frame, and every 250 ms on the render thread (refused: nothing is read). `ping`, `frame.status` and `bye` need only authentication.
+
+**Transport.** TCP on `127.0.0.1:<frame_export port>` (loopback bind and peers only, at most `max_clients` sessions, the ruleset sentinel closes everything for good). Client to mod: NDJSON requests exactly like the oracle's (`{"id", "op", "args"}`, at most 64 KiB per line, 64 queued per session else `busy`). The first line must be `hello` with the oracle token and `protocol: 1` within 5 s (section 2 rules: constant-time compare, `unauthorized` / `protocol_mismatch` then close). Mod to client: one JSON line per message; **when a message has a top-level `"bytes": N` (N > 0), exactly N raw payload bytes follow the newline.** Requests on one session are answered in order.
+
+The hello result: `{"session": "f1", "protocol": 1, "frame_protocol": 1, "mod_version", "minecraft_version", "gate": <FRAME_EXPORT refusal or null>, "fb": [w, h] | null, "max_hz", "formats": ["bgr", "rgb", "bgra", "gray"], "ops", "server_wall_ms", "server_mono_ns"}`.
+
+| Op | Args | Answer |
+|---|---|---|
+| `frame.get` | `region`? `[x, y, w, h]` framebuffer pixels from the top-left (default: the full frame); `scale` 1..16 (integer downscale, default 1); `format` `bgr` (default) / `rgb` / `bgra` (alpha 255) / `gray`; `resample` `box` (block mean, default) / `nearest` (block centre); `max_age_ms` (200; -1 = any age); `min_frame`? (client frame counter, e.g. the `frame` of `tick.step_observe {await_frame}`); `after_seq`? ; `timeout_ms` (2000, at most 10000) | `{"type":"response","id","ok":true,"bytes":N,"result":FrameHeader}` + N bytes. The latest captured frame that covers `region` and satisfies the age / frame / seq conditions; waits for one up to `timeout_ms` (`timeout`, with the capture status as `detail`) |
+| `frame.subscribe` | `hz` (0 < hz <= `max_hz`, default 10), `region`?, `scale`?, `format`?, `resample`? | `{"subscribed": true, "ch": "frames", ...}`, then pushes `{"type":"push","ch":"frames","seq":n,"bytes":N,"msg":FrameHeader + {"kind":"frame"}}` + N bytes at most `hz` times per second, only new frames, never queued (a slow reader gets fewer frames, never old ones). Gate loss: one `{"kind":"stopped","reason":code}` push (no payload) and the stream ends |
+| `frame.unsubscribe` | - | `{"subscribed": false}` |
+| `frame.status` | - | capture status (also oracle op `frame.status`): `installed`, `disabled` / `disabled_reason`, `gl`, `mode` (`pbo` / `sync`), `fences`, `fps` (client frames per second), `captures`, `published`, `dropped`, `busy_skips`, `forced_waits`, `render_cost_us` `{issue_ema, collect_ema, total_ema, total_last, total_max}` (render-thread microseconds per frame while capturing), `last_capture_age_ms`, `store`, `gate`, `port` |
+| `ping`, `bye` | - | as on the oracle |
+
+**FrameHeader** (payload: rows top-down, `height x width x channels` uint8, tightly packed):
+
+```json
+{"marker": "rsg-practice/frame@1", "capture_path": "mod", "seq": 812, "frame": 18231, "wall_ms": 1791234567890, "mono_ns": 123456789012345,
+ "age_ms": 9, "world_time": 120345, "server_tick": 98112, "width": 2880, "height": 1744, "channels": 3, "format": "bgr",
+ "layout": "rows top-down, H x W x C uint8", "region": [0, 0, 2880, 1744], "scale": 1, "resample": "box",
+ "fb": [2880, 1744], "window": [1440, 872], "content_scale": 2.0, "gui_scale": 2.0, "fov": 70.0, "world_fov": 70.0,
+ "paused": false, "focused": false, "screen_open": false, "readback": "pbo", "readback_us": 2100, "encode_ms": 3.4}
+```
+
+`frame` is the client rendered-frame counter (`clock.sync`, `tick.step_observe {await_frame}`), `seq` counts captured frames, `wall_ms` / `mono_ns` / `world_time` / `server_tick` are read on the render thread when the frame was captured (`server_tick` is a racy read of the integrated server's counter), `world_fov` is the last world pass's FOV (sprint and effects applied; null before one), `readback_us` is capture-to-publish time. `region` is the source rectangle actually used (`w` and `h` rounded down to whole `scale` blocks).
+
+**Capture.** Only while someone wants frames: each `frame.get` registers its region for `linger_ms + timeout_ms`, each stream for its period; the render thread reads the union rectangle of every live want (full frame if any wants it) and captures at most `max_hz` (streams: their `hz`) times per second. `glReadPixels` (`GL_BGRA`, `GL_UNSIGNED_INT_8_8_8_8_REV`) into the next free pixel-buffer object of a ring of `pbo_slots`, plus a fence when `ARB_sync` exists; a later frame (fence signalled, else 2 frames later, forced after 6) copies the PBO into a CPU buffer and publishes it. Cropping, downscaling, channel order and the row flip happen on the frame session's thread. The first request after an idle period waits 2-3 rendered frames.
+
+**Disclosure.** The F3 tag shows `frames=MOD` while a frame client is connected, and the world marker records `features_used.frame_export` (the first frame each session receives), so `EVAL_POSTRUN` refuses to certify that world.
+
+## 16. Client control
+
+Scripted restarts of the practice client; dev only, never in a ruleset run (the sentinel stops the game from starting).
+
+* **`autoload_world`** (top-level config key, a folder name under `saves/`, e.g. `"New World"`; empty = off; `dev_mode` only). When the title screen first appears after launch and resource loading has finished, the client waits about 1 s, then opens that singleplayer world exactly as the world list's Play button does (the "Reading world data" screen, then `MinecraftClient#startIntegratedServer`). Once per launch: quitting to the title later does not reload it. A missing `saves/<name>/level.dat`, a held `session.lock` (the world is open in another game) or a `DataVersion` other than this game's (where the Play button would ask before converting or downgrading) leaves the title screen up: autoload never creates, converts or upgrades a world. The name must be a plain folder name (no separators, no `..`, no leading dot), else autoload is off. Logged at WARN (`AUTOLOAD`); `status` reports `components.control.autoload_state` (`waiting_for_title_screen`, `loading`, `loaded`, `missing`, `refused` / `refused: <why>`, `skipped`, `failed: ...`).
+* **`client.quit {"reason"?}`** (oracle op, READ gate, needs `"allow_client_quit": true`; else `client_quit_disabled`). The Quit button's path on the render thread (`MinecraftClient#scheduleStop`): the loop ends, `MinecraftClient#stop` saves the world and stops the integrated server, the process exits. The response arrives before the game exits; the oracle connection then closes.

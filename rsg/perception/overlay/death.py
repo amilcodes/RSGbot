@@ -138,7 +138,7 @@ class DeathSource(OverlaySource):
         super().__init__(ctx)
         self.screen_reader = DeathScreenReader(ctx.reader, ctx.layout.death)
         # the death screen tints everything (chat included) red; read chat with a lower floor
-        self.chat_reader = ChatReader(ctx.reader, ctx.layout.chat, ctx.layout.actionbar, ink_floor=ctx.layout.death.chat_ink_floor)
+        self.chat_reader = ChatReader(ctx.reader, ctx.layout.chat, ctx.layout.actionbar, ink_floor=ctx.layout.death.chat_ink_floor, ink_mode=InkMode.MIN, f3=ctx.layout.f3, tint_argb=ctx.layout.death.overlay_bottom_argb)
         self.recogniser = MessageRecogniser(ctx.lexicon) if ctx.lexicon is not None else None
 
     def _titles(self) -> set[str]:

@@ -25,6 +25,24 @@ from .layouts import GuiLayout, PanelStyle
 
 GUI = GuiLayout()
 
+SYNTHETIC_WORLD_LANG: dict[str, str] = {
+    # INVENTED wording under the real 1.16.1 keys of the world list and create-world screens
+    # (merge into the synthetic GUI table: ``{**lang, **SYNTHETIC_WORLD_LANG}``)
+    "selectWorld.title": "Pick a World",
+    "selectWorld.select": "Enter Chosen World",
+    "selectWorld.create": "Make New World",
+    "selectWorld.edit": "Modify",
+    "selectWorld.delete": "Erase",
+    "selectWorld.recreate": "Rebuild",
+    "gui.cancel": "Back Out",
+    "selectWorld.gameMode": "Play Style",
+    "selectWorld.gameMode.survival": "Endure",
+    "selectWorld.allowCommands": "Permit Commands:",
+    "selectWorld.dataPacks": "Bundles",
+    "selectWorld.gameRules": "World Laws",
+    "selectWorld.moreWorldOptions": "Extra Settings...",
+}
+
 
 def gradient(pixels: np.ndarray, scale: int, top_argb: int, bottom_argb: int) -> None:
     """``fillGradient`` over the whole screen (in-game menu darkening, death tint)."""
@@ -99,8 +117,11 @@ def centred_title(pixels: np.ndarray, font: BitmapFont, text: str, y: int, scale
 def option_label(lang: Mapping[str, str], name_key: str, value: str, kind: str = "generic") -> str:
     """``Name: value`` as the client formats option buttons (generic / percent / percent_add)."""
     name = lang[name_key]
-    tmpl = {"generic": "options.generic_value", "percent": "options.percent_value", "percent_add": "options.percent_add_value"}[kind]
-    return lang[tmpl].replace("%%", "\x00").replace("%s", name, 1).replace("%s", value, 1).replace("\x00", "%")
+    tmpl_key = {"generic": "options.generic_value", "percent": "options.percent_value", "percent_add": "options.percent_add_value"}[kind]
+    tmpl = lang.get(tmpl_key)
+    if tmpl is None:  # the 1.16.1 table has no value templates: the client appends ": " and the value
+        return f"{name}: {value}" + ("%" if kind != "generic" else "")
+    return tmpl.replace("%%", "\x00").replace("%s", name, 1).replace("%s", value, 1).replace("\x00", "%")
 
 
 # -- menus ------------------------------------------------------------------------------------------------------------
@@ -165,15 +186,51 @@ def render_f3esc(pixels: np.ndarray, font: BitmapFont, lang: Mapping[str, str], 
     centred_title(pixels, font, lang[menu.title_key], menu.title_y, scale)
 
 
-def render_death(pixels: np.ndarray, assets: SyntheticHudAssets, font: BitmapFont, lang: Mapping[str, str], scale: int, message: str | None, *, buttons_active: bool = True, gui: GuiLayout = GUI) -> None:
+def render_death(pixels: np.ndarray, assets: SyntheticHudAssets, font: BitmapFont, lang: Mapping[str, str], scale: int, message: str | None, *, buttons_active: bool = True, hovered: str | None = None, gui: GuiLayout = GUI) -> None:
     from ..overlay.synth import render_death_screen
 
     render_death_screen(pixels, font, scale, lang["deathScreen.title"], message)
-    render_menu(pixels, assets, font, lang, "death", scale, gui=gui, background="none", inactive=() if buttons_active else ("death.respawn", "death.title_screen"))
+    render_menu(pixels, assets, font, lang, "death", scale, gui=gui, background="none", inactive=() if buttons_active else ("death.respawn", "death.title_screen"), hovered=hovered)
 
 
-def render_title_screen(pixels: np.ndarray, assets: SyntheticHudAssets, font: BitmapFont, lang: Mapping[str, str], scale: int, gui: GuiLayout = GUI) -> None:
-    render_menu(pixels, assets, font, lang, "title", scale, gui=gui, background="none")
+def render_title_screen(pixels: np.ndarray, assets: SyntheticHudAssets, font: BitmapFont, lang: Mapping[str, str], scale: int, gui: GuiLayout = GUI, *, hovered: str | None = None) -> None:
+    render_menu(pixels, assets, font, lang, "title", scale, gui=gui, background="none", hovered=hovered)
+
+
+def draw_text_field(pixels: np.ndarray, x: int, y: int, w: int, h: int, scale: int, *, focused: bool = True) -> None:
+    """A ``TextFieldWidget``: a one-unit frame (white when focused, 0xA0A0A0 otherwise), black inside."""
+    edge = (255, 255, 255) if focused else (0xA0, 0xA0, 0xA0)
+    fill(pixels, x - 1, y - 1, x + w + 1, y + h + 1, edge, scale=scale)
+    fill(pixels, x, y, x + w, y + h, (0, 0, 0), scale=scale)
+
+
+def render_select_world(pixels: np.ndarray, assets: SyntheticHudAssets, font: BitmapFont, lang: Mapping[str, str], scale: int, *, selected: bool = False, hovered: str | None = None, gui: GuiLayout = GUI) -> None:
+    """The world list (``SelectWorldScreen``): dirt background, title, a focused search field, one
+    world entry, and the six buttons (four of them inactive until a world is selected)."""
+    h, w = pixels.shape[:2]
+    sw, sh = scaled_size(w, h, scale)
+    dirt_background(pixels, scale)
+    fill(pixels, 0, 32, sw, sh - 64, (20, 16, 12), scale=scale)  # the darker list area
+    draw_text_field(pixels, sw // 2 - 100, 22, 200, 20, scale)
+    draw_text(pixels, font, "World 1", sw // 2 - 76, 36, scale=scale, rgb=(255, 255, 255), shadow=True)
+    off = () if selected else ("select_world.play_selected", "select_world.edit", "select_world.delete", "select_world.recreate")
+    render_menu(pixels, assets, font, lang, "select_world", scale, gui=gui, background="none", inactive=off, hovered=hovered)
+
+
+def render_create_world(pixels: np.ndarray, assets: SyntheticHudAssets, font: BitmapFont, lang: Mapping[str, str], scale: int, *, cheats: bool = False, gui: GuiLayout = GUI) -> None:
+    """``CreateWorldScreen`` (main page): title, the world-name field and the option buttons
+    (``"Game Mode: Survival"``; ``"Allow Cheats: OFF"`` is the key's own text, which ends in a
+    colon, plus the value)."""
+    h, w = pixels.shape[:2]
+    sw, _ = scaled_size(w, h, scale)
+    dirt_background(pixels, scale)
+    labels = {
+        "create_world.game_mode": option_label(lang, "selectWorld.gameMode", lang["selectWorld.gameMode.survival"]),
+        "create_world.difficulty": option_label(lang, "options.difficulty", lang["options.difficulty.normal"]),
+        "create_world.allow_cheats": f"{lang['selectWorld.allowCommands']} {lang['options.on' if cheats else 'options.off']}",
+    }
+    draw_text_field(pixels, sw // 2 - 100, 60, 200, 20, scale, focused=True)
+    render_menu(pixels, assets, font, lang, "create_world", scale, gui=gui, background="none", labels=labels)
 
 
 def render_options(pixels: np.ndarray, assets: SyntheticHudAssets, font: BitmapFont, lang: Mapping[str, str], scale: int, *, fov: str, difficulty_key: str = "options.difficulty.easy", background: str = "world", realms_on: bool = True) -> None:
@@ -257,12 +314,14 @@ def render_container(
     cursor: tuple[Stack, tuple[int, int]] | None = None,
     tooltip: Sequence[str] | None = None,
     durability: Mapping[int, float] | None = None,
+    empty_sprites: bool = True,
 ) -> tuple[int, int]:
     """Draw a container screen; returns the container's top-left (GUI units).
 
     ``recipes`` (item, craftable, multiple) opens the recipe book; ``effects`` (effect key,
     duration text) shifts the inventory as active effects do; ``cursor`` is (stack or None,
-    mouse position in GUI units).
+    mouse position in GUI units). Empty armour / offhand slots show their silhouette sprite
+    (``SlotGeom.empty_sprite``) as the client draws it, unless ``empty_sprites`` is False.
     """
     layout = gui.container(screen)
     assert layout is not None
@@ -282,6 +341,10 @@ def render_container(
         fill(pixels, ox + 26, oy + 8, ox + 77, oy + 78, (0, 0, 0), scale=scale)  # player model area
     for sl in layout.slots:
         draw_slot_frame(pixels, ox + sl.x, oy + sl.y, scale, style, big=sl.big)
+        if empty_sprites and sl.empty_sprite is not None and normalise_stack((contents or {}).get(sl.id)) is None:
+            tex = assets.texture(sl.empty_sprite)
+            if tex is not None:
+                blit(pixels, tex, ox + sl.x, oy + sl.y, scale)
     title = lang.get(layout.title_key)
     if title:
         tx = ox + (layout.title_x if layout.title_x is not None else (layout.bg_w - font.text_width(title)) // 2)
@@ -298,7 +361,7 @@ def render_container(
         if s is None or sl is None:
             continue
         x, y = ox + sl.x, oy + sl.y
-        draw_item(pixels, icon_for(library, s[0], s[2]).rgba, x, y, scale)
+        draw_item(pixels, icon_for(library, s[0], s[2]), x, y, scale)
         draw_stack_overlay(pixels, font, x, y, scale, s[1], durability.get(slot_id))
     if hovered is not None:
         sl = layout.slot(hovered)
@@ -316,7 +379,7 @@ def render_container(
         stack, (mx, my) = cursor
         s = normalise_stack(stack)
         if s is not None:
-            draw_item(pixels, icon_for(library, s[0], s[2]).rgba, mx - 8, my - 8, scale)
+            draw_item(pixels, icon_for(library, s[0], s[2]), mx - 8, my - 8, scale)
             draw_stack_overlay(pixels, font, mx - 8, my - 8, scale, s[1])
         if tooltip:
             tw = max(font.text_width(t) for t in tooltip)
@@ -341,10 +404,10 @@ def _render_recipe_book(pixels: np.ndarray, assets: SyntheticHudAssets, library:
         blit(pixels, sprite(assets, ref), x, y, scale)
         it = item if ":" in item else f"minecraft:{item}"
         if multiple:
-            draw_item(pixels, icon_for(library, it).rgba, x + rb.icon_inset, y + rb.icon_inset, scale)
-            draw_item(pixels, icon_for(library, it).rgba, x + rb.icon_inset - 1, y + rb.icon_inset - 1, scale)
+            draw_item(pixels, icon_for(library, it), x + rb.icon_inset, y + rb.icon_inset, scale)
+            draw_item(pixels, icon_for(library, it), x + rb.icon_inset - 1, y + rb.icon_inset - 1, scale)
         else:
-            draw_item(pixels, icon_for(library, it).rgba, x + rb.icon_inset, y + rb.icon_inset, scale)
+            draw_item(pixels, icon_for(library, it), x + rb.icon_inset, y + rb.icon_inset, scale)
     if page is not None:
         text = f"{page[0]}/{page[1]}"
         cx, ty = rb.page_text

@@ -77,6 +77,14 @@ class PynputHotkeyListener:
         self._listener = keyboard.GlobalHotKeys({hotkey: callback})
         self._listener.daemon = True
         self._listener.start()
+        # Block until the listener thread is ready. On macOS it reads the keyboard layout through the
+        # Text Input Sources API (pynput keycode_context) before it marks itself ready, and Quartz
+        # CGEventCreateKeyboardEvent calls the same API on the injecting thread: HIToolbox aborts the
+        # whole process (SIGABRT, "TIS/TSM API is being called in two threads concurrently") when the
+        # first injected key races the listener start-up. Observed live 2026-10-06 (Python crash report).
+        wait = getattr(self._listener, "wait", None)
+        if callable(wait):
+            wait()
 
     def stop(self) -> None:
         if self._listener is not None:

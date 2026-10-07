@@ -142,6 +142,8 @@ def probe_points(start: tuple[float, float], quadrants: list[Quadrant], step: fl
     The first point is the start itself (a probe at the portal). Returns (quadrant name, point).
     """
     pts: list[tuple[str, tuple[float, float]]] = [("start", (float(start[0]), float(start[1])))]
+    if len(pts) >= max_points:
+        return pts
     cur = (float(start[0]), float(start[1]))
     for q in quadrants:
         tx, tz = q.centre
@@ -227,10 +229,36 @@ def _ring(cells: Iterable[BlockPos], interior_cols: set[tuple[int, int]], exclud
     return out
 
 
-def two_cell_plan(front: BlockPos, forward: Heading, back_side: Literal["back", "right", "left"], opening: Literal["window", "doorway", "none"]) -> StructurePlan:
+def _corners(cells: Iterable[BlockPos], interior_cols: set[tuple[int, int]], exclude: set[BlockPos], ring: list[BlockPos]) -> list[BlockPos]:
+    """The diagonal neighbours of ``cells`` that are neither interior nor in ``ring``."""
+    out: list[BlockPos] = []
+    for c in cells:
+        for dx, dz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            n = c.offset(dx, 0, dz)
+            if (n.x, n.z) in interior_cols or n in exclude or n in ring or n in out:
+                continue
+            out.append(n)
+    return out
+
+
+def two_cell_plan(
+    front: BlockPos,
+    forward: Heading,
+    back_side: Literal["back", "right", "left"],
+    opening: Literal["window", "doorway", "none"],
+    *,
+    corners: bool = False,
+    floor: bool = False,
+) -> StructurePlan:
     """A 2-high, roofed cell of two columns: ``front`` (with the opening toward ``forward``) and a
     second column behind it or beside it. Used for the barter booth (head-height window) and the
     enderman cell (1x2 doorway).
+
+    ``corners`` also fills the diagonal corner cells of the wall ring, so no mob can stand
+    diagonally next to an interior column (melee reach is measured centre to centre and mobs hit
+    across block corners, MC-2310); the enderman cell uses it. ``floor`` also lists the two floor
+    cells under the columns as wall cells (verified and repaired with the rest: a ghast fireball
+    can blow the floor out).
 
     The roof is seeded from a pillar block placed in the front column (the second column is the
     step-down cell); the pillar block is broken again at the end.
@@ -238,7 +266,6 @@ def two_cell_plan(front: BlockPos, forward: Heading, back_side: Literal["back", 
     fr = Frame(front, forward)
     second = {"back": fr.at(-1, 0), "right": fr.at(0, 1), "left": fr.at(0, -1)}[back_side]
     cols = {(front.x, front.z), (second.x, second.z)}
-    y = front.y
     level0 = [front, second]
     level1 = [c.offset(0, 1, 0) for c in level0]
     opening_cells: list[BlockPos] = []
@@ -246,7 +273,13 @@ def two_cell_plan(front: BlockPos, forward: Heading, back_side: Literal["back", 
         opening_cells = [fr.at(1, 0, 1)]
     elif opening == "doorway":
         opening_cells = [fr.at(1, 0, 0), fr.at(1, 0, 1)]
-    walls = [c for c in _ring(level0, cols, set()) if c not in opening_cells] + [c for c in _ring(level1, cols, set()) if c not in opening_cells]
+    ring0 = _ring(level0, cols, set())
+    ring1 = _ring(level1, cols, set())
+    walls = [c for c in ring0 if c not in opening_cells] + [c for c in ring1 if c not in opening_cells]
+    if corners:
+        walls += _corners(level0, cols, set(opening_cells), ring0) + _corners(level1, cols, set(opening_cells), ring1)
+    if floor:
+        walls += [front.offset(0, -1, 0), second.offset(0, -1, 0)]
     walls.sort(key=lambda c: (c.y, -(abs(c.x - front.x) + abs(c.z - front.z) + abs(c.x - second.x) + abs(c.z - second.z)), c.x, c.z))
     roof = [front.offset(0, 2, 0), second.offset(0, 2, 0)]
     crowns = [c.offset(0, 1, 0) for c in _ring(level1, cols, set()) if c not in opening_cells]
@@ -451,6 +484,46 @@ def doorway_cells(face: list[BlockPos], feet: BlockPos) -> list[BlockPos]:
     return col[:2]
 
 
+def _segment_distance(c: Vec3, a: Vec3, b: Vec3) -> float:
+    """Horizontal distance from ``c`` to the segment ``a``-``b``."""
+    ax, az, bx, bz = a.x, a.z, b.x, b.z
+    dx, dz = bx - ax, bz - az
+    L2 = dx * dx + dz * dz
+    t = 0.0 if L2 <= 1e-12 else max(0.0, min(1.0, ((c.x - ax) * dx + (c.z - az) * dz) / L2))
+    return math.hypot(c.x - (ax + dx * t), c.z - (az + dz * t))
+
+
+def outside_route(start: Vec3, goal: Vec3, centre: Vec3 | None, radius: float, *, step_deg: float = 30.0) -> list[Vec3]:
+    """Waypoints from ``start`` to ``goal`` that reach the goal from outside a structure centred on
+    ``centre`` (the Bridge chalice is approached from its own side, never across the bastion).
+
+    The straight line is kept when it never comes nearer the centre than the goal itself. Otherwise
+    the route goes out to a ring of radius ``max(radius, goal distance + 2)`` round the centre,
+    along the ring (the shorter way, ``step_deg`` per waypoint) to the goal's bearing, and straight
+    in to the goal. Without a centre: the goal alone. Heights are the goal's."""
+    if centre is None:
+        return [goal]
+    rg = goal.horizontal_distance(centre)
+    if _segment_distance(centre, start, goal) >= rg - 0.5:
+        return [goal]
+    rr = max(radius, rg + 2.0)
+    a0 = math.atan2(start.z - centre.z, start.x - centre.x)
+    a1 = math.atan2(goal.z - centre.z, goal.x - centre.x)
+    delta = math.radians(wrap_degrees(math.degrees(a1 - a0)))
+
+    def ring(a: float) -> Vec3:
+        return Vec3(centre.x + rr * math.cos(a), goal.y, centre.z + rr * math.sin(a))
+
+    pts: list[Vec3] = []
+    if start.horizontal_distance(centre) < rr - 0.5:
+        pts.append(ring(a0))
+    n = max(1, int(math.ceil(abs(math.degrees(delta)) / step_deg)))
+    for i in range(1, n + 1):
+        pts.append(ring(a0 + delta * i / n))
+    pts.append(goal)
+    return pts
+
+
 __all__ = [
     "Axis",
     "BunkerPlan",
@@ -463,6 +536,7 @@ __all__ = [
     "doorway_cells",
     "heading_toward",
     "manhattan_legs",
+    "outside_route",
     "portal_axis",
     "portal_faces",
     "probe_points",

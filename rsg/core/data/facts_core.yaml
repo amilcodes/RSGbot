@@ -1129,3 +1129,251 @@ facts:
     source_url: https://minecraft.wiki/w/Bartering
     status: rejected
     notes: Matches no version; most likely a language model misreading a table. 1.16.1 is 20/423 (1.16.2+ is 10/459).
+
+  # ---------------------------------------------------------------------------------
+  # Hostile mobs heard but not seen: threat response (survival.threat_response, the
+  # alarm.hostile.* subtitle alarms). Numbers from research_notes "Survival mechanics and
+  # safety rules" sections 4 and 5 (minecraft.wiki pages cited per fact).
+  # ---------------------------------------------------------------------------------
+  - id: zombie.damage_easy
+    title: Zombie, husk, zombie villager and drowned melee damage on Easy
+    value: 2.5
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Zombie
+    extra_sources: ["https://minecraft.wiki/w/Damage/Mobs"]
+    status: cited
+  - id: zombie.follow_range_blocks
+    title: Zombies pursue a seen player from this far (walking away does not shake them)
+    value: 35
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Zombie
+    status: cited
+    safety_relevant: true
+  - id: mob.detection_range_blocks
+    title: Most hostile mobs become aware of a player within this distance
+    value: 16
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Mob
+    status: cited
+  - id: sneak.detection_fraction
+    title: Sneaking shrinks hostile detection to this fraction of the usual range
+    value: 0.8
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Sneaking
+    status: cited
+  - id: skeleton.ranged
+    title: Skeleton shooting range, shot interval on Easy/Normal, and the distance inside which it backs off
+    value: {range_blocks: 15, shot_interval_s: 3, backs_off_within_blocks: 4}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Skeleton
+    status: cited
+    safety_relevant: true
+  - id: skeleton.arrow_damage_easy
+    title: Skeleton arrow damage band on Easy (Normal band 3-5 while projectile scaling is unverified, V03)
+    value: [2, 4]
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Skeleton
+    status: untested
+    conservative_value: [3, 5]
+    safety_relevant: true
+    notes: Budget the Normal band until damage.projectiles_scaled_by_easy is validated (V03).
+  - id: spider.stats
+    title: Spider health, Easy damage, hitbox width, and the light level at or below which it is hostile
+    value: {health: 16, damage_easy: 2, width_blocks: 1.4, hostile_max_light: 11}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Spider
+    status: cited
+  - id: spider.climbs_walls
+    title: Spiders climb any wall (not undersides) and detect the player through blocks
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Spider
+    status: cited
+    safety_relevant: true
+  - id: hoglin.stats
+    title: Hoglin health, Easy damage band, attack reach and hitbox width (cannot enter a 1-wide gap)
+    value: {health: 40, damage_easy: [2.5, 5], reach_blocks: 1.9, width_blocks: 1.4, attack_range_blocks: 16}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Hoglin
+    status: cited
+    safety_relevant: true
+  - id: hoglin.launches_through_shield
+    title: A hoglin hit flings the target upward even through a raised shield
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Hoglin
+    status: cited
+    safety_relevant: true
+  - id: magma_cube.stats
+    title: Magma cube Easy contact damage and health by size (large, medium, small)
+    value: {damage_easy: {large: 4, medium: 3, small: 2.5}, health: {large: 16, medium: 4, small: 1}}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Magma_Cube
+    status: cited
+  - id: magma_cube.no_pathfinding
+    title: Magma cubes do not pathfind (a wall stops them; they jump over low ones)
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Magma_Cube
+    status: cited
+  - id: wither_skeleton.damage_easy
+    title: Wither skeleton sword damage on Easy (plus Wither I for 10 s on every difficulty)
+    value: {hit: 5, wither_s: 10}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Wither_Skeleton
+    status: cited
+    safety_relevant: true
+  - id: piglin.anger_s
+    title: Seconds an angered piglin stays angry
+    value: 30
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Piglin
+    status: cited
+    safety_relevant: true
+  - id: zombified_piglin.forgive_s
+    title: Zombified piglins forgive the player after this many seconds without range or line of sight
+    value: [20, 55]
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Zombified_Piglin
+    status: cited
+    safety_relevant: true
+  - id: witch.ranged
+    title: Witch throwing range and interval; its potions cannot be blocked by a shield
+    value: {range_blocks: 10, throw_interval_s: 3, shield_blocks: false}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Witch
+    extra_sources: ["https://minecraft.wiki/w/Shield"]
+    status: cited
+    safety_relevant: true
+  - id: drowned.trident
+    title: Trident-holding drowned throw range and interval
+    value: {range_blocks: 20, throw_interval_s: 1.5}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Drowned
+    status: cited
+  - id: silverfish.call_for_help_box
+    title: A damaged silverfish that survives wakes silverfish in infested blocks within this box (x, y, z)
+    value: [21, 11, 21]
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Silverfish
+    status: cited
+    safety_relevant: true
+  - id: damage.immunity_ticks
+    title: Ticks of damage immunity after a hit (an equal or weaker hit in the window does nothing)
+    value: 10
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Damage
+    status: cited
+  - id: axe.iron.damage
+    title: Iron axe damage per full-cooldown swing
+    value: 9
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Axe
+    status: cited
+  - id: axe.iron.cooldown_s
+    title: Iron axe full attack cooldown
+    value: 1.11
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Axe
+    status: cited
+  - id: creeper.fuse_cancel_on_los_break
+    title: A creeper's fuse stops when line of sight to the player is broken
+    value: true
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Creeper
+    status: cited
+    safety_relevant: true
+  - id: creeper.fall_fuse_shortening
+    title: A creeper that falls has its fuse shortened by fall distance x 1.5 ticks
+    value: "fall_distance * 1.5"
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Creeper
+    status: cited
+    safety_relevant: true
+  - id: pillar.melee_safe_height_blocks
+    title: Pillar height (blocks under the feet) that melee mobs cannot reach (zombie, piglin, hoglin; never spiders)
+    value: null
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Tutorial:Combat
+    extra_sources: ["https://minecraft.wiki/w/Tutorial:Nether_survival"]
+    status: conflicting
+    candidates: [2, 3]
+    conservative_value: 3
+    safety_relevant: true
+    notes: Tutorial pages say 2 for hoglins and 3 for piglins; community lore, not a measured number. Spiders climb any pillar. Validation request V24.
+  - id: axe.use_passes_to_offhand
+    title: Holding use with an axe in the main hand raises an offhand shield (the axe has no use action of its own except stripping)
+    value: null
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Shield
+    status: untested
+    conservative_value: true
+    safety_relevant: true
+    notes: "If wrong, holding use with the axe does nothing, which is no worse than lowering the shield to swap items (a swap restarts the axe cooldown, leaving the player unshielded anyway); the threat table never relies on the block. Strippable targets and guarded blocks are refused. Validation request V23."
+  - id: shield.no_attack_while_blocking
+    title: Attacking while the shield is raised does nothing until use is released
+    value: null
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Shield
+    status: untested
+    conservative_value: true
+    safety_relevant: true
+    notes: Conservative branch releases use one tick before each swing and raises it again after. Validation request V23.
+  - id: subtitles.display_s
+    title: Seconds a subtitle entry stays on screen (wall clock; it keeps ageing while the game is paused)
+    value: 3
+    unit: s
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Subtitles
+    status: untested
+    conservative_value: 3
+    safety_relevant: true
+    notes: Whether entries age behind the Esc pause is unverified (conservative yes). Validation request V22.
+  - id: subtitles.arrow_geometry
+    title: When a subtitle shows no side arrow (sound within this half-angle of the look direction)
+    value: {no_arrow_front_half_angle_deg: 60, behind_has_arrow: true}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Subtitles
+    status: untested
+    conservative_value: union
+    safety_relevant: true
+    notes: "union: treat no arrow as ahead or behind and an arrow as anything from 30 deg off the axis to straight behind (both models). Validation request V22."
+  - id: sound.hearing_range_blocks
+    title: Distance at which an ordinary mob sound (volume 1) is heard and subtitled
+    value: 16
+    unit: blocks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Sound
+    status: untested
+    conservative_value: 16
+    safety_relevant: true
+    notes: A heard mob may be behind walls; absence of a subtitle is not absence of the mob. Validation request V25.
+  - id: mob.health
+    title: Full health of the hostile mobs the threat response may fight (HP)
+    value: {zombie: 20, husk: 20, zombie_villager: 20, drowned: 20, skeleton: 20, stray: 20, witch: 26, slime_large: 16}
+    unit: hp
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Damage/Mobs
+    extra_sources: ["https://minecraft.wiki/w/Zombie", "https://minecraft.wiki/w/Skeleton", "https://minecraft.wiki/w/Witch", "https://minecraft.wiki/w/Slime"]
+    status: cited
+  - id: daycycle.surface_spawn_end_tick
+    title: Day-time tick after which monsters no longer spawn on the surface (clear weather, dawn)
+    value: 23000
+    unit: ticks
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Daylight_cycle
+    status: untested
+    conservative_value: 24000
+    safety_relevant: true
+    notes: Used to tell night from day for staying sealed in; the conservative branch treats the night as lasting to the end of the day cycle.

@@ -115,8 +115,8 @@ def build_state_parts(
         request_timeout_s=tuning.request_timeout_s, snapshot_rate_hz=tuning.snapshot_rate_hz,
     )
     if subtitles is None and settings.paths.client_jar_path is not None:
-        jar = settings.paths.client_jar_path
-        subtitles = lambda: SubtitleCatalog.from_jar(jar)  # noqa: E731 - lazily read the user's jar
+        jar, assets_dir = settings.paths.client_jar_path, settings.paths.launcher_assets_dir
+        subtitles = lambda: SubtitleCatalog.from_jar(jar, assets_dir)  # noqa: E731 - lazily read the user's jar
     hub = SnapshotHub(client, facts=facts, tuning=tuning, geometry=geometry, subtitles=subtitles)
     actuator = StateActuator(client, geometry, request_timeout_s=tuning.request_timeout_s, spawn_timeout_s=tuning.spawn_timeout_s)
     return StateParts(client, actuator, hub, build_state_sources(hub), geometry, facts, tuning, freeze)

@@ -28,7 +28,7 @@ SILVERFISH = "entity.minecraft.silverfish"
 async def wait_cooldown(run: EndgameRun, *, max_ticks: int = 40, abort: "Callable[[Snapshot], bool] | None" = None) -> Snapshot | None:
     """Wait until the HUD attack-cooldown indicator reads full (or unknown after the stone-axe
     cooldown fact has passed). ``abort(snapshot)`` returning True stops the wait (None)."""
-    need = run.efacts.axe_cooldown_s * 20.0
+    need = run.efacts.axe_cooldown_ticks
     waited = 0
     while True:
         s = await run.snap(HUD, ObsChannel.DETECTIONS)

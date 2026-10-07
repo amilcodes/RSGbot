@@ -210,6 +210,20 @@ def cell_feet_center(cell: BlockPos) -> Vec3:
     return Vec3(cell.x + 0.5, float(cell.y), cell.z + 0.5)
 
 
+COLUMN_FIT_MARGIN = 0.05
+"""Blocks the hitbox keeps inside the cell's column under :func:`column_fit_tol`."""
+
+
+def column_fit_tol(width: float, margin: float = COLUMN_FIT_MARGIN) -> float:
+    """Arrival tolerance around a cell's centre that keeps the whole hitbox (``width`` wide)
+    inside that cell's column. A walk that steps off a support INTO a column (off a pillar, down
+    a water column) must use it: with a looser tolerance the walk can stop with the hitbox still
+    over the support's edge, so the player stays up (or lands beside the water). The continuous
+    gait (2026-10-06) brakes on the goal instead of gliding past it, which made the old 0.3-0.4
+    tolerances leave the player standing on pillar tops (2026-10-07, DECISIONS)."""
+    return max(0.0, 0.5 - width / 2.0 - margin)
+
+
 def horizontal_distance(a: Vec3, b: Vec3) -> float:
     return math.hypot(a.x - b.x, a.z - b.z)
 

@@ -45,7 +45,10 @@ public final class CrystalMeleeExperiment extends StagedExperiment {
                     r.lab.platform(world, origin, 10, 8, Blocks.OBSIDIAN.getDefaultState());
                     BlockPos pedestal = origin.add((int) Math.round(gap), 0, 0);
                     r.lab.set(world, pedestal, Blocks.OBSIDIAN.getDefaultState());
-                    if (stance.equals("behind_block")) r.lab.set(world, origin.add(1, 0, 0), Blocks.OBSIDIAN.getDefaultState());
+                    if (stance.equals("behind_block")) { // a 2-high wall: a feet-level block alone is below the blast's sight lines
+                        r.lab.set(world, origin.add(1, 0, 0), Blocks.OBSIDIAN.getDefaultState());
+                        r.lab.set(world, origin.add(1, 1, 0), Blocks.OBSIDIAN.getDefaultState());
+                    }
                     Vec3d cpos = new Vec3d(pedestal.getX() + 0.5, pedestal.getY() + 1, pedestal.getZ() + 0.5);
                     crystal[0] = r.lab.spawn(world, EntityType.END_CRYSTAL, cpos, 0.0F, c -> c.setShowBottom(false));
                     ServerPlayerEntity p = r.lab.requirePlayer();

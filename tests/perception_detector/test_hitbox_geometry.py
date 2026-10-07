@@ -22,6 +22,7 @@ from rsg.perception.vision.hints import (
     META_EXCLUDE,
     META_FACING,
     META_FOV,
+    META_HITBOXES,
     StaticHints,
     ViewHints,
 )
@@ -40,8 +41,9 @@ END_CANDS = [HitboxCandidate("enderman", True), HitboxCandidate("end_crystal", F
 ENTITY_FAMILY = ("entity.minecraft.", "hitbox.entity")
 
 
-def _detect(img, cam, facing, facts, cands, keep=None, crosshair=None, **kw):
-    scan = HitboxExtractor().extract(img, keep, crosshair=crosshair)
+def _detect(img, cam, facing, facts, cands, keep=None, crosshair=None, hitboxes_on=True, **kw):
+    # these scenes test geometry with F3+B known to be on (the body toggled it)
+    scan = HitboxExtractor().extract(img, keep, crosshair=crosshair, hitboxes_on=hitboxes_on)
     return scan, hitbox_detections(scan, HitboxClassifier(EntitySizeTable(facts)), cands, cam, facing, **kw)
 
 
@@ -54,7 +56,7 @@ def _source(facts: FactBase) -> DetectionSource:
 
 
 def _frame(img: np.ndarray, facing: Facing, frame_id: int = 1, **meta) -> Frame:
-    m = {META_FOV: 70.0, META_FACING: facing, META_DIMENSION: Dimension.END, **meta}
+    m = {META_FOV: 70.0, META_FACING: facing, META_DIMENSION: Dimension.END, META_HITBOXES: True, **meta}
     return syn.make_frame(img, frame_id, meta=m)
 
 
@@ -241,7 +243,7 @@ def test_standing_inside_a_breath_cloud_reads_distance_zero(pitch: float, facts:
     facing = Facing(0.0, pitch)
     img = syn.noise_background(720, 1280, seed=14)
     cloud = AABB(Vec3(-3.0, 64.0, -3.0), Vec3(3.0, 64.5, 3.0))  # the player stands in the middle
-    syn.draw_aabb(img, cam70, EYE, facing, cloud, syn.WHITE, 2)
+    syn.draw_box_hitbox(img, cam70, EYE, facing, cloud)
     _, hd = _detect(img, cam70, facing, facts, END_CANDS, flat_cls="hazard.dragon_breath", eye_height=1.27)
     assert hd.flat, [(d.cls, d.tags) for d in hd.all()]
     assert all(d.distance_est is not None and d.distance_est <= 1.0 for d in hd.flat)

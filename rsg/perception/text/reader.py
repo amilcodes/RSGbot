@@ -74,13 +74,15 @@ class TextReader:
     def __init__(self, font: BitmapFont, *, max_alternatives: int = 4) -> None:
         self.font = font
         self.max_alternatives = max_alternatives
-        self._decoders: dict[str | None, LineDecoder] = {}
+        self._decoders: dict[tuple[str | None, bool], LineDecoder] = {}
 
-    def decoder(self, charset: Iterable[str] | None = None) -> LineDecoder:
-        key = None if charset is None else "".join(sorted(set(charset)))
+    def decoder(self, charset: Iterable[str] | None = None, *, bold: bool = False) -> LineDecoder:
+        """Cached decoder for ``charset``; ``bold`` adds bold glyph variants (chat formatting)."""
+        cs = None if charset is None else "".join(sorted(set(charset)))
+        key = (cs, bold)
         dec = self._decoders.get(key)
         if dec is None:
-            dec = LineDecoder(self.font, key, max_alternatives=self.max_alternatives)
+            dec = LineDecoder(self.font, cs, max_alternatives=self.max_alternatives, bold=bold)
             self._decoders[key] = dec
         return dec
 
@@ -121,9 +123,10 @@ class TextReader:
         approximate: bool = True,
         free_gaps: bool = False,
         stats: bool = True,
+        bold: bool = False,
     ) -> LineRead:
         """Decode columns ``[c0, c1)`` of a sampled band (``starts`` are absolute columns)."""
-        dec = self.decoder(charset)
+        dec = self.decoder(charset, bold=bold)
         codes = sample.codes[c0:c1]
         rel = None if starts is None else [s - c0 for s in starts]
         decoded = dec.decode(codes, rel, approximate=approximate, free_gaps=free_gaps)

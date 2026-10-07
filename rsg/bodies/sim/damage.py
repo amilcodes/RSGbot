@@ -280,8 +280,10 @@ def explode(
     radius = 2.0 * power
     dealt: dict[str, float] = {}
     pl = world.player
+    player_distance: float | None = None
     if pl.alive and pl.dim is dim:
         d = math.dist((pl.x, pl.y, pl.z), center)
+        player_distance = round(d, 3)
         if d < radius:
             ex = exposure(world, dim, center, pl.box())
             raw = world.rules.explosion_raw(power, d, ex)
@@ -333,5 +335,5 @@ def explode(
             if store.get(bx, by, bz) == reg.AIR and reg.SOLID[store.get(bx, by - 1, bz)] and rng.random() < fc:
                 store.set(bx, by, bz, reg.FIRE)
     world.play_sound("subtitles.entity.generic.explode", dim, center)
-    world.record("explosion", source=source, power=power, center=tuple(round(c, 2) for c in center), destroyed=len(destroyed), dealt=dealt)
+    world.record("explosion", source=source, power=power, center=tuple(round(c, 2) for c in center), destroyed=len(destroyed), dealt=dealt, player_distance=player_distance)
     return {"destroyed": destroyed, "dealt": dealt}

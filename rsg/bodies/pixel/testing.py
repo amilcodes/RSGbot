@@ -66,6 +66,21 @@ class SyntheticKit:
         assets = SyntheticHudAssets(seed=seed)
         return cls(assets=assets, font=assets.font(), lang=assets.lang(), library=make_library(assets))
 
+    def fast_path(self) -> Any:
+        """The motor fast path (real F3, HUD and death readers pinned to GUI scale 1) over the synthetic assets."""
+        from rsg.perception.calibration.store import CalibrationRecord
+        from rsg.perception.fast import MotorFastPath, pinned_gui_record
+        from rsg.perception.hud.source import HudSource
+        from rsg.perception.overlay.death import DeathSource
+        from rsg.perception.overlay.geometry import GeometryState
+
+        lex = LangLexicon(self.lang)
+        rec = pinned_gui_record(CalibrationRecord.default())
+        geo = GeometryState()
+        octx = OverlayContext(self.font, rec, lexicon=lex, geometry=geo)
+        hctx = HudGuiContext(self.font, self.assets, lexicon=lex, library=self.library, calibration=rec, geometry=geo)
+        return MotorFastPath([F3Source(octx), HudSource(hctx), DeathSource(octx)])
+
     def sources(self) -> list[ObservationSource]:
         """The real F3 and SCREEN sources over the synthetic assets."""
         lex = LangLexicon(self.lang)
@@ -93,6 +108,7 @@ class FakeClient:
     cursor_pt: tuple[float, float] | None = None
     keys_down: set[str] = field(default_factory=set)
     recipes: list[tuple[str, bool, bool]] | None = None  # recipe book open on the inventory: (item, craftable, multiple)
+    contents: dict[int, Any] = field(default_factory=dict)  # inventory screen slots (synthetic Stack tuples), e.g. {0: ("stick", 4)} = a crafting result
     log: list[str] = field(default_factory=list)
     _f3_combo: bool = False
     _base: np.ndarray | None = None
@@ -177,7 +193,7 @@ class FakeClient:
         elif self.screen == "pause_f3esc":
             gs.render_f3esc(px, k.font, k.lang, self.scale)
         elif self.screen == "inventory":
-            gs.render_container(px, k.assets, k.library, k.font, k.lang, ScreenType.INVENTORY, self.scale, {}, recipes=self.recipes)
+            gs.render_container(px, k.assets, k.library, k.font, k.lang, ScreenType.INVENTORY, self.scale, dict(self.contents), recipes=self.recipes)
         elif self.screen == "chat":
             gs.render_chat_screen(px, self.scale)
         elif self.screen == "title":
@@ -211,7 +227,7 @@ class FakeRig:
 FAST_FREEZE = FreezeTuning(frame_interval_s=0.03, min_span_ticks=1.0, settle_s=0.0)
 """Freeze test timings for tests (real sleeps, but short)."""
 
-FAST_TUNING = PixelTuning(turn_settle_s=0.0, key_tap_s=0.0, cursor_settle_s=0.0, click_hold_s=0.0, recipe_click_gap_s=0.0, screen_settle_s=0.0)
+FAST_TUNING = PixelTuning(turn_settle_s=0.0, key_tap_s=0.0, key_settle_s=0.0, recipe_output_wait_s=0.05, cursor_settle_s=0.0, click_hold_s=0.0, recipe_click_gap_s=0.0, screen_settle_s=0.0)
 """Actuator timings for tests (the fake client reacts instantly)."""
 
 

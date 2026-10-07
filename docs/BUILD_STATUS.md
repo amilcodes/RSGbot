@@ -23,7 +23,11 @@ Done means implemented, reviewed through both lenses (correctness/contracts and 
 | skills_endgame | Implementation interrupted. Partial code in `rsg/skills/endgame/` (no `__init__.py` or tests yet) |
 | runner (wiring, CLI, end-to-end simulated campaign) | Not started; it waits for every other module |
 
-## How to resume
+## Update 2026-10-05: resumed by continuation, not by cache
+
+A plain `resumeFromRunId` relaunch was tried and stopped after about 30 seconds, before any file changed: the workflow runtime had changed how it wraps agent prompts, so none of the finished agents' cache keys matched and it began re-implementing finished modules. The prompts themselves were byte-identical. The build was instead continued with a new workflow, `rsg-continue-build` (run `wf_560f4652-43e`), that runs only the unfinished work: the `skills_overworld` fix pass (review findings saved in `docs/build/skills_overworld_review.json`), finishing `skills_nether` and `skills_endgame` from their partial files with review and fix, then the runner, then a full test run. The recipe below is kept for the record.
+
+## How to resume (original recipe)
 
 Resume only works inside the same Claude Code session that ran the build (session `f0df9d3a-d9e0-413e-82ea-690fc0c1405f`). Do not clear or delete that session first.
 

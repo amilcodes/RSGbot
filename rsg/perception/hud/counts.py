@@ -58,10 +58,18 @@ class CountRead:
     text: str | None
     mask: np.ndarray  # bool (16, 16): item-area pixels covered by the verified digits and shadow
     suspicious: bool  # count-like ink present that no candidate explains
+    candidate: str | None = None  # a verified string with white ink to its left (a damaged leading digit, or icon pixels)
+    candidate_mask: np.ndarray | None = None  # item-area pixels of the candidate's digits and shadow
+    residue: np.ndarray | None = None  # item-area white pixels left of the candidate
 
     @staticmethod
     def blank() -> "CountRead":
         return CountRead(None, None, np.zeros((16, 16), bool), False)
+
+    def confirmed(self) -> "CountRead":
+        """The candidate accepted as the count (the caller showed the residue is icon, not digit, ink)."""
+        assert self.candidate is not None and self.candidate_mask is not None
+        return CountRead(int(self.candidate), self.candidate, self.candidate_mask, False)
 
 
 class CountReader:
@@ -133,11 +141,20 @@ class CountReader:
             top = max(len(f[0]) for f in found)
             best = [f for f in found if len(f[0]) == top]
             if len({f[0] for f in best}) > 1:
-                return CountRead(None, None, np.zeros((16, 16), bool), True)  # ambiguous glyph sequence
+                # a glyph whose strokes are a subset of another's ("3" inside "8", "13" inside "18") also
+                # fits: the candidate whose ink covers every other candidate's ink explains the most
+                sup = [f for f in best if all(not (o[1] & ~f[1]).any() for o in best)]
+                if len({f[0] for f in sup}) != 1:
+                    return CountRead(None, None, np.zeros((16, 16), bool), True)  # ambiguous glyph sequence
+                best = sup
             text, ink, sh = best[0]
-            if self._residue_left_of(grid, text):
-                # digit ink left of the string: a damaged leading digit, never a shorter count
-                return CountRead(None, None, np.zeros((16, 16), bool), True)
+            residue = self._residue_left_of(grid, text)
+            if residue.any():
+                # white ink left of the string: a damaged leading digit (never a shorter count) unless the
+                # slot reader shows the icon explains those pixels (light icon pixels over a dark slot)
+                cand = text if int(text) >= 2 else None
+                return CountRead(None, None, np.zeros((16, 16), bool), True, cand,
+                                 self._to_item_mask(ink | sh) if cand else None, self._to_item_mask(residue))
             if int(text) >= 2:
                 return CountRead(int(text), text, self._to_item_mask(ink | sh), False)
         # suspicious: white pixels with a shadow partner one unit down-right
@@ -147,10 +164,15 @@ class CountReader:
         # only inside the item area (neighbouring frames and selection borders are not digits)
         area = np.zeros_like(w)
         area[: 16 - TOP, -REGION_X0 : -REGION_X0 + 16] = True
-        suspicious = int((w & partner & area).sum()) >= 3
-        return CountRead(None, None, np.zeros((16, 16), bool), suspicious)
+        ink = w & partner & area
+        suspicious = int(ink.sum()) >= 3
+        if not suspicious:
+            return CountRead(None, None, np.zeros((16, 16), bool), False)
+        # the ink, for the slot reader to test against the recognised icon (white icon pixels next to
+        # grey ones, e.g. a feather or string, look like a digit fragment)
+        return CountRead(None, None, np.zeros((16, 16), bool), True, residue=self._to_item_mask(ink))
 
-    def _residue_left_of(self, grid: np.ndarray, text: str) -> bool:
+    def _residue_left_of(self, grid: np.ndarray, text: str) -> np.ndarray:
         """White ink with a shadow partner (one unit down-right) in the columns left of ``text``.
 
         Only the area a further digit would occupy is searched (inside the 16 x 16 item area:
@@ -160,14 +182,14 @@ class CountReader:
         width = int(self.font.text_bitmap(text).shape[1])
         x0 = RIGHT_EDGE - width - REGION_X0
         lo = max(-REGION_X0, x0 - self.font.text_width("0") - 1)
-        if x0 <= lo:
-            return False
         w = grid == WHITE
+        if x0 <= lo:
+            return np.zeros_like(w)
         partner = np.zeros_like(w)
         partner[:-1, :-1] = grid[1:, 1:] == SHADOW
         region = np.zeros_like(w)
         region[0 : 16 - TOP, lo:x0] = True
-        return bool((w & partner & region).any())
+        return w & partner & region
 
     @staticmethod
     def _to_item_mask(grid_mask: np.ndarray) -> np.ndarray:

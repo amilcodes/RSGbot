@@ -103,3 +103,14 @@ def test_evidence_keeps_the_readings_provenance():
 def test_fov_extra():
     r = Reading.ok(30.0, provenance=Provenance.PIXEL_GUI, stamp=ST, source="settings")
     assert Snapshot(_obs(extras={FOV_EXTRA_KEY: r})).fov() == 30.0
+
+
+def test_an_empty_targeted_fluid_is_no_fluid():
+    """Live S1 2026-10-06: the 1.16.1 overlay prints 'Targeted Fluid: x, y, z minecraft:empty' for
+    any block; read as a fluid it made every solid cell probe FLUID, so staircase steps were never
+    cleared and stone around the feet was never found."""
+    cell = BlockPos(-193, 63, 63)
+    empty = F3Readout(xyz=Vec3(-192.5, 64.0, 65.5), targeted_block=cell, targeted_block_id="minecraft:grass_block", targeted_fluid=cell, targeted_fluid_id="minecraft:empty")
+    assert Snapshot(_obs(f3=empty)).targeted_fluid is None
+    water = empty.model_copy(update={"targeted_fluid_id": "minecraft:water"})
+    assert Snapshot(_obs(f3=water)).targeted_fluid == (cell, "minecraft:water")

@@ -75,6 +75,9 @@ class SurvivalRun:
         self.deltas: list[LedgerDelta] = []
         self.data: dict[str, Any] = {}
         self.notes: list[str] = []
+        # mob classes that must never be hit (an angry piglin heard near): digging is refused while one
+        # may stand on the crosshair line (Builder.clear); set by the threat response
+        self.never_hit: tuple[str, ...] = ()
 
     # -- shortcuts ---------------------------------------------------------------------------------------
     @property

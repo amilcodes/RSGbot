@@ -7,7 +7,7 @@
 * :mod:`.parse` - the Directive wire schema and strict parsing (rejected and counted, never
   repaired).
 * :mod:`.tools` - the M02 calculators and the M01 ``knowledge_plan`` tool for the model.
-* :mod:`.strategist` - :class:`LlmStrategist` (Anthropic / OpenAI client behind it) and the
+* :mod:`.strategist` - :class:`LlmStrategist` (Anthropic / OpenAI / Claude Code client behind it) and the
   fail-closed :class:`UnavailableStrategist`.
 * :mod:`.scheduler` - :class:`StrategistScheduler`: event / deadline / periodic triggers,
   call budget, pause-tier think pauses, stale drop.
@@ -36,6 +36,7 @@ from rsg.calculators.tools import CalculatorToolbox
 from rsg.knowledge import GoalGraph, KnowledgeBase, load_fact_base
 from rsg.llm.anthropic_client import AnthropicClient, AnthropicClientConfig
 from rsg.llm.base import LlmClient
+from rsg.llm.claude_code_client import ClaudeCodeClient
 from rsg.llm.openai_client import OpenAIClient, OpenAIClientConfig
 from rsg.llm.usage import UsageMeter
 
@@ -59,14 +60,20 @@ def build_client(
     http_client: Any = None,
     anthropic_config: AnthropicClientConfig | None = None,
     openai_config: OpenAIClientConfig | None = None,
+    claude_code_options: Mapping[str, Any] | None = None,
 ) -> LlmClient:
-    """The configured provider client; NotConfigured when its model id or key is missing."""
+    """The configured provider client; NotConfigured when its model id, key or login is missing.
+
+    ``claude_code_options`` are extra keyword arguments for ``ClaudeCodeClient.from_settings``
+    (tests inject a fake SDK query and auth probe through it)."""
     provider = settings.models.strategist_provider
     if provider == "anthropic":
         return AnthropicClient.from_settings(settings, ruleset, env=env, http_client=http_client, config=anthropic_config)
     if provider == "openai":
         return OpenAIClient.from_settings(settings, ruleset, env=env, http_client=http_client, config=openai_config)
-    raise NotConfigured(COMPONENT, "set models.strategist_provider to anthropic or openai", config_key="models.strategist_provider")
+    if provider == "claude_code":
+        return ClaudeCodeClient.from_settings(settings, ruleset, **dict(claude_code_options or {}))
+    raise NotConfigured(COMPONENT, "set models.strategist_provider to anthropic, openai or claude_code", config_key="models.strategist_provider")
 
 
 def build_strategist(
@@ -81,6 +88,7 @@ def build_strategist(
     usage: UsageMeter | None = None,
     anthropic_config: AnthropicClientConfig | None = None,
     openai_config: OpenAIClientConfig | None = None,
+    claude_code_options: Mapping[str, Any] | None = None,
     tool_names: Sequence[str] | None = None,
     max_tool_rounds: int = 4,
     max_tool_calls: int = 8,
@@ -95,7 +103,15 @@ def build_strategist(
     A process role without the ``LLM_API`` grant raises ``PrivilegedChannelForbidden``.
     """
     try:
-        client = build_client(settings, ruleset, env=env, http_client=http_client, anthropic_config=anthropic_config, openai_config=openai_config)
+        client = build_client(
+            settings,
+            ruleset,
+            env=env,
+            http_client=http_client,
+            anthropic_config=anthropic_config,
+            openai_config=openai_config,
+            claude_code_options=claude_code_options,
+        )
     except NotConfigured as exc:
         if strict:
             if bus is not None:
@@ -136,11 +152,15 @@ def build_strategist_loop(
     stamp: Callable[[], Stamp] | None = None,
     run_index: int | None = None,
     record_lessons: bool = True,
+    limit_latch: Any = None,
 ) -> StrategistScheduler:
     """Wire the assembler, the lesson recorder and the scheduler onto the run's bus (not started).
 
     Without ``knowledge`` the frozen core phase table still validates deadlines and milestones;
-    route objectives are then rejected (no route cards to check them against).
+    route objectives are then rejected (no route cards to check them against). Without
+    ``config`` the cadence comes from ``models.strategist_cadence``
+    (:meth:`SchedulerConfig.from_settings`). ``limit_latch``: the attempt's shared
+    :class:`rsg.llm.limits.UsageLimitLatch`.
     """
     assembler = ContextAssembler(
         knowledge.retriever if knowledge is not None else None,
@@ -162,11 +182,12 @@ def build_strategist_loop(
         think=think,
         tier=ruleset.timing_tier,
         bus=bus,
-        config=config,
+        config=config if config is not None else SchedulerConfig.from_settings(settings),
         monitor=monitor,
         lessons=lessons,
         stamp=stamp,
         run_id=ruleset.run_id,
+        limit_latch=limit_latch,
     )
     scheduler.attach(bus)
     return scheduler

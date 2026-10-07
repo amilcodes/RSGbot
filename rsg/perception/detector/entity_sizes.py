@@ -33,7 +33,7 @@ from rsg.core.knowledge import FactBase
 DRAGON_PARTS_FACT = "dragon.part_sizes"
 PLAYER_EYE_FACT = "entity.player.eye_height"
 PLAYER_SNEAK_EYE_FACT = "entity.player.sneak_eye_height"
-PLAYER_SNEAK_EYE_ALIASES = ("entity.player.eye_height_sneaking", "player.eye_height_sneaking")  # the ids rsg.training reads
+PLAYER_SNEAK_EYE_ALIASES = ("entity.player.eye_height_sneaking", "player.eye_height_sneaking", "player.sneak_eye_height")  # rsg.training's ids, then the motor's
 STARE_TOLERANCE_FACT = "enderman.stare_tolerance"
 PROVOKE_LOOK_FACT = "enderman.provoke_look"
 

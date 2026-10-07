@@ -516,10 +516,43 @@ facts:
       chat_ttl_ticks: 200
       default_range: 16
       ranges: {ghast: 64, ender_dragon: 192, explosion: 48, end_portal: 192, blaze: 24}
+      arrow_model: axes_30
+      axes_30_side_dot: 0.5
+      front_cone_cos: 0.5
+      pause_wall_ticks: 2
+      paused_capture_wall_ticks: 1
+      max_sound_events: 1024
     version: "1.16.1"
     source_url: https://minecraft.wiki/w/Subtitles
     status: untested
-    notes: Toy hearing ranges for the simulator's subtitle channel; subtitle keys are language keys, never English text.
+    notes: Toy hearing ranges; subtitle keys are language keys, never English text. Entries live subtitle_ttl_ticks of WALL-CLOCK time (SimWorld.wall_ticks), so they age while paused (pause_wall_ticks per pause, paused_capture_wall_ticks per paused capture). Arrow models (docs/modules/body_sim.md) - axes_30 (legacy) gives BOTH within 30 degrees of the forward/back axis; front_cone_60 (vanilla SubtitleOverlay as recalled, unverified) gives NONE within 60 degrees of the look vector and an arrow otherwise, also straight behind.
+
+  - id: sim.mob_sounds
+    title: Subtitle keys the simulated mobs emit (ambient, angry, attack, shoot, step, hurt, death)
+    value:
+      ambient_interval_ticks: 80
+      ambient_chance_divisor: 1000
+      step_distance_factor: 0.6
+      fall_small: subtitles.entity.generic.small_fall
+      fall_big: subtitles.entity.generic.big_fall
+      kinds:
+        zombie: {ambient: subtitles.entity.zombie.ambient, hurt: subtitles.entity.zombie.hurt, death: subtitles.entity.zombie.death, step: subtitles.block.generic.footsteps}
+        husk: {ambient: subtitles.entity.husk.ambient, hurt: subtitles.entity.husk.hurt, death: subtitles.entity.husk.death, step: subtitles.block.generic.footsteps}
+        skeleton: {ambient: subtitles.entity.skeleton.ambient, shoot: subtitles.entity.skeleton.shoot, hurt: subtitles.entity.skeleton.hurt, death: subtitles.entity.skeleton.death, step: subtitles.block.generic.footsteps}
+        stray: {ambient: subtitles.entity.stray.ambient, shoot: subtitles.entity.skeleton.shoot, hurt: subtitles.entity.stray.hurt, death: subtitles.entity.stray.death, step: subtitles.block.generic.footsteps}
+        spider: {ambient: subtitles.entity.spider.ambient, hurt: subtitles.entity.spider.hurt, death: subtitles.entity.spider.death, step: subtitles.block.generic.footsteps}
+        creeper: {hurt: subtitles.entity.creeper.hurt, death: subtitles.entity.creeper.death, step: subtitles.block.generic.footsteps}
+        piglin: {ambient: subtitles.entity.piglin.ambient, angry: subtitles.entity.piglin.angry, hurt: subtitles.entity.piglin.hurt, death: subtitles.entity.piglin.death, step: subtitles.entity.piglin.step}
+        zombified_piglin: {ambient: subtitles.entity.zombified_piglin.ambient, angry: subtitles.entity.zombified_piglin.angry, hurt: subtitles.entity.zombified_piglin.hurt, death: subtitles.entity.zombified_piglin.death, step: subtitles.block.generic.footsteps}
+        hoglin: {ambient: subtitles.entity.hoglin.ambient, angry: subtitles.entity.hoglin.angry, attack: subtitles.entity.hoglin.attack, retreat: subtitles.entity.hoglin.retreat, hurt: subtitles.entity.hoglin.hurt, death: subtitles.entity.hoglin.death, step: subtitles.entity.hoglin.step}
+        wither_skeleton: {ambient: subtitles.entity.wither_skeleton.ambient, hurt: subtitles.entity.wither_skeleton.hurt, death: subtitles.entity.wither_skeleton.death, step: subtitles.block.generic.footsteps}
+        magma_cube: {jump: subtitles.entity.magma_cube.squish, land: subtitles.entity.magma_cube.squish, hurt: subtitles.entity.magma_cube.hurt, death: subtitles.entity.magma_cube.death}
+        silverfish: {ambient: subtitles.entity.silverfish.ambient, hurt: subtitles.entity.silverfish.hurt, death: subtitles.entity.silverfish.death, step: subtitles.block.generic.footsteps}
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Subtitles
+    extra_sources: ["https://minecraft.wiki/w/Mob", "https://minecraft.wiki/w/Sound"]
+    status: cited
+    notes: Every key is in the 1.16.1 jar en_us.json and is the subtitle the 1.16 asset-index sounds.json gives the mob's events (step events of zombie, husk, skeleton, stray, spider, wither skeleton, silverfish and block steps carry the shared Footsteps; magma jump and squish share one; zombies have no attack sound). Ambient timing follows Mob.baseTick; a mob with a target plays its angry key as ambient; steps follow Entity.move distance x step_distance_factor. tests/body_sim/test_threat_sim.py checks the jar.
 
   # ------------------------------------------------------------------------------------------
   # Mobs
@@ -539,6 +572,9 @@ facts:
       wither_skeleton: {health: 20, w: 0.7, h: 2.4, damage: 8, interval: 20, category: monster, follow: 16, fire_immune: true, wither: true, drops: [["minecraft:coal", 0, 1, 1.0], ["minecraft:bone", 0, 2, 1.0]]}
       ghast: {health: 10, w: 4.0, h: 4.0, damage: 0, interval: 60, category: monster, prevents_rest: false, follow: 64, flying: true, fire_immune: true, drops: [["minecraft:gunpowder", 0, 2, 1.0]]}
       silverfish: {health: 8, w: 0.4, h: 0.3, damage: 1, interval: 20, category: monster, follow: 16, drops: []}
+      husk: {health: 20, w: 0.6, h: 1.95, damage: 3, interval: 20, category: monster, armor: 2, burns: false, follow: 35, drops: [["minecraft:rotten_flesh", 0, 2, 1.0]]}
+      stray: {health: 20, w: 0.6, h: 1.99, damage: 2, interval: 20, category: monster, burns: true, follow: 16, ranged: {range: 15, interval: 60, damage: [3, 5], arrow_speed: 1.6, inaccuracy_deg: 4.3}, drops: [["minecraft:bone", 0, 2, 1.0], ["minecraft:arrow", 0, 2, 1.0]]}
+      magma_cube: {health: 16, w: 2.08, h: 2.08, damage: 6, interval: 10, category: monster, follow: 16, fire_immune: true, sizes: [1, 2, 4], size_unit_box: 0.52, damage_base: 2, armor_per_size: 3, jump_delay_ticks: [40, 116], jump_velocity_base: 0.42, jump_velocity_per_size: 0.1, jump_speed_bpt: {"1": 0.1, "2": 0.12, "4": 0.15}, contact_radius_per_size: 0.6, touch_inflate: [1.0, 0.5], split_count: [2, 4], drops: [["minecraft:magma_cream", 0, 1, 0.25]]}
       iron_golem: {health: 100, w: 1.4, h: 2.7, damage: 14, interval: 20, category: misc, follow: 16, drops: [["minecraft:poppy", 0, 2, 1.0]]}
       cow: {health: 10, w: 0.9, h: 1.4, damage: 0, interval: 20, category: creature, drops: [["minecraft:beef", 1, 3, 1.0], ["minecraft:leather", 0, 2, 1.0]]}
       pig: {health: 10, w: 0.9, h: 0.9, damage: 0, interval: 20, category: creature, drops: [["minecraft:porkchop", 1, 3, 1.0]]}
@@ -549,12 +585,20 @@ facts:
     source_url: https://minecraft.wiki/w/Damage/Mobs
     extra_sources: ["https://minecraft.wiki/w/Mob", "https://minecraft.wiki/w/Zombie", "https://minecraft.wiki/w/Skeleton", "https://minecraft.wiki/w/Iron_Golem"]
     status: cited
-    notes: Damage values are Normal difficulty; the simulator applies difficulty.easy_mob_damage_rule (melee and explosions). Projectile damage follows damage.projectiles_scaled_by_easy. Enderman pearls, blaze rods, golem iron and blaze/silverfish/golem health come from core facts. Skeleton arrows fly at 1.6 with the Easy inaccuracy 10 (a 4.3 degree spread). prevents_rest false marks mobs that are not 1.16.1 Monster subclasses and never block sleep.
+    notes: Normal-difficulty damage; the sim applies difficulty.easy_mob_damage_rule (melee, explosions); projectiles follow damage.projectiles_scaled_by_easy. Husk = non-burning zombie (Hunger not modelled); stray = skeleton (Slowness not modelled). Magma cube per size 1/2/4 - health size^2, box 0.52 x size, damage 2 + size, armor 3 x size, Slime jump delay x4, contact via Player.touch (box inflate, 0.6 x size, line of sight), splits on death; top-level fields are the big cube. prevents_rest false = not a Monster.
 
   - id: sim.mob_motion
     title: Toy mob movement speeds (blocks per second) and AI ranges
     value:
-      speeds: {zombie: 2.5, skeleton: 2.5, spider: 3.5, creeper: 2.5, enderman: 3.5, blaze: 2.0, piglin: 3.0, zombified_piglin: 2.5, hoglin: 3.0, wither_skeleton: 3.0, ghast: 1.2, silverfish: 2.5, iron_golem: 1.5, cow: 1.0, pig: 1.0, sheep: 1.0, chicken: 1.0}
+      speeds: {zombie: 2.5, husk: 2.5, skeleton: 2.5, stray: 2.5, spider: 3.5, creeper: 2.5, enderman: 3.5, blaze: 2.0, piglin: 3.0, zombified_piglin: 2.5, hoglin: 3.0, wither_skeleton: 3.0, ghast: 1.2, silverfish: 2.5, iron_golem: 1.5, magma_cube: 0.0, cow: 1.0, pig: 1.0, sheep: 1.0, chicken: 1.0}
+      untargeted_max_drop: 3
+      targeted_max_drop_formula: "max(0, floor(health - max_health * 0.33) - (3 - difficulty) * 4) + 3"
+      creeper_targeted_max_drop_formula: "3 + floor(health - 1)"
+      difficulty_id: 1
+      spider_climb_velocity: 0.2
+      climb_max_descent: 0.15
+      creeper_fall_swell_per_block: 1.5
+      creeper_fall_swell_cap_margin: 5
       wander_interval_ticks: 120
       active_radius: 96
       blaze_preferred_range: [2.0, 6.0]
@@ -587,7 +631,7 @@ facts:
     source_url: https://minecraft.wiki/w/Mob_AI
     extra_sources: ["https://minecraft.wiki/w/Piglin", "https://minecraft.wiki/w/Enderman", "https://minecraft.wiki/w/Mob_spawning"]
     status: untested
-    notes: Simplified steering speeds and ranges for the toy AI (no pathfinding). Piglin anger 30 s, silverfish call-for-help and despawn rules follow the wiki; the speeds, the blaze standoff (drawn per blaze) and hover offset are approximations. Mob gravity, drag and jump velocity are the vanilla living-entity values; lava sets 15 s of fire, fire blocks and daylight 8 s, burning hurts 1 HP per second.
+    notes: Simplified steering speeds and ranges (no pathfinding); piglin anger 30 s, silverfish help and despawn follow the wiki. Walk-off drops follow Mob.getMaxFallDistance (untargeted 3; targeted by the health formula at Easy, creeper 3 + health - 1). Spiders climb walls and descend them at most climb_max_descent per tick without fall damage. A landing creeper adds fall distance x 1.5 to its swell, capped 5 ticks short of the fuse (Creeper.causeFallDamage). Gravity, drag, jump and fire timers are vanilla.
 
   - id: sim.spawning
     title: Toy natural-spawn rates, caps and per-biome weights

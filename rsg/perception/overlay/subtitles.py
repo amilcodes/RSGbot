@@ -206,6 +206,13 @@ class SubtitleSource(OverlaySource):
         px = self.ctx.game_pixels(frame)
         scale = self.ctx.scale_for(frame)
         lines = self.sub_reader.read(px, scale)
+        if any(not ln.exact or not ln.text for ln in lines) and self.ctx.is_dimmed(frame):
+            # a menu's dim makes the whole image as dark as the subtitle box: read through it
+            und = self.ctx.undimmed_pixels(frame)
+            if und is not None:
+                alt = self.sub_reader.read(und, scale)
+                if sum(1 for ln in alt if not ln.exact or not ln.text) < sum(1 for ln in lines if not ln.exact or not ln.text):
+                    lines = alt
         if not lines:
             if self.ctx.is_uniform(px):
                 return self.unknown(stamp, "blank frame: cannot tell whether subtitles are shown")

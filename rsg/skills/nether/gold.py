@@ -51,8 +51,42 @@ async def piglin_clear(run: NetherRun) -> list[Detection] | None:
     return piglins_within(s.detections, run.nf.gold_anger_radius)
 
 
-async def mine_gold_cell(run: NetherRun, cell: BlockPos, *, tool: str | None) -> bool:
-    """Break one gold-type block after checking no piglin is in view within the anger radius."""
+class PiglinSweep:
+    """The full look-round that must precede every gold break.
+
+    Breaking a gold-type block angers piglins within the radius whether they see it or not, and
+    while mining the camera faces the gold: a piglin behind the player is never in that view. So
+    a break needs a full turn (:func:`piglins_around`) that showed no piglin within the radius,
+    taken at most ``piglin_sweep_ticks`` ago and since the last walk (:meth:`invalidate`). A turn
+    that shows one raises ``nether.piglin_near``; an unreadable detection channel raises
+    ``nether.perception_unknown``."""
+
+    def __init__(self, run: NetherRun) -> None:
+        self.run = run
+        self.last_tick: int | None = None
+        self.sweeps = 0
+
+    def invalidate(self) -> None:
+        """The player moved (or something else made the last turn stale): turn again first."""
+        self.last_tick = None
+
+    async def ensure_clear(self) -> None:
+        run = self.run
+        now = run.now_tick()
+        if self.last_tick is not None and now - self.last_tick < run.ncfg.piglin_sweep_ticks:
+            return
+        near = await piglins_around(run)
+        self.sweeps += 1
+        if near:
+            raise SkillFailure("nether.piglin_near", f"{len(near)} piglins within {run.nf.gold_anger_radius:g} blocks (a full look-round): no gold is broken", partial=bool(run.evidence))
+        self.last_tick = run.now_tick()
+
+
+async def mine_gold_cell(run: NetherRun, cell: BlockPos, *, tool: str | None, sweep: PiglinSweep | None = None) -> bool:
+    """Break one gold-type block: only after a fresh full look-round (``sweep``) and a check of
+    the current view showed no piglin within the anger radius."""
+    if sweep is not None:
+        await sweep.ensure_clear()
     near = await piglin_clear(run)
     if near is None:
         raise SkillFailure("nether.perception_unknown", "detections unknown: no gold is broken blind", partial=bool(run.evidence))
@@ -65,6 +99,34 @@ async def mine_gold_cell(run: NetherRun, cell: BlockPos, *, tool: str | None) ->
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         return False
     return True
+
+
+SWEEP_PITCHES = (0.0, 55.0)
+"""The look-round's two rings: level, and steeply down (a piglin at the foot of a pillar or a
+ledge is below a level view)."""
+
+
+async def piglins_around(run: NetherRun, radius: float | None = None) -> list[Detection]:
+    """Turn round (eight looks level, eight looking down) and return the piglins seen within
+    ``radius`` (default the gold-anger radius, fact). Fails closed: an unreadable detection
+    channel raises ``nether.perception_unknown``."""
+    rad = run.nf.gold_anger_radius if radius is None else radius
+    s = await run.snap(F3)
+    base = s.facing.yaw if s.facing is not None else 0.0
+    found: dict[object, Detection] = {}
+    for pitch in SWEEP_PITCHES:
+        for k in range(8):
+            r = await run.m.aim.look_to(Facing(base + 45.0 * k, pitch), tol_deg=4.0, stepping=False)
+            run.keep(r)
+            s = await run.snap(DETECTIONS)
+            near = piglins_within(s.detections, rad)
+            if near is None:
+                raise SkillFailure("nether.perception_unknown", "detections unknown: no gold is touched blind", partial=bool(run.evidence))
+            for d in near:
+                found[d.track_id if d.track_id is not None else (pitch, k, d.distance_est)] = d
+    if found:
+        run.add_evidence([s.detection_evidence(f"{len(found)} piglins within {rad:g} blocks")])
+    return list(found.values())
 
 
 async def locate_block(run: NetherRun, det: Detection, block_id: str) -> BlockPos | None:
@@ -202,22 +264,43 @@ async def _gold_boots(run: NetherRun, p: GoldBootsParams) -> Outcome:
     nuggets = counts.get((GOLD_NUGGET, None), 0)
     mined = 0
     if ingots + nuggets // per_nugget < need and p.allow_ore:
+        sweep = PiglinSweep(run)
+        await sweep.ensure_clear()  # nothing is looked for while a piglin is within the radius
         tool = await best_pickaxe(run)
-        cells = await find_blocks(run, GOLD_ORE_DET, GOLD_ORE)
-        for cell in cells:
+        tried: dict[BlockPos, int] = {}
+        _, origin = await run.position()
+        for rnd in range(run.ncfg.ore_search_rounds):
             if mined >= p.max_ore or ingots + nuggets // per_nugget >= need:
                 break
-            try:
-                if await mine_gold_cell(run, cell, tool=tool):
-                    mined += 1
-                    await collect_items(run, cell.feet_center(), radius=3.0, rounds=2, wanted=frozenset({GOLD_NUGGET}))
-            except SkillFailure as f:
-                if f.reason in ("core.death", "nether.perception_unknown"):
-                    raise
-                run.note(f"ore {cell}: {f.reason}")
-                if f.reason == "nether.piglin_near":
+            if rnd:
+                # look again from where the ore was first seen (the pick-ups walked away from it)
+                run.keep(await run.m.move.walk_to(origin, 0.5, sneak=True))
+            sweep.invalidate()  # every round turns round again (piglins wander in)
+            cells = [c for c in await find_blocks(run, GOLD_ORE_DET, GOLD_ORE, pitches=(0.0, 20.0, 45.0), limit=p.max_ore) if tried.get(c, 0) < 2]
+            if not cells:
+                break
+            _, before = await run.position()
+            for cell in cells:
+                if mined >= p.max_ore or ingots + nuggets // per_nugget >= need:
                     break
-            nuggets = (await read_inventory(run)).get((GOLD_NUGGET, None), 0)
+                tried[cell] = tried.get(cell, 0) + 1
+                walked = False
+                try:
+                    if await mine_gold_cell(run, cell, tool=tool, sweep=sweep):
+                        mined += 1
+                        tried[cell] = 2  # gone: never again
+                        walked = True
+                        await collect_items(run, cell.feet_center(), radius=3.0, rounds=2, wanted=frozenset({GOLD_NUGGET}))
+                except SkillFailure as f:
+                    if f.reason in ("core.death", "nether.perception_unknown", "nether.piglin_near"):
+                        raise
+                    run.note(f"ore {cell}: {f.reason}")
+                # the pick-up (or the break's own approach) may have walked: turn round again
+                _, now_pos = await run.position()
+                if walked or feet_block(now_pos) != feet_block(before):
+                    sweep.invalidate()
+                before = now_pos
+                nuggets = (await read_inventory(run)).get((GOLD_NUGGET, None), 0)
         run.publish(GoldMined(skill=run.name, source="ore", gold_blocks=0, nuggets=nuggets, ingots_remaining_est=None, exhausted=False))
     if ingots + nuggets // per_nugget < need:
         raise SkillFailure("nether.not_enough_gold", f"{ingots} ingots + {nuggets} nuggets after {mined} ore; boots need {need} ingots", partial=bool(run.evidence))
@@ -250,4 +333,4 @@ GOLD_BOOTS = NetherSkill(
     _gold_boots,
 )
 
-__all__ = ["GOLD_BOOTS", "GoldBootsParams", "craft_at_table", "ensure_table", "equip", "find_blocks", "locate_block", "mine_gold_cell", "piglin_clear"]
+__all__ = ["GOLD_BOOTS", "GoldBootsParams", "PiglinSweep", "craft_at_table", "ensure_table", "equip", "find_blocks", "locate_block", "mine_gold_cell", "piglin_clear", "piglins_around"]

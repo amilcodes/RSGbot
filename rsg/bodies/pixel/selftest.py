@@ -21,9 +21,11 @@ are read from the title screen before the world loads and everything else needs 
       to the start reading.
     * ``pause_freeze`` (pause tier): the PauseController's own self-test with the chosen
       variant (pause, confirm from pixels, resume, confirm), plus a longer frozen-frame sample
-      while paused: the pause screen must be shown, the world frozen and the F3 position read
-      at the start and at the end of the sample (both while paused) unchanged. Skipped in the
-      realtime tier.
+      while paused: the pause screen must be shown, and the F3 position is read at the start
+      and at the end of the sample (both inside the pause; F3 is read through the Esc menu's
+      dim). Either an unchanged position or a frozen frame sample is positive evidence the
+      world froze; a moving view or a changed position fails, and so does no evidence at all.
+      Skipped in the realtime tier.
     * ``capture_rate``: about a second of back-to-back grabs must reach
       :data:`MIN_CAPTURE_FPS` (required in the realtime tier, advisory in the pause tier).
     * ``settings`` from the pause menu when the chosen variant is the Esc menu (otherwise
@@ -411,15 +413,41 @@ class PixelSelfTest:
             verdict = self.body.confirmer.verdict(frames, exclude_rects=self.body.view.exclusion_rects())
             last = await self._f3()
         m.update({"screen": check.screen.value if check.screen else None, "freeze": verdict.frozen, "changed_fraction": verdict.max_changed_fraction, "span_s": verdict.span_s})
-        readable = first is not None and last is not None and first.xyz is not None and last.xyz is not None
-        same_pos: bool | None = (first.xyz == last.xyz) if readable else None  # type: ignore[union-attr]
+        same_pos, which = self._position_unchanged(first, last)
         m["position_unchanged"] = same_pos
-        if not check.confirmed or verdict.frozen is not True:
+        m["position_field"] = which
+        evidence = (["frames"] if verdict.frozen is True else []) + (["f3_position"] if same_pos is True else [])
+        m["freeze_evidence"] = evidence
+        if not check.confirmed:
             return SelfTestCheck(name="pause_freeze", status=CheckStatus.FAIL, required=True, detail=f"{check.reason}; long sample: {verdict.detail}", metrics=m)
+        if verdict.frozen is False:
+            return SelfTestCheck(name="pause_freeze", status=CheckStatus.FAIL, required=True, detail=f"the view moved while paused; long sample: {verdict.detail}", metrics=m)
         if same_pos is False:
-            return SelfTestCheck(name="pause_freeze", status=CheckStatus.FAIL, required=True, detail="F3 position changed while paused", metrics=m)
-        pos = "position unchanged" if same_pos else "F3 position unreadable behind the pause screen (freeze judged from the frames)"
-        return SelfTestCheck(name="pause_freeze", status=CheckStatus.PASS, required=True, detail=f"{self.pause.variant.value}: pause screen shown, world frozen, {pos}", metrics=m)
+            return SelfTestCheck(name="pause_freeze", status=CheckStatus.FAIL, required=True, detail=f"F3 position ({which}) changed while paused", metrics=m)
+        if not evidence:
+            return SelfTestCheck(name="pause_freeze", status=CheckStatus.FAIL, required=True, detail=f"no evidence the world froze: long sample undecided ({verdict.detail}) and the F3 position unreadable inside the pause", metrics=m)
+        # F3 is read through the Esc menu's dim (and stays readable under F3+Esc): the position read
+        # at both ends of the pause is positive evidence the world froze, alongside the frame sample
+        parts = []
+        if verdict.frozen is True:
+            parts.append("world frozen (frames)")
+        else:
+            parts.append(f"frame sample undecided ({verdict.detail})")
+        parts.append(f"F3 {which} unchanged across the pause" if same_pos else "F3 position unreadable inside the pause (freeze judged from the frames)")
+        return SelfTestCheck(name="pause_freeze", status=CheckStatus.PASS, required=True, detail=f"{self.pause.variant.value}: pause screen shown, " + ", ".join(parts), metrics=m)
+
+    @staticmethod
+    def _position_unchanged(first: F3Readout | None, last: F3Readout | None) -> tuple[bool | None, str | None]:
+        """Compare the F3 position read at the start and the end of the pause: XYZ when both
+        readings have it, else the Block line (behind the Esc menu at large GUI scales the menu's
+        buttons can cover the XYZ line while Block stays readable). None when neither is readable twice."""
+        if first is None or last is None:
+            return None, None
+        if first.xyz is not None and last.xyz is not None:
+            return first.xyz == last.xyz, "xyz"
+        if first.block is not None and last.block is not None:
+            return first.block == last.block, "block"
+        return None, None
 
     async def check_capture_rate(self) -> SelfTestCheck:
         """Back-to-back grabs for ``capture_window_s``: the capture must reach MIN_CAPTURE_FPS."""

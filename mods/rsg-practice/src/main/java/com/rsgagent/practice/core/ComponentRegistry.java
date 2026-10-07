@@ -2,6 +2,9 @@ package com.rsgagent.practice.core;
 
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.rsgagent.practice.control.ClientControlComponent;
+import com.rsgagent.practice.frame.FrameExportComponent;
+import com.rsgagent.practice.input.RemoteInputComponent;
 import com.rsgagent.practice.label.LabelComponent;
 import com.rsgagent.practice.oracle.OracleComponent;
 import com.rsgagent.practice.scenario.ScenarioComponent;
@@ -18,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Holds the five components and fans lifecycle calls out to them. A component that throws
+ * Holds the components (oracle, scenario, label, tick, validate, input, frame, control) and fans lifecycle calls out to them. A component that throws
  * during init is marked failed and skipped afterwards; the others keep working.
  *
  * <p>Order matters: oracle registers the transport before others publish; scenario before
@@ -32,7 +35,10 @@ public final class ComponentRegistry {
             new ScenarioComponent(),
             new LabelComponent(),
             new TickComponent(),
-            new ValidateComponent()));
+            new ValidateComponent(),
+            new RemoteInputComponent(),
+            new FrameExportComponent(),
+            new ClientControlComponent()));
 
     private static final Map<String, String> FAILED = new LinkedHashMap<>();
 

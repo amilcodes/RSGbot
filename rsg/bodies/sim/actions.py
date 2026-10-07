@@ -268,6 +268,14 @@ class PlayerActions:
             return
         p.attack_held = True
         hit = self.target_entity()
+        # every swing (hit or air), for scenario checks such as "no swing next to lava"
+        self.record(
+            "player_swing",
+            pos=(round(p.x, 3), round(p.y, 3), round(p.z, 3)),
+            dim=p.dim.value,
+            target=None if hit is None else getattr(hit[0][0], "kind", None),
+            digging=hit is None and self.target_block() is not None,  # an attack press on a block (mining), not a swing
+        )
         if hit is not None:
             (e, part), _ = hit
             self._melee(e, part)

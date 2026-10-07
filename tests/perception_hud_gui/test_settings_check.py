@@ -31,7 +31,8 @@ PROFILE = ClientSettingsProfile(render_distance=12, mouse_sensitivity=0.5)
 def capture(make_frame: Callable[..., Frame], assets: SyntheticHudAssets, font: BitmapFont, lang: dict[str, str], *, fov: str | None = None, gui_scale: str = "2",
             gamma: tuple[str, str] = ("500", "percent_add"), entity: str = "500", subtitles: bool = True, auto_jump: bool = False, raw: bool = True,
             difficulty: str = "options.difficulty.easy", scale: int = 2, render: str = "12", sensitivity: str = "100",
-            raw_listed: bool = True, options_bg: str = "world") -> list[Frame]:
+            raw_listed: bool = True, options_bg: str = "world", attack: str = "options.attack.hotbar", graphics: str = "options.graphics.fast",
+            clouds: str = "options.off", bobbing: bool = False, text_bg: str = "100", text_bg_where: str = "options.accessibility.text_background.everywhere") -> list[Frame]:
     L = lang
     mouse = [
         ("options.sensitivity", sensitivity, "percent"),
@@ -43,20 +44,31 @@ def capture(make_frame: Callable[..., Frame], assets: SyntheticHudAssets, font: 
     if raw_listed:
         mouse.append(("options.rawMouseInput", L["options.on" if raw else "options.off"], "generic"))
     return [
-        make_frame(lambda px, s: gs.render_options(px, assets, font, L, s, fov=fov or L["options.fov.min"], difficulty_key=difficulty, background=options_bg), scale),
+        make_frame(lambda px, s: gs.render_options(px, assets, font, L, s, fov=fov or L["options.fov.max"], difficulty_key=difficulty, background=options_bg), scale),
         make_frame(lambda px, s: gs.render_list_screen(px, assets, font, L, "video_settings", s, [
             ("options.renderDistance", L["options.chunks"].replace("%s", render), "generic"),
             ("options.guiScale", gui_scale, "generic"),
             ("options.gamma", gamma[0], gamma[1]),
             ("options.entityDistanceScaling", entity, "percent"),
             ("options.fullscreen", L["options.off"], "generic"),
-            ("options.attackIndicator", L["options.attack.crosshair"], "generic"),
+            ("options.attackIndicator", L[attack], "generic"),
+            ("options.graphics", L[graphics], "generic"),
+            ("options.viewBobbing", L["options.on" if bobbing else "options.off"], "generic"),
+            ("options.renderClouds", L[clouds], "generic"),
+            ("options.particles", L["options.particles.all"], "generic"),
+            ("options.mipmapLevels", L["options.off"], "generic"),
+            ("options.entityShadows", L["options.off"], "generic"),
+            ("options.biomeBlendRadius", L["options.biomeBlendRadius.1"], "generic"),
         ]), scale),
         make_frame(lambda px, s: gs.render_controls(px, assets, font, L, s, auto_jump=auto_jump), scale),
         make_frame(lambda px, s: gs.render_list_screen(px, assets, font, L, "mouse_settings", s, mouse), scale),
         make_frame(lambda px, s: gs.render_list_screen(px, assets, font, L, "sound", s, [
             ("soundCategory.master", "100", "percent"),
             ("options.showSubtitles", L["options.on" if subtitles else "options.off"], "generic"),
+        ]), scale),
+        make_frame(lambda px, s: gs.render_list_screen(px, assets, font, L, "accessibility", s, [
+            ("options.accessibility.text_background_opacity", text_bg, "percent"),
+            ("options.accessibility.text_background", L[text_bg_where], "generic"),
         ]), scale),
     ]
 
@@ -65,10 +77,15 @@ def capture(make_frame: Callable[..., Frame], assets: SyntheticHudAssets, font: 
 def test_verification_passes_for_the_profile(scale: int, ctx: HudGuiContext, assets: SyntheticHudAssets, font: BitmapFont, lang: dict[str, str], make_frame: Callable[..., Frame]) -> None:
     chk = SettingsChecker(ctx)
     reads = [chk.read(f) for f in capture(make_frame, assets, font, lang, scale=scale, gui_scale=str(scale))]
-    assert [r.menu for r in reads] == ["options", "video_settings", "controls", "mouse_settings", "sound"]
+    assert [r.menu for r in reads] == ["options", "video_settings", "controls", "mouse_settings", "sound", "accessibility"]
     v = chk.verify(reads, PROFILE.model_copy(update={"gui_scale": scale}))
     assert v.ok, v.summary()
-    assert v.get("fov").observed == 70  # type: ignore[union-attr]
+    assert v.get("fov").observed == 110  # type: ignore[union-attr]
+    assert v.get("attack_indicator").observed == "hotbar"  # type: ignore[union-attr]
+    assert v.get("graphics").observed == "fast" and v.get("clouds").observed == "off"  # type: ignore[union-attr]
+    assert v.get("biome_blend_radius").observed == 0 and v.get("mipmap_levels").observed == 0  # type: ignore[union-attr]
+    assert v.get("text_background_opacity").observed == pytest.approx(1.0)  # type: ignore[union-attr]
+    assert v.get("text_background").observed == "everywhere"  # type: ignore[union-attr]
     assert v.get("gamma").observed == pytest.approx(5.0)  # type: ignore[union-attr]
     assert v.get("entity_distance_scaling").observed == pytest.approx(5.0)  # type: ignore[union-attr]
     assert v.get("render_distance").observed == 12  # type: ignore[union-attr]
@@ -90,6 +107,12 @@ def test_verification_passes_for_the_profile(scale: int, ctx: HudGuiContext, ass
         ({"entity": "100"}, "entity_distance_scaling", 1.0),
         ({"difficulty": "options.difficulty.normal"}, "difficulty", "normal"),
         ({"render": "8"}, "render_distance", 8),
+        ({"attack": "options.attack.crosshair"}, "attack_indicator", "crosshair"),
+        ({"graphics": "options.graphics.fancy"}, "graphics", "fancy"),
+        ({"clouds": "options.clouds.fast"}, "clouds", "fast"),
+        ({"bobbing": True}, "view_bobbing", True),
+        ({"text_bg": "50"}, "text_background_opacity", 0.5),
+        ({"text_bg_where": "options.accessibility.text_background.chat"}, "text_background", "chat"),
     ],
 )
 def test_mismatches_are_reported(kw: dict, name: str, observed: object, ctx: HudGuiContext, assets: SyntheticHudAssets, font: BitmapFont, lang: dict[str, str], make_frame: Callable[..., Frame]) -> None:
@@ -111,7 +134,14 @@ def _with_gamma_label(make_frame: Callable[..., Frame], assets: SyntheticHudAsse
         ("options.gamma", label, "generic"),
         ("options.entityDistanceScaling", "500", "percent"),
         ("options.fullscreen", L["options.off"], "generic"),
-        ("options.attackIndicator", L["options.attack.crosshair"], "generic"),
+        ("options.attackIndicator", L["options.attack.hotbar"], "generic"),
+        ("options.graphics", L["options.graphics.fast"], "generic"),
+        ("options.viewBobbing", L["options.off"], "generic"),
+        ("options.renderClouds", L["options.off"], "generic"),
+        ("options.particles", L["options.particles.all"], "generic"),
+        ("options.mipmapLevels", L["options.off"], "generic"),
+        ("options.entityShadows", L["options.off"], "generic"),
+        ("options.biomeBlendRadius", L["options.biomeBlendRadius.1"], "generic"),
     ]), 2)
     return frames
 
@@ -195,7 +225,7 @@ def test_plan_clicks_only_known_navigation_widgets() -> None:
         plan = settings_plan(start)  # type: ignore[arg-type]
         assert plan[0].action == "click" and plan[0].expect_menu == start
         reads = [s.expect_menu for s in plan if s.action == "read"]
-        assert reads == ["options", "video_settings", "controls", "mouse_settings", "sound"]
+        assert reads == ["options", "video_settings", "controls", "mouse_settings", "sound", "accessibility"]
         assert plan[-1].widget == "options.done"
     known = known_widgets()
     assert PLAN_WIDGETS <= known
@@ -206,7 +236,7 @@ def test_screen_read_model_is_serialisable(ctx: HudGuiContext, assets: Synthetic
     chk = SettingsChecker(ctx)
     r = chk.read(capture(make_frame, assets, font, lang)[0])
     again = SettingsScreenRead.model_validate_json(r.model_dump_json())
-    assert again.options["options.fov"].value == 70
+    assert again.options["options.fov"].value == 110
     v = chk.verify([r], PROFILE)
     assert "settings NOT verified" in v.summary()
     assert np.isfinite(len(v.checks))

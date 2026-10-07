@@ -21,7 +21,7 @@ runner or a body; tests drive it with SimBody and the core test doubles.
 """
 
 from .actions import ActionQueue, ActionSource, ForcedAction
-from .alarms import AlarmHit, AlarmWatchdog, resolve_risk_params
+from .alarms import AlarmHit, AlarmWatchdog, SubtitleMatcher, resolve_risk_params, validate_alarm
 from .clock import (
     ClockReport,
     DeadlineAdjustmentRejected,
@@ -70,6 +70,7 @@ from .predicates import SUPERVISOR_PREDICATES, register_supervisor_predicates
 from .signals import SUPERVISOR_PAYLOADS
 from .stall import AntiStall, LoopDetector, LoopVerdict, StallVerdict
 from .supervisor import PhaseSink, Supervisor, SupervisorReport
+from .threats import ThreatFollowUps
 
 __all__ = [
     "DEFAULT_STALL_FALLBACKS",
@@ -84,6 +85,8 @@ __all__ = [
     "AlarmConfig",
     "AlarmHit",
     "AlarmWatchdog",
+    "SubtitleMatcher",
+    "ThreatFollowUps",
     "AntiStall",
     "ClockConfig",
     "ClockReport",
@@ -138,4 +141,5 @@ __all__ = [
     "TerminalReached",
     "register_supervisor_predicates",
     "resolve_risk_params",
+    "validate_alarm",
 ]

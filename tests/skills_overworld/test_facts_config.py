@@ -14,8 +14,12 @@ def test_module_fact_table_loads_and_is_schema_valid():
     assert {"fluid.water_flow_interval_ticks", "fluid.water_flow_range_blocks", "map.treasure_blocks_per_pixel", "golem.height", "portal.min_interior", "block.preferred_tool"} <= set(fb.ids())
 
 
-def test_conservative_values_are_in_force(full_facts):
-    ff = FieldFacts(full_facts)
+def test_conservative_values_are_in_force():
+    # without validation overlays (data/validation_results/ gained live overlays on 2026-10-06,
+    # e.g. V13 validated height 3; test_a_validated_overlay_wins covers that path)
+    from rsg.knowledge.facts import load_fact_base
+
+    ff = FieldFacts(load_fact_base(include_overlays=False))
     assert ff.golem_safe_height == 4  # V13 untested: the conservative 4, not the cited 3
     assert ff.used_conservative("golem.safe_pillar_height")
     assert ff.cast_time_box_ticks == 180 * 20  # V01 untested: the 180 s box
@@ -84,3 +88,20 @@ def test_configs_from_extras():
 def test_weapons_are_axes_only():
     assert all(w.endswith("_axe") for w in OverworldConfig().weapons)
     assert not any("sword" in t for ts in OverworldConfig().tools_by_kind.values() for t in ts)
+
+
+def test_beds_of_every_colour_and_golem_box(full_facts):
+    ff = FieldFacts(full_facts)
+    assert {"minecraft:white_bed", "minecraft:red_bed", "minecraft:black_bed"} <= set(ff.bed_ids)
+    assert ff.golem_width == 1.4 and ff.golem_height == 2.7 and ff.golem_health == 100
+
+
+def test_contact_water_window_from_facts():
+    from types import SimpleNamespace
+
+    from rsg.skills.portal.ops import water_window_ticks
+
+    run = SimpleNamespace(pcfg=PortalConfig(), ff=SimpleNamespace(water_flow_interval_ticks=5))
+    assert water_window_ticks(run) == 5 * (PortalConfig().reservoir_front_blocks - 1)
+    run = SimpleNamespace(pcfg=PortalConfig(contact_water_max_ticks=8), ff=None)
+    assert water_window_ticks(run) == 8

@@ -2,13 +2,16 @@
 
 1. In the Nether (F3), stay in the portal ``arrival_wait_ticks`` (the portal does not send the
    player back until it is left and re-entered) while the overlay, the hazard channel and the
-   detector settle; the arrival portal is proposed to the coordinate book.
+   detector settle. The player must be seen standing in a portal block (looking down: the F3
+   targeted block; unreadable fails closed with ``nether.perception_unknown``, anything else is
+   ``nether.not_in_portal``); only then is the arrival portal proposed to the coordinate book.
 2. Step out of the portal: the heading that leaves it (looking straight down shows a portal
    block while the head is still in the portal) gives the portal plane's normal.
 3. The portal interior is found by probing the plane (F3 targeted-block ids: ``nether_portal``
    inside, the frame outside).
-4. Both faces are closed with ghast-proof blocks (blast resistance at least the fact
-   ``ghast.min_unbreakable_blast_resistance``; cobblestone first): the exit face except a 1x2
+4. Both faces are closed with ghast-proof blocks only (``NetherRun.ghast_proof_materials``: blast
+   resistance at least the fact ``ghast.min_unbreakable_blast_resistance``; cobblestone first;
+   none carried is PARTIAL ``nether.portal_unwalled``): the exit face except a 1x2
    doorway column, then the far face, reached by walking round the frame (the walk primitive
    refuses lava, drops and voids, so a far side that is not safe to reach stays open and the
    outcome says so: PARTIAL ``nether.portal_unwalled``).
@@ -30,7 +33,7 @@ from rsg.skills.survival.base import SkillFailure
 from rsg.skills.survival.builder import Builder, walk_off
 
 from .base import F3, HAZARDS, IN_NETHER, NetherRun, NetherSkill, make_spec
-from .cells import keep_open
+from .cells import GuardedBuilder, keep_open
 from .events import PortalWalled
 from .geometry import Axis, doorway_cells, portal_faces
 
@@ -95,6 +98,13 @@ async def portal_interior(run: NetherRun, cell: BlockPos, axis: Axis) -> list[Bl
     return sorted(found, key=lambda b: (b.y, b.x, b.z))
 
 
+async def health_low(run: NetherRun) -> bool:
+    """Health is under the risk policy's retreat threshold (unknown counts as low: fail closed)."""
+    s = await run.snap()
+    run.raise_if_dead(s)
+    return s.health is None or s.health < run.risk.retreat_health_hp
+
+
 async def _close(run: NetherRun, b: Builder, cells: list[BlockPos], stand: BlockPos, outward: Heading) -> list[BlockPos]:
     """Fill ``cells`` from ``stand`` (lowest first). Cells whose only support is the top face of a
     lower face cell are placed from one block higher (a pillar block in ``stand``), after which the
@@ -102,12 +112,17 @@ async def _close(run: NetherRun, b: Builder, cells: list[BlockPos], stand: Block
     left: list[BlockPos] = []
     await b.goto(stand)
     for c in sorted(cells, key=lambda b: (b.y, b.x, b.z)):
-        try:
-            await b.place(c, stands=[stand])
-        except SkillFailure as f:
-            if f.reason in ("core.death", "motor.took_damage", "motor.fell", "survival.not_enough_blocks"):
-                raise
-            left.append(c)
+        for attempt in range(2):
+            try:
+                await b.place(c, stands=[stand])
+                break
+            except SkillFailure as f:
+                if f.reason == "motor.took_damage" and attempt == 0 and not await health_low(run):
+                    continue  # a ghast or a stray hit: the wall is the answer, place it again
+                if f.reason in ("core.death", "motor.took_damage", "motor.fell", "survival.not_enough_blocks"):
+                    raise
+                left.append(c)
+                break
     if not left:
         return left
     s = await run.snap(F3)
@@ -147,11 +162,20 @@ async def _arrival(run: NetherRun, p: ArrivalParams) -> Outcome:
     s = await run.snap(F3, HAZARDS)
     if s.position is None:
         raise SkillFailure("motor.f3_unreadable", "position unknown after the arrival wait")
-    run.add_evidence([s.f3_evidence(f"arrived in the Nether at {s.position.x:.1f},{s.position.y:.1f},{s.position.z:.1f}")])
     arrival = s.position
+    inside = await in_portal(run)
+    if inside is None:
+        raise SkillFailure("nether.perception_unknown", "cannot tell whether the player stands in a portal (F3 targeted block unread)")
+    if not inside:
+        raise SkillFailure("nether.not_in_portal", f"no portal block under the player at {arrival.x:.1f},{arrival.y:.1f},{arrival.z:.1f}")
+    s = await run.snap(F3)
+    run.add_evidence([s.f3_evidence(f"arrived in the Nether at {arrival.x:.1f},{arrival.y:.1f},{arrival.z:.1f}, standing in a lit portal")])
     run.propose(s, CoordKind.NETHER_PORTAL, arrival, confidence=1.0, attrs={"arrival": True, "lit": True})
     if not (p.wall if p.wall is not None else run.ncfg.wall_portal):
         return run.succeeded("arrived; terrain loaded (portal walling skipped by request)")
+    materials = run.ghast_proof_materials()
+    if not materials:
+        raise SkillFailure("nether.portal_unwalled", "no ghast-proof building block is configured (or the blast-resistance fact is missing)", partial=True)
     heading, portal_cell = await step_out(run)
     axis: Axis = "z" if heading.dx != 0 else "x"
     interior = await portal_interior(run, portal_cell, axis)
@@ -159,13 +183,18 @@ async def _arrival(run: NetherRun, p: ArrivalParams) -> Outcome:
     near, far = (plus, minus) if (heading.dx + heading.dz) > 0 else (minus, plus)
     _, pos = await run.position()
     door = doorway_cells(near, feet_block(pos))
-    b = Builder(run, materials=run.ncfg.building_blocks)
+    b = GuardedBuilder(run, materials=materials)
     for c in interior:
         b.mark(c, False, PORTAL_BLOCK)
         b.nonsolid.add(c)
     keep_open(b, door)
     out_cell = BlockPos(portal_cell.x + heading.dx * 2, portal_cell.y, portal_cell.z + heading.dz * 2)
-    left = await _close(run, b, [c for c in near if c not in door], out_cell, heading)
+    try:
+        left = await _close(run, b, [c for c in near if c not in door], out_cell, heading)
+    except SkillFailure as f:
+        if f.reason != "survival.not_enough_blocks":
+            raise
+        raise SkillFailure("nether.portal_unwalled", f"no ghast-proof blocks carried ({', '.join(materials)}): {f.detail}", partial=True) from f
     # the far face: walk round the frame (along the plane beyond the frame, then behind it)
     along = Heading.of_delta(1, 0) if axis == "x" else Heading.of_delta(0, 1)
     span = max(abs((c.x - portal_cell.x) + (c.z - portal_cell.z)) for c in interior) + 2
@@ -187,7 +216,12 @@ async def _arrival(run: NetherRun, p: ArrivalParams) -> Outcome:
                 break
         if ok:
             reached = True
-            far_left = await _close(run, b, far, far_out, heading.opposite)
+            try:
+                far_left = await _close(run, b, far, far_out, heading.opposite)
+            except SkillFailure as f:
+                if f.reason != "survival.not_enough_blocks":
+                    raise
+                run.note(f"far face: ghast-proof blocks ran out ({f.detail})")
             # back to the exit side the same way
             for leg in reversed(legs[:-1]):
                 run.keep(await run.m.move.walk_to(leg, 0.4))
@@ -195,9 +229,10 @@ async def _arrival(run: NetherRun, p: ArrivalParams) -> Outcome:
             break
     unplaced = left + far_left
     s = await run.snap(F3)
-    run.publish(PortalWalled(skill=run.name, dimension=Dimension.NETHER.value, portal_cell=(portal_cell.x, portal_cell.y, portal_cell.z), axis=axis, doorway=tuple((c.x, c.y, c.z) for c in door), placed=len(b.placed), unplaced=tuple((c.x, c.y, c.z) for c in unplaced)))
+    used = tuple(sorted({bid for c in b.placed if (bid := b.cells.ids.get(c)) is not None}))
+    run.publish(PortalWalled(skill=run.name, dimension=Dimension.NETHER.value, portal_cell=(portal_cell.x, portal_cell.y, portal_cell.z), axis=axis, doorway=tuple((c.x, c.y, c.z) for c in door), placed=len(b.placed), unplaced=tuple((c.x, c.y, c.z) for c in unplaced), materials=used))
     run.propose(s, CoordKind.NETHER_PORTAL, portal_cell.feet_center(), confidence=1.0, attrs={"arrival": True, "lit": True, "walled": not unplaced, "doorway": [list((c.x, c.y, c.z)) for c in door], "axis": axis})
-    run.data.update({"interior": len(interior), "placed": len(b.placed), "unplaced": [(c.x, c.y, c.z) for c in unplaced], "axis": axis})
+    run.data.update({"interior": len(interior), "placed": len(b.placed), "unplaced": [(c.x, c.y, c.z) for c in unplaced], "axis": axis, "materials": list(used)})
     if unplaced:
         why = "the far side was not safe to reach" if not reached else "no support for some face cells"
         raise SkillFailure("nether.portal_unwalled", f"{len(unplaced)} face cells open: {why}", partial=True)

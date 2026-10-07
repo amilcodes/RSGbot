@@ -113,7 +113,19 @@ async def _eat(run: SurvivalRun, p: EatParams) -> Outcome:
     if s.hunger >= goal and not p.allow_reserved:
         run.add_evidence([s.hud_evidence(f"hunger {s.hunger} already at or above {goal}", after=s.hunger)])
         run.data.update({"hunger_before": s.hunger, "hunger_after": s.hunger, "eaten": []})
-        return run.succeeded(f"hunger {s.hunger} >= {goal}: nothing to eat")
+        # a no-op is not a success: an arbiter that reads SUCCEEDED as progress picked it forever
+        # (runner.md cross-module bug 5; live S1 with Claude picking, 2026-10-06)
+        raise SkillFailure("survival.not_needed", f"hunger {s.hunger} >= {goal}: nothing to eat")
+    if p.food is None:
+        # nothing to eat is known before the hostile check (which fails closed on an unknown detection
+        # channel): the outcome then says why, and nobody retries it as a perception problem (C2 and D1,
+        # 2026-10-07: 9 and 5 "perception_unknown" eats on a fresh spawn with no food at all)
+        from rsg.knowledge.foods import FoodTable, food_held
+
+        held = food_held(s.hotbar, run.view.inventory, FoodTable.from_facts(run.ctx.facts), s.hunger, allow_reserved=p.allow_reserved)
+        if held is False:
+            run.data.update({"hunger_before": s.hunger, "hunger_after": s.hunger, "eaten": []})
+            raise SkillFailure("survival.no_food", f"hunger {s.hunger}: no food in the hotbar or the inventory")
     start, end, eaten = await eat_to(run, goal, food=p.food, before_fight=p.before_fight, allow_reserved=p.allow_reserved)
     run.data.update({"hunger_before": start, "hunger_after": end, "eaten": eaten, "target": goal})
     if end < goal:

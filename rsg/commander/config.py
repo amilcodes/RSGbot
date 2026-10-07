@@ -1,0 +1,300 @@
+"""CommanderConfig: every knob of docs/COMMANDER.md in one frozen model.
+
+Loaded from ``config/commander.yaml`` (optional) plus ``RSG__COMMANDER__*`` environment
+variables plus explicit overrides (CLI flags), in that order. Core has no
+``models.commander`` section yet (core change request 1), so this module owns it.
+
+The Anthropic API provider is OFF unless ``RSG__COMMANDER__API_ENABLED`` is truthy AND the
+key variable is set: no code path spends API money by default (docs/COMMANDER.md section 8).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any, Literal, Mapping
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from rsg.core.config import PROJECT_ROOT
+from rsg.worldmodel.spatial import SpatialConfig
+
+CONFIG_FILE = PROJECT_ROOT / "config" / "commander.yaml"
+ENV_PREFIX = "RSG__COMMANDER__"
+
+Provider = Literal["claude_code", "anthropic", "scripted"]
+Effort = Literal["low", "medium", "high", "xhigh", "max"]
+WireForm = Literal["compact", "typed"]
+Authority = Literal["advisory", "full", "off"]
+Granularity = Literal["program", "step", "direct2"]  # program: the Commander loop; step: the hybrid per-step policy (rsg/commander/direct.py); direct2: one persistent conversation per attempt (rsg/commander/direct2.py)
+
+SONNET = "claude-sonnet-5-5"
+OPUS = "claude-opus-5-5"
+FABLE = "claude-fable-5-1"  # the top-level model since 2026-10-07 (user request; DECISIONS 14:40 [models])
+HAIKU = "claude-haiku-4-5"
+
+
+class RoleModel(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    model: str
+    effort: Effort | None = None  # None: provider default (Haiku takes none)
+    timeout_s: float = Field(30.0, gt=0, le=600)
+
+
+class CheckinConfig(BaseModel):
+    """Glances ([R6]): salience / slow progress / step boundary in v1; a periodic cadence is an A/B arm."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = True
+    authority: Authority = "advisory"  # advisory: only abort with hazard lava/drop/water takes effect
+    cadence_s: float | None = Field(None, ge=2.0, le=10.0)  # None: no periodic glances (v1); 4.0 is the A/B arm
+    max_silence_s: float = Field(30.0, ge=5.0, le=120.0)  # IGT seconds of a watch op without a glance -> one is forced
+    progress_check_s: float = Field(4.0, ge=1.0, le=30.0)  # IGT seconds between progress checkpoints
+    expected_speed_bps: float = Field(1.5, gt=0.0)  # blocks / IGT second for movement ops (measured 1.3-1.5 live)
+    max_per_step: int = Field(4, ge=0, le=50)
+    image_width: int = Field(512, ge=128, le=1024)
+    step_boundary: bool = True
+
+
+class CriticConfig(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = True
+    max_vetoes_before_escalation: int = Field(2, ge=1, le=5)
+
+
+class BudgetConfig(BaseModel):
+    """Per attempt; ``scale_by_igt`` scales by segment IGT budget / 3600 s ([R11] call budgets)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    usd_per_hour: float = Field(5.0, ge=0.0)  # shadow $ (API prices) per 60 IGT minutes
+    calls_per_hour: dict[str, int] = Field(default_factory=lambda: {"commander": 40, "escalation": 12, "glance": 120, "critic": 20})
+    min_calls: int = Field(4, ge=1)
+    scale_by_igt: bool = True
+
+
+class PauseHealthConfig(BaseModel):
+    """[R3] after every think pause the world must be running again."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = True
+    igt_check_s: float | None = None  # wall seconds after a resume within which IGT must advance (live: 2.0)
+    max_leaks: int = Field(2, ge=1, le=10)  # the second leak ends the attempt infra:pause_leak
+
+
+class DirectConfig(BaseModel):
+    """The hybrid per-step policy (``granularity: step``, docs/DIRECT.md). Used only when chosen
+    (``--arbiter direct`` or ``granularity: step``); the Commander's program loop is the default."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    max_actions: int = Field(3, ge=1, le=3)  # actions per model answer
+    image_width: int = Field(1280, ge=512, le=1568)  # the frame sent every step (long side, px)
+    history: int = Field(8, ge=2, le=20)  # last actions with observed effects shown in the DIRECT block
+    notes_chars: int = Field(800, ge=100, le=2000)  # the model's own scratchpad, kept across calls
+    opus_every_steps: int = Field(15, ge=2, le=200)  # an Opus reflection call at least this often
+    stuck_steps: int = Field(8, ge=2, le=100)  # no objective progress for this many decisions -> Opus
+    loop_decisions: int = Field(3, ge=2, le=20)  # this many decisions in a row that changed nothing -> Opus; twice as many -> coded takeover
+    opus_on_damage: bool = True
+    opus_on_new_dimension: bool = True
+    opus_signs_risky: bool = True  # a Sonnet answer with a risky skill action is re-asked to Opus before it runs
+    hazard_gate: bool = True  # primitives: no move into visible lava or off a known drop deeper than drop_limit_blocks
+    drop_limit_blocks: int = Field(3, ge=1, le=10)
+    chunk_ticks: int = Field(5, ge=1, le=20)  # move / attack / wait run in chunks of at most this many ticks, checked between
+    calls_per_attempt: dict[str, int] = Field(default_factory=lambda: {"commander": 800, "escalation": 120, "critic": 20, "glance": 0})
+    usd_per_attempt: float = Field(60.0, ge=0.0)  # shadow $ (API prices); the user asked not to ration (2026-10-07)
+
+
+class Direct2Config(BaseModel):
+    """Direct v2 (``granularity: direct2``, ``--arbiter direct2``, docs/DIRECT_V2.md): one persistent Fable
+    conversation per attempt, rotated in chapters. Used only when chosen; OFF by default."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    model: str = FABLE  # decides every step (no Sonnet step model, no escalation role)
+    effort: Effort = "medium"  # fixed per session (the SDK has no per-turn effort)
+    chapter_steps: int = Field(30, ge=2, le=500)  # a session (chapter) ends after this many steps ...
+    chapter_tokens: int = Field(150_000, ge=20_000, le=900_000)  # ... or this much context, whichever first
+    keep_steps: int = Field(6, ge=0, le=20)  # steps replayed (text + thumbnail) into a new session's SEED turn
+    story_chapters: int = Field(3, ge=0, le=10)  # earlier chapter summaries kept verbatim in the story so far
+    summary_chars: int = Field(1500, ge=200, le=4000)
+    notes_chars: int = Field(600, ge=0, le=2000)  # pinned facts (optional; the conversation is the memory)
+    step_timeout_s: float = Field(90.0, gt=5.0, le=600.0)
+    max_restarts: int = Field(3, ge=0, le=20)  # more session restarts than this in an attempt: v1 Direct for the rest (infra:session)
+    api_retry_delay_s: float = Field(2.0, ge=0.0, le=30.0)
+    context: Literal["next", "tree"] = "next"  # progression context in the packet: NEXT (default) or the objective TREE
+    max_actions: int = Field(4, ge=1, le=4)
+    image_width: int = Field(1280, ge=512, le=1568)  # image 0, the current frame
+    thumb_px: int = Field(320, ge=128, le=640)  # the previous frame / SEED step thumbnails
+    scan_thumb_px: int = Field(384, ge=128, le=768)  # scan views
+    max_images: int = Field(9, ge=1, le=20)  # per turn (SEED turns: keep_steps thumbnails + image 0)
+    move_thumb_blocks: float = Field(1.0, ge=0.0)  # the previous frame goes as a thumbnail when the last batch moved this far ...
+    turn_thumb_deg: float = Field(30.0, ge=0.0)  # ... or turned this much
+    gather_budget_s: float = Field(20.0, gt=0.0, le=300.0)  # gather's default IGT budget in v2 (v1: 60)
+    calls_per_attempt: int = Field(500, ge=10, le=5000)  # model turns per attempt (summary and repair turns included)
+    sound: bool = True  # the SOUND block (commander.sound_block)
+    clean_inventory: bool = True  # INVENTORY as clean counts + hotbar map (commander.clean_inventory)
+
+
+class CommanderConfig(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    provider: Provider = "claude_code"
+    api_enabled: bool = False  # the anthropic provider needs this AND a key (never spends money otherwise)
+    api_key_env: str = "ANTHROPIC_API_KEY"
+    commander: RoleModel = RoleModel(model=SONNET, effort="low", timeout_s=60.0)
+    escalation: RoleModel | None = RoleModel(model=FABLE, effort="medium", timeout_s=180.0)  # top-level model (escalation, reflection, irreversible-step critic); None: no escalation
+    glance: RoleModel | None = RoleModel(model=HAIKU, effort=None, timeout_s=20.0)  # None: glances off
+    critic: RoleModel = RoleModel(model=SONNET, effort="low", timeout_s=40.0)
+    wire_form: WireForm = "compact"
+    max_steps: int = Field(5, ge=1, le=5)
+    program_max_igt_s: float = Field(300.0, gt=0)
+    image_width: int = Field(768, ge=256, le=1568)
+    frame_max_age_s: float = Field(30.0, gt=0)
+    marks: bool = True  # [R7] set-of-marks + cell grid drawn on the frame
+    checkin: CheckinConfig = CheckinConfig()
+    critic_cfg: CriticConfig = CriticConfig()
+    budget: BudgetConfig = BudgetConfig()
+    pause_health: PauseHealthConfig = PauseHealthConfig()
+    repair_rounds: int = Field(1, ge=0, le=2)
+    backoff_after_failures: int = Field(3, ge=1)
+    backoff_cycles: int = Field(5, ge=0)
+    no_progress_programs: int = Field(3, ge=1)  # [R2] global watchdog
+    no_progress_igt_s: float = Field(120.0, gt=0)
+    coded_takeover_decisions: int = Field(3, ge=1)
+    end_on_usage_limit: bool = True  # [R11] scored segment: a usage limit ends the attempt infra:usage_limit
+    escalate_on_phase_start: bool = True
+    escalate_on_failure: bool = True  # Opus re-plans after any failed step / veto / glance abort / no-progress (user setting 2026-10-07)
+    opus_dimensions: tuple[str, ...] = ("minecraft:the_nether", "minecraft:the_end")  # every plan in these dimensions is an Opus plan
+    log_calls: bool = True  # commander/calls/NNN request/response files (the decision replay set)
+    segment_goal: str = ""  # the root of the objective stack (set by the segment runner)
+    segment_items: tuple[tuple[str, int], ...] = ()  # the segment exit gate's inventory items (INVENTORY shows these, not the whole phase gate)
+    igt_budget_s: float | None = None  # segment IGT budget (scales the call / $ budgets)
+    # perception-only spatial memory (rsg/worldmodel/spatial.py via rsg/commander/spatial_hook.py): MAP block, loop
+    # warnings -> Opus replan, dead-end refusals, frontier advice to explore skills, spatial.json/png evidence. OFF until reviewed.
+    spatial_memory: bool = False
+    spatial: SpatialConfig = SpatialConfig()
+    # the coded long-horizon search (rsg/worldmodel/search_policy.py via the search.target skill, rsg/commander/search_skill.py):
+    # registered, and announced in the MAP block, only when this AND spatial_memory are on. OFF until an A/B adopts it.
+    search_policy: bool = False
+    # the progression context (rsg/commander/progression.py over rsg/knowledge/data/progression.yaml): a NEXT packet block
+    # (current milestone, time target and pace, how-to lines, next milestones, rules now, failing actions), auto-landmarks
+    # for stations / resources the F3 names, and the phase card trimmed to the current milestone. Shared by the Commander
+    # and Direct. OFF until an A/B adopts it (DECISIONS 2026-10-07 progression context).
+    progression_context: bool = False
+    # the objective tree (rsg/commander/tree_hook.py over rsg/knowledge/objective_tree.py, docs/OBJECTIVE_TREE.md): code owns a
+    # tree of objectives instantiated from progression.yaml / phases.yaml / the goal graph (status from evidence only, deadlines,
+    # deaths, stuck detection and code steering); a TREE block replaces NEXT in the packet; both answer schemas gain an optional
+    # `tree` field of checked edit ops; a TREE OPS section is appended to the system prompt. Implies the progression hook.
+    # OFF until an A/B adopts it (DECISIONS 2026-10-07 [tree]); off, packet / prefix / schemas are byte-identical.
+    objective_tree: bool = False
+    # decision granularity: "program" (default, the Commander loop) or "step" (the hybrid per-step policy, rsg/commander/direct.py)
+    granularity: Granularity = "program"
+    direct: DirectConfig = DirectConfig()
+    direct2: Direct2Config = Direct2Config()
+    # the SOUND packet block (rsg/commander/sound.py: every subtitle heard since the last packet, with bearing, age and
+    # hostile marks; it replaces GAME_TEXT's one-frame 'heard' lines). Shared; Direct v2 turns it on. OFF: packet unchanged.
+    sound_block: bool = False
+    # INVENTORY as clean counts + the hotbar map and held slot. Shared; Direct v2 turns it on. OFF: packet unchanged.
+    clean_inventory: bool = False
+
+    def scale(self) -> float:
+        if not self.budget.scale_by_igt or not self.igt_budget_s:
+            return 1.0
+        return max(0.05, self.igt_budget_s / 3600.0)
+
+    def max_calls(self, role: str) -> int:
+        base = self.budget.calls_per_hour.get(role, 20)
+        return max(self.budget.min_calls, int(round(base * self.scale())))
+
+    def budget_usd(self) -> float:
+        return self.budget.usd_per_hour * self.scale()
+
+
+def _env_bool(v: str) -> bool:
+    return v.strip().lower() in ("1", "true", "yes", "on")
+
+
+def _deep_update(base: dict[str, Any], upd: Mapping[str, Any]) -> dict[str, Any]:
+    out = dict(base)
+    for k, v in upd.items():
+        if isinstance(v, Mapping) and isinstance(out.get(k), Mapping):
+            out[k] = _deep_update(dict(out[k]), v)
+        else:
+            out[k] = v
+    return out
+
+
+def env_overrides(env: Mapping[str, str] | None = None) -> dict[str, Any]:
+    """``RSG__COMMANDER__API_ENABLED=1``, ``RSG__COMMANDER__PROVIDER=anthropic``,
+    ``RSG__COMMANDER__JSON='{...}'`` (any nested override as JSON)."""
+    e = os.environ if env is None else env
+    out: dict[str, Any] = {}
+    for k, v in e.items():
+        if not k.startswith(ENV_PREFIX):
+            continue
+        key = k[len(ENV_PREFIX):].lower()
+        if key == "json":
+            try:
+                j = json.loads(v)
+            except ValueError:
+                continue
+            if isinstance(j, Mapping):
+                out = _deep_update(out, {k2: v2 for k2, v2 in j.items() if k2 != "api_enabled"})
+        elif key == "api_enabled":
+            out["api_enabled"] = _env_bool(v)
+        elif key == "spatial_memory":
+            out["spatial_memory"] = _env_bool(v)
+        elif key == "search_policy":
+            out["search_policy"] = _env_bool(v)
+        elif key == "progression_context":
+            out["progression_context"] = _env_bool(v)
+        elif key == "objective_tree":
+            out["objective_tree"] = _env_bool(v)
+        elif key in ("sound_block", "clean_inventory"):
+            out[key] = _env_bool(v)
+        elif key in ("provider", "wire_form", "api_key_env", "granularity"):
+            out[key] = v.strip()
+    return out
+
+
+def load_config(path: Path | None = None, *, env: Mapping[str, str] | None = None, overrides: Mapping[str, Any] | None = None) -> CommanderConfig:
+    data: dict[str, Any] = {}
+    p = path if path is not None else CONFIG_FILE
+    if p is not None and Path(p).is_file():
+        import yaml
+
+        loaded = yaml.safe_load(Path(p).read_text(encoding="utf-8")) or {}
+        if isinstance(loaded, Mapping):
+            data = _deep_update(data, loaded)
+    env_ov = env_overrides(env)
+    data = _deep_update(data, env_ov)
+    if overrides:
+        data = _deep_update(data, overrides)
+    # the API provider spends money: only the environment switch turns it on (a config file, the
+    # --commander-config JSON or a CLI override cannot)
+    data["api_enabled"] = bool(env_ov.get("api_enabled", False))
+    return CommanderConfig.model_validate(data)
+
+
+__all__ = [
+    "FABLE",
+    "HAIKU",
+    "OPUS",
+    "SONNET",
+    "BudgetConfig",
+    "CheckinConfig",
+    "CommanderConfig",
+    "CriticConfig",
+    "Direct2Config",
+    "DirectConfig",
+    "PauseHealthConfig",
+    "RoleModel",
+    "env_overrides",
+    "load_config",
+]

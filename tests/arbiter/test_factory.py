@@ -23,9 +23,18 @@ def test_kind_aliases():
         arbiter_kind("gpt")
 
 
-def test_registry_factory_resolves_and_defaults_to_coded():
+def test_registry_factory_resolves_and_defaults_to_the_llm_picker():
+    """The default arbiter is the Claude skill picker (models.arbiter: llm over claude_code). Without
+    a Claude Code login (the test conftest) it fails closed with NotConfigured, after publishing it;
+    the runner then keeps the coded scheduler. "coded" stays buildable as the explicit comparison arm."""
     factory = load_factory(ARBITER_FACTORY)
-    arb = factory(None, Settings(), sim_ruleset(), EventBus("t"))
+    bus = EventBus("t")
+    sink = MemorySink()
+    bus.add_sink(sink)
+    with pytest.raises(NotConfigured):
+        factory(None, Settings(), sim_ruleset(), bus)
+    assert [e.component for e in sink.of(NotConfiguredEncountered)] == ["strategist.claude_code"]
+    arb = factory("coded", Settings(), sim_ruleset(), EventBus("t"))
     assert isinstance(arb, CodedScheduler) and isinstance(arb, Arbiter)
 
 

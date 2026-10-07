@@ -74,7 +74,20 @@ class SimComposedBody(ComposedBody):
         n = self.world.config.idle_ticks_per_capture
         if n and not self.world.paused:
             self.world.run(n, stop_on_death=False)
-        return await super().capture()
+        lag = self.world.config.perception_lag_ticks
+        if lag is not None:
+            lo, hi = int(lag[0]), int(lag[1])
+            self.world.perceived_lag = self.world.rng.stream("perception_lag").randint(min(lo, hi), max(lo, hi))
+        if self.world.paused:
+            # a capture while paused takes real time: subtitles age (wall clock), the game does not
+            self.world.advance_wall(int(self.world.rules.sound.get("paused_capture_wall_ticks", 0)))
+        obs = await super().capture()
+        lag = int(self.world.perceived_lag or 0) if lag is not None else 0
+        if lag > 0 and obs.stamp is not None and obs.stamp.tick is not None:
+            # a real capture is stamped when the frame was rendered and read a few ticks later: the
+            # lagged HUD and subtitles carry the tick they show
+            obs = obs.model_copy(update={"stamp": obs.stamp.model_copy(update={"tick": max(0, int(obs.stamp.tick) - lag)})})
+        return obs
 
 
 def make_sim_clock(world: SimWorld | None = None) -> tuple[GameClock, SimTickSource]:

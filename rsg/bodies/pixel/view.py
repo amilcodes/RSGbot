@@ -40,6 +40,7 @@ from rsg.perception.vision.hints import (
     META_POSITION,
     META_SCENE_VISIBLE,
     META_SNEAKING,
+    META_LAVA_CELLS,
 )
 
 Rect = tuple[int, int, int, int]
@@ -104,7 +105,10 @@ class PixelView:
     frame_size: tuple[int, int] | None = None
     frame_wall: float | None = None
     cursor_px: tuple[float, float] | None = None
+    cursor_centred: bool = False  # a screen opened and the client centred the cursor; the body has not moved it since
     hitboxes_on: bool | None = None
+    lava_cells: list[tuple[int, int, int]] = field(default_factory=list)  # F3 targeted-fluid lava cells, newest first
+    max_lava_cells: int = 32
     sneaking: Callable[[], bool | None] = field(default=lambda: None)
     moving: Callable[[], bool] = field(default=lambda: False)
     pause_requested: Any = None  # PauseVariant the body pressed last (None when running)
@@ -112,6 +116,8 @@ class PixelView:
     pause_grace_s: float = 3.0  # a pause press older than this no longer explains a pause screen
     turned_wall: float | None = None  # last relative mouse move sent by the body
     turn_latency_s: float = 0.0  # pixels captured within this of a turn may still show the old facing
+    input_wall: float | None = None  # last tapped key (hotbar, inventory, drop ...) sent by the body
+    input_latency_s: float = 0.0  # pixels captured within this of a tap may not show its effect yet
 
     # -- updates ----------------------------------------------------------------------------------
     def update_frame(self, frame: Frame) -> None:
@@ -119,6 +125,15 @@ class PixelView:
         self.frame_wall = frame.wall
         if frame.gui_scale:
             self.gui_scale = frame.gui_scale
+
+    def mark_input(self) -> None:
+        """The body just tapped a key whose effect is rendered (hotbar selection, screens)."""
+        self.input_wall = self.wall()
+
+    def render_ready_at(self) -> float | None:
+        """Earliest wall time at which a captured frame reflects every turn and tap sent so far."""
+        ts = [t + lat for t, lat in ((self.turned_wall, self.turn_latency_s), (self.input_wall, self.input_latency_s)) if t is not None and lat > 0]
+        return max(ts) if ts else None
 
     def mark_turned(self) -> None:
         """The body just sent relative mouse counts: earlier facings are invalid."""
@@ -142,9 +157,12 @@ class PixelView:
         ms = frame.meta.get("shell.capture_ms") if frame.meta else None
         return frame.wall - (float(ms) / 1000.0 if isinstance(ms, (int, float)) else 0.0)
 
-    def update(self, obs: Observation, frame: Frame | None = None) -> None:
+    def update(self, obs: Observation, frame: Frame | None = None, *, seen: float | None = None) -> None:
+        """Fold ``obs`` in. ``seen``: when its pixels were captured (default: ``frame``'s capture
+        time, else now); the motor fast path passes its GUI-resolution frame's time."""
         now = self.wall()
-        seen = self._captured_at(frame) if frame is not None else now
+        if seen is None:
+            seen = self._captured_at(frame) if frame is not None else now
         if frame is not None:
             self.update_frame(frame)
         if ObsChannel.F3 in obs.readings:
@@ -153,9 +171,15 @@ class PixelView:
                 self.f3_visible = True
                 if f3.facing is not None:
                     self.facing, self.facing_wall = f3.facing, seen
+                tf, tid = f3.targeted_fluid, f3.targeted_fluid_id
+                if tf is not None and tid is not None and "lava" in tid:
+                    cell = (int(tf.x), int(tf.y), int(tf.z))
+                    self.lava_cells = [cell, *(c for c in self.lava_cells if c != cell)][: self.max_lava_cells]
                 if f3.xyz is not None:
                     self.position = f3.xyz
                 if f3.dimension is not None:
+                    if self.dimension is not None and f3.dimension != self.dimension:
+                        self.lava_cells = []  # cells are per dimension
                     self.dimension = f3.dimension
             elif obs.f3.detail == "F3 overlay not visible":
                 self.f3_visible = False
@@ -172,12 +196,14 @@ class PixelView:
         self.screen_wall = self.wall() if now is None else now
         if st.screen is ScreenType.IN_GAME:
             self.cursor_px = None  # the camera captures the cursor
+            self.cursor_centred = False
             if self.pause_requested is not None and (self.pause_requested_wall is None or self.screen_wall - self.pause_requested_wall > self.pause_grace_s):
                 self.request_pause(None)  # the requested pause never took (or was left without the body)
         elif prev in (ScreenType.IN_GAME, None) and st.screen not in (ScreenType.IN_GAME, ScreenType.PAUSE_F3ESC) and self.cursor_px is None and self.frame_size:
             # opening a screen releases the mouse, which the client centres in the window
             w, h = self.frame_size
             self.cursor_px = (w / 2.0, h / 2.0)
+            self.cursor_centred = True
 
     # -- queries ----------------------------------------------------------------------------------
     def facing_valid(self) -> bool:
@@ -227,6 +253,8 @@ class PixelView:
             META_SCENE_VISIBLE: self.scene_visible(),
             META_SNEAKING: self.sneaking(),
             META_DEBUG_SCREEN: self.f3_visible,
+            # exact lava cells; used with the facing and position, so only while both are valid
+            META_LAVA_CELLS: tuple(self.lava_cells) if self.lava_cells and self.facing_valid() and not self.moving() else None,
         }
         meta.update({k: v for k, v in optional.items() if v is not None})
         rects = self.exclusion_rects()

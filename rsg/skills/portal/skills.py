@@ -1,6 +1,6 @@
 """The five ``portal.*`` skills: find lava, prepare the pool, cast, light, set the base.
 
-    portal.find_lava     a surface pool (or cave lava at Y <= 10): lava cells recorded in the coordinate book
+    portal.find_lava     a surface pool (or cave lava, looked down on from just above the Y <= 10 flood layer): cells recorded
     portal.prepare_pool  a frame site near the lava: trench, scaffold wall, reservoir, water staged beside B1;
                          on a recorded, partly cast frame it resumes: water staged (or checked) beside the next cell
     portal.cast          the ten-obsidian frame, cell by cell: water first, lava, water back; recast mistakes
@@ -33,13 +33,16 @@ from rsg.core.units import BlockPos, Dimension, Facing, Vec3, yaw_to
 from rsg.core.version import TICKS_PER_SECOND
 from rsg.motor import MotorAbort
 from rsg.motor.context import F3, HUD
+from rsg.motor.geometry import column_fit_tol, feet_block
 from rsg.motor.primitives.blocks import CellState, aim_at_block
 from rsg.skills.survival import get_skill as survival_skill
 from rsg.skills.survival.base import SkillFailure
 from rsg.skills.survival.builder import Builder
 
 from ..overworld.base import FieldRun, FieldSkill, field_spec
+from ..overworld.descend import cave_band
 from ..overworld.route import cell_box, route_around
+from ..overworld.vision import vision_find_lava
 from .events import FrameCellChecked, FramePlanned, LavaFound, PortalLit
 from .frame import FramePlan, candidate_sites, water_contact
 from .ops import (
@@ -59,9 +62,10 @@ from .ops import (
     scoop,
     stand_for,
     walk_legs,
+    water_window_ticks,
 )
 from .pool import LavaPool
-from .scan import sweep_for_lava
+from .scan import LavaSweep, sweep_for_lava
 from .signals import FRAME_WAYPOINT_PURPOSE, frame_records, lava_records, record_cells
 
 HAZARDS = ObsChannel.HAZARDS
@@ -120,8 +124,10 @@ class FindLavaParams(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     cave: bool = False
-    """Cave lava (route ``portal.cave_lava``): the feet must already be at or below the cave
-    lava height (fact caves.lava_flood_y_range; ``overworld.staircase_down`` gets there)."""
+    """Cave lava (route ``portal.cave_lava``): the feet must already stand in the cave band just
+    above the lava-flooded layer (:func:`~rsg.skills.overworld.descend.cave_band` from fact
+    caves.lava_flood_y_range; ``overworld.staircase_down`` with ``cave_lava: true`` gets there),
+    from where the lava is found looking down."""
     max_travel_blocks: float = Field(96.0, gt=0.0, le=512.0)
 
 
@@ -129,13 +135,22 @@ async def _find_lava(run: FieldRun, p: FindLavaParams) -> Outcome:
     await run.require_overworld("portal.wrong_dimension", "portal.perception_unknown")
     s, feet = await run.feet()
     need = needed_sources(run)
-    if p.cave and feet.y > run.ff.cave_lava_y_max + 1:
-        raise SkillFailure("portal.no_lava", f"cave lava is searched at Y <= {run.ff.cave_lava_y_max}; feet at {feet.y:.0f} (run overworld.staircase_down first)")
+    if p.cave:
+        _, band_top = cave_band(run.ff.cave_lava_y_max)
+        if feet_block(feet).y > band_top:
+            raise SkillFailure("portal.no_lava", f"cave lava is searched from feet at Y <= {band_top} (just above the flooded layer, Y <= {run.ff.cave_lava_y_max}); feet at {feet.y:.0f} (run overworld.staircase_down with cave_lava first)")
     pool = known_pool(run)
     cfg = run.pcfg
     start = feet
     for leg in range(cfg.lava_approach_steps + 1):
-        sweep = await sweep_for_lava(run, pitches=cfg.lava_scan_pitches, step_deg=cfg.lava_scan_step_deg)
+        # the Claude vision spotter first (frames all round, one paused call, lava verified on the
+        # F3 targeted-fluid line, far lava as walking cues); the hazard-channel sweep when it is
+        # unavailable or saw no lava
+        seen = await vision_find_lava(run, pitch=45.0 if p.cave else 20.0)
+        if seen is not None and (seen.cells or seen.cues):
+            sweep = LavaSweep(cells=set(seen.cells), cues=list(seen.cues), captures=seen.views, evidence=list(seen.evidence))
+        else:
+            sweep = await sweep_for_lava(run, pitches=cfg.cave_lava_scan_pitches if p.cave else cfg.lava_scan_pitches, step_deg=cfg.lava_scan_step_deg)
         run.add_evidence(sweep.evidence)
         pool.add(sweep.cells)
         if sweep.captures and sweep.unknown_captures == sweep.captures and not pool.cells:
@@ -267,10 +282,15 @@ async def build_scaffold(run: FieldRun, b: Builder, plan: FramePlan) -> None:
         # step off the 2-block pillar toward the front (a 2-block drop: no fall damage)
         site = plan.site
         off = site.stand_point(plan.pillar_u, -plan.stand_front - 1, float(top.y))
-        r = await run.m.move.walk_to(off, 0.4, sneak=False, allow_jump=False)
+        # every end point the tolerance accepts leaves the hitbox clear of the pillar column (the old 0.4
+        # left the player standing on the pillar's edge once the gait stopped gliding past the goal)
+        r = await run.m.move.walk_to(off, column_fit_tol(run.mc.facts.player_width), sneak=False, allow_jump=False)
         run.keep(r)
         if not r.ok:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+        landed = (await run.mc.settle()).position
+        if landed is None or feet_block(landed).y > top.y:
+            raise SkillFailure("motor.no_progress", f"still on the pillar at {top} after stepping off (feet {landed})", partial=bool(run.evidence))
         if run.pcfg.remove_pillar:
             beside = site.cell(plan.pillar_u + 1, 1, -plan.stand_front)
             await b.goto(beside)
@@ -531,7 +551,7 @@ async def _cast(run: FieldRun, p: CastParams) -> Outcome:
         raise
     # end holding the water: a single bucket ends each cycle with it; two buckets keep theirs
     counts = await bucket_counts(run)
-    run.data.update({"trips": st.trips, "water_placements": st.water_placements, "recasts": dict(st.recasts), "water_ticks": list(st.water_ticks), "supply": supply.value, "buckets": dataclasses.asdict(counts)})
+    run.data.update({"trips": st.trips, "water_placements": st.water_placements, "recasts": dict(st.recasts), "water_ticks": list(st.water_ticks), "water_window": water_window_ticks(run), "pause_stepping": run.mc.stepping, "supply": supply.value, "buckets": dataclasses.asdict(counts)})
     done = sum(1 for v in st.cast.values() if v == OBSIDIAN)
     if done < len(steps):
         raise SkillFailure("portal.frame_incomplete", f"{done} of {len(steps)} cells read obsidian", partial=bool(run.evidence))
@@ -630,7 +650,7 @@ async def _light(run: FieldRun, p: LightParams) -> Outcome:
         await go_stand(run, st, stand)
         run.require(await run.m.items.select(lighter))
         try:
-            await aim_at_block(run.mc, face.block, want_face=face.face, stepping=False)
+            await aim_at_block(run.mc, face.block, want_face=face.face, stepping=None)
         except MotorAbort as abort:
             run.keep(abort.result)
             continue

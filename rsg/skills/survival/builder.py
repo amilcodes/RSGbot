@@ -323,9 +323,12 @@ class Builder:
 
     # -- actions -------------------------------------------------------------------------------------------------
     async def clear(self, cell: BlockPos, *, tool: str | None = None) -> None:
-        """Break whatever is in ``cell`` (refuses lava; stops when a break exposes lava)."""
+        """Break whatever is in ``cell`` (refuses lava; stops when a break exposes lava). Refuses while a
+        never-hit class (``run.never_hit``: an angry piglin) may be on the crosshair line: holding attack
+        to dig hits whatever entity stands in front of the block."""
         if cell in self.lava:
             raise SkillFailure("survival.lava_in_plan", f"lava in {cell}", partial=bool(self.run.evidence))
+        await self.dig_guard(cell)
         tool = tool if tool is not None else await self.best_tool()
         r = await self.run.m.blocks.break_target(cell, tool=tool, stepping=False)
         self.run.keep(r)
@@ -336,6 +339,25 @@ class Builder:
         self.broken.append(cell)
         if r.data.get("lava_exposed"):
             raise SkillFailure("motor.lava_exposed", f"breaking {cell} exposed lava", partial=True)
+
+    async def dig_guard(self, cell: BlockPos) -> None:
+        classes = tuple(getattr(self.run, "never_hit", ()) or ())
+        if not classes:
+            return
+        from rsg.core.observation import ObsChannel
+
+        from .hearing import detections_of
+
+        s = await self.mc.snap(ObsChannel.DETECTIONS, ObsChannel.SUBTITLES)
+        if s.detections is not None:
+            reach = self.mc.facts.block_reach + 1.5
+            near = [d for d in detections_of(s.detections, classes) if d.distance_est is None or d.distance_est <= reach]
+            if near:
+                raise SkillFailure("survival.dig_refused", f"a {near[0].cls} within {reach:g} blocks: digging {cell} could hit it", partial=bool(self.run.evidence))
+            return
+        # the view unknown: the mob was heard during this response and may be anywhere near (it snorts
+        # every few seconds, not every frame): no digging at all
+        raise SkillFailure("survival.dig_refused", f"{', '.join(classes)} heard and the view unknown: digging {cell} could hit it", partial=bool(self.run.evidence))
 
     async def best_tool(self) -> str | None:
         s = await self.mc.snap(HUD)

@@ -5,11 +5,18 @@ in segments. A cave opening, exposed lava or an unbreakable block turns the head
 degrees (twice at most before giving up); ore in view within reach is mined on the way (iron
 only at or below its height range, fact ``ore.iron_y_range``), and at the target level a
 2-wide trench is driven for ``strip_mine_blocks`` while scanning for ore. The default target
-band is the phase table's fallback parameters (``ow.staircase_y40_50``: Y 40-50); the portal's
-cave route passes ``target_y_max: 10`` (fact ``caves.lava_flood_y_range``).
+band is the phase table's fallback parameters (``ow.staircase_y40_50``: Y 40-50).
+
+The portal's cave route (``portal.cave_lava``) passes ``cave_lava: true``: the band is then
+:func:`cave_band`, the two levels just *above* the 1.16 lava-flooded cave layer (fact
+``caves.lava_flood_y_range``, Y 1-10: feet at Y 11-12). The descent stops above the flood
+layer, never level with it, and ``portal.find_lava(cave=True)`` looks down into it from there
+(it accepts exactly that band).
 """
 
 from __future__ import annotations
+
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -17,6 +24,7 @@ from rsg.core.knowledge import load_phase_table
 from rsg.core.outcome import Outcome
 from rsg.core.skill import RiskClass
 from rsg.core.units import BlockPos, Vec3
+from rsg.motor import MotorResult
 from rsg.motor.geometry import Heading, feet_block
 from rsg.skills.survival.base import SkillFailure
 
@@ -25,6 +33,8 @@ from .common import DEATHLY, best_tool, break_block, collect, count_of, look_for
 from .events import DescentDone
 
 FALLBACK_ID = "ow.staircase_y40_50"
+
+
 def ore_drops(run: FieldRun) -> dict[str, str]:
     """Overworld ore block -> the item mining it gives, from the goal graph's gather rules
     (``acquire.<item>`` facts with method ``mine`` and an ``*_ore`` source)."""
@@ -37,13 +47,33 @@ def ore_drops(run: FieldRun) -> dict[str, str]:
             if rule.method == "mine" and rule.source.endswith("_ore") and rule.dimension in (None, "overworld"):
                 out.setdefault(rule.source, item)
     return out
-TURN_REASONS = frozenset({"motor.opening_found", "motor.lava_exposed", "motor.lava_ahead", "motor.unbreakable", "motor.no_support", "motor.hazards_unreadable"})
+
+
+TURN_REASONS = frozenset({"motor.opening_found", "motor.lava_exposed", "motor.lava_ahead", "motor.water_ahead", "motor.unbreakable", "motor.no_support", "motor.hazards_unreadable"})
+
+
+def stop_diagnostics(data: dict[str, Any]) -> dict[str, Any]:
+    """The JSON-friendly part of a motor stop's data (an aim failure's facing, error, gain, refusals)."""
+    out: dict[str, Any] = {}
+    for k, v in data.items():
+        if isinstance(v, (str, int, float, bool)) or v is None:
+            out[k] = v
+        elif isinstance(v, (list, tuple)) and len(v) <= 8 and all(isinstance(x, (str, int, float, bool)) or x is None for x in v):
+            out[k] = list(v)
+    return out
 
 
 def default_band() -> tuple[int, int]:
     """(target_y_min, target_y_max) from the phase table's staircase fallback."""
     fb = load_phase_table().fallback(FALLBACK_ID)
     return int(fb.params["target_y_min"]), int(fb.params["target_y_max"])
+
+
+def cave_band(cave_lava_y_max: int) -> tuple[int, int]:
+    """Feet levels for the cave-lava route: the two levels just above the lava-flooded cave layer
+    (``cave_lava_y_max`` from fact ``caves.lava_flood_y_range``), so the staircase never opens a
+    flooded cave at feet height; the lava is found by looking down from there."""
+    return cave_lava_y_max + 1, cave_lava_y_max + 2
 
 
 class StaircaseParams(BaseModel):
@@ -54,12 +84,28 @@ class StaircaseParams(BaseModel):
     heading: str | None = None
     mine_ores: bool = True
     strip_mine: bool = True
+    cave_lava: bool = False
+    """The portal's cave-lava route: the band is :func:`cave_band` (just above the flooded cave
+    layer, from facts); no explicit band may be given with it."""
 
     @model_validator(mode="after")
     def _band(self) -> "StaircaseParams":
         if self.target_y_min is not None and self.target_y_max is not None and self.target_y_min > self.target_y_max:
             raise ValueError("target_y_min above target_y_max")
+        if self.cave_lava and (self.target_y_min is not None or self.target_y_max is not None):
+            raise ValueError("cave_lava takes its band from fact caves.lava_flood_y_range; give no target_y_min/target_y_max with it")
         return self
+
+
+def target_band(p: StaircaseParams, cave_lava_y_max: int, default: tuple[int, int]) -> tuple[int, int]:
+    """(y_min, y_max) of a staircase call: the cave band, the explicit band, or the default band
+    with a one-sided override."""
+    if p.cave_lava:
+        return cave_band(cave_lava_y_max)
+    lo, hi = default
+    y_min = p.target_y_min if p.target_y_min is not None else (lo if p.target_y_max is None else min(lo, p.target_y_max))
+    y_max = p.target_y_max if p.target_y_max is not None else max(hi, y_min)
+    return y_min, y_max
 
 
 async def mine_ores_in_view(run: FieldRun, *, max_blocks: int = 6) -> dict[str, int]:
@@ -95,9 +141,7 @@ async def mine_ores_in_view(run: FieldRun, *, max_blocks: int = 6) -> dict[str, 
 
 async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
     await run.require_overworld()
-    lo, hi = default_band()
-    y_min = p.target_y_min if p.target_y_min is not None else (lo if p.target_y_max is None else min(lo, p.target_y_max))
-    y_max = p.target_y_max if p.target_y_max is not None else max(hi, y_min)
+    y_min, y_max = target_band(p, run.ff.cave_lava_y_max if p.cave_lava else 0, default_band())
     s, feet = await run.feet()
     start_y = feet_block(feet).y
     target = y_max
@@ -108,6 +152,8 @@ async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
     ores: dict[str, int] = {}
     turns = 0
     stopped: str | None = None
+    stop: MotorResult | None = None
+    turn_log: list[dict[str, Any]] = []
     here_y = start_y
     while here_y > target:
         r = await run.m.move.staircase_down(target, heading, tool=pick, max_steps=min(16, here_y - target))
@@ -126,12 +172,13 @@ async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
         if r.reason in TURN_REASONS and turns < 2:
             turns += 1
             heading = heading.right if turns == 1 else heading.opposite
+            turn_log.append({"y": here_y, "reason": r.reason, "detail": r.detail[:160], **stop_diagnostics(r.data)})
             run.note(f"turned {heading.name.lower()} at y {here_y} ({r.reason})")
             continue
-        stopped = r.reason
+        stopped, stop = r.reason, r
         break
     reached = here_y <= y_max
-    if reached and p.strip_mine and run.ocfg.strip_mine_blocks > 0:
+    if reached and p.strip_mine and not p.cave_lava and run.ocfg.strip_mine_blocks > 0:
         left = run.ocfg.strip_mine_blocks
         while left > 0:
             n = min(6, left)
@@ -146,10 +193,15 @@ async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
                     raise SkillFailure.from_motor(r, partial=bool(run.evidence))
                 run.note(f"strip mine stopped ({r.reason})")
                 break
-    run.publish(DescentDone(skill=run.name, feet_y=here_y, target_y=target, ores=ores, stopped=stopped))
-    run.data.update({"start_y": start_y, "feet_y": here_y, "band": [y_min, y_max], "ores": ores, "turns": turns})
+    # the stop keeps its motor detail and data (live S1b 2026-10-07, I3: an aim failure on the snowy peak
+    # could not be diagnosed because the staircase result kept only the reason)
+    diag = stop_diagnostics(stop.data) if stop is not None else {}
+    stop_detail = stop.detail[:200] if stop is not None else None
+    run.publish(DescentDone(skill=run.name, feet_y=here_y, target_y=target, ores=ores, stopped=stopped, stop_detail=stop_detail, stop_data=diag))
+    run.data.update({"start_y": start_y, "feet_y": here_y, "band": [y_min, y_max], "ores": ores, "turns": turns, "turn_log": turn_log, "stop": {"reason": stopped, "detail": stop_detail, **diag} if stop is not None else None})
     if not reached:
-        raise SkillFailure("overworld.descend_stopped", f"stopped at y {here_y} ({stopped}); band {y_min}-{y_max}", partial=bool(run.evidence))
+        why = f"{stopped}: {stop_detail}" if stop_detail else str(stopped)
+        raise SkillFailure("overworld.descend_stopped", f"stopped at y {here_y} ({why}); band {y_min}-{y_max}", partial=bool(run.evidence), data={"stop_reason": stopped, **diag})
     return run.succeeded(f"down to y {here_y} (band {y_min}-{y_max}); ores {ores}")
 
 
@@ -158,4 +210,4 @@ STAIRCASE_DOWN = FieldSkill(
     _staircase_down,
 )
 
-__all__ = ["STAIRCASE_DOWN", "StaircaseParams", "default_band", "mine_ores_in_view", "ore_drops"]
+__all__ = ["STAIRCASE_DOWN", "StaircaseParams", "cave_band", "default_band", "mine_ores_in_view", "ore_drops", "target_band"]

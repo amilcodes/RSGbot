@@ -10,7 +10,7 @@ The supervisor has no external dependency, so it has no `@placeholder` and no `@
 
 | Name | File | Purpose |
 |---|---|---|
-| `Supervisor(ruleset, facts, bus, *, phase_table=None, predicates=None, config=None, milestones=None, key=None, phase_sink=None, exit_gates=None, phase_routes=None, skill_names=None, request_replan=None, start_phase=OVERWORLD_KIT, invariants=None, alarms=None, replace_predicates=False, subscribe_deaths=True)` | `supervisor.py` | One per run. It is the MilestoneLedger writer and owns the phase and stage epoch, the directive in force and the risk policy in force. |
+| `Supervisor(ruleset, facts, bus, *, phase_table=None, predicates=None, config=None, milestones=None, key=None, phase_sink=None, exit_gates=None, phase_routes=None, skill_names=None, request_replan=None, start_phase=OVERWORLD_KIT, invariants=None, alarms=None, replace_predicates=False, subscribe_deaths=True, alarm_lang=None)` | `supervisor.py` | One per run. It is the MilestoneLedger writer and owns the phase and stage epoch, the directive in force and the risk policy in force. |
 | `.tick(view, *, force=False) -> SupervisorReport` | | Death handling runs on every view. Everything else runs on the 1 Hz IGT tick: milestones, invariants, the clock (exit gates and deadlines), the anti-stall, loops, the IGT cap and completion. |
 | `.on_call_started(call, view)`, `.on_outcome(call, outcome, view, *, spec, action, tracked=True, interrupted=False) -> credited ids` | | The executive calls these around every skill call. `interrupted=True` (the supervisor cancelled the call or paused the world under it): a failure then counts neither toward a loop nor toward the forced action's attempts. |
 | `.set_skill_names(names)` | | Who can run forced skills (the executive passes its registry). An invariant skill nobody registered is never queued and never preempts. |
@@ -24,7 +24,8 @@ The supervisor has no external dependency, so it has no `@placeholder` and no `@
 | `MilestoneClock` | `clock.py` | Exit gates, sub-routes and the five deadline kinds. `adjust` (bounds only), `thresholds()`, `remaining(view)`, `switch_route`, `abandon_route`, `block_exit`/`unblock_exit`, `trigger_fallback`, `evaluate_exit`. There is no delete or disable API. |
 | `AntiStall`, `LoopDetector`, `ProgressTracker` | `stall.py` | Stall levels 1/2/3, then STALLED; same-call loops and position-variance loops; loop cool-downs. |
 | `InvariantMonitor`, `INVARIANT_CHECKS`, `INVARIANT_ACTIONS` | `invariants.py` | INV-A..G checks and what each violation forces. |
-| `AlarmWatchdog`, `AlarmHit`, `resolve_risk_params`, `validate_alarm`, `REQUIRED_PARAMS` | `alarms.py` | `alarms.yaml` at frame rate; `risk_field_*` params resolve from the policy in force. Every alarm is validated at construction (`ValueError`). |
+| `AlarmWatchdog`, `AlarmHit`, `SubtitleMatcher`, `resolve_risk_params`, `validate_alarm`, `REQUIRED_PARAMS` | `alarms.py` | `alarms.yaml` at frame rate; `risk_field_*` params resolve from the policy in force. Every alarm is validated at construction (`ValueError`). Subtitle keys match in every form perception emits (prefixed, stem, listed sound events, and by the client's rendered text for a `None` key); hostile alarms carry per-alarm `max_age_s`/`refire_s`; `suppress(class_or_id, until_tick, at=, radius=)` opens a quiet window for PRESENCE lines only, ended when the player moves `radius` blocks from `at`; presence and seen alarms are quiet inside a verified shelter. A hit keeps the matched subtitle (arrow, age), the facing yaw and pitch, and the position. `last_landing` records falls of 2+ blocks (explained damage). |
+| `ThreatFollowUps`, `advisory_skill`, `cue_from_hit`, `absorbed_by_running`, `covered_classes`, `explained_damage` | `threats.py` | Threat alarms -> the `survival.threat_response` advisory with merged cues; which hits a running threat skill already covers; non-mob causes of a health drop; `survival.threat_assessed` (read by kind) -> follow-up advisories with `on_blocked` fallbacks and quiet windows. |
 | `DirectiveGate`, `DirectiveVerdict` | `directives.py` | Stale, out-of-bounds and not-offered parts are dropped (lenient by default; `strict_directives=True` drops the whole directive). |
 | `DeathHandler`, `DeathEpisode`, `DeathDecision` | `deaths.py` | Attribution into `DeathRecord`, then the answer: recovery, re-entry or re-plan. |
 | `MilestoneCrediter`, `STATE_CHECKS` | `milestones.py` | The only path into the MilestoneLedger. |
@@ -163,6 +164,64 @@ The answer to a death:
 * Pause safety: no lease-taking action (skill call, reflex, respawn click) starts while the world is paused. The executive resumes first; if the resume cannot be confirmed it skips the action (`supervisor.executive_error`, step `<action>.resume`) and retries next cycle.
 * Whether the option generator takes `forced=`/`routes=` is decided once from its signature. A `TypeError` raised inside the generator propagates to the step's error handling instead of silently dropping the forced options.
 * The executive never publishes `ArbiterDecided`; the arbiter does.
+
+### Threat alarms (hostile subtitles, hostile in view, unseen hits)
+
+* `ExecutiveConfig.alarm_advisories` maps alarm ids to the skill offered after them (`alarm.hostile.*`,
+  `alarm.health_drop`, `alarm.hit_taken`, `alarm.low_health`, `alarm.creeper_hiss` -> `survival.threat_response`), used
+  only when that skill is registered (otherwise the alarm's reflex is offered as before).
+* Every threat hit of one frame merges into one advisory (`source_id="alarm.hostile"`, params `cues` (at most 4, attack
+  first) and `mode`), REFLEX priority. A running threat skill (`threat_skills`) absorbs only the hits it covers
+  (`threats.absorbed_by_running`): a classless damage hit (it watches the health; a fight aborts at the retreat
+  threshold itself), a class in its cues / target / pillar classes (zombie-like together), and, for a threat response
+  still searching for an unknown attacker, presence and seen lines of any class. Never a creeper (unless the running
+  response already has a creeper cue) and never another class's attack line: those pause and cancel it like any skill,
+  and the re-assessment carries the cancelled call's cues too (its pending action is dropped as `superseded` so the
+  cancelled call's outcome cannot complete the new one; `ActionQueue.complete` checks the action id). A presence or
+  seen hit while a protected skill runs (`presence_no_interrupt_globs`: sealing, the bunker, the endgame, the threat
+  skills) queues the advisory without pausing or cancelling.
+* A classless health drop (`alarm.hit_taken`, `alarm.health_drop`) with a non-mob cause on the same frame (fire or lava
+  overlay, poison or wither effect, an empty hunger bar, a landing after 3+ blocks within `AlarmConfig.explained_damage_s`:
+  `threats.explained_damage`) is not a threat alarm: `ThreatAdvisoryQueued(explained=...)`, the hazard's own alarm
+  answers it (`alarm.health_drop` keeps its reflex). `alarm.low_health` always is one.
+* Realtime tier: `realtime_threat_direct` (default) runs the threat skill at once under a REFLEX lease (mode
+  `realtime`); with it off, the alarm's reflex runs and the advisory follows (`realtime_follow_up`). The reflex call is
+  tracked (`Executive._reflex_run`) so the frame monitor watches it, a hazard reflex (lava, fire, a fall, air) cancels
+  a threat response running as the reflex and runs next (same REFLEX priority: it used to wait for the whole response),
+  and an uncovered threat hit cancels and replaces it with merged cues. While a hazard reflex runs, a threat hit queues
+  the advisory for the next decision instead of being dropped.
+* `survival.threat_assessed` events (the bus, by kind: no import of the skills) become advisories
+  (`source_id="threat.follow_up"`) whose `ForcedAction.on_blocked` is the fallback; in `_decide`, an advisory a gate
+  removed is replaced by its fallback and the option set is generated again. A resolved threat suppresses its classes'
+  PRESENCE alarms for `max(AlarmConfig.hostile_quiet_s, event.quiet_s)` while the player stays within
+  `AlarmConfig.quiet_radius_blocks` (2) of where it was resolved; attack lines (shoots, angry, attacks), sightings
+  (`seen_*`) and damage are never suppressed. The skill asks for the long `quiet_s` only behind a two-layer plug, a
+  pocket or a box still closed.
+* Coded arbiter: among forced options, hazard reflexes first, then the threat skills, then the rest (the alphabetical
+  tie-break put `survival.eat` first); the safety rule `safety.threat` takes the threat skills on a fresh attack-severity
+  subtitle. The LLM and decision-model arbiters run the same coded screen first, so an alarm advisory is decided there;
+  the text state labels it `ALARM <id> <class> arrow <arrow>`.
+* **Deciding after a monitor alarm.** An alarm raised by the frame monitor while a call runs pauses the world with the Esc
+  menu, so the next capture has no F3 (unknown dimension: `gate.dragon.first_perch_in_open` and the other End gates fail
+  closed and remove every `shelter`/`hide` skill, the threat response included). While its own alarm pause holds, the
+  executive decides on the frame that raised the alarm (`Executive._alarm_view`, cleared on resume): the world is frozen
+  since. Inline alarms (checked at the top of `step`) already used that frame.
+* **Taking the pause over from the running call.** An alarm pause taken while a call runs (pause tier) revokes that
+  call's body lease, as a preempting owner would (`Executive._take_over_from_running`). A motor step inside the skill
+  that held its own AIM_CHECK pause, or reached its pause just after the alarm's, otherwise marked it as its own and
+  resumed the world as the cancelled skill unwound (`Stepper.finish` resumes only while its lease is active), and the
+  decision was made on a running world. If the world is running again anyway when the step decides, it is paused again
+  (`alarm_repause`) and the decision uses that step's fresh frame.
+* **A fresh follow-up absorbs its own mob's hits.** A threat follow-up (`threat.follow_up`, the fight the response handed
+  on) queued less than `ExecutiveConfig.follow_up_hold_s` (3 s IGT) ago covers further hostile or damage hits of its own
+  mob class (zombie-like classes together) or a classless hit or drop: no pause, no new threat-response advisory over
+  it (which would drop the fight and cost a decision's ticks under the mob's hits); `ThreatAdvisoryQueued(absorbed=True)`
+  records it. Low health (`health_below`), a creeper and a hit of another class re-assess (`threats.absorbing_follow_up`).
+* Tests: `tests/supervisor/test_threat_alarms.py` (absorption by class, a creeper hiss during a fight, the lease
+  revocation, low health over a queued fight, explained damage, the realtime hazard preemption, attack lines and
+  sightings through a quiet window, the window ending when the player moves); end to end on SimBody:
+  `tests/skills_survival/test_threat_sweep.py` (the sweep monitors the frames of EVERY call, as `Executive.run` does:
+  the stand-in task, the threat response, the fights, the pillar; default suite) and `test_threat_scenarios.py` (slow).
 
 ## Signal contract for producers
 

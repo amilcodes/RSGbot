@@ -5,8 +5,10 @@ VALIDATION role, `FACT_WRITE` token). One file per validation fact, `<V-id>.yaml
 list of `rsg.core.knowledge.ValidationResult` rows; `FactBase.load` and
 `rsg.knowledge.load_fact_base` apply every `*.yaml` here at load time.
 
-It ships empty on purpose: no 1.16.1 world has been run yet, so every validation fact keeps its
-recorded status and gates keep using the conservative values. Never edit or add rows by hand;
+It shipped empty until the first 1.16.1 runs. Since 2026-10-06 it holds the overlays ingested from
+version-verified rsg-practice runs; they are validated facts and apply in every fact base
+(docs/DECISIONS.md 2026-10-07 [suite]); facts without a row keep their recorded status and gates keep
+using the conservative values. Never edit or add rows by hand;
 run `python -m rsg.validation run <V-id> --write` (live) or
 `python -m rsg.validation ingest <rsg-practice results dir> --write`.
 

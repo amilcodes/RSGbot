@@ -195,6 +195,10 @@ class AnthropicClient:
         stable = request.stable_blocks()
         if stable:
             content.append({"type": "text", "text": "\n\n".join(b.render() for b in stable), "cache_control": self._cache_control()})
+        for img in request.images:  # after the cached prefix: frames change every call
+            if img.label:
+                content.append({"type": "text", "text": img.label})
+            content.append(img.content_block())
         volatile = request.volatile_blocks()
         if volatile:
             content.append({"type": "text", "text": "\n\n".join(b.render() for b in volatile)})

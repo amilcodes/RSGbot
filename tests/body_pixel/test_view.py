@@ -102,3 +102,21 @@ def test_a_turn_invalidates_facings_captured_before_it_rendered():
     assert v.fresh_facing(1.0) is None
     v.update(obs(F3Readout(facing=Facing(31.5, 5.0))), frame(5.07))
     assert v.fresh_facing(1.0) == Facing(31.5, 5.0) and v.frame_meta()[META_FACING] == Facing(31.5, 5.0)
+
+
+def test_lava_cells_from_the_f3_fluid_line_reach_the_hints_only_while_still():
+    from rsg.core.units import BlockPos
+    from rsg.perception.vision.hints import META_LAVA_CELLS
+
+    moving = {"on": False}
+    v = PixelView(fov_deg=110.0, moving=lambda: moving["on"])
+    lava = F3Readout(xyz=Vec3(-77.5, 69, -5.5), facing=Facing(180.0, 10.0), dimension=Dimension.OVERWORLD, targeted_fluid=BlockPos(-78, 68, -13), targeted_fluid_id="minecraft:lava")
+    empty = F3Readout(xyz=Vec3(-77.5, 69, -5.5), facing=Facing(180.0, 20.0), dimension=Dimension.OVERWORLD, targeted_fluid=BlockPos(-78, 68, -9), targeted_fluid_id="minecraft:empty")
+    v.update(obs(lava), frame())
+    v.update(obs(empty), frame())
+    assert hints_from_frame(Frame(frame_id=2, pixels=np.zeros((4, 4, 3), np.uint8), wall=0.0, meta=v.frame_meta())).lava_cells == ((-78, 68, -13),)
+    moving["on"] = True
+    assert META_LAVA_CELLS not in v.frame_meta()
+    moving["on"] = False
+    v.update(obs(F3Readout(facing=Facing(0.0, 0.0), dimension=Dimension.NETHER)), frame())
+    assert META_LAVA_CELLS not in v.frame_meta()  # cells are per dimension

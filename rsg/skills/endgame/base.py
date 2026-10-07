@@ -24,7 +24,9 @@ from pydantic import BaseModel
 
 from rsg.core.events import Event
 from rsg.core.outcome import Outcome, SkillCall
+from rsg.core.predicates import PredicateSpec
 from rsg.core.skill import RiskClass, Skill, SkillContext, SkillSpec
+from rsg.core.units import Dimension
 from rsg.motor import MotorAbort
 from rsg.motor import safe_idle as motor_safe_idle
 from rsg.skills.survival.base import SkillFailure, SurvivalRun, make_spec
@@ -102,6 +104,10 @@ class EndgameSkill:
         await motor_safe_idle(ctx)
 
 
+IN_OVERWORLD = PredicateSpec(name="core.in_dimension", args={"dimension": Dimension.OVERWORLD.value})
+IN_END = PredicateSpec(name="core.in_dimension", args={"dimension": Dimension.END.value})
+
+
 def endgame_spec(
     name: str,
     summary: str,
@@ -112,11 +118,21 @@ def endgame_spec(
     tags: tuple[str, ...] = (),
     risk: RiskClass = RiskClass.LOW,
     phases: tuple[str, ...] = (),
-    preconditions: tuple[Any, ...] = (),
+    preconditions: tuple[PredicateSpec, ...] = (),
     milestones: tuple[str, ...] = (),
+    dimension: Dimension | None = None,
 ) -> SkillSpec:
-    """A ``SkillSpec`` with ``realtime_safe_idle`` set (every endgame skill implements it)."""
-    return make_spec(name, summary, params, budget, max_budget, tags=tags, risk=risk, phases=phases, preconditions=preconditions, milestones=milestones)
+    """A ``SkillSpec`` with ``realtime_safe_idle`` set (every endgame skill implements it) and,
+    for a skill that only works in one dimension, the ``core.in_dimension`` precondition (the
+    option generator then never offers an End skill in the Overworld, or the reverse)."""
+    pre = tuple(preconditions)
+    if dimension is Dimension.OVERWORLD:
+        pre = (IN_OVERWORLD, *pre)
+    elif dimension is Dimension.END:
+        pre = (IN_END, *pre)
+    elif dimension is not None:
+        raise ValueError(f"no endgame skill runs in {dimension.value}")
+    return make_spec(name, summary, params, budget, max_budget, tags=tags, risk=risk, phases=phases, preconditions=pre, milestones=milestones)
 
 
-__all__ = ["Body", "EndgameRun", "EndgameSkill", "SkillFailure", "endgame_spec"]
+__all__ = ["Body", "EndgameRun", "EndgameSkill", "IN_END", "IN_OVERWORLD", "SkillFailure", "endgame_spec"]

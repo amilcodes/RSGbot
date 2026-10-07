@@ -48,6 +48,7 @@ class PauseVariant(StrEnum):
 class PauseReason(StrEnum):
     THINK_STRATEGIST = "think_strategist"
     THINK_ARBITER = "think_arbiter"
+    THINK_VISION = "think_vision"  # the vision spotter looks at the frame (rsg.vision_advisor)
     ALARM = "alarm"
     AIM_CHECK = "aim_check"  # move-pause-check alignment
     PERCEPTION = "perception"  # perception backlog / low-confidence re-read
@@ -367,21 +368,24 @@ class PauseController:
         if self._publish is not None:
             self._publish(event)
 
-    async def pause(self, reason: PauseReason) -> None:
+    async def pause(self, reason: PauseReason, *, variant: PauseVariant | None = None) -> None:
+        """Pause with the configured variant, or with ``variant`` for this one pause (the options
+        menu needs the Esc menu even where F3+Esc is preferred: ``rsg.motor.primitives.settings``)."""
         if self.tier is TimingTier.REALTIME:
             raise RulesetViolation("thinking pauses are not allowed in the realtime tier")
         if self.clock.paused:
             return
         assert self.actuator is not None
-        await self.actuator.pause(self.variant)
+        v = self.variant if variant is None else variant
+        await self.actuator.pause(v)
         if not await self._confirm(self.actuator.confirm_paused):
             raise Unavailable("pause could not be confirmed from the frame")
         self.clock._set_paused(True, _PAUSE_KEY)
         self._reason = reason
-        self.accountant.begin(reason, self.variant, self.clock.igt_ticks())
+        self.accountant.begin(reason, v, self.clock.igt_ticks())
         from .events import PauseStarted  # local import keeps events free of clock imports
 
-        self._emit(PauseStarted(reason=reason.value, variant=self.variant.value))
+        self._emit(PauseStarted(reason=reason.value, variant=v.value))
 
     async def resume(self) -> None:
         if self.tier is TimingTier.REALTIME or not self.clock.paused:

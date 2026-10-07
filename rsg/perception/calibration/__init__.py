@@ -4,6 +4,8 @@
     store.CalibrationStore      JSON records keyed by machine id + ClientSettingsProfile.calibration_key()
     store.bastion_threshold     V09 entity-counter threshold (validated calibration, else fact base)
     store.pie_spawner_policy    V10 pie-chart spawner policy (calibration, else fact base)
+    geometry                    window title bar, pause-menu dim (detect / invert)
+    probe                       GUI scale + origin from the F3 first line
 """
 
 from .layout import (
@@ -14,12 +16,15 @@ from .layout import (
     F3Layout,
     OverlayLayout,
     ParserPolicy,
+    PauseDimLayout,
     PieLayout,
     PlausibilityLimits,
     SubtitleLayout,
 )
+from .geometry import TITLE_BAR_CANDIDATES_PX, detect_title_bar, dim_pixels, dim_present, undim
 from .store import (
     MACHINE_ID_ENV,
+    MACHINE_ID_FILE_ENV,
     SCHEMA_VERSION,
     BastionCalibration,
     BossBarCalibration,
@@ -31,10 +36,16 @@ from .store import (
     ThresholdLookup,
     bastion_threshold,
     default_machine_id,
+    machine_id_file,
     pie_spawner_policy,
 )
 
 __all__ = [
+    "TITLE_BAR_CANDIDATES_PX",
+    "detect_title_bar",
+    "dim_pixels",
+    "dim_present",
+    "undim",
     "ActionBarLayout",
     "BastionCalibration",
     "BossBarCalibration",
@@ -47,8 +58,10 @@ __all__ = [
     "F3Layout",
     "GlyphCalibration",
     "MACHINE_ID_ENV",
+    "MACHINE_ID_FILE_ENV",
     "OverlayLayout",
     "ParserPolicy",
+    "PauseDimLayout",
     "PieCalibration",
     "PieLayout",
     "PlausibilityLimits",
@@ -57,5 +70,6 @@ __all__ = [
     "ThresholdLookup",
     "bastion_threshold",
     "default_machine_id",
+    "machine_id_file",
     "pie_spawner_policy",
 ]

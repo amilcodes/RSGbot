@@ -25,16 +25,17 @@ tag, so the gate removes them whenever the world model sees an enderman.
 
 from __future__ import annotations
 
+import asyncio
 import math
-from typing import Callable
+from typing import Awaitable, Callable
 
 from rsg.core.body import LookMode
-from rsg.core.config import ClientSettingsProfile
 from rsg.core.observation import Detection, EyeOutcome, EyeSample, ObsChannel
 from rsg.core.evidence import EvidenceKind
 from rsg.core.units import Facing, Vec3, wrap_degrees
 
 from ..context import F3, MotorContext, fail
+from ..fov import client_profile, fov_for, fov_in_force
 from ..geometry import angular_error, facing_toward, parabolic_peak
 from ..result import MotorResult
 from ..sense import Snapshot, keep
@@ -54,20 +55,15 @@ def _clamp_pitch(p: float) -> float:
 
 
 def vertical_fov(mc: MotorContext, snap: Snapshot | None = None) -> float:
-    """The vertical FOV in degrees: perception's reading, else the config, else the profile."""
-    if snap is not None:
-        f = snap.fov()
-        if f is not None:
-            return f
-    if mc.config.fov_deg is not None:
-        return float(mc.config.fov_deg)
-    return float(ClientSettingsProfile().fov_normal)
+    """The vertical FOV in degrees: perception's reading, else what the run's last ``set_fov``
+    left in force, else the config, else the run's client profile (:func:`rsg.motor.fov.fov_in_force`)."""
+    return fov_in_force(mc, snap)
 
 
 def screen_size(mc: MotorContext) -> tuple[int, int]:
     if mc.config.screen_px is not None:
         return mc.config.screen_px
-    p = ClientSettingsProfile()
+    p = client_profile(mc)
     return (p.window_width, p.window_height)
 
 
@@ -143,6 +139,8 @@ async def look_to(mc: MotorContext, target: Facing, tol_deg: float | None = None
         raise fail("motor.f3_unreadable", "facing unknown before turning")
     start = f
     gain = [1.0, 1.0]
+    refused: list[str] = []
+    stale_reads = 0
     async with Stepper(mc, enabled=stepping) as st:
         for i in range(steps + 1):
             ey, ep = angular_error(f, goal)
@@ -150,14 +148,37 @@ async def look_to(mc: MotorContext, target: Facing, tol_deg: float | None = None
                 if enderman_check and (em := enderman_in_crosshair(mc, s)) is not None:
                     await _refuse_enderman(mc, s, em, f"at {f.yaw:.1f}/{f.pitch:.1f}")
                 ev = s.f3_evidence(f"facing {f.yaw:.1f}/{f.pitch:.1f} within {tol:.2f} deg of {goal.yaw:.1f}/{goal.pitch:.1f}", before=(start.yaw, start.pitch), after=(f.yaw, f.pitch))
-                return MotorResult.success([ev], data={"facing": (f.yaw, f.pitch), "error_deg": (ey, ep), "steps": i, "gain": tuple(gain), "pauses": st.pauses})
+                return MotorResult.success([ev], data={"facing": (f.yaw, f.pitch), "error_deg": (ey, ep), "steps": i, "gain": tuple(gain), "pauses": st.pauses, "stale_reads": stale_reads})
             if i == steps:
                 break
             cy, cp = ey / gain[0], ep / gain[1]
             prev = f
 
-            async def turn(cy: float = cy, cp: float = cp) -> None:
-                await mc.body.look(cy, cp, LookMode.REL)
+            # a read that still shows the facing from before a commanded turn is a stale frame (the
+            # frame source lags the look event: live background mode 2026-10-07, N2-N5). Acting on it
+            # re-commands the same correction, and a proportional loop with a one-step-late read
+            # oscillates without converging (pitch +-28 deg for 14 steps). After the turn, probe
+            # (world still running, before the step's pause hides nothing) until the turn shows.
+            expect = max(abs(cy) * gain[0], 0.0 if abs(prev.pitch) >= 89.9 and cp * prev.pitch > 0 else abs(cp) * gain[1])
+            probe_stale = expect >= max(1.0, 4 * mc.facts.facing_precision)
+
+            async def turn(cy: float = cy, cp: float = cp, prev: Facing = prev, probe_stale: bool = probe_stale) -> None:
+                nonlocal stale_reads
+                r = await mc.body.look(cy, cp, LookMode.REL)
+                if r is not None and getattr(r, "ok", True) is False:
+                    # the body refused the turn (e.g. the screen reading was not in-game): counted
+                    # and named in the failure detail (live S1 2026-10-07: pitch stuck 15 deg off
+                    # for 14 steps with no trace of why)
+                    refused.append(str(getattr(r, "reason", None) or "refused"))
+                    return
+                for _ in range(cfg.aim_stale_rereads if probe_stale else 0):
+                    # a raw capture, not mc.snap: the probe only reads the facing and must not replace
+                    # mc.last or feed the hazard memory (a dropout there degraded later primitives)
+                    probe = Snapshot(await mc.body.capture(), mc.risk.min_perception_confidence)
+                    if probe.facing is None or max(map(abs, angular_error(prev, probe.facing))) >= mc.facts.facing_precision:
+                        return
+                    stale_reads += 1
+                    await asyncio.sleep(cfg.aim_stale_wait_s)
 
             s = await st.step(turn)
             f = s.facing
@@ -169,7 +190,9 @@ async def look_to(mc: MotorContext, target: Facing, tol_deg: float | None = None
             if abs(cp) >= 1.0 and op * cp > 0 and abs(f.pitch) < 89.9:
                 gain[1] = _clamp(0.5 * gain[1] + 0.5 * (op / cp), lo, hi)
     ey, ep = angular_error(f, goal)
-    raise fail("motor.aim_not_converged", f"error {ey:.2f}/{ep:.2f} deg after {steps} steps", evidence=keep([s.f3_evidence("facing after aiming")]), data={"facing": (f.yaw, f.pitch), "error_deg": (ey, ep)})
+    why = f"; {len(refused)} turns refused by the body ({', '.join(sorted(set(refused)))})" if refused else ""
+    why += f"; {stale_reads} stale reads re-read" if stale_reads else ""
+    raise fail("motor.aim_not_converged", f"error {ey:.2f}/{ep:.2f} deg after {steps} steps; gain {gain[0]:.2f}/{gain[1]:.2f}{why}", evidence=keep([s.f3_evidence("facing after aiming")]), data={"facing": (f.yaw, f.pitch), "error_deg": (ey, ep), "gain": tuple(gain), "refused": refused, "stale_reads": stale_reads})
 
 
 async def look_at_point(mc: MotorContext, point: Vec3, tol_deg: float | None = None, *, stepping: bool | None = None) -> MotorResult:
@@ -336,7 +359,7 @@ async def align_on_eye(
     """
     cfg = mc.config
     tol = float(tol_deg if tol_deg is not None else cfg.eye_align_tol_deg)
-    want_fov = float(alignment_fov if alignment_fov is not None else ClientSettingsProfile().fov_alignment)
+    want_fov = float(alignment_fov if alignment_fov is not None else client_profile(mc).fov_alignment)
     s = await mc.snap(F3, ObsChannel.EYE_TRACK)
     fov = s.fov()
     if fov is not None and abs(fov - want_fov) > 0.5:
@@ -411,6 +434,28 @@ def _eye_result(mc: MotorContext, s: Snapshot, sample: EyeSample, eye_rec: objec
             "fov_verified": fov is not None,
         },
     )
+
+
+async def at_fov(mc: MotorContext, want: float | None, run: Callable[[], Awaitable[MotorResult]]) -> MotorResult:
+    """Run ``run()`` with the FOV slider at ``want`` and restore the previous FOV afterwards.
+
+    Only in the pause tier (the options menu pauses the world, so the switch costs no IGT) and
+    only when the FOV known to be in force differs; otherwise ``run()`` as it is. The result's
+    ``data["fov_switch"]`` records what was done (requested, verified, restored).
+    """
+    if want is None or not mc.pause_tier or abs(fov_in_force(mc) - float(want)) <= 0.5:
+        return await run()
+    async with fov_for(mc, int(round(want))) as info:
+        r = await run()
+    return r.model_copy(update={"data": {**r.data, "fov_switch": dict(info)}}) if hasattr(r, "model_copy") else r
+
+
+async def align_on_eye_at_fov(mc: MotorContext, *, tol_deg: float | None = None, alignment_fov: float | None = None, **kw: object) -> MotorResult:
+    """:func:`align_on_eye` with the slider switched to the alignment FOV (30) and back."""
+    want = float(alignment_fov if alignment_fov is not None else client_profile(mc).fov_alignment)
+    # align at the FOV actually in force once at_fov is done: ``want`` after a switch, the unchanged
+    # FOV (110) in the realtime tier, where the options menu cannot be used
+    return await at_fov(mc, want, lambda: align_on_eye(mc, tol_deg=tol_deg, alignment_fov=fov_in_force(mc), **kw))  # type: ignore[arg-type]
 
 
 # --- sweeps --------------------------------------------------------------------------------------------------------

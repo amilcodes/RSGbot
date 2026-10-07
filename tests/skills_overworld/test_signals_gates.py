@@ -9,6 +9,7 @@
 import pytest
 
 from rsg.core.events import EventBus
+from rsg.core.observation import Reading, ReadingStatus
 from rsg.core.provenance import Provenance
 from rsg.core.ruleset import RunMode
 from rsg.core.stamp import Stamp
@@ -89,3 +90,76 @@ def test_golem_gate_needs_height_and_no_prior_fight(full_facts, height, engaged,
     tr.on_event(PillarBuilt(skill="overworld.golem_pillar", dimension=OW.value, top=(0, 74, 0), height_blocks=height, built_before_engagement=not engaged))
     r = tr.pillar(Vec3(0.5, 74.0, 0.5), OW, now_tick=1)
     assert golem_gate_open(gates, _view_with({EXTRA_PILLAR: r})) is ok_
+
+
+# --- the trackers read only observed positions and dimensions -------------------------------------------------------
+
+
+def _reading(value, *, provenance=Provenance.SIM, status=ReadingStatus.OK, confidence=1.0, tick=5) -> Reading:
+    return Reading(value=value, status=status, confidence=confidence, provenance=provenance, stamp=Stamp(tick=tick, wall=tick / 20.0), source="test")
+
+
+def _built_tracker() -> PillarTracker:
+    tr = PillarTracker()
+    tr.on_event(PillarBuilt(skill="overworld.golem_pillar", dimension=OW.value, top=(0, 74, 0), height_blocks=4, built_before_engagement=True))
+    return tr
+
+
+def test_pillar_reading_from_an_observed_position_keeps_its_confidence_and_stamp():
+    tr = _built_tracker()
+    view = make_view(RunMode.OFFLINE_SIM, dimension=_reading(OW), position=_reading(Vec3(0.5, 74.0, 0.5), confidence=0.8, tick=7))
+    r = tr.reading_for(view)
+    assert r is not None and r.value["standing_on_top"]
+    assert r.provenance is Provenance.CALCULATED and r.confidence <= 0.8 and r.stamp.tick == 7
+
+
+@pytest.mark.parametrize(
+    "position",
+    [
+        _reading(Vec3(0.5, 74.0, 0.5), provenance=Provenance.DEAD_RECKONED),
+        _reading(Vec3(0.5, 74.0, 0.5), status=ReadingStatus.STALE),
+        _reading(Vec3(0.5, 74.0, 0.5), status=ReadingStatus.LOW_CONFIDENCE, confidence=0.3),
+        _reading(Vec3(0.5, 74.0, 0.5), provenance=Provenance.ASSUMED),
+    ],
+    ids=["dead_reckoned", "stale", "low_confidence", "assumed"],
+)
+def test_a_guessed_or_stale_position_never_opens_the_golem_gate(full_facts, position):
+    tr = _built_tracker()
+    view = make_view(RunMode.OFFLINE_SIM, dimension=_reading(OW), position=position, hazards=ok(()), detections=ok(()))
+    assert tr.reading_for(view) is None
+    assert not golem_gate_open(GateRegistry(full_facts), view)
+
+
+@pytest.mark.parametrize(
+    "dimension",
+    [_reading(OW, provenance=Provenance.LEDGER), _reading(OW, status=ReadingStatus.STALE)],
+    ids=["ledger", "stale"],
+)
+def test_frame_cell_reading_needs_an_observed_dimension(dimension):
+    tr = FrameCellTracker()
+    tr.on_event(check(tick=0))
+    assert tr.reading_for(make_view(RunMode.OFFLINE_SIM, dimension=_reading(OW))) is not None
+    assert tr.reading_for(make_view(RunMode.OFFLINE_SIM, dimension=dimension)) is None
+
+
+# --- looted structures leave the candidates (until CoordinateBook.propose_update exists) -------------------------
+
+
+def test_a_looted_record_retires_the_survey_record_of_the_same_structure():
+    from rsg.core.ledger import CoordinateBook, CoordKind, WriterKey
+    from rsg.skills.overworld.signals import nearest_record, structure_records
+    from rsg.skills.overworld.testing import record_structure
+
+    key = WriterKey("worldmodel")
+    book = CoordinateBook(key, RunMode.OFFLINE_SIM)
+    record_structure(book, key, CoordKind.VILLAGE, (40.0, 70.0, 40.0))  # the survey's record
+    record_structure(book, key, CoordKind.VILLAGE, (200.0, 70.0, 0.0))  # another village, far away
+    view = make_view(RunMode.OFFLINE_SIM, coords=book.snapshot())
+    assert len(structure_records(view, "village")) == 2
+    record_structure(book, key, CoordKind.VILLAGE, (43.0, 70.0, 38.0), attrs={"looted": True})  # the looter's re-proposal
+    view = make_view(RunMode.OFFLINE_SIM, coords=book.snapshot())
+    left = structure_records(view, "village")
+    assert [e.pos.x for e in left] == [200.0]
+    assert nearest_record(view, "village", Vec3(40.0, 70.0, 40.0)).pos.x == 200.0
+    record_structure(book, key, CoordKind.VILLAGE, (198.0, 70.0, 1.0), attrs={"looted": True})
+    assert nearest_record(make_view(RunMode.OFFLINE_SIM, coords=book.snapshot()), "village", Vec3(0, 70, 0)) is None

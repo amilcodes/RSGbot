@@ -9,7 +9,7 @@ reads. Payloads are plain types (the event log is JSONL).
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from rsg.core.events import Event
 
@@ -77,6 +77,8 @@ class DescentDone(Event):
     target_y: int
     ores: dict[str, int]
     stopped: str | None = None
+    stop_detail: str | None = None  # the motor stop's detail (an aim failure's error and gain, the cell it hit)
+    stop_data: dict[str, Any] = {}  # the motor stop's diagnostic data, JSON scalars only
 
 
 __all__ = ["DescentDone", "KitCrafted", "PillarBuilt", "PillarLeft", "StructureLooted", "SurveyDone"]

@@ -48,18 +48,50 @@ from .layout import OverlayLayout, ParserPolicy, PlausibilityLimits
 
 SCHEMA_VERSION = 1
 MACHINE_ID_ENV = "RSG_MACHINE_ID"
+MACHINE_ID_FILE_ENV = "RSG_MACHINE_ID_FILE"
 _SAFE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 
 
+def machine_id_file() -> Path:
+    """Where the machine id is kept once chosen: ``$RSG_MACHINE_ID_FILE`` or ``~/.rsg/machine_id``."""
+    env = os.environ.get(MACHINE_ID_FILE_ENV)
+    return Path(env).expanduser() if env else Path.home() / ".rsg" / "machine_id"
+
+
+def _hashed_machine_id() -> str:
+    raw = f"{platform.node()}|{uuid.getnode():012x}|{platform.system()}"
+    return "m-" + hashlib.sha256(raw.encode()).hexdigest()[:12]
+
+
 def default_machine_id() -> str:
-    """Stable id for this machine: ``$RSG_MACHINE_ID`` or a hash of hostname + MAC address."""
+    """Stable id for this machine: ``$RSG_MACHINE_ID``, else the id kept in :func:`machine_id_file`,
+    else a hash of hostname + MAC address, which is then kept in that file.
+
+    The hash alone is NOT stable on macOS: ``uuid.getnode()`` can return a per-boot (private)
+    MAC address and the hostname can follow the network, so after the 2026-10-07 13:03 reboot
+    every calibration record (aim gain, overlay layout) sat under the old id and the live runs
+    re-measured from scratch. Keeping the first id makes the records survive reboots."""
     env = os.environ.get(MACHINE_ID_ENV)
     if env:
         if not _SAFE.match(env):
             raise ValueError(f"{MACHINE_ID_ENV} must match {_SAFE.pattern}")
         return env
-    raw = f"{platform.node()}|{uuid.getnode():012x}|{platform.system()}"
-    return "m-" + hashlib.sha256(raw.encode()).hexdigest()[:12]
+    path = machine_id_file()
+    try:
+        kept = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        kept = ""
+    if kept and _SAFE.match(kept):
+        return kept
+    mid = _hashed_machine_id()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
+        tmp.write_text(mid + "\n", encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        pass  # read-only home: the hash still works for this boot
+    return mid
 
 
 class CalibrationMismatch(ValueError):
@@ -71,7 +103,7 @@ class _Model(BaseModel):
 
 
 class GlyphCalibration(_Model):
-    gui_scale: int | None = Field(default=None, ge=1, le=8)  # None: use the frame / profile scale
+    gui_scale: int | None = Field(default=None, ge=1, le=16)  # Retina / 4K windows reach 7-12 on "Auto"  # None: use the frame / profile scale
     origin_x_px: int = 0  # game image offset inside the captured frame (window chrome)
     origin_y_px: int = 0
     content_size_px: tuple[int, int] | None = None  # game image (w, h) inside the frame; None: rest of the frame
@@ -104,6 +136,25 @@ class BossBarCalibration(_Model):
     background_rgb: tuple[int, int, int] | None = None  # empty part
 
 
+SUBTITLE_FALLBACK_ALPHA = 0.8
+"""``GameOptions.getTextBackgroundColor(0.8F)``: the subtitle box alpha while the text background
+is "Chat only" (``backgroundForChatOnly``); "Everywhere" uses ``textBackgroundOpacity``."""
+
+
+def layout_for_profile(profile: ClientSettingsProfile) -> OverlayLayout:
+    """Overlay layout defaults for the profile's text-background options (1.16.1 ChatHud always
+    uses ``textBackgroundOpacity``; SubtitlesHud uses it only with "Text Background: Everywhere").
+    The action bar's box (Everywhere) is black under white text, which its near-white ink
+    threshold already reads."""
+    lay = OverlayLayout()
+    a = float(profile.text_background_opacity)
+    sub = SUBTITLE_FALLBACK_ALPHA if profile.background_for_chat_only else a
+    return lay.model_copy(update={
+        "chat": lay.chat.model_copy(update={"background_alpha": a}),
+        "subtitles": lay.subtitles.model_copy(update={"box_alpha": sub}),
+    })
+
+
 class CalibrationRecord(_Model):
     schema_version: int = SCHEMA_VERSION
     machine_id: str
@@ -132,7 +183,7 @@ class CalibrationRecord(_Model):
     def default(cls, machine_id: str = "default", profile: ClientSettingsProfile | None = None) -> "CalibrationRecord":
         """Documented defaults (nothing measured)."""
         prof = profile or ClientSettingsProfile()
-        return cls(machine_id=machine_id, calibration_key=prof.calibration_key(), profile=prof.model_dump(mode="json"), is_default=True)
+        return cls(machine_id=machine_id, calibration_key=prof.calibration_key(), profile=prof.model_dump(mode="json"), is_default=True, layout=layout_for_profile(prof))
 
     def evolve(self, **changes: Any) -> "CalibrationRecord":
         return self.model_copy(update=changes)

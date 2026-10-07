@@ -86,6 +86,9 @@ class SimConfig(BaseModel):
     fact_overrides: dict[str, Any] = Field(default_factory=dict)
     lang: dict[str, str] = Field(default_factory=dict)
     perception_dropout: dict[str, float] = Field(default_factory=dict)
+    # Item ids whose icon the slot reader cannot name: their HUD and screen slots read UNKNOWN
+    # (live 2026-10-07: granite outside the icon vocabulary, a worn wooden pickaxe). Off by default.
+    unreadable_items: list[str] = Field(default_factory=list)
     # Ground truth on the shared run bus: OFF by default. Agent code must never subscribe to
     # ``sim.truth``; evaluators get truth through ``build_sim_body(truth_sink=...)``.
     publish_truth: bool = False
@@ -94,6 +97,20 @@ class SimConfig(BaseModel):
     # "oracle": exact distances, confidence 1 and ``pos:x,y,z`` block tags - for the
     # OracleDriver and hand-built test worlds only.
     perception_profile: Literal["pixel", "oracle"] = "pixel"
+    # Subtitle arrow geometry (``sim.sound.arrow_model`` when None): "axes_30" (legacy: BOTH
+    # within 30 degrees of the forward/backward axis) or "front_cone_60" (vanilla overlay as
+    # recalled: NONE within 60 degrees of the look vector, one arrow otherwise).
+    subtitle_arrow_model: Literal["axes_30", "front_cone_60"] | None = None
+    # Perception latency: HUD health and subtitle lines reach the agent this many ticks late, drawn
+    # per capture in [lo, hi] (pixel capture plus reading; real stacks lag a few ticks). Detections,
+    # F3 and the rest are not delayed. None: no lag.
+    perception_lag_ticks: tuple[int, int] | None = None
+    # Vanilla walking inertia (opt-in): movement input accelerates a velocity that decays by the
+    # ground (0.546 / tick) or air (0.91 / tick) friction, so a walk from rest covers ~0.83 blocks
+    # in 5 ticks (not 1.08) and a released key glides ~0.26 blocks. Off: input speed is instant
+    # (the legacy model every older test was written against). The gait bench and the stall
+    # detector tests turn it on (micro-bench gait work, 2026-10-06).
+    walk_inertia: bool = False
 
 
 @dataclass
@@ -115,6 +132,7 @@ class SoundEvent:
     key: str
     dim: Dimension
     pos: tuple[float, float, float] | None
+    wall: int | None = None  # SimWorld.wall_ticks when played (subtitles age in wall-clock time)
 
 
 @dataclass
@@ -191,7 +209,18 @@ class SimWorld(PlayerActions):
         self.entities: dict[int, Entity] = {}
         self._next_id = 1
         self._spatial: dict[tuple[Dimension, int, int], list[Entity]] = {}
-        self.sounds: deque[SoundEvent] = deque(maxlen=256)
+        self.sounds: deque[SoundEvent] = deque(maxlen=int(self.rules.sound.get("max_sound_events", 256)))
+        # perception lag (SimConfig.perception_lag_ticks): the lag of the capture being built, and the
+        # player's health at the end of each recent tick
+        self.perceived_lag = 0
+        self.health_history: deque[tuple[int, float]] = deque(maxlen=64)
+        # wall-clock time in ticks: advances with every game tick and also while paused
+        # (pauses, paused captures, advance_wall), because subtitle entries age in real time
+        self.wall_ticks = 0
+        # callables run after every completed tick (scenario monitors, evaluators)
+        self.tick_hooks: list[Callable[["SimWorld"], None]] = []
+        # scenario monitors by name (ground truth for acceptance; e.g. "threat")
+        self.monitors: dict[str, Any] = {}
         self.chat_log: list[ChatEvent] = []
         self.truth: list[TruthEvent] = []
         self.portals: list[PortalRecord] = []
@@ -251,7 +280,12 @@ class SimWorld(PlayerActions):
         self.truth.append(TruthEvent(self.tick, event_kind, data))
 
     def play_sound(self, key: str, dim: Dimension, pos: tuple[float, float, float] | None) -> None:
-        self.sounds.append(SoundEvent(self.tick, key, dim, tuple(pos) if pos is not None else None))
+        self.sounds.append(SoundEvent(self.tick, key, dim, tuple(pos) if pos is not None else None, self.wall_ticks))
+
+    def advance_wall(self, ticks: int) -> None:
+        """Let wall-clock time pass without game time (an agent thinking while paused):
+        subtitle entries keep ageing and expire after ``sim.sound.subtitle_ttl_ticks``."""
+        self.wall_ticks += max(0, int(ticks))
 
     def chat(self, key: str, *args: str, kind: str = "system") -> None:
         self.chat_log.append(ChatEvent(self.tick, key, tuple(args), kind))
@@ -385,10 +419,15 @@ class SimWorld(PlayerActions):
         if self.tick % int(self.rules.spawning["attempt_interval_ticks"]) == 0:
             self._spawn_cycle()
         self.tick += 1
+        self.wall_ticks += 1
+        if self.config.perception_lag_ticks is not None:
+            self.health_history.append((self.tick, self.player.health))
         self.day_time += 1
         if self.day_time >= DAY_LENGTH_TICKS:
             self.day_time -= DAY_LENGTH_TICKS
             self.total_days += 1
+        for hook in list(self.tick_hooks):
+            hook(self)
 
     def run(self, ticks: int, *, stop_on_death: bool = True) -> int:
         """Advance up to ``ticks`` ticks. Stops early when the player dies (if asked)."""
@@ -406,6 +445,7 @@ class SimWorld(PlayerActions):
     def fast_forward(self, ticks: int) -> None:
         """Advance the clocks without simulating (scenario set-up only)."""
         self.tick += ticks
+        self.wall_ticks += ticks
         self.day_time = (self.day_time + ticks) % DAY_LENGTH_TICKS
 
     def _tick_entities(self) -> None:
@@ -862,6 +902,7 @@ class SimWorld(PlayerActions):
             x, y, z = hit.x + 0.5 + fx, hit.y + (1.0 if fy > 0 else 0.0) + (fy if fy < 0 else 0), hit.z + 0.5 + fz
         p.x, p.y, p.z = x, y, z
         p.vx = p.vy = p.vz = 0.0
+        p.wvx = p.wvz = 0.0
         p.fall_distance = 0.0
         self.record("pearl_teleport", pos=(round(x, 2), round(y, 2), round(z, 2)))
         hurt_player(self, float(self.rules.projectiles["ender_pearl"]["fall_damage"]), DamageKind.PEARL, source="ender_pearl", blockable=False)
@@ -947,6 +988,7 @@ class SimWorld(PlayerActions):
         old_dim = p.dim
         p.dim, (p.x, p.y, p.z) = dest[0], dest[1]
         p.vx = p.vy = p.vz = 0.0
+        p.wvx = p.wvz = 0.0
         p.alive = True
         p.health = p.max_health
         p.absorption = 0.0
@@ -1121,6 +1163,7 @@ class SimWorld(PlayerActions):
         p.dim = dst
         p.x, p.y, p.z = ax + 0.5, float(ay), az + 0.5
         p.vx = p.vy = p.vz = 0.0
+        p.wvx = p.wvz = 0.0
         p.fall_distance = 0.0
         p.portal_ticks = 0
         p.portal_lock = True
@@ -1146,6 +1189,7 @@ class SimWorld(PlayerActions):
         p.yaw = {"south": 0.0, "west": 90.0, "north": 180.0, "east": -90.0}[facing]
         p.pitch = 0.0
         p.vx = p.vy = p.vz = 0.0
+        p.wvx = p.wvz = 0.0
         p.fall_distance = 0.0
         p.on_ground = True
         if p.window is not None:
@@ -1307,6 +1351,14 @@ class SimWorld(PlayerActions):
                 p.add_exhaustion(float(r.hunger["sprint_jump" if p.sprinting else "jump"]))
             elif in_water or in_lava:
                 p.vy = float(pc["swim_up_velocity"]) * 2
+        if self.config.walk_inertia:
+            # vanilla: velocity += input * accel; move; velocity *= friction. Steady state equals the
+            # declared speed: accel = speed * (1 - f_ground) on the ground, speed * (1 - f_air) aloft.
+            fg, fa = 0.546, 0.91
+            k = (1.0 - fg) if p.on_ground else (1.0 - fa)
+            p.wvx += mx * k
+            p.wvz += mz * k
+            mx, mz = p.wvx, p.wvz
         dx, dz = mx + p.vx, mz + p.vz
         dy = p.vy
         if p.on_ground and dy == 0.0 and not (in_water or in_lava):
@@ -1341,6 +1393,18 @@ class SimWorld(PlayerActions):
                 p.vy = p.vy * float(pc["fluid_vertical_drag"]) - float(pc["fluid_sink_velocity"])
             else:
                 p.vy = (p.vy - float(pc["gravity"])) * float(pc["vertical_drag"])
+        if self.config.walk_inertia:
+            if abs(res.dx - dx) > 1e-9:
+                p.wvx = 0.0  # a collision stops the walk velocity on that axis
+            if abs(res.dz - dz) > 1e-9:
+                p.wvz = 0.0
+            fw = 0.546 if p.on_ground else 0.91
+            p.wvx *= fw
+            p.wvz *= fw
+            if abs(p.wvx) < 1e-4:
+                p.wvx = 0.0
+            if abs(p.wvz) < 1e-4:
+                p.wvz = 0.0
         f = 0.6 if p.on_ground else 0.91
         p.vx *= f
         p.vz *= f

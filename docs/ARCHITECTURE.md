@@ -2,12 +2,89 @@
 
 rsg-agent is an AI system that plays Minecraft: Java Edition 1.16.1 Random Seed Glitchless (Any%) through the real game client. It sees only rendered pixels (and optionally game audio) and acts only through keyboard and mouse. It plays a random, unseen, unfiltered seed with no resets, on Easy, under a published AI ruleset.
 
-This document is the design contract. The code contract is `rsg/core` (frozen, one owner). `docs/MODULES.md` splits the implementation into modules with disjoint file ownership. `docs/ENABLING.md` lists every external dependency the user must enable.
+This document is the design contract; **section 0 is the as-built component map** (what runs, what is on by default, what is flagged and why). The code contract is `rsg/core` (frozen, one owner). `docs/MODULES.md` splits the implementation into modules with disjoint file ownership. `docs/ENABLING.md` lists every external dependency the user must enable.
 
 Sources (read both in full before changing anything here):
 
 * **Design report**: `reports/Minecraft RSG AI agent design.md`. It covers the layered stack, cadences, the training plan, the realtime / sub-10 problem and the staged build plan.
 * **Safe-completion report**: `reports/Minecraft safe completion strategies.md`. It covers the pause regime, the safe playbook with exact numbers, where knowledge lives, the 21 validation facts and the six builds.
+
+---
+
+## 0. The system as built (2026-10-07, after the first overnight program)
+
+Sections 1-18 are the design contract and still hold. This section is the as-built map: what runs, what is on by default, what sits behind a flag and why, and how a flagged part gets adopted. When this section and a later one disagree about *what exists*, this section is the current truth; when they disagree about *rules* (ruleset, boundary, authority), the later section wins.
+
+### 0.1 One pipeline, one seam per layer
+
+```
+body (PixelBody: OS input, or practice-mod input in TRAINING/VALIDATION)
+  -> perception (F3 OCR, HUD/GUI icons, screen classes, classical hazard channel; learned detector slot empty)
+  -> world model + memory (WorldModel -> WorldView; ledgers; CoordinateBook; CommanderMemory; [spatial memory])
+  -> decision policy  <- the ONE swappable seam: StackConfig.arbiter_factory + RunnerExecutive.set_before_cycle
+  -> skills / macros (registered SkillSpecs, run_skill_call; commander.* macros; direct.prims)
+  -> motor primitives (look_to, walk_to, break/place, GUI) -> body
+across all layers: supervisor (alarms, invariants, stall/loop, milestones, deaths), gates, reflexes, [sentinel], PauseController / TickFreezePauser, body lock
+```
+
+Rules the overnight tracks followed and every new part must follow: a new component is a flagged module behind an existing interface, OFF by default, adopted only by a measured A/B on the stage scoreboard (0.6), with a decision entry in docs/DECISIONS.md and its knowing debt in docs/DEBT.md. No second packet, memory, provider, meter or call log: the Commander's are the shared ones.
+
+### 0.2 Decision policies (all plug into the same seam)
+
+| `--arbiter` | What decides | Code | Status | Live evidence (2026-10-07) |
+|---|---|---|---|---|
+| `commander` | Claude writes 1-5 step verified programs (Sonnet routine, Opus escalation, Haiku glances, Sonnet critic); code compiles each step to skills with budgets, guards and perception-checked postconditions | `rsg/commander/` (docs/COMMANDER.md) | **Program default** for live experiments (DECISIONS 05:00, 06:02) | S1 0/5 scored (N2-N5, C2), S1b 0/3 (I1-I3), S2 0/5 (P2-P6), FULL F1: log 30 / table 107 / wpick 124 / cobble 169 s, then blocked by the icon-vocabulary defect |
+| `direct` | Hybrid per-step policy: Claude chooses 1-3 actions per call, each an exact primitive or any Commander skill action; Opus at start / stuck / damage / every 15 decisions | `rsg/commander/direct*.py` (docs/DIRECT.md); `CommanderConfig.granularity="step"` | **Equal-standing candidate** (A/B undecided, n = 1 per arm) | S1 D1 0 logs; S1b D2 deepest descent (49 b); FULL F2: the night's only stone pickaxe (spick 915 s) |
+| `llm` | Legacy Claude top level: Opus strategist (`Directive`) + Sonnet skill picker over the gated OptionSet + vision spotter | `rsg/arbiter/llm_arbiter.py`, `rsg/strategist/`, `rsg/vision_advisor/` | **CLI default** of `rsg.live` / `models.arbiter` (not used live tonight; see DEBT P1 "default mismatch") | 2026-10-06 S1 runs only |
+| `coded` | `CodedScheduler`: the safety screen every policy runs first, the fallback on model error / usage limit / circuit breaker, and the comparison arm | `rsg/arbiter/coded.py` | Always present (fallback) | Takes over in Direct after 6 no-effect decisions or 3 failures of one skill |
+| `random`, `jev`, `openjev`, `decision_model` | Ablation arm; learned arbiters at the arbiter slot (RC-S11) | `rsg/arbiter/` | Parked (need endpoints/keys) | none |
+
+Commander and Direct share `PacketBuilder`, `CommanderMemory`, `RoleClients`, `ModelCaller`, `CommanderMeter`, `StepCompiler`, the failure index and the call log; `DirectPlanner` subclasses `CommanderPlanner` (coupling, DEBT P2). The legacy `llm` path shares only `rsg.llm` clients, `GameFrameKeeper` and the vision advisor with them.
+
+### 0.3 Component map (what is on by default)
+
+| Layer | Component | Code | Default | Switch | Why it is where it is |
+|---|---|---|---|---|---|
+| Body | PixelBody, OS input | `rsg/bodies/pixel`, `rsg/shell` | ON | ruleset runs: the only body | |
+| Body | Practice-mod input + tick-freeze think pause | `rsg/shell/mod_input.py`, `rsg/live/background.py`, `TickFreezePauser` (`rsg/live/operator.py`) | OFF | `--background --mode training` (all overnight runs) | privileged channel: TRAINING / VALIDATION only (section 4.7) |
+| Perception | F3 OCR, HUD/GUI icon reader (`ROUTE_ITEMS` vocabulary), screen classes, classical hazard channel with F3-verified lava cells | `rsg/perception/*` | ON | | |
+| Perception | Learned hazard detector | `rsg/training/hazard_detector.py` (+ `models.detector_*`) | OFF (no real-frame weights) | `models.detector_runtime=torch` + weights | collection queued; training deferred by the memory gate |
+| World model | WorldModel, ledgers, CoordinateBook | `rsg/worldmodel` | ON | | single writers (section 9) |
+| Memory | Commander objective stack, landmarks, failure index | `rsg/commander/memory.py` | ON with commander/direct | | |
+| Memory | Spatial memory: compact MAP block, loop warnings, dead-end refusals | `rsg/worldmodel/spatial.py`, `rsg/commander/spatial_hook.py` | OFF | `--commander-config '{"spatial_memory": true}'` | replay-tuned on 135 attempts; no live A/B yet |
+| Memory | Coded long-horizon search (`search.target`) | `rsg/worldmodel/search_policy.py`, `rsg/commander/search_skill.py` | OFF | `spatial_memory` + `search_policy` | toy-world bench only |
+| Context | Progression context: NEXT block (milestone ladder, pace, how-to, rules, skill record), auto-landmarks, phase card trimmed to the milestone | `rsg/knowledge/data/progression.yaml`, `rsg/knowledge/progression.py`, `rsg/commander/progression.py` | OFF | `--commander-config '{"progression_context": true}'` | tests + SimBody only; needs the single-flag A/B (DECISIONS 2026-10-07 09:45) |
+| Decision | see 0.2 | | `llm` (CLI), `commander` (program) | `--arbiter` | |
+| Decision | Commander glances / critic | `rsg/commander/monitor.py`, `critic.py` | ON in commander, OFF in direct | `--commander-config` | |
+| Skills | overworld / portal / nether / endgame / survival skills; `commander.*` macros; `direct.prims` | `rsg/skills`, `rsg/commander/macros.py`, `direct_skill.py` | ON | | |
+| Skills | Precise eye (exact yaw ledger + sub-pixel eye, 2 throws 30 b apart) | `rsg/calculators/{yaw_ledger,eye_subpixel,precise_eye}.py`, `rsg/skills/endgame/precise_eye.py` | OFF | `EndgameConfig.precise_eye` (no live switch yet, DEBT P2); needs sensitivity 0.058765005 (core profile) | 100% right chunk in sim vs 82.5% |
+| Skills | F3+C reader; ballistics v2; pie-ray | `rsg/calculators/f3c.py`, `ballistics.py`, `pie_ray.py` | OFF / OFF / not wired | `EndgameConfig.precise_f3c`, `ballistics_v2` | f3c is a declared human-parity option (section 3) |
+| Motor | Primitives with stale-read guard in `look_to`; lava memory in `walk_to` | `rsg/motor` | ON | `MotorConfig` | |
+| Across | Supervisor: alarms, invariants, stall/loop, milestones, deaths | `rsg/supervisor` | ON | | |
+| Across | Danger sentinel (release -> first aid -> freeze -> one line) | `rsg/supervisor/sentinel` | OFF | env `RSG_SENTINEL=1` | the only feature with a positive live proxy (P6, F1, F2 ran with it); adoption A/B pending |
+| Across | Gates, body lock, InputPolicy, PauseController | `rsg/gates`, `rsg/core` | ON | | |
+| Research | VPT / STEVE-1 learned task skills; ROCKET-3 + SAM pointing controller | `rsg/policy_vpt`, `rsg/policy_rocket` | OFF, offline only | | Track B experiments; never run in a live attempt |
+
+### 0.4 Who acts on danger and on loops (overlaps are deliberate, owners are fixed)
+
+| Signal | First responder | Then | Notes |
+|---|---|---|---|
+| Alarm (fall, lava, fire, hit, mobs, low air ...) | `Executive._alarms`: pause tier pauses, cancels the skill, offers the reflex to the policy; realtime runs the reflex | with `RSG_SENTINEL=1` the sentinel answers its alarm kinds first (coded first aid) and posts one `DANGER` line | one watchdog (`rsg/supervisor/alarms.py`); the sentinel reuses its hits |
+| Lava / drop in a movement path | motor `walk_to` (`motor.lava_ahead`, hazard memory) | Direct's `hazard_gate` for `move` primitives; Commander glance abort (advisory) | three checks at three granularities; no second detector |
+| Damage | `rsg/supervisor/threats.py` (explained vs threat) | Direct releases keys on any loss; next decision is Opus | |
+| No progress / loops | supervisor stall (phase `stall_seconds`) and loop (same call fails K = 3) | Commander IGT watchdog (120 s) and count-mode step guard (20 s); Direct no-effect streak (3 -> Opus, 6 -> coded); spatial `stuck_area` / `oscillating` (flag) | four detectors measure different things (time, failures, decisions, space); thresholds untuned on live data (DEBT P2) |
+| Operator | body lock OPERATOR lease, operator pause | everything stands down | `_ensure_running` in reflex paths lacks the operator-pause check (DEBT P1) |
+
+### 0.5 What tonight showed (why the next work is below the policy)
+
+No stage passed: S1 0 of 6 scored (N2-N5, C2 Commander; D1 Direct), S1b 0 of 4 (I1-I3 Commander; D2 Direct), S2 0 of 5 (P2-P6 Commander), FULL_to_nether 0 of 2 (F1 Commander, F2 Direct). Every arm was bounded by defects below the decision policy, each now fixed or filed: the one-step-late facing read in `look_to` (fixed 03:10), lava measured to a raised plane (fixed 05:18/05:43), stone variants outside the icon vocabulary (fixed 06:34), and one UNKNOWN slot failing every craft (open, DEBT P0). With n = 1 per arm the policy A/B could not separate Commander from Direct (DECISIONS 05:00, 07:15). The furthest from-spawn progress is F2 (Direct): stone pickaxe at IGT 915 s; the fastest early game is F1 (Commander): cobblestone at 169 s. The offline suite is also red: 40 failing tests, led by a portal set-piece regression in the S2 skill and the core import-boundary test (DEBT P0-2, P1-1). A track is done only when the full suite is green or every red test is in DEBT.
+
+### 0.6 How a part is judged (the stage scoreboard)
+
+* Segments (`rsg/live/spec.py`): S1_wood_to_stone, S1b_iron_kit, S2_portal, S3-S6, FULL_to_nether, FULL_from_spawn. Each attempt writes evidence (`rsg/live/evidence.py`); the oracle (`oracle.jsonl`) is privileged and used only to judge.
+* Metric: pass, then the **milestone timeline** (`python -m rsg.live.timeline EVIDENCE_DIR`: first IGT second of log, table, wpick, cobble, spick, ..., nether), then wall time and Claude calls per IGT minute.
+* Adoption: at least 3 attempts per arm on the same variants, arms alternated, flags recorded per attempt. Adopt when the arm passes more often, or reaches the same milestones sooner at equal passes, with no rise in deaths.
+* Parallel A/B (2026-10-07, DECISIONS 16:30 [instances]): two practice instances (`rsg.practice.instances`, same seed and world copy, ONE settings profile on both) run the arms concurrently, one per instance, on the same variant per round, swapping instances every round (`rsg segment ab`, `rsg.live.parallel`). Each slot is an ordinary `rsg.live run --instance N` attempt, so rows and evidence are those of single attempts (plus `instance`, `client_profile`).
 
 ---
 
@@ -77,21 +154,25 @@ At run time the agent perceives only human-analogous channels: frames (including
 4. **Body policy.** `rsg.core.registry.check_body_allowed` lets ruleset runs construct only the PixelBody. The CLI refuses `--body state` with a ruleset run.
 5. **Static import graph.** `tests/core/test_import_boundaries.py` checks that no agent-side package imports a forbidden module, at any nesting level, and that dependencies point one way.
 6. **Run verification.** Post-run, `rsg.eval` cross-checks the agent's event log against world data, the SpeedRunIGT record, source hashes and the video (in the style of verify-run.mjs).
+7. **Background input is privileged.** `Channel.INPUT_MOD` (keyboard and mouse delivered through the practice mod so the game need not be frontmost, `rsg.shell.mod_input`) is granted to TRAINING / TRAINER and VALIDATION / VALIDATOR only. It changes the input path, not perception: frames come from the window's own image and the agent still sees only pixels. Attempts using it record `input_path: "mod"` and never count as OS-input evidence.
 
 ## 5. The layer stack
 
 | Layer | Module(s) | Cadence / latency | Reads | Writes | Evidence status |
 |---|---|---|---|---|---|
 | 0 Client shell | `body_pixel` (`rsg.shell`) | every frame; capture 5-15 ms; injection a few ms (measure) | game window | frames; key/button/mouse events | capture measured; injection unmeasured |
-| 1 Perception | `perception_overlay`, `perception_hud_gui`, `perception_detector` | 20 Hz; ~10-15 ms | frames | typed `Reading`s with confidence and provenance | unbuilt; no full-game agent reads F3 from pixels |
+| 1 Perception | `perception_overlay`, `perception_hud_gui`, `perception_detector` | 20 Hz target; a full read measured ~185 ms (300-900 ms under load) | frames | typed `Reading`s with confidence and provenance | built and used live (F3 OCR, HUD/GUI icons, classical hazards); learned detector not trained; known gaps in DEBT P0/P1 |
 | 1b World model | `worldmodel` | per perception tick | Observation, ledgers | immutable `WorldView`; ledger commits | n/a |
 | 2a Motor primitives (Track A) | `motor` | per primitive; move-pause-check | WorldView, frames | verified primitive results | to be proven by the B3 set-piece scenarios |
 | 2b Learned policy (Track B) | `motor` (runtime), `training` | 20 Hz; 30-40 ms inference; <100 ms e2e, alarm >200 ms; 1-2-tick chunks | frames, skill call | key states, mouse deltas | none past diamonds in public |
 | 2c Reflexes / watchdog | `motor` (reflex skills), `supervisor` (alarm table) | frame rate | HUD, subtitles, hazards | pause (pause tier) or reflex (realtime) | n/a |
-| 3 Tactic arbiter (optional) | `arbiter` | 2-10 Hz; <250 ms | WorldView digest, gated OptionSet, directive | one `SkillCall` | Jev-style value over a coded scheduler unproven; coded scheduler default; ablation built in |
-| 4 Strategist | `strategist` | events + every 10-30 s; 3-5 s/call; never blocking | ~5K-token context | `Directive` | demonstrated with game-state tools |
-| 5 Supervisor | `supervisor` | 1 Hz (alarms at frame rate) | ledgers, clock, WorldView | re-plans, fallbacks, invariant actions, milestones | unbuilt; motivated by the Vals stall |
+| 3 Decision policy | `commander` (programs, or per-step `direct`), `arbiter` (`llm` picker, coded, random, Jev) | pause tier: every decision, world frozen (seconds); realtime: 2-10 Hz, <250 ms | Commander packet (frame, F3, vitals, inventory + gate, surroundings, memory, [MAP]) or the gated OptionSet | one `SkillCall` per cycle (a compiled step or a primitive batch) | section 0.2: Commander is the experiment default, Direct an equal candidate, `llm` the CLI default; the coded scheduler screens first, is the fallback and the comparison arm |
+| 4 Strategist | `strategist` (`llm` policy only); Opus escalation inside `commander` | pause tier: startup, every phase change / alarm / failed skill / N decisions, plus events and every 10-30 s, world paused between cycles; realtime: 3-5 s/call, never blocking | ~5K-token context | `Directive` | with `commander` / `direct` the strategist is off (`--knowledge none`) and Opus escalation plans instead; phase cards go into the Commander's cached prefix |
+| 4b Vision spotter | `vision` (skills read `context_extras`) | on demand while paused (`vision.max_calls_per_decision`) | the downscaled frame | selected screen targets for the skills | Claude looks at the actual frame instead of blind crosshair sweeps; coded scans are the fallback |
+| 5 Supervisor | `supervisor` (+ flagged `supervisor/sentinel`) | 1 Hz (alarms at frame rate) | ledgers, clock, WorldView | re-plans, fallbacks, invariant actions, milestones | built and running in every live attempt; the sentinel is flagged (section 0.4) |
 | Offline loop | `knowledge` (review CLI), `training`, `eval`, `validation` | between runs | logs, recordings | lessons (confirmed/promoted), new skills, retrained models, validated facts | both dragon-kill harnesses improved this way |
+
+**Claude at the top level (default since 2026-10-06; the policy choice is in section 0.2).** In the pause tier Claude is central. With the legacy `llm` policy: the Opus strategist sets the plan, the Claude skill picker chooses every skill from the text state plus the frame, and the vision spotter selects targets on the frozen frame. Code executes skills, enforces gates, invariants and reflexes, and verifies outcomes; the coded scheduler and scripted fallbacks take over only on a model error, timeout or the plan's usage limit (then for the rest of the attempt, `rsg.llm.limits`). Every model call is logged (`llm.model_call`). Coded / no-strategist runs remain as explicit comparison arms.
 
 Budgets live in `rsg.core.latency.DEFAULT_BUDGETS`. `LatencyMonitor` keeps per-layer histograms and publishes `LatencyAlarm`, for example when motor end-to-end latency exceeds 200 ms.
 
@@ -166,6 +247,8 @@ Fact rules: every fact is pinned to 1.16.1 with a source URL and a status (cited
 * **Anti-stall.** No ledger progress (a milestone, an inventory change toward the goal graph, or a new coordinate-book entry) within the phase's `stall_seconds` forces a re-plan. A second expiry triggers the scripted fallback, and a third aborts the phase or changes the route. Loop detection catches the same skill with the same arguments failing K = 3 times, and position variance under 4 blocks over 60 s while a movement skill runs.
 * **Invariants** INV-A to INV-G (`invariants.yaml`) are evaluated at 1 Hz. Models cannot change them.
 * **Alarms** (`alarms.yaml`) are evaluated at frame rate. In the pause tier they pause. In the realtime tier they run a reflex under a REFLEX-priority lease.
+* **Danger sentinel** (`rsg/supervisor/sentinel`, flag `RSG_SENTINEL=1`, OFF by default). When on, it answers the fall, lava, fire, fireball, piglin/hoglin aggro and low-health alarms (plus its own triggers: fall onset from F3 motion, lava under the feet, unknown screen, structure entry, a key item vanishing mid-skill) in both tiers. It releases movement through a REFLEX lease, runs the reflex table's existing skills as first aid, freezes the world in the pause tier, and posts one `DANGER ...` / `THINK ...` line as the re-plan reason. It is a hook in `Executive._alarms`; other alarms keep the path above. See docs/DECISIONS.md. It stands down while the operator holds the body or the game (lease, halt, operator pause): no first aid, no resume, no freeze.
+* **Hazard detector** (`rsg/training/hazard_detector.py`, `hazard_collect.py`; training side only). A 117k-parameter plain-torch detector for 15 hazard classes (the mod's `det_cls` names), trained on practice-mod labels and exported as TorchScript in the runtime's `yolo_v8` layout. It plugs into the existing learned-detector slot (`models.detector_runtime=torch` + weights / class map paths); unconfigured = OFF. See docs/DECISIONS.md "[detector]".
 * **Body lock.** OPERATOR > REFLEX > SUPERVISOR > SKILL. Preemption revokes the lease and releases all keys.
 * **Death recovery** is a first-class skill (`survival.death_recovery`). The death point comes from the last F3 reading, and the cause from the death message, subtitles and hazards. Lava and void deaths are unrecoverable, so there is no corpse run and the agent re-plans from the spare-kit chest. Otherwise the corpse run is prioritised against the 6,000-tick loaded-time despawn window (Nether time is frozen while the player is in the Overworld). In the End, a death means respawning at the stronghold bed and re-entering.
 
@@ -192,6 +275,7 @@ Fact rules: every fact is pinned to 1.16.1 with a source URL and a status (cited
 
 * **Track A (pause tier, consistency).** The work here is the overlay parsers, a trained detector (labels projected from privileged teacher knowledge onto recorded frames) and slow verified primitives: aim by move-pause-check, break or place on a face, walk to a coordinate, use an item, recipe-book / chest / furnace screens. No learned motor policy is required.
 * **Track B (realtime tier).** A 0.5-2B visuomotor policy with a VPT-style action head, starting from VPT weights with a KL penalty to the prior during RL. It is trained by privileged-teacher distillation: the LOS-restricted StateBody agent is the teacher, and it relabels the student's own states DAgger-style. An inverse dynamics model trained on a few hundred hours of input-logged 1.16.1 play (weighted to the bastion, fortress, eye and End segments) labels speedrun video. Teacher trackers only score episodes and are never student inputs. Synchronous stepping is granted only in TRAINING mode (`Channel.SYNC_STEPPING`). MineRL and MineStudio target 1.16.5 and MCio targets 1.21.3, so an MCio-style relay or OS-level stepping for 1.16.1 has to be built. Known risk: privileged-teacher distribution shift, which LOS restriction reduces but does not remove.
+* Experiment (2026-10-06, research only): the original OpenAI VPT and STEVE-1 networks run behind `VptPolicy` as learned task skills (`rsg.policy_vpt`, docs/modules/policy_vpt.md), with the Track B shield plus a per-task action filter, F3/HUD goal checks, and pause-chunked inference in the pause tier. They are measured offline only, never in a live game.
 * Heavy ML dependencies (torch, onnxruntime) are imported lazily, and that code is marked UNTESTED. `tests/core/test_placeholder_lint.py` refuses top-level imports.
 
 ## 16. Evaluation programme
@@ -209,7 +293,9 @@ Then come recovery drills (forced deaths in each dimension, lost items, night, a
 
 ## 17. Input safety
 
-Every chord and widget click goes through `InputPolicy`. In ruleset runs it denies chat and command keys, F3+C (unless declared), game-mode switches, F3+P, hide-HUD, perspective and fullscreen toggles, resource reloads, Save and Quit, Open to LAN, and difficulty controls. Unknown widgets on menu screens are refused. The pause chords Esc and F3+Esc go only through the PauseController. PixelBody checks window focus before every event batch, releases all keys on any exception or watchdog trip, and provides an operator kill switch at OPERATOR priority.
+Every chord and widget click goes through `InputPolicy`. In ruleset runs it denies chat and command keys, F3+C (unless declared), game-mode switches, F3+P, hide-HUD, perspective and fullscreen toggles, resource reloads, Save and Quit, Open to LAN, and difficulty controls. Unknown widgets on menu screens are refused. The pause chords Esc and F3+Esc go only through the PauseController. PixelBody checks window focus before every event batch, releases all keys on any exception or watchdog trip, and provides an operator kill switch at OPERATOR priority. An operator pause (Ctrl+Alt+Shift+P, or real operator input during a session) releases every key, blocks all input and captures, never brings the game to the front while it lasts, and resumes only after the game is frontmost again, the mouse re-primed and a fresh frame captured (docs/ENABLING.md#operator-pause).
+
+Background input (TRAINING / VALIDATION, `input_path="mod"`): the focus check before every batch becomes `ModInputGuard` (the mod's lease is engaged and acknowledged within 1 s, the client renders at 20 fps or more, the window is still on screen), the release path is `input.release_all`, and the mod itself releases every key when the session closes, the heartbeat lapses, its gate fails, or the operator clicks or types into the game window (which also sets the operator pause). The operator daemon does not auto-pause such sessions on the operator's own input elsewhere; the hotkey pause and the kill switch apply unchanged (the kill switch also disengages the mod for good).
 
 ## 18. Reviewer suggestions not adopted (and why)
 

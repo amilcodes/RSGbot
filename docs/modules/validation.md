@@ -197,9 +197,14 @@ driver uses it).
   `player.max_health`, so set pieces and drills always run on a normal 20 HP player.
 * **Health and damage are server truth** (`data get entity <p> Health`, the `damage_taken`
   statistic): privileged, legal only in VALIDATION.
-* **`data/validation_results/` ships empty** (plus a README): no 1.16.1 world has been run, so no
-  overlay exists and every fact keeps its recorded status. A test asserts the shipped directory has no
-  rows and lints clean.
+* **`data/validation_results/` holds the overlays of real 1.16.1 runs only.** It shipped empty until
+  the first runs; since 2026-10-06 it holds 14 overlays (V02-V05, V07, V08, V11, V13-V17, V20, V21)
+  ingested from rsg-practice result documents of a version-verified 1.16.1 world. They are validated
+  facts, not experiment overlays: they apply in every fact base (live runs included) and win in
+  `FactBase.value()` (docs/DECISIONS.md 2026-10-07 [suite]). A test asserts every shipped row lints
+  clean, pins 1.16.1 and cites a `runs/validation/<V>/.../run.json` record (git-ignored; checked for a
+  completed, version-verified run wherever it exists). Tests that need the recorded values load the
+  fact base with `include_overlays=False`.
 * **Calibration** (V09 threshold, V10 pie percentages) is also written to
   `<paths.calibration_dir>/<name>.<client calibration_key>.json`.
 * **V21 coverage** is "every `loot.summary.chests.*` fact"; entity and gameplay tables are compared

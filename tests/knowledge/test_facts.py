@@ -116,8 +116,14 @@ def test_lint_fact_files_reports_every_problem(tmp_path):
 
 
 def test_fact_snippets_show_the_value_to_use(repo_facts):
-    s = fact_snippet(repo_facts, "blaze.fireball_damage_easy")
+    # the recorded data (no overlay): a conflicting fact shows its conservative value
+    recorded = load_fact_base(include_overlays=False)
+    s = fact_snippet(recorded, "blaze.fireball_damage_easy")
     assert "conservative" in s and "[conflicting]" in s
+    # the shipped base: the V03 overlay (data/validation_results/, measured on a 1.16.1 world on
+    # 2026-10-06) validates it, and the measured value is the one to use (DECISIONS 2026-10-07)
+    s = fact_snippet(repo_facts, "blaze.fireball_damage_easy")
+    assert "= 5.0 hp [validated]" in s and "conservative" not in s
     assert "(changes in 1.16.2)" in fact_snippet(repo_facts, "barter.pearl.weight")
     assert fact_snippet(repo_facts, "barter.pearl.weight_corrupted_40_of_469").startswith("- barter.pearl.weight_corrupted_40_of_469: REJECTED")
 

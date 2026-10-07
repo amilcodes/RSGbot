@@ -44,6 +44,7 @@ class ScriptedMenus:
         "title.options": "options", "pause_menu.options": "options", "options.video": "video_settings",
         "video_settings.done": "options", "options.controls": "controls", "controls.mouse_settings": "mouse_settings",
         "mouse_settings.done": "controls", "controls.done": "options", "options.sounds": "sound", "sound.done": "options",
+        "options.accessibility": "accessibility", "accessibility.done": "options",
     }  # fmt: skip
 
     def __post_init__(self) -> None:
@@ -91,7 +92,7 @@ async def test_settings_procedure_follows_the_m04_plan():
     ver = await run_settings_procedure(nav, chk, Settings(), "title")
     assert ver.ok
     assert nav.clicks == [s.widget for s in settings_plan("title") if s.action == "click"]
-    assert chk.seen == ["options", "video_settings", "controls", "mouse_settings", "sound"]
+    assert chk.seen == ["options", "video_settings", "controls", "mouse_settings", "sound", "accessibility"]
     assert nav.menu == "title"
 
 
@@ -116,7 +117,9 @@ async def test_world_phase_passes_on_a_healthy_client(make_rig, tmp_path):
     assert lat is not None and lat.metrics["returned"] and lat.metrics["latency_ms"] >= 0
     pf = report.get("pause_freeze")
     assert pf is not None and pf.metrics["freeze"] is True
-    assert pf.metrics["position_unchanged"] is None  # F3 is unreadable behind the Esc menu: the frames decide
+    # F3 is read through the Esc menu's dim: the position read inside the pause is positive evidence too
+    assert pf.metrics["position_unchanged"] is True and pf.metrics["position_field"] == "xyz"
+    assert pf.metrics["freeze_evidence"] == ["frames", "f3_position"]
     assert r.client.screen == "in_game" and not r.clock.paused
     ev = r.sink.of(SelfTestCompleted)
     assert ev and ev[-1].ok and not ev[-1].failed
@@ -224,5 +227,70 @@ async def test_pause_freeze_reads_the_position_inside_the_pause(make_rig, varian
     check = await PixelSelfTest(r.body, r.settings, rs, pause=pc, font_check=lambda: FONT_OK).check_pause()
     assert check.status is CheckStatus.PASS, check.detail
     assert check.metrics["freeze"] is True
-    # F3+Esc leaves F3 readable: both readings inside the pause agree; behind the Esc menu it is unreadable
-    assert check.metrics["position_unchanged"] is (True if variant == "f3_esc" else None)
+    # both variants leave F3 readable (the Esc menu's dim is read through): both readings inside the
+    # pause agree, although the player drifted on either side of it
+    assert check.metrics["position_unchanged"] is True
+    assert "f3_position" in check.metrics["freeze_evidence"] and "unchanged across the pause" in check.detail
+
+
+class _Verdict:
+    def __init__(self, frozen):
+        self.frozen, self.max_changed_fraction, self.span_s, self.detail = frozen, 0.0, 0.1, "stub sample"
+
+
+async def _pause_check_with(make_rig, monkeypatch, *, frozen, readings):
+    from rsg.core.clock import PauseVariant
+
+    rs = Ruleset.for_mode(RunMode.VALIDATION, ProcessRole.VALIDATOR)
+    r = await make_rig(ruleset=rs)
+    pc = r.pause_controller(preferred_variant=PauseVariant.ESC_MENU, pause_frame_validated=True)
+    st = PixelSelfTest(r.body, r.settings, rs, pause=pc, font_check=lambda: FONT_OK)
+    seq = iter(readings)
+
+    async def fake_f3():
+        return next(seq)
+
+    conf = r.body.confirmer
+    real_sample, real_verdict = conf.sample, conf.verdict
+    long_sample = {"pending": False}
+
+    async def sample(*a, **kw):  # the self-test's long frozen-frame sample (the pause itself is confirmed for real)
+        long_sample["pending"] = "frames" in kw
+        return await real_sample(*a, **kw)
+
+    def verdict(frames, **kw):
+        if long_sample["pending"]:
+            long_sample["pending"] = False
+            return _Verdict(frozen)
+        return real_verdict(frames, **kw)
+
+    monkeypatch.setattr(st, "_f3", fake_f3)
+    monkeypatch.setattr(conf, "sample", sample)
+    monkeypatch.setattr(conf, "verdict", verdict)
+    return await st.check_pause()
+
+
+def _readout(z: float, *, xyz: bool = True):
+    from rsg.core.observation import F3Readout
+    from rsg.core.units import BlockPos
+
+    return F3Readout(xyz=Vec3(10.5, 64.0, z) if xyz else None, block=BlockPos(10, 64, int(z // 1)))
+
+
+async def test_pause_freeze_position_is_positive_evidence_when_the_sample_is_undecided(make_rig, monkeypatch):
+    check = await _pause_check_with(make_rig, monkeypatch, frozen=None, readings=[_readout(3.25), _readout(3.25)])
+    assert check.status is CheckStatus.PASS, check.detail
+    assert check.metrics["freeze_evidence"] == ["f3_position"] and "undecided" in check.detail
+
+
+async def test_pause_freeze_fails_on_a_position_change_or_no_evidence(make_rig, monkeypatch):
+    moved = await _pause_check_with(make_rig, monkeypatch, frozen=True, readings=[_readout(3.25), _readout(4.5)])
+    assert moved.status is CheckStatus.FAIL and "changed while paused" in moved.detail
+    blind = await _pause_check_with(make_rig, monkeypatch, frozen=None, readings=[None, None])
+    assert blind.status is CheckStatus.FAIL and "no evidence" in blind.detail
+
+
+async def test_pause_freeze_falls_back_to_the_block_line(make_rig, monkeypatch):
+    # behind the Esc menu at a large GUI scale the buttons can cover XYZ; Block stays readable
+    check = await _pause_check_with(make_rig, monkeypatch, frozen=True, readings=[_readout(3.25, xyz=False), _readout(3.75, xyz=False)])
+    assert check.status is CheckStatus.PASS and check.metrics["position_field"] == "block"

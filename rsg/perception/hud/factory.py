@@ -19,6 +19,7 @@ from rsg.core.knowledge import FactBase
 
 from ..calibration.store import CalibrationRecord, CalibrationStore
 from ..gui.source import ScreenSource
+from ..overlay.geometry import GeometryState, shared_geometry_state
 from ..text.font import BitmapFont
 from ..text.lexicon import LangLexicon
 from .calibration import HudGuiCalibration, HudGuiCalibrationStore
@@ -37,8 +38,14 @@ def hud_gui_context_from_settings(
     machine_id: str | None = None,
     calibration: CalibrationRecord | None = None,
     hud_gui: HudGuiCalibration | None = None,
+    geometry: GeometryState | None = None,
 ) -> HudGuiContext:
-    """Context over the user's jar and calibration stores. Raises NotConfigured without a jar."""
+    """Context over the user's jar and calibration stores. Raises NotConfigured without a jar.
+
+    The capture geometry (origin, GUI scale) is shared with the overlay sources built for the same
+    ``settings`` object (:func:`~rsg.perception.overlay.geometry.shared_geometry_state`), unless
+    ``geometry`` is given: HUD, screen, F3 and chat readers decide each frame's geometry once.
+    """
     textures = require_jar_textures(settings.paths.client_jar_path)
     assets = textures.assets
     record = calibration or CalibrationStore.from_settings(settings, machine_id).load(settings.client)
@@ -55,6 +62,7 @@ def hud_gui_context_from_settings(
         library=library,
         facts=facts,
         profile=settings.client,
+        geometry=geometry if geometry is not None else shared_geometry_state(settings, machine_id),
     )
 
 
@@ -69,9 +77,10 @@ def hud_gui_sources_from_settings(
     facts: FactBase | None = None,
     machine_id: str | None = None,
     calibration: CalibrationRecord | None = None,
+    geometry: GeometryState | None = None,
 ) -> list[ObservationSource]:
     """``[HudSource, ScreenSource]`` for a PixelBody. Raises NotConfigured until the client jar is set."""
-    return build_hud_gui_sources(hud_gui_context_from_settings(settings, facts=facts, machine_id=machine_id, calibration=calibration))
+    return build_hud_gui_sources(hud_gui_context_from_settings(settings, facts=facts, machine_id=machine_id, calibration=calibration, geometry=geometry))
 
 
 def availability(settings: Settings) -> HealthReport:

@@ -183,8 +183,26 @@ class PauseCheck:
     detail: dict[str, object] = field(default_factory=dict)
 
 
-def judge_paused(screen: ScreenState | None, freeze: FreezeVerdict | None, variant: PauseVariant | None, *, require_freeze: bool = True) -> PauseCheck:
-    """Paused iff the expected pause screen is shown AND (unless waived) the world is frozen."""
+ANIMATED_TEXTURE_MAX_FRACTION = 0.08
+"""Largest per-frame-pair changed fraction a paused 1.16.1 client shows from animated textures.
+Water, lava and seagrass keep animating behind the pause screen (live S1 attempt 9, 2026-10-06:
+a river in view changed ~3% of the frame between paused frames, so every think pause failed
+"the world moves" and the attempt froze). A camera turn or a walk changes far more."""
+
+
+def judge_paused(
+    screen: ScreenState | None,
+    freeze: FreezeVerdict | None,
+    variant: PauseVariant | None,
+    *,
+    require_freeze: bool = True,
+    animated_max_fraction: float = ANIMATED_TEXTURE_MAX_FRACTION,
+) -> PauseCheck:
+    """Paused iff the expected pause screen is shown AND (unless waived) the world is frozen.
+
+    With the pause screen read, a small changed fraction (at most ``animated_max_fraction``:
+    animated water / lava textures) still counts as frozen; the pause screen is the
+    discriminator, the freeze test rejects a world that clearly runs (camera or player motion)."""
     st = screen.screen if screen is not None else None
     wanted = {PAUSE_SCREENS[variant]} if variant is not None else set(PAUSE_SCREENS.values())
     if st not in wanted:
@@ -193,6 +211,11 @@ def judge_paused(screen: ScreenState | None, freeze: FreezeVerdict | None, varia
         if freeze is None or freeze.frozen is None:
             return PauseCheck(False, st, freeze, f"freeze undecided: {freeze.detail if freeze else 'no frames'}")
         if not freeze.frozen:
+            frac = freeze.max_changed_fraction
+            # F3+Esc only (the variant the agent thinks with; a pause menu over a running LAN world
+            # stays refused, and Open to LAN is banned in every ruleset run)
+            if st is ScreenType.PAUSE_F3ESC and frac is not None and frac <= animated_max_fraction and freeze.frames >= 2:
+                return PauseCheck(True, st, freeze, f"pause screen shown; only animated textures move ({freeze.detail})")
             return PauseCheck(False, st, freeze, f"pause screen shown but the world moves ({freeze.detail})")
     return PauseCheck(True, st, freeze, "pause screen shown and the world is frozen" if require_freeze else "pause screen shown")
 
@@ -207,17 +230,38 @@ def judge_running(screen: ScreenState | None) -> PauseCheck:
 class PauseKeys:
     """Presses the pause chords. The only holder of the Escape reservation besides screen close."""
 
-    def __init__(self, controller: InputController, keymap: KeyMap) -> None:
+    def __init__(self, controller: InputController, keymap: KeyMap, *, chord_gap_s: float = 0.06) -> None:
         self.controller = controller
         self.keymap = keymap
+        self.chord_gap_s = chord_gap_s
         self._token = controller.issue_reservation("pause")
 
     async def press_pause(self, variant: PauseVariant) -> None:
+        """Esc, or F3+Esc with F3 held for ``chord_gap_s`` before and after the Esc tap.
+
+        Live finding (2026-10-06): F3 down, Esc down/up, F3 up posted back to back paused the
+        world only while the F3 overlay was hidden; with the overlay shown the client toggled the
+        overlay instead and did not pause. Holding F3 across a rendered frame on each side makes
+        the client see a real F3+Esc combo (overlay unchanged, menu-free pause)."""
         chord = Chord.ESC if variant is PauseVariant.ESC_MENU else Chord.F3_ESC
         plan = chord_plan(chord, self.keymap)
         self.controller.release_all()
         async with self.controller.batch(f"pause.{variant.value}") as b:
-            b.chord(plan, reservation=self._token)
+            if not plan.hold or self.chord_gap_s <= 0:
+                b.chord(plan, reservation=self._token)
+                return
+            pressed: list[str] = []
+            try:
+                for k in plan.hold:
+                    if k not in self.controller.held:
+                        b.press(k)
+                        pressed.append(k)
+                await b.sleep(self.chord_gap_s)
+                b.tap(plan.tap, reservation=self._token)
+                await b.sleep(self.chord_gap_s)
+            finally:
+                for k in reversed(pressed):
+                    b.release(k)
 
     async def press_resume(self) -> None:
         plan = chord_plan(Chord.ESC, self.keymap)

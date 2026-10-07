@@ -6,6 +6,8 @@
     JevArbiter       TypeSafe hosted Jev (direct or via OpenRouter). Placeholder: NotConfigured until enabled.
     OpenJevArbiter   self-hosted DiffusionGemma-as-Jev. Placeholder: NotConfigured until enabled.
     RandomArbiter    seeded uniform choice over the offered options: the ablation baseline.
+    LlmArbiter       any rsg.llm provider (Anthropic, OpenAI, Claude Code subscription) picks one gated option
+                     per decision in the pause tier; coded screen first, coded scheduler as the fallback.
 
 Every decision passes ``rsg.core.arbiter.validate_decision``; invalid answers are counted;
 ``Layer.ARBITER`` latency is recorded and ``ArbiterDecided`` is published. A Jev-style model
@@ -27,8 +29,20 @@ from .base import (
 from .catalog import HEALING_OR_SHELTER_SKILLS, healing_or_shelter_skills
 from .coded import COMBAT_TAGS, DEFAULT_SAFETY_RULES, CodedScheduler, CodedSchedulerConfig, CodedTier, SafetyRule, Screened
 from .decision_model import DecisionModelArbiter, DecisionModelConfig
-from .factory import arbiter_availability, arbiter_kind, build_arbiter
+from .factory import arbiter_availability, arbiter_kind, build_arbiter, is_llm_kind
 from .jev import JevArbiter, jev_availability
+from .llm_arbiter import (
+    Cadence,
+    ConsultOutcome,
+    LlmArbiter,
+    LlmArbiterConfig,
+    LlmArbiterDecision,
+    llm_arbiter_availability,
+    parse_answer,
+    register_llm_provider,
+    resolve_llm_client,
+    unregister_llm_provider,
+)
 from .openjev import OpenJevArbiter, openjev_availability
 from .random_arbiter import RandomArbiter, seed_from_run_id
 from .text_state import QUESTION_INSTRUCTIONS, RULES_TEXT, TextState, TextStateConfig, TextStateRenderer
@@ -60,6 +74,8 @@ __all__ = [
     "BaseArbiter",
     "CallBuilder",
     "CallPolicy",
+    "Cadence",
+    "ConsultOutcome",
     "ChoiceAnswer",
     "ChoiceQuestion",
     "CodedScheduler",
@@ -73,6 +89,9 @@ __all__ = [
     "FailureCooldown",
     "InvalidChoice",
     "JevArbiter",
+    "LlmArbiter",
+    "LlmArbiterConfig",
+    "LlmArbiterDecision",
     "MalformedResponse",
     "OpenJevArbiter",
     "RandomArbiter",
@@ -90,9 +109,15 @@ __all__ = [
     "detect_dialect",
     "fresh_directive",
     "healing_or_shelter_skills",
+    "is_llm_kind",
     "jev_availability",
+    "llm_arbiter_availability",
     "openjev_availability",
+    "parse_answer",
     "parse_choice_answer",
+    "register_llm_provider",
     "resolve_endpoint",
+    "resolve_llm_client",
     "seed_from_run_id",
+    "unregister_llm_provider",
 ]

@@ -215,3 +215,11 @@ No other module used the changed names.
 * Main-inventory slots change unseen only through pickups that spill out of the hotbar. The next full read corrects that. Totals in between can undercount such pickups.
 * A Nether portal transit loads the other side for a short time; the research notes cite about 15 s. The model does not add that time to a frozen Nether clock. This is a slight under-count, inside the conservative margin elsewhere. There is no fact for it.
 * Chest-content matching attaches contents to the nearest known bank or spare-kit chest within 6 blocks. Two chests that close together can be confused.
+
+## Live S1 change (2026-10-06)
+
+* `DimensionFusion.reaffirm(now)`: an F3 XYZ fix accepted without a jump, a loading screen or a tentative dimension
+  change, on a tick whose F3 read lacks the dimension line, restarts the held dimension's age (confidence kept). Over
+  snow the overlay reader dropped the dimension line for minutes while XYZ read every frame; the held dimension went
+  STALE and the Overworld skills lost their precondition. Test:
+  `tests/worldmodel/test_model.py::test_continuous_xyz_keeps_the_held_dimension_current`.

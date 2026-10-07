@@ -50,6 +50,7 @@ ACQUIRE_PREFIX = "acquire."
 COAL_FUEL_FACT = "fuel.coal_items_smelted"
 WOOD_FUEL_FACT = "fuel.wood_items_smelted"
 COALS_TAG = "#minecraft:coals"
+LOG_BORROW_TAG = "minecraft:logs_that_burn"  # gather_rule: the only tag whose members borrow a sibling's chop rule
 WOOD_FUEL_TAGS: tuple[str, ...] = ("#minecraft:planks", "#minecraft:logs_that_burn")
 """Held wooden fuel, in burn order: planks first (a log crafts into four planks of equal burn time)."""
 RECIPE_BOOK_WIDGET_PREFIX = "recipe_book.recipe."  # widget ids published by rsg.perception.gui
@@ -279,6 +280,26 @@ class GoalGraph:
         if fid is None:
             return None
         return next((r for r in self.acquisition[ns(item)] if r[0] == fid), None)
+
+    def gather_rule(self, item: str) -> tuple[str, AcquisitionValue] | None:
+        """The rule a gather skill uses for ``item``: its primary rule; else, for an Overworld log or wood
+        block (the ``logs_that_burn`` tag), a sibling's self-sourced chop rule with the source swapped, so
+        ``acquire.oak_log`` covers birch, spruce, jungle, acacia and dark oak logs (live 2026-10-07: 'no
+        gather rule for minecraft:birch_log'). Nothing else borrows a rule: a tag such as ``piglin_loved``
+        would hand golden boots or ingots gold_block's "mine with an iron pickaxe" rule, and Nether stems
+        would get an Overworld-only rule (review 2026-10-07)."""
+        r = self.primary_acquisition(item)
+        if r is not None:
+            return r
+        it = ns(item)
+        logs = self.tags.get(LOG_BORROW_TAG, ())
+        if it not in logs:
+            return None
+        for sib in sorted(logs):
+            sr = self.primary_acquisition(sib)
+            if sr is not None and sr[1].source == sib and sr[1].method == "chop":
+                return sr[0], sr[1].model_copy(update={"source": it})
+        return None
 
     def describe_recipe(self, stem: str) -> str:
         r = self.recipes[stem]

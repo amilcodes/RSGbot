@@ -27,6 +27,7 @@ ENDGAME_REASONS: dict[str, str] = {
     "no_sinking_eye": "no throw sank near the estimate within the throw budget",
     "too_many_throws": "the throw budget of the measurement was spent",
     "travel_failed": "the overland route could not be walked",
+    "dig_excluded": "this chunk was already dug to bedrock without stone bricks (excluded from the estimate)",
     # digging and the stronghold
     "bedrock_no_bricks": "bedrock reached without stone bricks (re-measure the stronghold)",
     "dig_blocked": "the staircase dig stopped on something it cannot pass (lava, unreadable cell)",
@@ -69,10 +70,12 @@ ENDGAME_REASONS: dict[str, str] = {
     "low_health": "health fell to the retreat threshold; retreated to eat",
     "breath_blocked": "the breath cloud covered every melee stance",
     "first_perch_hidden": "the first perch started while the player was out of the dragon's sight",
+    "watch_position": "the watch position (in the open, inside the watch band round the fountain) was not reached or confirmed",
     "watch_timeout": "no perch started within the watch window",
     "bed_cover_unverified": "no obsidian block was verified between the player and the pillow",
     "bed_not_exploded": "the bed did not detonate",
     "dragon_alive": "the dragon is not dead (no death animation seen)",
+    "dragon_state_unknown": "no positive evidence of the dragon's death (dragon unseen, boss bar unread)",
     "exit_portal_unseen": "no exit portal blocks were seen in the fountain",
     "credits_unseen": "the credits did not start after entering the exit portal",
     # respawn and re-entry

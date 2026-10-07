@@ -30,7 +30,7 @@ The simulator reports only what a human could see or hear at that moment:
 """
 
 import math
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Collection
 
 import numpy as np
 
@@ -68,6 +68,7 @@ from .inventory import SimStack
 from .mobs import Mob
 from .physics import raycast_blocks
 from .rng import hash_ints, unit_from_hash
+from .terrain import NETHER_BIOMES
 
 if TYPE_CHECKING:  # pragma: no cover
     from .world import SimWorld
@@ -86,6 +87,8 @@ __all__ = [
     "pie_chart",
     "pie_children",
     "screen_state",
+    "subtitle_arrow",
+    "subtitle_arrow_model",
     "subtitles",
     "INTERESTING_BLOCKS",
 ]
@@ -292,7 +295,10 @@ def f3_readout(world: "SimWorld") -> F3Readout | None:
     tb = world.target_block(float(world.rules.player["f3_target_range"]))
     reg = world.blocks
     tf = raycast_blocks(st, p.eye(), p.look_vec(), float(world.rules.player["f3_target_range"]), lambda bb, m: bb != 0 and (reg.FLUID[bb] is not None or not reg.REPLACEABLE[bb]))
-    fluid_hit = tf if (tf is not None and reg.FLUID[tf.block]) else None
+    # 1.16.1 DebugHud: "Targeted Fluid" names the block the fluid ray (fluids included) stops at, with
+    # "minecraft:empty" when that block holds no fluid; the live overlay does exactly that (and the
+    # motor's floor probe relies on it: an empty fluid line ending on the floor proves no fluid on it)
+    fluid_hit = tf
     if p.dim is Dimension.OVERWORLD:
         biome = world.ow_gen.biome_at(p.x, p.z)
     elif p.dim is Dimension.NETHER:
@@ -322,7 +328,7 @@ def f3_readout(world: "SimWorld") -> F3Readout | None:
         targeted_block=BlockPos(tb.x, tb.y, tb.z) if tb else None,
         targeted_block_id=reg.name(tb.block) if tb else None,
         targeted_fluid=BlockPos(fluid_hit.x, fluid_hit.y, fluid_hit.z) if fluid_hit else None,
-        targeted_fluid_id=reg.name(fluid_hit.block) if fluid_hit else None,
+        targeted_fluid_id=(reg.name(fluid_hit.block) if reg.FLUID[fluid_hit.block] else "minecraft:empty") if fluid_hit else None,
         fps=None,  # the simulator renders no frames
     )
 
@@ -330,10 +336,25 @@ def f3_readout(world: "SimWorld") -> F3Readout | None:
 # --- HUD -----------------------------------------------------------------------------------------------------------
 
 
-def slot_reading(st: SimStack | None) -> SlotReading:
+def slot_reading(st: SimStack | None, unreadable: Collection[str] = ()) -> SlotReading:
     if st is None:
         return SlotReading.empty()
+    if st.item in unreadable:
+        return SlotReading.unknown()
     return SlotReading(state="stack", stack=ItemStack(item=st.item, count=max(1, min(64, st.count)), variant=st.variant, damage=st.damage or None))
+
+
+def lagged_health(world: "SimWorld") -> float:
+    """The health the HUD shows to a lagging capture (``SimConfig.perception_lag_ticks``): the value at
+    the end of the tick ``perceived_lag`` ticks ago (the current one without lag or history)."""
+    lag = int(getattr(world, "perceived_lag", 0) or 0)
+    if lag <= 0 or not world.health_history:
+        return world.player.health
+    want = world.tick - lag
+    for t, h in reversed(world.health_history):
+        if t <= want:
+            return h
+    return world.health_history[0][1]
 
 
 def hud_state(world: "SimWorld") -> HudState | None:
@@ -355,8 +376,9 @@ def hud_state(world: "SimWorld") -> HudState | None:
     cooldown = min(1.0, (p.since_swing + 0.5) / period)
     effects = tuple(EffectReading(effect=f"minecraft:{name}", remaining_s=round(t / world.rules.tps, 1), amplifier=amp) for name, (t, amp) in sorted(p.effects.items()))
     armor, _ = inv.armor_points()
+    health = lagged_health(world)
     return HudState(
-        health=float(math.ceil(p.health)) if p.health > 0 else 0.0,
+        health=float(math.ceil(health)) if health > 0 else 0.0,
         absorption=float(math.ceil(p.absorption)),
         hunger=int(p.hunger),
         saturation_estimate=None,
@@ -364,8 +386,8 @@ def hud_state(world: "SimWorld") -> HudState | None:
         armor=int(armor),
         xp_level=None,  # the simulator has no XP model
         selected_slot=inv.selected,
-        hotbar=tuple(slot_reading(s) for s in inv.main[:9]),
-        offhand=slot_reading(inv.offhand),
+        hotbar=tuple(slot_reading(s, world.config.unreadable_items) for s in inv.main[:9]),
+        offhand=slot_reading(inv.offhand, world.config.unreadable_items),
         effects=effects,
         on_fire=p.fire_ticks > 0,
         in_lava_overlay=world.blocks.FLUID[eb] == "lava",
@@ -403,7 +425,7 @@ def screen_state(world: "SimWorld") -> ScreenState:
     w = p.window
     if w is None:
         return ScreenState(screen=ScreenType.IN_GAME)
-    slots = {sid: slot_reading(w.peek(sid)) for sid in w.slot_ids()}
+    slots = {sid: slot_reading(w.peek(sid), world.config.unreadable_items) for sid in w.slot_ids()}
     widgets: dict[str, ScreenRect] = {}
     rb_open: bool | None = None
     if w.kind in ("inventory", "crafting_table"):
@@ -420,7 +442,7 @@ def screen_state(world: "SimWorld") -> ScreenState:
     return ScreenState(
         screen=_WINDOW_TYPES[w.kind],
         slots=slots,
-        cursor=slot_reading(p.inventory.cursor) if p.inventory.cursor else SlotReading.empty(),
+        cursor=slot_reading(p.inventory.cursor, world.config.unreadable_items) if p.inventory.cursor else SlotReading.empty(),
         recipe_book_open=rb_open,
         widgets=widgets,
         title=GameText(text=_lang(world, _TITLES[w.kind]), source=f"lang:{_TITLES[w.kind]}"),
@@ -661,17 +683,25 @@ def _structure_detections(world: "SimWorld", cam: Camera) -> list[Detection]:
         out.append(_det(world, cam, f"structure.{rec.kind}", (cx, cy + 2, cz), tags=tuple(tags), confidence=0.9, vis=_visible_fraction(world, cam, pts), size_blocks=float(max(x1 - x0, z1 - z0, 8))))
     if p.dim is Dimension.NETHER:
         best: tuple[float, tuple[float, float, float]] | None = None
-        for k in range(-6, 7):
-            yaw = math.radians(p.yaw + k * 8)
-            for dist in (12, 24, 40, 64):
-                x, z = p.x - math.sin(yaw) * dist, p.z + math.cos(yaw) * dist
-                if world.nether_gen.biome_at(x, z) != "warped_forest":
-                    continue
-                y = world.nether_gen.floor_at(x, z) + 0.5
-                if _visible(world, cam, [(x, y, z)]):
-                    if best is None or dist < best[0]:
-                        best = (dist, (x, y, z))
-                    break
+        # the sample columns of every ray in one noise evaluation (biome_at / floor_at per point,
+        # vectorised: the per-point calls dominated a Nether scenario's run time)
+        dists = (12, 24, 40, 64)
+        cols = [(p.x - math.sin(math.radians(p.yaw + k * 8)) * d, p.z + math.cos(math.radians(p.yaw + k * 8)) * d) for k in range(-6, 7) for d in dists]
+        gx = np.array([[math.floor(x) for x, _z in cols]], float)
+        gz = np.array([[math.floor(z) for _x, z in cols]], float)
+        gen = world.nether_gen
+        warped = NETHER_BIOMES.index("warped_forest")
+        is_warped = gen.biomes(gx, gz)[0] == warped
+        floors = gen.floors(gx, gz)[0] if is_warped.any() else None
+        for i, (x, z) in enumerate(cols):
+            if not is_warped[i] or floors is None:
+                continue
+            dist = dists[i % len(dists)]
+            if best is not None and dist >= best[0]:
+                continue
+            y = int(floors[i]) + 0.5
+            if _visible(world, cam, [(x, y, z)]):
+                best = (dist, (x, y, z))
         if best is not None:
             out.append(_det(world, cam, "biome.warped_forest", best[1], confidence=0.8, size_blocks=8.0))
     return out
@@ -725,17 +755,65 @@ def hazards(world: "SimWorld") -> tuple[HazardObservation, ...] | None:
 # --- sound, chat, boss bar, eye, death ---------------------------------------------------------------------------
 
 
+def subtitle_arrow_model(world: "SimWorld") -> str:
+    """The configured arrow geometry: ``SimConfig.subtitle_arrow_model`` or ``sim.sound.arrow_model``."""
+    return str(world.config.subtitle_arrow_model or world.rules.sound.get("arrow_model", "axes_30"))
+
+
+def subtitle_arrow(world: "SimWorld", pos: tuple[float, float, float]) -> SubtitleDirection:
+    """The arrow the overlay draws for a sound at ``pos`` relative to the player's current camera
+    (recomputed every frame, so turning re-reads an entry that is still alive).
+
+    * ``axes_30`` (legacy sim): LEFT/RIGHT when the horizontal side component exceeds
+      ``axes_30_side_dot``, BOTH (ahead OR behind) within 30 degrees of the forward/back axis.
+    * ``front_cone_60`` (vanilla SubtitleOverlay as recalled, V22 unverified): NONE when the look
+      vector dot the unit direction exceeds ``front_cone_cos``; otherwise LEFT/RIGHT by the side
+      sign, so a sound straight behind still gets an arrow.
+    """
+    p = world.player
+    cfg = world.rules.sound
+    ex, ey, ez = p.eye()
+    d = math.dist(pos, (ex, ey, ez))
+    if d <= 0.5:
+        return SubtitleDirection.BOTH if subtitle_arrow_model(world) == "axes_30" else SubtitleDirection.NONE
+    yr = math.radians(p.yaw)
+    lx, lz = math.cos(yr), math.sin(yr)  # the player's LEFT (yaw 0 faces +Z, left is +X)
+    if subtitle_arrow_model(world) == "front_cone_60":
+        fx, fy, fz = p.look_vec()
+        vx, vy, vz = (pos[0] - ex) / d, (pos[1] - ey) / d, (pos[2] - ez) / d
+        if fx * vx + fy * vy + fz * vz > float(cfg.get("front_cone_cos", 0.5)):
+            return SubtitleDirection.NONE
+        side = vx * lx + vz * lz
+        if side > 0:
+            return SubtitleDirection.LEFT
+        if side < 0:
+            return SubtitleDirection.RIGHT
+        return SubtitleDirection.NONE
+    dx, dz = pos[0] - p.x, pos[2] - p.z
+    n = math.hypot(dx, dz) or 1.0
+    dot = (dx * lx + dz * lz) / n
+    band = float(cfg.get("axes_30_side_dot", 0.5))
+    return SubtitleDirection.LEFT if dot > band else (SubtitleDirection.RIGHT if dot < -band else SubtitleDirection.BOTH)
+
+
 def subtitles(world: "SimWorld") -> tuple[Subtitle, ...] | None:
+    """Live subtitle entries: one per key (the latest play refreshes position and age), within
+    hearing range, younger than ``subtitle_ttl_ticks`` of WALL-CLOCK time (they age while the
+    game is paused), each with the arrow for the current camera."""
     p = world.player
     if not p.alive or _menu_paused(world):
         return None
     cfg = world.rules.sound
     ttl = int(cfg["subtitle_ttl_ticks"])
     out: dict[str, Subtitle] = {}
+    now = world.wall_ticks
+    lag = int(getattr(world, "perceived_lag", 0) or 0)
     for ev in reversed(world.sounds):
-        age = world.tick - ev.tick
+        age = now - (ev.wall if ev.wall is not None else ev.tick)
         if age > ttl:
             break
+        if lag > 0 and ev.tick > world.tick - lag:
+            continue  # not read yet (SimConfig.perception_lag_ticks)
         if ev.dim is not p.dim or ev.key in out:
             continue
         direction = SubtitleDirection.NONE
@@ -747,15 +825,7 @@ def subtitles(world: "SimWorld") -> tuple[Subtitle, ...] | None:
             d = math.dist(ev.pos, p.eye())
             if d > rng:
                 continue
-            if d > 0.5:
-                yr = math.radians(p.yaw)
-                lx, lz = math.cos(yr), math.sin(yr)
-                dx, dz = ev.pos[0] - p.x, ev.pos[2] - p.z
-                n = math.hypot(dx, dz) or 1.0
-                dot = (dx * lx + dz * lz) / n
-                direction = SubtitleDirection.LEFT if dot > 0.5 else (SubtitleDirection.RIGHT if dot < -0.5 else SubtitleDirection.BOTH)
-            else:
-                direction = SubtitleDirection.BOTH
+            direction = subtitle_arrow(world, ev.pos)
         out[ev.key] = Subtitle(text=_lang(world, ev.key), key=ev.key, direction=direction, age_s=round(age / world.rules.tps, 2))
     return tuple(sorted(out.values(), key=lambda s: (s.age_s or 0.0, s.key or "")))
 

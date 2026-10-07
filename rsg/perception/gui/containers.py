@@ -15,6 +15,14 @@ slot and the cursor stack is not read (``ScreenState.cursor = None``, i.e. unrea
 
 A tooltip (dark translucent box near the mouse) occludes slots: occluded slots read
 UNKNOWN, and the tooltip lines are kept as :class:`~rsg.core.observation.GameText`.
+
+Empty armour and offhand slots (inventory slots 5-8 and 45) are not plain: the client draws
+the slot's background sprite there (helmet / chestplate / leggings / boots / shield
+silhouettes, ``item/empty_armor_slot_*`` in the jar) while the slot is empty, and only then.
+Such a slot is read against the plain slot colour first (an item replaces the silhouette);
+when that is UNKNOWN it is read again over the silhouette, and only an EMPTY result is
+accepted from that second read. Without the texture (a texture source that lacks it) the
+slot stays UNKNOWN: unknown is never empty.
 """
 
 from __future__ import annotations
@@ -38,10 +46,11 @@ from ..hud.counts import CountRead
 from ..hud.icons import ICON, POTION_FAMILIES, IconMatch
 from ..hud.slots import SlotAnalysis
 from ..hud.sprites import Interval, sample_centres
+from ..hud.textures import to_rgba
 from ..text.ink import InkMode, InkSpec, sample_grid
 from ..text.lexicon import LangLexicon, compile_template, normalise
 from ..text.reader import LineRead, TextReader
-from .layouts import ContainerLayout, GuiLayout, PanelStyle, SlotGeom
+from .layouts import ContainerLayout, GuiLayout, PanelStyle, SlotGeom, inventory_layout
 
 _DURATION = re.compile(r"^(\d+):(\d\d)$")
 
@@ -156,6 +165,7 @@ class ContainerReader:
         self.ctx = ctx
         self._probes: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
         self._static: dict[int, np.ndarray] = {}
+        self._empty_bg: dict[str, Interval | None] = {}
 
     @property
     def gui(self) -> GuiLayout:
@@ -227,6 +237,47 @@ class ContainerReader:
     def slot_bg(self) -> Interval:
         return Interval.solid(ICON, ICON, self.gui.style.slot_bg)
 
+    def empty_sprite(self, layout: ContainerLayout, sl: SlotGeom) -> str | None:
+        """The texture drawn in ``sl`` while it is empty (armour / offhand silhouettes), or None.
+
+        A layout from an older calibration record (no ``empty_sprite`` fields) falls back to the
+        default inventory layout's sprite for the same slot id.
+        """
+        if sl.empty_sprite is not None:
+            return sl.empty_sprite
+        if layout.screen is _DEFAULT_INVENTORY.screen:
+            d = _DEFAULT_INVENTORY.slot(sl.id)
+            if d is not None and (d.x, d.y) == (sl.x, sl.y):
+                return d.empty_sprite
+        return None
+
+    def empty_background(self, sprite: str) -> Interval | None:
+        """The slot colour with ``sprite`` composited over it (exact per GUI unit); None without the texture."""
+        if sprite not in self._empty_bg:
+            iv: Interval | None = None
+            tex = self.ctx.textures.texture(sprite)
+            if tex is not None and tex.ndim == 3 and tex.shape[0] >= ICON and tex.shape[1] == ICON:
+                rgba = to_rgba(tex)[:ICON].astype(np.float32)  # an animated strip: frame 0
+                iv = self.slot_bg().over(rgba)
+            self._empty_bg[sprite] = iv
+        return self._empty_bg[sprite]
+
+    def read_slot(self, g: FrameGeometry, fit: PanelFit, sl: SlotGeom, hover: bool | None) -> SlotAnalysis:
+        """One container slot at its position on ``fit``: plain slot colour first, then (slots with an
+        empty-slot sprite only) the silhouette, accepting only EMPTY from the second read."""
+        x, y = fit.origin[0] + sl.x, fit.origin[1] + sl.y
+        a = self.ctx.slots.read(g.pixels, x, y, g.scale, self.slot_bg(), hover=hover)
+        if a.reading.state.value != "unknown":
+            return a
+        sprite = self.empty_sprite(fit.layout, sl)
+        bg = self.empty_background(sprite) if sprite is not None else None
+        if bg is None:
+            return a
+        e = self.ctx.slots.read(g.pixels, x, y, g.scale, bg, hover=hover)
+        if e.reading.state.value == "empty":
+            return replace(e, detail=f"empty slot silhouette ({sprite})")
+        return a
+
     def read(self, g: FrameGeometry, fit: PanelFit, cursor_px: tuple[float, float] | None) -> ContainerRead:
         px, s = g.pixels, g.scale
         ox, oy = fit.origin
@@ -249,7 +300,6 @@ class ContainerReader:
             cursor = self.read_cursor(g, fit, cursor_gui, hovered, tooltip is not None)
             if cursor.reading.state.value != "empty":
                 cursor_rect = (cursor_gui[0] - 8, cursor_gui[1] - 8, 16 + 2, 16 + 2)
-        bg = self.slot_bg()
         slots: dict[int, SlotAnalysis] = {}
         occluded: list[int] = []
         for sl in fit.layout.slots:
@@ -260,7 +310,7 @@ class ContainerReader:
                 slots[sl.id] = SlotAnalysis(SlotReading.unknown(), _OCCLUDED, CountRead.blank(), None, False, "occluded by the tooltip or the cursor stack")
                 continue
             hover: bool | None = (sl.id == hovered) if cursor_gui is not None else None
-            slots[sl.id] = self.ctx.slots.read(px, x, y, s, bg, hover=hover)
+            slots[sl.id] = self.read_slot(g, fit, sl, hover)
         if hovered is not None and tooltip is not None and hovered in slots:
             slots[hovered] = self._resolve_family(slots[hovered], tooltip)
         title, key = self.read_title(g, fit)
@@ -296,7 +346,7 @@ class ContainerReader:
         if hovered is not None:
             sl = fit.layout.slot(hovered)
             if sl is not None:
-                under = self.ctx.slots.read(g.pixels, fit.origin[0] + sl.x, fit.origin[1] + sl.y, g.scale, self.slot_bg(), hover=True)
+                under = self.read_slot(g, fit, sl, True)
                 if under.reading.state.value != "unknown" and under.highlighted:
                     return SlotAnalysis(SlotReading.empty(confidence=0.9), IconMatch("empty", score=0.9), CountRead.blank(), None, False, "hovered slot highlight visible: cursor empty")
         return a
@@ -452,6 +502,7 @@ def _overlap(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> bool
 
 
 _OCCLUDED = IconMatch("unknown", detail="occluded")
+_DEFAULT_INVENTORY = inventory_layout()
 
 
 def slot_rects(g: FrameGeometry, fit: PanelFit) -> dict[str, ScreenRect]:

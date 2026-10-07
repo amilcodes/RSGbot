@@ -15,6 +15,7 @@ from rsg.core.ledger import CoordinateBook, CoordKind, WriterKey
 from rsg.core.provenance import Provenance
 from rsg.core.stamp import Stamp
 from rsg.core.units import Dimension, Vec3
+from rsg.core.version import TICKS_PER_SECOND
 
 
 def with_validated(facts: FactBase, fact_id: str, value: Any, validation_id: str = "V00") -> FactBase:
@@ -25,7 +26,7 @@ def with_validated(facts: FactBase, fact_id: str, value: Any, validation_id: str
 
 def record_structure(coords: CoordinateBook, writer: WriterKey, kind: CoordKind, pos: tuple[float, float, float], *, now_tick: int = 0, attrs: dict[str, Any] | None = None) -> str:
     """Propose and accept a structure record (SIM provenance) as the WorldModel would."""
-    eid = coords.propose(kind, Dimension.OVERWORLD, Vec3(*pos), confidence=0.9, provenance=Provenance.SIM, stamp=Stamp(tick=now_tick, wall=now_tick / 20.0), proposer="test", attrs=attrs or {})
+    eid = coords.propose(kind, Dimension.OVERWORLD, Vec3(*pos), confidence=0.9, provenance=Provenance.SIM, stamp=Stamp(tick=now_tick, wall=now_tick / TICKS_PER_SECOND), proposer="test", attrs=attrs or {})
     coords.accept(eid, key=writer)
     return eid
 

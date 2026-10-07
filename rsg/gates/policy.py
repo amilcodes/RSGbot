@@ -127,3 +127,21 @@ def verified_value(
 def payload(value: Any, model: Any) -> Any | None:
     """Coerce an extras payload to its model (``None`` when absent or malformed)."""
     return coerce_payload(value, model)
+
+
+LAVA_LIGHT_REFUTE_MAX = 4
+"""F3 block light at the player's cell at or below this refutes a PIXEL lava sighting within the lava
+margin. Lava emits light 15, one level less per block of air path; lava the camera can see within the
+margin (a horizontal gap of 2, up to 4 below or 3 above) is at most ~9 blocks of air path from the
+player's cell, so the block light there is at least 6. Live S1 2026-10-07 (attempt 162022): "lava 0.6
+blocks away" on a mountain slope with F3 "Client Light: 15 (15 sky, 0 block)": a rose bush (fixed in
+the detector); the alarm, the ledge-guard reflex and the walker all stopped on it."""
+
+
+def light_refutes_pixel_lava(f3: Any) -> bool:
+    """The F3 reading's block light (``light_block``) says no lava is within the lava margin, so a
+    pixel-only lava sighting there is a false positive. Unknown light refutes nothing; the F3
+    targeted-fluid line (the crosshair on lava) is never refuted by it."""
+    b = getattr(f3, "light_block", None) if f3 is not None else None
+    return isinstance(b, int) and not isinstance(b, bool) and 0 <= b <= LAVA_LIGHT_REFUTE_MAX
+

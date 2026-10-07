@@ -310,6 +310,31 @@ class WorldModel:
     def propose_delta(self, delta: LedgerDelta, proposer: str, stamp: Stamp | None = None) -> str:
         return self._inventory.propose_delta(delta, proposer=proposer, stamp=stamp or self._clock.stamp())
 
+    def seed_declared_inventory(self, slots: Mapping[str, tuple[str, int] | None], *, source: str, summary: str = "") -> WorldView:
+        """Practice segments only: start from an operator-declared inventory (the scenario's kit
+        as static data, never read from the game or an oracle). It is committed as a full
+        inventory read with ``Provenance.PRIVILEGED`` evidence, which only non-ruleset modes
+        accept; a ruleset run refuses it (``ContractViolation``), so a ruleset agent always
+        establishes its inventory from pixels. Slots are player slot ids (``hotbar.0`` ..
+        ``main.35``, ``armor.*``, ``offhand``); values are ``(item_id, count)`` or None (empty).
+        Returns the re-issued view."""
+        if self.mode.is_ruleset:
+            raise ContractViolation("a declared start inventory is never accepted in a ruleset run")
+        from rsg.core.evidence import EvidenceKind
+
+        st = self._clock.stamp()
+        ev = Evidence(
+            kind=EvidenceKind.STATE,
+            provenance=Provenance.PRIVILEGED,
+            stamp=st,
+            source=source,
+            summary=(summary or f"declared start kit: {sum(1 for v in slots.values() if v)} slots")[:200],
+        )
+        keyed = {s: (None if v is None else ((v[0], None), int(v[1]))) for s, v in slots.items()}
+        self._inv.seed_declared(keyed, ev, st)
+        self.stats["declared_inventory"] += 1
+        return self.refresh()
+
     def mark_death_point_recovered(self, entry_id: str, evidence: Sequence[Evidence]) -> None:
         """The dropped items were picked up (evidence: e.g. the inventory read afterwards)."""
         if not evidence or not any(e.accepted_in(self.mode) for e in evidence):
@@ -384,6 +409,8 @@ class WorldModel:
 
         # 4. F3 fusion
         est = self._fuse_f3(fix, now)
+        if f3 is not None and f3.dimension is None and f3.xyz is not None and est.jump is None and est.accepted_fix is not None and not self._loading_seen and not self._tentative_dim:
+            self._dimension.reaffirm(now)
         facing_r = self._facing.observe(f3.facing if f3 is not None else None, f3_r if f3 is not None else None, now)
         dim_r = self._dimension.observe(
             f3.dimension if f3 is not None else None, f3_r if f3 is not None else None, now, tentative=self._tentative_dim

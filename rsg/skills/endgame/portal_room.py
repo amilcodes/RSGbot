@@ -33,23 +33,23 @@ from rsg.core.observation import Detection, ObsChannel
 from rsg.core.outcome import Outcome
 from rsg.core.units import BlockPos, Dimension, Facing, Vec3, wrap_degrees
 from rsg.motor.context import F3, HUD
-from rsg.motor.geometry import BlockFace, Face, Heading, feet_block
+from rsg.motor.geometry import BlockFace, Face, feet_block
 from rsg.motor.primitives.blocks import CellState
 from rsg.motor.sense import Snapshot
 from rsg.skills.survival import PLACE_SPARE_KIT, SET_RESPAWN
 
 from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
-from .careful import careful_step, standing_cell, walk_cells
+from .careful import careful_step, walk_cells
 from .combat import clear_silverfish
-from .common import ENDER_EYE, detection_position, hotbar_or_inventory, position, propose, require_dimension
+from .common import ENDER_EYE, PICKAXES, detection_position, hotbar_or_inventory, position, propose, require_dimension
 from .events import PortalActivated, PortalFramesRead
 from .geometry import angle_between, bearing_to, fit_frame_ring, frame_ring, point_along, ring_interior
+from .memory import memory_for
 from .signals import latest_entry
 from .stronghold import FRAME_CLS, PORTAL_CLS, SPAWNER_CLS
 
 NAME_PORTAL_ROOM = "endgame.portal_room"
 NAME_FILL_FRAMES = "endgame.fill_frames_but_one"
-PICKAXES = ("minecraft:netherite_pickaxe", "minecraft:diamond_pickaxe", "minecraft:iron_pickaxe", "minecraft:stone_pickaxe", "minecraft:golden_pickaxe", "minecraft:wooden_pickaxe")
 FRAME_ID = "minecraft:end_portal_frame"
 PORTAL_ID = "minecraft:end_portal"
 SPAWNER_ID = "minecraft:spawner"
@@ -115,11 +115,11 @@ def _det_dir(snap: Snapshot, d: Detection) -> tuple[float, float] | None:
     return yaw, f.pitch + d.pitch_offset_deg
 
 
-async def _sweep(run: EndgameRun, classes: tuple[str, ...]) -> list[tuple[Detection, Snapshot]]:
+async def _sweep(run: EndgameRun, classes: tuple[str, ...], *, pitches: tuple[float, ...] | None = None) -> list[tuple[Detection, Snapshot]]:
     out: list[tuple[Detection, Snapshot]] = []
     s, pos = await position(run)
     base = s.facing.yaw if s.facing else 0.0
-    for pitch in run.ecfg.portal_room_sweep_pitches:
+    for pitch in pitches or run.ecfg.portal_room_sweep_pitches:
         for k in range(8):
             await run.m.aim.look_to(Facing(wrap_degrees(base + 45.0 * k), pitch), tol_deg=3.0, stepping=False)
             snap = await run.snap(F3, ObsChannel.DETECTIONS)
@@ -169,22 +169,25 @@ def _state_of(det: Detection) -> bool | None:
 
 
 async def _pin_frames(run: EndgameRun, cells: set[BlockPos]) -> tuple[list[tuple[Detection, Snapshot]], list[Vec3]]:
-    """One sweep: pin up to six frame cells into ``cells``; returns the detections and the
-    frames' estimated positions (for walking closer when too few were pinned)."""
+    """One sweep: pin up to eight frame cells into ``cells`` (one pin per distinct direction,
+    nearest first: the same frame is seen in several frames of the sweep); returns the
+    detections and the frames' estimated positions (for walking closer when too few were pinned)."""
     dets = await _sweep(run, (FRAME_CLS, PORTAL_CLS))
     estimates: list[Vec3] = []
+    tried: list[tuple[float, float]] = []
     pinned = 0
-    for d, snap in sorted(dets, key=lambda t: t[0].distance_est or 99.0)[:16]:
+    for d, snap in sorted(dets, key=lambda t: t[0].distance_est or 99.0):
         if d.cls != FRAME_CLS:
             continue
         est = detection_position(run, snap, d)
         if est is not None:
             estimates.append(est)
         dr = _det_dir(snap, d)
-        if dr is None or pinned >= 6:
+        if dr is None or pinned >= 8 or any(angle_between(dr[0], t[0]) < 3.0 and abs(dr[1] - t[1]) < 3.0 for t in tried):
             continue
+        tried.append(dr)
         c = await _pin(run, dr, FRAME_ID, estimate=est)
-        if c is not None:
+        if c is not None and c not in cells:
             cells.add(c)
             pinned += 1
     return dets, estimates
@@ -269,34 +272,88 @@ async def refresh_states(run: EndgameRun, ring: FrameRing) -> None:
     run.emit(PortalFramesRead, visible=True, filled=ring.filled, total=run.efacts.frame_count, center=(ring.center[0], ring.y, ring.center[1]))
 
 
+def portal_block_dets(snap: Snapshot) -> list[Detection]:
+    """Lit-portal block detections (exact class: ``end_portal_frame`` detections share the
+    ``end_portal`` prefix and are not portal blocks)."""
+    return [d for d in snap.detections or () if d.cls == PORTAL_CLS]
+
+
+async def interior_is_portal(run: EndgameRun, ring: FrameRing, cell: BlockPos | None = None) -> Snapshot | None:
+    """Look at an interior cell of the ring (default the centre): the snapshot when the F3
+    targeted block there reads ``minecraft:end_portal``, else ``None``."""
+    target = cell or BlockPos(ring.center[0], ring.y, ring.center[1])
+    s2, pos = await position(run)
+    yaw, pitch = _cell_direction(run, pos, target)
+    await run.m.aim.look_to(Facing(yaw, pitch), tol_deg=1.0, stepping=False)
+    s = await run.snap(F3, ObsChannel.DETECTIONS)
+    if s.targeted_block_id == PORTAL_ID and (s.targeted_block is None or (s.targeted_block.x, s.targeted_block.z) in {(c.x, c.z) for c in ring.interior}):
+        return s
+    return None
+
+
 async def portal_active(run: EndgameRun, ring: FrameRing | None) -> Snapshot | None:
-    """Portal blocks seen (F3 on an interior cell, a portal detection or the portal subtitle)."""
+    """Portal blocks seen: the End's F3 (already through), the portal subtitle, a portal-block
+    detection (exact class), or the F3 targeted block on an interior cell. From below the
+    platform the frames hide the portal's top: the interior is looked at again from the
+    platform spot of the nearest side (careful steps, never onto the ring)."""
     s = await run.snap(F3, ObsChannel.DETECTIONS, ObsChannel.SUBTITLES)
     if s.dimension is Dimension.END:
         return s
-    if s.subtitle(PORTAL_SUBTITLE) is not None or s.detections_of(PORTAL_CLS):
+    if s.subtitle(PORTAL_SUBTITLE) is not None or portal_block_dets(s):
         return s
-    if ring is not None:
-        s2, pos = await position(run)
-        yaw, pitch = _cell_direction(run, pos, BlockPos(ring.center[0], ring.y, ring.center[1]))
-        await run.m.aim.look_to(Facing(yaw, pitch), tol_deg=1.0, stepping=False)
+    if ring is None:
+        return None
+    for attempt in range(2):
+        s0, pos = await position(run)
+        side = _nearest_side(ring, pos)
+        inner = BlockPos(ring.center[0] + side[0], ring.y, ring.center[1] + side[1])
+        for cell in (inner, BlockPos(ring.center[0], ring.y, ring.center[1])):
+            got = await interior_is_portal(run, ring, cell)
+            if got is not None:
+                return got
         s = await run.snap(F3, ObsChannel.DETECTIONS)
-        if s.targeted_block_id == PORTAL_ID or s.detections_of(PORTAL_CLS):
+        if portal_block_dets(s):
             return s
+        if attempt == 0 and not await go_side(run, ring, side):
+            break
     return None
 
 
 # --- the steps -----------------------------------------------------------------------------------------------------
 
 
+SPAWNER_EXTRA_PITCHES: tuple[float, ...] = (30.0, 40.0)
+"""Extra sweep pitches for the spawner (it sits on the stair landing below the platform)."""
+
+
+async def _find_spawner(run: EndgameRun, ring: "FrameRing | None") -> tuple[Detection, Snapshot] | None:
+    """The nearest spawner detection: a sweep from here (the room's sweep pitches, then a
+    steeper one down to the stair landing), then the same from the far side of the ring."""
+    pitches = tuple(run.ecfg.portal_room_sweep_pitches) + SPAWNER_EXTRA_PITCHES
+    dets = await _sweep(run, (SPAWNER_CLS,), pitches=pitches)
+    if not dets and ring is not None:
+        s, pos = await position(run)
+        side = _nearest_side(ring, pos)
+        if await go_side(run, ring, (-side[0], -side[1])):
+            dets = await _sweep(run, (SPAWNER_CLS,), pitches=pitches)
+    return min(dets, key=lambda t: t[0].distance_est or 99.0) if dets else None
+
+
 async def break_spawner(run: EndgameRun, ring: "FrameRing | None" = None) -> bool:
-    """Axe the silverfish in reach, then break the spawner with the pickaxe (F3-verified)."""
+    """Axe the silverfish in reach, then break the spawner with the pickaxe (F3-verified).
+
+    True when broken now or by an earlier call of this run (``EndgameMemory.spawner_broken``);
+    a spawner never found fails closed (``endgame.spawner_not_broken``): playbook step 1 is
+    never skipped silently."""
     await clear_silverfish(run, sweep=True)
-    dets = await _sweep(run, (SPAWNER_CLS,))
-    if not dets:
-        run.note("no spawner in view")
-        return False
-    d, snap = min(dets, key=lambda t: t[0].distance_est or 99.0)
+    mem = memory_for(run)
+    found = await _find_spawner(run, ring)
+    if found is None:
+        if mem.spawner_broken:
+            run.note("no spawner in view: broken by an earlier call")
+            return True
+        raise SkillFailure("endgame.spawner_not_broken", "no spawner seen from either side of the ring", partial=bool(run.evidence))
+    d, snap = found
     dr = _det_dir(snap, d)
     est = detection_position(run, snap, d)
     cell = await _pin(run, dr, SPAWNER_ID, estimate=est) if dr is not None else None
@@ -315,6 +372,7 @@ async def break_spawner(run: EndgameRun, ring: "FrameRing | None" = None) -> boo
     for _ in range(3):
         r = run.keep(await run.m.blocks.break_target(cell, tool=tool, expect_id=None))
         if r.ok:
+            mem.spawner_broken = True
             return True
         await clear_silverfish(run)
     raise SkillFailure("endgame.spawner_not_broken", f"spawner at {cell} still there", partial=bool(run.evidence))
@@ -353,7 +411,8 @@ async def go_side(run: EndgameRun, ring: FrameRing, side: tuple[int, int]) -> bo
 
 async def cover_lava(run: EndgameRun, ring: FrameRing) -> int:
     """Stand on the frame in front, place blocks into the lava under the portal (against the
-    pool floor, through the lava), step back down; returns blocks placed."""
+    pool floor, through the lava), step back down. Returns the pool cells in reach verified
+    solid afterwards (placed now or already covered); 0 means nothing is verified covered."""
     block = await _building_block(run)
     if block is None:
         run.note("no block to cover the lava")
@@ -369,20 +428,21 @@ async def cover_lava(run: EndgameRun, ring: FrameRing) -> int:
         run.note("could not step onto the frame")
         return 0
     lava_y = ring.y - 1
-    placed = 0
+    covered = 0
     for c in sorted((BlockPos(i.x, lava_y, i.z) for i in ring.interior), key=lambda c: math.hypot(c.x - frame.x, c.z - frame.z)):
         s, pos = await position(run)
         if run.mc.eye(pos).distance(Vec3(c.x + 0.5, c.y, c.z + 0.5)) > run.efacts.block_reach - 0.3:
             continue
         pr = await run.m.blocks.probe(c)
         if pr.state is CellState.SOLID:
+            covered += 1
             continue
         r = await run.m.blocks.place_on(BlockFace(c.offset(0, -1, 0), Face.UP), block)
         run.keep(r)
         if r.ok:
-            placed += 1
+            covered += 1
     await careful_step(run, spot, max_down=1)
-    return placed
+    return covered
 
 
 async def _reach_frame(run: EndgameRun, ring: FrameRing, cell: BlockPos) -> None:
@@ -456,13 +516,20 @@ async def fill_frames(run: EndgameRun, ring: FrameRing, *, leave: int) -> int:
 
 
 async def _enter_portal(run: EndgameRun, ring: FrameRing) -> Snapshot:
-    """Step onto the frame in front and over it into the lit portal; the End's F3 is the evidence."""
+    """Step onto the frame in front and over it into the lit portal; the End's F3 is the evidence.
+
+    The interior cell beside the frame must read ``minecraft:end_portal`` on the F3 targeted
+    block (looked at from the platform, then again from the frame) before the step off the
+    frame: an unlit ring's interior is the lava pool (``endgame.portal_not_active``)."""
     for _ in range(2):
         s, pos = await position(run)
         if s.dimension is Dimension.END:
             return s
         side = _nearest_side(ring, pos)
         await go_side(run, ring, side)
+        inner_cell = BlockPos(ring.center[0] + side[0], ring.y, ring.center[1] + side[1])
+        if await interior_is_portal(run, ring, inner_cell) is None and await interior_is_portal(run, ring) is None:
+            raise SkillFailure("endgame.portal_not_active", "the ring's interior does not read as portal blocks: not stepping in", partial=bool(run.evidence))
         frame = BlockPos(ring.center[0] + 2 * side[0], ring.y, ring.center[1] + 2 * side[1])
         try:
             await careful_step(run, frame.offset(0, 1, 0))
@@ -476,6 +543,8 @@ async def _enter_portal(run: EndgameRun, ring: FrameRing) -> Snapshot:
                 return s
             await run.mc.wait(2)
         s, pos = await position(run)
+        if await interior_is_portal(run, ring, inner_cell) is None and await interior_is_portal(run, ring) is None:
+            raise SkillFailure("endgame.portal_not_active", "from the frame the interior does not read as portal blocks: not stepping in", partial=bool(run.evidence))
         inner = (ring.center[0] + side[0], ring.center[1] + side[1])
         await run.m.aim.look_to(Facing(bearing_to(pos.x, pos.z, inner[0] + 0.5, inner[1] + 0.5), 40.0), tol_deg=3.0, stepping=False)
         for _ in range(10):
@@ -514,14 +583,14 @@ async def _portal_room(run: EndgameRun, p: PortalRoomParams) -> Outcome:
     # step onto the platform on the entry side
     await clear_silverfish(run, sweep=True)
     await go_side(run, ring, _nearest_side(ring, entry))
-    # 1. the spawner (silverfish in reach first)
-    await break_spawner(run, ring)
+    # 1. the spawner (silverfish in reach first); never skipped silently
+    run.data["spawner_broken"] = await break_spawner(run, ring)
     # 2. blocks in the lava under the portal
     await clear_silverfish(run, sweep=True)
     covered = await cover_lava(run, ring) if cfg.cover_lava else 0
+    run.data["lava_cells_covered"] = covered
     if cfg.cover_lava and covered == 0:
-        run.note("lava under the portal not covered")
-    run.data["lava_blocks_placed"] = covered
+        raise SkillFailure("endgame.lava_not_covered", "no pool cell under the portal verified covered", partial=bool(run.evidence))
     # 3. every frame but one (INV-B)
     await fill_frames(run, ring, leave=1)
     if ring.filled < run.efacts.frame_count - 1:
@@ -590,6 +659,7 @@ PORTAL_ROOM = EndgameSkill(
         tags=("uses_bed", "open_chest", "lava_adjacent", "melee", "combat"),
         phases=("stronghold",),
         milestones=("stronghold.spawner_broken", "stronghold.frames_filled_but_one", "stronghold.respawn_set", "stronghold.chest_placed", "stronghold.portal_active"),
+        dimension=Dimension.OVERWORLD,
     ),
     _portal_room,
 )
@@ -601,6 +671,7 @@ PORTAL_ROOM = EndgameSkill(
 async def _fill_frames_but_one(run: EndgameRun, p: object) -> Outcome:
     await require_dimension(run, Dimension.OVERWORLD)
     ring = await read_ring(run)
+    await refresh_states(run, ring)  # read_ring leaves every state unknown
     if ring.filled >= run.efacts.frame_count - 1:
         run.add_evidence([(await run.snap(ObsChannel.DETECTIONS)).detection_evidence(f"{ring.filled} frames already filled")])
         return run.succeeded(f"{ring.filled} frames already filled")
@@ -617,14 +688,18 @@ FILL_FRAMES_BUT_ONE = EndgameSkill(
         None,
         1200,
         4800,
+        tags=('lava_adjacent', 'melee', 'combat'),
         phases=("stronghold",),
         milestones=("stronghold.frames_filled_but_one",),
+        dimension=Dimension.OVERWORLD,
     ),
     _fill_frames_but_one,
 )
 
 __all__ = [
     "FILL_FRAMES_BUT_ONE",
+    "interior_is_portal",
+    "portal_block_dets",
     "FrameRing",
     "PORTAL_ROOM",
     "PortalRoomParams",

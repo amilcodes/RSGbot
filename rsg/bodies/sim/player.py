@@ -58,6 +58,7 @@ class PlayerState:
         self.dim = Dimension.OVERWORLD
         self.x = self.y = self.z = 0.0
         self.vx = self.vy = self.vz = 0.0
+        self.wvx = self.wvz = 0.0  # walking velocity (SimConfig.walk_inertia)
         self.yaw = 0.0
         self.pitch = 0.0
         self.on_ground = False

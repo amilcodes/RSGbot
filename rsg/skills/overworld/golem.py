@@ -343,7 +343,7 @@ async def death_evidence(run: FieldRun, last_pos: Vec3 | None, last_yaw: float |
         if last_pos is None or (x.pos is not None and x.pos.horizontal_distance(last_pos) <= radius):
             what = f"{x.det.cls} where the golem stood"
             if x.yaw is not None and x.pitch is not None:
-                await run.m.aim.look_to(Facing(x.yaw, x.pitch), tol_deg=1.0, stepping=False)
+                await run.m.aim.look_to(Facing(x.yaw, x.pitch), tol_deg=1.0, stepping=None)
                 s2 = await run.snap(F3, DETECTIONS)
                 if s2.detections_of(x.det.cls):
                     run.add_evidence([s2.detection_evidence(what)])
@@ -473,7 +473,7 @@ async def _kill_golem(run: FieldRun, p: KillGolemParams) -> Outcome:
         dx, dy, dz = gtop.x - eye.x, gtop.y - eye.y, gtop.z - eye.z
         yaw = math.degrees(math.atan2(-dx, dz))
         pitch = -math.degrees(math.atan2(dy, math.hypot(dx, dz)))
-        rr = await run.m.aim.look_to(Facing(yaw, pitch), tol_deg=1.0, stepping=False)
+        rr = await run.m.aim.look_to(Facing(yaw, pitch), tol_deg=1.0, stepping=None)
         run.keep(rr)
         if last_swing is None:
             await run.mc.wait(max(0, cooldown - 4))  # the first swing also waits out the cooldown of selecting the axe

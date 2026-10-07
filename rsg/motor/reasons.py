@@ -18,7 +18,7 @@ MOTOR_REASONS: dict[str, str] = {
     "hud_unreadable": "the HUD (hotbar, hearts, hunger) could not be read",
     "screen_unreadable": "the open screen could not be classified or read",
     "pause_unconfirmed": "the move-pause-check pause could not be confirmed from the frame",
-    "hazards_unreadable": "the hazard channel is unknown, so lava, void and drop margins cannot be checked",
+    "hazards_unreadable": "the hazard channel is unknown, or no view verified the area the action needs, so lava, void and drop margins cannot be checked",
     # aiming
     "aim_not_converged": "the crosshair did not settle within tolerance in the allowed steps",
     "target_not_visible": "the aimed-at detection was not visible any more",
@@ -69,6 +69,7 @@ MOTOR_REASONS: dict[str, str] = {
     "lava_exposed": "lava became visible within the lava margin after breaking a block",
     "lava_ahead": "lava within the lava margin ahead",
     "drop_ahead": "a drop deeper than the voluntary-drop limit ahead",
+    "water_ahead": "water in the walking corridor ahead (walk_to stops before it unless allow_water)",
     "void_ahead": "a void edge ahead",
     "opening_found": "the dig broke into an air opening (cave, structure)",
     "blocked": "movement is blocked and the primitive may not dig",

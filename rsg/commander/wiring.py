@@ -1,0 +1,152 @@
+"""Wiring the Commander into the runner (``StackConfig.arbiter_factory``, core change request 4).
+
+``commander_factory(cfg, ...)`` returns a callable that :func:`rsg.runner.stack.build_upper_stack`
+calls with the run's parts after the executive is built. It registers the ``commander.*`` skills,
+builds the planner (memory, compiler, monitors, packet builder, meter, role clients) and the
+:class:`~rsg.commander.arbiter.CommanderArbiter`, and exposes ``before_cycle`` (the planner's
+``process_due``) for ``RunnerExecutive.set_before_cycle``.
+"""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+from typing import Any, Callable, Mapping
+
+from rsg.llm.base import LlmClient
+
+from .arbiter import CommanderArbiter
+from .caller import ModelCaller
+from .config import CommanderConfig
+from .macros import install_commander_skills
+from .meter import CommanderMeter
+from .planner import CommanderPlanner, PlannerDeps
+from .providers import RoleClients
+
+log = logging.getLogger(__name__)
+
+
+class CommanderHandle:
+    """What the factory returns: the arbiter (the executive's), plus the planner and hook."""
+
+    def __init__(self, arbiter: CommanderArbiter, planner: CommanderPlanner, caller: ModelCaller) -> None:
+        self.arbiter = arbiter
+        self.planner = planner
+        self.caller = caller
+
+    def set_out_dir(self, out_dir: Path | None) -> None:
+        self.caller.out_dir = out_dir
+
+    def summary(self) -> dict[str, Any]:
+        return self.arbiter.summary()
+
+    async def aclose(self) -> None:
+        """End what the planner keeps running across cycles (Direct v2: the Claude session process)."""
+        fn = getattr(self.planner, "aclose", None)
+        if fn is not None:
+            await fn()
+
+
+def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] | None = None, out_dir: Path | None = None, client_factory: Any = None, on_built: Callable[[CommanderHandle], None] | None = None) -> Callable[[dict[str, Any]], Any]:
+    v2 = cfg.granularity == "direct2"
+    step = cfg.granularity == "step" or v2
+    if v2:
+        # Direct v2 (rsg/commander/direct2.py, docs/DIRECT_V2.md): one persistent conversation per attempt over the same
+        # packet / memory / meter / logging / arbiter; NEXT (or TREE), SOUND and the clean INVENTORY on
+        from .direct2 import direct2_config
+
+        run_cfg = direct2_config(cfg)
+    elif step:
+        # the hybrid per-step policy (rsg/commander/direct.py): the same packet / memory / providers / meter /
+        # logging / arbiter, a per-step planner, per-attempt call caps and the direct.prims skill
+        from .direct import step_config
+
+        run_cfg = step_config(cfg)
+    else:
+        run_cfg = cfg
+
+    def build(parts: dict[str, Any]) -> CommanderArbiter:
+        cfg = run_cfg
+        reg = parts["registry"]
+        install_commander_skills(reg)
+        if step:
+            from .direct_skill import install_direct_skills
+
+            install_direct_skills(reg)
+        if v2:
+            from .direct2_skill import install_direct2_skills
+
+            install_direct2_skills(reg)  # direct.block (mine_at / clear_path_to) and direct.scan: v2 only (v1's OFFERED line unchanged)
+        sup = parts["supervisor"]
+        wm = parts["world_model"]
+        ex = parts["executive"]
+        extras = parts.get("context_extras") or {}
+        extras.setdefault("commander.survey", {})
+        meter = CommanderMeter(cfg)
+        rc = RoleClients(cfg, parts.get("settings"), parts.get("ruleset"), clients=clients, factory=client_factory)
+        caller = ModelCaller(rc, meter, publish=parts["bus"].publish if parts.get("bus") is not None else None, latch=parts.get("limit_latch"), out_dir=out_dir, log_calls=cfg.log_calls)
+        fk = parts.get("frame_keeper")
+        prof = extras.get("client_profile")
+        vfov = float(getattr(prof, "fov_normal", 70) or 70)
+        deps = PlannerDeps(
+            registry=reg,
+            supervisor=sup,
+            world_model=wm,
+            executive=ex,
+            pause=parts["pause"],
+            clock=parts["clock"],
+            bus=parts.get("bus"),
+            coded=parts.get("coded"),
+            predicates=sup.predicates,
+            gates=parts.get("gates"),
+            knowledge=parts.get("knowledge"),
+            latch=parts.get("limit_latch"),
+            f3_source=lambda: getattr(wm, "_recent_f3", None),
+            frame_source=(fk.latest if fk is not None else (lambda: (None, None))),
+            spotter=lambda: extras.get("vision_spotter"),
+            vfov_deg=vfov,
+        )
+        if v2:
+            from .direct2 import Direct2Planner
+            from .direct2_skill import SCAN_EXTRAS_KEY
+
+            planner: CommanderPlanner = Direct2Planner(cfg, deps, caller)
+            for d in (extras, getattr(ex, "context_extras", None)):
+                if isinstance(d, dict):
+                    d[SCAN_EXTRAS_KEY] = planner.scan_buffer  # type: ignore[attr-defined]  # scan views -> the next turn
+        elif step:
+            from .direct import DirectPlanner
+
+            planner = DirectPlanner(cfg, deps, caller)
+        else:
+            planner = CommanderPlanner(cfg, deps, caller)
+        if getattr(planner, "spatial", None) is not None:
+            from rsg.worldmodel.spatial import EXTRAS_KEY
+
+            extras[EXTRAS_KEY] = planner.spatial.mem  # explore / search skills read frontier advice from it
+            ex_extras = getattr(ex, "context_extras", None)
+            if isinstance(ex_extras, dict):
+                # RunnerExecutive copied context_extras when it was built (before this factory ran) and hands ITS
+                # copy to every skill call: without this the skills never saw the memory (found 2026-10-07, DEBT.md)
+                ex_extras[EXTRAS_KEY] = planner.spatial.mem
+            if getattr(cfg, "search_policy", False):
+                # the coded long-horizon search (flag commander.search_policy; needs the spatial memory)
+                from .search_skill import install_search_skills
+
+                install_search_skills(reg)
+                planner.spatial.search_enabled = True  # the MAP block names the skill and the searches in progress
+        elif getattr(cfg, "search_policy", False):
+            log.warning("commander.search_policy needs commander.spatial_memory: search.target not registered")
+        coded = parts.get("coded")
+        arb = CommanderArbiter(planner, coded=coded if hasattr(coded, "screen") else None, calls=getattr(coded, "calls", None), bus=parts.get("bus"), monitor=parts.get("latency"), facts=parts.get("facts"))
+        arb.before_cycle = planner.process_due  # type: ignore[attr-defined]
+        handle = CommanderHandle(arb, planner, caller)
+        arb.handle = handle  # type: ignore[attr-defined]
+        if on_built is not None:
+            on_built(handle)
+        return arb
+
+    return build
+
+
+__all__ = ["CommanderHandle", "commander_factory"]

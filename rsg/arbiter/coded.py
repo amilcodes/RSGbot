@@ -2,11 +2,15 @@
 
 Tiers, first match wins (the tier is recorded in the decision rationale and the stats):
 
-1. ``forced``: a supervisor-forced option (fallback skill, invariant action). The
-   option generator gives these its forced weight, so any option scoring at or above
-   ``forced_score_floor`` is forced; the highest-scored one is chosen.
+1. ``forced``: a supervisor-forced option (fallback skill, invariant action, alarm
+   advisory). The option generator gives these its forced weight, so any option scoring at
+   or above ``forced_score_floor`` is forced. Among them the alarm responses come first
+   (the hazard reflexes: fire, lava, fall, air; then the threat response and the fights it
+   hands on; then the generic back-away ``reflex.retreat_and_eat``:
+   :func:`~rsg.arbiter.catalog.alarm_response_skills`), then the highest-scored one.
 2. ``safety``: a coded safety rule whose trigger holds on the view, in rule order
-   (on fire > creeper close > health below the retreat threshold > hunger below the
+   (on fire > creeper close > a hostile mob acting on the player (an attack-severity
+   subtitle of ``alarms.yaml``) > health below the retreat threshold > hunger below the
    regeneration minimum). The first offered skill from the rule's preference list is
    chosen; the low-health rule then falls back to any offered healing or shelter skill
    (:data:`~rsg.arbiter.catalog.HEALING_OR_SHELTER_SKILLS`), never to banking, respawn or
@@ -42,13 +46,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from rsg.core.arbiter import ArbiterKind, ArbiterStatus
 from rsg.core.availability import Availability, HealthReport
 from rsg.core.directive import Directive, RiskPolicy
-from rsg.core.errors import FactNotFound
+from rsg.core.errors import FactNotFound, NotConfigured
 from rsg.core.events import EventBus
 from rsg.core.gates import OfferedOption, OptionSet
 from rsg.core.knowledge import FactBase
 from rsg.core.latency import LatencyMonitor
 from rsg.core.outcome import Outcome
 from rsg.core.worldview import WorldView
+from rsg.knowledge.foods import FoodTable, food_held
 
 from .base import (
     BaseArbiter,
@@ -61,7 +66,7 @@ from .base import (
     matches_any,
     option_index,
 )
-from .catalog import healing_or_shelter_skills
+from .catalog import THREAT_RESPONSE_SKILLS, alarm_response_skills, attack_subtitle_keys, healing_or_shelter_skills, reflex_actions
 
 COMBAT_TAGS: frozenset[str] = frozenset(
     {
@@ -82,6 +87,9 @@ COMBAT_TAGS: frozenset[str] = frozenset(
 Must equal ``rsg.gates.signals.COMBAT_TAGS`` (the arbiter may not import rsg.gates; a core
 change request asks for one shared definition, and a test keeps the two in step)."""
 
+GENERIC_REFLEXES: frozenset[str] = frozenset({"reflex.retreat_and_eat"})
+"""A scripted back-away: ranked after the threat response (in a 1-wide tunnel backing away only trades hits)."""
+
 CREEPER_DETECTION_PREFIX = "entity.minecraft.creeper"
 CREEPER_PRIMED_SUBTITLE = "entity.creeper.primed"
 
@@ -98,7 +106,7 @@ class CodedTier(StrEnum):
     PRE_FIGHT = "pre_fight"
 
 
-SafetyTrigger = Literal["on_fire", "creeper_near", "low_health", "hungry"]
+SafetyTrigger = Literal["on_fire", "creeper_near", "hostile_attack", "low_health", "hungry"]
 
 
 class SafetyRule(BaseModel):
@@ -119,6 +127,12 @@ DEFAULT_SAFETY_RULES: tuple[SafetyRule, ...] = (
         id="safety.creeper",
         trigger="creeper_near",
         skills=("reflex.creeper_evade", "survival.break_line_of_sight", "reflex.break_line_of_sight"),
+        respect_cooldown=False,
+    ),
+    SafetyRule(
+        id="safety.threat",
+        trigger="hostile_attack",
+        skills=("survival.threat_response", "survival.fight_threat", "survival.pillar_fight", "reflex.retreat_and_eat"),
         respect_cooldown=False,
     ),
     SafetyRule(
@@ -165,6 +179,7 @@ class SafetyContext:
     regen_min_hunger: float | None
     creeper_cancel_blocks: float | None
     creeper_fuse_s: float | None
+    no_food: bool = False  # a known inventory and the hotbar hold nothing the food table would eat
 
 
 def _on_fire(view: WorldView, ctx: SafetyContext) -> bool | None:
@@ -190,6 +205,22 @@ def _creeper_near(view: WorldView, ctx: SafetyContext) -> bool | None:
     return False
 
 
+HOSTILE_ATTACK_FRESH_S = 1.5
+"""A hostile attack line older than this is lingering (the alarm table's ``max_age_s``)."""
+
+
+def _hostile_attack(view: WorldView, ctx: SafetyContext) -> bool | None:
+    subs = view.subtitles.value_or_none()
+    if subs is None:
+        return None
+    keys = attack_subtitle_keys()
+    for s in subs:
+        k = s.key[len("subtitles.") :] if s.key is not None and s.key.startswith("subtitles.") else s.key
+        if k in keys and (s.age_s is None or s.age_s <= HOSTILE_ATTACK_FRESH_S):
+            return True
+    return False
+
+
 def _low_health(view: WorldView, ctx: SafetyContext) -> bool | None:
     h = view.health()  # any value-carrying reading proves danger (no confidence floor)
     return None if h is None else h < ctx.risk.retreat_health_hp
@@ -199,15 +230,27 @@ def _hungry(view: WorldView, ctx: SafetyContext) -> bool | None:
     if ctx.regen_min_hunger is None:
         return None
     n = view.hunger()
-    return None if n is None else n < ctx.regen_min_hunger
+    if n is None:
+        return None
+    # hungry with nothing to eat is not an eating trigger (C2, 2026-10-07: survival.eat picked 9x on a
+    # fresh spawn with no food); the objective proceeds and food is the planner's problem
+    return n < ctx.regen_min_hunger and not ctx.no_food
 
 
 SAFETY_TRIGGERS: Mapping[str, Callable[[WorldView, SafetyContext], bool | None]] = {
     "on_fire": _on_fire,
     "creeper_near": _creeper_near,
+    "hostile_attack": _hostile_attack,
     "low_health": _low_health,
     "hungry": _hungry,
 }
+
+
+def _food_table(facts: FactBase) -> FoodTable | None:
+    try:
+        return FoodTable.from_facts(facts)
+    except (NotConfigured, FactNotFound):
+        return None
 
 
 def _fact_num(facts: FactBase, fact_id: str, key: str | None = None) -> float | None:
@@ -263,6 +306,15 @@ class CodedScheduler(BaseArbiter):
         self._creeper_fuse = _fact_num(self.facts, "creeper.fuse", "fuse_s")
         self.cooldown = FailureCooldown(self.config.failure_cooldown_s)
         self._protective = healing_or_shelter_skills()
+        self._foods = _food_table(self.facts)
+
+    def no_food(self, view: WorldView) -> bool:
+        """True only when a known inventory and the hotbar show no food :class:`~rsg.knowledge.foods.FoodTable` would eat."""
+        if self._foods is None:
+            return False
+        hud = view.hud.value_or_none()
+        hunger = view.hunger()
+        return food_held(hud.hotbar if hud is not None else None, view.inventory, self._foods, hunger if hunger is not None else 0) is False
 
     def availability(self) -> HealthReport:
         return HealthReport(component="arbiter.coded", availability=Availability.AVAILABLE, detail="coded priority scheduler")
@@ -327,8 +379,15 @@ class CodedScheduler(BaseArbiter):
         if forced:
             fo = [o for o in resolvable if is_forced(o, self.config.forced_score_floor)]
             if fo:
-                o = best_by_score(fo, order)
-                sc.draft = self._pick(o, view, directive, sc, CodedTier.FORCED, f"forced option {o.skill} (score {o.score})")
+                # alarm responses first (a reflex, then the threat response and its fights): among
+                # equal forced scores the alphabetical tie-break would otherwise put survival.eat first
+                hazard = [o for o in fo if o.skill in reflex_actions() and o.skill not in GENERIC_REFLEXES]
+                threat = [o for o in fo if o.skill in THREAT_RESPONSE_SKILLS]
+                generic = [o for o in fo if o.skill in GENERIC_REFLEXES]
+                pool = hazard or threat or generic or fo
+                o = best_by_score(pool, order)
+                why = "alarm response" if o.skill in alarm_response_skills() else "forced option"
+                sc.draft = self._pick(o, view, directive, sc, CodedTier.FORCED, f"{why} {o.skill} (score {o.score})")
                 return sc
 
         # 2. safety
@@ -337,6 +396,7 @@ class CodedScheduler(BaseArbiter):
             regen_min_hunger=self._regen_min_hunger,
             creeper_cancel_blocks=self._creeper_cancel,
             creeper_fuse_s=self._creeper_fuse,
+            no_food=self.no_food(view),
         )
         now = view.clock.igt_ticks
         for rule in self.config.safety_rules:
@@ -434,7 +494,7 @@ class CodedScheduler(BaseArbiter):
         if not self.is_combat(o):
             return None
         hunger = view.hunger()
-        if hunger is None or hunger >= sc.risk.pre_fight_min_hunger:
+        if hunger is None or hunger >= sc.risk.pre_fight_min_hunger or self.no_food(view):
             return None
         now = view.clock.igt_ticks
         for name in self.config.pre_fight_skills:

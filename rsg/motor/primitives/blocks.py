@@ -11,7 +11,10 @@ primitive, whatever the caller asks for:
 * never place a bed outside the Overworld (``gate.bed.outside_overworld``) unless the caller
   is the verified perch-bed skill (``allow_bed``);
 * never place a flammable block within reach of visible lava (``gate.portal.scaffold_not_wood``),
-  and refuse when the hazard channel is unknown (``motor.hazards_unreadable``);
+  and refuse unless every column within reach is verified free of lava
+  (``motor.hazards_unreadable``): with a view-limited (pixel) hazard reading the camera first
+  looks around (:func:`rsg.motor.hazards.survey_lava`) so the columns behind and beside the
+  player are seen before they count as clear;
 * never empty a lava bucket unless the caller is the portal skill (``allow_lava``;
   ``gate.portal.water_before_lava``);
 * never press use while a bed (outside the Overworld) or a respawn anchor (outside the Nether)
@@ -24,7 +27,8 @@ A break counts only when perception confirms it *after* the attack: the F3 overl
 readable while the key is held, and the cell must then probe EMPTY (or FLUID) from F3. After
 every break the hazard channel and the targeted fluid are checked for exposed lava; the
 result says so (``lava_exposed``: True / False, or ``None`` when the hazard channel stayed
-unknown) so a staircase or tunnel stops.
+unknown, or the opened cell was not in the verified part of the view) so a staircase or
+tunnel stops.
 """
 
 from __future__ import annotations
@@ -36,14 +40,15 @@ from enum import StrEnum
 from rsg.core.evidence import EvidenceKind
 from rsg.core.items import is_bed, is_sword
 from rsg.core.ledger import LedgerDelta
-from rsg.core.observation import HazardKind, ObsChannel
+from rsg.core.observation import ObsChannel
 from rsg.core.units import BlockPos, Dimension, Facing, Vec3
 
-from ..context import F3, MotorContext, fail
+from ..context import F3, MotorAbort, MotorContext, fail
+from ..hazards import cell_in_view, lava_check, survey_lava
 from ..geometry import BlockFace, Face, aim_candidates, block_box, body_cells, distance_to_block, facing_toward, hit_face, overhead_cells, ray_box, underfoot_cells, visible_faces
 from ..result import MotorResult
 from ..sense import Snapshot, keep
-from .aim import look_to
+from .aim import look_at_point, look_to
 
 
 class CellState(StrEnum):
@@ -64,11 +69,23 @@ class CellProbe:
 
 
 def lava_near(mc: MotorContext, snap: Snapshot, feet: Vec3, margin: float | None = None) -> list[Vec3]:
-    """Visible lava cells whose horizontal gap to the feet is within the lava margin (and within
-    a few blocks vertically), plus a targeted lava fluid that close."""
+    """Lava cells seen (at any confidence: evidence, never proof of absence) whose horizontal gap
+    to the feet is within the lava margin (and within a few blocks vertically), plus a targeted
+    lava fluid that close. Pixel sightings are placed with this frame's F3 facing, and lava seen
+    earlier in this motor context still counts (:func:`rsg.motor.hazards.lava_evidence`)."""
+    from ..hazards import lava_evidence
+
+    from rsg.core.provenance import Provenance
+    from rsg.gates.policy import light_refutes_pixel_lava
+
     m = mc.risk.lava_avoid_margin_blocks if margin is None else margin
     out: list[Vec3] = []
-    pts = [h.position for h in snap.hazards_of(HazardKind.LAVA) if h.position is not None]
+    pts, _ = lava_evidence(mc, snap)
+    hz = snap.reading(HAZARDS)
+    if m <= 2.5 and hz.known and hz.provenance is Provenance.PIXEL_DETECTOR and light_refutes_pixel_lava(snap.f3):
+        # the colour cues saw lava, but the F3 block light here is too low for any lava within the
+        # margin: a false positive (a rose bush, red sand in the sun); the crosshair's fluid line still counts
+        pts = []
     tf = snap.targeted_fluid
     if tf is not None and "lava" in tf[1]:
         pts.append(Vec3(tf[0].x + 0.5, tf[0].y + 0.5, tf[0].z + 0.5))
@@ -131,13 +148,20 @@ def refuse_unsafe_break(mc: MotorContext, feet: Vec3, target: BlockPos) -> None:
         raise fail("motor.refused_overhead", f"{target} is above the head (gate.dig.never_underfoot_or_overhead)")
 
 
-async def aim_at_block(mc: MotorContext, block: BlockPos, *, want_face: Face | None = None, faces: list[Face] | None = None, stepping: bool | None = None) -> tuple[Snapshot, Face]:
+async def aim_at_block(mc: MotorContext, block: BlockPos, *, want_face: Face | None = None, faces: list[Face] | None = None, stepping: bool | None = None, accept_current: bool = False) -> tuple[Snapshot, Face]:
     """Aim at a visible point of ``block`` so the F3 targeted block is ``block`` (and, with
-    ``want_face``, the crosshair ray enters that face). Returns the confirming snapshot."""
+    ``want_face``, the crosshair ray enters that face). Returns the confirming snapshot.
+    ``accept_current``: a crosshair F3 already shows on the block (within reach) is kept as it is
+    (breaking needs no particular point; placing and opening keep the face-centre aim)."""
     s = await mc.snap(F3)
     feet = _require_feet(s)
     eye = mc.eye(feet)
     reach = mc.facts.block_reach
+    if accept_current and want_face is None and faces is None and s.targeted_block == block and s.facing is not None and distance_to_block(eye, block) <= reach:
+        # already on it (F3 says so): no fine re-aim. Micro-bench T1 2026-10-06: a log was
+        # re-aimed to 0.3 degrees three times between reaching it and the first hit
+        hit = hit_face(eye, s.facing, block)
+        return s, (hit[1] if hit is not None else Face.UP)
     if want_face is not None and want_face not in visible_faces(eye, block):
         raise fail("motor.face_not_hit", f"the {want_face.name.lower()} face of {block} faces away from the eye")
     cands = aim_candidates(eye, block, faces=[want_face] if want_face is not None else faces)
@@ -153,8 +177,16 @@ async def aim_at_block(mc: MotorContext, block: BlockPos, *, want_face: Face | N
         tried += 1
         if tried > mc.config.place_max_points:
             break
-        r = await look_to(mc, facing_toward(eye, point, s.facing.yaw if s.facing else 0.0), tol_deg=0.3, stepping=stepping)
-        if not r.ok:
+        try:
+            r = await look_to(mc, facing_toward(eye, point, s.facing.yaw if s.facing else 0.0), tol_deg=0.3, stepping=stepping)
+        except MotorAbort as abort:
+            # the 0.3 degree face-centre aim did not settle: what counts is the F3 targeted block
+            # (and face), checked below like a converged aim; another candidate otherwise (live S1
+            # 2026-10-07: craft_kit failed 5x with the crosshair ON the table, pitch 15 deg off centre)
+            if abort.result.reason != "motor.aim_not_converged":
+                raise
+            r = abort.result
+        if not r.ok and r.reason != "motor.aim_not_converged":
             continue
         s = await mc.snap(F3)
         tb = s.targeted_block
@@ -278,7 +310,7 @@ async def break_target(
     first_id: str | None = None
     face: Face = want_face or Face.UP
     while True:
-        s, face = await aim_at_block(mc, target, want_face=want_face, stepping=stepping)
+        s, face = await aim_at_block(mc, target, want_face=want_face, stepping=stepping, accept_current=True)
         bid = s.targeted_block_id
         if first_id is None:
             first_id = bid
@@ -319,11 +351,19 @@ async def break_target(
         # the same block (the crosshair was knocked off it) or a falling block refilled the cell
     s3 = await mc.snap(F3, HAZARDS)
     feet3 = s3.position or feet
-    lava = lava_near(mc, s3, feet3)
-    tf = s3.targeted_fluid
-    if tf is not None and tf[0] == target and "lava" in tf[1]:
-        lava.append(Vec3(target.x + 0.5, target.y + 0.5, target.z + 0.5))
-    lava_exposed: bool | None = bool(lava) if (lava or s3.hazards_known) else None
+    lava = _exposed_lava(mc, s3, feet3, target)
+    if not lava and not s3.hazards_known and s3.hazard_coverage is not None and not cell_in_view(mc, s3, target):
+        # a view-limited reading and part of the opened cell under an overlay (close up, its top
+        # sits in the F3 band): one coarse look that puts the whole cell below the crosshair
+        s3 = await _look_into_cell(mc, s3, target)
+        feet3 = s3.position or feet3
+        lava = _exposed_lava(mc, s3, feet3, target)
+    if lava:
+        lava_exposed: bool | None = True
+    elif s3.hazards_known or cell_in_view(mc, s3, target):
+        lava_exposed = False  # a whole-range reading, or the opened cell's interior is in the verified view
+    else:
+        lava_exposed = None
     after_snap = probe.snapshot if probe.snapshot is not None and probe.snapshot.f3 is not None else s3
     what = probe.block_id if probe.state is CellState.FLUID else "empty"
     after = after_snap.f3_evidence(f"{target.x},{target.y},{target.z} probes {what} after breaking {bid}", before=first_id, after=what)
@@ -332,8 +372,64 @@ async def break_target(
     return MotorResult.success(
         [after],
         detail=f"broke {bid} at {target} (targeted {first_id} before the attack)",
-        data={"block_id": bid, "first_block_id": first_id, "ticks": held, "refills": refills, "face": face.name.lower(), "lava_exposed": lava_exposed, "lava": [(p.x, p.y, p.z) for p in lava]},
+        data={"block_id": bid, "first_block_id": first_id, "ticks": held, "refills": refills, "face": face.name.lower(), "lava_exposed": lava_exposed, "lava": [(p.x, p.y, p.z) for p in lava], "fluid": _fluid_in(probe, s3, target)},
     )
+
+
+def _fluid_in(probe: CellProbe, snap: Snapshot, target: BlockPos) -> str | None:
+    """The fluid id in the opened cell after a break (water or lava flowing in), else None."""
+    if probe.state is CellState.FLUID and probe.block_id:
+        return probe.block_id
+    tf = snap.targeted_fluid
+    return tf[1] if tf is not None and tf[0] == target else None
+
+
+def _exposed_lava(mc: MotorContext, snap: Snapshot, feet: Vec3, target: BlockPos) -> list[Vec3]:
+    lava = lava_near(mc, snap, feet)
+    tf = snap.targeted_fluid
+    if tf is not None and tf[0] == target and "lava" in tf[1]:
+        lava.append(Vec3(target.x + 0.5, target.y + 0.5, target.z + 0.5))
+    return lava
+
+
+async def _look_into_cell(mc: MotorContext, snap: Snapshot, target: BlockPos) -> Snapshot:
+    """Aim at the top of ``target`` (the cell then lies below the crosshair, clear of the F3 band)."""
+    try:
+        await look_at_point(mc, Vec3(target.x + 0.5, target.y + 0.9, target.z + 0.5), tol_deg=mc.config.hazard_survey_tol_deg, stepping=False)
+    except MotorAbort as abort:
+        if abort.result.reason != "motor.aim_not_converged":
+            raise
+    return await mc.snap(F3, HAZARDS)
+
+
+def refuse_flammable_near_lava(mc: MotorContext, snap: Snapshot, item: str) -> None:
+    """``gate.portal.scaffold_not_wood`` on one snapshot (plus this context's memory of earlier
+    views): refuse unless every column within block reach of the feet is verified free of lava."""
+    feet = _require_feet(snap)
+    chk = lava_check(mc, snap, feet, mc.facts.block_reach)
+    if chk.lava:
+        raise fail("motor.refused_flammable_near_lava", f"{item} near visible lava (gate.portal.scaffold_not_wood)", data={"lava": [(p.x, p.y, p.z) for p in chk.lava]})
+    if chk.lava_unlocated:
+        raise fail("motor.refused_flammable_near_lava", f"{item}: lava seen at an unknown distance (gate.portal.scaffold_not_wood)", data={"lava_unlocated": True})
+    if not chk.readable:
+        raise fail("motor.hazards_unreadable", f"cannot rule out lava near a flammable {item} (gate.portal.scaffold_not_wood)")
+    if chk.unverified:
+        raise fail(
+            "motor.hazards_unreadable",
+            f"cannot rule out lava near a flammable {item}: {len(chk.unverified)} columns within reach not seen (gate.portal.scaffold_not_wood)",
+            data={"unverified": chk.unverified[:16]},
+        )
+
+
+async def check_flammable_place(mc: MotorContext, snap: Snapshot, item: str, *, stepping: bool | None = None) -> Snapshot:
+    """:func:`refuse_flammable_near_lava` after surveying (looking around, never moving) the
+    columns within reach that no recent view covered. Returns the latest snapshot."""
+    feet = _require_feet(snap)
+    chk = lava_check(mc, snap, feet, mc.facts.block_reach)
+    if chk.readable and not chk.complete and chk.unverified and not chk.lava and not chk.lava_unlocated:
+        snap = await survey_lava(mc, snap, feet, mc.facts.block_reach, stepping=stepping)
+    refuse_flammable_near_lava(mc, snap, item)
+    return snap
 
 
 def refuse_unsafe_place(mc: MotorContext, snap: Snapshot, item: str, *, allow_bed: bool, allow_flammable_near_lava: bool, allow_lava: bool = False) -> None:
@@ -345,11 +441,7 @@ def refuse_unsafe_place(mc: MotorContext, snap: Snapshot, item: str, *, allow_be
     if is_bed(item) and not allow_bed and snap.dimension is not Dimension.OVERWORLD:
         raise fail("motor.refused_bed_dimension", f"bed in {snap.dimension.value if snap.dimension else 'an unknown dimension'} (gate.bed.outside_overworld)")
     if mc.facts.is_flammable(item) and not allow_flammable_near_lava:
-        feet = _require_feet(snap)
-        if not snap.hazards_known:
-            raise fail("motor.hazards_unreadable", f"cannot rule out lava near a flammable {item} (gate.portal.scaffold_not_wood)")
-        if lava_near(mc, snap, feet, margin=mc.facts.block_reach):
-            raise fail("motor.refused_flammable_near_lava", f"{item} near visible lava (gate.portal.scaffold_not_wood)")
+        refuse_flammable_near_lava(mc, snap, item)
 
 
 async def place_on(
@@ -372,8 +464,11 @@ async def place_on(
     action: no bed, chest or anchor interaction), after a final aim with sneak held because
     sneaking lowers the eye.
     """
-    s = await mc.snap(F3, HAZARDS) if mc.facts.is_flammable(item) else await mc.snap(F3)
-    refuse_unsafe_place(mc, s, item, allow_bed=allow_bed, allow_flammable_near_lava=allow_flammable_near_lava, allow_lava=allow_lava)
+    flammable_check = mc.facts.is_flammable(item) and not allow_flammable_near_lava
+    s = await mc.snap(F3, HAZARDS) if flammable_check else await mc.snap(F3)
+    refuse_unsafe_place(mc, s, item, allow_bed=allow_bed, allow_flammable_near_lava=True, allow_lava=allow_lava)
+    if flammable_check:
+        s = await check_flammable_place(mc, s, item, stepping=stepping)
     feet = _require_feet(s)
     cell = face.adjacent
     if not allow_body_overlap and cell in body_cells(feet, mc.facts.player_width, mc.facts.player_height):

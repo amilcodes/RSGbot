@@ -427,6 +427,16 @@ class DimensionFusion:
             detail=f"held {dt:.0f} ticks without an F3 read; a missed loading screen cannot be ruled out",
         )
 
+    def reaffirm(self, now: Stamp) -> None:
+        """An F3 position fix was accepted this tick without a jump or a loading screen while the
+        dimension line itself was not read: no transit happened, so the held dimension is as
+        current as that fix (its age restarts; its confidence is kept). Live S1 2026-10-06: over
+        snow the F3 dimension line was missed for minutes while XYZ read every frame, the held
+        dimension went STALE and every overworld skill failed its dimension precondition."""
+        if self.last is None or self.last.value is None or self.broken is not None:
+            return
+        self.last = self.last.model_copy(update={"stamp": now})
+
     def held(self) -> Dimension | None:
         """Best dimension guess for bookkeeping (portal pairing, eye throws), ignoring confidence."""
         if self.last is None or self.broken is not None:

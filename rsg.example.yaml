@@ -8,28 +8,63 @@ paths:
   mcmeta_dir: null               # misode mcmeta 1.16.1-data checkout (offline fact import)
 
 client:                          # verified through the options screens before world load
+  # = the "ruleset" preset (rsg.core.config.CLIENT_PROFILE_PRESETS); every other field keeps its
+  # class default (graphics fast, clouds off, solid text backgrounds everywhere, hotbar attack
+  # indicator, ...). Write it into options.txt with the game closed:
+  #   python -m rsg.cli settings apply --profile ruleset --game-dir <game dir>
+  # A ruleset run refuses when options.txt differs from this section.
   language: en_us
   f3_open: true
   subtitles: true
   gamma: 5.0
   entity_distance_scaling: 5.0
   auto_jump: false
-  fov_normal: 70
+  fov_normal: 110                # Quake Pro; 30 for eye alignment (switched in the options menu while paused)
   fov_alignment: 30
-  gui_scale: 2
-  window_width: 1280
-  window_height: 720
+  gui_scale: 3                   # 1440x900 pt Retina window: 2880x1744 px game image
+  window_width: 2880
+  window_height: 1744
   raw_input: true
-  render_distance: null          # declare it: calibration depends on it
+  render_distance: 12            # declare it: calibration depends on it
+  mouse_sensitivity: 0.5
+  pause_on_lost_focus: true      # practice/training profile: false
 
 models:
-  strategist_provider: anthropic # anthropic | openai | none
+  # Claude is the top level by default: the Opus strategist, the Claude skill picker at every
+  # decision and the vision spotter, all through your Claude Code login (Max plan, no API key).
+  # Code executes skills and enforces gates/reflexes; coded is the fallback and comparison arm.
+  strategist_provider: claude_code # claude_code (default) | anthropic | openai | none
+  knowledge_mode: phase_cards      # phase_cards (default: strategist on) | none (comparison arm)
+  strategist_cadence:              # pause tier: the strategist thinks with the world paused between cycles
+    every_n_decisions: 10          # also at every phase change, deadline, alarm, failed skill (no timer in the pause tier)
+    alarm_cooldown_s: 60           # one think per alarm episode
+    periodic_in_pause_tier: false  # true: also every period_s seconds
+    on_alarm: true
+    on_failure: true
+    period_s: 20
+    pause_budget_s: 100            # per call inside a think pause (Opus at high effort)
   anthropic_model: claude-opus-5-5
   anthropic_effort: high
   anthropic_api_key_env: ANTHROPIC_API_KEY
+  # claude_code: Claude through your Claude Code login (Pro/Max subscription, no API key).
+  # Needs `claude auth login` and `pip install claude-agent-sdk`; see docs/ENABLING.md#claude-code
+  claude_code_model: claude-opus-5-5   # or claude-fable-5-1 | claude-sonnet-5-5
+  claude_code_effort: high
+  claude_code_cli_path: null           # null: `claude` on PATH (e.g. /opt/homebrew/bin/claude)
+  claude_code_timeout_s: 90
+  claude_code_max_retries: 1
   openai_model: null             # GPT-6 Astra model id once available
   openai_api_key_env: OPENAI_API_KEY
-  arbiter: coded                 # coded (default) | jev | openjev | random (ablation)
+  arbiter: llm                   # llm (default: Claude picks every skill) | coded (fallback / comparison arm) | jev | openjev | random (ablation)
+  llm_arbiter:                   # used only with arbiter: llm (pause tier); docs/ENABLING.md#llm-arbiter
+    provider: null               # null: strategist_provider | anthropic | openai | claude_code
+    model: claude-sonnet-5-5     # fast picker; claude-opus-5-5 for the strongest picks; null: the provider's model setting
+    effort: low
+    include_frame: true          # the current frame (vision.frame_width) and the spotter's targets go into every pick
+    timeout_s: 30                # whole call; on timeout the coded scheduler decides
+    consult_on: [every]          # every | ambiguous | after_failure | alarm (any combination)
+    ambiguity_margin: 0.5
+    allow_realtime: false
   jev_endpoint: null
   jev_api_key_env: TYPESAFE_API_KEY
   openjev_base_url: null
@@ -39,6 +74,17 @@ models:
   vpt_weights_path: null
   policy_weights_path: null
   idm_weights_path: null
+
+vision:                          # Claude looks at the frozen frame and selects targets; docs/ENABLING.md#vision
+  enabled: true
+  provider: null                 # null: models.strategist_provider
+  model: claude-sonnet-5-5       # or claude-opus-5-5
+  effort: low
+  max_calls_per_decision: 2
+  frame_width: 768               # downscaled width of every frame sent to a model
+  image_format: jpeg             # jpeg | png
+  jpeg_quality: 80
+  timeout_s: 30
 
 bridge:
   server_jar_path: null          # your own 1.16.1 server jar; YOU accept the EULA

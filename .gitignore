@@ -17,3 +17,6 @@ en_us.json
 .gradle/
 mods/*/build/
 mods/*/run/
+
+# Learned-policy weights (VPT, STEVE-1, MineCLIP): downloaded by rsg.policy_vpt.fetch, never committed
+/models/

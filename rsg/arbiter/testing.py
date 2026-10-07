@@ -157,3 +157,75 @@ class MockDecisionServer:
 
     def transport(self) -> httpx.MockTransport:
         return httpx.MockTransport(self)
+
+
+# --- LLM arbiter fakes -----------------------------------------------------------------------------------------------
+
+LlmResponder = Callable[[Any], Any]
+"""``responder(LlmRequest) -> str | dict | LlmResponse | Exception`` (a dict is JSON-encoded)."""
+
+
+@dataclass
+class FakeLlmProvider:
+    """An offline :class:`rsg.llm.base.LlmClient` for LLM-arbiter tests: never calls a real model.
+
+    ``answer`` (a JSON-able dict, a text or an exception) or ``responder(request)`` decides each
+    reply; ``delay_s`` simulates a slow provider; every request is recorded.
+    """
+
+    answer: Any = None
+    responder: LlmResponder | None = None
+    delay_s: float = 0.0
+    provider: str = "fake"
+    model: str = "fake-model"
+    stop: Any = None  # StopKind; END by default
+    usage: Any = None  # TokenUsage; a small default
+    report_rounds: bool = True
+    requests: list[Any] = field(default_factory=list)
+    calls: int = 0
+
+    async def complete(self, request: Any, execute_tool: Any, *, on_round: Any = None) -> Any:
+        import asyncio as _asyncio
+
+        from rsg.llm.base import LlmResponse, RoundUsage, StopKind, TokenUsage
+
+        self.requests.append(request)
+        self.calls += 1
+        if self.delay_s:
+            await _asyncio.sleep(self.delay_s)
+        reply = self.responder(request) if self.responder is not None else self.answer
+        if isinstance(reply, BaseException):
+            raise reply
+        if isinstance(reply, LlmResponse):
+            return reply
+        text = reply if isinstance(reply, str) or reply is None else json.dumps(reply)
+        usage = self.usage or TokenUsage(input_tokens=300, output_tokens=40, cache_read_tokens=900)
+        if on_round is not None and self.report_rounds:
+            on_round(RoundUsage(provider=self.provider, model_served=self.model, round=1, usage=usage))
+        return LlmResponse(
+            provider=self.provider,
+            model_requested=self.model,
+            model_served=self.model,
+            text=text,
+            stop=self.stop or StopKind.END,
+            usage=usage,
+        )
+
+    def availability(self) -> Any:
+        from rsg.core.availability import Availability, HealthReport
+
+        return HealthReport(component="llm.fake", availability=Availability.AVAILABLE, detail="test double")
+
+
+def choose_skill(skill: str, rationale: str = "because the test says so") -> LlmResponder:
+    """A responder that answers with the key whose OPTIONS line names ``skill``."""
+
+    def respond(request: Any) -> Any:
+        opts = next(b.text for b in request.blocks if b.name == "OPTIONS")
+        for line in opts.splitlines():
+            key, _, text = line.partition(": ")
+            if f"[skill {skill}" in text:
+                return {"choice": key, "rationale": rationale}
+        return {"choice": "missing", "rationale": f"{skill} not offered"}
+
+    return respond

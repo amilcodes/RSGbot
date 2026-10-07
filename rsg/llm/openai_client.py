@@ -199,6 +199,9 @@ class OpenAIClient:
     # -- the call --------------------------------------------------------------------------------
     async def complete(self, request: LlmRequest, execute_tool: ToolExecutor, *, on_round: RoundCallback | None = None) -> LlmResponse:
         """Run the tool loop; each round's usage goes to ``on_round`` as soon as it arrives."""
+        if request.images:
+            # image input is not wired for this provider: refuse rather than drop the frame silently
+            raise LlmError("image input is not supported by the OpenAI client", provider=self.provider, retryable=False)
         input_items: list[Any] = self.first_input(request)
         usage = TokenUsage()
         calls_made: list[ToolCall] = []

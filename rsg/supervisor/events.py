@@ -29,6 +29,8 @@ __all__ = [
     "MilestoneRefused",
     "OptionsRestricted",
     "ReflexUnavailable",
+    "AlarmSuppressed",
+    "ThreatAdvisoryQueued",
     "RespawnClicked",
     "RouteChanged",
     "RunCompleted",
@@ -187,3 +189,27 @@ class TerminalReached(Event):
     kind: ClassVar[str] = "supervisor.terminal"
     outcome: str  # rsg.core.records.AttemptOutcome value
     detail: str = ""
+
+
+class ThreatAdvisoryQueued(Event):
+    """A hostile or damage alarm (or the threat response's hand-off) queued a threat-skill advisory."""
+
+    kind: ClassVar[str] = "supervisor.threat_advisory"
+    skill: str
+    source_id: str
+    alarm_ids: list[str]
+    cues: int = 0
+    paused: bool = False  # the alarm paused the world (presence hits during protected skills do not)
+    cancelled: bool = False  # the running call was cancelled for it
+    fallback: str | None = None
+    absorbed: bool = False  # the hits were absorbed by a fresh queued follow-up or a running threat skill (``skill``): nothing new queued
+    explained: str | None = None  # a classless health drop with a non-mob cause (fire, a fall, poison): nothing queued
+
+
+class AlarmSuppressed(Event):
+    """A mob class (or alarm id) is quiet until ``until_tick`` (IGT): its presence alarms will not fire."""
+
+    kind: ClassVar[str] = "supervisor.alarm_suppressed"
+    target: str
+    until_tick: int
+    reason: str = ""

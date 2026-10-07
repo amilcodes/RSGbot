@@ -13,8 +13,10 @@ extras readings for whoever builds the view (the same pattern as the survival mo
 
 Payloads are plain dicts that validate against those models (tested). Every reading is
 CALCULATED: fused from what the skills verified, never assumed. A bastion type is published
-only when the classification was confident; an undecided bastion publishes nothing, so the
-gates stay closed (fail closed).
+with the confidence of the detections it rests on (the event's pooled confidence; a call made
+without one counts as confident only when the skill called it so): a reading under the risk
+policy's perception floor never opens a gate, and any Stables reading closes them. An undecided
+bastion publishes nothing, so the gates stay closed (fail closed).
 """
 
 from __future__ import annotations
@@ -38,6 +40,7 @@ EXTRA_BASTION_GOLD = "nether.bastion_gold"
 """Same keys as ``rsg.gates.signals`` / ``rsg.supervisor.signals`` (the skills may not import the supervisor)."""
 SOURCE = "nether.signals"
 CONFIDENT = 0.9
+UNSURE = 0.3
 
 
 @dataclass
@@ -100,10 +103,22 @@ class NetherSignals:
         return None
 
     def bastion_type(self) -> str | None:
+        """The last classified type (any confidence; see :meth:`bastion_confidence`), else None."""
         e = self._bastion
-        if e is None or not e.confident or e.bastion_type == "unknown":
+        if e is None or e.bastion_type == "unknown":
             return None
         return e.bastion_type
+
+    def bastion_confidence(self) -> float:
+        """The confidence the ``nether.bastion_type`` reading carries: the pooled detection
+        confidence of the call; without one, :data:`CONFIDENT` for a call the skill made
+        confidently and :data:`UNSURE` otherwise."""
+        e = self._bastion
+        if e is None:
+            return 0.0
+        if e.confidence is not None:
+            return max(0.0, min(1.0, float(e.confidence)))
+        return CONFIDENT if e.confident else UNSURE
 
     def search_payload(self) -> dict[str, Any] | None:
         e = self._search
@@ -126,7 +141,7 @@ class NetherSignals:
             out[EXTRA_BLAZE_BUNKER] = ok(bunker)
         bt = self.bastion_type()
         if bt is not None:
-            out[EXTRA_BASTION_TYPE] = ok(bt)
+            out[EXTRA_BASTION_TYPE] = ok(bt, self.bastion_confidence())
         sp = self.search_payload()
         if sp is not None:
             out[EXTRA_SEARCH_PROGRESS] = ok(sp)

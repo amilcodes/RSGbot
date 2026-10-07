@@ -78,3 +78,37 @@ async def test_stopping_the_body_stops_the_listener(make_rig):
     r = await make_rig()
     await r.body.stop()
     assert r.hotkeys.stopped
+
+
+def test_pynput_listener_start_waits_until_ready(monkeypatch):
+    """The listener must be ready (its keyboard-layout lookup done) before start() returns: on macOS a
+    Quartz key event created concurrently with that lookup aborts the process (TIS/TSM thread check)."""
+    import sys
+    import types
+
+    from rsg.shell.killswitch import PynputHotkeyListener
+
+    calls: list[str] = []
+
+    class FakeGlobalHotKeys:
+        def __init__(self, mapping):
+            calls.append("init:" + ",".join(mapping))
+            self.daemon = False
+
+        def start(self):
+            calls.append("start")
+
+        def wait(self):
+            calls.append("wait")
+
+        def stop(self):
+            calls.append("stop")
+
+    keyboard = types.SimpleNamespace(GlobalHotKeys=FakeGlobalHotKeys)
+    monkeypatch.setitem(sys.modules, "pynput", types.SimpleNamespace(keyboard=keyboard))
+    monkeypatch.setitem(sys.modules, "pynput.keyboard", keyboard)
+    lst = PynputHotkeyListener()
+    lst.start("<ctrl>+<alt>+<shift>+k", lambda: None)
+    assert calls == ["init:<ctrl>+<alt>+<shift>+k", "start", "wait"]
+    lst.stop()
+    assert calls[-1] == "stop"

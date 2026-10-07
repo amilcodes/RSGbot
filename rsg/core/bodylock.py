@@ -146,6 +146,12 @@ class LeasedBody:
     async def capture(self) -> Observation:
         return await self._lease._lock.raw_body.capture()  # perception is shared; no lease needed
 
+    async def capture_motor(self) -> Observation:
+        """The motor fast path (``PixelBody.capture_motor``: fresh F3 / HUD, slower channels from a
+        parallel full read); bodies without one capture fully. Perception, so no lease needed."""
+        fast = getattr(self._lease._lock.raw_body, "capture_motor", None)
+        return await (fast() if fast is not None else self.capture())
+
     async def look(self, yaw_deg: float, pitch_deg: float, mode: LookMode = LookMode.ABS) -> PrimitiveResult:
         return await self._b.look(yaw_deg, pitch_deg, mode)
 

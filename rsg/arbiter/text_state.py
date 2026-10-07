@@ -44,7 +44,7 @@ from rsg.core.version import TICKS_PER_SECOND
 from rsg.core.worldview import WorldView
 
 from .base import RecentChoice, truncate
-from .catalog import safety_skills
+from .catalog import alarm_response_skills, safety_skills
 
 RULES_TEXT = (
     "You choose the next skill for an agent that plays Minecraft Java 1.16.1 from screen pixels "
@@ -251,8 +251,12 @@ class TextStateRenderer:
                 flags.append("directive objective")
             if option.skill in directive.preferred_skills:
                 flags.append("preferred by the planner")
-        if option.skill in safety_skills():
+        if option.skill in safety_skills() or option.skill in alarm_response_skills():
             flags.append("safety")
+        cues = option.params.get("cues") if isinstance(option.params, dict) else None
+        if isinstance(cues, (list, tuple)) and cues and isinstance(cues[0], dict):
+            c = cues[0]
+            flags.insert(0, f"ALARM {c.get('alarm_id', '?')} {c.get('mob_class') or 'unknown source'} arrow {c.get('arrow', 'none')}")
         text = f"{option.summary} [skill {option.skill}"
         if option.params:
             text += f"; params {_compact(option.params)}"

@@ -26,7 +26,7 @@ async def _client(fake: FakeBridge | None = None, *, pull: bool = True, **kw) ->
 async def test_hello_subscribe_and_stream():
     c, fake = await _client(pull=False)
     assert c.hello_result.protocol == PROTOCOL_VERSION and c.hello_result.mode == "los"
-    assert fake.calls[0][0] == "hello" and fake.calls[0][1]["config"]["camera"]["fov_deg"] == 70
+    assert fake.calls[0][0] == "hello" and fake.calls[0][1]["config"]["camera"]["fov_deg"] == 110  # the profile default (Quake Pro)
     assert c.latest is None, "like the real bridge, the stream starts with the next tick"
     fake.advance(1)
     await asyncio.sleep(0)

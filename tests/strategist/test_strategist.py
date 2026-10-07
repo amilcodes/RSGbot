@@ -43,7 +43,7 @@ def test_registry_factory_resolves_to_build_strategist():
 
 async def test_no_keys_gives_unavailable_and_publishes_not_configured(ruleset, bus_sink, assembled):
     bus, sink = bus_sink
-    strat = build_strategist(Settings(), ruleset, bus, env={})
+    strat = build_strategist(Settings.model_validate({"models": {"strategist_provider": "anthropic"}}), ruleset, bus, env={})
     assert isinstance(strat, UnavailableStrategist) and isinstance(strat, Strategist)
     assert strat.availability().availability is Availability.NOT_CONFIGURED
     nc = sink.of(NotConfiguredEncountered)
@@ -77,13 +77,26 @@ def test_strict_mode_raises_after_publishing(ruleset, bus_sink):
     assert len(sink.of(NotConfiguredEncountered)) == 1
 
 
+def test_default_claude_code_provider_without_login_is_unavailable(ruleset, bus_sink):
+    """The default (claude_code through the user's login) fails closed when the login is missing
+    (the test conftest makes the login probe report "not logged in")."""
+    bus, sink = bus_sink
+    strat = build_strategist(Settings(), ruleset, bus, env={})
+    assert isinstance(strat, UnavailableStrategist)
+    nc = sink.of(NotConfiguredEncountered)
+    assert len(nc) == 1 and nc[0].component == "strategist.claude_code" and "claude auth login" in nc[0].what_to_set
+
+
+API = {"models": {"strategist_provider": "anthropic"}}
+
+
 def test_configured_provider_builds_an_llm_strategist_with_tools(ruleset, kb):
-    strat = build_strategist(Settings(), ruleset, env={"ANTHROPIC_API_KEY": "k"}, knowledge=kb)
+    strat = build_strategist(Settings.model_validate(API), ruleset, env={"ANTHROPIC_API_KEY": "k"}, knowledge=kb)
     assert isinstance(strat, LlmStrategist)
     assert strat.model_id == "claude-opus-5-5"
     assert strat.availability().availability is Availability.UNTESTED
     assert "eyes_budget" in strat.toolbox.names and "knowledge_plan" in strat.toolbox.names
-    subset = build_strategist(Settings(), ruleset, env={"ANTHROPIC_API_KEY": "k"}, facts=kb.facts, tool_names=["eyes_budget"])
+    subset = build_strategist(Settings.model_validate(API), ruleset, env={"ANTHROPIC_API_KEY": "k"}, facts=kb.facts, tool_names=["eyes_budget"])
     assert subset.toolbox.names == ("eyes_budget",)
 
 

@@ -15,7 +15,7 @@ from rsg.core.outcome import Outcome, OutcomeStatus
 from rsg.core.units import BlockPos, Dimension
 from rsg.motor.geometry import Heading
 from rsg.skills.nether.base import F3, NetherRun, NetherSkill, SkillFailure, make_spec
-from rsg.skills.nether.cells import PlanBuilder, bunker_structure
+from rsg.skills.nether.cells import PlanBuilder, bunker_structure, open_window
 from rsg.skills.nether.geometry import StructurePlan, bunker_plan, two_cell_plan
 
 FLOOR = 70
@@ -30,14 +30,20 @@ class BuildParams(BaseModel):
 
 
 def plan_for(p: BuildParams) -> StructurePlan:
-    if p.kind == "bunker":
-        return bunker_structure(bunker_plan(BlockPos(p.x + 5, FLOOR, p.z), Heading.EAST, gap=2, depth=1))
+    if p.kind in ("bunker", "bunker_sealed"):
+        return bunker_structure(bunker_plan(BlockPos(p.x + 5, FLOOR, p.z), Heading.EAST, gap=2, depth=1), sealed=p.kind == "bunker_sealed")
+    if p.kind == "hunt":
+        return two_cell_plan(BlockPos(p.x, FLOOR, p.z), Heading.EAST, "back", "doorway", corners=True)
     return two_cell_plan(BlockPos(p.x, FLOOR, p.z), Heading.EAST, "back", p.kind)
 
 
 async def _build(run: NetherRun, p: BuildParams) -> Outcome:
     plan = plan_for(p)
     res = await PlanBuilder(run, plan, materials=run.ncfg.cell_blocks).build()
+    if p.kind == "bunker_sealed":
+        bp = bunker_plan(BlockPos(p.x + 5, FLOOR, p.z), Heading.EAST, gap=2, depth=1)
+        run.data["window_closed_before"] = res.verified
+        run.data["window_opened"] = await open_window(run, bp, materials=run.ncfg.cell_blocks)
     run.data.update({"placed": res.placed, "leaks": [(c.x, c.y, c.z) for c in res.leaks], "unverified": [(c.x, c.y, c.z) for c in res.unverified]})
     if not res.verified:
         raise SkillFailure("nether.cell_incomplete", f"leaks {res.leaks[:3]} unverified {res.unverified[:3]}", partial=bool(run.evidence))
@@ -59,7 +65,7 @@ def nether_arena(seed: int):
     return w
 
 
-@pytest.mark.parametrize("kind", ["window", "doorway"])
+@pytest.mark.parametrize("kind", ["window", "doorway", "hunt"])
 @pytest.mark.parametrize("seed", [1, 2])
 async def test_two_column_cell_matches_the_world(make_harness, run_skill, kind, seed):
     w = nether_arena(seed)
@@ -92,6 +98,31 @@ async def test_bunker_build_matches_the_world(make_harness, run_skill):
     for c in plan.open_cells():
         assert not solid(w, c), f"{c} should be open"
     assert not solid(w, plan.window)
+
+
+async def test_sealed_bunker_is_built_closed_then_opened(make_harness, run_skill):
+    """The default build keeps the window filled until the bunker is verified, then opens it."""
+    w = nether_arena(5)
+    plan = bunker_plan(BlockPos(5, FLOOR, 0), Heading.EAST, gap=2, depth=1)
+    tk.place_player(w, plan.fight.x + 0.5, FLOOR, plan.fight.z + 0.5, yaw=-90.0)
+    h = await make_harness(w)
+    out = await run_skill(h, BUILD, {"kind": "bunker_sealed"})
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    for c in plan.walls() + plan.roof():
+        assert solid(w, c), f"{c} should be solid"
+    for c in plan.open_cells():
+        assert not solid(w, c), f"{c} should be open"
+
+
+def test_sealed_bunker_orders_the_spawner_side_first():
+    plan = bunker_plan(BlockPos(5, FLOOR, 0), Heading.EAST, gap=2, depth=1)
+    sp = bunker_structure(plan, sealed=True)
+    assert plan.window in sp.walls and plan.window not in sp.open
+    fronts = [plan.frame.local(c)[0] >= 1 for c in sp.walls]
+    # every front cell (window column and tunnel) comes before any side or back wall
+    assert fronts == sorted(fronts, reverse=True)
+    open_plan = bunker_structure(plan, sealed=False)
+    assert plan.window in open_plan.open and plan.window not in open_plan.walls
 
 
 async def test_no_blocks_means_no_claim(make_harness, run_skill):

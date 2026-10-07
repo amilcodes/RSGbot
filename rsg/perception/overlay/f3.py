@@ -38,10 +38,11 @@ Field formats parsed (1.16.1): ``XYZ: %.3f / %.5f / %.3f``, ``Block: x y z``,
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from typing import Iterable, Sequence
 
+import cv2
 import numpy as np
 
 from rsg.core.knowledge import FactBase
@@ -50,7 +51,8 @@ from rsg.core.stamp import Stamp
 from rsg.core.units import BlockPos, Cardinal, Dimension, Facing, Vec3, cardinal_from_yaw
 from rsg.core.version import GAME_VERSION
 
-from ..calibration.layout import F3Layout, ParserPolicy, PlausibilityLimits
+from ..calibration.geometry import dim_consistent
+from ..calibration.layout import F3Layout, ParserPolicy, PauseDimLayout, PlausibilityLimits
 from ..calibration.store import CalibrationRecord, ThresholdLookup, bastion_threshold
 from ..text.decode import Decoded, segments
 from ..text.ink import GridSample, InkMode, reduce_channels, scaled_size
@@ -107,6 +109,30 @@ class F3Lines:
 # -- reader ----------------------------------------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class DimEndProof:
+    """What proves a left line's end when F3 is read through a menu's dim.
+
+    Under a menu (Esc menu, options, a container) the screen's widgets are drawn *after* the
+    dim and are the occluders of F3 lines (the game menu's buttons cut XYZ and Chunk at large
+    GUI scales). They are opaque, so their pixels are not consistent with the gradient
+    (:func:`~rsg.perception.calibration.geometry.dim_consistent`). A left line whose box
+    padding column and the next glyph advance beyond it are ink-free and dim-consistent in the
+    captured frame is therefore not cut by a widget. HUD elements drawn over F3 *before* the
+    dim are excluded by position: the band must lie above the chat area (``max_y``) and the
+    window left of the centred boss bar / title / action bar (``max_x``), both in GUI units.
+    This proves an end where the scene beyond the box has the box's own blended colour (the
+    statistical edge test then sees no step).
+    """
+
+    raw: np.ndarray  # the captured (dimmed) game image, same geometry as the undimmed pixels read
+    layout: PauseDimLayout
+    max_x: int
+    max_y: int
+
+
+
+
 def box_ceiling(layout: F3Layout) -> int:
     """Brightest value (any channel) a pixel under the translucent F3 box can have, plus margin."""
     r, g, b, a = argb_to_rgba(layout.box_argb)
@@ -117,6 +143,52 @@ def box_floor(layout: F3Layout) -> int:
     """Darkest value (any channel) a pixel under the translucent F3 box can have, minus margin."""
     r, g, b, a = argb_to_rgba(layout.box_argb)
     return int(np.floor(a * min(r, g, b))) - layout.box_margin
+
+
+def text_band(layout: F3Layout) -> tuple[int, int]:
+    """The range (every channel) a pixel of F3 text can have after capture: the text grey +- ``box_margin``."""
+    return min(layout.text_rgb) - layout.box_margin, max(layout.text_rgb) + layout.box_margin
+
+
+class _BandOut:
+    """The sensitive "maybe outside every box" test of one band, by font column (indexable like a bool array).
+
+    The box-top row alone (``top_out``: any pixel brighter or darker than a box pixel can be) misses a
+    column whose top row happens to fall on mid-tone scenery (a stone face, a tree, a shadow) while its
+    lower rows are bright (a snow top, a lit edge): that scenery is "ink" by the fixed threshold, joins
+    the line's segment and the line is lost (F3 unreadable on snowy mountains, C1 2026-10-07). So on
+    first use the whole band is checked too: inside a box every unit block is either box (the
+    translucent grey over any scene) or text (the F3 grey); a block that is neither puts its column
+    outside. Computed lazily: only a segment with leftover ink consults it.
+    """
+
+    def __init__(self, top_out: np.ndarray, region: np.ndarray, darkest: np.ndarray, y: int, s: int, sw: int, pad: int, ceiling: int, floor: int, text: tuple[int, int]) -> None:
+        self._top, self._region, self._darkest = top_out, region, darkest
+        self._y, self._s, self._sw, self._pad = y, s, sw, pad
+        self._ceiling, self._floor, self._text = ceiling, floor, text
+        self._full: np.ndarray | None = None
+
+    def full(self) -> np.ndarray:
+        if self._full is None:
+            y, s, sw = self._y, self._s, self._sw
+            rows = slice(y * s, (y + 8) * s)
+            dark = self._darkest[rows]
+            bright = reduce_channels(self._region[rows], InkMode.MAX)
+            if self._pad > 0:
+                bright = np.pad(bright, ((0, 0), (0, self._pad)))
+            n = dark.shape[0] // s
+            if n == 0:
+                self._full = self._top
+                return self._full
+            dark = dark[: n * s].reshape(n, s, sw, s).mean(axis=(1, 3))
+            bright = bright[: n * s].reshape(n, s, sw, s).mean(axis=(1, 3))
+            box_like = (bright <= self._ceiling) & (dark >= self._floor)
+            text_like = (dark >= self._text[0]) & (bright <= self._text[1])
+            self._full = self._top | ~(box_like | text_like).all(axis=0)
+        return self._full
+
+    def __getitem__(self, idx: object) -> np.ndarray:
+        return self.full()[idx]  # type: ignore[index]
 
 
 class F3Reader:
@@ -132,11 +204,19 @@ class F3Reader:
     def __init__(self, reader: TextReader, layout: F3Layout) -> None:
         self.reader = reader
         self.layout = layout
+        self.band_above: np.ndarray | None = None  # colour rows of the current band's box-top unit row
+        self.dim_proof: DimEndProof | None = None  # set by read() while reading through a menu's dim
         if layout.ink_threshold <= box_ceiling(layout):
             raise ValueError("F3 ink threshold must be above the box ceiling")
 
-    def _left(self, sample: GridSample, maybe_out: np.ndarray, out_col: np.ndarray, seg_end: int, sw: int) -> tuple[LineRead | None, bool]:
-        """Left-column line pinned at ``left_x``; returns the line and whether its end was verified."""
+    def _left(self, sample: GridSample, maybe_out: "_BandOut | np.ndarray", out_col: np.ndarray, seg_end: int, sw: int, right_start: int | None = None) -> tuple[LineRead | None, bool]:
+        """Left-column line pinned at ``left_x``; returns the line and whether its end was verified.
+
+        ``right_start`` is the first column of this band's right-column line when that line
+        decoded exactly against its anchor: its ink is accounted for, so a left line that
+        ends a few blank columns before it (no scene visible between the boxes) is still
+        read, as a prefix with an unverified end.
+        """
         lay = self.layout
         dec = self.reader.decoder(None)
         x = lay.left_x
@@ -147,7 +227,15 @@ class F3Reader:
             # must look like box and the column beyond it like scene (an occluder that
             # covers the box edge as well as the text proves nothing)
             e = line.end_col
-            return line, e + 1 < sw and not bool(out_col[e]) and bool(out_col[e + 1])
+            if not (e + 1 < sw and not bool(out_col[e])):
+                return line, False
+            if self.dim_proof is not None:
+                # through a menu's dim the screen's widgets are the occluders, and an undimmed widget
+                # looks like "outside every box": no end proof counts unless no widget is there
+                if not self.widget_free(sample, e):
+                    return line, False
+                return line, bool(out_col[e + 1]) or self.box_edge_fits(sample, e) or self.end_clear_under_dim(sample, e)
+            return line, bool(out_col[e + 1]) or self.box_edge_fits(sample, e)
         # bright scenery right after the box: longest exact prefix whose leftover ink is outside any box
         sub = sample.codes[x:c1]
         found: list[tuple[str, int, int]] = []
@@ -160,6 +248,10 @@ class F3Reader:
             if end < len(sub) and sub[end]:
                 continue  # the box column right after the text must be blank
             rest = ink_idx[ink_idx > end]
+            if right_start is not None and x + end + 2 <= right_start:
+                # the right line's ink is explained; the left box ends one unit after the left
+                # text and the right box starts one unit before its text: two blank columns
+                rest = rest[x + rest < right_start]
             if rest.size and not maybe_out[x + rest].all():
                 continue
             texts = sorted(by_end[end])
@@ -167,30 +259,128 @@ class F3Reader:
             return self.reader.to_line(sample, decoded, InkMode.MIN, offset_col=x, stats=False), False
         return None, False
 
-    def _right(self, sample: GridSample, maybe_out: np.ndarray, seg_start: int, right_end: int) -> LineRead | None:
-        """Right-column line whose last advance ends exactly at ``right_end``."""
+    def box_edge_fits(self, sample: GridSample, e: int) -> bool:
+        """Statistical box-end proof for a left line whose padding column is ``e``.
+
+        The strict test needs the column after the box to be brighter or darker than any
+        box pixel can be, which a mid-tone scene (a wall, a path) never is. Here the whole
+        line-height column pair is compared: column ``e`` (box padding, no text) must be the
+        box blended over the scene seen in column ``e + 1`` (``in = a * box + (1 - a) * out``
+        per channel, within ``edge_fit_tolerance``), and clearly different from it (at least
+        ``edge_min_step``). An occluder that hides trailing text and happens to continue the
+        box this way would need the scene's own colour and to start exactly at a glyph edge.
+        """
+        lay = self.layout
+        crop = sample.crop
+        s = sample.scale
+        if crop.ndim != 3 or self.band_above is None:
+            return False
+        # rows: the box's top unit row (above the text) and the 8 text rows
+        band = np.concatenate([self.band_above, crop], axis=0)
+        c0, c1, c2 = e * s, (e + 1) * s, (e + 2) * s
+        if c2 > band.shape[1]:
+            return False
+        inside = band[:, c0:c1].reshape(-1, 3).astype(np.float32).mean(axis=0)
+        outside = band[:, c1:c2].reshape(-1, 3).astype(np.float32).mean(axis=0)
+        r, g, b, a = argb_to_rgba(lay.box_argb)
+        box_bgr = np.array([b, g, r], dtype=np.float32)
+        predicted = a * box_bgr + (1.0 - a) * outside
+        fit = float(np.abs(inside - predicted).max())
+        step = float(np.abs(inside - outside).max())
+        return fit <= lay.edge_fit_tolerance and step >= lay.edge_min_step and step >= fit + lay.edge_min_step
+
+    def _dim_window(self, sample: GridSample, e: int) -> tuple[int, int, int] | None:
+        """``(y, c1, k)``: band row, end column (exclusive) and width of the window after padding column ``e``."""
+        s = sample.scale
+        y = sample.y0 // s
+        k = self.reader.decoder(None).max_advance
+        c1 = e + 1 + k
+        return (y, c1, k) if y >= 1 else None
+
+    def widget_free(self, sample: GridSample, e: int) -> bool:
+        """Under a menu's dim: the box padding column ``e`` and one glyph advance beyond it are not
+        covered by anything drawn after the dim (a widget), judged on the captured pixels."""
+        proof = self.dim_proof
+        win = self._dim_window(sample, e)
+        if proof is None or win is None:
+            return False
+        y, c1, _ = win
+        s = sample.scale
+        y0, y1 = (y - 1) * s, (y + 8) * s
+        x0, x1 = e * s, min(c1 * s, proof.raw.shape[1])
+        band = proof.raw[y0:y1, x0:x1]
+        if band.shape[0] != y1 - y0 or band.shape[1] < 2 * s:
+            return False
+        ok = dim_consistent(band, proof.layout, full_height=proof.raw.shape[0], row0=y0)
+        return bool(ok.mean() >= proof.layout.present_min)
+
+    def end_clear_under_dim(self, sample: GridSample, e: int) -> bool:
+        """End proof under a menu's dim (:class:`DimEndProof`) for a left line whose padding column is
+        ``e`` when the scene beyond the box shows no edge: one glyph advance beyond the box is ink-free
+        and widget-free (checked by the caller), and lies where no HUD element can cover F3."""
+        proof = self.dim_proof
+        win = self._dim_window(sample, e)
+        if proof is None or win is None:
+            return False
+        y, c1, _ = win
+        if c1 > proof.max_x or y + 8 > proof.max_y or c1 > len(sample.codes):
+            return False
+        return not sample.codes[e + 1 : c1].any()
+
+    def _right(self, sample: GridSample, maybe_out: "_BandOut | np.ndarray", seg_start: int, right_end: int) -> LineRead | None:
+        """Right-column line whose last advance ends exactly at ``right_end``.
+
+        When the segment also holds other ink (bright scenery left of the box, or the band's
+        left-column line a few blank columns away), every word start whose suffix decodes
+        exactly to ``right_end`` is a candidate if the ink before it is excused: outside any
+        box, or exactly one left-column line anchored at ``left_x`` whose box ends before
+        this line's box starts. Several candidates are reported as alternatives (not exact
+        enough for numbers).
+        """
         dec = self.reader.decoder(None)
         c0 = max(0, seg_start - dec.max_leading_blank)
         line = self.reader.decode_span(sample, c0, right_end + 1, mode=InkMode.MIN, approximate=False, stats=False)
         if line.text is not None and line.end_col == right_end:
             return line
-        # bright scenery just left of the box: try word starts, excusing ink outside any box
         sub = sample.codes[c0 : right_end + 1]
         ink_idx = np.flatnonzero(sub)
+        x = self.layout.left_x
+        cands: list[tuple[str, int, int]] = []
         for st in range(1, len(sub)):
             if sub[st - 1] != 0 or (sub[st] == 0 and dec.max_leading_blank == 0):
                 continue
             before = ink_idx[ink_idx < st - 1]
             if before.size and not maybe_out[c0 + before].all():
-                continue
+                # a left-column line just before this box: all its ink decodes from left_x
+                a = c0 + st  # absolute start of the candidate
+                if c0 + int(before[0]) < x or a - 2 <= x:
+                    continue
+                left = dec.exact(sample.codes[x : a - 1], [0])
+                if not left or any(x + e > a - 2 for _, _, e in left):
+                    continue
             found = dec.exact(sub[st:], [0])
             if len(found) >= 1 and found[0][2] == len(sub) - st - 1 and found[0][1] == 0:
                 texts = [t for t, _, e in found if e == found[0][2]]
-                decoded = Decoded(text=texts[0], confidence=1.0 if len(texts) == 1 else 0.5, exact=True, alternatives=tuple(texts[1:]), start=0, end=found[0][2])
-                return self.reader.to_line(sample, decoded, InkMode.MIN, offset_col=c0 + st, stats=False)
-        return None
+                cands.extend((t, st, found[0][2]) for t in texts)
+        if not cands:
+            return None
+        texts = sorted({t for t, _, _ in cands})
+        _, st, e = cands[0]
+        decoded = Decoded(text=cands[0][0], confidence=1.0 if len(texts) == 1 else 0.5, exact=True, alternatives=tuple(t for t in texts if t != cands[0][0]), start=0, end=e)
+        return self.reader.to_line(sample, decoded, InkMode.MIN, offset_col=c0 + st, stats=False)
 
-    def read(self, pixels: np.ndarray, scale: int, *, approximate: bool = False) -> F3Lines:
+    def read(self, pixels: np.ndarray, scale: int, *, approximate: bool = False, dim_proof: DimEndProof | None = None) -> F3Lines:
+        """Decode the F3 bands of ``pixels`` (the game image) at ``scale``.
+
+        ``dim_proof`` (reading an undimmed menu frame) enables :meth:`end_clear_under_dim`.
+        """
+        self.dim_proof = dim_proof
+        try:
+            return self._read(pixels, scale)
+        finally:
+            self.dim_proof = None
+
+    def _read(self, pixels: np.ndarray, scale: int) -> F3Lines:
         lay = self.layout
         h, w = pixels.shape[:2]
         sw, _ = scaled_size(w, h, scale)
@@ -203,11 +393,20 @@ class F3Reader:
             return out
         y_end = (lay.top_y + (n_bands - 1) * lay.line_pitch + 8) * s
         region = pixels[:y_end, : sw * s]
-        if region.shape[1] < sw * s:
-            region = np.pad(region, ((0, 0), (0, sw * s - region.shape[1]), (0, 0)))
-        ink = reduce_channels(region, InkMode.MIN) >= lay.ink_threshold
-        brightest = reduce_channels(region, InkMode.MAX)
+        # one MIN reduction serves the ink test and the box-floor test; MAX is needed only on
+        # each band's box-top row. A partial last GUI column is padded on the reduced planes
+        # (black: "outside any box"), not on the colour image (large Retina frames).
         darkest = reduce_channels(region, InkMode.MIN)
+        pad = sw * s - region.shape[1]
+        if pad > 0:
+            darkest = np.pad(darkest, ((0, 0), (0, pad)))
+        ink = darkest >= lay.ink_threshold
+        # ink pixels per GUI block for every band at once (one box filter, sampled on the block grid)
+        if s > 1:
+            box = cv2.boxFilter(ink.view(np.uint8), cv2.CV_16U, (s, s), anchor=(0, 0), normalize=False, borderType=cv2.BORDER_CONSTANT)
+            counts = box[::s, ::s][:, :sw]
+        else:
+            counts = ink.view(np.uint8)
         ceiling = box_ceiling(lay)
         floor = box_floor(lay)
         dec = self.reader.decoder(None)
@@ -219,8 +418,10 @@ class F3Reader:
         for i in range(n_bands):
             y = lay.top_y + i * lay.line_pitch
             rows = ink[y * s : (y + 8) * s]
-            bits = rows.reshape(8, s, sw, s).sum(axis=(1, 3), dtype=np.int32) >= need
-            top = brightest[max(0, (y - 1) * s) : y * s]
+            bits = counts[y : y + 8] >= need
+            top = reduce_channels(region[max(0, (y - 1) * s) : y * s], InkMode.MAX)
+            if pad > 0:
+                top = np.pad(top, ((0, 0), (0, pad)))
             top_dark = darkest[max(0, (y - 1) * s) : y * s]
             # mean over the block: robust to capture noise on box pixels near the ceiling / floor
             if top.shape[0]:
@@ -230,22 +431,27 @@ class F3Reader:
             codes = np.packbits(bits.astype(np.uint8), axis=0, bitorder="little")[0]
             out_col[full_cols:] = True  # a partially visible last column never carries F3 text
             codes[out_col] = 0
+            # crop: the unpadded colour band (ink statistics, which F3 reads skip, and the box-edge fit)
             sample = GridSample(codes, 0, y * s, s, lay.ink_threshold, rows, region[y * s : (y + 8) * s])
+            self.band_above = region[max(0, (y - 1) * s) : y * s] if y >= 1 else None
             # sensitive "maybe outside a box" test (any pixel above the ceiling), used only to
             # excuse leftover ink when a line is cut short of adjacent scenery
             if top.shape[0]:
-                maybe_out = (top.reshape(top.shape[0], sw, s).max(axis=(0, 2)) > ceiling) | (top_dark.reshape(top.shape[0], sw, s).min(axis=(0, 2)) < floor)
+                top_out = (top.reshape(top.shape[0], sw, s).max(axis=(0, 2)) > ceiling) | (top_dark.reshape(top.shape[0], sw, s).min(axis=(0, 2)) < floor)
             else:
-                maybe_out = np.zeros(sw, dtype=bool)
+                top_out = np.zeros(sw, dtype=bool)
+            maybe_out = _BandOut(top_out, region, darkest, y, s, sw, pad, ceiling, floor, text_band(lay))
             segs = segments(codes, lay.segment_gap)
             left: LineRead | None = None
             right: LineRead | None = None
             verified = False
             for s0, e0 in segs:
-                if left is None and s0 <= lay.left_x + lead + tol and e0 > lay.left_x:  # scenery may touch the box's left edge
-                    left, verified = self._left(sample, maybe_out, out_col, e0, sw)
                 if right is None and right_end - 1 - tol <= e0:  # scenery may touch the box's right edge
                     right = self._right(sample, maybe_out, s0, right_end)
+            for s0, e0 in segs:
+                if left is None and s0 <= lay.left_x + lead + tol and e0 > lay.left_x:  # scenery may touch the box's left edge
+                    rs = right.start_col if right is not None and right.exact and not right.alternatives and right.start_col > s0 else None
+                    left, verified = self._left(sample, maybe_out, out_col, e0, sw, rs)
             out.left.append(left)
             out.left_end_verified.append(verified)
             out.right.append(right)
@@ -303,6 +509,7 @@ class F3Parse:
     game_version: str | None = None
     problems: tuple[str, ...] = ()
     position_corroborated: bool = False
+    dimmed: bool = False  # read through a menu's dim (the world is paused or a screen is open)
 
     @property
     def refused(self) -> bool:
@@ -664,13 +871,41 @@ class F3Source(OverlaySource):
     def __init__(self, ctx: OverlayContext) -> None:
         super().__init__(ctx)
         self.f3_reader = F3Reader(ctx.reader, ctx.layout.f3)
+        self.last_lines: F3Lines | None = None  # the bands decoded by the last parse (diagnostics)
 
-    def parse_frame(self, frame: Frame | np.ndarray) -> F3Parse:
-        px = self.ctx.game_pixels(frame)
-        scale = self.ctx.scale_for(frame)
-        lines = self.f3_reader.read(px, scale)
+    def _parse_pixels(self, px: np.ndarray, scale: int, dim_proof: DimEndProof | None = None) -> F3Parse:
+        lines = self.f3_reader.read(px, scale, dim_proof=dim_proof)
+        self.last_lines = lines
         cal = self.ctx.calibration
         return parse_f3(lines.left_text_lines(), lines.right_text_lines(), limits=cal.limits, policy=cal.policy, layout=cal.layout.f3, lexicon=self.ctx.lexicon)
+
+    def parse_frame(self, frame: Frame | np.ndarray) -> F3Parse:
+        """Parse one frame. When nothing is recognised: re-measure the geometry (the GUI scale
+        may have changed) and, if a menu's dim covers the screen, read through it."""
+        geo = self.ctx.geometry_for(frame)
+        px = self.ctx.game_pixels(frame)
+        res = self._parse_pixels(px, geo.scale)
+        if res.visible:
+            return res
+        new = self.ctx.reprobe(frame)
+        if new is not None:
+            geo, px = new, self.ctx.game_pixels(frame)
+            res = self._parse_pixels(px, geo.scale)
+            if res.visible:
+                return res
+        und = self.ctx.undimmed_pixels(frame) if self.ctx.is_dimmed(frame) else None
+        if und is not None:
+            dimmed = self._parse_pixels(und, geo.scale, self._dim_proof(frame, geo.scale))
+            if dimmed.visible:
+                return replace(dimmed, dimmed=True, problems=dimmed.problems + ("read through the menu dim (game paused or a screen is open)",))
+        return res
+
+    def _dim_proof(self, frame: Frame | np.ndarray, scale: int) -> DimEndProof:
+        raw = self.ctx.game_pixels(frame)
+        lay = self.ctx.layout
+        sw, sh = scaled_size(raw.shape[1], raw.shape[0], scale)
+        chat_top = sh - lay.chat.bottom - (lay.chat.max_lines - 1) * lay.chat.line_pitch - 1
+        return DimEndProof(raw, lay.pause_dim, max_x=sw // 2 - lay.bossbar.bar_width // 2, max_y=chat_top)
 
     def read_frame(self, frame: Frame, stamp: Stamp) -> Reading[F3Readout]:
         res = self.parse_frame(frame)

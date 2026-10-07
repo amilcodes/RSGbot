@@ -2,14 +2,14 @@
 
 Owner paths: `rsg/arbiter/`, `tests/arbiter/`, this file. Depends on `rsg.core` only. It imports no supervisor, strategist, runner, body, gates or worldmodel code.
 
-Tests: `.venv/bin/pytest tests/arbiter -q` gives 164 passed and 1 skipped. The skipped test is the live-Jev `untested_integration` test, which runs only when `RSG_LIVE_JEV` and `TYPESAFE_API_KEY` are set. The core suite stays green.
+Tests: `.venv/bin/pytest tests/arbiter -q` gives 204 passed and 1 skipped (40 of them in `test_llm_arbiter.py`, all offline with a fake provider). The skipped test is the live-Jev `untested_integration` test, which runs only when `RSG_LIVE_JEV` and `TYPESAFE_API_KEY` are set. The core suite stays green.
 
 ## What is here
 
 | File | Contents |
 |---|---|
 | `base.py` | `BaseArbiter` (the one decision template), `CallBuilder` + `CallPolicy` (offered option to `SkillCall`), parameter fillers (`ParamFiller`, `DEFAULT_FILLERS`, objective-scoped), `FailureCooldown`, `ArbiterStats`, `RecentChoice`, `DecisionDraft`, the events `ArbiterInvalidAnswer` (`arbiter.invalid_answer`) and `ArbiterUnavailable` (`arbiter.unavailable`), and `MOTOR_BASE_NAMESPACES` |
-| `coded.py` | `CodedScheduler` (default) with `screen()` (the shared safety-first pre-filter, result `Screened`), `CodedSchedulerConfig`, `SafetyRule`, `DEFAULT_SAFETY_RULES`, `SAFETY_TRIGGERS`, `CodedTier`, `COMBAT_TAGS` |
+| `coded.py` | `CodedScheduler` (the fallback of the LLM picker and the coded comparison arm; `models.arbiter: llm` is the default since 2026-10-06) with `screen()` (the shared safety-first pre-filter, result `Screened`), `CodedSchedulerConfig`, `SafetyRule`, `DEFAULT_SAFETY_RULES`, `SAFETY_TRIGGERS`, `CodedTier`, `COMBAT_TAGS` |
 | `random_arbiter.py` | `RandomArbiter(seed)` (the ablation baseline) and `seed_from_run_id` |
 | `decision_model.py` | `DecisionModelArbiter` (the shared Jev-style logic), `DecisionModelConfig`, and the `probe()` health check |
 | `jev.py` | `JevArbiter` (`@placeholder`, `@untested`): TypeSafe hosted Jev, called directly or through OpenRouter. Also `jev_availability` and `decision_timeout_s` |
@@ -17,6 +17,7 @@ Tests: `.venv/bin/pytest tests/arbiter -q` gives 164 passed and 1 skipped. The s
 | `wire.py` | The decision wire format: `ChoiceQuestion`, `build_request_body`, `detect_dialect`, `resolve_endpoint`, `parse_choice_answer`, `DecisionClient` (httpx, `@untested`), and the errors `DecisionTransportError`, `MalformedResponse` and `InvalidChoice` |
 | `text_state.py` | `TextStateRenderer`, `TextState`, `TextStateConfig`, `RULES_TEXT`, `QUESTION_INSTRUCTIONS`, `quote_game_text` |
 | `catalog.py` | Safety-skill names taken from core data (the alarm reflexes, invariant actions and survival fallbacks), and `HEALING_OR_SHELTER_SKILLS` (the narrower policy set that may answer low health and is exempt from the health abort) |
+| `llm_arbiter.py` | `LlmArbiter` (`models.arbiter: llm`): any `rsg.llm` client picks one gated option per decision in the pause tier, coded screen first, coded scheduler as the fallback. Also `LlmArbiterConfig`, `Cadence`, `ConsultOutcome`, the decision-log event `LlmArbiterDecision` (`arbiter.llm_decision`), `parse_answer`, `answer_schema`, provider resolution (`resolve_llm_client`, `register_llm_provider`) and `llm_arbiter_availability` |
 | `factory.py` | `build_arbiter(kind, settings, ruleset, bus, **kw)`, `arbiter_kind`, `arbiter_availability` |
 | `testing.py` | Test builders: `offer`, `option_set`, `arbiter_view`, `directive`, `stub_spec`, `registry`, `MockDecisionServer` (an httpx `MockTransport` handler). The eval ablations may use them. |
 
@@ -151,6 +152,30 @@ Request (identical for every dialect):
 * **Budget.** `max_chars` defaults to 6,000. Lines are trimmed in this order: PLACES, RECENT, MILESTONES, INVENTORY, DIRECTIVE, OPTIONS, then NOW down to its first six lines. RULES and GOAL are never trimmed. There are also per-section item caps.
 * `RULES_TEXT` and `QUESTION_INSTRUCTIONS` pass `lint_text_against_rejected_claims` (tested).
 
+## LLM arbiter (`llm_arbiter.py`)
+
+Selected with `models.arbiter: llm`; configured under `models.llm_arbiter` (`provider`, `model`, `effort`, `timeout_s`, `consult_on`, `ambiguity_margin`, `allow_realtime`). See docs/ENABLING.md#llm-arbiter.
+
+* **Provider-agnostic.** It builds a plain `rsg.llm.base.LlmRequest` (system text, context blocks, a JSON answer schema, no tools) and reads `LlmResponse.text`. The client comes from `build_arbiter(..., llm_client=...)`, a `llm_client_factory`, a provider registered with `register_llm_provider(name, factory)`, or the built-ins `anthropic`, `openai` and `claude_code` (lazily imported; `models.llm_arbiter.model` / `effort` override the provider's model and effort on a copy of the settings, so the strategist's settings are untouched; `claude_code` gets one attempt bounded by `timeout_s`, because the coded scheduler is the retry). The provider defaults to `models.strategist_provider`. `none` or an unknown name raises `NotConfigured("arbiter.llm")`.
+* **Decision flow.** (1) `CodedScheduler.screen`: forced and safety picks are code's, with no model call; fights below the retreat threshold, cooled-down and idle options leave the pool. (2) The coded scheduler's own pick (`decide_sync`) is computed: it is the cadence reference and the fallback. (3) `motor.*`/`reflex.*` are never put to the model; no eligible option, or one, means the coded pick. (4) Cadence. (5) The model is asked; the answer is validated; a valid choice gets the shared call building and the pre-fight swap.
+* **Prompt (stable first).** System: `RULES_TEXT` + `ANSWER_PROTOCOL`. Blocks: `GOAL`, `PHASE_CARD` (the cache breakpoint; injected as `phase_card=lambda phase: deck.card(phase)` because the arbiter may not import `rsg.knowledge`; without it the block says so), then the existing text-state sections `PHASE`, `MILESTONES`, `PLACES`, `DIRECTIVE`, `INVENTORY`, then `OPTIONS` (eligible options only, keys `a0..aN`, summary, skill id, params, directive / planner / safety flags, and an "information action" label for offered skills matching `info_skills`), `RECENT`, `NOW`, and `QUESTION` (instructions, why the model is consulted, the coded default). Game text and planner text keep their JSON-quoted data lines.
+* **Strict answers.** `{"choice": "aK", "rationale": "..."}`. A bare object, a fenced ```json block or the outermost `{...}` of prose is accepted; the choice is only stripped, never repaired (a skill name or an index is invalid). Answers over `max_answer_chars` (4,000) are not searched.
+* **Fallback, logged, never executed.** Invalid and unparseable answers publish `ArbiterInvalidAnswer` (label `llm`); refusals, truncation, provider errors and timeouts (`asyncio.wait_for(timeout_s)`) are logged. In every case the coded pick is issued with `tier=coded_fallback` and the reason in the rationale. The decision status stays OK, so the executive's own fallback is not needed. After `backoff_after_failures` (3) consecutive provider failures the next `backoff_decisions` (5) decisions skip the model (`skipped_backoff`). Health is DEGRADED while failures are counted.
+* **Cadence** (`consult_on`, any combination): `every`; `ambiguous` (the coded pick came from `phase_default` and the runner-up's score is within `ambiguity_margin`, or scores are unknown; directive-driven picks are never ambiguous); `after_failure` (the first discretionary decision after an outcome FAILED / UNVERIFIED / UNAVAILABLE); `alarm` (the first discretionary decision after `AlarmRaised` or `InvariantViolated` on the bus, or `note_alarm(name)`). A skipped decision issues the coded pick (`tier=coded`, `skipped_cadence`).
+* **Decision log.** Every decision publishes `LlmArbiterDecision` (`arbiter.llm_decision`): option set, view, phase, consulted, outcome (`accepted`, `invalid`, `unparseable`, `refused`, `timeout`, `provider_error`, `skipped_*`), triggers, provider, model, raw choice, the model's chosen skill, the coded pick, the issued skill, the model's one-line rationale (first line, at most 200 characters), latency and tokens. The last 256 are in `LlmArbiter.decision_log`; `outcomes` counts them. Accepted decisions carry `tier=llm` and the rationale in `ArbiterDecision.rationale`, and `model_id`. An optional `usage_meter` (`rsg.llm.usage.UsageMeter`) receives each round and call.
+* **Tier.** Built for the pause tier. In the realtime tier `LlmArbiter(...)`, `from_settings` and `build_arbiter("llm")` raise `NotConfigured` (config key `models.llm_arbiter.allow_realtime`) unless `allow_realtime` is set. The LLM channel is checked first (`PrivilegedChannelForbidden` for an evaluator).
+* **Latency.** Seconds per consulted decision. `Layer.ARBITER` latency is recorded as for every arbiter, so consulted decisions exceed the 500 ms alarm bound and publish `LatencyAlarm` (nothing consumes it today). In the pause tier this costs wall time, not IGT.
+
+### Wiring (runner)
+
+```python
+arbiter = build_arbiter("llm", settings, ruleset, bus,
+                        registry=skill_registry, facts=facts, monitor=latency_monitor,
+                        risk_policy=lambda: directive_gate.policy_in_force,
+                        phase_card=lambda phase: card_deck.card(phase) if phase in card_deck else None,
+                        usage_meter=usage_meter)          # optional; llm_client=... to inject a client
+```
+
 ## Deviations and decisions
 
 * **Forced options are inferred from the score.** `OfferedOption` does not carry its candidate source, so "forced" means a score of at least 50, which couples this module to `rsg.gates.OptionScoring.forced` (100). See core change request 1.
@@ -198,6 +223,7 @@ Every reviewer finding was accepted and fixed; none was rejected.
 * The real TypeSafe decisions path and its response envelope. The parser is tolerant, but the exact live shape was never observed here.
 * `OpenJevArbiter` against a real OpenJev, DJev-serve or DJEV server. That covers the default path `/api/evaluate`, whether the server needs `model`, and its probability format.
 * The realtime-tier latency behaviour of hosted Jev (70-500 ms against the 500 ms alarm bound).
+* `LlmArbiter` live: one smoke decision on 2026-10-06 through `claude_code` (claude-opus-5-5, effort low, the user's Max login) returned a valid choice in 3.1 s wall (2,280 input and 101 output tokens), picking the directive's log objective over the coded scheduler's higher-scored stone option. Not yet exercised: the `anthropic` / `openai` providers live, a whole run's worth of decisions against the plan's rate limits, and the executive loop with real pauses.
 * Integration with the supervisor executive (M16), which will call `choose` and `record_outcome` and fall back to `CodedScheduler`, and with the eval ablations (M19), which will read `stats()`.
 
 ## Core change requests
@@ -237,3 +263,55 @@ Every reviewer finding was accepted and fixed; none was rejected.
    """Gate tags that mean a fight (pre-fight rules, no fight below the retreat threshold)."""
    ```
    `rsg.gates.signals` and `rsg.arbiter.coded` would both re-export it. Until then `tests/arbiter/test_coded.py::test_combat_tags_match_the_gates_definition` keeps the copies equal.
+6. **An `llm` arbiter kind** (`rsg/core/arbiter.py`), so LLM decisions are not reported under another kind:
+   ```python
+   class ArbiterKind(StrEnum):
+       ...
+       LLM = "llm"   # general LLM skill picker (rsg.arbiter.llm_arbiter), pause tier
+   ```
+   `rsg/supervisor/executive.py` needs no change (`FAST_ARBITERS` stays coded + random, so the world is paused for LLM decisions). Until this lands, `LlmArbiter.kind` is `ArbiterKind.JEV_HOSTED` (the slow hosted kind, so the executive pauses the world for it), and the decisions are told apart by `model_id`, `tier=llm` in the rationale and the label `llm` in `ArbiterDecided`, `ArbiterInvalidAnswer` and `ArbiterUnavailable` (`BaseArbiter.label`). `ArbiterStats.arbiter` also shows `jev_hosted`. The code picks up `ArbiterKind.LLM` automatically once it exists (`getattr(ArbiterKind, "LLM", ArbiterKind.JEV_HOSTED)`), and `build_arbiter` routes `"llm"` before `arbiter_kind`.
+7. **Information actions for decision models** (`rsg/core/arbiter.py`, `rsg/core/gates.py`, `rsg/core/events.py`). Today an arbiter can only return one offered option. Neither `OptionSet` nor `ArbiterDecision` lets a model ask to look behind, check its six or get a fresh keyframe before choosing, and the arbiter must not invent such calls. Proposed contract:
+   ```python
+   # rsg/core/arbiter.py
+   class InfoAction(StrEnum):
+       LOOK_BACK = "look_back"                # turn 180 deg, capture, turn back (motor primitive, pause tier: step_then_pause)
+       CHECK_SIX = "check_six"                # glance left/right/behind, capture each, restore facing
+       REQUEST_KEYFRAME = "request_keyframe"  # attach the latest frame to the next consultation (needs an image-capable provider)
+
+   class ArbiterStatus(StrEnum):
+       ...
+       INFO = "info"                          # no skill call; run the info action, then ask again
+
+   class ArbiterDecision(BaseModel):
+       ...
+       info_request: InfoAction | None = None # set iff status is INFO
+
+   # rsg/core/gates.py
+   class OptionSet(BaseModel):
+       ...
+       info_actions: tuple[InfoAction, ...] = ()   # what the executive will honour for this set (empty: none)
+   ```
+   The executive would run an allowed info action under a SUPERVISOR lease (budget: at most 2 per option set), publish `InfoActionDone(action, view_seq_after)`, refresh the view and call `choose` again with the same option set id; `validate_decision` would accept INFO only when `info_request in options.info_actions`. `request_keyframe` also needs an image block in `rsg.llm.base` (`ContextBlock` with `image_png: bytes | None`). Until then `LlmArbiter` only labels offered skills whose names match `LlmArbiterConfig.info_skills` (`*.look_back`, `*.check_six`, `*.request_keyframe`, `*.look_around*`, `*.scan_surroundings`) as information actions in the prompt; no skill with such a name is registered today.
+
+
+## Claude as the default skill picker (2026-10-06)
+
+`models.arbiter: llm` is the default (`claude-sonnet-5-5` through the claude_code provider,
+`consult_on: [every]`; `models.llm_arbiter.model: claude-opus-5-5` for the strongest picks). The
+coded scheduler screens first (forced and safety picks), is the reference pick shown to the model
+and decides on any model error, timeout or usage limit.
+
+* **Grounded in the screen** (`vision_input.py`): `GameFrameKeeper` (a perception-pump check the
+  runner installs) keeps the newest in-game frame, never a pause or GUI screen; `LlmArbiter` attaches
+  it, downscaled to `vision.frame_width` (`encode_frame`, JPEG by default), as `LlmRequest.images[0]`
+  (after the cached prefix) and adds a SCREEN block with the vision spotter's latest targets
+  (`targets_text`, from `context_extras["vision_spotter"].latest_targets()`). Frames older than
+  `FrameImageConfig.max_age_s` are not sent. A provider that refuses an image request is asked
+  text-only from then on (`images_refused`).
+* **Usage limit**: `ConsultOutcome.USAGE_LIMIT` trips the shared `rsg.llm.limits.UsageLimitLatch`;
+  every later decision is `skipped_usage_limit` (coded, no model call). A bare "rate limited" error
+  stays an ordinary provider error (backoff).
+* **Call log**: every consulted decision also publishes `rsg.llm.calllog.ModelCallRecord`
+  (`llm.model_call`, role `arbiter`) with model, latency, tokens, images, choice and rationale.
+* `resolve_llm_client` ignores a `claude-*` picker model for a non-Claude provider (openai).
+* Tests: `tests/arbiter/test_llm_arbiter_vision.py` (frame, spotter, image refusal, call log, latch, frame keeper).

@@ -20,6 +20,7 @@ from rsg.motor.sense import Snapshot
 from rsg.skills.survival.common import read_inventory
 
 from .base import EndgameRun, SkillFailure
+from .memory import memory_for
 from .signals import entries
 
 ENDER_EYE = "minecraft:ender_eye"
@@ -32,6 +33,7 @@ BOW = "minecraft:bow"
 ARROW = "minecraft:arrow"
 SNOWBALL = "minecraft:snowball"
 OBSIDIAN = "minecraft:obsidian"
+PICKAXES = ("minecraft:netherite_pickaxe", "minecraft:diamond_pickaxe", "minecraft:iron_pickaxe", "minecraft:stone_pickaxe", "minecraft:golden_pickaxe", "minecraft:wooden_pickaxe")
 AXES = ("minecraft:netherite_axe", "minecraft:diamond_axe", "minecraft:iron_axe", "minecraft:stone_axe", "minecraft:golden_axe", "minecraft:wooden_axe")
 
 
@@ -112,6 +114,27 @@ def throw_entries(run: EndgameRun) -> list[CoordEntry]:
     return sorted(es, key=lambda e: (e.stamp.tick if e.stamp.tick is not None else -1, e.stamp.wall))
 
 
+EXCLUDED_CHUNK_ATTR = "stronghold_excluded_chunk"
+
+
+def excluded_chunks(run: EndgameRun) -> set[tuple[int, int]]:
+    """Chunks dug to bedrock without stone bricks this run: the run memory, plus ``WAYPOINT``
+    entries carrying ``stronghold_excluded_chunk`` (a later process still knows them)."""
+    out = set(memory_for(run).excluded_chunks)
+    for e in entries(run.view, CoordKind.WAYPOINT, Dimension.OVERWORLD):
+        c = e.attrs.get(EXCLUDED_CHUNK_ATTR)
+        if isinstance(c, (list, tuple)) and len(c) == 2:
+            out.add((int(c[0]), int(c[1])))
+    return out
+
+
+def exclude_chunk(run: EndgameRun, snap: Snapshot, chunk: tuple[int, int]) -> None:
+    """Record ``chunk`` as dug to bedrock without stone bricks (memory and the coordinate book)."""
+    memory_for(run).excluded_chunks.add(chunk)
+    off = run.efacts.eye_target_offset
+    propose(run, snap, CoordKind.WAYPOINT, Vec3(chunk[0] * 16 + off[0], 0.0, chunk[1] * 16 + off[1]), {EXCLUDED_CHUNK_ATTR: [chunk[0], chunk[1]]})
+
+
 def add_evidence(run: EndgameRun, *ev: Evidence | None) -> None:
     run.add_evidence(ev)
 
@@ -144,9 +167,13 @@ __all__ = [
     "ENDER_EYE",
     "ENDER_PEARL",
     "OBSIDIAN",
+    "PICKAXES",
     "SNOWBALL",
     "WATER_BUCKET",
+    "EXCLUDED_CHUNK_ATTR",
     "detection_position",
+    "exclude_chunk",
+    "excluded_chunks",
     "eat_if_needed",
     "first_held",
     "first_owned",

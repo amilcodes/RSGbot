@@ -91,8 +91,9 @@ def test_store_refuses_foreign_records(tmp_path: Path) -> None:
         store.load(prof)
 
 
-def test_machine_id(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_machine_id(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.delenv(MACHINE_ID_ENV, raising=False)
+    monkeypatch.setenv("RSG_MACHINE_ID_FILE", str(tmp_path / "machine_id"))
     a = default_machine_id()
     assert a.startswith("m-") and a == default_machine_id()
     monkeypatch.setenv(MACHINE_ID_ENV, "rig-7")
@@ -100,6 +101,22 @@ def test_machine_id(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(MACHINE_ID_ENV, "bad id!")
     with pytest.raises(ValueError):
         default_machine_id()
+
+
+def test_machine_id_survives_a_reboot(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """2026-10-07 13:03 reboot: uuid.getnode() returned a new (per-boot) MAC, the hashed id changed
+    and every aim-gain / layout record was orphaned. The first id is kept in a file and reused."""
+    import uuid
+
+    monkeypatch.delenv(MACHINE_ID_ENV, raising=False)
+    monkeypatch.setenv("RSG_MACHINE_ID_FILE", str(tmp_path / "state" / "machine_id"))
+    monkeypatch.setattr(uuid, "getnode", lambda: 0x43F02F28A97D)
+    before = default_machine_id()
+    assert (tmp_path / "state" / "machine_id").read_text().strip() == before
+    monkeypatch.setattr(uuid, "getnode", lambda: 0xDA539A21DA84)  # after the reboot
+    assert default_machine_id() == before
+    (tmp_path / "state" / "machine_id").write_text("bad id!\n")
+    assert default_machine_id().startswith("m-")  # an unsafe kept value is ignored and replaced
 
 
 def test_store_from_settings(tmp_path: Path) -> None:

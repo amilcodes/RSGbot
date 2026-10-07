@@ -25,6 +25,7 @@ from .rules import SIM_FACTS_PATH, SimRules, load_sim_facts
 from .scenarios import SCENARIOS, Scenario, build_scenario, list_scenarios, parse_scenario_ref
 from .seedprofile import NetherPlanner, SeedProfile
 from .sources import SIM_CHANNELS
+from .threat_scenarios import THREAT_SCENARIOS, ThreatMonitor  # registers the threat scenarios in SCENARIOS
 from .truth import SimTruthView
 from .views import SimViews
 from .world import SimConfig, SimWorld
@@ -51,6 +52,8 @@ __all__ = [
     "SimTruthView",
     "SimViews",
     "SimWorld",
+    "THREAT_SCENARIOS",
+    "ThreatMonitor",
     "align_clock",
     "build_scenario",
     "build_sim_body",

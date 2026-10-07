@@ -17,7 +17,7 @@ alarms:
     status: recommendation
   - id: alarm.creeper_hiss
     title: Creeper fuse subtitle
-    trigger: {kind: subtitle, params: {key: subtitles.entity.creeper.primed}}
+    trigger: {kind: subtitle, params: {key: subtitles.entity.creeper.primed, events: [entity.creeper.primed], mob_class: creeper, threat_kind: explosive, severity: attack}}
     pause_tier_action: pause
     realtime_tier_action: reflex.creeper_evade
     source_url: "https://minecraft.wiki/w/Creeper"
@@ -25,14 +25,14 @@ alarms:
     notes: "Evade = shield toward it, one block between at foot level, or walk 7+ blocks away."
   - id: alarm.blaze_shoots
     title: Blaze shooting subtitle
-    trigger: {kind: subtitle, params: {key: subtitles.entity.blaze.shoot}}
+    trigger: {kind: subtitle, params: {key: subtitles.entity.blaze.shoot, events: [entity.blaze.shoot], mob_class: blaze, threat_kind: ranged, severity: attack}}
     pause_tier_action: pause
     realtime_tier_action: reflex.break_line_of_sight
     source_url: "https://minecraft.wiki/w/Blaze"
     status: cited
   - id: alarm.ghast_shoots
     title: Ghast shooting subtitle
-    trigger: {kind: subtitle, params: {key: subtitles.entity.ghast.shoot}}
+    trigger: {kind: subtitle, params: {key: subtitles.entity.ghast.shoot, events: [entity.ghast.shoot, entity.ghast.warn], mob_class: ghast, threat_kind: ranged, severity: attack}}
     pause_tier_action: pause
     realtime_tier_action: reflex.break_line_of_sight
     source_url: "https://minecraft.wiki/w/Ghast"
@@ -75,12 +75,20 @@ alarms:
     status: recommendation
   - id: alarm.enderman_provoked
     title: Enderman provoked (scream subtitle or stare detection)
-    trigger: {kind: subtitle, params: {key: subtitles.entity.enderman.stare}}
+    trigger: {kind: subtitle, params: {key: subtitles.entity.enderman.stare, events: [entity.enderman.stare], mob_class: enderman, threat_kind: neutral_aggro, severity: attack}}
     pause_tier_action: pause
     realtime_tier_action: reflex.enderman_water_or_roof
     source_url: "https://minecraft.wiki/w/Enderman"
     status: untested
     notes: "Key to be confirmed against the jar's en_us.json by rsg.validation; the reflex is water at the feet (Overworld/End) or a 2-high roof."
+  - id: alarm.hit_taken
+    title: Health down by one mob hit or more (2+ HP within 1 s), the first warning of a mob that was not heard
+    trigger: {kind: health_drop, params: {hp: 2.0, window: 1.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Damage/Mobs"
+    status: recommendation
+    notes: "An Easy zombie hit is 2.5 HP once a second, under alarm.health_drop's 4 within 1 s: without this a mob behind the player lands hits before its first groan. The supervisor offers survival.threat_response."
   - id: alarm.dragon_breath
     title: Standing in dragon breath / fireball cloud
     trigger: {kind: detection, params: {cls_prefix: hazard.dragon_breath, blocks: 1}}
@@ -88,3 +96,306 @@ alarms:
     realtime_tier_action: reflex.breath_avoidance
     source_url: "https://minecraft.wiki/w/Ender_Dragon"
     status: recommendation
+
+  # ---------------------------------------------------------------------------------
+  # Hostile-mob subtitles (threat response). The first warning of a mob behind the player in a
+  # cave or the Nether is its sound: these alarms pause (pause tier) and the supervisor offers
+  # survival.threat_response, which turns step by step to localise the source (check six) and
+  # then walls off, seals in, breaks line of sight or fights by the decision table
+  # (docs/modules/skills_survival.md). Realtime tier: reflex.retreat_and_eat (the only reflex
+  # that backs away from any hostile detection), then threat_response for the next decision.
+  # params: key (language key, verified in the 1.16.1 jar's en_us.json with text unique among
+  # the subtitle keys), events (the sound events that show this subtitle, from the launcher's
+  # 1.16 asset index sounds.json eba408d9; the jar carries no sounds.json), mob_class,
+  # threat_kind, severity (attack: the mob is acting on the player; presence: it is near),
+  # directional (the subtitle arrow is meaningful), max_age_s (a line older than this is
+  # lingering, not new) and refire_s (IGT seconds before the same alarm fires again).
+  # Not alarms: the two drowned gurgles (shared text), 'Footsteps' (shared by 60 events),
+  # piglin and zombified-piglin ambient lines (neutral, constant in bastions), hurt/death
+  # lines (hit and kill evidence), and piglin brutes (1.16.2+).
+  # ---------------------------------------------------------------------------------
+  - id: alarm.hostile.skeleton_shoots
+    title: Skeleton (or stray) shooting subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.skeleton.shoot, events: [entity.skeleton.shoot], mob_class: skeleton, threat_kind: ranged, severity: attack, directional: true, max_age_s: 1.5, refire_s: 3.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Skeleton"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.drowned_throws
+    title: Drowned trident throw subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.drowned.shoot, events: [entity.drowned.shoot], mob_class: drowned, threat_kind: ranged, severity: attack, directional: true, max_age_s: 1.5, refire_s: 3.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Drowned"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.witch_throws
+    title: Witch potion throw subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.witch.throw, events: [entity.witch.throw], mob_class: witch, threat_kind: ranged_magic, severity: attack, directional: true, max_age_s: 1.5, refire_s: 3.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Witch"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.piglin_angry
+    title: Angry piglin subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.piglin.angry, events: [entity.piglin.angry], mob_class: piglin, threat_kind: neutral_aggro, severity: attack, directional: true, max_age_s: 1.5, refire_s: 3.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Piglin"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.zombified_piglin_angry
+    title: Angry zombified piglin subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.zombified_piglin.angry, events: [entity.zombified_piglin.angry], mob_class: zombified_piglin, threat_kind: neutral_aggro, severity: attack, directional: true, max_age_s: 1.5, refire_s: 3.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Zombified_Piglin"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.hoglin_angry
+    title: Angry hoglin subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.hoglin.angry, events: [entity.hoglin.angry], mob_class: hoglin, threat_kind: melee_launch, severity: attack, directional: true, max_age_s: 1.5, refire_s: 3.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Hoglin"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.hoglin_attacks
+    title: Hoglin attack subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.hoglin.attack, events: [entity.hoglin.attack], mob_class: hoglin, threat_kind: melee_launch, severity: attack, directional: true, max_age_s: 1.5, refire_s: 3.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Hoglin"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.zoglin_angry
+    title: Angry zoglin subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.zoglin.angry, events: [entity.zoglin.angry], mob_class: zoglin, threat_kind: melee_launch, severity: attack, directional: true, max_age_s: 1.5, refire_s: 3.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Zoglin"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.zombie_groans
+    title: Zombie ambient subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.zombie.ambient, events: [entity.zombie.ambient], mob_class: zombie, threat_kind: melee, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Zombie"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.husk_groans
+    title: Husk ambient subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.husk.ambient, events: [entity.husk.ambient], mob_class: husk, threat_kind: melee, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Husk"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.zombie_villager_groans
+    title: Zombie villager ambient subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.zombie_villager.ambient, events: [entity.zombie_villager.ambient], mob_class: zombie_villager, threat_kind: melee, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Zombie_Villager"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.drowned_steps
+    title: Drowned footstep subtitle (on land)
+    trigger: {kind: subtitle, params: {key: subtitles.entity.drowned.step, events: [entity.drowned.step], mob_class: drowned, threat_kind: melee, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Drowned"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.skeleton_rattles
+    title: Skeleton ambient subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.skeleton.ambient, events: [entity.skeleton.ambient], mob_class: skeleton, threat_kind: ranged, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Skeleton"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.stray_rattles
+    title: Stray ambient subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.stray.ambient, events: [entity.stray.ambient], mob_class: stray, threat_kind: ranged, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Stray"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.spider_hisses
+    title: Spider (and cave spider) ambient subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.spider.ambient, events: [entity.spider.ambient], mob_class: spider, threat_kind: melee_climber, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Spider"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.witch_giggles
+    title: Witch ambient subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.witch.ambient, events: [entity.witch.ambient], mob_class: witch, threat_kind: ranged_magic, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Witch"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.wither_skeleton_rattles
+    title: Wither skeleton ambient subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.wither_skeleton.ambient, events: [entity.wither_skeleton.ambient], mob_class: wither_skeleton, threat_kind: melee_wither, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Wither_Skeleton"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.magma_cube_squishes
+    title: Magma cube jump / landing subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.magma_cube.squish, events: [entity.magma_cube.jump, entity.magma_cube.squish, entity.magma_cube.squish_small], mob_class: magma_cube, threat_kind: contact, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Magma_Cube"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.slime_squishes
+    title: Slime jump / landing subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.slime.squish, events: [entity.slime.jump, entity.slime.jump_small, entity.slime.squish, entity.slime.squish_small], mob_class: slime, threat_kind: contact, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Slime"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.silverfish_hisses
+    title: Silverfish ambient subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.silverfish.ambient, events: [entity.silverfish.ambient], mob_class: silverfish, threat_kind: swarm, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Silverfish"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.hoglin_growls
+    title: Hoglin ambient subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.hoglin.ambient, events: [entity.hoglin.ambient], mob_class: hoglin, threat_kind: melee_launch, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Hoglin"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+  - id: alarm.hostile.hoglin_steps
+    title: Hoglin footstep subtitle
+    trigger: {kind: subtitle, params: {key: subtitles.entity.hoglin.step, events: [entity.hoglin.step], mob_class: hoglin, threat_kind: melee_launch, severity: presence, directional: true, max_age_s: 1.5, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Hoglin"
+    status: recommendation
+    notes: "Key verified in the 1.16.1 jar en_us.json; events from the 1.16 asset index sounds.json eba408d9."
+
+  # Hostile mobs SEEN approaching (detection channel): the same threat response as a heard one,
+  # before the first hit. Neutral mobs (piglins, zombified piglins, endermen) are not listed: their
+  # anger is heard (alarm.hostile.*_angry) or handled by their own alarms. An unknown detection
+  # channel (an untrained detector) never fires these: the subtitle alarms above still do.
+  - id: alarm.hostile.seen_zombie
+    title: A zombie in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.zombie, blocks: 12, mob_class: zombie, threat_kind: melee, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Zombie"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_husk
+    title: A husk in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.husk, blocks: 12, mob_class: husk, threat_kind: melee, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Husk"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_drowned
+    title: A drowned in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.drowned, blocks: 12, mob_class: drowned, threat_kind: melee, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Drowned"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_skeleton
+    title: A skeleton in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.skeleton, blocks: 12, mob_class: skeleton, threat_kind: ranged, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Skeleton"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_stray
+    title: A stray in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.stray, blocks: 12, mob_class: stray, threat_kind: ranged, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Stray"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_spider
+    title: A spider in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.spider, blocks: 12, mob_class: spider, threat_kind: melee_climber, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Spider"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_cave_spider
+    title: A cave spider in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.cave_spider, blocks: 12, mob_class: spider, threat_kind: melee_climber, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Cave_Spider"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_witch
+    title: A witch in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.witch, blocks: 12, mob_class: witch, threat_kind: ranged_magic, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Witch"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_wither_skeleton
+    title: A wither skeleton in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.wither_skeleton, blocks: 12, mob_class: wither_skeleton, threat_kind: melee_wither, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Wither_Skeleton"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_hoglin
+    title: A hoglin in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.hoglin, blocks: 12, mob_class: hoglin, threat_kind: melee_launch, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Hoglin"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_zoglin
+    title: A zoglin in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.zoglin, blocks: 12, mob_class: zoglin, threat_kind: melee_launch, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Zoglin"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_magma_cube
+    title: A magma cube in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.magma_cube, blocks: 12, mob_class: magma_cube, threat_kind: contact, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Magma_Cube"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."
+  - id: alarm.hostile.seen_silverfish
+    title: A silverfish in view within 12 blocks
+    trigger: {kind: detection, params: {cls_prefix: entity.minecraft.silverfish, blocks: 12, mob_class: silverfish, threat_kind: swarm, severity: seen, directional: true, refire_s: 15.0}}
+    pause_tier_action: pause
+    realtime_tier_action: reflex.retreat_and_eat
+    source_url: "https://minecraft.wiki/w/Silverfish"
+    status: recommendation
+    notes: "12 blocks: inside the 16-block detection range of most mobs (fact mob.detection_range_blocks), enough time to pillar or plug before it arrives."

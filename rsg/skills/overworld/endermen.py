@@ -82,7 +82,7 @@ async def _provoke(run: FieldRun, det: Detection, pos: Vec3) -> None:
     dx, dy, dz = head.x - eye.x, head.y - eye.y, head.z - eye.z
     yaw = math.degrees(math.atan2(-dx, dz))
     pitch = -math.degrees(math.atan2(dy, math.hypot(dx, dz)))
-    r = await run_primitive(maim.look_to(run.mc, Facing(yaw, pitch), 0.5, stepping=False, enderman_check=False))
+    r = await run_primitive(maim.look_to(run.mc, Facing(yaw, pitch), 0.5, stepping=None, enderman_check=False))
     run.keep(r)
     look = run.ff.value("enderman.provoke_look")
     secs = float(look["seconds"]) if isinstance(look, dict) else float(look)
@@ -103,7 +103,7 @@ async def _swing_legs(run: FieldRun, axe: str, det: Detection) -> bool:
     dx, dy, dz = legs.x - eye.x, legs.y - eye.y, legs.z - eye.z
     yaw = math.degrees(math.atan2(-dx, dz))
     pitch = -math.degrees(math.atan2(dy, math.hypot(dx, dz)))
-    r = await run_primitive(maim.look_to(run.mc, Facing(yaw, pitch), 1.0, stepping=False, enderman_check=False))
+    r = await run_primitive(maim.look_to(run.mc, Facing(yaw, pitch), 1.0, stepping=None, enderman_check=False))
     run.keep(r)
     await run.mc.wait(run.ff.axe_cooldown_ticks)
     await run.mc.ensure_running()

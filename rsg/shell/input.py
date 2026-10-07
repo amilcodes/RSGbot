@@ -60,6 +60,7 @@ from .errors import FocusLost, InputKilled
 from .events import InputAborted, InputRefused, KeyHoldWatchdog
 from .keys import MAC_KEYCODES, MOUSE_BUTTONS, ChordPlan, PhysicalDenylist, is_mouse
 from .macos import appkit, is_macos, quartz
+from .operator_pause import SYNTHETIC_EVENT_TAG, OperatorPaused
 from .window import GameWindow
 
 COMPONENT = "shell.input"
@@ -119,6 +120,7 @@ class QuartzBackend:
     }
 
     supports_relative_motion = True
+    tags_events = True  # kCGEventSourceUserData = SYNTHETIC_EVENT_TAG (the operator daemon ignores tagged events)
 
     def __init__(self, target_pid: int | None = None) -> None:
         self.q = quartz(COMPONENT)
@@ -134,6 +136,8 @@ class QuartzBackend:
         return f
 
     def _post(self, ev: Any, *, to_target: bool = False) -> None:
+        # tag every event as ours: the operator daemon's auto-pause reads this field to ignore it
+        self.q.CGEventSetIntegerValueField(ev, self.q.kCGEventSourceUserData, SYNTHETIC_EVENT_TAG)
         if to_target and self.target_pid is not None:
             self.q.CGEventPostToPid(self.target_pid, ev)
         else:
@@ -215,6 +219,7 @@ class PynputBackend:
 
     name = "pynput"
     supports_relative_motion = False
+    tags_events = False  # pynput posts untagged events: sessions announce an injection window instead
 
     def __init__(self) -> None:
         from pynput import keyboard, mouse  # lazy: platform listeners load on import
@@ -297,9 +302,31 @@ class FocusProbe(Protocol):
 
 @untested("needs macOS (NSWorkspace, CGWindowList) and a running client")
 class QuartzFocusProbe:
-    """Frontmost application (NSWorkspace) and its frontmost layer-0 window (CGWindowList, front to back)."""
+    """Frontmost application (NSWorkspace) and its frontmost layer-0 window (CGWindowList, front to back).
+
+    NSWorkspace's ``frontmostApplication`` is cached per process and only refreshed when the
+    run loop of the main thread turns (activation notifications). A long-running Python process
+    with no Cocoa run loop therefore keeps reporting the application that was in front when it
+    first asked, so a focus loss would go unnoticed. :meth:`frontmost_pid` turns the main run
+    loop for ``pump_s`` first (live finding 2026-10-06; the ops toolbox's FreshFocusProbe).
+    """
+
+    def __init__(self, pump_s: float = 0.01) -> None:
+        self.pump_s = pump_s
+
+    def _pump(self) -> None:
+        if self.pump_s <= 0:
+            return
+        ak = appkit(COMPONENT)
+        try:
+            if not ak.NSThread.isMainThread():
+                return  # only the main run loop delivers the activation notifications
+            ak.NSRunLoop.currentRunLoop().runUntilDate_(ak.NSDate.dateWithTimeIntervalSinceNow_(self.pump_s))
+        except Exception:  # noqa: BLE001 - a failed pump leaves the (possibly stale) cached answer
+            pass
 
     def frontmost_pid(self) -> int | None:
+        self._pump()
         app = appkit(COMPONENT).NSWorkspace.sharedWorkspace().frontmostApplication()
         return None if app is None else int(app.processIdentifier())
 
@@ -361,6 +388,7 @@ class InputController:
         sleep: Callable[[float], Awaitable[Any]] = asyncio.sleep,
         poll_s: float = 0.05,
         max_relative_step: int = 400,
+        operator_gate: Any = None,
     ) -> None:
         if max_hold_s <= 0:
             raise ValueError("max_hold_s must be positive")
@@ -383,6 +411,53 @@ class InputController:
         self.aborts = 0
         self.cursor_pt: tuple[float, float] | None = None
         self.last_event_wall: float | None = None
+        self.operator_gate = operator_gate
+        """:class:`~rsg.shell.operator_pause.OperatorGate` (None: no operator pause). While it is
+        closed every batch releases everything and waits, and a running batch aborts
+        (``OperatorPaused``) before its next press or motion."""
+
+    # -- operator pause ---------------------------------------------------------------------------------
+    def operator_closed(self) -> bool:
+        """The operator pause gate is closed for the current task (an unreadable gate counts as closed)."""
+        gate = self.operator_gate
+        if gate is None:
+            return False
+        try:
+            return bool(gate.closed())
+        except Exception:  # noqa: BLE001 - fail closed
+            return True
+
+    async def _operator_wait(self, batch: str) -> None:
+        """Before a batch: while the operator pause is on, release every held key and button and
+        wait (cancellable). The caller's focus check runs after the wait (focus is never assumed)."""
+        gate = self.operator_gate
+        if gate is None:
+            return
+        if self.operator_closed():
+            self.release_all(f"operator pause before batch {batch}", batch=batch)
+            if getattr(gate, "exempt_active", lambda: None)() is not None:
+                # the coordinator's resume sequence, paused again: abort it (it never waits inside an exemption)
+                raise OperatorPaused(f"operator pause before batch {batch} (during {gate.exempt_active()})")
+            await gate.wait_open(cancel=lambda: self.killed)  # the kill switch ends the wait (InputKilled below)
+            self._check_alive()
+        self._note_injection()
+
+    def _operator_check(self, batch: str) -> None:
+        """Inside a batch, before a press or a motion: a pause that began mid-batch releases
+        everything and aborts the batch."""
+        if self.operator_closed():
+            self.aborts += 1
+            self.release_all(f"operator pause during batch {batch}", batch=batch)
+            raise OperatorPaused(f"operator pause during batch {batch}")
+
+    def _note_injection(self) -> None:
+        gate = self.operator_gate
+        note = getattr(gate, "note_injection", None)
+        if note is not None:
+            try:
+                note(tags_events=bool(getattr(self.backend, "tags_events", False)))
+            except Exception:  # noqa: BLE001 - the heartbeat never blocks input
+                pass
 
     # -- state ------------------------------------------------------------------------------------------
     @property
@@ -484,9 +559,18 @@ class InputController:
         with self._lock:
             self._killed = reason
             try:
-                return self.release_all(f"killed: {reason}")
+                released = self.release_all(f"killed: {reason}")
             except Exception:  # release_all does not raise; belt and braces for the kill path
-                return []
+                released = []
+        # A backend with its own engagement (rsg.shell.mod_input: the practice mod's remote input)
+        # releases and ends it too, also when this controller believes nothing is held.
+        hook = getattr(self.backend, "on_kill", None)
+        if callable(hook):
+            try:
+                hook(reason)
+            except Exception:  # noqa: BLE001 - the kill path never raises
+                pass
+        return released
 
     def enforce_max_hold(self, now: float | None = None) -> list[str]:
         """Release keys not re-asserted within ``max_hold_s``; returns the released keys."""
@@ -522,6 +606,9 @@ class InputController:
             await self._sleep(interval_s)
             try:
                 self.enforce_max_hold()
+                if self.held and self.operator_closed():  # keys held between batches (set_keys) when the pause began
+                    self.aborts += 1
+                    self.release_all("operator pause while keys were held")
                 if self.held and self.focus is not None and not self.focus_status().ok:
                     self.aborts += 1
                     self.release_all("focus lost while keys were held", focused=False)
@@ -533,6 +620,7 @@ class InputController:
     async def batch(self, name: str) -> AsyncIterator["InputBatch"]:
         """One event batch: focus checked first; any exception releases every key."""
         self._check_alive()
+        await self._operator_wait(name)
         self.check_focus(name)
         b = InputBatch(self, name)
         try:
@@ -566,12 +654,14 @@ class InputBatch:
             self.events += 1
             c.events_sent += 1
             c.last_event_wall = c._wall()
+        c._note_injection()
 
     def press(self, key: str, *, reservation: object | None = None) -> None:
         """Hold ``key`` (keyboard key or mouse button); re-asserting a held key only refreshes it."""
         c = self.c
         with c._lock:
             c._check_alive()
+            c._operator_check(self.name)
             if key in c._held:
                 c._held[key] = c._wall()
                 return
@@ -622,6 +712,7 @@ class InputBatch:
         """
         if not self.c.supports_relative_motion:
             raise NotConfigured(COMPONENT, f"the {getattr(self.c.backend, 'name', 'input')} backend cannot turn the camera (relative motion without delta fields); use Quartz")
+        self.c._operator_check(self.name)
         dx, dy = int(dx), int(dy)
         step = self.c.max_relative_step
         while dx or dy:
@@ -633,6 +724,7 @@ class InputBatch:
 
     def move_to(self, x_pt: float, y_pt: float) -> None:
         """Absolute cursor move in global screen points (GUI screens)."""
+        self.c._operator_check(self.name)
         self._timed(lambda: self.c.backend.move_to(x_pt, y_pt))
         self.c.cursor_pt = (float(x_pt), float(y_pt))
 
@@ -642,6 +734,7 @@ class InputBatch:
         end = c._wall() + max(0.0, seconds)
         while True:
             c._check_alive()
+            c._operator_check(self.name)
             c.check_focus(self.name)
             c.enforce_max_hold()
             left = end - c._wall()

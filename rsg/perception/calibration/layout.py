@@ -37,6 +37,8 @@ class F3Layout(_Model):
     max_lines: int = 48
     stop_after_blank_bands: int = 2  # stop scanning after this many consecutive empty bands
     anchor_tolerance: int = 3  # font columns of slack when attributing a segment to the left / right column
+    edge_fit_tolerance: float = 6.0  # levels: box padding column vs "box over the next column's scene" (statistical end proof)
+    edge_min_step: float = 12.0  # levels: the box padding column must differ this much from the scene beyond it
     xyz_decimals: tuple[int, int, int] = (3, 5, 3)  # "XYZ: %.3f / %.5f / %.3f"; a shorter field is a truncated read
     facing_decimals: int = 1  # "(%.1f / %.1f)"
 
@@ -49,7 +51,8 @@ class ChatLayout(_Model):
     line_pitch: int = 9
     max_lines: int = 10  # visible lines while the chat is closed
     width: int = 320  # default chat width option
-    ink_floor: int = 135  # min-channel: above the 50 % black background and the shadow
+    ink_mode: str = "max"  # channel reduction for chat ink ("max": coloured / formatted text too)
+    ink_floor: int = 135  # Otsu floor: above the 50 % black background and the shadow (raised to the background ceiling for "max")
     background_alpha: float = 0.5  # "text background opacity" option (black)
     background_margin: int = 12
     start_probe: int = 8  # columns at the line start that must show the background
@@ -135,6 +138,15 @@ class PieLayout(_Model):
     max_entries: int = 32
 
 
+class PauseDimLayout(_Model):
+    """Gradient every menu screen draws over the world, HUD, F3 and chat (Screen.renderBackground)."""
+
+    top_argb: int = 0xC0101010
+    bottom_argb: int = 0xD0101010
+    margin: float = 3.0  # levels of slack in the dim-present test (8-bit rounding, colour management)
+    present_min: float = 0.995  # fraction of sampled pixels that must be consistent with the dim
+
+
 class OverlayLayout(_Model):
     f3: F3Layout = Field(default_factory=F3Layout)
     chat: ChatLayout = Field(default_factory=ChatLayout)
@@ -143,6 +155,7 @@ class OverlayLayout(_Model):
     bossbar: BossBarLayout = Field(default_factory=BossBarLayout)
     death: DeathScreenLayout = Field(default_factory=DeathScreenLayout)
     pie: PieLayout = Field(default_factory=PieLayout)
+    pause_dim: PauseDimLayout = Field(default_factory=PauseDimLayout)
 
 
 class PlausibilityLimits(_Model):
@@ -170,3 +183,4 @@ class ParserPolicy(_Model):
     low_confidence_below: float = 0.8  # reading status LOW_CONFIDENCE under this
     uniform_frame_max_range: int = 8  # a frame whose sampled pixels span less than this is blank / black: UNKNOWN, not "nothing shown"
     uniform_frame_stride: int = 7  # pixel stride of that sample
+    read_through_menu_dim: bool = True  # retry F3 / chat / subtitles / boss bar on the undimmed image when a menu dims the HUD

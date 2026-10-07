@@ -67,6 +67,9 @@ class ModConfigView(BaseModel):
     tick_max_step: int | None = None
     max_line_bytes: int | None = None
     output_dir: str = "rsg-practice"
+    frame_export_enabled: bool = False
+    frame_port: int | None = None  # FrameExport#effectivePort: frame_export.port or oracle.port + 1
+    autoload_world: str | None = None
 
     @classmethod
     def load(cls, path: Path | str) -> "ModConfigView | None":
@@ -85,6 +88,12 @@ class ModConfigView(BaseModel):
         token = oracle.get("token")
         max_step = tick.get("max_step")
         mlb = oracle.get("max_line_bytes")
+        fx = raw.get("frame_export") if isinstance(raw.get("frame_export"), dict) else {}
+        oport = int(port) if isinstance(port, int) and not isinstance(port, bool) and MIN_PORT <= port <= MAX_PORT else DEFAULT_PORT
+        fport = fx.get("port")
+        if not (isinstance(fport, int) and not isinstance(fport, bool) and MIN_PORT <= fport <= MAX_PORT and fport != oport):
+            fport = oport + 1 if oport < MAX_PORT else oport - 1
+        aw = raw.get("autoload_world")
         return cls(
             path=p,
             dev_mode=raw.get("dev_mode") is True,
@@ -97,6 +106,9 @@ class ModConfigView(BaseModel):
             tick_max_step=int(max_step) if isinstance(max_step, int) and not isinstance(max_step, bool) and max_step > 0 else None,
             max_line_bytes=int(mlb) if isinstance(mlb, int) and not isinstance(mlb, bool) and mlb > 0 else None,
             output_dir=str(raw.get("output_dir") or "rsg-practice"),
+            frame_export_enabled=fx.get("enabled") is True,
+            frame_port=int(fport),
+            autoload_world=aw.strip() if isinstance(aw, str) and aw.strip() else None,
         )
 
     @property
@@ -137,7 +149,12 @@ class PracticeClientConfig(BaseModel):
         env = os.environ if env is None else env
         data: dict[str, Any] = {}
         game_dir: Path | None = None
-        if env.get(GAME_DIR_ENV):
+        if overrides.get("game_dir") is not None:
+            # an explicit game directory (``--instance`` / ``--game-dir``) also decides the port: before
+            # 2026-10-07 the port came only from the env / settings directory, so a client built for a
+            # second instance (oracle 47625) silently dialled instance 1's default 47615 with the same token
+            game_dir = Path(overrides["game_dir"])
+        elif env.get(GAME_DIR_ENV):
             game_dir = Path(env[GAME_DIR_ENV])
         elif settings is not None and settings.paths.minecraft_dir is not None:
             game_dir = Path(settings.paths.minecraft_dir)

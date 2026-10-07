@@ -78,9 +78,14 @@ class Decoded:
 class LineDecoder:
     """Decoder over a fixed glyph set (the whole font or a restricted charset)."""
 
-    def __init__(self, font: BitmapFont, charset: Iterable[str] | None = None, *, max_alternatives: int = 4) -> None:
+    def __init__(self, font: BitmapFont, charset: Iterable[str] | None = None, *, max_alternatives: int = 4, bold: bool = False) -> None:
         self.font = font
+        self.bold = bold
+        charset = None if charset is None else list(charset)
         self.glyphs: list[Glyph] = font.glyphs(charset)
+        if bold:
+            # regular and bold glyphs mixed on one line (chat prefixes like "[Debug]:" are bold)
+            self.glyphs = self.glyphs + font.bold_glyphs(charset)
         if not self.glyphs:
             raise ValueError("decoder needs at least one glyph")
         self.allow_space = charset is None or " " in set(charset)

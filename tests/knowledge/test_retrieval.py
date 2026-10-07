@@ -9,6 +9,7 @@ from rsg.core.ruleset import Channel, ProcessRole, Ruleset, RunMode, TimingTier,
 from rsg.core.strategist import MAX_MODULES_LOADED, TOP_LEVEL_GOAL, ContextSection, StrategistRequest, StrategistTrigger
 from rsg.knowledge import KnowledgeBase
 from rsg.knowledge.cards import load_cards
+from rsg.knowledge.facts import load_fact_base
 from rsg.knowledge.retrieval import KnowledgeRetriever, ModuleKind, render_fact
 
 
@@ -104,7 +105,9 @@ def test_family_renderers(repo_facts):
     assert render_fact(repo_facts, "recipe.bucket") == "- recipe.bucket: 1 bucket <- 3 iron_ingot (crafting_table) [calculated]"
     barter = render_fact(repo_facts, "loot.summary.gameplay.piglin_bartering")
     assert barter.split(": ", 1)[1].startswith("ender_pearl P=0.05")  # route items first
-    assert "conservative" in render_fact(repo_facts, "golem.safe_pillar_height")
+    # recorded data: conflicting -> the conservative value; shipped: the V13 overlay's measured value
+    assert "conservative" in render_fact(load_fact_base(include_overlays=False), "golem.safe_pillar_height")
+    assert render_fact(repo_facts, "golem.safe_pillar_height").startswith("- golem.safe_pillar_height = 3 blocks [validated]")
 
 
 def test_sections_fit_a_strategist_request(deck, repo_facts):

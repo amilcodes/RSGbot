@@ -345,7 +345,9 @@ final class OracleSession {
         return Json.obj(
                 "read", SafetyGate.refusal(SafetyGate.Level.READ, mc),
                 "mutate", SafetyGate.refusal(SafetyGate.Level.MUTATE, mc),
-                "tick", SafetyGate.refusal(SafetyGate.Level.TICK, mc));
+                "tick", SafetyGate.refusal(SafetyGate.Level.TICK, mc),
+                "remote_input", SafetyGate.refusal(SafetyGate.Level.REMOTE_INPUT, mc),
+                "frame_export", SafetyGate.refusal(SafetyGate.Level.FRAME_EXPORT, mc));
     }
 
     private static String strOrEmpty(JsonObject o, String k) {

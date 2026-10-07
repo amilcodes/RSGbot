@@ -22,7 +22,6 @@ from typing import Any, Awaitable, Callable, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from rsg.core.body import KeyState
-from rsg.core.config import ClientSettingsProfile
 from rsg.core.items import is_bed, is_sword
 from rsg.core.observation import ScreenType
 from rsg.core.outcome import Outcome
@@ -30,6 +29,7 @@ from rsg.core.skill import RiskClass, SkillContext, SkillRegistry, SkillSpec
 from rsg.core.units import BlockPos, Facing
 
 from .context import MotorContext, run_primitive
+from .fov import client_profile
 from .geometry import BlockFace, Face, Heading
 from .primitives import aim, blocks, gui, items, move, settings
 from .result import MotorResult
@@ -56,14 +56,14 @@ class AimAtDetectionParams(_P):
 
 class AlignOnEyeParams(_P):
     tol_deg: float | None = Field(None, ge=0.01, le=1.0)  # None: MotorConfig.eye_align_tol_deg
-    alignment_fov: int | None = Field(None, ge=1, le=179)  # None: ClientSettingsProfile.fov_alignment
+    alignment_fov: int | None = Field(None, ge=1, le=179)  # None: the run's client profile fov_alignment (switched to and restored)
 
 
 class SweepParams(_P):
     signal: Literal["entities_rendered", "bastion_signal", "pie_spawner"] = "entities_rendered"
     step_deg: float = Field(10.0, ge=1.0, le=90.0)
     span_deg: float = Field(360.0, ge=10.0, le=360.0)
-    fov: int | None = Field(None, ge=1, le=179)  # None: ClientSettingsProfile.fov_alignment
+    fov: int | None = Field(None, ge=1, le=179)  # None: the run's client profile fov_alignment (switched to and restored)
     pitch: float | None = Field(None, ge=-90.0, le=90.0)
 
 
@@ -224,6 +224,13 @@ def _spec(name: str, summary: str, params: type[BaseModel] | None, budget: int, 
     )
 
 
+
+def _sweep_at_fov(mc: MotorContext, p: "SweepParams") -> Awaitable[MotorResult]:
+    """``motor.sweep`` at the requested FOV (default: the profile's alignment FOV), switched
+    through the options menu and restored afterwards in the pause tier."""
+    want = float(p.fov if p.fov is not None else client_profile(mc).fov_alignment)
+    return aim.at_fov(mc, want, lambda: aim.sweep(mc, _SIGNALS[p.signal], step_deg=p.step_deg, span_deg=p.span_deg, fov=want, pitch=p.pitch))
+
 async def _detection_target(mc: MotorContext, p: AimAtDetectionParams) -> MotorResult:
     s = await mc.snap()
     cands = [d for d in s.detections_of(p.cls_prefix) if p.track_id is None or d.track_id == p.track_id]
@@ -248,11 +255,11 @@ MOTOR_SKILLS: tuple[MotorSkill, ...] = (
     ),
     MotorSkill(
         _spec("motor.align_on_eye", "Align on the hovering thrown eye at the alignment FOV; F3 yaw with error", AlignOnEyeParams, 120, 400, risk=RiskClass.SAFE),
-        lambda mc, p: aim.align_on_eye(mc, tol_deg=p.tol_deg, alignment_fov=p.alignment_fov if p.alignment_fov is not None else ClientSettingsProfile().fov_alignment),
+        lambda mc, p: aim.align_on_eye_at_fov(mc, tol_deg=p.tol_deg, alignment_fov=p.alignment_fov if p.alignment_fov is not None else client_profile(mc).fov_alignment),
     ),
     MotorSkill(
         _spec("motor.sweep", "Yaw sweep reading the entity counter or a pie slice; peak bearing", SweepParams, 400, 2400, tags=("look_at_enderman",), risk=RiskClass.SAFE),
-        lambda mc, p: aim.sweep(mc, _SIGNALS[p.signal], step_deg=p.step_deg, span_deg=p.span_deg, fov=p.fov if p.fov is not None else ClientSettingsProfile().fov_alignment, pitch=p.pitch),
+        lambda mc, p: _sweep_at_fov(mc, p),
     ),
     MotorSkill(
         _spec("motor.break_block", "Break one block (never underfoot or overhead), F3-verified", BreakBlockParams, 400, 2400, tags=("lava_adjacent",)),

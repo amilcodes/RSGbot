@@ -519,6 +519,11 @@ class BaseArbiter(ABC):
         self._latencies: deque[float] = deque(maxlen=4096)
         self._last_view: WorldView | None = None
 
+    @property
+    def label(self) -> str:
+        """Arbiter name used in events (``ArbiterDecided.arbiter`` ...); the kind's value unless overridden."""
+        return self.kind.value
+
     # -- protocol -----------------------------------------------------------------------------------------------
     async def choose(self, view: WorldView, directive: Directive | None, options: OptionSet) -> ArbiterDecision:
         t0 = self._timer()
@@ -636,7 +641,7 @@ class BaseArbiter(ABC):
     def _invalid(self, decision: ArbiterDecision, options: OptionSet, answer: str, detail: str) -> ArbiterDecision:
         self._publish(
             ArbiterInvalidAnswer(
-                arbiter=self.kind.value,
+                arbiter=self.label,
                 option_set_id=options.option_set_id,
                 answer=truncate(answer, 200),
                 detail=truncate(detail, 300),
@@ -665,7 +670,7 @@ class BaseArbiter(ABC):
             self._publish(
                 ArbiterUnavailable(
                     stamp=view.stamp,
-                    arbiter=self.kind.value,
+                    arbiter=self.label,
                     reason=reason,
                     option_set_id=options.option_set_id,
                     detail=truncate(draft.rationale or "", 300),
@@ -687,7 +692,7 @@ class BaseArbiter(ABC):
         self._publish(
             ArbiterDecided(
                 stamp=view.stamp,
-                arbiter=self.kind.value,
+                arbiter=self.label,
                 chosen=decision.chosen,
                 call_id=rc.call_id,
                 latency_ms=decision.latency_ms,

@@ -30,6 +30,7 @@ from rsg.skills.survival.base import SkillFailure
 
 from .base import FieldRun, FieldSkill, field_spec
 from .common import held_any
+from rsg.motor.sweep import quick_sweep
 from .events import SurveyDone
 from .signals import STRUCTURE_KINDS
 from .triage import HINT_BY_CLASS, KIND_BY_CLASS, Sighting, classify, merge, rank_starts
@@ -66,37 +67,45 @@ async def _look(run: FieldRun, deadline_tick: int, found: list[Sighting], lava: 
     base = s.facing.yaw if s.facing is not None else 0.0
     steps = max(1, int(round(360.0 / cfg.survey_step_deg)))
     caps = unknown = 0
-    for pitch in cfg.survey_pitches:
-        for k in range(steps):
+    facings = [Facing(wrap_degrees(base + k * cfg.survey_step_deg), float(pitch)) for pitch in cfg.survey_pitches for k in range(steps)]
+    # the instant sweep (practice mod input + frames): every view turned and grabbed first with the
+    # world frozen (TRAINING), detections read afterwards; the closed-loop look per view otherwise
+    sw = await quick_sweep(run.mc, facings, channels=(F3, DETECTIONS, HAZARDS), start=s.facing) if s.facing is not None else None
+    if sw is not None:
+        run.last_facing = None
+    views = [(v.commanded.yaw, v.snap) for v in sw.views] if sw is not None else [(f.yaw, None) for f in facings]
+    for i, (yaw, s) in enumerate(views):
+        if s is None:
             if run.now_tick() >= deadline_tick:
                 return caps, unknown
-            yaw = wrap_degrees(base + k * cfg.survey_step_deg)
-            r = await run.m.aim.look_to(Facing(yaw, pitch), tol_deg=3.0, stepping=False)
+            r = await run.m.aim.look_to(facings[i], tol_deg=3.0, stepping=None)
             if not r.ok and r.reason in ("core.death", "motor.f3_unreadable"):
                 run.keep(r)
             s = await run.snap(F3, DETECTIONS)
-            caps += 1
-            dets = s.detections
-            if dets is None:
-                unknown += 1
-                blind_yaws.add(int(round(yaw)) % 360)
+        caps += 1
+        dets = s.detections
+        if dets is None:
+            unknown += 1
+            blind_yaws.add(int(round(yaw)) % 360)
+            if cfg.survey_blind_abort_captures and not clear and unknown == caps and caps >= cfg.survey_blind_abort_captures:
+                return caps, unknown  # nothing readable yet: fail closed now, not after the whole box
+            continue
+        if s.reading(DETECTIONS).status is ReadingStatus.OK:
+            clear.append(s)
+        for d in dets:
+            c = classify(d.cls)
+            if c is None or d.confidence < cfg.survey_min_confidence * (0.5 if c[1] else 1.0):
                 continue
-            if s.reading(DETECTIONS).status is ReadingStatus.OK:
-                clear.append(s)
-            for d in dets:
-                c = classify(d.cls)
-                if c is None or d.confidence < cfg.survey_min_confidence * (0.5 if c[1] else 1.0):
-                    continue
-                p = estimate_position(run.mc, s, d)
-                if p is None:
-                    continue
-                found.append(Sighting(c[0], p, d.distance_est or 0.0, d.confidence, [d.cls], hint_only=c[1]))
-                ev = s.detection_evidence(f"{d.cls} at about {p.x:.0f},{p.y:.0f},{p.z:.0f}")
-                run.add_evidence([ev])
-            for hz in s.hazards_of(HazardKind.LAVA):
-                if hz.position is not None:
-                    b = hz.position.block()
-                    lava.add((b.x, b.y, b.z))
+            p = estimate_position(run.mc, s, d)
+            if p is None:
+                continue
+            found.append(Sighting(c[0], p, d.distance_est or 0.0, d.confidence, [d.cls], hint_only=c[1]))
+            ev = s.detection_evidence(f"{d.cls} at about {p.x:.0f},{p.y:.0f},{p.z:.0f}")
+            run.add_evidence([ev])
+        for hz in s.hazards_of(HazardKind.LAVA):
+            if hz.position is not None:
+                b = hz.position.block()
+                lava.add((b.x, b.y, b.z))
     return caps, unknown
 
 

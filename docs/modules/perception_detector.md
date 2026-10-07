@@ -2,7 +2,7 @@
 
 The learned-detector interface, classical CV that needs no trained weights, the thrown-eye tracker and hazards. It owns `rsg/perception/detector/`, `rsg/perception/vision/` and `tests/perception_detector/`, and depends only on `rsg.core`.
 
-Test command: `.venv/bin/pytest tests/perception_detector -q` gives 206 passed and 1 skipped. The skipped test is the `untested_integration` inference test, which runs only when `RSG__MODELS__DETECTOR_WEIGHTS_PATH` is set. `.venv/bin/pytest tests/core -q` gives 117 passed.
+Test command: `.venv/bin/pytest tests/perception_detector -q` gives 258 passed and 55 skipped. 54 of the skipped tests build their scenes from the user's own 1.16.1 jar textures at test time and run only when `RSG__PATHS__CLIENT_JAR_PATH` is set (then: 312 passed, 1 skipped). The last one is the `untested_integration` inference test, which runs only when `RSG__MODELS__DETECTOR_WEIGHTS_PATH` is set. `.venv/bin/pytest tests/core -q` gives 117 passed.
 
 ## Public API (what dependents use)
 
@@ -15,7 +15,9 @@ Test command: `.venv/bin/pytest tests/perception_detector -q` gives 206 passed a
 | Learned detector | `Detector` protocol, `OnnxDetector`, `TorchDetector` (both `@placeholder`, inference `@untested`), `build_detector(settings)`, `detector_health(settings)`, `load_class_map(paths)`, `ClassMap` / `ClassSpec` schema, `letterbox`, `decode_yolo_v8`, `decode_xyxy`, `DetectionPostprocessor`, `RawDetection`, `make_detection`. |
 | Tracking | `IoUTracker(iou_threshold, max_age, min_hits)`, `.update(dets, frame_id, shift)`, `ego_shift_px(camera, prev_facing, cur_facing)`, `class_family(cls)`. |
 | Entity sizes and related facts | `EntitySizeTable(facts)`: `.size/.height/.width/.eye_height(entity)`, `.player_eye_height(sneaking=None)`, `.standing_eye_height()`, `.sneak_eye_height()`, `.dragon_part(part)`, `.stare_tolerance()`, `.stare_range()`. |
-| Classical cues (skills: M14, M15) | `rsg.perception.vision`: `HitboxExtractor`, `HitboxClassifier`, `hitbox_detections`, `perspective_fit`, `gaze_region`, `LavaFireDetector`, `LavaParticleDetector`, `VoidEdgeDetector`, `region_to_observation`, `plane_above_feet_for`, `EyeSpriteDetector`, `EyeThrowTracker`, `CrystalAnnotator`, `ColourMassBearing`, `BearingAccumulator` (for yaw sweeps: fuse `structure.*` detections and get the peak bearing), `ColourBook`, `PaletteModel`, `HsvRangeModel`, `CrosshairGeometry`. |
+| GUI exclusion | `rsg.perception.vision.gui_mask`: `gui_exclusion(bgr, gui_scale=None, cfg=None) -> GuiExclusion` (`.hud`, `.text`, `.toasts`, `.panels`, `.rects`, `.keep(shape)`, `.gui_screen`), `hud_rects`, `text_line_rects`, `toast_rects`, `panel_rects`, `auto_gui_scale(w, h)`, `GuiMaskConfig`. Applied automatically per frame by the sources (`DetectorSourceConfig.auto_gui_mask`, `.gui`). |
+| F3+B state | `DetectionSource.hitboxes_on`: the body's hint when given, else whether the frame shows the F3+B line pattern (`HitboxScan.pattern_found`); None while the scene is not usable. |
+| Classical cues (skills: M14, M15) | `rsg.perception.vision`: `HitboxExtractor`, `HitboxClassifier`, `hitbox_detections`, `perspective_fit`, `gaze_region`, `LavaFireDetector`, `LavaParticleDetector`, `VoidEdgeDetector`, `region_to_observation`, `plane_above_feet_for`, `EyeSpriteDetector`, `EyeThrowTracker`, `CrystalAnnotator`, `ColourMassBearing`, `BearingAccumulator` (for yaw sweeps: fuse `structure.*` detections and get the peak bearing), `ColourBook`, `PaletteModel`, `HsvRangeModel`, `SignatureModel`, `HazardSignature`, `PixelClass`, `CrosshairGeometry`. |
 | Per-frame camera context | `rsg.perception.vision.hints.ViewHints` and `HintProvider = Callable[[Frame or None], ViewHints]`. `StaticHints(defaults)` merges defaults with the documented `Frame.meta` keys. |
 | Test scenes | `rsg.perception.vision.synthetic` (procedural; no Mojang data), including `draw_crosshair` and `draw_axis_gizmo`. |
 
@@ -28,8 +30,17 @@ Test command: `.venv/bin/pytest tests/perception_detector -q` gives 206 passed a
 * `region_to_observation(..., plane_above_feet=None, distance_known=True, edge_confidence_mult=0.85)`; `HazardRegion.touches_bottom`.
 * `ViewHints.sneaking`, `.debug_screen`, `.fov_assumed`.
 
+### API changes after the live bring-up (2026-10)
+
+* `HitboxExtractor.extract(..., hitboxes_on=None)`; `HitboxScan.rejected`, `.pattern_found`; `HitboxBox.pattern`; `HitboxConfig.key_other_max`, `.max_line_px`, `.min_straight`, `.min_segment_px`, `.require_pattern`, `.blue_min_px` (and stricter `white_min` 232, `grey_tol` 24, `key_min` 200, `key_margin` 150); `line_masks`, `stroke_limit`, `straight_fraction`.
+* `DetectionSource.hitboxes_on`; `SceneContext.gui`, `.gui_screen`; `DetectorSourceConfig.auto_gui_mask`, `.gui`.
+* Lava / fire / magma: `ColourBook.from_assets` gives `SignatureModel`s (a `HazardSignature` measured from lava_still, fire_0 + fire_1, magma); `ColourBook.defaults()` lava / fire are `SignatureModel`s from the recorded texture statistics (`HazardSignature.default`). `signature_for(name, model)` derives a signature from a palette / HSV model. `HazardConfig`: colour work now SUBSAMPLES (`scale`), new `surface_ring_small_px`, `fallback_contrast_s`, `crack_base_ring`, `particle_h`, `particle_min_s`, `particle_min_v`, `particle_min_px`, `particle_surface_frac`, `particle_flame_radius`.
+* `HazardRegion.touches_bottom` is also set when the region continues under an excluded overlay that reaches the frame bottom (the HUD).
+* `synthetic`: `draw_entity_hitbox` always draws the blue look line (`look_line=False` to omit it), `draw_box_hitbox`, `draw_look_line`, `procedural_texture`, `texture_frame`, `fill_world_quad_texture`, `draw_texture_rect`, `draw_text_line`, `draw_f3_columns`, `draw_hud`, `draw_toast`, `draw_container_panel`.
+
 ### Detection classes emitted
 
+* **Hitbox evidence.** Only the F3+B pattern counts: pure-white strokes no thicker than the client's line width (1 px on macOS), long and straight, with the red eye-height line or blue look-line pixels on the box. A box cut by the frame, an overlay or the gizmo may have lost those lines; it is kept only when the body says F3+B is on or another box in the same frame shows the pattern. Without any pattern the frame reports no boxes and `DetectionSource.hitboxes_on = False` (detail "hitboxes not seen").
 * **Entities.** The hitbox route emits `entity.minecraft.<name>` when a classification is unique, otherwise `hitbox.entity` with the tag `ambiguous`. A box cut by the frame edge or an overlay exclusion is `hitbox.entity` with the tag `truncated` and `distance_est=None` (bearing only). The learned route emits the class map's `cls`.
 * **Head regions.** `hitbox.head.<name>` (or `hitbox.head`) is the region above the red eye-height line. Not emitted for a box cut at the top.
 * **Enderman gaze regions.** `hitbox.gaze_cone.enderman`, one per living enderman box, tag `gaze_cone`. `center_px` is the enderman's eye; the bbox encloses the cone in which a crosshair provokes it (1.16.1 stare test `look . to_eye > 1 - k/d`, half-angle `acos(1 - k/d)`, `k` = fact `enderman.stare_tolerance`, `d` = eye-to-eye distance). At range the cone covers the torso, so skills must keep the crosshair outside this bbox, not just outside the head. Unclassified living boxes when endermen are possible, and cut boxes, get a conservative region with `possible_enderman` and `gaze_cone_unknown_distance` (cone at `gaze_min_distance_blocks` plus the widened box). Without the tolerance fact the region is the widened box, tag `gaze_cone_unknown_tolerance`. Beyond the `enderman.provoke_look` range no region is emitted.
@@ -41,14 +52,38 @@ Test command: `.venv/bin/pytest tests/perception_detector -q` gives 206 passed a
 
 ### Hazard observations
 
-* Lava, fire, magma regions: nearest point, bearing, and a LOWER-BOUND distance to a plane `HazardConfig.raised_plane_blocks` (1 block) above the feet, using the conservative eye height (sneaking height unless the body says it is standing). A region touching the frame bottom reports 0.0 with confidence x0.85.
-* Lava particles (`LavaParticleDetector`): small lava/fire-coloured specks away from lava surfaces, kind LAVA, `distance_est=None`, confidence at most `0.35 x` the model's scale. Torches and similar sprites can match, so consumers should treat them as "hidden lava may be near" cues.
+* Lava, fire, magma regions: nearest point, bearing, and a LOWER-BOUND distance to a plane `HazardConfig.raised_plane_blocks` (1 block) above the feet, using the conservative eye height (sneaking height unless the body says it is standing). A region touching the frame bottom, or continuing under the HUD strip to the frame bottom, reports 0.0 with confidence x0.85.
+* Recognition (`HazardSignature`, measured from the jar textures; recorded defaults without the jar):
+  * **Lava**: texels H 6.5-19.5, S 177-251, V 111-240 (face shading 0.55-1.03 of lava_still's V 202-233), and over the surface around the region a median hue of 8-12.5 and median saturation >= 222. Rejects orange terracotta (S 196), red sandstone / red sand (S 210), shroomlight (S 199, V 254), orange wool / concrete (hue 13, concrete S 255), pumpkins and hay (hue 16-24), oak planks and doors (hue 18, S 130), and the scene seen through F3 boxes (desaturated).
+  * **Fire**: deep-orange flame texels (H 9.5-23.5, S >= 193, V 150-238: the fire models are unshaded) with median S >= 236 and hue 12.5-18, plus the white-hot core (white pixels >= 3 % of the region). Torches render brighter (V 252) and yellower, pumpkins / honeycomb / jack o'lanterns have no white core.
+  * **Magma**: the dark-red base (H 178-2, S 129-185, V 32-118) finely mixed with the bright cracks (31-75 % / 7.5-75 %); netherrack alone has no cracks. Lava regions are claimed first, so lava in a netherrack floor stays LAVA; a thin lava-coloured streak in magma-base pixels is a crack.
+* Lava particles (`LavaParticleDetector`): specks in the dripping-lava colour (hue 3-10.5, S >= 200, V >= 150, at least 2 x 2 px) away from lava surfaces, kind LAVA, `distance_est=None`, confidence at most `0.35 x` the model's scale. Lava EMBER particles share the torch flame particle's texels, so specks with white / yellow flame or petal pixels around them are dropped (torches, lanterns, fire tips, dandelions), as are texels of an orange surface. Consumers should treat specks as "hidden lava may be near" cues.
 * Void edges: feet-plane distance (an edge below the feet reads nearer), 0.0 when touching the frame bottom.
 * Learned `hazard.*` classes through `ClassSpec.hazard`, with the same planes and the frame-bottom rule.
 
 ### `Frame.meta` keys the pixel body should set (M07)
 
-`perception.fov_deg` (every frame: the body switches between `fov_normal` and `fov_alignment`), `perception.facing` (from the latest F3 reading), `perception.position` (F3 XYZ), `perception.dimension`, `perception.hitboxes_on`, `perception.scene_visible` (False while any GUI screen is open), `perception.exclude_rects` (the F3 text columns, HUD, chat and subtitle box from M03/M04 geometry), `perception.sneaking` (the body holds the sneak key), `perception.debug_screen` (the F3 screen is shown, so the axis gizmo replaces the crosshair). A custom `HintProvider` can replace them. Without hints the sources still work, failing closed: no FOV means no bearings, no facing means relative bearings and unknown ground distances, unknown sneaking means the smaller eye height.
+`perception.fov_deg` (every frame: the body switches between `fov_normal` and `fov_alignment`), `perception.facing` (from the latest F3 reading), `perception.position` (F3 XYZ), `perception.dimension`, `perception.hitboxes_on`, `perception.scene_visible` (False while any GUI screen is open), `perception.exclude_rects` (the F3 text columns, HUD, chat and subtitle box from M03/M04 geometry), `perception.sneaking` (the body holds the sneak key), `perception.debug_screen` (the F3 screen is shown, so the axis gizmo replaces the crosshair). A custom `HintProvider` can replace them. Without hints the sources still work, failing closed: no FOV means no bearings, no facing means relative bearings and unknown ground distances, unknown sneaking means the smaller eye height. The GUI is excluded even without `exclude_rects` (see GUI exclusion below); `Frame.gui_scale` should be the real GUI scale (without it the "Auto" rule is used for the HUD geometry).
+
+## GUI exclusion
+
+`SharedPerception.context` adds `gui_exclusion(frame, gui_scale)` to the body's `exclude_rects` on every informative frame:
+
+* **HUD** (fixed vanilla geometry): hotbar, both off-hand slots, XP bar and the status rows, `[sw/2 - 121, sw/2 + 121] x [sh - 53, sh]` GUI px.
+* **Overlay text** (pixels): GUI cells (one centre sample per GUI pixel) in the text colours (F3 grey #E0E0E0, white, the saturated formatting colours) grouped into rows 5-9 GUI px tall, merged per line and grown to the translucent box behind them. White rows must look like text (separate glyphs at most 7 cells wide) and carry the #3F3F3F drop shadow, or (subtitles) sit at the right edge in a dark box, so white hitbox lines are never mistaken for text. Rows at the screen centre (crosshair, gizmo) are ignored. F3 rows at the left edge start at x = 0, rows at the right edge reach it, white rows at the left edge are chat and span the chat width.
+* **Toasts** (pixels): a uniform one-GUI-px outline (left column and top row) of a 160 x 32 frame in a top-right slot, also while sliding in.
+* **Container panels** (pixels): a #C6C6C6 area at least 120 x 60 GUI px. Unless the body says the scene is visible, a panel makes the readings UNKNOWN ("a GUI screen covers the 3D view").
+
+## Live validation (2026-10, user's Mac, 49 frames)
+
+Frames: 2992 x 1800 content (Retina) at GUI scale 7 and 5, plains village, a house interior, the Game Menu; no lava, fire, magma or portal, F3+B off. Check script (outside the repo): `scratchpad/live/vision_check.py`, run in two modes: `raw` (no exclusion rects, no scene-visible hint, F3+B unknown) and `body` (the body's F3 / HUD rects, scene visibility from the screen classifier).
+
+| | before | after |
+|---|---|---|
+| raw: hazard regions / specks / detections | 588 (capped at 12 per frame) / 293 / 3039 | 0 / 0 / 0 |
+| body: hazard regions / specks / detections | 564 / 146 / 248 | 0 / 0 / 0 |
+
+`DetectionSource.hitboxes_on` is False on every in-game frame. Median vision time per frame at 2992 x 1800 is about 130 ms for both channels (hitbox line masks at full resolution dominate).
 
 ## Fail-closed behaviour
 
@@ -79,9 +114,10 @@ Test command: `.venv/bin/pytest tests/perception_detector -q` gives 206 passed a
   * Time comes from game ticks when known. A frame whose tick is unchanged (paused world) never advances the state machine.
   * `aligned_facing` is the absolute ray to the hovering sprite, at the sample nearest the crosshair. `alignment_error_deg` adds in quadrature: centroid uncertainty, FOV calibration error times the offset, F3 facing quantisation (`facing_quantum_deg` = 0.1, `q/sqrt(12)` per axis) and the facing change since the previous frame (a possibly lagging hint).
 * **Colour models.**
-  * Palettes are k-means centres of the jar's own textures (`ColourBook.from_assets`), with lighting invariance via a clamped brightness scale. The bastion palette uses bastion-only textures (polished / cracked / chiseled / gilded blackstone and polished blackstone bricks); natural blackstone is excluded. A `basalt` palette (basalt side/top) gates the bastion cue. Blackstone and basalt are close in colour; when the basalt model also matches blackstone the bastion cue is suppressed, which is the safe direction.
-  * Masks use a 32x32x32 lookup table.
-  * The uncalibrated HSV defaults exist only for hue-distinctive cues: lava, fire, warped, eye sprite and purple particles. They carry a `confidence_scale` below 1 and report DEGRADED in the health rows.
+  * Lava, fire and magma use `HazardSignature`s measured from the jar's own (animated) textures, not palettes (see Hazard observations).
+  * Other palettes are k-means centres of the jar's own textures (`ColourBook.from_assets`), with lighting invariance via a clamped brightness scale. The bastion palette uses bastion-only textures (polished / cracked / chiseled / gilded blackstone and polished blackstone bricks); natural blackstone is excluded. A `basalt` palette (basalt side/top) gates the bastion cue. Blackstone and basalt are close in colour; when the basalt model also matches blackstone the bastion cue is suppressed, which is the safe direction.
+  * Palette masks use a 32x32x32 lookup table; signature masks use OpenCV HSV on the subsampled frame.
+  * The uncalibrated defaults exist only for hue-distinctive cues: lava and fire (signatures from the recorded texture statistics), warped, eye sprite and purple particles (HSV boxes). They carry a `confidence_scale` below 1 and report DEGRADED in the health rows.
 * **Tracker.** Matching runs within a class family (`hitbox.entity` with any `entity.minecraft.*`, `hitbox.head` with any `hitbox.head.*`); a generic class matches a specific one, two different specific classes never match, and a track keeps the most specific class.
 * **Throughput.** On a 1280x720 synthetic frame the medians are about 10 ms for detections, 5 ms for hazards (with the particle pass) and 2 ms for the eye track. The test bound is a generous 60 ms.
 * **Shared state.** The three sources share a `SharedPerception`. It builds the per-frame context (hints, camera, quality, masks, crosshair geometry) once, and runs the learned detector once per frame in a worker thread.
@@ -121,7 +157,12 @@ All critical, major and minor findings were fixed; none were rejected. Where the
 5. In 1.16.1 the dragon head box sits at the front of the neck box (as recalled), so their outlines usually merge on screen and no classical head is named; the learned `hitbox.dragon.head` class covers that case. The part geometry must be validated (V06 area).
 6. A classical crystal detector without hitboxes is not implemented. The learned detector covers that case.
 7. The lava raised plane makes distances pessimistic (lava 6 blocks away at feet level reads about 2.3 blocks standing, about 1 block when the sneaking state is unknown). M07 should report the sneaking state so that the standing height can be used when it is safe.
-8. Lava-particle specks share colours with torches and fire sprites; their confidence is low on purpose. Calibrate on practice-mod lava lakes.
+8. Lava-particle specks: only drips are detectable; embers look exactly like torch flame particles and are dropped with them. Calibrate on practice-mod lava lakes.
+9. Live true positives are still unverified: the signatures come from the jar textures under the vanilla face shading, and the tests texture-map those textures, but no real lava, fire, magma or F3+B frame has been captured yet. Capture lava (still and flowing, top and side faces, day and night, Nether fog), fire, magma, and F3+B on endermen / crystals / the dragon on the practice mod and run `vision_check.py` on them.
+10. Far grazing lava (a 3 x 3 pool beyond about 40 blocks is 1-3 px tall) and Nether-fogged lava (hue pulled below 8, saturation down) are not detected; mipmapped far lava is uniform (H 11, S 233) and still passes when big enough.
+11. Lava inside a magma field is reported as MAGMA (one region); lava in a netherrack floor stays LAVA. Orange wool / concrete next to lava merge into the lava region (its nearest point may then be the block's).
+12. The GUI mask assumes the vanilla layout at the frame's GUI scale. A wrong `Frame.gui_scale` misplaces the HUD strip (the Auto rule is used only when it is missing); the text detector needs the content area cropped at the GUI pixel grid (the shell's crop is).
+13. A cut box with no visible red / blue line is dropped unless F3+B is known to be on; the body should pass `perception.hitboxes_on` after pressing F3+B (the End skills do), or rely on another whole box in the frame.
 
 ## Requests to other modules
 

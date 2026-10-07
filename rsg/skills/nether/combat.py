@@ -109,34 +109,72 @@ def cooldown_left(run: NetherRun, st: FightState) -> int:
     return max(0, need - (run.now_tick() - st.last_swing_tick))
 
 
-def protected_near_crosshair(dets: tuple[Detection, ...] | None, target: Detection, cone_deg: float) -> Detection | None:
-    """A piglin or zombified piglin nearer than the target and within ``cone_deg`` of the line to it."""
+PROTECTED_CONE_DEG = 12.0
+"""Angular half-width around the line of a swing within which a protected mob refuses it."""
+AIM_TOL_DEG = 8.0
+"""Largest residual aim error (degrees) a swing is pressed with."""
+
+
+def _protected(d: Detection) -> bool:
+    return is_piglin(d) or d.cls.startswith(ZOMBIFIED)
+
+
+def protected_near_line(dets: tuple[Detection, ...] | None, yaw_deg: float, pitch_deg: float, distance: float | None, cone_deg: float) -> Detection | None:
+    """A piglin or zombified piglin within ``cone_deg`` of the screen direction (``yaw_deg``,
+    ``pitch_deg`` offsets from the crosshair) and not farther than ``distance`` (+0.5; None: any
+    distance). A protected mob in view whose offsets are unknown refuses too (fail closed)."""
     if not dets:
         return None
-    ty, tp = target.yaw_offset_deg or 0.0, target.pitch_offset_deg or 0.0
-    td = target.distance_est if target.distance_est is not None else math.inf
+    td = distance if distance is not None else math.inf
     for d in dets:
-        if not (is_piglin(d) or d.cls.startswith(ZOMBIFIED)):
+        if not _protected(d):
             continue
         if d.yaw_offset_deg is None or d.pitch_offset_deg is None:
             return d  # in view, position unknown: refuse
-        if abs(d.yaw_offset_deg - ty) <= cone_deg and abs(d.pitch_offset_deg - tp) <= cone_deg and (d.distance_est is None or d.distance_est <= td + 0.5):
+        if abs(d.yaw_offset_deg - yaw_deg) <= cone_deg and abs(d.pitch_offset_deg - pitch_deg) <= cone_deg and (d.distance_est is None or d.distance_est <= td + 0.5):
             return d
     return None
+
+
+def protected_near_crosshair(dets: tuple[Detection, ...] | None, target: Detection, cone_deg: float) -> Detection | None:
+    """A piglin or zombified piglin nearer than the target and within ``cone_deg`` of the line to it."""
+    return protected_near_line(dets, target.yaw_offset_deg or 0.0, target.pitch_offset_deg or 0.0, target.distance_est, cone_deg)
+
+
+def other_on_line(dets: tuple[Detection, ...] | None, target_cls: str, distance: float | None, cone_deg: float) -> Detection | None:
+    """The nearest entity on the crosshair line (within ``cone_deg``) when it is not of
+    ``target_cls`` and not farther than ``distance``: the attack would go to it instead."""
+    td = distance if distance is not None else math.inf
+    near = [
+        d
+        for d in dets or ()
+        if d.cls.startswith("entity.")
+        and d.yaw_offset_deg is not None
+        and d.pitch_offset_deg is not None
+        and abs(d.yaw_offset_deg) <= cone_deg
+        and abs(d.pitch_offset_deg) <= cone_deg
+        and (d.distance_est is None or d.distance_est <= td + 0.5)
+    ]
+    if not near:
+        return None
+    first = min(near, key=lambda d: d.distance_est if d.distance_est is not None else -1.0)
+    return None if first.cls.startswith(target_cls) else first
 
 
 async def swing_at(run: NetherRun, st: FightState, target: Detection, *, pitch_bias_deg: float = 0.0, allow_enderman: bool = False) -> bool:
     """Aim at ``target`` (``pitch_bias_deg`` below its centre, positive = lower) and attack once.
 
-    Refuses (returns False) while the cooldown runs, when the target is not re-found, or when a
-    piglin is near the line of the swing. The shield is lowered for the swing (the caller raises
-    it again). Evidence: the detection centred before the attack.
+    Refuses (returns False) while the cooldown runs, when the target is not re-found, when a
+    piglin or zombified piglin is near the line of the swing, when the aim is still more than
+    :data:`AIM_TOL_DEG` off after one correction, or (unless ``allow_enderman``) when the target
+    turns out to be an enderman. The shield is lowered for the swing (the caller raises it
+    again). Evidence: the detection centred before the attack.
     """
     if cooldown_left(run, st) > 0:
         return False
     s = await run.snap(F3, DETECTIONS)
     dets = s.detections
-    blocker = protected_near_crosshair(dets, target, 12.0)
+    blocker = protected_near_crosshair(dets, target, PROTECTED_CONE_DEG)
     if blocker is not None:
         st.blocked.append(blocker.cls)
         return False
@@ -148,23 +186,30 @@ async def swing_at(run: NetherRun, st: FightState, target: Detection, *, pitch_b
     dy = (goal.yaw - f.yaw + 180.0) % 360.0 - 180.0
     await run.mc.ensure_running()
     await run.ctx.body.look(dy, goal.pitch - f.pitch, LookMode.REL)
-    s2 = await run.snap(F3, DETECTIONS)
-    again = _refind(s2, target)
-    if again is None:
-        return False
-    if not allow_enderman and again.cls.startswith("entity.minecraft.enderman"):
-        return False
-    if protected_near_crosshair(s2.detections, again, 12.0) is not None:
-        return False
-    if again.yaw_offset_deg is not None and again.pitch_offset_deg is not None:
-        err = math.hypot(again.yaw_offset_deg, again.pitch_offset_deg - pitch_bias_deg)
-        if err > 8.0:
-            # one correction step, then swing only when close to centred
-            await run.ctx.body.look(again.yaw_offset_deg, again.pitch_offset_deg + pitch_bias_deg, LookMode.REL)
-            s2 = await run.snap(F3, DETECTIONS)
-            again = _refind(s2, target)
-            if again is None:
-                return False
+    again: Detection | None = None
+    for attempt in range(2):
+        s2 = await run.snap(F3, DETECTIONS)
+        again = _refind(s2, target)
+        if again is None:
+            return False
+        if not allow_enderman and again.cls.startswith("entity.minecraft.enderman"):
+            return False
+        blocker = protected_near_crosshair(s2.detections, again, PROTECTED_CONE_DEG)
+        if blocker is None:
+            blocker = protected_near_line(s2.detections, 0.0, 0.0, again.distance_est, PROTECTED_CONE_DEG)
+        if blocker is not None:
+            st.blocked.append(blocker.cls)
+            return False
+        if again.yaw_offset_deg is None or again.pitch_offset_deg is None:
+            return False
+        # aimed ``bias`` below the centre: the centre then sits ``bias`` above the crosshair, so
+        # the ideal residual pitch offset is ``-bias``
+        err = math.hypot(again.yaw_offset_deg, again.pitch_offset_deg + pitch_bias_deg)
+        if err <= AIM_TOL_DEG:
+            break
+        if attempt == 1:
+            return False  # still off after the one correction: no swing
+        await run.ctx.body.look(again.yaw_offset_deg, again.pitch_offset_deg + pitch_bias_deg, LookMode.REL)
     run.add_evidence([s2.detection_evidence(f"{target.cls} centred for a swing")])
     await run.mc.ensure_running()
     await run.ctx.body.attack(1)
@@ -173,8 +218,12 @@ async def swing_at(run: NetherRun, st: FightState, target: Detection, *, pitch_b
     return True
 
 
-async def swing_facing(run: NetherRun, st: FightState, facing: Facing) -> bool:
-    """Turn to ``facing`` (one coarse relative turn, no pause) and attack once if the cooldown allows."""
+async def swing_facing(run: NetherRun, st: FightState, facing: Facing, target: Detection) -> bool:
+    """Turn to ``facing`` (one coarse relative turn, no pause) and attack once, when the cooldown
+    allows and the look along ``facing`` is clear: the turn is checked on a fresh detection read,
+    and the swing is refused when a piglin or zombified piglin is near the crosshair line (not
+    farther than the target), or when the first entity on the line is not of the target's class
+    (``target``: the detection the aim was computed for)."""
     if cooldown_left(run, st) > 0:
         return False
     s = await run.snap(F3)
@@ -185,6 +234,15 @@ async def swing_facing(run: NetherRun, st: FightState, facing: Facing) -> bool:
     dy = (facing.yaw - f.yaw + 180.0) % 360.0 - 180.0
     await run.mc.ensure_running()
     await run.ctx.body.look(dy, facing.pitch - f.pitch, LookMode.REL)
+    s2 = await run.snap(F3, DETECTIONS)
+    if s2.detections is None:
+        return False  # the detection channel is unknown: no blind swing
+    blocker = protected_near_line(s2.detections, 0.0, 0.0, target.distance_est, PROTECTED_CONE_DEG)
+    if blocker is None:
+        blocker = other_on_line(s2.detections, target.cls, target.distance_est, PROTECTED_CONE_DEG)
+    if blocker is not None:
+        st.blocked.append(blocker.cls)
+        return False
     await run.ctx.body.attack(1)
     st.last_swing_tick = run.now_tick()
     st.swings += 1
@@ -209,5 +267,5 @@ async def hold(run: NetherRun, ticks: int) -> None:
         await run.mc.wait(ticks)
 
 
-__all__ = ["FightState", "SHIELD", "best_weapon", "cooldown_left", "has_shield", "hold", "lower_shield", "protected_near_crosshair", "raise_shield", "swing_at", "swing_facing"]
+__all__ = ["AIM_TOL_DEG", "FightState", "PROTECTED_CONE_DEG", "SHIELD", "best_weapon", "cooldown_left", "has_shield", "hold", "lower_shield", "other_on_line", "protected_near_crosshair", "protected_near_line", "raise_shield", "swing_at", "swing_facing"]
 

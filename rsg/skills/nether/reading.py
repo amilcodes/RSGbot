@@ -22,7 +22,7 @@ from enum import StrEnum
 from typing import Iterable, Mapping, Sequence
 
 from rsg.core.observation import Detection, F3Readout, PieChart
-from rsg.core.units import wrap_degrees
+from rsg.core.units import Vec3, wrap_degrees
 
 PIGLIN = "entity.minecraft.piglin"
 ZOMBIFIED = "entity.minecraft.zombified_piglin"
@@ -172,6 +172,99 @@ def classify_bastion(dets: Iterable[Detection], types: Sequence[str], rampart_co
     return BastionCall("unknown", False, rc, None, tuple(types))
 
 
+TYPE_TAG_PREFIXES = ("rampart_count:", "type:")
+
+
+def _type_key(d: Detection) -> tuple[str, ...]:
+    """The tags of a bastion detection that say something about its type."""
+    return tuple(sorted(t for t in d.tags if t == "bridge" or t.startswith(TYPE_TAG_PREFIXES)))
+
+
+def _type_label(d: Detection, types: Sequence[str] | None, rampart_counts: Mapping[str, int] | None) -> object | None:
+    """What one look implies about the type: a type name, a frozenset of remaining candidates,
+    or None when the look excludes nothing (no type tags, or too little in view)."""
+    key = _type_key(d)
+    if not key:
+        return None
+    if types is None or rampart_counts is None:
+        return key
+    call = classify_bastion([d.model_copy(update={"confidence": 1.0})], types, rampart_counts, min_confidence=0.0)
+    if call.bastion_type != "unknown":
+        return call.bastion_type
+    cands = frozenset(call.candidates)
+    return cands if cands and cands != frozenset(types) else None
+
+
+def _independent_maxima(group: Sequence[tuple[Detection, Vec3 | None]], min_separation: float) -> list[float]:
+    """The best confidence per independent viewpoint: looks taken within ``min_separation`` blocks
+    of each other (or at an unknown position) are one viewpoint, never independent evidence."""
+    clusters: list[tuple[Vec3 | None, float]] = []
+    for d, pos in sorted(group, key=lambda t: -t[0].confidence):
+        c = max(0.0, min(1.0, d.confidence))
+        for i, (cp, cc) in enumerate(clusters):
+            same = pos is None or cp is None or min_separation <= 0.0 or pos.horizontal_distance(cp) < min_separation
+            if same:
+                clusters[i] = (cp, max(cc, c))
+                break
+        else:
+            clusters.append((pos, c))
+    return [c for _, c in clusters]
+
+
+def pooled_bastion_detection(
+    sightings: Iterable[Detection],
+    *,
+    cap: float = 0.95,
+    positions: Sequence[Vec3 | None] | None = None,
+    min_separation: float = 0.0,
+    types: Sequence[str] | None = None,
+    rampart_counts: Mapping[str, int] | None = None,
+) -> Detection | None:
+    """One bastion detection standing for several sightings of the same structure (fail closed).
+
+    * Looks from one viewpoint are NOT independent (successive frames of the same far structure
+      repeat the same error): only the best confidence per viewpoint counts, a viewpoint being
+      every look taken within ``min_separation`` blocks of the first (``positions`` gives where
+      each look was taken; without them, or with ``min_separation`` 0, all looks are one
+      viewpoint and nothing is pooled).
+    * Viewpoints that agree on the type are pooled with a noisy-OR (``1 - prod(1 - c)``, capped
+      at ``cap``; never below the best single look).
+    * Any look that reads as Stables wins outright (the safe call: leave), unpooled.
+    * Looks that disagree on the type (judged with ``classify_bastion`` when ``types`` and
+      ``rampart_counts`` are given, else on the raw type tags) are never pooled and never decide
+      by majority: the result keeps the best single confidence with the type tags removed, so
+      the classification stays undecided.
+
+    None without any bastion sighting.
+    """
+    pos_list = list(positions) if positions is not None else None
+    pairs: list[tuple[Detection, Vec3 | None]] = []
+    for i, d in enumerate(sightings):
+        if not d.cls.startswith(STRUCTURE_BASTION):
+            continue
+        pairs.append((d, pos_list[i] if pos_list is not None and i < len(pos_list) else None))
+    if not pairs:
+        return None
+    labelled = [(d, p, _type_label(d, types, rampart_counts)) for d, p in pairs]
+    best_all = max((d for d, _, _ in labelled), key=lambda d: d.confidence)
+    stables = [d for d, _, lab in labelled if lab == "stables"]
+    if stables:
+        return max(stables, key=lambda d: d.confidence)
+    labels = {lab for _, _, lab in labelled if lab is not None}
+    if not labels:
+        return best_all
+    if len(labels) > 1:
+        undecided = tuple(t for t in best_all.tags if not (t == "bridge" or t.startswith(TYPE_TAG_PREFIXES)))
+        return best_all.model_copy(update={"tags": undecided, "confidence": best_all.confidence})
+    label = next(iter(labels))
+    group = [(d, p) for d, p, lab in labelled if lab == label]
+    top = max((d for d, _ in group), key=lambda d: d.confidence)
+    miss = 1.0
+    for c in _independent_maxima(group, min_separation):
+        miss *= 1.0 - c
+    return top.model_copy(update={"confidence": max(top.confidence, min(cap, 1.0 - miss))})
+
+
 # --- line-of-sight timing ---------------------------------------------------------------------------------------
 
 
@@ -188,37 +281,50 @@ class _Track:
 class SightTracker:
     """Continuous in-view time per mob, keyed by track id or (without ids) by bearing.
 
-    ``update(tick, detections)`` must be called on every read; a mob not seen at a read loses
-    its streak (its charge would reset too: a blaze needs unbroken sight for its charge).
-    ``bearing_tol_deg`` and ``distance_tol`` match untracked detections between reads.
+    ``update(tick, detections, facing_yaw)`` must be called on every read; a mob not seen at a
+    read loses its streak (its charge would reset too: a blaze needs unbroken sight for its
+    charge). Untracked detections are matched between reads by world bearing (``world_yaw``,
+    else the snapshot facing plus the detection's yaw offset) within ``bearing_tol_deg`` and
+    ``distance_tol``. A mob that can be matched by neither (no track id, no bearing) makes the
+    tracker ``blind``: its exposure cannot be timed, and the caller must treat it as at the limit
+    (fail closed).
     """
 
     cls_prefix: str = BLAZE
     bearing_tol_deg: float = 12.0
     distance_tol: float = 3.0
     tracks: list[_Track] = field(default_factory=list)
+    blind: bool = False
 
     def reset(self) -> None:
         self.tracks = []
+        self.blind = False
 
-    def update(self, tick: int, dets: Iterable[Detection] | None) -> None:
+    def update(self, tick: int, dets: Iterable[Detection] | None, facing_yaw: float | None = None) -> None:
         seen = [d for d in (dets or ()) if d.cls.startswith(self.cls_prefix)]
         new: list[_Track] = []
         free = list(self.tracks)
+        blind = False
         for d in seen:
+            yaw = d.world_yaw
+            if yaw is None and facing_yaw is not None and d.yaw_offset_deg is not None:
+                yaw = wrap_degrees(facing_yaw + d.yaw_offset_deg)
+            if d.track_id is None and yaw is None:
+                blind = True
             match: _Track | None = None
             if d.track_id is not None:
                 match = next((t for t in free if t.track_id == d.track_id), None)
-            if match is None and d.world_yaw is not None:
-                cands = [t for t in free if t.track_id is None and t.yaw is not None and abs(wrap_degrees(t.yaw - d.world_yaw)) <= self.bearing_tol_deg and (t.distance is None or d.distance_est is None or abs(t.distance - d.distance_est) <= self.distance_tol)]
+            if match is None and yaw is not None:
+                cands = [t for t in free if t.track_id is None and t.yaw is not None and abs(wrap_degrees(t.yaw - yaw)) <= self.bearing_tol_deg and (t.distance is None or d.distance_est is None or abs(t.distance - d.distance_est) <= self.distance_tol)]
                 if cands:
-                    match = min(cands, key=lambda t: abs(wrap_degrees((t.yaw or 0.0) - (d.world_yaw or 0.0))))
+                    match = min(cands, key=lambda t: abs(wrap_degrees((t.yaw or 0.0) - yaw)))
             if match is not None:
                 free.remove(match)
-                new.append(_Track(match.first_tick, tick, d.world_yaw, d.distance_est, d.track_id))
+                new.append(_Track(match.first_tick, tick, yaw, d.distance_est, d.track_id))
             else:
-                new.append(_Track(tick, tick, d.world_yaw, d.distance_est, d.track_id))
+                new.append(_Track(tick, tick, yaw, d.distance_est, d.track_id))
         self.tracks = new
+        self.blind = blind
 
     def longest(self, tick: int) -> int:
         """Longest continuous in-view time (ticks) among the mobs seen at the last update."""
@@ -293,4 +399,5 @@ __all__ = [
     "pie_spawner_share",
     "piglin_group",
     "piglins_within",
+    "pooled_bastion_detection",
 ]

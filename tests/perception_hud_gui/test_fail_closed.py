@@ -131,7 +131,7 @@ def test_damaged_leading_digit_never_reads_as_the_trailing_digit(item: str, coun
     for dx in range(0, lead_w - 1):
         for dy in range(0, 5):
             px = _slot(2)
-            draw_item(px, library.get(f"minecraft:{item}").rgba, X, Y, 2)  # type: ignore[union-attr]
+            draw_item(px, library.get(f"minecraft:{item}"), X, Y, 2)  # type: ignore[arg-type]
             draw_stack_overlay(px, font, X, Y, 2, count)
             fill(px, x_lead + dx, Y + 9 + dy, x_lead + dx + 1, Y + 9 + dy + 3, (90, 40, 140), 1.0, scale=2)  # a 1 x 3 patch
             a = ctx.slots.read(px, X, Y, 2, bg)
@@ -156,7 +156,7 @@ def test_erased_leading_digit_over_the_icon_is_unknown(item: str, ctx: HudGuiCon
         if not (t.rgba[9:16, xl - X : xl - X + lw, 3] > 127).any():
             continue
         px = _slot(2)
-        draw_item(px, t.rgba, X, Y, 2)
+        draw_item(px, t, X, Y, 2)
         draw_stack_overlay(px, font, X, Y, 2, count)
         fill(px, xl, Y + 9, xl + lw, Y + 17, SLOT_BG, 1.0, scale=2)
         a = ctx.slots.read(px, X, Y, 2, bg)

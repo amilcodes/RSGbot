@@ -39,6 +39,7 @@ import java.util.List;
  * tracked until it disappears. Owner: validate.
  */
 public final class DragonBreathExperiment extends StagedExperiment {
+    private static final int PLATFORM_RADIUS = 14;
     private ServerWorld end;
     private BlockPos origin;
 
@@ -78,7 +79,7 @@ public final class DragonBreathExperiment extends StagedExperiment {
         JsonObject params = Json.obj("mode", "synthetic", "cloud", kind, "sample", i);
         AreaEffectCloudEntity[] cloud = new AreaEffectCloudEntity[1];
         action("spawn " + kind + " cloud #" + i, 1, r -> {
-            r.lab.platform(end, origin, 10, 6, Blocks.OBSIDIAN.getDefaultState());
+            r.lab.platform(end, origin, PLATFORM_RADIUS, 6, Blocks.OBSIDIAN.getDefaultState());
             ServerPlayerEntity p = r.lab.requirePlayer();
             r.lab.prepareSubject(p, Support.extraHp(r), true);
             Vec3d c = Vec3d.ofBottomCenter(origin);
@@ -120,7 +121,7 @@ public final class DragonBreathExperiment extends StagedExperiment {
         });
         step("await breath #" + i, (r, t) -> {
             if (synthetic[0]) {
-                r.lab.platform(end, origin, 10, 6, Blocks.OBSIDIAN.getDefaultState());
+                r.lab.platform(end, origin, PLATFORM_RADIUS, 6, Blocks.OBSIDIAN.getDefaultState());
                 ServerPlayerEntity p = r.lab.requirePlayer();
                 r.lab.prepareSubject(p, Support.extraHp(r), true);
                 Vec3d c = Vec3d.ofBottomCenter(origin);
@@ -179,7 +180,9 @@ public final class DragonBreathExperiment extends StagedExperiment {
                 }
                 last[0] = hp;
             } else if (t == exposure + 1) {
-                Lab.teleport(p, end, c.getPos().add(c.getRadius() + 6.0, 0, 0), 0.0F, 30.0F);
+                // step out of the cloud but stay on the platform (radius + 6 used to land past its edge: the subject
+                // fell into the void, the End stopped ticking and every later sample read an unticked cloud)
+                Lab.teleport(p, end, c.getPos().add(Math.min(c.getRadius() + 3.0, PLATFORM_RADIUS - 2.0), 0, 0), 0.0F, 30.0F);
                 Lab.heal(p);
             }
             if (t % 20 == 0 && !c.removed) radius.add(Json.obj("tick", t, "radius", Stats.round(c.getRadius()), "age", c.age));

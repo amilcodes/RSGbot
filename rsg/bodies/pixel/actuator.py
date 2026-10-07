@@ -53,6 +53,7 @@ from rsg.core.body import KeyState, LookMode, MouseButton, PrimitiveResult
 from rsg.core.clock import PauseVariant
 from rsg.core.errors import InputDenied, NotConfigured
 from rsg.core.input_policy import PAUSE_ONLY_CHORDS, Chord, InputPolicy
+from rsg.core.items import SlotState
 from rsg.core.observation import Observation, ScreenState, ScreenType
 from rsg.core.version import TICKS_PER_SECOND
 from rsg.perception.gui.widgets import recipe_widget
@@ -71,13 +72,14 @@ R = TypeVar("R")
 MOVEMENT_FIELDS: tuple[str, ...] = ("forward", "back", "left", "right", "jump", "sneak", "sprint")
 BUTTON_FIELDS: dict[str, str] = {"attack": "attack", "use": "use"}
 NEUTRAL_WIDGET = "screen.neutral"
+CRAFT_OUTPUT_SLOT = 0  # the result slot of the inventory and crafting-table screens (protocol slot id)
 MOUSE_LOGICAL: dict[MouseButton, str] = {MouseButton.LEFT: "attack", MouseButton.RIGHT: "use", MouseButton.MIDDLE: "pick_item"}
 LEAVES_PAUSE_WIDGETS: frozenset[str] = frozenset({"pause_menu.back_to_game"})
 """Widgets whose click resumes the world: only the PauseController resumes (Escape via PauseKeys)."""
 NO_PAUSE_SCREENS: frozenset[ScreenType] = frozenset({ScreenType.TITLE, ScreenType.LOADING, ScreenType.DEATH, ScreenType.CREDITS})
 """Screens with no world to pause (Escape is ignored, or ends the credits)."""
 FOV_DYNAMIC_LOGICAL: tuple[str, ...] = ("sprint", "use")
-"""Held, these scale the rendered FOV (sprint, bow draw) unless FOV Effects is 0%."""
+"""Held, these scale the rendered FOV (sprint, bow draw); 1.16.1 has no FOV Effects option to turn that off."""
 
 
 @dataclass(frozen=True)
@@ -89,13 +91,16 @@ class PixelTuning:
     screen_max_age_s: float = 0.25
     look_tolerance_deg: float = 0.15  # F3 prints the facing to 0.1 degree
     look_max_corrections: int = 3
-    turn_settle_s: float = 0.06  # a rendered frame after the turn before re-reading F3
+    turn_settle_s: float = 0.08  # a rendered frame after the turn before re-reading F3 (live 1.16.1 on macOS: 20-53 ms post-to-visible)
     key_tap_s: float = 0.03  # press-to-release of a tapped key (spans a client frame)
+    key_settle_s: float = 0.1  # a tapped key acts on the next client tick (<= 50 ms) and then renders; captures wait this long (live: stale HUD up to ~70 ms)
     cursor_settle_s: float = 0.03  # after a cursor move, before the click
     click_hold_s: float = 0.03
     recipe_click_gap_s: float = 0.08
     screen_settle_s: float = 0.08  # after opening / closing a screen
     screen_verify_attempts: int = 3  # re-reads (screen_settle_s apart) before a screen change counts as failed
+    recipe_output_wait_s: float = 1.5  # after a recipe click, how long the grid may take to show the result
+    relock_primer_gap_s: float = 0.025  # between the +1/-1 primer counts sent after the client re-locked the cursor
     park_cursor: bool = True  # park the cursor on screen.neutral after container clicks
 
 
@@ -157,6 +162,11 @@ class PixelActuator:
         self._acc = CountAccumulator()
         self._close_token = controller.issue_reservation("screen_close")
         self._managed = frozenset(keymap.physical(f) for f in MOVEMENT_FIELDS) | frozenset(keymap.physical(b) for b in BUTTON_FIELDS.values())
+        # The client swallows the first motion event after it (re)locks the cursor (Mouse.lockCursor
+        # sets hasResolutionChanged, and onCursorPos only re-bases on the next event). Live run
+        # 2026-10-06: every turn right after a pause/resume, and the first turn of a session, was
+        # lost whole. The next turn is preceded by a +1/-1 primer pair while this is True.
+        self.relock_pending = True
 
     # -- observation helpers ------------------------------------------------------------------------------
     async def _refresh(self) -> None:
@@ -221,9 +231,20 @@ class PixelActuator:
             raise NotConfigured("body_pixel.aim_gain", "camera turns need the Quartz input backend (relative motion with delta fields)", doc="docs/ENABLING.md#os-permissions")
         try:
             async with self.controller.batch(name) as b:
+                if self.relock_pending:
+                    # absorbed by the client's re-base (at worst the pair nets one count, which closed-loop aiming corrects)
+                    b.move_relative(1, 0)
+                    await b.sleep(self.tuning.relock_primer_gap_s)
+                    b.move_relative(-1, 0)
+                    await b.sleep(self.tuning.relock_primer_gap_s)
+                    self.relock_pending = False
                 b.move_relative(dx, dy)
         finally:
             self.view.mark_turned()
+
+    def note_cursor_released(self) -> None:
+        """A screen (pause menu, inventory, chat ...) took the cursor: the next turn re-primes it."""
+        self.relock_pending = True
 
     async def _turn_degrees(self, dyaw: float, dpitch: float, name: str) -> tuple[int, int]:
         gain = require_gain(self.gain)
@@ -232,6 +253,11 @@ class PixelActuator:
         if dx or dy:
             await self.turn_counts(dx, dy, name=name)
         return dx, dy
+
+    async def turn_degrees(self, dyaw: float, dpitch: float, *, name: str = "turn") -> tuple[int, int]:
+        """One open-loop relative turn through the aim gain (no camera check, no settle, no read);
+        the counts sent. The instant survey sweep uses it between frame grabs."""
+        return await self._turn_degrees(dyaw, dpitch, name)
 
     @_guard("look")
     async def look(self, yaw_deg: float, pitch_deg: float, mode: LookMode) -> PrimitiveResult:
@@ -350,10 +376,13 @@ class PixelActuator:
             if blocked is not None:
                 return blocked
         key = self.keymap.physical(logical)
-        async with self.controller.batch(name) as b:
-            b.press(key)
-            await b.sleep(self.tuning.key_tap_s)
-            b.release(key)
+        try:
+            async with self.controller.batch(name) as b:
+                b.press(key)
+                await b.sleep(self.tuning.key_tap_s)
+                b.release(key)
+        finally:
+            self.view.mark_input()  # frames captured before the tap rendered must not be read as its result
         return PrimitiveResult.success()
 
     @_guard("select_slot")
@@ -384,6 +413,7 @@ class PixelActuator:
     # -- screens ----------------------------------------------------------------------------------------------
     @_guard("open_inventory")
     async def open_inventory(self) -> PrimitiveResult:
+        self.relock_pending = True  # the cursor is released / re-locked by this screen change
         res = await self._tap_logical("inventory", "open_inventory")
         if not res.ok:
             return res
@@ -394,10 +424,35 @@ class PixelActuator:
         ok, st = await self._await_screen(lambda s: s.screen is ScreenType.INVENTORY)
         if not ok:
             return PrimitiveResult.failure("pixel.screen_not_opened", detail={"expected": ScreenType.INVENTORY.value, "screen": st.screen.value if st else None})
-        return PrimitiveResult.success(detail={"verified": True})
+        parked = await self.park_cursor(st)
+        return PrimitiveResult.success(detail={"verified": True, "parked": parked})
+
+    async def park_cursor(self, st: ScreenState | None) -> bool:
+        """Move the cursor onto ``screen.neutral`` without clicking.
+
+        The client centres the released cursor when a screen opens; in the 1.16.1 inventory
+        that is on main slot 13, whose hover highlight (and tooltip) made the slot unreadable
+        (live run 2026-10-06). Returns False when the screen offers no neutral spot.
+        """
+        if st is None or not self.tuning.park_cursor:
+            return False
+        park = self._widget_centre(st, NEUTRAL_WIDGET)
+        if park is None:
+            return False
+        geo = self._verified_geometry()
+        if not geo.contains_frame_px(*park):
+            return False
+        async with self.controller.batch("park_cursor") as b:
+            b.move_to(*geo.frame_to_screen(*park))
+            self.view.cursor_px = park
+            self.view.cursor_centred = False
+            await b.sleep(self.tuning.cursor_settle_s)
+        self.view.screen_wall = None
+        return True
 
     @_guard("close_screen")
     async def close_screen(self) -> PrimitiveResult:
+        self.relock_pending = True  # the cursor is released / re-locked by this screen change
         st = await self._screen(force=True)
         if st is None:
             return PrimitiveResult.failure("pixel.cannot_close", detail={"screen": None})
@@ -423,7 +478,14 @@ class PixelActuator:
     def _widget_centre(self, st: ScreenState, widget: str) -> tuple[float, float] | None:
         rect = st.widgets.get(widget)
         if rect is None:
-            return None
+            # ``options.fov.<value>``: the point on the slider's track that sets that value
+            from rsg.perception.gui.sliders import parse_slider_target, slider_target_px
+
+            target = parse_slider_target(widget)
+            slider = st.widgets.get(target[0].widget) if target is not None else None
+            if target is None or slider is None:
+                return None
+            return slider_target_px(slider, target[0], target[1])
         return rect.x + rect.w / 2.0, rect.y + rect.h / 2.0
 
     def _verified_geometry(self) -> Any:
@@ -456,9 +518,11 @@ class PixelActuator:
         sx, sy = geo.frame_to_screen(px, py)
         key = self.keymap.physical(MOUSE_LOGICAL[button])
         shift_key = "left.shift"
+        self.view.mark_input()  # (again below) a read right after the click must see its result
         async with self.controller.batch(name) as b:
             b.move_to(sx, sy)
             self.view.cursor_px = (px, py)
+            self.view.cursor_centred = False
             await b.sleep(self.tuning.cursor_settle_s)
             if shift:
                 b.press(shift_key)
@@ -470,6 +534,8 @@ class PixelActuator:
             if park is not None and self.tuning.park_cursor:
                 b.move_to(*geo.frame_to_screen(*park))
                 self.view.cursor_px = park
+                self.view.cursor_centred = False
+        self.view.mark_input()
         return None
 
     @_guard("gui_click")
@@ -504,6 +570,20 @@ class PixelActuator:
         self.view.screen_wall = None
         return PrimitiveResult.success(detail={"cursor_px": list(centre)})
 
+    async def _await_output(self) -> tuple[bool, ScreenState | None]:
+        """Re-read until the craft output slot shows something, for up to ``recipe_output_wait_s``
+        (the server fills the grid; live 1.16.1 on a crafting table took longer than 0.5 s)."""
+        deadline = self._wall() + self.tuning.recipe_output_wait_s
+        st: ScreenState | None = None
+        while True:
+            st = await self._screen(force=True)
+            sl = st.slots.get(CRAFT_OUTPUT_SLOT) if st is not None else None
+            if sl is not None and sl.state is not SlotState.EMPTY:
+                return True, st
+            if self._wall() >= deadline:
+                return False, st
+            await self._sleep(max(self.tuning.screen_settle_s, 0.02))
+
     @_guard("recipe_book_craft")
     async def recipe_book_craft(self, item_id: str, count: int) -> PrimitiveResult:
         if count < 1:
@@ -516,16 +596,59 @@ class PixelActuator:
         widget = recipe_widget(item_id)
         centre = self._widget_centre(st, widget)
         if centre is None:
+            # the book's recipe buttons can lag the panel by a frame or two after it opens (live
+            # run 2026-10-06: oak_planks missing from the first read, present right after)
+            ok, st2 = await self._await_screen(lambda s: widget in s.widgets)
+            if ok and st2 is not None:
+                st, centre = st2, self._widget_centre(st2, widget)
+        if centre is None:
             return PrimitiveResult.failure("pixel.widget_not_visible", detail={"widget": widget})
         park = self._widget_centre(st, NEUTRAL_WIDGET)
-        for i in range(count):
-            bad = await self._click_at(*centre, MouseButton.LEFT, False, "recipe_book_craft", park=park if i + 1 == count else None)
+        # ``count`` is the number of RESULT ITEMS wanted (what the sim body and motor.craft
+        # mean). A recipe click only moves one set of ingredients into the grid (a server round
+        # trip); the craft happens when the result is taken. Shift-clicking the output of a grid
+        # that holds exactly one set crafts exactly one batch into the inventory (never
+        # craft-all). The batch size is read off the output slot, so 4 sticks are one click, not
+        # four (live run 2026-10-06: without the take the book never crafted; with one click per
+        # item, 4 sticks became 16 and ate the planks). Furnaces have no output to take.
+        if st.screen is ScreenType.FURNACE:
+            for i in range(count):
+                bad = await self._click_at(*centre, MouseButton.LEFT, False, "recipe_book_craft", park=park if i + 1 == count else None)
+                if bad is not None:
+                    return bad
+                if i + 1 < count:
+                    await self._sleep(self.tuning.recipe_click_gap_s)
+            self.view.screen_wall = None
+            return PrimitiveResult.success(detail={"widget": widget, "clicks": count, "taken": 0})
+        output = self._widget_centre(st, f"slot.{CRAFT_OUTPUT_SLOT}")
+        if output is None:
+            return PrimitiveResult.failure("pixel.widget_not_visible", detail={"widget": f"slot.{CRAFT_OUTPUT_SLOT}"})
+        made = clicks = taken = 0
+        stop = ""
+        while made < count and clicks < count:
+            if clicks:
+                await self._sleep(self.tuning.recipe_click_gap_s)
+            # park right after the click: the hovered recipe button's tooltip covers the crafting
+            # table's output slot (live run 2026-10-06: the result was never seen while hovering)
+            bad = await self._click_at(*centre, MouseButton.LEFT, False, "recipe_book_craft", park=park)
             if bad is not None:
                 return bad
-            if i + 1 < count:
-                await self._sleep(self.tuning.recipe_click_gap_s)
+            clicks += 1
+            filled, after = await self._await_output()
+            out = after.slots.get(CRAFT_OUTPUT_SLOT) if after is not None else None
+            if not filled or out is None:
+                stop = "no result in the output slot (ingredients missing)"
+                break
+            bad = await self._click_at(*output, MouseButton.LEFT, True, "recipe_book_take", park=park)
+            if bad is not None:
+                return bad
+            taken += 1
+            if out.stack is None:
+                stop = "output slot unreadable; one batch taken"
+                break
+            made += max(1, out.stack.count)
         self.view.screen_wall = None
-        return PrimitiveResult.success(detail={"widget": widget, "clicks": count})
+        return PrimitiveResult.success(detail={"widget": widget, "clicks": clicks, "taken": taken, "made_seen": made, "stop": stop})
 
     @_guard("press_chord")
     async def press_chord(self, chord: Chord) -> PrimitiveResult:
@@ -565,6 +688,7 @@ class PixelActuator:
 
     @_guard("pause")
     async def pause(self, variant: PauseVariant) -> PrimitiveResult:
+        self.relock_pending = True  # the cursor is released / re-locked by this screen change
         st = await self._screen(force=True)
         if st is not None and st.screen in PAUSE_SCREENS:
             if st.screen is VARIANT_SCREENS[variant]:
@@ -596,6 +720,7 @@ class PixelActuator:
 
     @_guard("resume")
     async def resume(self) -> PrimitiveResult:
+        self.relock_pending = True  # the cursor is released / re-locked by this screen change
         st = await self._screen(force=True)
         if st is not None and st.screen is ScreenType.IN_GAME:
             self.view.request_pause(None)
