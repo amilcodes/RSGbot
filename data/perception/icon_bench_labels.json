@@ -1,0 +1,487 @@
+{
+ "schema": "rsg-icon-bench-labels@1",
+ "about": "Labels for rsg.perception.hud.icon_bench real-frame scoring. Paths are relative to the frames root (the live evidence directory); the frames themselves are game captures and are not in the repo. Each label is item[:count] (count 1 when omitted), null for an empty slot, 'skip' for an unscored slot. Labelled by eye from the frames and cross-checked against the practice-mod oracle inventory where one exists (never from the reader's own output).",
+ "frames": [
+  {
+   "path": "overnight/prim/frames/inv_open_0.png",
+   "screen": {
+    "9": null,
+    "12": "flint_and_steel",
+    "20": "apple:2",
+    "36": "iron_pickaxe",
+    "37": "bread:5",
+    "38": null,
+    "39": "wooden_pickaxe",
+    "40": null,
+    "41": "cobblestone:32",
+    "42": null,
+    "43": "stick:4",
+    "44": "oak_log:3"
+   },
+   "hotbar": [
+    "iron_pickaxe",
+    "bread:5",
+    null,
+    "wooden_pickaxe",
+    null,
+    "cobblestone:32",
+    null,
+    "stick:4",
+    "oak_log:3"
+   ],
+   "note": "primitives bench 10-06 03:36, inventory screen open (HUD under the menu dim); per-slot oracle of 03:01 plus the flint and steel move"
+  },
+  {
+   "path": "overnight/prim/frames/inv_open_4.png",
+   "screen": {
+    "9": null,
+    "12": "flint_and_steel",
+    "20": "apple:2",
+    "36": "iron_pickaxe",
+    "37": "bread:5",
+    "38": null,
+    "39": "wooden_pickaxe",
+    "40": null,
+    "41": "cobblestone:32",
+    "42": null,
+    "43": "stick:4",
+    "44": "oak_log:3"
+   },
+   "hotbar": [
+    "iron_pickaxe",
+    "bread:5",
+    null,
+    "wooden_pickaxe",
+    null,
+    "cobblestone:32",
+    null,
+    "stick:4",
+    "oak_log:3"
+   ],
+   "note": "same inventory, a later capture"
+  },
+  {
+   "path": "overnight/prim/frames/selinv_01_slot38.png",
+   "screen": {
+    "12": null,
+    "20": "apple:2",
+    "36": "iron_pickaxe",
+    "37": "bread:5",
+    "38": "flint_and_steel",
+    "39": "wooden_pickaxe",
+    "41": "cobblestone:32",
+    "43": "stick:4",
+    "44": "oak_log:3"
+   },
+   "hotbar": [
+    "iron_pickaxe",
+    "bread:5",
+    "flint_and_steel",
+    "wooden_pickaxe",
+    null,
+    "cobblestone:32",
+    null,
+    "stick:4",
+    "oak_log:3"
+   ],
+   "note": "select-from-inventory trial 10-06 03:01, per-slot oracle"
+  },
+  {
+   "path": "overnight/prim/frames/craft_01_planks.png",
+   "hotbar": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "oak_planks:12"
+   ],
+   "note": "craft bench 10-06 03:30, oracle totals"
+  },
+  {
+   "path": "overnight/prim/frames/craft_02_crafting_table.png",
+   "hotbar": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "crafting_table",
+    "oak_planks:8"
+   ]
+  },
+  {
+   "path": "overnight/prim/frames/craft_03_sticks.png",
+   "hotbar": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "stick:4",
+    "crafting_table",
+    "oak_planks:6"
+   ]
+  },
+  {
+   "path": "overnight/prim/frames/craft_04_place_table.png",
+   "hotbar": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "stick:4",
+    null,
+    "oak_planks:6"
+   ]
+  },
+  {
+   "path": "overnight/prim/frames/craft_05_open_table.png",
+   "screen": {
+    "43": "stick:4",
+    "44": null,
+    "45": "oak_planks:6"
+   },
+   "hotbar": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "stick:4",
+    null,
+    "oak_planks:6"
+   ],
+   "note": "crafting table screen"
+  },
+  {
+   "path": "overnight/prim/frames/craft_06_wooden_pickaxe.png",
+   "screen": {
+    "43": "stick:2",
+    "44": "wooden_pickaxe",
+    "45": "oak_planks:3"
+   },
+   "hotbar": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    "stick:2",
+    "wooden_pickaxe",
+    "oak_planks:3"
+   ]
+  },
+  {
+   "path": "overnight/prim/frames/craft_book_02.png",
+   "screen": {
+    "43": "crafting_table",
+    "44": "oak_planks:8"
+   },
+   "note": "inventory screen with the recipe book open"
+  },
+  {
+   "path": "overnight/prim/frames/craft_book_03.png",
+   "screen": {
+    "42": "stick:4",
+    "43": "crafting_table",
+    "44": "oak_planks:6"
+   }
+  },
+  {
+   "path": "overnight/prim/frames/craft_book_04.png",
+   "screen": {
+    "43": "stick:2",
+    "44": "wooden_pickaxe",
+    "45": "oak_planks:3"
+   }
+  },
+  {
+   "path": "overnight/frames/s1p_inv.png",
+   "screen": {
+    "10": "dirt:3",
+    "37": "birch_log:3",
+    "38": "oak_planks:7",
+    "39": "crafting_table",
+    "40": "stick:4",
+    "41": "wooden_pickaxe",
+    "42": "cobblestone:6",
+    "43": "stone_pickaxe",
+    "44": "stone_axe"
+   },
+   "note": "10-06 S1 practice inventory; slots 8, 9 and 45 are under the cursor's tooltip (UNKNOWN by design) and 36 is not labelled (oak vs spruce log not certain by eye)"
+  },
+  {
+   "path": "night/attempts/S1b_iron_kit/20261007-025031-commander/frames/0001_periodic_full.png",
+   "hotbar": [
+    "stone_axe",
+    "stone_pickaxe",
+    "cobblestone:32",
+    "white_bed",
+    "crafting_table",
+    "oak_log:4",
+    null,
+    null,
+    "bread:8"
+   ],
+   "note": "S1b kit 'night' (oracle inventory at start)"
+  },
+  {
+   "path": "night/attempts/S1b_iron_kit/20261007-030623-commander/frames/0001_periodic_full.png",
+   "hotbar": [
+    "stone_axe",
+    "stone_pickaxe",
+    "cobblestone:32",
+    "white_bed",
+    "crafting_table",
+    "oak_log:4",
+    null,
+    null,
+    "bread:8"
+   ]
+  },
+  {
+   "path": "night/attempts/S1b_iron_kit/20261007-032631-commander/frames/0001_periodic_full.png",
+   "hotbar": [
+    "stone_axe",
+    "stone_pickaxe",
+    "cobblestone:32",
+    "white_bed",
+    "crafting_table",
+    "oak_log:4",
+    null,
+    null,
+    "bread:8"
+   ]
+  },
+  {
+   "path": "night/attempts/S1b_iron_kit/20261007-041752-direct/frames/0002_periodic_full.png",
+   "hotbar": [
+    "stone_axe",
+    "stone_pickaxe",
+    "cobblestone:32",
+    "white_bed",
+    "crafting_table",
+    "oak_log:4",
+    null,
+    null,
+    "bread:8"
+   ]
+  },
+  {
+   "path": "night/attempts/S2_portal/20261007-050036-commander/frames/0002_periodic_full.png",
+   "hotbar": [
+    "bucket",
+    "water_bucket",
+    "dirt:32",
+    "iron_pickaxe",
+    "flint_and_steel",
+    "cobblestone:64",
+    "white_bed",
+    "chest",
+    "cooked_beef:16"
+   ],
+   "note": "S2 kit 'portal_cast' (oracle inventory at start; the shield is in the offhand)"
+  },
+  {
+   "path": "night/attempts/S2_portal/20261007-050818-commander/frames/0000_start_full.png",
+   "hotbar": [
+    "bucket",
+    "water_bucket",
+    "dirt:32",
+    "iron_pickaxe",
+    "flint_and_steel",
+    "cobblestone:64",
+    "white_bed",
+    "chest",
+    "cooked_beef:16"
+   ]
+  },
+  {
+   "path": "night/attempts/S2_portal/20261007-051827-commander/frames/0002_periodic_full.png",
+   "hotbar": [
+    "bucket",
+    "water_bucket",
+    "dirt:32",
+    "iron_pickaxe",
+    "flint_and_steel",
+    "cobblestone:64",
+    "white_bed",
+    "chest",
+    "cooked_beef:16"
+   ]
+  },
+  {
+   "path": "night/attempts/FULL_to_nether/20261007-060220-commander/frames/0000_start_full.png",
+   "hotbar": [
+    "bucket",
+    "water_bucket",
+    "dirt:32",
+    "iron_pickaxe",
+    "flint_and_steel",
+    "cobblestone:61",
+    "white_bed",
+    "chest",
+    "cooked_beef:16"
+   ],
+   "note": "S2 kit left over before F1's clear"
+  },
+  {
+   "path": "night/attempts/S1_wood_to_stone/20261007-015230-commander/frames/0000_start_full.png",
+   "hotbar": [
+    "birch_log",
+    "crafting_table",
+    "dirt:8",
+    "cobblestone:17",
+    "granite:8",
+    null,
+    "stick:4",
+    "wooden_pickaxe",
+    "birch_planks:3"
+   ],
+   "note": "the previous attempt's hotbar; the wooden pickaxe is worn (orange bar)"
+  },
+  {
+   "path": "night/attempts/S1b_iron_kit/20261007-025031-commander/frames/0000_start_full.png",
+   "hotbar": [
+    "birch_log:2",
+    "crafting_table",
+    "dirt:22",
+    "cobblestone:7",
+    "diorite:7",
+    "andesite",
+    "stick:2",
+    "wooden_pickaxe",
+    "birch_planks:3"
+   ],
+   "note": "the previous attempt's hotbar"
+  },
+  {
+   "path": "night/attempts/FULL_to_nether/20261007-063525-direct/frames/0166_periodic.png",
+   "half_res": true,
+   "hotbar": [
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "coal:7",
+    "stick:2",
+    "wooden_pickaxe",
+    "skip"
+   ],
+   "note": "F2 (Direct), 0.5x evidence frame; the wooden pickaxe shows the spent (black-only) durability bar"
+  },
+  {
+   "path": "night/attempts/FULL_to_nether/20261007-063525-direct/frames/0230_periodic.png",
+   "half_res": true,
+   "hotbar": [
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "coal:7",
+    "stick:2",
+    "wooden_pickaxe",
+    "skip"
+   ],
+   "note": "F2 (Direct), 0.5x evidence frame; the wooden pickaxe shows the spent (black-only) durability bar; crafting table open (menu dim)"
+  },
+  {
+   "path": "night/attempts/FULL_to_nether/20261007-063525-direct/frames/0292_periodic.png",
+   "half_res": true,
+   "hotbar": [
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "coal:7",
+    "stone_pickaxe",
+    "wooden_pickaxe",
+    "skip"
+   ],
+   "note": "F2 (Direct), 0.5x evidence frame; the wooden pickaxe shows the spent (black-only) durability bar"
+  },
+  {
+   "path": "night/attempts/FULL_to_nether/20261007-063525-direct/frames/0322_periodic.png",
+   "half_res": true,
+   "hotbar": [
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "coal:8",
+    "stone_pickaxe",
+    "wooden_pickaxe",
+    "skip"
+   ],
+   "note": "F2 (Direct), 0.5x evidence frame; the wooden pickaxe shows the spent (black-only) durability bar; crafting table open (menu dim)"
+  },
+  {
+   "path": "night/attempts/FULL_to_nether/20261007-063525-direct/frames/0340_periodic.png",
+   "half_res": true,
+   "hotbar": [
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "coal:8",
+    "stone_pickaxe",
+    "wooden_pickaxe",
+    "skip"
+   ],
+   "note": "F2 (Direct), 0.5x evidence frame; the wooden pickaxe shows the spent (black-only) durability bar"
+  },
+  {
+   "path": "night/attempts/FULL_to_nether/20261007-063525-direct/frames/0358_periodic.png",
+   "half_res": true,
+   "hotbar": [
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "coal:8",
+    "stone_pickaxe",
+    "wooden_pickaxe",
+    "skip"
+   ],
+   "note": "F2 (Direct), 0.5x evidence frame; the wooden pickaxe shows the spent (black-only) durability bar"
+  },
+  {
+   "path": "night/attempts/FULL_to_nether/20261007-063525-direct/frames/0369_periodic.png",
+   "half_res": true,
+   "hotbar": [
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "skip",
+    "coal:9",
+    "stone_pickaxe",
+    "wooden_pickaxe",
+    "skip"
+   ],
+   "note": "F2 (Direct), 0.5x evidence frame; the wooden pickaxe shows the spent (black-only) durability bar; inventory open (menu dim); the stone pickaxe is worn (green bar)",
+   "screen": {
+    "41": "coal:9",
+    "42": "stone_pickaxe",
+    "43": "wooden_pickaxe"
+   }
+  }
+ ]
+}
