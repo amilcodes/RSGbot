@@ -1,0 +1,27 @@
+{
+ "game_windows": [
+  {
+   "window_id": 512,
+   "pid": 6893,
+   "title": "Minecraft* 1.16.1 - Singleplayer | RSG PRACTICE",
+   "practice": true,
+   "bounds_pt": [
+    329.0,
+    223.0,
+    854.0,
+    508.0
+   ],
+   "scale": 2.0,
+   "on_screen": true,
+   "front_index": 32,
+   "covered_fraction": 1.0
+  }
+ ],
+ "count": 1,
+ "java_windows_without_title": 0,
+ "frontmost": {
+  "pid": 580,
+  "name": "Claude"
+ },
+ "screen_locked": false
+}
