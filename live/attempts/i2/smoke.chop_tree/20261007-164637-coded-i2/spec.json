@@ -1,0 +1,70 @@
+{
+ "id": "smoke.chop_tree",
+ "title": "Smoke: chop one tree from a structureless spawn",
+ "setup": {
+  "scenario": "spawn.structureless",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [
+   "/time set 1000"
+  ],
+  "settle_s": 6.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": "scenario",
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "skill",
+    "target": "overworld.gather",
+    "params": {
+     "item": "minecraft:oak_log",
+     "count": 1
+    },
+    "priority": 8
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Segment goal: one log from the nearest tree."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "#logs"
+    ],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 60.0,
+ "wall_budget_s": 240.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "none",
+ "max_steps": null,
+ "notes": "2-minute harness smoke: setup, the coded scheduler, overworld.gather on the PixelBody, oracle scoring."
+}

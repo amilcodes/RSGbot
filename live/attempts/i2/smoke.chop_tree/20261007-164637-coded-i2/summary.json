@@ -1,0 +1,191 @@
+{
+ "attempt_id": "20261007-164637-coded-i2",
+ "segment": "smoke.chop_tree",
+ "started": "2026-10-07T16:46:37",
+ "arbiter": "coded",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "coded",
+   "built": "coded",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": false,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {},
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/smoke.chop_tree/20261007-164637-coded-i2/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/smoke.chop_tree/20261007-164637-coded-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "spawn.structureless",
+  "variant": 0,
+  "run_id": "sc-20261007-164641-spawn.structureless-v0"
+ },
+ "outcome": "timeout",
+ "failure_cause": "IGT budget 60s used (60.5s)",
+ "detail": "IGT budget 60s used (60.5s)",
+ "exit_gate": {
+  "spec": ">= 1 of #logs",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1634329,
+   "predicates": [
+    {
+     "predicate": ">= 1 of #logs",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1634329,
+   "predicates": [
+    {
+     "predicate": ">= 1 of #logs",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  }
+ },
+ "igt_s": 60.55,
+ "igt_budget_s": 60.0,
+ "rta_s": 74.77,
+ "pauses": {
+  "count": 13,
+  "paused_s": 0.26,
+  "by_reason": {
+   "alarm": 0.17,
+   "think_arbiter": 0.09
+  }
+ },
+ "agent_igt_estimate_s": 71.95,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 13,
+ "decisions": 13,
+ "skills": {
+  "reflex.lava_ledge_guard": 10,
+  "overworld.gather": 3
+ },
+ "skill_results": {
+  "reflex.lava_ledge_guard:cancelled:core.preempted": 1,
+  "reflex.lava_ledge_guard:failed:reflex.no_threat": 7,
+  "overworld.gather:cancelled:core.preempted": 3,
+  "reflex.lava_ledge_guard:failed:core.timeout": 2
+ },
+ "directives": {
+  "submitted": 1,
+  "verdicts": [
+   "accepted ok"
+  ]
+ },
+ "audit": {
+  "ok": true,
+  "observations": 293,
+  "violations": [],
+  "declared": [
+   "inventory: 0 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 12409.889,
+  "igt_ticks": 1634329,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -85.73680734375989,
+   68.0,
+   -15.90436881827582
+  ],
+  "yaw": 22.0499267578125,
+  "pitch": 20.100000381469727,
+  "health": 20.0,
+  "food": 20,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": null,
+  "scenario_deaths": 0,
+  "error": null
+ },
+ "oracle_samples": 60,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "i2 bring-up smoke",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/smoke.chop_tree/20261007-164637-coded-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 13,
+  "frozen_s": 0.26,
+  "oracle_calls": 26
+ },
+ "flags": {
+  "commander": {
+   "progression_context": false,
+   "objective_tree": false,
+   "spatial_memory": false,
+   "search_policy": false
+  },
+  "sentinel": false,
+  "on": []
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "e2ce5c205b199edb"
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/smoke.chop_tree/20261007-164637-coded-i2/video.mp4",
+  "bytes": 6317168,
+  "fps_out": 4.0,
+  "frames": 241,
+  "duplicates": 7,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 2,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [],
+  "skipped": null,
+  "source": "live"
+ }
+}
