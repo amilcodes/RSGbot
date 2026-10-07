@@ -1,0 +1,429 @@
+{
+ "attempt_id": "20261007-155613-direct",
+ "segment": "S1_wood_to_stone",
+ "started": "2026-10-07T15:56:13",
+ "arbiter": "direct",
+ "knowledge_mode": "phase_cards",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "phase_cards"
+  },
+  "arbiter": {
+   "requested": "direct",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.escalation": {
+    "calls": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "latency_s": 70.1,
+    "tokens_in": 53325,
+    "tokens_out": 4479
+   },
+   "vision": {
+    "calls": 16,
+    "outcomes": {
+     "ok": 16
+    },
+    "latency_s": 66.2,
+    "tokens_in": 72422,
+    "tokens_out": 4913
+   },
+   "commander.commander": {
+    "calls": 28,
+    "outcomes": {
+     "ok": 28
+    },
+    "latency_s": 139.4,
+    "tokens_in": 304614,
+    "tokens_out": 11548
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/S1_wood_to_stone/20261007-155613-direct/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/S1_wood_to_stone/20261007-155613-direct/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "spawn.structureless",
+  "variant": 1,
+  "run_id": "sc-20261007-155619-spawn.structureless-v1"
+ },
+ "outcome": "timeout",
+ "failure_cause": "IGT budget 600s used (600.4s)",
+ "detail": "IGT budget 600s used (600.4s)",
+ "exit_gate": {
+  "spec": ">= 1 of minecraft:stone_pickaxe AND >= 1 of minecraft:stone_axe",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1633156,
+   "predicates": [
+    {
+     "predicate": ">= 1 of minecraft:stone_pickaxe",
+     "ok": false,
+     "observed": 0
+    },
+    {
+     "predicate": ">= 1 of minecraft:stone_axe",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1633157,
+   "predicates": [
+    {
+     "predicate": ">= 1 of minecraft:stone_pickaxe",
+     "ok": false,
+     "observed": 0
+    },
+    {
+     "predicate": ">= 1 of minecraft:stone_axe",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  }
+ },
+ "igt_s": 600.4,
+ "igt_budget_s": 600.0,
+ "rta_s": 888.54,
+ "pauses": {
+  "count": 172,
+  "paused_s": 280.52,
+  "by_reason": {
+   "think_arbiter": 194.23,
+   "think_vision": 67.09,
+   "aim_check": 0.09,
+   "alarm": 19.11
+  }
+ },
+ "agent_igt_estimate_s": 604.0,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 60,
+ "decisions": 60,
+ "skills": {
+  "overworld.gather": 11,
+  "direct.prims": 23,
+  "overworld.walk_to": 9,
+  "reflex.retreat_and_eat": 3,
+  "reflex.lava_ledge_guard": 1,
+  "commander.survey": 2,
+  "overworld.craft_kit": 2,
+  "overworld.staircase_down": 3
+ },
+ "skill_results": {
+  "overworld.gather:partial:motor.fell": 1,
+  "direct.prims:succeeded:core.ok": 20,
+  "overworld.walk_to:partial:motor.fell": 1,
+  "overworld.walk_to:cancelled:core.preempted": 1,
+  "direct.prims:cancelled:core.preempted": 1,
+  "reflex.retreat_and_eat:failed:reflex.no_threat": 3,
+  "direct.prims:failed:core.timeout": 1,
+  "overworld.gather:cancelled:core.preempted": 3,
+  "reflex.lava_ledge_guard:failed:reflex.no_threat": 1,
+  "overworld.gather:cancelled:core.aborted": 3,
+  "overworld.walk_to:succeeded:core.ok": 4,
+  "overworld.walk_to:failed:motor.drop_ahead": 1,
+  "direct.prims:cancelled:core.aborted": 1,
+  "overworld.gather:failed:core.timeout": 4,
+  "overworld.walk_to:cancelled:core.aborted": 1,
+  "commander.survey:failed:core.timeout": 2,
+  "overworld.walk_to:partial:motor.water_ahead": 1,
+  "overworld.craft_kit:cancelled:core.preempted": 2,
+  "overworld.staircase_down:failed:overworld.no_tool": 3
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 4118,
+  "violations": [],
+  "declared": [
+   "inventory: 0 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 10200.171,
+  "igt_ticks": 1633157,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -782.5253498027691,
+   73.0,
+   665.3000000119209
+  ],
+  "yaw": -179.3974609375,
+  "pitch": 70.0500259399414,
+  "health": 9.999998092651367,
+  "food": 16,
+  "screen": null,
+  "inventory": {
+   "minecraft:dirt": 3,
+   "minecraft:sand": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": 0,
+  "error": null
+ },
+ "oracle_samples": 855,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/S1_wood_to_stone/20261007-155613-direct",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 172,
+  "frozen_s": 280.55,
+  "oracle_calls": 344
+ },
+ "flags": {
+  "commander": {
+   "progression_context": false,
+   "objective_tree": false,
+   "spatial_memory": false,
+   "search_policy": false
+  },
+  "sentinel": true,
+  "on": [
+   "sentinel"
+  ]
+ },
+ "commander": {
+  "programs": 33,
+  "steps": 47,
+  "verified": 4,
+  "failed": 13,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 10,
+   "supervisor_interrupt": 10,
+   "next": 11,
+   "no_progress_global": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 3,
+  "commander_decisions": 44,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "commander:claude-sonnet-5-5": {
+    "provider": "claude_code",
+    "calls": 28,
+    "outcomes": {
+     "ok": 28
+    },
+    "tokens_in": 56,
+    "cache_read": 157275,
+    "cache_write": 147283,
+    "tokens_out": 11548,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.7362,
+    "shadow_estimated": true,
+    "latency_p50_s": 4.82,
+    "latency_p90_s": 6.09
+   },
+   "escalation:claude-fable-5-1": {
+    "provider": "claude_code",
+    "calls": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "tokens_in": 10,
+    "cache_read": 23300,
+    "cache_write": 30015,
+    "tokens_out": 4479,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.8302,
+    "shadow_estimated": true,
+    "latency_p50_s": 14.27,
+    "latency_p90_s": 22.47
+   }
+  },
+  "calls_by_role": {
+   "escalation": 5,
+   "commander": 28
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 1.5664,
+  "think_wall_s": 213.8,
+  "budget_usd": 60.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 31,
+  "prefix_sha": "10bebce9242c620a",
+  "mode": "commander",
+  "landmarks": 1,
+  "avoid": [
+   "AVOID overworld.gather at -: timeout x3 (last: \"core.timeout tick budget 1200 exceeded\")",
+   "AVOID overworld.gather at -: interrupted (replan:supervisor_interrupt) x2 (last: \"interrupted (replan:supervisor_interrupt) abort condition commander.interrupt...\")",
+   "AVOID commander.survey at -: timeout x2 (last: \"core.timeout tick budget 100 exceeded\")",
+   "AVOID overworld.walk_to at -48,42: verify:near x1 (last: \"verify:near water at (-771, 676) ahead verify: near(xyz:-758.5/64/675.3,3): F...\")",
+   "AVOID overworld.walk_to at -48,42: aborted x1 (last: \"core.aborted abort condition commander.no_progress {'step': 'e902c7cdbd', 'se...\")",
+   "AVOID overworld.walk_to at -45,43: drop_ahead x1 (last: \"motor.drop_ahead floor deeper than 2 blocks at (-706, 709) ahead\")"
+  ],
+  "granularity": "step",
+  "direct": {
+   "decisions": 33,
+   "opus_reasons": {
+    "start": 1,
+    "damaged": 2,
+    "stuck": 1,
+    "no_progress_global": 1
+   },
+   "actions": {
+    "gather": 9,
+    "look": 15,
+    "walk_bearing": 10,
+    "wait_ticks": 2,
+    "look_at": 7,
+    "move": 12,
+    "look_around": 2,
+    "mine_target": 2
+   },
+   "results": {
+    "FAILED": 10,
+    "DROPPED": 7,
+    "OK": 24,
+    "CANCELLED": 6
+   },
+   "results_by_kind": {
+    "prims": {
+     "DROPPED": 3,
+     "OK": 20,
+     "CANCELLED": 2,
+     "FAILED": 1
+    },
+    "skill": {
+     "FAILED": 9,
+     "DROPPED": 4,
+     "CANCELLED": 4,
+     "OK": 4
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 32,
+   "loop_takeovers": 0,
+   "notes_chars": 224,
+   "notes": "Sub-goal: logs -> table -> wooden pickaxe -> cobble -> stone tools. Spawn -664,120,730. At -769,64,677 in wooded_mountains; trees seen north on the hill. look_around times out; avoid it. gather was interrupted before; retry.",
+   "last_actions": [
+    "#31 mine_target expect=minecraft:grass_block; look dpitch=30 dyaw=0; mine_target -> OK | did not move; facing -90/0 -> -81/5; target grass_block -> stone; inventory dirt +2; 12.9s IGT",
+    "#32 move keys=forward,jump ticks=30 -> OK | moved 1.5b (dy +1.5) to -769.3 64.5 676.4; target stone -> dirt; 4.1s IGT",
+    "#32 gather item=#logs count=4 -> CANCELLED (interrupted (replan:supervisor_interrupt)) [\"abort condition commander.interrupt {'step': '744f6b03ab'}\"] | moved 0.6b (dy -0.5) to -769.3 64.0 677.0; facing -81/5 -> -171/-5; 8.5s IGT",
+    "#33 look_at target=cell:c1 -> OK | did not move; facing -171/-5 -> 144/-42; target dirt -> none; 1.1s IGT",
+    "#33 gather item=#logs count=4 -> FAILED (core.timeout) [\"tick budget 1200 exceeded\"] | moved 9.8b (dy -2.0) to -771.0 62.0 686.7; facing 144/-42 -> -33/-23; target none -> sand; inventory sand +1; 60.2s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 1.566,
+    "igt_s": 595.1,
+    "think_wall_s": 213.8,
+    "think_wall_s_per_decision": 6.48,
+    "usd_per_igt_min": 0.158,
+    "decisions_per_igt_min": 3.3,
+    "think_wall_s_per_igt_min": 21.6
+   }
+  },
+  "arbiter_tiers": {
+   "commander": 44,
+   "screen": 6,
+   "coded:coded_takeover": 3
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/S1_wood_to_stone/20261007-155613-direct/video.mp4",
+  "bytes": 44212564,
+  "fps_out": 4.0,
+  "frames": 2814,
+  "duplicates": 204,
+  "skipped_late": 2,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 12,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    360.9,
+    3.433
+   ],
+   [
+    430.8,
+    2.854
+   ],
+   [
+    515.0,
+    2.597
+   ],
+   [
+    699.8,
+    2.412
+   ],
+   [
+    799.2,
+    2.235
+   ],
+   [
+    877.1,
+    2.076
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

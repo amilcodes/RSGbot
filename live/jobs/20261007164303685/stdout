@@ -1,0 +1,5 @@
+{
+ "outcome": "refused",
+ "detail": "memory guard: swap free 1.40 GB < 1.5 GB",
+ "instance": 1
+}
