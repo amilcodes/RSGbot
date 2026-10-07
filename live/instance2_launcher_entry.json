@@ -1,0 +1,18 @@
+{
+  "profile_id_suggestion": "rsg-practice-2",
+  "profile": {
+    "created": "2026-10-07T20:08:45.000Z",
+    "gameDir": "/Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice-2",
+    "icon": "Furnace",
+    "lastUsed": "2026-10-07T20:08:45.000Z",
+    "lastVersionId": "fabric-loader-0.19.5-1.16.1",
+    "name": "RSG Practice 2 (Fabric)",
+    "type": "custom",
+    "javaArgs": "-Xmx1280M -Xms512M -XX:+UseG1GC -XX:MaxGCPauseMillis=50",
+    "resolution": {
+      "width": 1496,
+      "height": 900
+    }
+  },
+  "note": "add through the launcher UI (INSTANCE2_SETUP.md); do not edit launcher_profiles.json while the launcher runs"
+}
