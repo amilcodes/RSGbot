@@ -257,3 +257,24 @@ async def test_all_build_a_flags_run_together_in_advisory_control(kb: Any, tmp_p
     assert any(x["kind"] == "receipt" for x in rows)
     assert all(x["layer"] in ("L1", "L2", "L3", "L4", "L5") and x["code"] for x in rows if x["kind"] == "stuck")
     assert r.handle.planner.requests.log  # the walk opened (and handed back / resumed) its request
+
+
+def test_time_slices_and_gaining_partials_are_not_repeated_failures() -> None:
+    """Review 2026-10-08 (finding 7): an advisory time slice ends FAILED core.timeout and is fed to L3 before the
+    Direct planner relabels it 'yielded'; two slices of a productive gather must not read as the same failure twice."""
+    from rsg.core.outcome import Outcome, OutcomeStatus
+
+    seen: list[StuckReport] = []
+    layers = StuckLayers(CommanderConfig().stuck, emit=seen.append)
+    for i in range(3):
+        o = Outcome(call_id=f"c{i}", skill="overworld.gather", status=OutcomeStatus.FAILED, reason="core.timeout", ticks_used=400)
+        layers.on_receipt(Receipt.from_outcome(o), op="gather", igt_s=20.0 * (i + 1))
+    gaining = Receipt(call_id="p", skill="overworld.gather", status="partial", code="FRUITLESS_ROUTES", reason="core.partial_progress", measures=(Measure("gained.oak_log", 2, "items"),))
+    for i in range(2):
+        layers.on_receipt(gaining, op="gather", igt_s=80.0 + i)
+    assert not seen, [r.text() for r in seen]
+    # a real repeated failure still fires
+    failed = Receipt(call_id="f", skill="overworld.gather", status="failed", code="NO_SOURCE", reason="overworld.no_source")
+    layers.on_receipt(failed, op="gather", igt_s=90.0)
+    layers.on_receipt(failed, op="gather", igt_s=91.0)
+    assert [r.code for r in seen] == ["REPEATED_FAILURE"]

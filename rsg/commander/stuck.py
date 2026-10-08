@@ -13,7 +13,8 @@ L1    STEP_STALLED            a running call changed nothing (position, facing, 
 L2    NO_NEARER               ``route_no_nearer`` (3) routes in a row (``Receipt.routes``) that     spatial oscillating
                               ended no nearer their goal than they started (minus ``route_slack_b``)
 L3    REPEATED_FAILURE /      the same (op, target, code) failure ``repeat_n`` (2) times / the     supervisor loop, the
-      REPEATED_TARGET         same target chosen again after it failed                              failure index
+      REPEATED_TARGET         same target chosen again after it failed (hand-backs such as a time   failure index
+                              slice, and partials that gained, are not failures)
 L4    ANCHOR_STALL            ``anchor_s`` (20 s) IGT without a move of ``anchor_b`` from an       supervisor stall level
                               anchor, without any gain or break                                     1, spatial stuck_area
 L5    NO_MILESTONE /          ``goal_s`` (120 s) IGT without a milestone / exit-gate progress; the  the IGT watchdog, the
@@ -246,7 +247,7 @@ class StuckLayers:
                     if r:
                         out.append(r)
         status = getattr(rc, "status", "")
-        if status in ("failed", "partial") and rc is not None:
+        if status in ("failed", "partial") and rc is not None and not _handed_back_or_gaining(rc):
             goal = rc.routes[-1].goal if getattr(rc, "routes", ()) else None
             tgt = None if goal is None else tuple(math.floor(v) for v in goal)
             key = (op or rc.skill, tgt, rc.code)
@@ -288,6 +289,16 @@ class StuckLayers:
         """A milestone or exit-gate count moved: the goal clock restarts and L5 re-arms."""
         self.progress_s = igt_s
         self.rearm("L5")
+
+
+def _handed_back_or_gaining(rc: Any) -> bool:
+    """Not a failure for L3: a hand-back (a time slice, a preemption, an alarm: the request stays open and the model is
+    told to re-issue the same action to resume) or a partial that gained something (progress, not a repeat)."""
+    from rsg.skills.request import handed_back
+
+    if getattr(rc, "status", "") == "yielded" or handed_back(str(getattr(rc, "reason", "") or "")):
+        return True
+    return getattr(rc, "status", "") == "partial" and any(m.name.startswith("gained.") and m.value > 0 for m in getattr(rc, "measures", ()))
 
 
 def _fmt(p: Any) -> str:
