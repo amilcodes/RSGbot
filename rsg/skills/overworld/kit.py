@@ -317,14 +317,21 @@ async def count_items(run: FieldRun, items: list[str]) -> int:
     return total
 
 
-async def gather_item(run: FieldRun, item: str, n: int) -> int:
+async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: BlockPos | None = None) -> int:
     """Gather ``n`` of ``item`` from the goal graph's primary gather rule (chop, mine, harvest).
 
     Returns the count gained (inventory-verified). Kill, loot, barter and fill rules are not
     gathered here (other skills own them). Logs: any Overworld wood counts (``gather_any_wood``).
     Nothing in view: the camera scan is repeated from up to ``explore_legs`` spots further out.
     Stone with none around the feet: a staircase is dug down (never straight down) until enough
-    cobblestone came out of the cleared front columns."""
+    cobblestone came out of the cleared front columns.
+
+    Early-game study (flags in ``run.flags``; all off: exactly the loop above): ``collect_loop`` (R4) runs the any-stance
+    collect loop instead (:mod:`.collect`); ``progress_stop`` (R3) stops this loop on progress (``run.progress``: count
+    met, fruitless routes in a row with the failing target blacklisted, the break budget) instead of the iteration
+    bound; ``pending_drops`` (R5) resolves each drop through :mod:`.drops`; ``req`` (R2, the open request of
+    ``overworld.gather``) carries the blacklist, the trunk column, dead trunks, legs and the last scan across attempts.
+    ``at`` (R4 only) is a pointed seed cell. How the loop stopped is left in ``run.gather_stop`` for the receipt."""
     g = goal_graph(run)
     rule = g.gather_rule(item)  # any log kind via the logs tag (the primary rule is keyed per item: oak only)
     if rule is None:
@@ -348,22 +355,46 @@ async def gather_item(run: FieldRun, item: str, n: int) -> int:
         else:
             tool_needed = tool
     blocks, counted = source_ids(run, item, source)
+    if "collect_loop" in run.flags:
+        from .collect import collect_loop
+
+        return await collect_loop(run, item, n, source=source, blocks=blocks, counted=counted, tool=tool_needed, req=req, at=at)
     start = await count_items(run, counted)
     got = 0
-    legs = 0
-    skip: set[BlockPos] = set()  # cells that could not be reached or broken: never chosen again this call
+    # R3 (progress_stop; None otherwise): the stop rule of this loop, its counters kept in the open request (R2)
+    pol = run.start_progress(n) if "progress_stop" in run.flags else None
+    # R5 (pending_drops; None otherwise): each drop is tracked until the inventory count confirms it or it is abandoned
+    drops = _drop_tracker(run, counted, req) if "pending_drops" in run.flags else None
+    if req is not None:
+        _resume_counts(req, item, start)
+    legs = int(req.state.get("gather.legs", 0)) if req is not None else 0
+    skip: set[BlockPos] = {BlockPos(*c) for c in req.blacklist} if req is not None else set()  # cells that could not be reached or broken: never chosen again this call
     # trunks (columns) whose approach already failed: another log of the same tree is not walked at
     # again this call (live S1 2026-10-07: the next scan chose the same leaf-hidden tree, and the
     # player ran at it, backed off and repeated)
-    dead_cols: dict[tuple[int, int], int] = {}
-    column: list[BlockPos] = []  # the rest of a trunk above a log just broken: probed before any new scan
-    for _ in range(run.ocfg.mine_max_blocks_per_call):
+    dead_cols: dict[tuple[int, int], int] = req.state.setdefault("gather.dead_cols", {}) if req is not None else {}
+    column: list[BlockPos] = req.state.setdefault("gather.column", []) if req is not None else []  # the rest of a trunk above a log just broken: probed before any new scan
+    resumed_scan = [BlockPos(*c) for c in req.scan_cells()] if req is not None and req.resumed else []
+    stop: str | None = None
+    for _ in range(run.ocfg.mine_max_blocks_per_call if pol is None else 4 * run.ocfg.mine_max_blocks_per_call):
         if got >= n:
             break
+        if pol is not None:
+            stop = pol.stop(got, now_s=run.now_tick() / 20.0)
+            if stop is not None:
+                break
         cells = await _column_next(run, column, blocks) if column else []
         from_column = bool(cells)
+        if not cells and resumed_scan:
+            # R2: a resumed attempt probes its last scan's cells (one F3 probe each) instead of a new camera scan
+            cells = await _still_there(run, resumed_scan, blocks)
+            resumed_scan = []
         if not cells:
             cells = [c for c in await _sources_near(run, blocks, explored=legs > 0) if c not in skip and dead_cols.get((c.x, c.z), 0) < TRUNK_APPROACH_MAX]
+            if req is not None:
+                req.remember_scan([(c.x, c.y, c.z) for c in cells], run.now_tick() / 20.0)
+        if pol is not None:
+            cells = [c for c in cells if not pol.blacklisted((c.x, c.y, c.z))]
         if source == IRON_ORE:
             # iron only at or below its height range (never mountain faces): ore seen above it is left
             high = [c for c in cells if c.y > run.ff.iron_y_max]
@@ -376,21 +407,28 @@ async def gather_item(run: FieldRun, item: str, n: int) -> int:
             if source == STONE:
                 dug = await dig_for_stone(run, item, n - got, tool_needed, counted)
                 got = await count_items(run, counted) - start
+                _gained(run, item, got)
                 if dug and got < n:
                     continue
                 if got < n and legs < run.ocfg.explore_legs:
                     # no heading could be dug from here (caves, water, a pit: live S1 attempt 6): move on and dig again
                     legs += 1
+                    _save_legs(req, legs)
                     if await explore_leg(run, legs, purpose=f"exposed {source.split(':')[-1]} (hillsides, cliffs, caves)"):
                         continue
+                stop = stop or "NO_TARGET_IN_VIEW"
                 break
             if legs >= run.ocfg.explore_legs:
+                stop = "NO_TARGET_IN_VIEW"
                 break
             legs += 1
+            _save_legs(req, legs)
             if not await explore_leg(run, legs, purpose=source.split(":")[-1].replace("_", " ")):
+                stop = "NO_TARGET_IN_VIEW"
                 break
             continue
         cell = cells[0]
+        start_d = _eye_d(run, cell) if run.receipt is not None else None
         try:
             if all(b.endswith("_log") for b in blocks) and not from_column:
                 cell = await reach_trunk(run, cell, blocks, tries=4)
@@ -402,6 +440,7 @@ async def gather_item(run: FieldRun, item: str, n: int) -> int:
             run.note(f"{source} at {cell.x},{cell.y},{cell.z} unreachable ({f.detail or f.reason})")
             skip.add(cell)
             dead_cols[(cell.x, cell.z)] = dead_cols.get((cell.x, cell.z), 0) + 1
+            _route_end(run, pol, req, cell, start_d, gained=0, broke=False, why=f.reason)
             continue
         last = run.mc.last
         if last is not None and last.targeted_block == cell and last.targeted_block_id in blocks:
@@ -411,6 +450,8 @@ async def gather_item(run: FieldRun, item: str, n: int) -> int:
             bid = p.block_id if p.state is CellState.SOLID and p.block_id in blocks else source
         if not from_column and bid.endswith("_log"):
             cell, bid = await trunk_base(run, cell, bid, blocks)
+        if drops is not None:
+            await drops.resolve_all()  # R5: never break while a drop is pending (this loop resolves each one at once)
         r = await break_block(run, cell, bid)
         if not r.ok and r.reason in ("motor.refused_overhead", "motor.refused_underfoot") and await step_off(run, cell):
             # standing in the trunk's column (the drop pickup walks there): step aside and retry
@@ -420,19 +461,96 @@ async def gather_item(run: FieldRun, item: str, n: int) -> int:
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
             run.note(f"{source} at {cell.x},{cell.y},{cell.z} not broken ({r.reason})")
             skip.add(cell)
+            _route_end(run, pol, req, cell, start_d, gained=0, broke=False, why=r.reason)
             continue
+        if pol is not None:
+            pol.note_break(wanted=True)
         before = start + got
         # quick, count-verified collection only: the survival module's item sweep needs item
         # detections the weight-less detector never makes and cost minutes per log live (S1 attempt 7)
-        await collect_drop(run, cell, counted, before)
-        got = await count_items(run, counted) - start
+        if drops is not None:
+            d = await drops.note_break(cell, before)
+            await drops.resolve(d)
+        else:
+            await collect_drop(run, cell, counted, before)
+        got = await count_items(run, counted) - start + (drops.unconfirmed if drops is not None else 0)
+        _gained(run, item, got, drops)
+        if req is not None:
+            req.counts = {item: start + got}
+        _route_end(run, pol, req, cell, start_d, gained=start + got - before, broke=True)
         if bid.endswith("_log"):
             # a trunk goes on up: the next logs are probed in place, not found by another camera scan
             # (live S1 2026-10-06: a 30-60 s scan after every log)
             # the log below first (its drop lands on the ground, where the player can reach it; a
             # drop resting on a lower log stayed out of reach live), then up the trunk
-            column = [cell.offset(0, -1, 0)] + [cell.offset(0, dy, 0) for dy in (1, 2, 3)]
+            column[:] = [cell.offset(0, -1, 0)] + [cell.offset(0, dy, 0) for dy in (1, 2, 3)]
+    if drops is not None:
+        await drops.resolve_all()
+        if await drops.confirm_unconfirmed():
+            got = await count_items(run, counted) - start
+        _gained(run, item, got, drops)
+    if run.receipt is not None and pol is not None:
+        run.gather_stop = "COUNT_MET" if got >= n else stop  # the loop's own codes only under the R3 stop rule
     return got
+
+
+def _eye_d(run: FieldRun, cell: BlockPos) -> float | None:
+    """Eye-to-block distance from the last F3 position (no capture; None when unknown): a route's start / end (R1)."""
+    from rsg.motor.geometry import distance_to_block
+
+    last = run.mc.last
+    pos = last.position if last is not None else None
+    return None if pos is None else distance_to_block(run.mc.eye(pos), cell)
+
+
+def _gained(run: FieldRun, item: str, got: int, drops: Any = None) -> None:
+    """R1: the request's gain so far on the receipt (a cut call still reports it); R5 marks unconfirmed drops."""
+    if run.receipt is None:
+        return
+    unconf = drops is not None and drops.unconfirmed > 0
+    run.receipt.gained(item, got, confirmed=not unconf)
+
+
+def _route_end(run: FieldRun, pol: Any, req: Any, cell: BlockPos, start_d: float | None, *, gained: int, broke: bool, why: str = "") -> None:
+    """One route (approach + break + pickup at one target) ended: R3 counts it (a fruitless one blacklists the failing
+    target), R2 keeps the blacklist, R1 records it for the receipt (R6 layer L2 reads routes)."""
+    t = (cell.x, cell.y, cell.z)
+    if pol is not None:
+        pol.note_route(t, gained=gained, broke=broke)
+    elif req is not None and not broke:
+        req.blacklist.add(t)
+    if run.receipt is not None and start_d is not None:
+        end_d = _eye_d(run, cell)
+        run.receipt.route((cell.x + 0.5, cell.y + 0.5, cell.z + 0.5), start_d, end_d if end_d is not None else start_d, broke, why)
+
+
+def _save_legs(req: Any, legs: int) -> None:
+    if req is not None:
+        req.state["gather.legs"] = legs
+
+
+def _resume_counts(req: Any, item: str, now: int) -> None:
+    """R2: attempt 1 sets the baseline; a resumed attempt rebases it when the count changed in between."""
+    if req.resumed:
+        req.rebase({item: now})
+    else:
+        req.set_baseline({item: now})
+
+
+async def _still_there(run: FieldRun, cells: list[BlockPos], blocks: list[str]) -> list[BlockPos]:
+    """R2: known cells from an earlier attempt, each re-probed once (F3) before use: never trusted blind."""
+    out: list[BlockPos] = []
+    for c in cells:
+        p = await run.m.blocks.probe(c)
+        if p.state is CellState.SOLID and p.block_id in blocks:
+            out.append(c)
+    return out
+
+
+def _drop_tracker(run: FieldRun, counted: list[str], req: Any) -> Any:
+    from .drops import DropTracker
+
+    return DropTracker(run, counted, req=req)
 
 
 TRUNK_APPROACH_MAX = 1
@@ -767,13 +885,26 @@ class GatherParams(BaseModel):
 
 async def _gather(run: FieldRun, p: GatherParams) -> Outcome:
     await run.require_overworld()
-    got = await gather_item(run, p.item, p.count)
+    # R2 (resumable_skills; None otherwise): a re-issued gather of the same item resumes its request
+    req = await run.open_request(item=p.item)
+    got = await gather_item(run, p.item, p.count, req=req)
     run.data.update({"item": p.item, "gained": got})
+    _exit_code(run, p.item, p.count, got)
     if got <= 0:
         raise SkillFailure("overworld.no_source", f"no {p.item} gathered", partial=bool(run.evidence))
     if got < p.count:
         raise SkillFailure("core.partial_progress", f"{got} of {p.count} {p.item}", partial=True)
     return run.succeeded(f"{got} {p.item}")
+
+
+def _exit_code(run: FieldRun, item: str, want: int, got: int) -> None:
+    """R1: how the gather ended, as the receipt's code (COUNT_MET, FRUITLESS_ROUTES, BREAK_BUDGET, IGT_CAP,
+    NO_TARGET_IN_VIEW, NO_STANCE_IN_REACH, DROP_ABANDONED), with what it still owes. No code: the reason's own."""
+    code = getattr(run, "gather_stop", None)
+    if run.receipt is None or code is None:
+        return
+    left = want - got
+    run.receipt.exit(code, owes=f"{left} more {item.split(':', 1)[-1]}" if left > 0 else "")
 
 
 GATHER = FieldSkill(
