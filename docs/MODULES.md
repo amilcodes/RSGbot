@@ -531,7 +531,7 @@ Read `docs/ARCHITECTURE.md` first. Every module builds on the frozen contracts i
   * Milestones refused on SIM evidence in a ruleset-mode harness.
 * **Research:** design report "Layers exchange skill calls", "Memory, skill learning and recovery"; safe report (the playbook table, Overworld deadlines, cross-cutting rules, carrier table); `vals_ai_astra_minecraft_run.md`; `jev_astra_and_claude_mcp_harness_teardown.md`; `survival_mechanics_and_safety_rules.md` section 8; `knowledge_heavy_harness_evidence.md` section 7.
 
-## M17 arbiter: coded scheduler (default), Jev, OpenJev, random (ablation)
+## M17 arbiter: coded scheduler (the fallback), Jev, OpenJev, random (ablation)
 
 * **Owns:** `rsg/arbiter/`, `tests/arbiter/`.
 * **Depends on:** core only.

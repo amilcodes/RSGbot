@@ -42,6 +42,45 @@ The entries below are the audit record and are not rewritten. This index groups 
 | 07:15 [live] | No architecture change from F1/F2; fix the unknown-slot defect before more from-spawn attempts |
 | 07:45 [steward] | End-of-night coherence review (below); the full suite is red (DEBT P0-2) |
 
+### Index continued: entries after 07:45 (added 2026-10-08 [cleanup])
+
+Same grouping. "Pending A/B" = built, OFF by default, adoption test not run live at n >= 3 (DEBT A-1).
+
+**Architecture choices (flagged, OFF by default unless marked)**
+
+| Entry | Decision | Flag | Status |
+|---|---|---|---|
+| 09:45, 10:10, 10:30 [progression], [review] | Progression context in the shared packet (NEXT block, ladder, auto-landmarks) | `commander.progression_context` | Pending A/B (replay: sensible tactics 46% -> 85%) |
+| 10:45, 11:25, 11:55, 12:10 [tree] | Objective tree: code owns the tree, the model steers it with checked ops | `commander.objective_tree` | Pending A/B (replay ties NEXT); 2026-10-08 01:00 [cleanup]: built on the run's goal graph |
+| 17:00, 17:40, 19:00, 19:20 [direct2], [direct2-replay] | Direct v2: one persistent conversation per attempt; the intended central controller | `--arbiter direct2` | Pending A/B; default once adopted (CLEANUP_PLAN D-7) |
+| 19:40, 21:50, 22:30, 22:35 [advisory], [advisory-replay], [advisory-replay-opus], [advisory-review] | Advisory control: guards / reflexes / critics report to the model; class C interlocks and class D infrastructure still act | `commander.control: advisory` (+ `advisory.interlocks`) | Pending A/B (offline replay: advice >= overrides, false-lava paralysis gone) |
+| 14:40 [models] -> 22:35 [models] | Top-level model: Fable 5.1 (14:40-22:35), then Opus 5.5 again (user request) | `commander.escalation`, `direct2.model` | **In force: Opus 5.5** |
+| 09:30 [video] | Every live attempt records `video.mp4`; raw frames pruned after 3 days | `live.video` | **ON** |
+| 2026-10-08 00:50 [cleanup] | Live CLIs default to `--arbiter commander`; `llm` is a named comparison arm | `--arbiter` | **In force** |
+
+**Fixes and tools (ON; each with a failing-then-passing test)**
+
+| Entry | Fix |
+|---|---|
+| 10:05 [suite] | Root causes of the red suite (portal step-off, threat sweep clocks, overlays are validated facts, boundaries) |
+| 11:40 [slots] | One unreadable slot never blocks crafting; worn tools and early pickups read; icon bench |
+| 14:00 [bugs] | Seven root-cause fixes from the night (eat with no food, F3 on snow, staircase on water, bare-hit threat response, survey skip ...) |
+| 14:41 [tools] | The live toolbox moves into the package; live output defaults to `../live` |
+| 16:20 [ab] | Frame size must match the profile; blocked partials count toward the loop; budget parity |
+| 16:30, 16:45 [instances] | Second practice instance, lean profile, parallel A/B runner; memory guard waives swap headroom when the disk can grow swap |
+| 17:25 [anchors] | Fresh-spawn segments start at audited spawn anchors with a per-attempt site restore |
+| 18:15, 18:45 [motor-fixes] | Leaf-blocked trees, instant sweeps, 3-5 block drops, harmless falls, lava false alarms (F3 block light) |
+| 19:25 [restart] | Motor restart smoke as a package tool (`python -m rsg.live.motor_smoke`) |
+| 21:47 [cleanup] | Nether enderman hunt without an axe ends FAILED `survival.no_weapon` (was a ValueError) |
+| 2026-10-08 01:25 [cleanup] | The lava gates apply the F3 block-light refutation the alarm / sentinel / walker apply |
+
+**Experiment management**
+
+| Entry | Decision |
+|---|---|
+| 16:20 [ab] | Day-1 S1 A/B: shared low-level fixes and budget parity before counted pairs |
+| 16:30 [instances] | A/B arms run concurrently, one per instance, swapping instances every round (`rsg segment ab`) |
+
 ## 2026-10-07 01:40 [memory] Spatial memory: compact MAP block + loop detector tuned on saved attempts (flag stays OFF)
 
 **Context.** `commander.spatial_memory` (rsg/worldmodel/spatial.py, rsg/commander/spatial_hook.py; default False) was built before the 01:05 direction in requests.md: the map lives in code, the per-decision MAP section must be <= ~120 tokens, the ASCII map only on a loop / stall flag or an explicit request, and long-horizon search must be a coded policy that needs chunk / sector coverage APIs. The old block was ~350 tokens on every packet (measured on the test fixture `busy_memory`) and carried the 21x21 ASCII map (~880 tokens) at every start, phase change, death and respawn. The loop detector had never been checked against real attempts.

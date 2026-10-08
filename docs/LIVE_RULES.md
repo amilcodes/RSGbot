@@ -116,14 +116,8 @@ were on), next to `mode`, `input_path` and `capture_path`.
 - **Fixes:** every fix is made at the root cause in the right layer and comes with a regression
   test. Do not commit unless the user asks.
 
-## Flags as of 2026-10-07 13:40
+## Flags and defaults
 
-| Flag | Default | State |
-|---|---|---|
-| `commander.progression_context` (NEXT block) | off | Replay: sensible tactics 46% → 85%. Awaiting live A/B |
-| `commander.objective_tree` (TREE block) | off | Replay: ties NEXT on single decisions. Awaiting live A/B |
-| `commander.spatial_memory` | off | Tuned offline. Awaiting live A/B |
-| Danger sentinel (`RSG_SENTINEL`) | off | Ran as a test arm overnight. Awaiting A/B |
-| Advantages (eye kit) | off | Needs mouse sensitivity 0.058765005 (user decision pending) |
-| `live.video` | on | Evidence only |
-| Top-level model (`commander.escalation`, Direct v2 session) | Opus 5.5 | Since 22:35 (user request; DECISIONS 22:35 [models]); Fable 5.1 was top-level 14:40-22:35 and stays selectable per run. Sonnet routine/per-step, Haiku glances |
+One place: docs/ARCHITECTURE.md section 0.3 (what is on by default, every flag's switch and status, where each kind of
+switch lives) and 0.2 (the policies; `--arbiter commander` is the CLI default since 2026-10-08). The top-level model is
+Opus 5.5 (DECISIONS 22:35 [models]); pass `--arbiter` and any `--commander-config` explicitly in every live attempt.

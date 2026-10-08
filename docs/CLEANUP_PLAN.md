@@ -498,6 +498,15 @@ the gate's sim e2e table has been extended with `control: advisory` for commande
   `calibration/attic/` rather than deleting, and run the jar-gated directories in main afterwards.
   Rollback: move back. Pure.
 
+### Wave B status (2026-10-08, see docs/CLEANUP_GATE.md "Wave B")
+- Done: B-1 (CLI default `commander`; DECISIONS 00:50), B-2 (a: one SKILLS / image / SOUND helper in the direct2 trio;
+  b: `GameFrameKeeper` and the spotter-target readers in `rsg/vision_advisor`), B-3 (env names derived from the
+  fields; flags-OFF test; the `SpatialConfig` import stays), B-4 (DECISIONS 01:25), B-5 (fact-source table in
+  ARCHITECTURE 0.4; P1-3 closed as not a defect), B-6 (docstrings), B-7 (DEBT index refreshed, DECISIONS index extended,
+  ARCHITECTURE 0.2-0.5, LIVE_RULES pointer, ENABLING / MODULES default lines), B-8 (DECISIONS 01:00), B-9, test
+  hygiene (`scripts/gate_lanes.py`, `run_alone` marker).
+- Not done, with reasons in DEBT 2026-10-08 01:45 [cleanup]: B-10, B-11, B-12, the computed-once hazard object of B-5.
+
 ### B gate and merge
 - Full gate + jar re-run + sim e2e for commander / direct / direct2 in **both** control modes
   (`guarded`, `advisory`); `tests/integration` alone; commander trace numbers re-recorded under B-1's
