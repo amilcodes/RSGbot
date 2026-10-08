@@ -365,6 +365,20 @@ class CommanderPlanner:
             self.line("ADVISE", f"[{adv.severity}] {adv.source}: {adv.what}"[:300] + (f" (code did: {adv.acted})" if adv.acted else ""))
         return fresh
 
+    def resolve_advice(self, key: str) -> None:
+        """Resolve a detector's advisory by its own key. With ``layered_stuck`` the old detectors' advisories live under
+        their layer key (:meth:`advise`), so the layer's line is resolved too: the progress that clears the watchdog
+        clears ``stuck:L5``."""
+        if self.advisor is None:
+            return
+        self.advisor.resolve(key)
+        if self.stuck is not None:
+            from .stuck import layer_of_advisory
+
+            layer = layer_of_advisory(key, key)
+            if layer is not None:
+                self.advisor.resolve(f"stuck:{layer}")
+
     def _on_urgent(self, adv: Advisory) -> None:
         """An advisory at or above ``advisory.yield_severity``: the running action hands control back (YIELDED, not
         failed) and the model decides next with the advisory in front of it. Nothing is substituted for its choice."""
@@ -695,8 +709,7 @@ class CommanderPlanner:
             self.progress_mark = mark
             self.progress_igt = now
             self.programs_since_progress = 0
-            if self.advisor is not None:
-                self.advisor.resolve("watchdog")
+            self.resolve_advice("watchdog")
         elif self.program_no > 0 and self.mode == "commander" and (self.programs_since_progress >= self.cfg.no_progress_programs or now - self.progress_igt >= self.cfg.no_progress_igt_s):
             self.no_progress_fired += 1
             self.programs_since_progress = 0

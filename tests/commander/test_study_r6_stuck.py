@@ -178,6 +178,21 @@ def test_advisory_control_shows_one_line_per_layer() -> None:
     assert sorted(a.key for a in q.advisor.active()) == ["loop_breaker", "watchdog"] and q.stuck is None
 
 
+def test_progress_resolves_the_watchdog_advisory_under_its_layer_key() -> None:
+    """Review 2026-10-08 (finding 6): with layered_stuck the watchdog advisory lives under stuck:L5; the milestone that
+    resolves 'watchdog' must clear it (it used to stay live and be shown until it expired)."""
+    p = _planner(control="advisory", layered_stuck=True)
+    p.advise(Advisory("watchdog", "watchdog", "warn", "no milestone / exit-gate progress for 120s IGT"))
+    p.advise(Advisory("supervisor.stall", "stall", "info", "level 1: no ledger progress for 120s"))
+    assert sorted(a.key for a in p.advisor.active()) == ["stuck:L4", "stuck:L5"]
+    p.resolve_advice("watchdog")
+    assert [a.key for a in p.advisor.active()] == ["stuck:L4"]  # only L5 (the layer of the watchdog) is cleared
+    q = _planner(control="advisory")
+    q.advise(Advisory("watchdog", "watchdog", "warn", "x"))
+    q.resolve_advice("watchdog")
+    assert q.advisor.active() == []
+
+
 def test_guarded_reports_ride_on_the_receipt_and_never_act() -> None:
     from rsg.core.outcome import Outcome, OutcomeStatus
 
