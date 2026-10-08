@@ -1597,3 +1597,17 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Judged by.** `tests/gates/test_terrain_gates.py` (2 new tests: refuted / real light / unknown light / UNKNOWN kind /
   non-pixel / unknown distance / beyond range; both fail on the old code). Live: no gate-removed fight or scaffold
   option on a pixel-only lava reading in the dark (`gate_blocked` rows in run.log). Rollback: revert the commit.
+
+## 2026-10-08 17:05 [study-early] Design of the early-game study track (docs/STUDY_EARLY_GAME.md; all flags OFF)
+- **Context.** Best stone pickaxe 915 s IGT vs about 155 s in the Mine AI MCP run (docs/research/MINE_AI_MCP.md). The
+  non-hidden-information part of that gap: skills restart instead of resuming (`run_skill_call`'s override outcome
+  carries no progress, `rsg/core/skill.py:230-232`), gathering stops on a 20 s clock (`dsl.py:469`,
+  `direct2_actions.py:97-100`), stances use a 3.2 b horizontal limit instead of the 4.5 reach (`common.py:505-518`),
+  drops have no pending state (`kit.py:465-497`), the model gets no coded numbers (skill `data` is dropped at the
+  frozen `Outcome`), and six stuck detectors overlap.
+- **Choice.** Seven items, one `CommanderConfig` bool flag each (`coded_results`, `resumable_skills`, `progress_stop`,
+  `collect_loop`, `pending_drops`, `layered_stuck`, `incident_capture`), OFF by default, reaching skills through
+  `ctx.extras` like the spatial memory. The frozen core is not edited: receipts travel in a sink keyed by `call_id`,
+  written also from the skill's cancellation path. Three builders with disjoint files (doc §12).
+- **Judged by.** Flags-off goldens per builder (byte-identical), offline sim fixtures with oracle + completion verdicts
+  (F1, including `unexercised`), then the live S1 A/B (ARCHITECTURE 0.6). Rollback: the flags.
