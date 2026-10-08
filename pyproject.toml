@@ -57,6 +57,7 @@ markers = [
     "slow: long-running Monte Carlo or scenario test",
     "subprocess_guard: spawns a child interpreter to test process guards",
     "acceptance: multi-seed acceptance sweep, opt-in with -m acceptance (deselected by default; the cleanup gate runs them once per wave)",
+    "run_alone: timing-sensitive under machine load; scripts/gate_lanes.py runs these after every other test process has finished (DEBT 2026-10-08 [cleanup])",
 ]
 filterwarnings = [
     "error::pytest.PytestUnraisableExceptionWarning",
