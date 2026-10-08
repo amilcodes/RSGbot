@@ -25,6 +25,7 @@ DOC = {
     "terrain": {"source": "synthetic", "origin": [-615, 75, 726], "base": {"kind": "flat", "half": 4, "clear": 6},
                 "fills": [[3, 0, -1, 5, 2, 1, "minecraft:stone"]], "blocks": [[6, 0, 0, "minecraft:oak_log[axis=y]"], [5, 1, 0, "minecraft:oak_leaves"]]},
     "task": {"skill": "overworld.gather", "params": {"item": "minecraft:oak_log", "count": 4}, "budget_ticks": 1200},
+    "goal": {"oracle": [{"kind": "inventory_gain_min", "item": "#logs", "count": 4}]},
 }
 
 

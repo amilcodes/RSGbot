@@ -256,6 +256,8 @@ class IncidentFixture(_M):
                 problem = check_predicate(p.kind, p.args())
                 if problem:
                     raise ValueError(f"{where}[{i}] {p.kind}: {problem}")
+        if not self.draft and not self.goal.oracle:
+            raise ValueError("goal.oracle needs at least one predicate: a fixture is judged from outside the agent, never on its claim alone (only a draft may leave it empty)")
         for part, val in self.fidelity.items():
             if part not in FIDELITY_PARTS or val not in FIDELITY_VALUES:
                 raise ValueError(f"fidelity {part}={val!r}: parts {FIDELITY_PARTS}, values {FIDELITY_VALUES}")

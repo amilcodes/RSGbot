@@ -16,7 +16,8 @@ no              claimed             yes              ``false_claim`` (a failure,
 no              not claimed         yes              ``failed``
 ==============  ==================  ===============  ===============
 
-A guard that does not hold makes the goal "no" (anti-false-pass). A predicate the trace cannot decide (the live
+A guard that does not hold makes the goal "no" (anti-false-pass). A goal with no oracle predicate is "no": the agent's
+claim alone never passes. A predicate the trace cannot decide (the live
 oracle has no broken-block list, say) is *unknown*: unknown counts as "no" for the goal and the guards and as "did
 not happen" for the hazard, and the judgement lists it. A fixture qualifies when ``passed >= pass_min`` among its
 declared ``n`` trials; unexercised trials never count as passes. Failures are findings: nothing here retries.
@@ -299,7 +300,9 @@ def judge(fixture: Any, trace: Mapping[str, Any], completion: Mapping[str, Any] 
     gl = run("goal", oracle_preds)
     gd = run("guard", _get(fixture, "guards"))
     hazard = True if not hz else any(r is True for r in hz)  # no hazard declared: every trial is exercised
-    goal = all(r is True for r in gl) and all(r is True for r in gd)
+    if not gl:
+        unknown.append("goal:no oracle predicate")  # nothing judged from outside the agent: never a pass on its claim
+    goal = bool(gl) and all(r is True for r in gl) and all(r is True for r in gd)
     claimed = completion_claimed(req or {}, completion)
     return {
         "verdict": trial_verdict(hazard=hazard, goal=goal, claimed=claimed),

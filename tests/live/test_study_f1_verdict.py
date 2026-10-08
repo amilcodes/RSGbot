@@ -127,3 +127,22 @@ def test_qualify_counts_unexercised_apart_and_needs_every_trial():
     assert not qualify(4, 3, ["passed", "passed", "unexercised", "unexercised"])["qualifies"]
     with pytest.raises(ValueError):
         qualify(1, 1, ["green"])
+
+
+def test_an_empty_oracle_goal_never_passes_on_the_agents_claim_alone():
+    """Review 2026-10-08 (finding 4): all([]) is True; an empty goal.oracle must not make the claim a pass."""
+    import pytest
+
+    from rsg.live.incident import load_fixture
+
+    doc = load_fixture("leaf_blocked_tree_loop").doc()
+    doc["goal"]["oracle"], doc["guards"], doc["hazard"] = [], [], []
+    with pytest.raises(ValueError, match="goal.oracle needs at least one predicate"):
+        load_fixture(doc)
+    doc["draft"] = True
+    fx = load_fixture(doc)  # a from-attempt draft may leave it empty (run-sim refuses drafts)
+    t = {"origin": [0, 64, 0], "start": {"pos": [0, 64, 0], "inventory": {}}, "samples": [], "broken": []}
+    j = judge(fx, t, {"status": "succeeded", "code": None})
+    assert j["verdict"] == "false_claim" and j["goal"] is False and "goal:no oracle predicate" in j["unknown"]
+    j = judge(doc, t, {"status": "succeeded", "code": None})  # the JSON document path too
+    assert j["verdict"] != "passed"
