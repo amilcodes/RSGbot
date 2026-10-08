@@ -252,3 +252,69 @@ average 7-12 on 10 cores.
   copy (same symlinked data) gave 40/10/28 with igt 1045 and 1070; this branch gave 40/10/28 with igt
   1045, 1065 and 1070. Equal distributions: no behaviour change. Later waves compare against a
   side-by-side baseline run, not the recorded numbers.
+
+### Wave A2 (2026-10-07 22:56 - 2026-10-08 00:20, worktree at `d77c100`)
+
+Starting point: main after the wave-1 merge (`79569c1`, which brought the advisory-control and Direct v2 snapshot
+into the branch: +36 tests in `tests/commander`). Commits:
+
+| Commit | Item | What |
+| --- | --- | --- |
+| `3e3535d` | A2-1 PK-4 | one `auto_gui_scale` (ink); the widgets' strided view is `gui_grid_view` |
+| `9576208` | A2-3 PK-3 | hud `FrameGeometry` -> `HudFrame`, one-wave alias |
+| `99cc4fd` | A2-4 DL-03 | one frame downscale / encoder in `rsg/llm/images.py` (byte-identical; new test) |
+| `eedaaa2` | A2-5 DL-02 | lazy exports in `rsg/arbiter/__init__.py`; `rsg.llm` docstring |
+| `72d2af4` | A2-6 MS-05 | detection geometry from the reflex module into `rsg/motor/geometry.py` |
+| `a026a55` | A2-7 MS-04 | one `DEADLY` / `DEADLY_OR_BLIND` in `rsg.skills.survival.base` |
+| `d77c100` | notes | DEBT 23:50 [cleanup]; plan status |
+
+Not done: A2-2 (the `%`-based `wrap` copies are not formula-identical to `wrap_degrees`: DEBT 23:50 [cleanup]);
+A2-8 (dropped by A1-7). Per-item tests are in each commit message.
+
+#### Wave A2 gate (2026-10-07 23:52 - 2026-10-08 00:20, every directory with the client jar)
+
+Same procedure as A1 (4 lanes, then `tests/integration` alone, then the acceptance sweeps alone). Load 5-10.
+
+| directory | passed | failed/error | skipped | xfailed | xpassed | deselected | wall |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| tests/arbiter | 222 | 0 | 1 | 0 | 0 | 0 | 7s |
+| tests/body_pixel | 348 | 0 | 1 | 0 | 0 | 0 | 45s |
+| tests/body_sim | 332 | 0 | 0 | 0 | 0 | 0 | 128s |
+| tests/body_state | 193 | 0 | 1 | 0 | 0 | 0 | 9s |
+| tests/calculators | 248 | 0 | 0 | 0 | 0 | 0 | 49s |
+| tests/commander | 227 | 0 | 0 | 0 | 0 | 0 | 96s |
+| tests/core | 124 | 0 | 0 | 0 | 0 | 0 | 8s |
+| tests/eval | 204 | 0 | 3 | 0 | 0 | 0 | 2s |
+| tests/gates | 263 | 0 | 0 | 0 | 0 | 0 | 2s |
+| tests/integration (alone) | 30 | 0 | 0 | 0 | 0 | 0 | 146s |
+| tests/knowledge | 186 | 0 | 0 | 0 | 0 | 0 | 10s |
+| tests/live | 202 | 0 | 0 | 0 | 0 | 0 | 73s |
+| tests/motor | 290 | 0 | 0 | 0 | 0 | 0 | 95s |
+| tests/perception_detector | 348 | 0 | 1 | 0 | 0 | 0 | 17s |
+| tests/perception_hud_gui | 323 | 0 | 1 | 0 | 0 | 0 | 55s |
+| tests/perception_overlay | 194 | 0 | 0 | 0 | 0 | 0 | 8s |
+| tests/policy_rocket | 28 | 0 | 0 | 0 | 0 | 0 | 18s |
+| tests/policy_vpt | 55 | 0 | 0 | 0 | 0 | 0 | 12s |
+| tests/practice | 198 | 0 | 2 | 0 | 0 | 0 | 6s |
+| tests/runner | 98 | 0 | 0 | 0 | 0 | 0 | 17s |
+| tests/skills_endgame | 140 | 0 | 0 | 3 | 0 | 0 | 480s |
+| tests/skills_nether | 138 | 0 | 0 | 9 | 1 | 9 | 553s |
+| tests/skills_overworld | 182 | 0 | 0 | 0 | 0 | 0 | 317s |
+| tests/skills_survival | 270 | 0 | 0 | 0 | 0 | 0 | 348s |
+| tests/strategist | 206 | 0 | 0 | 0 | 0 | 0 | 8s |
+| tests/supervisor | 320 | 0 | 0 | 0 | 0 | 0 | 24s |
+| tests/training | 181 | 0 | 0 | 0 | 0 | 0 | 9s |
+| tests/validation | 143 | 0 | 1 | 0 | 0 | 0 | 13s |
+| tests/vision_advisor | 30 | 0 | 0 | 0 | 0 | 0 | 3s |
+| tests/worldmodel | 179 | 0 | 0 | 0 | 0 | 0 | 10s |
+| **total** | **5902** | **0** | 11 | 12 | 1 | 9 | |
+| `tests/skills_nether -m acceptance` (alone) | 0 | 0 | 0 | 8 | 1 | 148 | 888s |
+
+- Against wave A1 (5863) + the advisory / Direct v2 snapshot (+36 in `tests/commander`): 5899 expected, **5902
+  passed** (+3: `tests/arbiter/test_frame_images.py`), **0 failed**, skips / xfails / xpasses / deselections
+  unchanged, acceptance sweeps unchanged (8 xfailed, 1 xpassed).
+- Sim end-to-end, both control modes (`RSG__COMMANDER__CONTROL=guarded|advisory`): `tests/commander/test_sim_e2e.py` +
+  the two Direct runs 11 passed, the four Direct v2 runs 4 passed, in each mode; `tests/commander/test_advisory.py`
+  (in the 227) exercises the advisory hooks of all three policies. `python -m rsg commander sim --seed 1 --steps 120`,
+  twice per mode: `step_limit`, 120 steps, 40 programs, 10 verified, 28 failed, tiers 37 / 6 / 62 / 12 / 1, igt 1045
+  (the side-by-side run at `79569c1` before the wave: the same, igt 1045 / 1070). No behaviour change.
