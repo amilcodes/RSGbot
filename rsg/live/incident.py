@@ -935,6 +935,36 @@ def outcome_completion(outcome: Any) -> dict[str, Any]:
     return {"status": status, "code": reason.rsplit(".", 1)[-1].upper() if reason else None, "reason": reason, "detail": str(getattr(outcome, "detail", "") or "")[:200]}
 
 
+def sim_params(params: Mapping[str, Any], ox: float, oz: float) -> dict[str, Any]:
+    """Task params with absolute live coordinates (``x`` / ``z``, and ``x`` / ``z`` inside a ``target`` mapping)
+    moved with the scene into sim coordinates (the sim world puts the terrain origin at x = z = 0; y is kept)."""
+    out = dict(params)
+    if isinstance(out.get("target"), dict):
+        out["target"] = dict(out["target"])  # never mutate the fixture's own params
+    for d in (out, out.get("target") if isinstance(out.get("target"), dict) else None):
+        if d is not None and isinstance(d.get("x"), (int, float)) and isinstance(d.get("z"), (int, float)):
+            d["x"] = float(d["x"]) - ox
+            d["z"] = float(d["z"]) - oz
+    return out
+
+
+def resolve_skill(name: str) -> Any:
+    """The skill a fixture's task names: an Overworld / portal field skill, or ``direct.prims`` (the Direct policy's
+    exact primitives, so a model-level loop such as sneaking at a ledge replays as it ran)."""
+    from rsg.core.skill import SkillRegistry
+    from rsg.skills.overworld import register as register_overworld
+
+    reg = SkillRegistry()
+    register_overworld(reg)
+    if name == "direct.prims":
+        from rsg.commander.direct_skill import install_direct_skills
+
+        install_direct_skills(reg)
+    if name not in reg:
+        raise KeyError(f"task skill {name!r} is not runnable in the sim runner (overworld.* / portal.* / direct.prims)")
+    return reg.get(name)
+
+
 async def run_trial(fx: IncidentFixture, seed: int, *, flags: Mapping[str, bool] | None = None, golden: Mapping[tuple[int, int, int], str] | None = None, facts: Any = None) -> dict[str, Any]:
     """One trial on SimBody (``inventory_mode="observed"``): compile the world, run the task with the arm's flags,
     record the oracle trace from the world's truth (samples every tick, inventory every 20 ticks and at the end, the
@@ -945,7 +975,6 @@ async def run_trial(fx: IncidentFixture, seed: int, *, flags: Mapping[str, bool]
 
     from rsg.bodies.sim import SimHarness
     from rsg.bodies.sim.incident import compile_world
-    from rsg.skills.overworld import get_skill
 
     on = sorted(k for k, v in (flags or {}).items() if v)
     world, rep = compile_world(fx.doc(), seed, golden=golden)
@@ -977,8 +1006,8 @@ async def run_trial(fx: IncidentFixture, seed: int, *, flags: Mapping[str, bool]
         if facts is not None:
             h.facts = facts
         world.tick_hooks.append(hook)
-        skill = get_skill(fx.task.skill)
-        outcome = await h.run_skill(skill, dict(fx.task.params), tick_budget=fx.task.budget_ticks, **{"commander.study_flags": frozenset(on)})
+        skill = resolve_skill(fx.task.skill)
+        outcome = await h.run_skill(skill, sim_params(fx.task.params, ox, oz), tick_budget=fx.task.budget_ticks, **{"commander.study_flags": frozenset(on)})
     except Exception as exc:  # noqa: BLE001 - a crash is a finding, judged like any other trial
         error = f"{type(exc).__name__}: {exc}"[:300]
     finally:
@@ -1139,6 +1168,8 @@ def main(argv: list[str] | None = None) -> int:
 
 __all__ = [
     "COMPLETION_STATUSES",
+    "sim_params",
+    "resolve_skill",
     "IncidentCapture",
     "failure_class",
     "incident_capture_on",

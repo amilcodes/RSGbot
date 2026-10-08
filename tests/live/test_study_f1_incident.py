@@ -262,3 +262,13 @@ async def test_run_sim_refuses_drafts_and_missing_terrain(tmp_path):
     with pytest.raises(ValueError, match="terrain"):
         await run_sim(load_fixture(doc), root=tmp_path, identity=IDENT)
     assert not (tmp_path / "test_bare_trunk" / "plans.jsonl").exists()
+
+
+def test_sim_params_move_absolute_targets_with_the_scene():
+    from rsg.live.incident import resolve_skill, sim_params
+
+    assert sim_params({"x": -622.0, "z": 738.0, "tol": 3.0}, -632, 727) == {"x": 10.0, "z": 11.0, "tol": 3.0}
+    assert sim_params({"item": "minecraft:oak_log", "count": 5}, -632, 727) == {"item": "minecraft:oak_log", "count": 5}
+    assert resolve_skill("direct.prims").spec.name == "direct.prims"
+    with pytest.raises(KeyError):
+        resolve_skill("nether.bastion_loot")
