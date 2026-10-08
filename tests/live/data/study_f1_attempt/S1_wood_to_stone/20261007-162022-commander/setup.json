@@ -1,0 +1,48 @@
+{
+ "pre_commands": [],
+ "record": {
+  "schema": "rsg-practice/scenario-record@1",
+  "run_id": "sc-20261007-162027-spawn.structureless-v1",
+  "scenario": "spawn.structureless",
+  "title": "Fresh spawn, no structure in view",
+  "phase": "overworld_kit",
+  "procedure": "spawn_variant",
+  "variant": 1,
+  "kit": "none",
+  "params": {
+   "kind": "structureless",
+   "min_structure_distance": 160,
+   "search_radius": 2000
+  },
+  "anchors": {
+   "player_start": {
+    "pos": [
+     -663.5,
+     120.0,
+     729.5
+    ],
+    "yaw": 0.0,
+    "pitch": 0.0,
+    "dimension": "minecraft:overworld"
+   },
+   "spawn": {
+    "pos": [
+     -664,
+     120,
+     729
+    ],
+    "dimension": "minecraft:overworld"
+   }
+  },
+  "start_igt_ticks": 1644424
+ },
+ "post_commands": [
+  {
+   "command": "/time set 1000",
+   "result": 1000,
+   "feedback": [
+    "Set the time to 1000"
+   ]
+  }
+ ]
+}

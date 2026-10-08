@@ -1,0 +1,14 @@
+{"t": 10772.118, "kind": "option_set_offered", "offered": ["overworld.craft_kit", "overworld.spawn_survey", "overworld.buried_treasure", "overworld.loot_village", "overworld.ruined_portal_look", "overworld.loot_shipwreck"], "removed": [], "directive": null, "epoch": 0}
+{"t": 11611.547, "kind": "skill_started", "skill": "overworld.gather", "params": {"item": "minecraft:oak_log", "count": 5}, "by": "arbiter", "budget": 3000}
+{"t": 11624.177, "kind": "alarm_raised", "alarm_id": "alarm.low_air", "action": "pause", "detail": "air 3 < 4"}
+{"t": 11624.931, "kind": "skill_finished", "skill": "overworld.gather", "status": "cancelled", "reason": "core.preempted", "ticks": 186, "evidence": 0}
+{"t": 11647.565, "kind": "skill_started", "skill": "reflex.breath_avoidance", "params": {}, "by": "arbiter", "budget": 120}
+{"t": 11648.437, "kind": "skill_finished", "skill": "reflex.breath_avoidance", "status": "succeeded", "reason": "core.ok", "ticks": 18, "evidence": 1}
+{"t": 11648.441, "kind": "skill_started", "skill": "overworld.gather", "params": {"item": "minecraft:oak_log", "count": 5}, "by": "arbiter", "budget": 2400}
+{"t": 11658.858, "kind": "alarm_raised", "alarm_id": "alarm.low_air", "action": "pause", "detail": "air 3 < 4"}
+{"t": 11658.912, "kind": "skill_finished", "skill": "overworld.gather", "status": "cancelled", "reason": "core.preempted", "ticks": 138, "evidence": 0}
+{"t": 11658.919, "kind": "skill_started", "skill": "reflex.breath_avoidance", "params": {}, "by": "arbiter", "budget": 120}
+{"t": 11659.927, "kind": "skill_finished", "skill": "reflex.breath_avoidance", "status": "succeeded", "reason": "core.ok", "ticks": 21, "evidence": 1}
+{"t": 11659.93, "kind": "skill_started", "skill": "overworld.gather", "params": {"item": "minecraft:oak_log", "count": 5}, "by": "arbiter", "budget": 1200}
+{"t": 11727.828, "kind": "skill_finished", "skill": "overworld.gather", "status": "failed", "reason": "core.timeout", "ticks": 1201, "evidence": 0}
+{"t": 11727.844, "kind": "skill_started", "skill": "overworld.craft_kit", "params": {"items": null, "gather": true, "pick_up_stations": null}, "by": "arbiter", "budget": 12000}

@@ -310,8 +310,400 @@ def library() -> list[IncidentFixture]:
     return sorted((load_fixture(p) for p in INCIDENTS_DIR.glob("*.yaml")), key=lambda f: f.id)
 
 
+
+# -- the code identity of a run or a fixture ------------------------------------------------------------------------------
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+TREE_GLOBS = ("rsg/**/*.py", "rsg/**/*.json", "rsg/**/*.yaml", "data/facts/**/*.yaml")
+
+
+def source_identity(repo: Path | None = None) -> dict[str, Any]:
+    """``{"head", "dirty": [paths], "dirty_sha": {path: sha}, "tree": sha}``: git HEAD, the uncommitted files with
+    their content hashes, and one hash over the source tree (``rsg/`` and the fact data) as it is on disk now, so a
+    result names the exact code that produced it even when the tree was dirty. Never raises (git missing: head None)."""
+    import subprocess
+
+    root = Path(repo or REPO_ROOT)
+    out: dict[str, Any] = {"head": None, "dirty": [], "dirty_sha": {}, "tree": None}
+    try:
+        out["head"] = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10).stdout.strip() or None
+        st = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no", "--", "rsg", "data"], capture_output=True, text=True, timeout=10).stdout
+        dirty = sorted(line[3:].strip() for line in st.splitlines() if line.strip())
+        out["dirty"] = dirty
+        for d in dirty:
+            f = root / d
+            out["dirty_sha"][d] = hashlib.sha256(f.read_bytes()).hexdigest()[:16] if f.is_file() else None
+    except Exception as exc:  # noqa: BLE001 - identity is best effort, never a reason to fail a run
+        out["error"] = f"{type(exc).__name__}: {exc}"[:200]
+    h = hashlib.sha256()
+    files = sorted({q for g in TREE_GLOBS for q in root.glob(g) if q.is_file() and "__pycache__" not in q.parts})
+    for q in files:
+        h.update(str(q.relative_to(root)).encode())
+        h.update(b"\0")
+        h.update(hashlib.sha256(q.read_bytes()).digest())
+    out["tree"] = h.hexdigest()[:16]
+    out["files"] = len(files)
+    return out
+
+
+# -- from a saved live attempt -------------------------------------------------------------------------------------------
+
+FAILURE_SKILL_STATUSES = ("failed", "partial")
+CANCEL_REASONS_COUNTED = ("core.aborted", "core.timeout")  # a guard / budget cut; preemption by an alarm is not the skill's failure
+DAMAGEABLE = ("_pickaxe", "_axe", "_shovel", "_sword", "_hoe", "shears", "flint_and_steel", "fishing_rod", "bow", "shield")
+EVENT_KINDS_FROM_EVENTS = ("death",)
+
+
+def _jsonl(path: Path, *, contains: str | None = None) -> list[dict[str, Any]]:
+    if not path.is_file():
+        return []
+    rows = []
+    with path.open() as f:
+        for line in f:
+            if contains is not None and contains not in line:
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return rows
+
+
+def _json(path: Path) -> dict[str, Any]:
+    try:
+        return json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _detail(row: Mapping[str, Any]) -> str:
+    k = row.get("kind")
+    if k == "skill_finished":
+        return f"{row.get('skill')} {row.get('status')} {row.get('reason')} ({row.get('ticks')} ticks)"
+    if k == "alarm_raised":
+        return f"{row.get('alarm_id')}: {row.get('detail')}"
+    if k == "stall_detected":
+        return f"{row.get('seconds_without_progress')} s without progress (level {row.get('level')})"
+    if k == "loop_detected":
+        return str(row.get("detail") or "")[:200]
+    if k == "receipt":
+        return f"{row.get('skill')} {row.get('status')} [{row.get('code')}] {row.get('reason', '')}"
+    return json.dumps({kk: v for kk, v in row.items() if kk not in ("t", "kind")})[:200]
+
+
+def _started_epoch(summary: Mapping[str, Any]) -> float | None:
+    import time as _t
+
+    s = summary.get("started")
+    if not isinstance(s, str):
+        return None
+    try:
+        return _t.mktime(_t.strptime(s[:19], "%Y-%m-%dT%H:%M:%S"))
+    except ValueError:
+        return None
+
+
+def parse_receipt_row(row: Mapping[str, Any]) -> dict[str, Any] | None:
+    """A ``{"kind": "receipt", "v": 1, ...}`` row of ``commander.jsonl`` (R1, docs/STUDY_EARLY_GAME.md 10.4) as the
+    completion F1 judges: ``{"status", "code", "skill", "call_id", "measures": {name: value}, "unconfirmed"}``.
+    F1 reads receipts only as JSON: it never imports ``rsg.skills``."""
+    if row.get("kind") != "receipt" or int(row.get("v") or 0) != 1:
+        return None
+    ms = {}
+    for m in row.get("measures") or ():
+        if isinstance(m, Mapping) and "name" in m:
+            ms[str(m["name"])] = m.get("value")
+    return {"status": row.get("status"), "code": row.get("code"), "skill": row.get("skill"), "call_id": row.get("call_id"), "measures": ms, "unconfirmed": list(row.get("unconfirmed") or ())}
+
+
+def failure_events(attempt_dir: str | Path) -> list[dict[str, Any]]:
+    """The failure-class moments of an attempt, oldest first: failed / partial skills, skills cut by a guard or a
+    budget, alarms, stalls, loops, deaths, and failed receipts (R1). Each: ``{"index", "t", "wall_s", "kind",
+    "detail", "row", "start_t"}`` with ``t`` on the evidence clock (oracle ``wall``) and ``start_t`` the start of the
+    failing skill when there is one."""
+    d = Path(attempt_dir)
+    oracle = _jsonl(d / "oracle.jsonl")
+    t0 = float(oracle[0]["wall"]) if oracle else None
+    decisions = _jsonl(d / "decisions.jsonl")
+    if t0 is None and decisions:
+        t0 = float(decisions[0]["t"])
+    out: list[dict[str, Any]] = []
+    started: dict[str, dict[str, Any]] = {}
+    for r in decisions:
+        k = r.get("kind")
+        if k == "skill_started":
+            started[str(r.get("skill"))] = r
+            continue
+        keep = False
+        if k == "skill_finished":
+            st, why = r.get("status"), r.get("reason")
+            keep = st in FAILURE_SKILL_STATUSES or (st == "cancelled" and why in CANCEL_REASONS_COUNTED)
+        elif k in ("alarm_raised", "stall_detected", "loop_detected"):
+            keep = True
+        if keep:
+            s = started.get(str(r.get("skill"))) if k == "skill_finished" else None
+            out.append({"t": float(r["t"]), "kind": k, "detail": _detail(r), "row": r, "start_t": float(s["t"]) if s else None, "start_row": s})
+    for r in _jsonl(d / "events.jsonl", contains='"death"'):
+        if r.get("kind") in EVENT_KINDS_FROM_EVENTS and (r.get("stamp") or {}).get("wall") is not None:
+            out.append({"t": float(r["stamp"]["wall"]), "kind": r["kind"], "detail": _detail(r), "row": r, "start_t": None, "start_row": None})
+    epoch0 = _started_epoch(_json(d / "summary.json"))
+    for r in _jsonl(d / "commander.jsonl", contains='"receipt"'):
+        rec = parse_receipt_row(r)
+        if rec is None or rec["status"] not in ("failed", "partial", "cancelled") or epoch0 is None or t0 is None:
+            continue
+        out.append({"t": t0 + (float(r.get("t", epoch0)) - epoch0), "kind": "receipt", "detail": _detail(r), "row": r, "start_t": None, "start_row": None})
+    out.sort(key=lambda e: e["t"])
+    for i, e in enumerate(out):
+        e["index"] = i
+        e["wall_s"] = round(e["t"] - t0, 1) if t0 is not None else None
+    return out
+
+
+def _sample_at(oracle: list[dict[str, Any]], t: float) -> dict[str, Any] | None:
+    best = None
+    for r in oracle:
+        if r.get("error") is not None or r.get("pos") is None:
+            continue
+        if float(r["wall"]) <= t + 1e-6:
+            best = r
+        elif best is None:
+            return r
+        else:
+            break
+    return best
+
+
+def _hud_at(views: list[dict[str, Any]], t: float) -> list[str | None] | None:
+    best = None
+    for r in views:
+        if float(r.get("t", 0.0)) > t + 1e-6:
+            break
+        hud = (r.get("hud") or {}).get("v")
+        if isinstance(hud, Mapping) and hud.get("hotbar"):
+            best = hud["hotbar"]
+    if best is None:
+        return None
+    out: list[str | None] = []
+    for cell in best:
+        if isinstance(cell, str) and cell.startswith("stack:"):
+            out.append(cell.split(":", 1)[1])
+        else:
+            out.append(None)
+    return out
+
+
+def slots_from_counts(counts: Mapping[str, int], hotbar: list[str | None] | None, *, max_stack: int = 64) -> tuple[list[SlotStack], str]:
+    """Oracle counts (truth, no slots) laid out slot by slot: an item the agent's HUD saw in exactly one hotbar slot
+    goes there (``oracle+hud``); the rest fill the free hotbar slots then the main inventory in id order
+    (``assigned``). Stacks of ``max_stack`` (tools: 1 per slot)."""
+    used: dict[str, SlotStack] = {}
+    order: list[SlotStack] = []
+    left = {k: int(v) for k, v in sorted(counts.items()) if int(v) > 0}
+    free = [f"hotbar.{i}" for i in range(9)] + [f"main.{i}" for i in range(27)]
+    if hotbar:
+        for i, item in enumerate(hotbar[:9]):
+            if item and left.get(item) and sum(1 for h in hotbar if h == item) == 1:
+                cap = 1 if any(item.endswith(x) or item.split(":")[-1] == x for x in DAMAGEABLE) else max_stack
+                n = min(left[item], cap)
+                s = SlotStack(slot=f"hotbar.{i}", item=item, count=n, source="oracle+hud")
+                order.append(s)
+                used[s.slot] = s
+                left[item] -= n
+                free.remove(s.slot)
+    for item, n in left.items():
+        cap = 1 if any(item.endswith(x) or item.split(":")[-1] == x for x in DAMAGEABLE) else max_stack
+        while n > 0 and free:
+            k = min(n, cap)
+            s = SlotStack(slot=free.pop(0), item=item, count=k, source="assigned")
+            order.append(s)
+            n -= k
+    note = "counts from the oracle (truth); slots: " + ("the agent's HUD hotbar where it saw an item in one slot, the rest assigned in id order" if hotbar else "assigned in id order (no HUD read)")
+    if any(any(s.item.endswith(x) or s.item.split(":")[-1] == x for x in DAMAGEABLE) for s in order):
+        note += "; durability unknown (the oracle inventory has counts only)"
+    return order, note
+
+
+def _rel(path: Path, root: Path | None) -> str:
+    try:
+        return str(path.resolve().relative_to(root.resolve())) if root is not None else str(path)
+    except ValueError:
+        return str(path)
+
+
+def _task_from(event: Mapping[str, Any], decisions: list[dict[str, Any]]) -> Task:
+    s = event.get("start_row")
+    if s is None:  # the skill running at the moment
+        run: dict[str, Any] | None = None
+        for r in decisions:
+            if float(r["t"]) > float(event["t"]):
+                break
+            if r.get("kind") == "skill_started":
+                run = r
+            elif r.get("kind") == "skill_finished" and run is not None and r.get("skill") == run.get("skill"):
+                run = None
+        s = run
+    if s is None:
+        return Task(skill="overworld.walk_to", params={}, budget_ticks=600, original="no skill was running: set the task by hand")
+    return Task(skill=str(s.get("skill")), params=dict(s.get("params") or {}), budget_ticks=int(s.get("budget") or 2400), original=f"{s.get('skill')} {json.dumps(s.get('params') or {}, sort_keys=True)} by {s.get('by')}")
+
+
+def _default_goal(task: Task) -> tuple[list[Predicate], Completion, list[Predicate]]:
+    if task.skill in ("overworld.gather",):
+        item = str(task.params.get("item") or "#logs")
+        pat = "#logs" if item.endswith("_log") else item
+        n = int(task.params.get("count") or 1)
+        return ([Predicate(kind="inventory_gain_min", item=pat, count=n)], Completion(status=["succeeded"]), [Predicate(kind="alive"), Predicate(kind="gain_within_broken", item=pat)])
+    if task.skill == "overworld.walk_to" and "x" in task.params and "z" in task.params:
+        return ([], Completion(status=["succeeded"]), [Predicate(kind="alive")])
+    return ([], Completion(status=["succeeded"]), [Predicate(kind="alive")])
+
+
+def from_attempt(
+    attempt_dir: str | Path,
+    *,
+    event: int | None = None,
+    at_igt: float | None = None,
+    at_wall: float | None = None,
+    fixture_id: str | None = None,
+    what: str | None = None,
+    lead_s: float = 5.0,
+    live_root: Path | None = None,
+    repo: Path | None = None,
+) -> IncidentFixture:
+    """A draft fixture from a saved attempt at one moment: ``event`` (an index of :func:`failure_events`), an IGT
+    second, a wall second since the start, or (default) the first failed skill (else the first failure-class event).
+    The start state is the oracle sample at the start of the failing skill (or ``lead_s`` before the moment). Offline:
+    reads the evidence files only."""
+    d = Path(attempt_dir)
+    oracle = _jsonl(d / "oracle.jsonl")
+    if not oracle:
+        raise ValueError(f"{d}: no oracle.jsonl rows (the attempt never started)")
+    t0 = float(oracle[0]["wall"])
+    setup, summary = _json(d / "setup.json"), _json(d / "summary.json")
+    decisions = _jsonl(d / "decisions.jsonl")
+    events = failure_events(d)
+    chosen: dict[str, Any] | None = None
+    if event is not None:
+        if not 0 <= event < len(events):
+            raise ValueError(f"--event {event}: the attempt has {len(events)} failure-class events (0..{len(events) - 1})")
+        chosen = events[event]
+    elif at_igt is None and at_wall is None:
+        fails = [e for e in events if e["kind"] == "skill_finished"]
+        chosen = (fails or events or [None])[0]
+        if chosen is None:
+            raise ValueError(f"{d}: no failure-class event; pass --at IGT or --wall S")
+    if chosen is not None:
+        t_moment = chosen["t"]
+        t_start = chosen["start_t"] if chosen.get("start_t") is not None else t_moment - lead_s
+        moment = f"event {chosen['index']}: {chosen['kind']} {chosen['detail']}"
+    elif at_igt is not None:
+        rows = [r for r in oracle if r.get("igt_used_s") is not None and float(r["igt_used_s"]) <= at_igt]
+        if not rows:
+            raise ValueError(f"no oracle sample at or before IGT {at_igt}s")
+        t_moment = t_start = float(rows[-1]["wall"])
+        moment = f"--at IGT {at_igt}s"
+    else:
+        t_moment = t_start = t0 + float(at_wall or 0.0)
+        moment = f"--wall {at_wall}s"
+    sample = _sample_at(oracle, t_start)
+    if sample is None:
+        raise ValueError(f"no usable oracle sample near t={t_start}")
+    moment_sample = _sample_at(oracle, t_moment) or sample
+    hud = _hud_at(_jsonl(d / "agent_view.jsonl"), t_start)
+    inv, inv_note = slots_from_counts(sample.get("inventory") or {}, hud)
+    pos = tuple(float(v) for v in sample["pos"])
+    origin = (int(pos[0] // 1), int(pos[1] // 1), int(pos[2] // 1))
+    # day time: the setup's "/time set N" plus the IGT ticks since the first sample (estimated)
+    day_time = None
+    for pc in setup.get("post_commands") or []:
+        if isinstance(pc, Mapping) and str(pc.get("command", "")).startswith("/time set") and isinstance(pc.get("result"), int):
+            day_time = pc["result"]
+    if day_time is not None and sample.get("igt_ticks") is not None and oracle[0].get("igt_ticks") is not None:
+        day_time = int(day_time + int(sample["igt_ticks"]) - int(oracle[0]["igt_ticks"])) % 24000
+    rec = setup.get("record") or {}
+    anc = setup.get("anchor") or {}
+    inst = summary.get("instance")
+    site = SiteInfo(
+        kind="anchor" if anc.get("id") else "scenario",
+        scenario=rec.get("scenario"),
+        variant=rec.get("variant"),
+        anchor_set=anc.get("set"),
+        anchor_id=anc.get("id"),
+        instance=int(inst) if isinstance(inst, int) else (1 if not d.name.endswith(("-i2",)) else 2),
+        dimension=str(sample.get("dimension") or "minecraft:overworld"),
+        player_start=tuple((rec.get("anchors") or {}).get("player_start", {}).get("pos") or ()) or None,
+    )
+    # terrain: the incident capture when the attempt made one, else the anchor golden, else none
+    needs: list[str] = []
+    cap = _jsonl(d / "incident_blocks.jsonl")
+    if cap:
+        c = cap[0]
+        blocks = [(int(b["pos"][0]) - origin[0], int(b["pos"][1]) - origin[1], int(b["pos"][2]) - origin[2], str(b["id"])) for b in c.get("blocks") or []]
+        terrain = Terrain(source="capture", origin=origin, base=TerrainBase(kind="none"), blocks=blocks, note=f"incident capture at t={c.get('t')} radius {c.get('radius')} ({len(blocks)} blocks; air omitted)")
+        terrain_fid = "recorded"
+    elif anc.get("id"):
+        terrain = Terrain(source="golden", origin=origin, base=TerrainBase(kind="none"), golden={"instance": site.instance, "set": anc.get("set"), "anchor": anc.get("id")}, note="terrain as at attempt start (the anchor golden); blocks the attempt changed are not in it")
+        terrain_fid = "estimated"
+        needs.append("terrain at the moment (incident capture)")
+    else:
+        terrain = Terrain(source="none", origin=origin, note="no capture and no golden for this site: the terrain must come from a live capture (commander.incident_capture) or a synthetic stand-in")
+        terrain_fid = "unknown"
+        needs.append("terrain (live capture)")
+    task = _task_from(chosen or {"t": t_moment, "start_row": None}, decisions)
+    oracle_goal, completion, guards = _default_goal(task)
+    started = str(summary.get("started") or "")[:10] or None
+    ident = source_identity(repo)
+    wall_s = round(t_moment - t0, 1)
+    fid = fixture_id or f"{d.name.replace('-', '_')}_{(chosen or {}).get('index', 'at')}"[-48:].strip("_").lower()
+    fx = IncidentFixture(
+        id=fid,
+        draft=True,
+        incident=IncidentHeader(
+            date=started or "unknown",
+            what=what or f"{(chosen or {}).get('kind', 'moment')}: {(chosen or {}).get('detail', moment)}",
+            attempt=f"{d.parent.name}/{d.name}",
+            igt_s=moment_sample.get("igt_used_s"),
+            wall_s=wall_s,
+        ),
+        source=SourceInfo(evidence_dir=_rel(d, live_root), moment=moment, event=(chosen or {}).get("row"), attempt_head=summary.get("git_head"), built_head=ident.get("head"), built_dirty=bool(ident.get("dirty"))),
+        site=site,
+        start=StartState(
+            pos=pos,  # type: ignore[arg-type]
+            yaw=float(sample.get("yaw") or 0.0),
+            pitch=float(sample.get("pitch") or 0.0),
+            health=float(sample.get("health") if sample.get("health") is not None else 20.0),
+            food=int(sample.get("food") if sample.get("food") is not None else 20),
+            day_time=day_time,
+            inventory=inv,
+            inventory_note=inv_note,
+        ),
+        terrain=terrain,
+        task=task,
+        hazard=[],
+        goal=Goal(oracle=oracle_goal, completion=completion),
+        guards=guards,
+        plan=Plan(n=20, pass_min=16),
+        fidelity={
+            "position": "recorded",
+            "facing": "recorded",
+            "vitals": "recorded",
+            "inventory": "recorded" if not inv or all(s.source == "oracle+hud" for s in inv) else "estimated",
+            "durability": "unknown",
+            "day_time": "estimated" if day_time is not None else "unknown",
+            "terrain": terrain_fid,
+            "task": "recorded" if (chosen or {}).get("start_row") is not None else "estimated",
+        },
+        needs_live=needs + ["hazard: declare what must happen for a trial to count (draft)"],
+    )
+    return fx
+
 __all__ = [
     "COMPLETION_STATUSES",
+    "failure_events",
+    "from_attempt",
+    "parse_receipt_row",
+    "slots_from_counts",
+    "source_identity",
     "INCIDENTS_DIR",
     "SCHEMA",
     "SLOT_NAMES",
