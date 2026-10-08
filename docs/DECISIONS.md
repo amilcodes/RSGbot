@@ -1528,3 +1528,15 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   the arm. With `commander` the knowledge mode defaults to `none` (as for any explicit `--arbiter commander`).
 - **Judged by.** Nothing to measure live; `tests/live/test_segment_harness.py::test_cli_defaults_put_claude_at_the_top_level`
   pins both CLI defaults. Rollback: revert the commit (two default strings).
+
+## 2026-10-08 01:00 [cleanup] B-8: the objective tree expands over the run's goal graph (PK-5; flag `commander.objective_tree` stays OFF)
+- **Context.** `TreeHook.graph` fell back to `GoalGraph.default()`, which loads a FactBase from the global
+  `Settings.load()`; the supervisor, the overworld kit and the strategist build `GoalGraph(run facts)` from the run's
+  `KnowledgeBase` (`rsg/runner/stack.py`: `facts = knowledge.facts`). A run with a different config path or an
+  `RSG__` fact override would have had a tree built on other facts than the ones that judge it (priority 2: code owns
+  the structure, from one source).
+- **Choice.** `CommanderPlanner` passes `deps.knowledge.graph` to `TreeHook`; `GoalGraph.default()` stays for CLIs,
+  replays (`direct_replay`) and tests that build a hook without a run.
+- **Effect.** None live (the flag is OFF; with the default config both graphs are equal). Test:
+  `tests/commander/test_objective_tree_hook.py::test_the_tree_expands_over_the_runs_goal_graph` (fails on the old code:
+  `GoalGraph.default()` was used). Rollback: revert (one keyword argument).
