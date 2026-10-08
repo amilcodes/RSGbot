@@ -145,6 +145,7 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
     opened: set[Cell] = st.setdefault("collect.opened", set())
     targets = _Targets(run, blocks, req.targets if req is not None else [], opened, pol)
     drops = K._drop_tracker(run, counted, req, blocks) if "pending_drops" in run.flags else None
+    await K._open_drops(drops, req, item)
     start = await K.count_items(run, counted)
     if req is not None:
         K._resume_counts(req, item, start)
@@ -179,7 +180,7 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
                 continue
             if source == K.STONE:
                 dug = await K.dig_for_stone(run, item, n - got, tool, counted)
-                got = await K.count_items(run, counted) - start + (drops.unconfirmed if drops is not None else 0)
+                got = _gain(drops, await K.count_items(run, counted), start)
                 K._gained(run, item, got, drops)
                 if dug and got < n:
                     continue
@@ -255,15 +256,16 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
                 await drops.resolve(d)
         else:
             await K.collect_drop(run, cell, counted, before)
-        got = await K.count_items(run, counted) - start + (drops.unconfirmed if drops is not None else 0)
+        now = await K.count_items(run, counted)
+        got = _gain(drops, now, start)
         K._gained(run, item, got, drops)
         if req is not None:
-            req.counts = {item: start + got - (drops.unconfirmed if drops is not None else 0)}
+            req.counts = {item: now}
         K._route_end(run, pol, req, cell, start_d, gained=max(0, start + got - before), broke=True)
     if drops is not None:
         await drops.resolve_all()
         await drops.confirm_unconfirmed()
-        got = await K.count_items(run, counted) - start + drops.unconfirmed
+        got = drops.gain(await K.count_items(run, counted), start)
         K._gained(run, item, got, drops)
     if run.receipt is not None:
         code = "COUNT_MET" if got >= n else stop
@@ -285,6 +287,11 @@ async def _not_straddling(run: FieldRun, cell: BlockPos) -> None:
         run.keep(r)
         if not r.ok and r.reason in DEADLY_OR_BLIND:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+
+
+def _gain(drops: Any, now: int, start: int) -> int:
+    """This attempt's gain: the count since its start, plus its own unconfirmed drops (R5, :meth:`DropTracker.gain`)."""
+    return drops.gain(now, start) if drops is not None else now - start
 
 
 def _soft(pol: Any, soft: list[tuple[BlockPos, str]]) -> None:

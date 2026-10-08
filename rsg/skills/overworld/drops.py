@@ -22,6 +22,12 @@ verified ledger. Up to ``drop_pending_max`` drops may stay pending while the loo
 cell is within pickup range of where the player stands (a column dug from one stance); otherwise a drop is resolved
 before the next break (:meth:`DropTracker.before_break`). With R2 the tracker's counters, pending drops and opened cells
 live in the request (``request.state["drops.*"]``), so a resumed attempt picks up the drops an earlier one left.
+
+**Per attempt.** ``drops.counts`` are the request's totals (the receipt); :attr:`DropTracker.unconfirmed` is THIS
+attempt's, because the loop adds it to a gain measured from the attempt's own start count. Drops an earlier attempt
+counted unconfirmed (``carried``) were already reported by its receipt, and they are just as invisible to the next
+attempt's start count: :meth:`DropTracker.open_attempt` runs the one inventory read before that start count is taken,
+and if the read fails they stay out of the attempt's gain (:meth:`DropTracker.gain`) even when a later read reveals them.
 """
 
 from __future__ import annotations
@@ -105,11 +111,30 @@ class DropTracker:
         self.black: set[Cell] = st.setdefault("drops.blacklist", set())  # landing cells given up on
         self.st = st  # "drops.base": the counted items before this request's first break
         self.log: list[str] = []
+        self.carried = int(self.n["unconfirmed"])  # earlier attempts' unconfirmed drops (their receipts counted them)
+        self.revealed = 0  # carried drops a read made visible after this attempt's start count (never this attempt's gain)
+        self.last_shown = 0  # what the last successful inventory read confirmed
+        self._started = False  # open_attempt ran: the start count has been (or is about to be) read
 
     @property
     def unconfirmed(self) -> int:
-        """Drops counted as picked up that only an inventory read can confirm."""
-        return int(self.n["unconfirmed"])
+        """THIS attempt's drops counted as picked up that only an inventory read can confirm."""
+        return max(0, int(self.n["unconfirmed"]) - self.carried)
+
+    async def open_attempt(self) -> int:
+        """Before the attempt reads its start count: a resumed attempt that carries unconfirmed drops runs the one
+        inventory read now, so the start count includes them and they are never counted twice. Returns how many of
+        them the read showed (0 when there were none or the read failed)."""
+        shown = 0
+        if self.carried > 0 and await self.confirm_unconfirmed():
+            shown = self.last_shown
+        self._started = True
+        return shown
+
+    def gain(self, now: int, start: int) -> int:
+        """This attempt's gain from a count read ``now`` and its start count: plus its own unconfirmed drops, minus the
+        carried ones a later read revealed (an earlier attempt's)."""
+        return int(now) - int(start) - self.revealed + self.unconfirmed
 
     # -- a break --------------------------------------------------------------------------------------------------
     async def note_break(self, cell: BlockPos, before: int) -> PendingDrop:
@@ -344,6 +369,10 @@ class DropTracker:
         self.n["confirmed"] += shown
         self.n["abandoned"] += self.n["unconfirmed"] - shown
         self.n["unconfirmed"] = 0
+        self.last_shown = shown
+        if self._started and self.carried:
+            self.revealed += min(self.carried, shown)  # now in the count, but an earlier attempt's: not this one's gain
+        self.carried = 0
         return True
 
     def report(self) -> None:

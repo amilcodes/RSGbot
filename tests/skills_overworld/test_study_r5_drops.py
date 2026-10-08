@@ -185,3 +185,93 @@ async def test_drops_on_a_bank_are_collected(facts: Any) -> None:
     assert out.status is OutcomeStatus.SUCCEEDED, out.detail
     r = sink.take(out.call_id)
     assert r.value("drops.confirmed") == 3 and r.value("drops.abandoned") == 0
+
+
+# --- per attempt (review 2026-10-08, finding 2) ------------------------------------------------------------------------
+
+
+class _Run:
+    receipt = None
+
+    def trace(self, *_: Any) -> None:
+        pass
+
+
+def _resumed_tracker(carried: int) -> tuple[Any, Any]:
+    from rsg.skills.request import RequestStore
+
+    st = RequestStore()
+    req = st.open("overworld.gather", "k", pos=(0, 64, 0), igt=0.0, dim=None)
+    t1 = D.DropTracker(_Run(), [OAK], req=req)  # type: ignore[arg-type]
+    t1.n["unconfirmed"] += carried  # picked up out of the hotbar's sight; the slice cut before the inventory read
+    st.end(req, reason="core.timeout", handed_back=True, pos=(0, 64, 0), igt=30.0)
+    req2 = st.open("overworld.gather", "k", pos=(0, 64, 0), igt=35.0, dim=None)
+    assert req2 is req and req2.attempt == 2
+    return D.DropTracker(_Run(), [OAK], req=req2), req2  # type: ignore[arg-type]
+
+
+def test_an_earlier_attempts_unconfirmed_drops_are_not_this_attempts_gain() -> None:
+    t2, _ = _resumed_tracker(2)
+    assert t2.carried == 2 and t2.unconfirmed == 0 and t2.n["unconfirmed"] == 2  # the request total stays (receipt)
+    start = 7  # attempt 2's own start count: the 2 unseen logs are not in it
+    assert t2.gain(start + 1, start) == 1  # one log broken and seen: 1, not 3
+    t2.n["unconfirmed"] += 1  # one of its own out of sight
+    assert t2.unconfirmed == 1 and t2.gain(start + 1, start) == 2
+
+
+def test_a_resumed_attempt_reads_the_inventory_before_its_start_count(monkeypatch: Any) -> None:
+    import asyncio
+
+    import rsg.skills.survival.common as sc
+
+    reads: list[str] = []
+    total = {"n": 7}
+
+    async def inv(run: Any) -> None:
+        reads.append("inventory")
+        total["n"] = 9  # the read shows the 2 unseen logs
+
+    async def counts(run: Any, counted: Any) -> Any:
+        return D.CountRead(total["n"], 0, False)
+
+    monkeypatch.setattr(sc, "read_inventory", inv)
+    monkeypatch.setattr(D, "read_counts", counts)
+    t2, req = _resumed_tracker(2)
+    t2.st["drops.base"] = 7
+    req.counts = {OAK: 7}
+    from rsg.skills.overworld.kit import _open_drops
+
+    asyncio.run(_open_drops(t2, req, OAK))
+    assert reads == ["inventory"] and t2.n == {"confirmed": 2, "abandoned": 0, "unconfirmed": 0} and t2.carried == 0
+    assert req.counts == {OAK: 9}  # this request's own logs: no rebase over them
+    assert req.rebase({OAK: 9}) == 0 and "inventory" not in req.reverify
+    assert t2.gain(10, 9) == 1
+
+
+def test_carried_drops_a_late_read_reveals_are_not_this_attempts_gain(monkeypatch: Any) -> None:
+    import asyncio
+
+    import rsg.skills.survival.common as sc
+
+    ok = {"read": False}
+    total = {"n": 7}
+
+    async def inv(run: Any) -> None:
+        if not ok["read"]:
+            raise D.SkillFailure("overworld.no_source", "inventory screen unreadable")
+        total["n"] = 10  # 2 carried + 1 of this attempt's own, all unseen until now
+
+    async def counts(run: Any, counted: Any) -> Any:
+        return D.CountRead(total["n"], 0, False)
+
+    monkeypatch.setattr(sc, "read_inventory", inv)
+    monkeypatch.setattr(D, "read_counts", counts)
+    t2, _ = _resumed_tracker(2)
+    t2.st["drops.base"] = 7
+    assert asyncio.run(t2.open_attempt()) == 0 and t2.carried == 2  # the read failed: they stay carried
+    start = 7
+    t2.n["unconfirmed"] += 1  # this attempt's own pickup out of sight
+    assert t2.gain(7, start) == 1
+    ok["read"] = True
+    assert asyncio.run(t2.confirm_unconfirmed())
+    assert t2.revealed == 2 and t2.gain(total["n"], start) == 1  # 10 - 7 - 2 revealed + 0 unconfirmed

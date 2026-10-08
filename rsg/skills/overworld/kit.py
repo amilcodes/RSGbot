@@ -359,12 +359,13 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
         from .collect import collect_loop
 
         return await collect_loop(run, item, n, source=source, blocks=blocks, counted=counted, tool=tool_needed, req=req, at=at)
+    # R5 (pending_drops; None otherwise): each drop is tracked until the inventory count confirms it or it is abandoned
+    drops = _drop_tracker(run, counted, req, blocks) if "pending_drops" in run.flags else None
+    await _open_drops(drops, req, item)
     start = await count_items(run, counted)
     got = 0
     # R3 (progress_stop; None otherwise): the stop rule of this loop, its counters kept in the open request (R2)
     pol = run.start_progress(n) if "progress_stop" in run.flags else None
-    # R5 (pending_drops; None otherwise): each drop is tracked until the inventory count confirms it or it is abandoned
-    drops = _drop_tracker(run, counted, req, blocks) if "pending_drops" in run.flags else None
     if req is not None:
         _resume_counts(req, item, start)
     legs = int(req.state.get("gather.legs", 0)) if req is not None else 0
@@ -465,7 +466,7 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
             continue
         if pol is not None:
             pol.note_break(wanted=True)
-        before = start + got
+        before = start + got - (drops.unconfirmed if drops is not None else 0)  # the count read (unseen drops are not in it)
         # quick, count-verified collection only: the survival module's item sweep needs item
         # detections the weight-less detector never makes and cost minutes per log live (S1 attempt 7)
         if drops is not None:
@@ -473,10 +474,11 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
             await drops.resolve(d)
         else:
             await collect_drop(run, cell, counted, before)
-        got = await count_items(run, counted) - start + (drops.unconfirmed if drops is not None else 0)
+        now = await count_items(run, counted)
+        got = drops.gain(now, start) if drops is not None else now - start
         _gained(run, item, got, drops)
         if req is not None:
-            req.counts = {item: start + got}
+            req.counts = {item: now}
         _route_end(run, pol, req, cell, start_d, gained=start + got - before, broke=True)
         if bid.endswith("_log"):
             # a trunk goes on up: the next logs are probed in place, not found by another camera scan
@@ -487,7 +489,7 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
     if drops is not None:
         await drops.resolve_all()
         if await drops.confirm_unconfirmed():
-            got = await count_items(run, counted) - start
+            got = drops.gain(await count_items(run, counted), start)
         _gained(run, item, got, drops)
     if run.receipt is not None and pol is not None:
         run.gather_stop = "COUNT_MET" if got >= n else stop  # the loop's own codes only under the R3 stop rule
@@ -547,6 +549,17 @@ async def _still_there(run: FieldRun, cells: list[BlockPos], blocks: list[str]) 
         if p.state is CellState.SOLID and p.block_id in blocks:
             out.append(c)
     return out
+
+
+async def _open_drops(drops: Any, req: Any, item: str) -> None:
+    """R5 + R2: before an attempt reads its start count, the one inventory read for drops an earlier attempt left
+    unconfirmed; the request's checkpoint count moves by what it showed (they were this request's, not a change from
+    outside, so the baseline must not be rebased over them)."""
+    if drops is None:
+        return
+    shown = await drops.open_attempt()
+    if shown and req is not None and item in req.counts:
+        req.counts[item] = int(req.counts[item]) + shown
 
 
 def _drop_tracker(run: FieldRun, counted: list[str], req: Any, blocks: list[str] = ()) -> Any:
