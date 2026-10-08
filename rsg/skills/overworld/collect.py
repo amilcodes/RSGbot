@@ -182,8 +182,8 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
                 dug = await K.dig_for_stone(run, item, n - got, tool, counted)
                 got = _gain(drops, await K.count_items(run, counted), start)
                 K._gained(run, item, got, drops)
-                if dug and got < n:
-                    continue
+                if dug or got >= n:
+                    continue  # dug some (more to dig) or met the count: the stop rule decides next, never an explore leg
             if legs >= run.ocfg.explore_legs:
                 stop = "NO_STANCE_IN_REACH" if stance_fails and not got else "NO_TARGET_IN_VIEW"
                 break

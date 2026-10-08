@@ -256,3 +256,31 @@ async def test_the_2026_10_07_leaf_blocked_tree_fixture(facts: Any, no_tree_code
     assert out.status is OutcomeStatus.SUCCEEDED, out.detail
     r = sink.take(out.call_id)
     assert r.code == "COUNT_MET" and r.value("drops.confirmed") == 5 and r.value("routes.fruitless") == 0, r.text()
+
+
+async def test_no_explore_leg_after_digging_down_met_the_stone_count(facts: Any, monkeypatch: Any) -> None:
+    """Review 2026-10-08 (finding 8): with no exposed stone in view the loop digs down; once that meets the count the
+    loop ends on COUNT_MET and never walks an exploration leg (the old loop's ``got < n`` guard)."""
+    w = flat_world(seed=7)
+    give(w, ("minecraft:wooden_pickaxe", 1))
+    h, sink = await harness(w, facts)
+    legs: list[int] = []
+
+    async def none_in_view(run: Any, blocks: Any, explored: bool = False) -> list[BlockPos]:
+        return []
+
+    async def dig(run: Any, item: str, need: int, tool: Any, counted: Any) -> bool:
+        give(w, ("minecraft:cobblestone", need))  # the staircase's front columns gave the count
+        return True
+
+    async def leg(run: Any, n: int, purpose: str = "") -> bool:
+        legs.append(n)
+        return True
+
+    monkeypatch.setattr(K, "_sources_near", none_in_view)
+    monkeypatch.setattr(K, "dig_for_stone", dig)
+    monkeypatch.setattr(K, "explore_leg", leg)
+    out = await h.run_skill(GATHER, {"item": "minecraft:cobblestone", "count": 2}, tick_budget=GATHER.spec.max_tick_budget)
+    r = sink.take(out.call_id)
+    assert r.code == "COUNT_MET" and r.value("gained.cobblestone") == 2, r.text()  # (UNVERIFIED: the stub dig left no evidence)
+    assert legs == [], f"walked {len(legs)} exploration legs after the count was dug"
