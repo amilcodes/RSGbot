@@ -187,6 +187,30 @@ class OverworldConfig(BaseModel):
     pick_up_stations: bool = True
     """Break and pick up the crafting table and furnace after use (they are kit items)."""
 
+    # -- early-game study: R5 pending drops (commander.pending_drops; rsg/skills/overworld/drops.py) ------------------
+    drop_anticipate_ticks: int = Field(5, ge=0, le=40)
+    """After a break the item is in the air or settling this long before the first count read (their 250 ms)."""
+    drop_fall_ticks: int = Field(20, ge=0, le=80)
+    """Extra wait for a drop that falls two blocks or more down an opened column (a log high on a trunk)."""
+    drop_step_ticks: int = Field(8, ge=2, le=40)
+    """Wait at each stand point round the landing cell before the count is read again (pickup delay is 10 ticks)."""
+    drop_unseen_ticks: int = Field(30, ge=10, le=120)
+    """When the HUD cannot show the gain (no partial stack of the item and no empty slot on the hotbar), standing in
+    pickup range this long counts the drop as picked up, unconfirmed until one inventory read (their 1.5 s settle)."""
+    drop_abandon_ticks: int = Field(60, ge=10, le=400)
+    """Standing in pickup range of the landing cell this long without a gain abandons the drop; the cell is blacklisted for drops."""
+    drop_pending_max: int = Field(2, ge=1, le=4)
+    """Drops that may stay pending while the loop breaks on: only when every landing cell is within pickup range of the stance."""
+    drop_fall_probe_max: int = Field(6, ge=0, le=16)
+    """F3 probes down the opened column below a broken cell to infer where its drop lands."""
+    drop_roll_probe_max: int = Field(16, ge=0, le=48)
+    """F3 probes along the fall line from the landing cell (lower open neighbours the drop may have rolled or fallen into)."""
+    drop_pickup_h_b: float = Field(1.4, gt=0.5, le=2.0)
+    drop_pickup_up_b: float = Field(2.3, gt=1.0, le=3.0)
+    drop_pickup_down_b: float = Field(0.75, ge=0.0, le=1.5)
+    """The 1.16 item pickup box (the player's box inflated by 1, 0.5, 1) as reach from the feet: horizontal to the item's
+    centre, up to the item's bottom, down to its top. A drop beyond it cannot be picked up by standing here."""
+
     # -- endermen ---------------------------------------------------------------------------------------------------
     enderman_kill_budget: int = Field(36, ge=1)
     """The playbook budgets about 24-36 kills; the supervisor's endermen deadline is the real stop."""

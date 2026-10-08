@@ -509,6 +509,8 @@ def _gained(run: FieldRun, item: str, got: int, drops: Any = None) -> None:
         return
     unconf = drops is not None and drops.unconfirmed > 0
     run.receipt.gained(item, got, confirmed=not unconf)
+    if drops is not None:
+        drops.report()
 
 
 def _route_end(run: FieldRun, pol: Any, req: Any, cell: BlockPos, start_d: float | None, *, gained: int, broke: bool, why: str = "") -> None:
