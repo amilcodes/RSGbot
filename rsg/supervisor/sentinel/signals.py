@@ -24,7 +24,18 @@ from typing import Any, Iterable, Mapping
 from rsg.core.observation import HazardKind, ScreenType
 from rsg.core.units import Dimension, Vec3
 from rsg.core.worldview import WorldView
-from rsg.gates.policy import danger_value, light_refutes_pixel_lava
+from rsg.gates.policy import danger_value
+from rsg.motor.physics import (  # noqa: F401 - re-exported for one wave (cleanup A1-5); callers move to rsg.motor.physics
+    FALL_KEEP_HP,
+    GRAVITY_BPT2,
+    HARMLESS_FALL_HP,
+    MAX_FALL_SPEED_BPT,
+    fall_damage_hp,
+    fall_distance_at_speed,
+    fall_is_harmless,
+    max_fall_drop,
+    pixel_lava_refuted,
+)
 
 __all__ = [
     "AGGRO_ALARMS",
@@ -141,62 +152,6 @@ def _fmt(v: Vec3 | None) -> str:
 
 
 # --- falls --------------------------------------------------------------------------------------------------------
-
-
-MAX_FALL_SPEED_BPT = 4.0
-"""Faster than the player's terminal fall speed (3.92 blocks/tick): not a fall but a teleport."""
-
-GRAVITY_BPT2 = 0.08
-DRAG = 0.98
-"""Vanilla player vertical motion per tick while falling: ``v = (v + 0.08) * 0.98`` (downward positive)."""
-
-
-def max_fall_drop(v0_bpt: float, ticks: int) -> float:
-    """Blocks a free fall starting at downward speed ``v0_bpt`` covers in ``ticks`` ticks (vanilla
-    gravity and drag, capped at terminal speed): the most a real fall can descend between samples."""
-    v, d = max(0.0, v0_bpt), 0.0
-    for _ in range(max(0, ticks)):
-        v = min((v + GRAVITY_BPT2) * DRAG, 3.92)
-        d += v
-    return d
-
-
-FALL_FREE_BLOCKS = 3.0
-"""1.16.1 ``LivingEntity#computeFallDamage``: ``ceil(fall_distance - 3)`` HP (no jump boost, no
-feather falling, no water / hay / slime landing)."""
-HARMLESS_FALL_HP = 2.0
-FALL_KEEP_HP = 10.0  # a fall that would leave less health than this is never harmless (the retreat threshold)
-
-
-def fall_damage_hp(drop_blocks: float) -> int:
-    """Fall damage (HP) of a fall of ``drop_blocks``."""
-    return max(0, math.ceil(drop_blocks - FALL_FREE_BLOCKS - 1e-6))
-
-
-def fall_distance_at_speed(v_bpt: float) -> float:
-    """Blocks a free fall from rest has covered before its downward speed exceeds ``v_bpt`` (a lower
-    bound of the fall so far when ``v_bpt`` is a sample's mean descent speed)."""
-    v = d = 0.0
-    for _ in range(400):
-        nv = min((v + GRAVITY_BPT2) * DRAG, 3.92)
-        if nv > v_bpt or nv <= v:
-            break
-        v = nv
-        d += v
-    return d
-
-
-def fall_is_harmless(drop_blocks: float, health: float | None, *, max_hp: float = HARMLESS_FALL_HP, keep_hp: float = FALL_KEEP_HP) -> bool:
-    """A fall of ``drop_blocks`` costs at most ``max_hp`` and leaves at least ``keep_hp`` (health
-    unknown: only a damage-free fall is harmless). Live S1 2026-10-07 (attempt 162022): 3.3- and
-    4.0-block drops down a mountain (0.5-1 heart at full health) froze the game and escalated to the
-    top-level model as DANGER falls."""
-    dmg = fall_damage_hp(drop_blocks)
-    if dmg <= 0:
-        return True
-    if health is None:
-        return False
-    return dmg <= max_hp and health - dmg >= keep_hp
 
 
 class FallTracker:
@@ -330,18 +285,6 @@ def _cell_under_feet(feet: Vec3, cell: Vec3, half_width: float, depth: float) ->
         return False
     dy = math.floor(feet.y) - math.floor(cell.y)
     return 0 <= dy <= depth
-
-
-def pixel_lava_refuted(view: WorldView, f3: Any, margin: float) -> bool:
-    """The hazard reading is the pixel detector's and the F3 block light rules out lava within the
-    lava margin (``rsg.gates.policy.light_refutes_pixel_lava``): its lava sightings there are false
-    positives. Live S1 2026-10-07 (attempt 162022): DANGER lava_ahead "lava 0.6 blocks away" froze
-    the game and escalated with F3 block light 0 (a rose bush); the reflex then failed and blocked
-    the only slope down the mountain."""
-    from rsg.core.provenance import Provenance
-
-    r = view.hazards
-    return margin <= 2.5 and r is not None and getattr(r, "provenance", None) is Provenance.PIXEL_DETECTOR and light_refutes_pixel_lava(f3)
 
 
 def lava_signals(view: WorldView, *, enter: float, exit_: float, half_width: float, depth: float) -> list[Signal]:
