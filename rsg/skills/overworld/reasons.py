@@ -17,10 +17,8 @@ OVERWORLD_REASONS: dict[str, str] = {
     "not_needed": "the goal state was already observed; nothing was done",
     "nothing_seen": "the look found nothing the skill can use",
     "no_target": "the call named no target coordinate (overworld.walk_to)",
-    "survey_time_box": "the survey ran out of its look time box",
     # structures and navigation
     "no_structure": "no record or detection of the structure to visit",
-    "structure_far": "the structure lies beyond the travel box",
     "unreachable": "the target could not be reached on foot",
     "no_container": "no chest was found at the structure",
     "chest_empty": "the chest held nothing the kit needs",
@@ -44,7 +42,6 @@ OVERWORLD_REASONS: dict[str, str] = {
     "descend_stopped": "the staircase stopped (cave opening, lava, unbreakable block)",
     "no_tool": "the tool the block needs is not held",
     # crafting
-    "plan_unavailable": "the goal-graph plan could not be computed",
     "kit_incomplete": "some kit items remain missing (raw materials still to gather)",
     "craft_failed": "a craft or smelt step failed",
     "no_station": "no crafting table or furnace could be placed or opened",

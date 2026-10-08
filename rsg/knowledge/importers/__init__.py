@@ -234,7 +234,3 @@ def provenance_block(importer: str, source: str, *, sha256: str | None = None, e
         out["source_sha256"] = sha256
     out.update(extra or {})
     return out
-
-
-def dedupe_sorted(items: Sequence[str]) -> list[str]:
-    return sorted(set(items))

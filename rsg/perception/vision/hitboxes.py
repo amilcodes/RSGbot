@@ -74,7 +74,6 @@ from .frame_ops import CrosshairGeometry, apply_mask
 HITBOX_TAG = "hitbox_visible"
 TRUNCATED_TAG = "truncated"
 GAZE_CLS = "hitbox.gaze_cone.enderman"
-SIDES = ("left", "top", "right", "bottom")
 
 
 @dataclass(frozen=True)
@@ -884,24 +883,6 @@ class HitboxDetections:
 
     def all(self) -> list[Detection]:
         return [*self.entities, *self.heads, *self.gaze, *self.dragon, *self.flat]
-
-
-def box_distance(
-    camera: CameraModel, box: HitboxBox, facing: Facing | None, height: float, width: float | None, elevation_deg: float
-) -> float | None:
-    """Horizontal distance from the angular height of a box (face-corrected approximation).
-
-    Prefer :func:`perspective_fit`, which the classifier uses; this closed form remains for
-    callers without candidate dimensions in a fit.
-    """
-    h_eff = height
-    if width is not None:
-        h_eff = height * math.cos(math.radians(elevation_deg)) + width * (1 + math.sqrt(2)) / 2 * abs(
-            math.sin(math.radians(elevation_deg))
-        )
-        h_eff = h_eff / max(math.cos(math.radians(elevation_deg)), 1e-3)
-    g = box.geom
-    return camera.distance_from_vertical_extent(box.center[0], g[1], g[3], h_eff, facing)
 
 
 def _clip(b: tuple[float, float, float, float], frame_size: tuple[int, int] | None) -> tuple[float, float, float, float]:

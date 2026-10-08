@@ -33,14 +33,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
-import numpy as np
-
 from rsg.core.items import SlotReading, SlotState
 from rsg.core.observation import Frame, ScreenType
 
 from .icons import IconLibrary, ItemSpec, damageable, default_vocabulary
 
-OUTCOMES = ("ok", "unknown", "empty", "wrong")
 SCALES = (2, 3, 4)
 SCENES = ("gradient", "dark", "bright")
 COUNTS = (1, 7, 16, 64)

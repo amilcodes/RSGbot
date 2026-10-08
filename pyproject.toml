@@ -51,11 +51,12 @@ include = ["rsg*"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "-ra --import-mode=importlib"
+addopts = "-ra --import-mode=importlib -m \"not acceptance\""
 markers = [
     "untested_integration: exercises an integration that needs an external dependency (skipped unless enabled)",
     "slow: long-running Monte Carlo or scenario test",
     "subprocess_guard: spawns a child interpreter to test process guards",
+    "acceptance: multi-seed acceptance sweep, opt-in with -m acceptance (deselected by default; the cleanup gate runs them once per wave)",
 ]
 filterwarnings = [
     "error::pytest.PytestUnraisableExceptionWarning",

@@ -30,7 +30,6 @@ NETHER_REASONS: dict[str, str] = {
     "no_structure_signal": "no bastion or fortress signal at this probe point",
     "quadrants_exhausted": "the inner quadrants were searched without a structure bearing",
     "travel_blocked": "the tunnel / bridge route could not be continued",
-    "lava_sea_level": "the travel height would be at or below the lava-sea clearance",
     # bastions
     "no_bastion_in_view": "no bastion was seen from here or along the recorded bearing",
     "bastion_type_unknown": "the bastion type could not be decided from outside",
@@ -49,7 +48,6 @@ NETHER_REASONS: dict[str, str] = {
     "no_spawner": "no blaze spawner was located (detection or coordinate book)",
     "bunker_site": "no bunker site outside the spawner's spawn volume was found",
     "bunker_incomplete": "the spawner bunker could not be closed",
-    "approach_exposed": "a blaze held line of sight during the approach for too long",
     "rods_short": "fewer blaze rods than the target were collected",
     "shield_broken": "the shield broke during the fight",
     "health_low": "health stayed below the retreat threshold",

@@ -4,7 +4,7 @@ Live S1 2026-10-07 (attempt 162022, 681.5 s): ``overworld.walk_to failed motor.l
 within 2 blocks ahead") on a mountain slope, the only way down, with F3 "Client Light: 15 (15 sky,
 0 block)": the colour cues had read a rose bush as lava (fixed in the detector). Lava emits light 15,
 so a lava surface the camera sees within 2 blocks leaves at least ~6 block light at the player's cell;
-block light <= 4 refutes the pixel sighting (``rsg.gates.policy.light_refutes_pixel_lava``). The F3
+block light <= 4 refutes the pixel sighting (``rsg.motor.physics.light_refutes_pixel_lava``). The F3
 targeted-fluid line and real lava (its own light) still stop the walk.
 """
 

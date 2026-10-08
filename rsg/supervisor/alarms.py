@@ -57,6 +57,7 @@ from rsg.core.units import Vec3
 from rsg.core.version import TICKS_PER_SECOND
 from rsg.core.worldview import WorldView
 from rsg.gates.policy import confident_value, danger_value
+from rsg.motor.physics import fall_is_harmless, pixel_lava_refuted
 
 from .config import AlarmConfig
 from .events import ExecutiveError
@@ -397,8 +398,6 @@ class AlarmWatchdog:
         limit = float(p["blocks"])
         hz = danger_value(view.hazards) or ()
         if kind == HazardKind.LAVA.value and hz:
-            from .sentinel.signals import pixel_lava_refuted
-
             if pixel_lava_refuted(view, danger_value(view.f3), limit):
                 hz = ()  # the F3 block light rules out lava this close: a pixel false positive (a rose bush)
         for h in hz:
@@ -479,8 +478,6 @@ class AlarmWatchdog:
         self._fall_still = 0
         drop = self._fall_top - y
         if drop >= float(p["min_blocks"]):
-            from .sentinel.signals import fall_is_harmless
-
             health = getattr(hud, "health", None) if hud is not None else None
             if fall_is_harmless(drop, health, keep_hp=self._policy().retreat_health_hp):
                 # a step down a ledge that costs at most a heart at this health (live S1 2026-10-07: 3.3 / 4.0-block

@@ -238,11 +238,3 @@ def score(obs: np.ndarray, hyp: Interval, tol: float, mask: np.ndarray | None = 
         return MatchScore.none()
     a = int((hyp.agree(obs, tol) & c).sum())
     return MatchScore(a / n, n, a)
-
-
-def opaque_mask(rgba: np.ndarray, threshold: float = 127.5) -> np.ndarray:
-    return rgba[..., 3] >= threshold
-
-
-def rgb_of(rgba: np.ndarray) -> np.ndarray:
-    return rgba[..., :3]

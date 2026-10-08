@@ -719,14 +719,16 @@ async def walk_to(
 
 
 def _publish_gait(mc: MotorContext, ok: bool, reason: str, target: tuple[float, float], start: Vec3, end: Vec3, metrics: dict[str, Any]) -> None:
-    """One GaitReport per walk on the run's event bus (never raises: the walk's result stands)."""
+    """One GaitReport per walk on the run's event bus (never raises: the walk's result stands).
+    ``reason`` is the MotorResult's (always registered); a failure without one is reported as
+    ``core.evidence_missing`` rather than an unregistered ``motor.unknown``."""
     bus = getattr(mc.ctx, "bus", None)
     if bus is None:
         return
     try:
         from rsg.core.events import GaitReport
 
-        bus.publish(GaitReport(stamp=getattr(mc.last, "stamp", None), ok=ok, reason=reason or ("core.ok" if ok else "motor.unknown"), target=target, start=(start.x, start.y, start.z), end=(end.x, end.y, end.z), metrics=metrics))
+        bus.publish(GaitReport(stamp=getattr(mc.last, "stamp", None), ok=ok, reason=reason or ("core.ok" if ok else "core.evidence_missing"), target=target, start=(start.x, start.y, start.z), end=(end.x, end.y, end.z), metrics=metrics))
     except Exception:  # noqa: BLE001 - reporting only
         pass
 
@@ -876,25 +878,6 @@ def _after_step(mc: MotorContext, s: Snapshot, pos: Vec3, start: Vec3, start_hea
         raise fail("motor.fell", f"dropped {pos.y - new.y:.1f} blocks", evidence=keep([s.f3_evidence("fell")]), partial=True)
     trace.blocks += horizontal_distance(pos, new)
     return new
-
-
-def _sneak_reason(hz: HazardAssessment, forced: bool | None, fine: bool) -> str:
-    """Why a walk chunk sneaked (first reason wins): the trace's gait counts."""
-    if forced:
-        return "sneak:caller"
-    if hz.lava_near or hz.lava_ahead:
-        return "sneak:lava_seen"
-    if not hz.hazards_known and hz.lava_unverified:
-        return "sneak:lava_unverified"
-    if not hz.hazards_known and hz.edge_unverified:
-        return "sneak:floor_unverified"
-    if not hz.hazards_known:
-        return "sneak:hazards_unknown"
-    if hz.near_edge:
-        return "sneak:edge_seen"
-    if fine:
-        return "sneak:final_approach"
-    return "sneak:other"
 
 
 async def center(mc: MotorContext, cell: BlockPos | None = None, tol: float | None = None) -> MotorResult:
@@ -1399,4 +1382,3 @@ async def tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, wi
     if here.y != level:
         return MotorResult.failure("motor.fell", f"level changed {level} -> {here.y}", evidence=keep(evidence), partial=True, data={"cells": done})
     return MotorResult.success(keep(evidence), data={"cells": done, "position": (here.x, here.y, here.z)})
-

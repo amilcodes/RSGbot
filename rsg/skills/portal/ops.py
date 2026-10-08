@@ -39,7 +39,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Iterable
 
-from rsg.core.units import BlockPos, Facing, Vec3
+from rsg.core.units import BlockPos, Vec3
 from rsg.motor import MotorAbort
 from rsg.core.observation import ObsChannel
 from rsg.motor.context import F3, HUD
@@ -788,14 +788,6 @@ async def _mine_out(run: FieldRun, st: CastState, target: BlockPos, step: CastSt
 def cast_progress(st: CastState) -> tuple[int, int]:
     """(cells read obsidian, cells in the frame)."""
     return sum(1 for v in st.cast.values() if v == OBSIDIAN), len(st.plan.labels)
-
-
-def elapsed_ok(start_tick: int, now_tick: int, box_ticks: int) -> bool:
-    return now_tick - start_tick <= box_ticks
-
-
-def pitch_down(f: Facing) -> Facing:
-    return Facing(f.yaw, max(f.pitch, 30.0))
 
 
 __all__ = [

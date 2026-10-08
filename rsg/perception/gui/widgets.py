@@ -25,7 +25,6 @@ screen's first second, Open to LAN when unavailable) stay in the parse.
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, replace
 from typing import Iterable
 
@@ -411,10 +410,3 @@ SETTINGS_MUTATING_WIDGETS_NOT_DENIED: frozenset[str] = frozenset(
 )
 """Ids the core ruleset list does not deny yet (core change request in the module notes); they
 are kept out of :func:`known_widgets`, so the policy refuses them as unknown on menu screens."""
-
-
-_NUM = re.compile(r"^[+-]?\d+(?:\.\d+)?$")
-
-
-def is_number(text: str) -> bool:
-    return bool(_NUM.match(text.strip()))

@@ -31,13 +31,11 @@ SURVIVAL_REASONS: dict[str, str] = {
     "bed_site": "no site for a bed (two free cells on solid floor, free headroom) was found",
     "bed_refused": "the game refused the bed (monsters nearby, too far or obstructed)",
     "respawn_unconfirmed": "the 'Respawn point set' message was not read after clicking the bed",
-    "sleep_unverified": "the night did not end after the sleep time",
     "no_respawn_point": "no message-confirmed respawn point is known",
     # chests, kits and banking
     "no_chest": "no chest item to place",
     "chest_site": "no site for a chest with room for its shell was found",
     "chest_unopened": "the chest screen did not open",
-    "nothing_to_bank": "no item of the bank set is carried",
     "kit_incomplete": "a spare-kit item was not available",
     "seal_broken": "the chest shell could not be closed again (the chest is not sealed)",
     "bank_unreachable": "the bank chest is not reachable from here",
@@ -54,7 +52,6 @@ SURVIVAL_REASONS: dict[str, str] = {
     "restocked_from_spare_kit": "the dropped items were lost; the spare-kit chest restocked the inventory",
     "respawn_failed": "the respawn button did not bring the player back",
     # threat response and fights
-    "threat_unlocalised": "the heard threat could not be found by looking around (and could not be sealed off)",
     "target_refused": "the requested fight target is never fought (neutral, explosive or not meleeable)",
     "fight_aborted": "the fight stopped: health fell below the retreat threshold or a gate condition appeared",
     "threat_unresolved": "sealed or walled off, but the threat was still heard or still hurt the player",

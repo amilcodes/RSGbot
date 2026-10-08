@@ -55,8 +55,6 @@ TICKS_PER_SECOND = 20.0
 FORBIDDEN_PROVENANCES = frozenset({"privileged", "state_los"})
 """Never fed into the map (practice oracle / Mineflayer state)."""
 
-FLAGS = ("water", "lava", "drop", "cave", "blocked", "fell", "died", "mob")
-BLOCKING_FLAGS = ("lava", "drop", "died")  # one is enough to make a near sector unsafe
 HOSTILE = frozenset(
     {"zombie", "skeleton", "creeper", "spider", "cave_spider", "witch", "drowned", "husk", "stray", "hoglin", "blaze", "ghast", "magma_cube", "wither_skeleton", "pillager", "phantom", "zoglin", "slime", "silverfish", "vindicator", "piglin_brute"}
 )

@@ -76,7 +76,8 @@ def lava_near(mc: MotorContext, snap: Snapshot, feet: Vec3, margin: float | None
     from ..hazards import lava_evidence
 
     from rsg.core.provenance import Provenance
-    from rsg.gates.policy import light_refutes_pixel_lava
+
+    from ..physics import light_refutes_pixel_lava
 
     m = mc.risk.lava_avoid_margin_blocks if margin is None else margin
     out: list[Vec3] = []

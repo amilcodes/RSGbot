@@ -59,12 +59,3 @@ def clip_box(b: Box, width: int, height: int) -> Box | None:
     if x1 <= x0 or y1 <= y0:
         return None
     return x0, y0, x1, y1
-
-
-def int_box(b: Box) -> tuple[int, int, int, int]:
-    """Integer pixel box (floor of the low corner, ceil of the high corner)."""
-    return int(np.floor(b[0])), int(np.floor(b[1])), int(np.ceil(b[2])), int(np.ceil(b[3]))
-
-
-def box_center(b: Box) -> tuple[float, float]:
-    return (b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0

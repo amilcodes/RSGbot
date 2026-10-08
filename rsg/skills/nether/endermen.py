@@ -407,7 +407,7 @@ async def _hunt(run: NetherRun, p: HuntParams) -> Outcome:
         return run.succeeded(f"already holding {pearls0} pearls")
     weapon = await best_weapon(run)
     if weapon is None:
-        raise SkillFailure("survival.no_tool", "no axe carried (never a sword: gate.weapon.no_sword)")
+        raise SkillFailure("survival.no_weapon", "no axe carried (never a sword: gate.weapon.no_sword)")
     s, pos = await run.position()
     door_yaw = await survey_bearing(run, s.facing.yaw if s.facing is not None else 0.0)
     run.data["doorway_yaw"] = door_yaw

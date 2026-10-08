@@ -23,7 +23,7 @@ moves on to the next candidate.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping
+from typing import Any, Callable
 
 from rsg.core.units import Dimension
 from rsg.core.worldview import WorldView
@@ -39,7 +39,6 @@ __all__ = [
     "AidContext",
     "FirstAidRow",
     "candidates",
-    "table_summary",
 ]
 
 ATTACKING_SKILLS: frozenset[str] = frozenset({"survival.fight_threat", "survival.pillar_fight"})
@@ -179,7 +178,3 @@ def candidates(threat: Threat, ctx: AidContext, registered: Callable[[str], bool
             continue
         out.append((a.skill, dict(a.params(ctx))))
     return out, skipped
-
-
-def table_summary() -> Mapping[str, str]:
-    return {t.value: f"{' > '.join(a.skill for a in r.aids)}: {r.summary}" for t, r in FIRST_AID.items()}
