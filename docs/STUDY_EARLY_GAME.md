@@ -427,6 +427,35 @@ the verdict truth table including `unexercised`, `unclaimed` and `false_claim`; 
 compile-sim places the blocks and inventory slot by slot; compile-practice emits only validated tokens (the
 `rsg/practice/scenarios.py` validators); capture off by default: a fake oracle client sees no `state.blocks` call.
 
+### 9.1 F1 as built (BUILD-F, 2026-10-08 17:35 [study-early]; docs/INCIDENTS.md)
+
+* **Commits.** `9d9717d`: flags. `36dfe51`: verdict. `cd0a2da`: model. `c100873`: from-attempt and source identity.
+  `d312188`: compile-sim. `c6e7358`: run-sim and CLI. `e322c2c`: compile-practice. `ac611c3`: capture hook.
+  `014f9ad`: `direct.prims` tasks and absolute targets. `a39c3c9`: seed fixtures. `208bde8`: R1 interface test.
+* **CLI.** `python -m rsg.live.incident` (alias `python -m rsg.live.fixture`), with the subcommands `events`,
+  `from-attempt`, `show`, `compile-sim`, `compile-practice`, `run-sim` and `report`.
+* **Departures from the text above.**
+  * Predicates are a fixed vocabulary in `rsg/live/verdict.py` (12 kinds). A predicate the trace cannot decide is
+    *unknown* and never passes.
+  * `from-attempt` writes `draft: true`, and `run-sim` refuses drafts until a reviewer declares the hazard.
+  * The start state is the oracle sample at the *start* of the failing skill. For an event that is not a skill, it
+    is 5 s before the event.
+  * The incident capture also records the oracle's full player state, so slots and durability are recorded at the
+    failure. `oracle.jsonl` keeps only counts, and that format is unchanged.
+  * `run-sim` judges completion from the skill `Outcome` (the R1 status mapping). R1's receipts are parsed as JSON
+    (`parse_receipt_row`; interface test), but the sim runner does not install a receipt sink yet (DEBT).
+  * `run --n N` scales `pass_min` up proportionally, and the run's plan is declared before its first trial.
+  * Task targets (`x` / `z`) are absolute and move with the scene. The sim puts the terrain origin at x = z = 0.
+  * Blocks the simulator does not model are substituted, and the compile report lists them.
+* **Seed library.** These are the four failures the user saw on 2026-10-07. The terrain is a synthetic stand-in in
+  all four. In the flags-off sim smoke (n = 2):
+  * leaf-blocked tree: `failed`;
+  * snowy descent: `failed` (the walk refused the 8-deep ravine instead of taking the stairs);
+  * crouch no-op: `false_claim` (`succeeded` without moving);
+  * rose bush: `passed`, but not faithful, because the sim renders no flower pixels.
+
+  The design's N4 / T1 / N2 / N3 / v1-scan seeds are not in the saved evidence: each needs a live capture.
+
 ---
 
 ## 10. Interfaces between the items

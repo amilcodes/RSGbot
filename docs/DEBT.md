@@ -502,3 +502,22 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   record a loader still reads by glob; left for a quiet window with the calibration owner.
 - **Packet assembly across policies.** The packet is already one class (`PacketBuilder`) with one encoder; what differs
   is the planners' inheritance chain (P2-2 / D-1), deferred until the A/B picks the default policy.
+
+## 2026-10-08 17:35 [study-early] F1 incident fixtures (BUILD-F)
+- **Synthetic terrain in all four seed fixtures.** The v1 snowy peak (instance 1) has no golden and no capture. The
+  stand-ins are hand-built from the evidence and the user's words. Way out: one live attempt per site with
+  `commander.incident_capture` on, then `from-attempt` again.
+- **The rose-bush fixture cannot fail in the sim.** The lava false alarm is a pixel-detector reading; the sim renders
+  no flowers (`rose_bush` and `poppy` compile to grass). Way out: a frame-replay runner over the saved frames
+  (0067-0076), or a live run.
+- **Completion in run-sim comes from the skill Outcome**, not from R1 receipts: the runner installs no `ReceiptSink`
+  (F1 must not import `rsg.skills`). Required receipt codes (`completion.code`) can only be judged on live rows for
+  now. Way out (Evaluate step): install the sink through the planner wiring's extras key and read
+  `sink.take(call_id).row()` as JSON.
+- **Not built.** The optional incident table in `rsg/live/scoreboard.py` (`report` prints it instead), and the
+  design's seeds N4, T1, N2 / N3 and the v1 scan (their attempts are not in `../live/attempts`).
+- **The live trace has no broken-block list.** `broke` and `gain_within_broken` are *unknown* on live oracle rows.
+- **The crouch fixture judges one call, not the loop.** The model's repeated choice needs a Direct replay
+  (`live/checks/advisory_replay`).
+- **Overrides are read at mod init.** Using `compile-practice` output needs a game start after the files are copied.
+  `/tp @p` assumes a single-player world.

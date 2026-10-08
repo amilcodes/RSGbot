@@ -1662,3 +1662,31 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Judged by.** tests/skills_survival/test_study_r2_resume.py (store rules, sliced resume without a second scan,
   preempt reissue, stale restarts, coded failure closes, walk golden flags-off), tests/commander/test_study_r2_yield.py.
   Rollback: the flag.
+
+## 2026-10-08 17:35 [study-early] F1 incident fixtures: verdicts need the oracle AND the agent's claim; drafts until reviewed
+- **Context.** Live failures were fixed from memory and judged by the next live attempt. A fix "passed" when the
+  agent said it succeeded, and a trial whose hazard never came up counted as a pass. Mine AI MCP turns every failure
+  into a scenario fixture first, and its runner reports `unexercised` (docs/research/MINE_AI_MCP.md).
+- **Choice.**
+  * `rsg/live/incident.py`: the fixture model, from-attempt, run-sim, the results store and the capture hook.
+  * `rsg/live/verdict.py`: pure verdicts and 12 predicate kinds.
+  * `rsg/bodies/sim/incident.py`: compile-sim.
+  * `rsg/practice/incident_setup.py`: compile-practice.
+  * `passed` needs the oracle goal and guards *and* the agent's own completion. A claim without the goal is a
+    `false_claim`. A trial whose hazard never happened is `unexercised`, which is not a pass.
+  * Unknown predicates never pass.
+  * Each run's plan (n, pass_min, seeds, fixture sha, flags, git HEAD and source-tree hash) is appended before its
+    first result. Later results cannot exceed n, and nothing is retried.
+  * `from-attempt` output is a draft that `run-sim` refuses until a reviewer declares the hazard.
+  * The live capture is `commander.incident_capture` (OFF). It makes one `state.blocks` read plus the oracle's
+    slots at the first failure-class event, as judge-only evidence.
+- **Alternatives.**
+  * Grading by the agent's outcome alone: this hides the crouch no-op, which returned `succeeded` while the player
+    stayed on the ledge.
+  * Pass when the oracle goal holds: this credits luck the agent did not claim.
+  * Auto-filling hazards: a hazard that is too narrow turned a real refusal into `unexercised` on the first snowy run
+    (fixed by review; kept as the reason drafts exist).
+- **Judged by.** `tests/live/test_study_f1_{verdict,incident,practice,capture,seed,flags}.py` and
+  `tests/body_sim/test_study_f1_world.py`. Flag off, the director makes no block read: the fake oracle server sees no
+  `state.blocks`, and `tests/live/test_segment_harness.py` stays green. Sim smoke results are in
+  `../live/checks/study_early/incidents/`. Rollback: the flag; the tools are offline.
