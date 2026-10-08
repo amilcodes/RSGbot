@@ -41,7 +41,7 @@ from rsg.core.version import TICKS_PER_SECOND
 
 from rsg.core.observation import ScreenRect
 
-from ..hud.context import FrameGeometry, HudGuiContext
+from ..hud.context import HudFrame, HudGuiContext
 from ..hud.counts import CountRead
 from ..hud.icons import ICON, POTION_FAMILIES, IconMatch
 from ..hud.slots import SlotAnalysis
@@ -262,7 +262,7 @@ class ContainerReader:
             self._empty_bg[sprite] = iv
         return self._empty_bg[sprite]
 
-    def read_slot(self, g: FrameGeometry, fit: PanelFit, sl: SlotGeom, hover: bool | None) -> SlotAnalysis:
+    def read_slot(self, g: HudFrame, fit: PanelFit, sl: SlotGeom, hover: bool | None) -> SlotAnalysis:
         """One container slot at its position on ``fit``: plain slot colour first, then (slots with an
         empty-slot sprite only) the silhouette, accepting only EMPTY from the second read."""
         x, y = fit.origin[0] + sl.x, fit.origin[1] + sl.y
@@ -278,7 +278,7 @@ class ContainerReader:
             return replace(e, detail=f"empty slot silhouette ({sprite})")
         return a
 
-    def read(self, g: FrameGeometry, fit: PanelFit, cursor_px: tuple[float, float] | None) -> ContainerRead:
+    def read(self, g: HudFrame, fit: PanelFit, cursor_px: tuple[float, float] | None) -> ContainerRead:
         px, s = g.pixels, g.scale
         ox, oy = fit.origin
         cursor_gui = None
@@ -329,7 +329,7 @@ class ContainerReader:
         resolved = replace(m, variant=variant, confidence_cap=1.0, family=None, detail="variant from the tooltip")
         return replace(a, reading=SlotReading.of(st.item, st.count, variant=variant, confidence=resolved.confidence), match=resolved, detail=resolved.detail)
 
-    def read_cursor(self, g: FrameGeometry, fit: PanelFit, cursor_gui: tuple[int, int], hovered: int | None = None, tooltip: bool = False) -> SlotAnalysis:
+    def read_cursor(self, g: HudFrame, fit: PanelFit, cursor_gui: tuple[int, int], hovered: int | None = None, tooltip: bool = False) -> SlotAnalysis:
         """The stack held on the mouse cursor (drawn last, at mouse - 8).
 
         Evidence for an empty cursor: the static panel shows through; or the hovered slot
@@ -389,7 +389,7 @@ class ContainerReader:
             tgt_hi[known] = sub[known]
         return Interval(lo, hi)
 
-    def read_title(self, g: FrameGeometry, fit: PanelFit) -> tuple[str | None, str | None]:
+    def read_title(self, g: HudFrame, fit: PanelFit) -> tuple[str | None, str | None]:
         """The container title (dark grey, no shadow) and its language key when recognised."""
         lay = fit.layout
         ox, oy = fit.origin
@@ -418,7 +418,7 @@ class ContainerReader:
             key = lay.title_key if lay.title_key in keys else (keys[0] if keys else None)
         return text, key
 
-    def read_tooltip(self, g: FrameGeometry) -> Tooltip | None:
+    def read_tooltip(self, g: HudFrame) -> Tooltip | None:
         """Find the tooltip box (near-black purple, 94 % opaque) and read its lines."""
         gl = self.gui
         grid = g.pixels[g.scale // 2 :: g.scale, g.scale // 2 :: g.scale].astype(np.int16)
@@ -447,7 +447,7 @@ class ContainerReader:
                 lines.append(GameText(text=text, source="tooltip"))
         return Tooltip(rect, tuple(lines))
 
-    def read_effects(self, g: FrameGeometry, fit: PanelFit) -> tuple[EffectReading, ...] | None:
+    def read_effects(self, g: HudFrame, fit: PanelFit) -> tuple[EffectReading, ...] | None:
         """Inventory status-effect list (left of the shifted panel): names and ``m:ss`` durations."""
         lex = self.ctx.lexicon
         if lex is None:
@@ -476,7 +476,7 @@ class ContainerReader:
 EFFECT_DURATION_RGB = (0x7F, 0x7F, 0x7F)
 
 
-def _colour_line(g: FrameGeometry, x: int, y: int, n: int, rgb: tuple[int, int, int], reader: TextReader, tol: int = 14) -> LineRead:
+def _colour_line(g: HudFrame, x: int, y: int, n: int, rgb: tuple[int, int, int], reader: TextReader, tol: int = 14) -> LineRead:
     """Read a left-aligned line whose ink is one known colour (grey text on a light panel)."""
     crop = sample_centres(g.pixels, x, y, n, 8, g.scale)
     near = np.nan_to_num(np.abs(crop - np.asarray(rgb, np.float32)), nan=255.0).max(axis=-1) <= tol
@@ -505,7 +505,7 @@ _OCCLUDED = IconMatch("unknown", detail="occluded")
 _DEFAULT_INVENTORY = inventory_layout()
 
 
-def slot_rects(g: FrameGeometry, fit: PanelFit) -> dict[str, ScreenRect]:
+def slot_rects(g: HudFrame, fit: PanelFit) -> dict[str, ScreenRect]:
     """Frame-pixel rectangles of every slot (``slot.<id>``) and a neutral parking spot (``screen.neutral``)."""
     ox, oy = fit.origin
     out = {f"slot.{sl.id}": g.rect(ox + sl.x, oy + sl.y, 16, 16) for sl in fit.layout.slots}
@@ -513,7 +513,7 @@ def slot_rects(g: FrameGeometry, fit: PanelFit) -> dict[str, ScreenRect]:
     return out
 
 
-def recipe_toggle_rect(g: FrameGeometry, fit: PanelFit) -> ScreenRect | None:
+def recipe_toggle_rect(g: HudFrame, fit: PanelFit) -> ScreenRect | None:
     rt = fit.layout.recipe_toggle
     if rt is None:
         return None
