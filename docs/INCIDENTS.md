@@ -21,6 +21,10 @@ offline: they read saved evidence and run the simulator. They never contact the 
    * the task is the failing skill with its params and budget;
    * default goal and guards are filled in by task.
 3. **Review it.** Declare the `hazard`: the predicates of which at least one must become true for a trial to count.
+   A hazard that already holds in the start state is refused at load unless `hazard_at_start: true` says the start IS
+   the hazard (a ledge lip arranged by the start); `judge` also ignores a hazard true only at the start. List in
+   `hazard_blocks` the blocks the hazard depends on: a trial whose world substituted one (the sim renders no rose bush)
+   is `unexercised`. The goal needs at least one `goal.oracle` predicate (the agent's claim alone never passes).
    Check the goal and guards and the `plan` (`n`, `pass_min`). Fill `fidelity` and `needs_live` honestly, then set
    `draft: false`. `run-sim` refuses drafts.
 4. **Run it.** `python -m rsg.live.incident run-sim ID [--n N] [--flags '{"collect_loop": true}'] [--arm NAME]` first

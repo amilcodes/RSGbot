@@ -11,7 +11,9 @@ judged from outside the agent. A fixture (``rsg/live/data/incidents/<id>.yaml``)
 * ``terrain``: blocks relative to ``origin`` (from an incident capture), the anchor golden, a synthetic stand-in, or
   none; ``fidelity`` says which parts are recorded and which are not, ``needs_live`` what a live capture must add;
 * ``task``: the action to run (a registered skill + params + tick budget; the arm's flags come from the runner);
-* ``hazard``: predicates of which at least one must become true for a trial to count (else ``unexercised``);
+* ``hazard``: predicates of which at least one must become true for a trial to count (else ``unexercised``); one that
+  already holds at the start counts only with ``hazard_at_start: true``, and ``hazard_blocks`` the trial's world
+  substituted make it ``unexercised`` (:func:`rsg.live.verdict.judge`);
 * ``goal``: oracle predicates (all) and the completion the agent must claim (receipt / outcome status);
 * ``guards``: anti-false-pass predicates (all must hold, or the goal is not met);
 * ``plan``: ``n`` trials and ``pass_min``, declared before any result is written.
@@ -223,6 +225,8 @@ class IncidentFixture(_M):
     terrain: Terrain = Field(default_factory=Terrain)
     task: Task
     hazard: list[Predicate] = Field(default_factory=list)  # any of them true: the trial was exercised
+    hazard_at_start: bool = False  # the start state IS the hazard (arranged by the start): a predicate true at the start counts
+    hazard_blocks: list[str] = Field(default_factory=list)  # blocks the hazard depends on: substituted in the trial's world -> unexercised
     goal: Goal = Field(default_factory=Goal)
     guards: list[Predicate] = Field(default_factory=list)
     plan: Plan = Field(default_factory=Plan)
@@ -256,6 +260,14 @@ class IncidentFixture(_M):
                 problem = check_predicate(p.kind, p.args())
                 if problem:
                     raise ValueError(f"{where}[{i}] {p.kind}: {problem}")
+        if not self.draft and self.hazard and not self.hazard_at_start:
+            from .verdict import evaluate
+
+            st = {"pos": list(self.start.pos), "health": self.start.health, "inventory": self.start.counts(), "alive": True}
+            t0 = {"origin": list(self.terrain.origin), "start": st, "samples": [st], "broken": [], "placed": []}
+            held = [p.kind for p in self.hazard if evaluate(p.kind, p.args(), t0) is True]
+            if held:
+                raise ValueError(f"hazard {held} already holds at the start state, so every trial would count as exercised: make the hazard something the trial must do, or declare hazard_at_start: true when the start IS the hazard")
         if not self.draft and not self.goal.oracle:
             raise ValueError("goal.oracle needs at least one predicate: a fixture is judged from outside the agent, never on its claim alone (only a draft may leave it empty)")
         for part, val in self.fidelity.items():
@@ -1066,7 +1078,7 @@ async def run_sim(
     facts = load_fact_base(include_overlays=False)
     for seed in seeds:
         t = await run_trial(fx, seed, flags=flags, golden=golden, facts=facts)
-        j = judge(fx, t["trace"], t["completion"])
+        j = judge(fx, t["trace"], t["completion"], substituted=t["substituted"])
         store.append(plan["run_id"], {
             "fixture": fx.id, "fixture_sha": fx.sha(), "seed": seed, "arm": arm, "verdict": j["verdict"], "hazard": j["hazard"], "goal": j["goal"],
             "guards_held": j["guards_held"], "claimed": j["claimed"], "completion": t["completion"], "unknown": j["unknown"],

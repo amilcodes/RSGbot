@@ -62,6 +62,7 @@ hazard:
   note: at the ledge lip (arranged by the start)
   pos: [0, 0, 0]
   radius: 1.2
+hazard_at_start: true
 goal:
   oracle:
   - {kind: moved_min, note: '', blocks: 1.0}

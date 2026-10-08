@@ -71,6 +71,7 @@ hazard:
     the edge is exercised, not unexercised)'
   pos: [-3, 0, -2]
   radius: 4.0
+hazard_at_start: true
 goal:
   oracle:
   - kind: within

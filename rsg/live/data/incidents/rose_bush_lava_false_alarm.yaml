@@ -57,9 +57,10 @@ task:
   original: 'overworld.walk_to {"tol": 3.0, "x": -622.0, "z": 738.0} by arbiter'
 hazard:
 - kind: within
-  note: walked past the rose bush
+  note: 'walked past the rose bush (within 1 b; the start is 1.4 b from it, so the start alone never counts)'
   pos: [1, 0, 1]
-  radius: 1.8
+  radius: 1.0
+hazard_blocks: ['minecraft:rose_bush', 'minecraft:poppy']
 goal:
   oracle:
   - kind: within

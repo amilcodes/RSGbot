@@ -146,3 +146,76 @@ def test_an_empty_oracle_goal_never_passes_on_the_agents_claim_alone():
     assert j["verdict"] == "false_claim" and j["goal"] is False and "goal:no oracle predicate" in j["unknown"]
     j = judge(doc, t, {"status": "succeeded", "code": None})  # the JSON document path too
     assert j["verdict"] != "passed"
+
+
+# --- when the hazard counts (review 2026-10-08, finding 5) ---------------------------------------------------------------
+
+
+def _hz_doc(**extra):
+    from rsg.live.incident import load_fixture
+
+    doc = load_fixture("leaf_blocked_tree_loop").doc()
+    doc["hazard"] = [{"kind": "within", "pos": [1, 0, 1], "radius": 1.8}]  # 1.41 b from the start feet
+    doc.update(extra)
+    return doc
+
+
+def _walk_trace(pts):
+    st = {"pos": [0.5, 75.0, 0.5], "inventory": {"minecraft:oak_log": 0}, "health": 20.0, "tick": 0}
+    rows = [{"tick": i + 1, "pos": p, "alive": True, "health": 20.0} for i, p in enumerate(pts)]
+    rows[-1]["inventory"] = {"minecraft:oak_log": 5}
+    return {"origin": [0, 75, 0], "start": st, "samples": rows, "broken": [{"pos": [4, 75, -2], "block": "minecraft:oak_log", "by_player": True}] * 5}
+
+
+def test_a_hazard_true_at_the_start_must_be_declared():
+    import pytest
+
+    from rsg.live.incident import load_fixture
+
+    doc = _hz_doc()
+    doc["terrain"]["origin"] = [0, 75, 0]
+    doc["start"]["pos"] = [0.5, 75.0, 0.5]
+    with pytest.raises(ValueError, match="already holds at the start state"):
+        load_fixture(doc)
+    assert load_fixture({**doc, "hazard_at_start": True}).hazard_at_start
+
+
+def test_a_hazard_true_only_at_the_start_does_not_count_unless_declared():
+    doc = _hz_doc()
+    doc["draft"] = True  # (a draft skips the load-time check; judge applies the rule to any document)
+    t = _walk_trace([[0.6, 75.0, 0.6], [5.5, 75.0, 5.5]])  # walks away from the hazard cell
+    j = judge(doc, t, {"status": "succeeded", "code": None})
+    assert j["hazard"] is False and j["verdict"] == "unexercised" and j["checks"][0]["why"].startswith("already true at the start")
+    j = judge({**doc, "hazard_at_start": True}, t, {"status": "succeeded", "code": None})
+    assert j["hazard"] is True and j["verdict"] == "passed"
+
+
+def test_a_substituted_hazard_block_makes_the_trial_unexercised():
+    doc = _hz_doc(hazard=[{"kind": "broke", "ids": "#logs"}], hazard_blocks=["minecraft:rose_bush", "#flowers"])
+    t = _walk_trace([[2.5, 75.0, 0.5]])
+    subs = {"minecraft:rose_bush": {"as": "minecraft:grass", "count": 2}}
+    j = judge(doc, t, {"status": "succeeded", "code": None}, substituted=subs)
+    assert j["verdict"] == "unexercised" and "hazard:substituted minecraft:rose_bush" in j["unknown"]
+    assert judge(doc, t, {"status": "succeeded", "code": None}, substituted={"minecraft:snow": {}})["verdict"] == "passed"
+
+
+def test_every_library_fixtures_hazard_is_false_at_its_start_unless_declared():
+    from rsg.live.incident import library
+
+    fxs = {fx.id: fx for fx in library()}  # load_fixture enforces it; this names the declared ones
+    assert {i for i, fx in fxs.items() if fx.hazard_at_start} == {"crouch_noop_loop", "snowy_peak_descent_falls"}
+    assert fxs["rose_bush_lava_false_alarm"].hazard_blocks == ["minecraft:rose_bush", "minecraft:poppy"]
+
+
+def test_the_rose_bush_fixture_is_unexercised_in_the_sim():
+    """The hazard (a pixel false alarm on red flower pixels) cannot happen in the sim: rose_bush / poppy compile to grass."""
+    import asyncio
+
+    from rsg.knowledge.facts import load_fact_base
+    from rsg.live.incident import load_fixture, run_trial
+
+    fx = load_fixture("rose_bush_lava_false_alarm")
+    t = asyncio.run(run_trial(fx, 0, facts=load_fact_base(include_overlays=False)))
+    assert "minecraft:rose_bush" in t["substituted"]
+    j = judge(fx, t["trace"], t["completion"], substituted=t["substituted"])
+    assert j["verdict"] == "unexercised" and j["hazard"] is False, j
