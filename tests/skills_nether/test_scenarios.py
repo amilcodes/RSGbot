@@ -108,10 +108,13 @@ async def test_spawner_bunker_site(make_harness, run_skill, attempts, seed):
     assert r.value["in_bunker"] and r.value["spawner_distance_blocks"] == float(b.spawner_distance_blocks)
 
 
+@pytest.mark.acceptance
 @pytest.mark.xfail(strict=False, reason="acceptance target not met in the sim (7 rods, no death, 99% after retries); measured rate in docs/modules/skills_nether.md")
 @pytest.mark.parametrize("seed", [s for s in range(1, 13) if s not in BUNKER_SEEDS])
 async def test_spawner_bunker_acceptance_sweep(make_harness, run_skill, attempts, seed):
-    """The spec rate over seeds 1-12 (the regression seeds run above)."""
+    """The spec rate over seeds 1-12 (the regression seeds run above).
+
+    Opt-in: ``-m acceptance`` (4-5 min per seed; deselected by the default ``addopts``)."""
     h, outs = await bunker_attempts(make_harness, run_skill, attempts, seed)
     assert h.truth.alive and not h.truth.deaths, [(o.reason, o.detail) for o in outs]
     assert h.success(), [(o.reason, o.detail) for o in outs]
