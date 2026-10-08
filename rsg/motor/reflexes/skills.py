@@ -48,9 +48,7 @@ from rsg.core.errors import NotConfigured
 
 from ..context import F3, HUD, MotorAbort, MotorContext, fail, run_primitive
 from ..geometry import BlockFace, Face, Heading, feet_block
-# detection geometry lives in rsg.motor.geometry (cleanup A2-6); these names stay importable from here
-# for one wave, removed in wave B
-from ..geometry import bearing_of, cell_gap, estimate_position, horizontal_gap, nearest  # noqa: F401
+from ..geometry import bearing_of, cell_gap, estimate_position, horizontal_gap, nearest
 from ..primitives import items
 from ..primitives.aim import look_to
 from ..primitives.blocks import guard_use_target, lava_near, place_on
