@@ -193,6 +193,7 @@ All pure; all files free; bigger mechanical diffs, so each gets the full gate in
 runs. Order: smallest blast radius first.
 
 ### A2-1  One `auto_gui_scale`, one general `gui_grid` (PK-4)
+- **Done `3e3535d`.**
 - Files: `rsg/perception/vision/gui_mask.py:129` (duplicate `auto_gui_scale`; canonical is
   `rsg/perception/text/ink.py:179`, 8 callers), `rsg/perception/vision/__init__.py:23` (re-export),
   `rsg/perception/gui/widgets.py:72` (`gui_grid` strided view, 5 callers in `gui/classifier.py`;
@@ -206,6 +207,9 @@ runs. Order: smallest blast radius first.
 - Rollback: revert. Pure.
 
 ### A2-2  Duplicate angle helpers -> `rsg.core.units` (PK-2)
+- **Not done (DEBT 23:50 [cleanup]):** the `%`-based `wrap` copies and `core.units.wrap_degrees` differ at +-180 and
+  in the last bit, so the swap is not pure; the bearing copies would need new package dependencies. Waits for
+  `core.units.bearing_xz` / `wrap_signed` from the core owner.
 - Files: `rsg/worldmodel/spatial.py:157 bearing, :162 direction, :167 wrap` (14 `wrap(` calls in 6
   files); `rsg/calculators/ballistics.py:239 bearing`; `rsg/calculators/pie_ray.py:39 _yaw_to,
   :43 _wrap`; `rsg/calculators/triangulation.py:165 _wrap_deg_array` (numpy: keep);
@@ -226,6 +230,7 @@ runs. Order: smallest blast radius first.
 - Rollback: revert. Pure (identical math; the range check in step 1 is what keeps it pure).
 
 ### A2-3  One `FrameGeometry` (PK-3)
+- **Done `9576208`** (rename + one-wave alias; the `.geometry` bridge property of step 3 was not needed by any caller).
 - Files: `rsg/perception/overlay/geometry.py:39 FrameGeometry(x,y,w,h,scale,source)` (overlay/base.py)
   vs `rsg/perception/hud/context.py:45 FrameGeometry(pixels,scale,sw,sh,origin_px)` (hud/reader.py,
   gui/{classifier,containers,screen,recipe_book}.py, bodies/pixel/testing.py).
@@ -239,6 +244,8 @@ runs. Order: smallest blast radius first.
 - Rollback: revert. Pure if field semantics are unchanged (they are: same origin/scale meaning).
 
 ### A2-4  One frame/image encoder, free half (DL-03 wave A)
+- **Done `99cc4fd`**, home `rsg/llm/images.py` (next to `LlmImage`; byte-identical, probe + test). Step 2
+  (`GameFrameKeeper` out of the arbiter package) moved to B-2.
 - Files: `rsg/commander/packet.py:171,184` (`encode_bgr`, `prepare_frame`),
   `rsg/arbiter/vision_input.py:68` (`encode_frame`, same `cv2.imencode` JPEG q=80; packet.py:277
   imports its private `_get`), `rsg/commander/replay.py`, `rsg/commander/direct_replay.py`
@@ -261,6 +268,7 @@ runs. Order: smallest blast radius first.
 - Rollback: revert the commits in reverse order. Pure.
 
 ### A2-5  Lazy exports in `rsg/arbiter/__init__.py` and the stale llm docstring (DL-02 pure part)
+- **Done `eedaaa2`.**
 - Files: `rsg/arbiter/__init__.py` (13 eager `from .x import` lines: every Commander run loads
   `llm_arbiter`, `wire` (httpx), `text_state`, `decision_model`), `rsg/llm/__init__.py:1`
   (docstring says "provider clients for the strategist": shared by the Commander).
@@ -274,6 +282,7 @@ runs. Order: smallest blast radius first.
 - Rollback: revert. Pure.
 
 ### A2-6  Geometry out of the reflex module (MS-05 first half)
+- **Done `72d2af4`** (into the existing `rsg/motor/geometry.py`).
 - Files: `rsg/motor/reflexes/skills.py` (`estimate_position`, `bearing_of`, `nearest`,
   `horizontal_gap`, `cell_gap`, `look_back`, `retreat_from`) and the 10 skill importers
   (`rsg/skills/portal/scan.py:19`, `overworld/{survey:28,endermen:35,structures:31,common:34}.py`,
@@ -291,6 +300,8 @@ runs. Order: smallest blast radius first.
 - Rollback: revert. Pure.
 
 ### A2-7  One `DEADLY` / `DEADLY_OR_BLIND` instead of 29 copies (MS-04)
+- **Done `a026a55`** in one mechanical commit (each copy replaced by the constant with the identical set; no
+  `raise_if_deadly` helper); differing nether sets left (DEBT 23:50 [cleanup]).
 - Files: `rsg/skills/portal/skills.py:79` (4-code tuple), `rsg/skills/overworld/common.py:43` and
   `vision.py:47` (frozensets), and 26 inline `("core.death", "motor.took_damage", "motor.fell")`
   tuples across 16 skill files (endgame/arrival 3, survival/chests 3, survival/sealing 3,

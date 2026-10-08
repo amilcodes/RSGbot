@@ -441,3 +441,23 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
 - **Yield thrash is possible in principle:** each new advisory key at WARN+ yields the running action. Keys are
   stable per finding (dedupe), but `classify_reason`'s catch-all key is `replan:<first 40 chars>`, so varying reason
   texts could yield repeatedly. Watch `advisory.yields` per IGT minute in the live A/B.
+
+## 2026-10-07 23:50 [cleanup] Wave A2: knowingly left (docs/CLEANUP_PLAN.md A2; docs/CLEANUP_GATE.md "Wave A2")
+- **Angle helpers not merged (A2-2, PK-2).** `rsg.worldmodel.spatial.wrap`, `rsg.calculators.pie_ray._wrap` and
+  `rsg.runner.calibration_gate._wrap` compute `(a + 180) % 360 - 180`, range [-180, 180); `rsg.core.units.wrap_degrees`
+  uses `fmod`, range (-180, 180]. They differ at exactly +-180 and in the last bit for ordinary inputs
+  (`wrap(0.1) == 0.09999999999999432`), so swapping one for the other is not a pure change. The xz bearing is written
+  four times (`spatial.bearing`, `ballistics.bearing`, `pie_ray._yaw_to`, `skills/endgame/geometry.bearing_to` =
+  `wrap_degrees(bearing)`); pointing calculators, endgame and the runner at `rsg.worldmodel` for a one-line function
+  would add a package dependency they do not have. Way out: the core owner adds `bearing_xz(fx, fz, tx, tz)` and
+  `wrap_signed(a)` ([-180, 180), the `%` formula) to `rsg/core/units.py`; then each copy becomes an import with
+  identical maths.
+- **Different "fatal" sets in the nether (A2-7).** `skills/nether/endermen.py` `FATAL = {core.death,
+  motor.f3_unreadable}` and `skills/nether/travel.py` `FATAL = {core.death, motor.fell, motor.f3_unreadable}` leave out
+  `motor.took_damage`, unlike `DEADLY`. Probably deliberate (a hunt or a long walk tolerates a hit), but nothing says
+  so; the nether skills owner should confirm and either name them or use `DEADLY_OR_BLIND`.
+- **One-wave aliases to delete in wave B (B-9):** `rsg.perception.hud.context.FrameGeometry` (= `HudFrame`, also in
+  the hud package's lazy exports); the re-exports of `nearest`, `bearing_of`, `estimate_position`, `horizontal_gap`,
+  `cell_gap` from `rsg.motor.reflexes.skills` (now in `rsg.motor.geometry`).
+- **`GameFrameKeeper` / `spotter_targets` / `_get` stay in `rsg.arbiter.vision_input` (A2-4 step 2).** The packet
+  imports the private `_get`; moving them is part of B-2 with the direct2 encoder half.
