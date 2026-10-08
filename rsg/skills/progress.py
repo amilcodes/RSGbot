@@ -13,7 +13,10 @@ A :class:`ProgressPolicy` decides when a gathering loop stops, on progress and n
 ``NO_TARGET_IN_VIEW`` (no targets after the explore legs) is the loop's own exit (BUILD-C registers it with R4).
 
 Counters live in a plain dict (``state``), so a resumed attempt (R2: ``request.state["progress"]``) keeps its fruitless
-count, break budget and blacklist. Skills never import ``rsg.commander``: the settings come from
+streak, its blacklist, its route / break totals (for the receipt) and the IGT cap's start. ``want`` and ``have`` are this
+attempt's (a re-issue asks for ``count - gained``; the loop measures ``have`` from its own start count), so the break
+budget is measured on the same side: the wanted breaks of THIS attempt (``breaks_wanted`` minus its value when the
+attempt opened) against ``want + break_slack``. Skills never import ``rsg.commander``: the settings come from
 ``ctx.extras["commander.progress"]`` (installed by the Commander wiring from ``CommanderConfig.progress``).
 """
 
@@ -72,6 +75,7 @@ class ProgressPolicy:
             self.state.setdefault(k, 0)
         if now_s is not None:
             self.state.setdefault("start_s", float(now_s))
+        self._breaks0 = int(self.state["breaks_wanted"])  # an earlier attempt's breaks: not against this attempt's budget
         self._black: set[Cell] = blacklist if blacklist is not None else set()
 
     # -- what the loop reports ----------------------------------------------------------------------------------
@@ -101,6 +105,11 @@ class ProgressPolicy:
     def blacklist_cells(self) -> frozenset[Cell]:
         return frozenset(self._black)
 
+    @property
+    def breaks_this_attempt(self) -> int:
+        """Wanted breaks since this attempt opened (the break budget's side; ``want`` / ``have`` are per attempt)."""
+        return int(self.state["breaks_wanted"]) - self._breaks0
+
     # -- the decision -------------------------------------------------------------------------------------------
     def stop(self, have: int, now_s: float | None = None) -> str | None:
         """None (keep going) or the stop code: COUNT_MET, FRUITLESS_ROUTES, BREAK_BUDGET, IGT_CAP (in that order)."""
@@ -108,7 +117,7 @@ class ProgressPolicy:
             return "COUNT_MET"
         if self.state["fruitless"] >= self.cfg.fruitless_max:
             return "FRUITLESS_ROUTES"
-        if self.state["breaks_wanted"] >= self.want + self.cfg.break_slack:
+        if self.breaks_this_attempt >= self.want + self.cfg.break_slack:
             return "BREAK_BUDGET"
         start = self.state.get("start_s")
         if now_s is not None and start is not None and now_s - float(start) >= self.cfg.igt_cap_s:

@@ -161,3 +161,35 @@ async def test_a_preempted_gather_resumes_without_a_second_scan_and_keeps_its_bl
     assert len(scans) == n_scans, "the resumed attempt probed its last scan's cells instead of a new camera scan"
     assert tried.count(walled) == 1 and r2.attempt == 2 and r2.interruptions == ("preempted",)
     assert len(store) == 0  # the skill's own decision (count met) closed the request
+
+
+async def test_a_sliced_gather_re_issued_for_the_remainder_is_not_stopped_by_the_earlier_breaks(facts: Any, monkeypatch: Any) -> None:
+    """Review 2026-10-08 (finding 1): the break budget is measured per attempt, like ``want`` and ``have``. Attempt 1
+    asks for 5, breaks 5 logs, gains 4 (one drop lost) and is cut by a time slice; the re-issue for the 1 it owes
+    resumes the request and must not stop on BREAK_BUDGET before it tries anything (5 earlier breaks >= 1 + 4)."""
+    w = flat_world(seed=7)
+    for y in range(70, 82):
+        set_block(w, 4, y, 2, OAK)
+    h, sink, store = await harness(w, facts, R3 | {"resumable_skills"})
+    real_count, real_break = K.count_items, K.break_block
+    breaks: list[BlockPos] = []
+
+    async def one_lost(run: Any, items: Any) -> int:
+        return max(0, await real_count(run, items) - 1)  # one drop never arrived (one log fewer than broken)
+
+    async def brk(run: Any, cell: BlockPos, bid: str) -> Any:
+        r = await real_break(run, cell, bid)
+        breaks.append(cell)
+        if len(breaks) == 5:
+            run.ctx.cancel.cancel("core.cancelled")  # handed back right after the 5th break (as a time slice is)
+        return r
+
+    monkeypatch.setattr(K, "count_items", one_lost)
+    monkeypatch.setattr(K, "break_block", brk)
+    o1 = await h.run_skill(GATHER, {"item": OAK, "count": 5}, tick_budget=GATHER.spec.max_tick_budget)
+    r1 = sink.take(o1.call_id)
+    assert o1.status is OutcomeStatus.CANCELLED and len(breaks) == 5 and len(store) == 1, (o1, r1.text())
+    o2 = await h.run_skill(GATHER, {"item": OAK, "count": 1}, tick_budget=GATHER.spec.max_tick_budget)
+    r2 = sink.take(o2.call_id)
+    assert r2.attempt == 2 and r2.code != "BREAK_BUDGET", r2.text()
+    assert o2.status is OutcomeStatus.SUCCEEDED and len(breaks) >= 6, (o2, r2.text())

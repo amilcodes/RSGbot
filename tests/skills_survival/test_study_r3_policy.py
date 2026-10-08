@@ -105,3 +105,20 @@ def test_run_start_progress_only_with_its_flags(flags: frozenset, expect: bool) 
     assert (p is not None) is expect
     if expect:
         assert run.progress is p and p.cfg.fruitless_max == 2 and p.state["start_s"] == 10.0
+
+
+def test_the_break_budget_is_this_attempts_like_want_and_have() -> None:
+    """Review 2026-10-08 (finding 1): a resumed attempt asks for the remainder; the earlier attempts' breaks stay in the
+    request's totals (the receipt) but not against this attempt's budget."""
+    state: dict = {}
+    p1 = ProgressPolicy(5, None, state, set(), now_s=0.0)
+    for _ in range(5):
+        p1.note_break(wanted=True)
+    assert p1.stop(4) is None  # 5 < 5 + 4
+    p2 = ProgressPolicy(1, None, state, set(), now_s=40.0)  # the re-issue for the 1 owed
+    assert p2.stop(0) is None and p2.breaks_this_attempt == 0 and p2.state["breaks_wanted"] == 5
+    for _ in range(4):
+        p2.note_break(wanted=True)
+    assert p2.stop(0) is None
+    p2.note_break(wanted=True)  # 5 = 1 + 4 this attempt
+    assert p2.stop(0) == "BREAK_BUDGET"
