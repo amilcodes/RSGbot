@@ -535,3 +535,23 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   from `Receipt.from_outcome` (code + reason, no numbers).
 - **R3 IGT cap per request** (`progress.igt_cap_s` 600 s) is checked only by loops that call
   `run.progress.stop(have, now_s)` (BUILD-C wiring).
+
+## 2026-10-08 18:31 [study-early] BUILD-C (R3 wiring, R4, R5) knowingly-added debt
+- **The gather `at` seed is skill-level only.** `GatherParams.at` reaches the collect loop, but the DSL / Direct v2
+  `gather ... at=` argument is not wired: adding it to `OPS["gather"]` changes the rendered system prompts (BUILD-A's
+  prompt goldens) and needs `compile.py` (BUILD-A's) to forward it. Way out (Merge / Evaluate): add `at` to the gather
+  OpSpec, render it only with `collect_loop` (as the planner already rewrites the gather budget line for R3), and
+  forward it in `StepCompiler` for `overworld.gather`.
+- **Soft breaks on the walk to a drop are not counted** (`walk_through` in drops.py passes no `broke` list); the
+  receipt's `broken.soft` undercounts leaves broken while collecting.
+- **Drop stand points still cost ~25 ticks per blocked walk** (motor `no_progress`) when the landing cell lies under
+  the rest of a column; R4+R5 is not faster than R4 alone on the leaf fixture (43.8 vs 44.7 s). The wins are the
+  confirmation, the fall line and the receipt numbers, not time. Measure on the live A/B before tuning.
+- **Stance floor probes are capped** (`collect_stance_probes` 8 per target): a non-level stance is never walked
+  unprobed, so on a hillside with many candidates the cheapest stances can be skipped for lack of probes.
+- **R3's break budget across R2 attempts** compares the request's cumulative wanted breaks with the *current* call's
+  count + slack (BUILD-A's policy); a re-issued gather asking for the remainder gets a smaller budget.
+- **The seed fixtures other than leaf_blocked_tree_loop are not gather tasks** (walk, sneak, lava alarm): R4 / R5 do not
+  apply to them. Their terrain is still a synthetic stand-in (DEBT 17:35 [study-early]).
+- **Pillar material** is the first held of `collect_pillar_items` (dirt, cobblestone, netherrack, stone...); the pillar
+  block stays in the world.

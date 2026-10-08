@@ -1711,3 +1711,36 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Judged by.** tests/commander/test_study_r6_stuck.py (each layer once, productive gather trips nothing, one line per
   layer, guarded goldens with the flag, census on a copied fixture, all BUILD-A flags together on the sim). Rollback:
   the flag.
+
+## 2026-10-08 18:31 [study-early] BUILD-C: R3 wiring, R4 collect loop, R5 pending drops (all flags OFF)
+- **Context.** docs/STUDY_EARLY_GAME.md sections 5-7. BUILD-A left the policy (`rsg/skills/progress.py`), the request
+  store and the receipt; BUILD-C wires them into the gathering loops. Flags-off proof first:
+  `tests/skills_overworld/test_study_flags_off_gather.py` pins the outcome, motor call trace and world trace of four
+  sim gathers recorded from the unchanged code (`ebc8e27`).
+- **R3 in today's loop (`progress_stop`).** `gather_item` is bounded by `run.progress` instead of
+  `mine_max_blocks_per_call`; every route ends in `note_route` (a fruitless one blacklists the failing target) and a
+  receipt `Route`; the gain goes to the receipt after each count. The loop's own codes (COUNT_MET, FRUITLESS_ROUTES,
+  BREAK_BUDGET, IGT_CAP, NO_TARGET_IN_VIEW) appear only under R3: with `coded_results` alone the receipt stays `[OK]`
+  (BUILD-A's receipt test pins that).
+- **R2 in overworld.gather (`resumable_skills`).** The request carries the blacklist, dead trunks, the trunk column,
+  legs and the last scan; a resumed attempt probes the scan's cells once each instead of a new camera scan.
+- **R5 (`pending_drops`).** `rsg/skills/overworld/drops.py`. Departures from the design text: (1) a drop no stand can
+  bring into pickup range (resting on leaves or a log higher than feet + 3.3) is abandoned at once, not after 60 ticks
+  of standing (it cannot be picked up by standing anywhere); (2) the landing-cell blacklist is its own set
+  (`drops.blacklist`), so the receipt's `blacklisted` keeps counting targets; (3) the baseline of a drop is a HUD read
+  inside the 10-tick pickup delay (a hotbar gain is seen even when the ledger's larger count hides it in
+  `count_items`); (4) a drop not found round its landing cell is followed down the fall line (lower open neighbours,
+  three steps, 16 probes); (5) the inventory read at the end reconciles: unconfirmed drops the read does not show count
+  as abandoned.
+- **R4 (`collect_loop`).** `rsg/skills/overworld/collect.py` + `common.reach_stances` / `take_stance`. Departures:
+  (1) a stance may be in the target's own column when the target is 3+ blocks above the feet (the motor refuses only
+  feet + 2 and underfoot; under a canopy every slanted line crosses the leaf right above the head, found on F1's
+  leaf_blocked_tree_loop); (2) "+1 per expected soft break" is not priced (we do not know the leaves on a line before
+  looking); instead a stance whose line crosses an unknown cell overhead costs `OVERHEAD_LINE_PRICE` (4); (3) stances
+  come in tiers: feet level, then one up / up to three down with a probed floor, then a one-block pillar; (4) a column
+  is dug from its lowest wanted cell in reach (generic, any block), which replaces trunk_base; (5) the crosshair id is
+  checked before every break (an occluded probe keeps a target as unknown, never breaks a non-wanted block).
+- **Judged by.** tests/skills_overworld/test_study_r3_gather.py, test_study_r4_collect.py, test_study_r5_drops.py (all
+  `inventory_mode="observed"`), the flags-off goldens, and F1's leaf_blocked_tree_loop in the sim (n = 10 per arm):
+  off 1/10 passed, R3 1/10, R5 1/10, R4 10/10 (median 44.7 s IGT), R4+R5 10/10 (43.8 s), R1-R5 10/10 (43.8 s).
+  Rollback: the flags.
