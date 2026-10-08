@@ -373,7 +373,7 @@ The bugs behind this are listed below. They belong to other modules.
 * `UpperStack.limit_latch`: one `rsg.llm.limits.UsageLimitLatch` shared by the LLM picker, the
   strategist scheduler and (through `context_extras["usage_limit"]`) the vision spotter. After a
   plan usage limit every role uses its coded fallback for the rest of the run.
-* `UpperStack.frame_keeper`: `rsg.arbiter.vision_input.GameFrameKeeper` as a perception-pump check
+* `UpperStack.frame_keeper`: `rsg.vision_advisor.frames.GameFrameKeeper` as a perception-pump check
   (newest in-game frame); the LLM picker's `frame_source`. `context_extras` also carries
   `vision` (the `vision` settings) and `frame_keeper`; the vision spotter installs itself as
   `context_extras["vision_spotter"]` and the picker reads it lazily at each decision.

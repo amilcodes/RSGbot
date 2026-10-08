@@ -86,7 +86,7 @@ decision cycle (Executive.step, unchanged)
 | Every registered skill (`overworld.*`, `portal.*`, `nether.*`, `endgame.*`, `survival.*`) and `rsg.motor` | **reused** | The DSL compiles to them (section 5). `use_skill` is an escape hatch to any registered non-motor, non-reflex skill. |
 | `rsg.arbiter.coded.CodedScheduler` (+ `screen()`) | **reused** | The safety screen still runs first (forced and safety picks are code's). It is the fallback on model error, usage limit or budget. It is also the comparison arm. |
 | `rsg.vision_advisor.VisionAdvisor` (`spot`, `assess`), `encode_views`, `ImageMap` | **reused** | `look_around` steps and spot references. Contact sheets reuse `encode_views`. |
-| `rsg.arbiter.vision_input.GameFrameKeeper`, `encode_frame` | **reused** | The current in-game frame for the packet (never a pause or GUI screen). |
+| `rsg.vision_advisor.frames.GameFrameKeeper`, `rsg.llm.images` (downscale + encoder) | **reused** | The current in-game frame for the packet (never a pause or GUI screen). |
 | `rsg.perception.detector.camera.pixel_to_offsets`; `rsg.skills.overworld.vision.aim_at_target`, `verify_block` | **reused** | Pixel to bearing, aiming and F3 verification for `approach`. |
 | `WorldModel.digest`, `InventoryLedger`, `CoordinateBook`, `MilestoneLedger` | **reused** | Packet fields and postconditions. Landmarks of record are CoordinateBook entries. |
 | `rsg.knowledge` phase cards (`CardDeck.card(phase)`), facts | **reused** | The second cached prompt block (the phase card for the current phase). |

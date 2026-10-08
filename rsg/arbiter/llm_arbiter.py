@@ -39,7 +39,7 @@ One decision:
    are kept in :attr:`LlmArbiter.decision_log`. Every model call also publishes a
    :class:`~rsg.llm.calllog.ModelCallRecord` (role ``arbiter``), the per-attempt reasoning log.
 7. **Grounded in the screen.** With a ``frame_source`` (the runner's
-   :class:`~rsg.arbiter.vision_input.GameFrameKeeper`) the request carries the current in-game
+   :class:`~rsg.vision_advisor.frames.GameFrameKeeper`) the request carries the current in-game
    frame, downscaled to ``vision.frame_width`` (``LlmRequest.images``), and a SPOTTER block with
    the vision spotter's latest targets, so the pick is grounded in what is on screen. A provider
    that refuses images is asked text-only from then on.

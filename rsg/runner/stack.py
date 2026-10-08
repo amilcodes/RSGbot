@@ -17,7 +17,7 @@ With no policy named (``rsg run``, library callers) the stack's defaults are the
 (``models.strategist_provider: claude_code``, ``models.arbiter: llm``, ``vision.enabled``; a comparison arm since
 DECISIONS 2026-10-08 00:50 [cleanup]; live attempts default to the Commander, which plugs in through
 ``StackConfig.arbiter_factory``): the Opus strategist, the Claude skill picker at every decision (fed
-the current in-game frame from :class:`~rsg.arbiter.vision_input.GameFrameKeeper` and the vision
+the current in-game frame from :class:`~rsg.vision_advisor.frames.GameFrameKeeper` and the vision
 spotter's targets from ``context_extras["vision_spotter"]``) and the vision spotter. Code
 executes skills, enforces gates and reflexes, and the coded scheduler decides only when a model
 errs, times out or hits the plan's usage limit. One :class:`~rsg.llm.limits.UsageLimitLatch`
@@ -136,7 +136,7 @@ class UpperStack:
     not_configured: list[NotConfiguredEncountered] = field(default_factory=list)
     arbiter_usage: Any = None  # rsg.llm.usage.UsageMeter of an LLM arbiter (None for coded / random / Jev)
     limit_latch: Any = None  # rsg.llm.limits.UsageLimitLatch shared by every model role of the run
-    frame_keeper: Any = None  # rsg.arbiter.vision_input.GameFrameKeeper (newest in-game frame)
+    frame_keeper: Any = None  # rsg.vision_advisor.frames.GameFrameKeeper (newest in-game frame)
 
     @property
     def facts(self) -> Any:
@@ -327,7 +327,7 @@ def build_upper_stack(
         supervisor.set_terminal(AttemptOutcome.NOT_CONFIGURED, f"every perception channel is unavailable: {detail}"[:500])
 
     watch = UnavailablePerceptionWatch(bus, unconfigured, after=cfg.unavailable_captures)
-    from rsg.arbiter.vision_input import GameFrameKeeper
+    from rsg.vision_advisor.frames import GameFrameKeeper
     from rsg.llm.limits import UsageLimitLatch
 
     frame_keeper = GameFrameKeeper(body)

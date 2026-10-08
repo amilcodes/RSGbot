@@ -1,11 +1,10 @@
 """What the LLM skill picker sees besides the text state: the frame and the spotter's targets.
 
-* :class:`GameFrameKeeper` is a perception-pump check: on every capture it keeps the body's
-  newest **in-game** frame, so a pause screen (the arbiter decides inside a think pause) or a
-  GUI never replaces the picture of the world the decision is about.
+* The frame comes from :class:`rsg.vision_advisor.frames.GameFrameKeeper` (shared by every policy).
 * :func:`encode_frame` downscales a frame (BGR pixels, ``Frame.pixels`` or a bare array) to
   ``vision.frame_width`` and returns an :class:`~rsg.llm.base.LlmImage` (JPEG or PNG, base64).
-* :func:`targets_text` renders the vision spotter's latest targets as code-written lines. The
+* :func:`targets_text` renders the vision spotter's latest targets
+  (:func:`rsg.vision_advisor.types.spotter_targets`) as code-written lines. The
   spotter is found through a callable (the runner passes ``context_extras["vision_spotter"]``
   lazily, so a spotter installed after the stack is built is still seen). Anything with
   ``latest_targets()`` (or ``targets``) works; each target may be a mapping or an object with
@@ -18,16 +17,13 @@ instruction (the same rule as quoted game text).
 
 from __future__ import annotations
 
-import logging
-import time
-from typing import Any, Callable, Iterable, Mapping
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from rsg.llm.base import LlmImage
 from rsg.llm.images import encode_image, prepare_frame
-
-log = logging.getLogger(__name__)
+from rsg.vision_advisor.types import spotter_targets, target_field
 
 IMAGE_RULE = (
     "An attached image is a downscaled screenshot of the game as it is now (frozen while you decide). "
@@ -72,69 +68,7 @@ def encode_frame(frame: Any, *, width: int = 768, fmt: str = "jpeg", jpeg_qualit
     return encode_image(px, quality=jpeg_quality, fmt=fmt, label=label or f"image 0: {w}x{h}, the current frame")
 
 
-class GameFrameKeeper:
-    """Perception-pump check that keeps the body's newest in-game frame (never a pause / GUI screen)."""
-
-    def __init__(self, body: Any, *, clock: Callable[[], float] = time.monotonic) -> None:
-        self.body = body
-        self._clock = clock
-        self.frame: Any = None
-        self.frame_id: int | None = None
-        self.view_at: float | None = None
-        self.kept = 0
-
-    def __call__(self, obs: Any) -> None:
-        try:
-            frame = getattr(self.body, "last_frame", None)
-            if frame is None or getattr(frame, "frame_id", None) != getattr(obs, "frame_id", None):
-                return
-            screen = None
-            try:
-                scr = obs.screen.value_or_none()
-                screen = getattr(getattr(scr, "screen", None), "value", None)
-            except Exception:  # noqa: BLE001 - no screen channel: judged unknown
-                screen = None
-            if screen == "in_game" or (screen is None and self.frame is None):
-                self.frame, self.frame_id, self.view_at = frame, frame.frame_id, self._clock()
-                self.kept += 1
-        except Exception:  # noqa: BLE001 - a pump check must never break a capture
-            log.debug("frame keeper failed", exc_info=True)
-
-    def latest(self) -> tuple[Any, float | None]:
-        """``(frame, age_s)``; ``(None, None)`` before the first in-game frame."""
-        if self.frame is None or self.view_at is None:
-            return None, None
-        return self.frame, max(0.0, self._clock() - self.view_at)
-
-
 # --- spotter targets ------------------------------------------------------------------------------------------
-
-
-def _get(t: Any, *names: str) -> Any:
-    for n in names:
-        if isinstance(t, Mapping):
-            if n in t and t[n] is not None:
-                return t[n]
-        else:
-            v = getattr(t, n, None)
-            if v is not None:
-                return v
-    return None
-
-
-def spotter_targets(spotter: Any) -> list[Any]:
-    """The spotter's latest targets (empty when there is no spotter or it has none)."""
-    if spotter is None:
-        return []
-    try:
-        fn = getattr(spotter, "latest_targets", None)
-        got = fn() if callable(fn) else getattr(spotter, "targets", spotter)
-        if got is None or isinstance(got, (str, bytes)):
-            return []
-        return list(got) if isinstance(got, Iterable) else []
-    except Exception:  # noqa: BLE001 - a broken spotter is reported as "no targets"
-        log.debug("spotter targets unavailable", exc_info=True)
-        return []
 
 
 def _num(v: Any, fmt: str) -> str | None:
@@ -146,16 +80,16 @@ def _num(v: Any, fmt: str) -> str | None:
 
 def target_line(i: int, t: Any) -> str:
     """One code-written line per target (labels are quoted as data)."""
-    label = _get(t, "label", "kind", "cls", "name") or "target"
+    label = target_field(t, "label", "kind", "cls", "name") or "target"
     parts = [f"t{i}: {str(label)[:60]!r}"]
-    x, y = _num(_get(t, "x", "sx"), ".2f"), _num(_get(t, "y", "sy"), ".2f")
+    x, y = _num(target_field(t, "x", "sx"), ".2f"), _num(target_field(t, "y", "sy"), ".2f")
     if x is not None and y is not None:
         parts.append(f"at screen ({x}, {y})")
     for key, word, fmt, unit in (("distance", "distance", ".0f", " blocks"), ("confidence", "confidence", ".2f", ""), ("age_s", "seen", ".0f", " s ago")):
-        v = _num(_get(t, key), fmt)
+        v = _num(target_field(t, key), fmt)
         if v is not None:
             parts.append(f"{word} {v}{unit}")
-    note = _get(t, "note", "detail", "why")
+    note = target_field(t, "note", "detail", "why")
     if note:
         parts.append(f"note {str(note)[:120]!r}")
     return ", ".join(parts)
@@ -172,4 +106,4 @@ def targets_text(spotter: Any, *, limit: int = 12) -> str | None:
     return "\n".join(lines)
 
 
-__all__ = ["IMAGE_RULE", "FrameImageConfig", "GameFrameKeeper", "encode_frame", "spotter_targets", "target_line", "targets_text"]
+__all__ = ["IMAGE_RULE", "FrameImageConfig", "encode_frame", "target_line", "targets_text"]

@@ -16,7 +16,8 @@ import numpy as np
 
 from rsg.arbiter import LlmArbiter, LlmArbiterConfig
 from rsg.arbiter.testing import FakeLlmProvider, arbiter_view, choose_skill, offer, option_set
-from rsg.arbiter.vision_input import FrameImageConfig, GameFrameKeeper, encode_frame, targets_text
+from rsg.arbiter.vision_input import FrameImageConfig, encode_frame, targets_text
+from rsg.vision_advisor.frames import GameFrameKeeper
 from rsg.core.events import EventBus, MemorySink
 from rsg.llm.base import LlmError
 from rsg.llm.calllog import ModelCallRecord
