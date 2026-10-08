@@ -202,6 +202,27 @@ async def test_direct_policy_with_the_tree_on_and_off(kb: Any, tmp_path: Any) ->
     assert not any(b.name in ("TREE", "NEXT") for q in reqs for b in q.blocks)
 
 
+async def test_the_tree_expands_over_the_runs_goal_graph(kb: Any, monkeypatch: Any) -> None:
+    """The tree reads the run's KnowledgeBase graph (the supervisor's facts), not GoalGraph.default() (cleanup B-8)."""
+    import rsg.commander.tree_hook as th
+    from rsg.commander.testing import FixedCritic, FixedGlance, ScriptedCommander, program
+    from rsg.knowledge.goal_graph import GoalGraph
+
+    made: list[Any] = []
+
+    class Spy(th.TreeHook):
+        def __init__(self, *a: Any, **k: Any) -> None:
+            super().__init__(*a, **k)
+            made.append(self)
+
+    monkeypatch.setattr(th, "TreeHook", Spy)
+    monkeypatch.setattr(GoalGraph, "default", classmethod(lambda cls: pytest.fail("GoalGraph.default() used")))
+    cmd = ScriptedCommander([program({"op": "wait", "args": "seconds=1", "budget_s": 3, "on_fail": "skip"}, intent="idle")])
+    cl = {"commander": cmd, "critic": FixedCritic(), "critic_opus": FixedCritic(), "glance": FixedGlance()}
+    await _run(kb, CommanderConfig(provider="scripted", escalation=None, objective_tree=True), cl, 2)
+    assert made and all(h.graph is kb[1].graph for h in made)
+
+
 async def test_commander_program_policy_with_the_tree_on_and_off(kb: Any, tmp_path: Any) -> None:
     from rsg.commander.testing import FixedCritic, FixedGlance, ScriptedCommander, program
 

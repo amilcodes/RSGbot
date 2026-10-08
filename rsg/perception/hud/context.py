@@ -61,10 +61,6 @@ class HudFrame:
         return ScreenRect(x=ox + x * self.scale, y=oy + y * self.scale, w=w * self.scale, h=h * self.scale)
 
 
-FrameGeometry = HudFrame
-"""Old name of :class:`HudFrame`, kept for one wave (cleanup A2-3); removed in wave B."""
-
-
 class HudGuiContext:
     """Font, language table, textures, layouts and icon templates for HUD and GUI perception."""
 

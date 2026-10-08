@@ -2,7 +2,7 @@
 Recording, Accessibility and Input Monitoring; ``rsg segment run`` dispatches here through
 Terminal when the caller lacks them).
 
-    python -m rsg.live run SEGMENT [--arbiter llm|coded|random|commander|direct] [--knowledge phase_cards|none]
+    python -m rsg.live run SEGMENT [--arbiter commander|direct|direct2|llm|coded|random] [--knowledge phase_cards|none]
                                    [--commander-config JSON] [--wall-budget S]
                                    [--strategist-provider claude_code|anthropic|openai|none]
                                    [--picker-model M] [--strategist-model M] [--vision on|off]
@@ -20,12 +20,13 @@ own heartbeat file, and a mod-described game window (no OS window lookup). It ne
 ``--background``. The settings profile defaults to the one the instance's options.txt holds. A
 second instance is only driven when the memory guard passes (``rsg instances guard``).
 
-Claude is the default top level: ``--arbiter llm`` (Claude picks every skill, seeing the frame),
-the claude_code strategist (``models.knowledge_mode: phase_cards``) and the vision spotter, all
-on the user's Claude Code login. ``--arbiter coded --knowledge none --vision off`` is the coded
-comparison arm. ``--arbiter commander`` (Claude writes short verified programs, docs/COMMANDER.md) and
-``--arbiter direct`` (its hybrid per-step mode, docs/DIRECT.md) are the two policies under A/B tonight
-(docs/ARCHITECTURE.md section 0); live runs pass ``--arbiter`` explicitly. ``--background`` plays through the practice mod's remote input instead of OS
+Claude is the top level, on the user's Claude Code login. ``--arbiter commander`` (the default since
+2026-10-08, DECISIONS 00:50 [cleanup]: Claude writes short verified programs, docs/COMMANDER.md);
+``--arbiter direct2`` (one persistent conversation per attempt, docs/DIRECT_V2.md: the intended central
+controller, default once a live A/B adopts it); ``--arbiter direct`` (the per-step mode, docs/DIRECT.md);
+``--arbiter llm`` (the legacy strategist + skill picker + vision spotter: a named comparison arm, not a
+controller); ``--arbiter coded --knowledge none --vision off`` (the coded fallback as a comparison arm). See
+docs/ARCHITECTURE.md section 0.2; live runs and ``rsg segment ab`` pass ``--arbiter`` explicitly. ``--background`` plays through the practice mod's remote input instead of OS
 events and never activates the game window, so the operator can keep using the Mac
 (:mod:`rsg.live.background`; needs the remote-input mod build and ``remote_input.enabled``). Each attempt directory gets ``model_calls.jsonl`` and ``decisions.md``.
 
@@ -195,7 +196,7 @@ def parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("segment")
-    r.add_argument("--arbiter", default="llm", choices=["llm", "coded", "random", "commander", "direct", "direct2"], help="llm (default): Claude picks every skill; coded: the comparison arm; commander: Claude writes short verified programs (rsg.commander); direct: the Commander's hybrid per-step mode (a primitive or skill action per call, docs/DIRECT.md); direct2: one persistent Fable conversation per attempt (docs/DIRECT_V2.md; OFF until a live A/B adopts it)")
+    r.add_argument("--arbiter", default="commander", choices=["commander", "direct", "direct2", "llm", "coded", "random"], help="commander (default): Claude writes short verified programs (rsg.commander); direct2: one persistent conversation per attempt (docs/DIRECT_V2.md; not the default until a live A/B adopts it); direct: the Commander's per-step mode (docs/DIRECT.md); llm: the legacy skill-picker comparison arm; coded: the fallback as a comparison arm")
     r.add_argument("--commander-config", default=None, help="JSON overrides of rsg.commander.config.CommanderConfig (models, glance, critic, budget ...)")
     r.add_argument("--knowledge", default=None, choices=["phase_cards", "none"], help="default: models.knowledge_mode (phase_cards: the strategist runs)")
     r.add_argument("--strategist-provider", default=None, choices=["claude_code", "anthropic", "openai", "none"], help="default: models.strategist_provider (claude_code)")

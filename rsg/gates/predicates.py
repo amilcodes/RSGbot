@@ -34,6 +34,7 @@ from rsg.core.observation import Detection, HazardKind, HazardObservation, Readi
 from rsg.core.predicates import OnUnknown, PredicateFn, PredicateRegistry
 from rsg.core.units import Dimension
 from rsg.core.worldview import WorldView
+from rsg.motor.physics import LAVA_LIGHT_REFUTE_RANGE, pixel_lava_refuted
 
 from . import signals as S
 from .policy import GatePolicy, confident_value, danger_value, payload, verified_value
@@ -503,15 +504,24 @@ def near_edge(view: WorldView, args: Mapping[str, Any]) -> bool | None:
     return _presence(_hazards(view), _floor(args), danger)
 
 
+def _lava_refuted(view: WorldView) -> Callable[[Any], bool]:
+    """Whether a hazard item is a pixel LAVA sighting the F3 block light rules out (:mod:`rsg.motor.physics`, the
+    rule the alarm, the sentinel and the walker apply): within ``LAVA_LIGHT_REFUTE_RANGE`` and a known distance only;
+    UNKNOWN hazards, lava detections and non-pixel readings are never refuted (DECISIONS 2026-10-08 [cleanup] B-4)."""
+    refuted = pixel_lava_refuted(view, danger_value(view.f3), LAVA_LIGHT_REFUTE_RANGE)
+    return lambda h: refuted and h.kind is HazardKind.LAVA and h.distance_est is not None and h.distance_est <= LAVA_LIGHT_REFUTE_RANGE
+
+
 def lava_behind(view: WorldView, args: Mapping[str, Any]) -> bool | None:
     """Lava within the lava margin that is not verifiably in front of the crosshair."""
     margin = float(args.get("lava_margin_blocks", _DEFAULT_RISK.lava_avoid_margin_blocks))
     front = float(args.get("front_half_angle_deg", GatePolicy().lava_front_half_angle_deg))
+    refuted = _lava_refuted(view)
 
     def danger(h: Any) -> bool:
         if not isinstance(h, HazardObservation) or h.kind not in (HazardKind.LAVA, HazardKind.UNKNOWN):
             return False
-        if not _within(h.distance_est, margin):
+        if not _within(h.distance_est, margin) or refuted(h):
             return False
         in_front = h.yaw_offset_deg is not None and abs(h.yaw_offset_deg) < front
         return not in_front
@@ -552,9 +562,10 @@ def fire_res_held_not_active(view: WorldView, args: Mapping[str, Any]) -> bool |
 def lava_within_reach(view: WorldView, args: Mapping[str, Any]) -> bool | None:
     """Lava (or an unclassified hazard) within block-placement reach."""
     reach = float(args["reach_blocks"])
+    refuted = _lava_refuted(view)
 
     def danger(h: Any) -> bool:
-        return isinstance(h, HazardObservation) and h.kind in (HazardKind.LAVA, HazardKind.UNKNOWN) and _within(h.distance_est, reach)
+        return isinstance(h, HazardObservation) and h.kind in (HazardKind.LAVA, HazardKind.UNKNOWN) and _within(h.distance_est, reach) and not refuted(h)
 
     if _detections_show(view, lambda d: _is_cls(d, S.CLS_HAZARD_LAVA) and _within(d.distance_est, reach)):
         return True

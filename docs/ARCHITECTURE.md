@@ -11,7 +11,7 @@ Sources (read both in full before changing anything here):
 
 ---
 
-## 0. The system as built (2026-10-07, after the first overnight program)
+## 0. The system as built (2026-10-07, after the first overnight program; refreshed 2026-10-08 by the aligned-priorities cleanup)
 
 Sections 1-18 are the design contract and still hold. This section is the as-built map: what runs, what is on by default, what sits behind a flag and why, and how a flagged part gets adopted. When this section and a later one disagree about *what exists*, this section is the current truth; when they disagree about *rules* (ruleset, boundary, authority), the later section wins.
 
@@ -31,15 +31,24 @@ Rules the overnight tracks followed and every new part must follow: a new compon
 
 ### 0.2 Decision policies (all plug into the same seam)
 
+The aligned direction (2026-10-07 18:55): **one central controller, advised, never overridden.** Direct v2 is that
+controller once a live A/B adopts it; the Commander is the alternative policy and today's CLI default; the coded
+scheduler is the fallback (and the safety screen); `llm` is a comparison arm. With `commander.control: advisory` every
+guard, gate, reflex, alarm and critic becomes an advisory the model sees; only the flagged class C interlocks and the
+infrastructure limits (operator pause, kill switch, ruleset boundary, budgets) act on their own (0.4,
+docs/ADVISORY_CONTROL.md). Code owns facts and structure (objective tree, goal graph, progression ladder, landmarks,
+spatial memory, skill record); the model steers through checked edits.
+
 | `--arbiter` | What decides | Code | Status | Live evidence (2026-10-07) |
 |---|---|---|---|---|
-| `commander` | Claude writes 1-5 step verified programs (Sonnet routine, Opus escalation, Haiku glances, Sonnet critic); code compiles each step to skills with budgets, guards and perception-checked postconditions | `rsg/commander/` (docs/COMMANDER.md) | **Program default** for live experiments (DECISIONS 05:00, 06:02) | S1 0/5 scored (N2-N5, C2), S1b 0/3 (I1-I3), S2 0/5 (P2-P6), FULL F1: log 30 / table 107 / wpick 124 / cobble 169 s, then blocked by the icon-vocabulary defect |
+| `direct2` | One persistent conversation per attempt (Opus 5.5 since 22:35), rotated in chapters; 1-4 exact primitive or skill actions per turn, measured EFFECTS fed back; the objective TREE or NEXT block in the packet | `rsg/commander/direct2*.py` (docs/DIRECT_V2.md); `granularity: direct2` | **The intended central controller**, pending its live A/B (DECISIONS 17:40, 19:20 [direct2]; offline sequence replay 19:00) | none counted yet (live runs paused 19:23) |
+| `commander` | Claude writes 1-5 step verified programs (Sonnet routine, Opus escalation, Haiku glances, Sonnet critic); code compiles each step to skills with budgets, guards and perception-checked postconditions | `rsg/commander/` (docs/COMMANDER.md) | **CLI default** of `rsg.live run` / `rsg segment run` (DECISIONS 2026-10-08 00:50 [cleanup]); the alternative policy | S1 0/5 scored (N2-N5, C2), S1b 0/3 (I1-I3), S2 0/5 (P2-P6), FULL F1: log 30 / table 107 / wpick 124 / cobble 169 s, then blocked by the icon-vocabulary defect |
 | `direct` | Hybrid per-step policy: Claude chooses 1-3 actions per call, each an exact primitive or any Commander skill action; Opus at start / stuck / damage / every 15 decisions | `rsg/commander/direct*.py` (docs/DIRECT.md); `CommanderConfig.granularity="step"` | **Equal-standing candidate** (A/B undecided, n = 1 per arm) | S1 D1 0 logs; S1b D2 deepest descent (49 b); FULL F2: the night's only stone pickaxe (spick 915 s) |
-| `llm` | Legacy Claude top level: Opus strategist (`Directive`) + Sonnet skill picker over the gated OptionSet + vision spotter | `rsg/arbiter/llm_arbiter.py`, `rsg/strategist/`, `rsg/vision_advisor/` | **CLI default** of `rsg.live` / `models.arbiter` (not used live tonight; see DEBT P1 "default mismatch") | 2026-10-06 S1 runs only |
+| `llm` | Legacy Claude top level: Opus strategist (`Directive`) + Sonnet skill picker over the gated OptionSet + vision spotter | `rsg/arbiter/llm_arbiter.py`, `rsg/strategist/` | **Comparison arm** (`--arbiter llm`; `models.arbiter` default for `rsg run`, core is frozen); kept, not extended (CLEANUP_PLAN D-2) | 2026-10-06 S1 runs only |
 | `coded` | `CodedScheduler`: the safety screen every policy runs first, the fallback on model error / usage limit / circuit breaker, and the comparison arm | `rsg/arbiter/coded.py` | Always present (fallback) | Takes over in Direct after 6 no-effect decisions or 3 failures of one skill |
 | `random`, `jev`, `openjev`, `decision_model` | Ablation arm; learned arbiters at the arbiter slot (RC-S11) | `rsg/arbiter/` | Parked (need endpoints/keys) | none |
 
-Commander and Direct share `PacketBuilder`, `CommanderMemory`, `RoleClients`, `ModelCaller`, `CommanderMeter`, `StepCompiler`, the failure index and the call log; `DirectPlanner` subclasses `CommanderPlanner` (coupling, DEBT P2). The legacy `llm` path shares only `rsg.llm` clients, `GameFrameKeeper` and the vision advisor with them.
+Commander, Direct and Direct v2 share `PacketBuilder` (the one packet: F3, HUD, clean inventory, SOUND, ADVISORIES, MEMORY, NEXT / TREE, SURROUNDINGS), `CommanderMemory`, `RoleClients`, `ModelCaller`, `CommanderMeter`, `StepCompiler`, the failure index and the call log; `Direct2Planner -> DirectPlanner -> CommanderPlanner` is inheritance (coupling, DEBT P2-2, CLEANUP_PLAN D-1). Every frame a model sees goes through `rsg/llm/images.py`. The legacy `llm` path shares only `rsg.llm` clients, `GameFrameKeeper` (`rsg/vision_advisor/frames.py`) and the vision advisor with them.
 
 ### 0.3 Component map (what is on by default)
 
@@ -54,7 +63,12 @@ Commander and Direct share `PacketBuilder`, `CommanderMemory`, `RoleClients`, `M
 | Memory | Spatial memory: compact MAP block, loop warnings, dead-end refusals | `rsg/worldmodel/spatial.py`, `rsg/commander/spatial_hook.py` | OFF | `--commander-config '{"spatial_memory": true}'` | replay-tuned on 135 attempts; no live A/B yet |
 | Memory | Coded long-horizon search (`search.target`) | `rsg/worldmodel/search_policy.py`, `rsg/commander/search_skill.py` | OFF | `spatial_memory` + `search_policy` | toy-world bench only |
 | Context | Progression context: NEXT block (milestone ladder, pace, how-to, rules, skill record), auto-landmarks, phase card trimmed to the milestone | `rsg/knowledge/data/progression.yaml`, `rsg/knowledge/progression.py`, `rsg/commander/progression.py` | OFF | `--commander-config '{"progression_context": true}'` | tests + SimBody only; needs the single-flag A/B (DECISIONS 2026-10-07 09:45) |
-| Decision | see 0.2 | | `llm` (CLI), `commander` (program) | `--arbiter` | |
+| Decision | see 0.2 | | `commander` (live CLIs), `llm` (`models.arbiter`, `rsg run`) | `--arbiter` | |
+| Decision | Advisory control (advisories instead of overrides; class C interlocks) | `rsg/commander/advisory.py` (docs/ADVISORY_CONTROL.md) | OFF (`guarded`) | `commander.control: advisory`, `advisory.interlocks` | pending the live A/B (DEBT A-1) |
+| Decision | Top-level model | `rsg/commander/config.py` | Opus 5.5 (escalation, Direct v2); Sonnet routine / per-step, Haiku glances | `--commander-config` (`escalation.model`, `direct2.model`) | DECISIONS 22:35 [models]; Fable 5.1 selectable per run |
+| Context | Objective tree (TREE block replaces NEXT; checked edit ops) | `rsg/knowledge/objective_tree.py`, `rsg/commander/tree_hook.py` (docs/OBJECTIVE_TREE.md) | OFF | `commander.objective_tree` | replay ties NEXT; pending A/B |
+| Context | SOUND block; clean INVENTORY (counts + hotbar map) | `rsg/commander/sound.py`, `packet.py` | OFF for commander / direct, ON in Direct v2 | `commander.sound_block`, `commander.clean_inventory` (`direct2.sound`, `direct2.clean_inventory`) | |
+| Evidence | Attempt video | `rsg/live/video.py` | ON | `live.video` | DECISIONS 09:30 |
 | Decision | Commander glances / critic | `rsg/commander/monitor.py`, `critic.py` | ON in commander, OFF in direct | `--commander-config` | |
 | Skills | overworld / portal / nether / endgame / survival skills; `commander.*` macros; `direct.prims` | `rsg/skills`, `rsg/commander/macros.py`, `direct_skill.py` | ON | | |
 | Skills | Precise eye (exact yaw ledger + sub-pixel eye, 2 throws 30 b apart) | `rsg/calculators/{yaw_ledger,eye_subpixel,precise_eye}.py`, `rsg/skills/endgame/precise_eye.py` | OFF | `EndgameConfig.precise_eye` (no live switch yet, DEBT P2); needs sensitivity 0.058765005 (core profile) | 100% right chunk in sim vs 82.5% |
@@ -65,15 +79,25 @@ Commander and Direct share `PacketBuilder`, `CommanderMemory`, `RoleClients`, `M
 | Across | Gates, body lock, InputPolicy, PauseController | `rsg/gates`, `rsg/core` | ON | | |
 | Research | VPT / STEVE-1 learned task skills; ROCKET-3 + SAM pointing controller | `rsg/policy_vpt`, `rsg/policy_rocket` | OFF, offline only | | Track B experiments; never run in a live attempt |
 
+**Where each switch lives (one home per kind; DEBT P2-1 tracks the two exceptions):**
+
+| Kind | One home | How to set it per run | Default rule |
+|---|---|---|---|
+| Policy | `--arbiter` of `rsg.live run` / `rsg segment run` / `rsg segment ab --arms` | the flag | `commander` |
+| Commander / Direct / Direct v2 / advisory knobs and flags | `CommanderConfig` (`rsg/commander/config.py`) | `--commander-config JSON`; env `RSG__COMMANDER__<FIELD>` for every OFF-by-default bool flag and string setting (derived from the fields), `RSG__COMMANDER__JSON` for nested ones | every bool flag OFF except `ON_BY_DEFAULT` (pinned by `tests/commander/test_config_flags.py`) |
+| Runner stack, perception, motor, supervisor, models, paths | `Settings` (`rsg/core/config.py`, frozen core) | `rsg.yaml` / `RSG__<SECTION>__<KEY>` env | as documented in `rsg.example.yaml` |
+| Danger sentinel | env `RSG_SENTINEL=1` (exception 1) | the env var | OFF |
+| Endgame skill flags (`precise_eye`, `precise_f3c`, `ballistics_v2`) | `EndgameConfig` via `SkillContext.extras["endgame_config"]` (exception 2: no live switch) | tests only | OFF |
+
 ### 0.4 Who acts on danger and on loops (overlaps are deliberate, owners are fixed)
 
 | Signal | First responder | Then | Notes |
 |---|---|---|---|
 | Alarm (fall, lava, fire, hit, mobs, low air ...) | `Executive._alarms`: pause tier pauses, cancels the skill, offers the reflex to the policy; realtime runs the reflex | with `RSG_SENTINEL=1` the sentinel answers its alarm kinds first (coded first aid) and posts one `DANGER` line | one watchdog (`rsg/supervisor/alarms.py`); the sentinel reuses its hits |
-| Lava / drop in a movement path | motor `walk_to` (`motor.lava_ahead`, hazard memory) | Direct's `hazard_gate` for `move` primitives; Commander glance abort (advisory) | three checks at three granularities; no second detector |
+| Lava / drop in a movement path | motor `walk_to` (`motor.lava_ahead`, hazard memory) | Direct's `hazard_gate` for `move` primitives; Commander glance abort (advisory) | three checks at three granularities; no second detector. One lava fact rule: a pixel sighting within 2.5 b with F3 block light <= 4 is refuted by the alarm, the sentinel, the walker and (since 2026-10-08 B-4) the gates (`rsg/motor/physics.py`) |
 | Damage | `rsg/supervisor/threats.py` (explained vs threat) | Direct releases keys on any loss; next decision is Opus | |
 | No progress / loops | supervisor stall (phase `stall_seconds`) and loop (same call fails K = 3) | Commander IGT watchdog (120 s) and count-mode step guard (20 s); Direct no-effect streak (3 -> Opus, 6 -> coded); spatial `stuck_area` / `oscillating` (flag) | four detectors measure different things (time, failures, decisions, space); thresholds untuned on live data (DEBT P2) |
-| Operator | body lock OPERATOR lease, operator pause | everything stands down | `_ensure_running` in reflex paths lacks the operator-pause check (DEBT P1) |
+| Operator | body lock OPERATOR lease, operator pause | everything stands down | the realtime-tier reflex paths cannot lift an operator stop: there is no PauseController pause in the realtime tier, and a REFLEX lease cannot preempt the OPERATOR lease (DEBT P1-3, closed 2026-10-08) |
 
 With `commander.control: advisory` (flag, OFF by default; built 2026-10-07 19:40, docs/ADVISORY_CONTROL.md) these
 responders report to the commanding model instead of acting over it:
@@ -83,11 +107,23 @@ responders report to the commanding model instead of acting over it:
 * **What still acts:** three flagged class C interlocks (drowning, lava, a confirmed fall) and the infrastructure
   limits.
 
-docs/SYSTEM_DESIGN.md is the short whole-system overview.
+docs/SYSTEM_DESIGN.md is the short whole-system overview (docs/SYSTEM_OVERVIEW.md the plain-language one).
+
+**Fact sources per hazard (one reading each; each consumer keeps its own threshold and its own act-path):**
+
+| Hazard | The fact | Read by | Act-paths (guarded) |
+|---|---|---|---|
+| Lava | `WorldView.hazards` (+ F3 targeted fluid, F3 block light via `rsg.motor.physics`) | alarm `_hazard`, sentinel `lava_signals`, gates `lava_behind` / `lava_within_reach`, motor `lava_near` / walk checks, skills' `lava_near` | alarm reflex, sentinel first aid, gate removal, motor refusal |
+| Low health / damage | `WorldView.hud.health` | alarms `low_health` / `health_drop` / `hit_taken`, INV-E, sentinel LOW_HEALTH, gate risk penalty (`view.health`), StepWatch `health_below` | reflexes, forced eat, sentinel first aid |
+| Falls | F3 y over time + `rsg.motor.physics` (`fall_is_harmless`, `max_fall_drop`) | alarm `falling`, sentinel, motor drop rules | alarm reflex, sentinel clutch, motor refusal |
+| No progress | IGT / steps / position since the last effect (each detector measures its own) | supervisor stall (phase `stall_seconds`, IGT) and loop (same call fails K = 3), Commander IGT watchdog (120 s) and 20 s count guard, Direct no-effect streak (3 -> Opus, 6 -> coded), StepWatch `no_progress`, `motor.no_progress`, spatial `stuck_area` / `oscillating` | replan, Opus escalation, coded takeover, skill abort |
+
+Thresholds stay per detector until scoreboard data exists (CLEANUP_PLAN D-4); which act-paths can go is the advisory A/B's
+outcome (D-3).
 
 ### 0.5 What tonight showed (why the next work is below the policy)
 
-No stage passed: S1 0 of 6 scored (N2-N5, C2 Commander; D1 Direct), S1b 0 of 4 (I1-I3 Commander; D2 Direct), S2 0 of 5 (P2-P6 Commander), FULL_to_nether 0 of 2 (F1 Commander, F2 Direct). Every arm was bounded by defects below the decision policy, each now fixed or filed: the one-step-late facing read in `look_to` (fixed 03:10), lava measured to a raised plane (fixed 05:18/05:43), stone variants outside the icon vocabulary (fixed 06:34), and one UNKNOWN slot failing every craft (open, DEBT P0). With n = 1 per arm the policy A/B could not separate Commander from Direct (DECISIONS 05:00, 07:15). The furthest from-spawn progress is F2 (Direct): stone pickaxe at IGT 915 s; the fastest early game is F1 (Commander): cobblestone at 169 s. The offline suite is also red: 40 failing tests, led by a portal set-piece regression in the S2 skill and the core import-boundary test (DEBT P0-2, P1-1). A track is done only when the full suite is green or every red test is in DEBT.
+No stage passed: S1 0 of 6 scored (N2-N5, C2 Commander; D1 Direct), S1b 0 of 4 (I1-I3 Commander; D2 Direct), S2 0 of 5 (P2-P6 Commander), FULL_to_nether 0 of 2 (F1 Commander, F2 Direct). Every arm was bounded by defects below the decision policy, each now fixed or filed: the one-step-late facing read in `look_to` (fixed 03:10), lava measured to a raised plane (fixed 05:18/05:43), stone variants outside the icon vocabulary (fixed 06:34), and one UNKNOWN slot failing every craft (open, DEBT P0). With n = 1 per arm the policy A/B could not separate Commander from Direct (DECISIONS 05:00, 07:15). The furthest from-spawn progress is F2 (Direct): stone pickaxe at IGT 915 s; the fastest early game is F1 (Commander): cobblestone at 169 s. The offline suite was red that night (40 failing tests); since 10:05 [suite] and cleanup wave A1 it is green: 0 failed, the seven deterministic set-piece sims that still fail are strict `xfail` with their cause (DEBT P3-4), and the load-sensitive sim campaign is `run_alone`. The gate's counts per wave are in docs/CLEANUP_GATE.md; `python scripts/gate_lanes.py --out DIR` runs it. A track is done only when the full suite is green or every red test is in DEBT.
 
 ### 0.6 How a part is judged (the stage scoreboard)
 

@@ -466,7 +466,7 @@ def test_track_b_policy_is_built_from_config_and_fails_closed(tmp_path):
 
 def test_the_llm_picker_is_wired_to_the_frame_keeper_the_spotter_and_the_shared_latch():
     from rsg.arbiter.testing import FakeLlmProvider
-    from rsg.arbiter.vision_input import GameFrameKeeper
+    from rsg.vision_advisor.frames import GameFrameKeeper
     from rsg.llm.limits import UsageLimitLatch
     from rsg.runner.stack import StackConfig, build_upper_stack
 

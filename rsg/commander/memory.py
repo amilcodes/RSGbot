@@ -267,9 +267,6 @@ class CommanderMemory:
                 return e
         return None
 
-    def count_for(self, skill: str, cell: str) -> int:
-        return max((e.count for k, e in self.failures.items() if k[0] == skill and k[2] == cell and k[1] != "perception"), default=0)
-
     def avoid_lines(self, limit: int = 6) -> list[str]:
         rows = sorted(((k, e) for k, e in self.failures.items() if e.count > 0), key=lambda t: -t[1].last_igt_s)[:limit]
         return [f"AVOID {k[0]} at {k[2]}: {k[1]} x{e.count} (last: {quote(e.last_reason, 80)})" for k, e in rows]

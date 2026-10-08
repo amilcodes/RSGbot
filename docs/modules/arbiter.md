@@ -301,8 +301,8 @@ Every reviewer finding was accepted and fixed; none was rejected.
 coded scheduler screens first (forced and safety picks), is the reference pick shown to the model
 and decides on any model error, timeout or usage limit.
 
-* **Grounded in the screen** (`vision_input.py`): `GameFrameKeeper` (a perception-pump check the
-  runner installs) keeps the newest in-game frame, never a pause or GUI screen; `LlmArbiter` attaches
+* **Grounded in the screen** (`vision_input.py`): `GameFrameKeeper` (`rsg/vision_advisor/frames.py`, a
+  perception-pump check the runner installs for every policy) keeps the newest in-game frame, never a pause or GUI screen; `LlmArbiter` attaches
   it, downscaled to `vision.frame_width` (`encode_frame`, JPEG by default), as `LlmRequest.images[0]`
   (after the cached prefix) and adds a SCREEN block with the vision spotter's latest targets
   (`targets_text`, from `context_extras["vision_spotter"].latest_targets()`). Frames older than

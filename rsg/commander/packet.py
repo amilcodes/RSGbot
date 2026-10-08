@@ -237,7 +237,7 @@ class PacketBuilder:
 
     # -- spots and marks ----------------------------------------------------------------------------------------
     def update_spots(self, memory: CommanderMemory, view: Any, geom: FrameGeometry | None) -> None:
-        from rsg.arbiter.vision_input import _get, spotter_targets
+        from rsg.vision_advisor.types import spotter_targets, target_field
 
         igt = view.clock.igt_ticks / TICKS_PER_SECOND
         ts = spotter_targets(self.ctx.spotter())
@@ -245,20 +245,20 @@ class PacketBuilder:
             return
         memory.spots.clear()
         for i, t in enumerate(ts[:6]):
-            yaw = _get(t, "world_yaw", "yaw")
-            pitch = _get(t, "world_pitch", "pitch")
-            sx, sy = _get(t, "x", "sx"), _get(t, "y", "sy")
+            yaw = target_field(t, "world_yaw", "yaw")
+            pitch = target_field(t, "world_pitch", "pitch")
+            sx, sy = target_field(t, "x", "sx"), target_field(t, "y", "sy")
             if yaw is None and geom is not None and sx is not None and sy is not None:
                 u = float(sx) * geom.width if float(sx) <= 1.0 else float(sx)
                 v = float(sy) * geom.height if float(sy) <= 1.0 else float(sy)
                 yaw, pitch = geom.angles(u, v)
-            dist = _get(t, "distance")
-            raw = str(_get(t, "label", "kind", "cls", "name") or "target")
+            dist = target_field(t, "distance")
+            raw = str(target_field(t, "label", "kind", "cls", "name") or "target")
             m = _LOOK_RE.search(raw)
             if yaw is None and m is not None:  # older spotter rows carry the look direction only in the label
                 yaw, pitch = float(m.group(1)), float(m.group(2))
             label = _LOOK_RE.sub("", raw).strip()[:40]
-            memory.spots[f"t{i}"] = Spot(f"t{i}", label, None if yaw is None else float(yaw), None if pitch is None else float(pitch), None if dist is None else float(dist), float(_get(t, "confidence") or 0.0), igt)
+            memory.spots[f"t{i}"] = Spot(f"t{i}", label, None if yaw is None else float(yaw), None if pitch is None else float(pitch), None if dist is None else float(dist), float(target_field(t, "confidence") or 0.0), igt)
 
     def _marks(self, view: Any, src_w: int, src_h: int, w: int, h: int) -> dict[str, tuple[float, float, float | None]]:
         out: dict[str, tuple[float, float, float | None]] = {}

@@ -2,55 +2,56 @@
 
 Debt added knowingly, with the reason and the way out. Each track appends its own entries.
 
-## Priority index (architecture steward, 2026-10-07 07:45)
+## Priority index (refreshed 2026-10-08 [cleanup]; replaces the steward's 07:45 index)
 
-Ranked by how much each item blocks the next measurable progress (the S1 -> FULL_to_nether milestone timeline, docs/ARCHITECTURE.md 0.6). The detailed entries below are the per-track log and stay as written; each row names its entry. "Owner" is the track whose files the fix lands in. Status is as of 07:45; nothing here is fixed by the steward unless it says so.
+Only what is still open, ranked by how much it blocks the next measurable progress (the S1 -> FULL_to_nether milestone
+timeline, docs/ARCHITECTURE.md 0.6). "Prio" names the aligned priority the item serves (1 one advised central
+controller, 2 code owns facts and structure, 3 exact fast execution, 4 one clean shared packet, 5 measured adoption,
+6 simplicity and low debt). The per-track entries below stay as written; each row names its entry. Closed rows of the
+07:45 index are listed after the tables.
 
-**P0: blocks the next from-spawn milestone (fix before any more policy A/B attempts)**
+**Open: blocks the next measured result**
 
-| # | Debt | Owner | Entry below | Way out (short) |
-|---|---|---|---|---|
-| P0-1 | One UNKNOWN inventory slot makes `count_in` return None, so every craft fails `motor.screen_unreadable` (F1 lost ~900 s IGT; F2 lost 725-915 s to a worn wooden pickaxe reading UNKNOWN) | motor + perception | 06:34, 07:15, 11:40 | **Fixed 11:40 (DECISIONS 11:40 [slots]):** craft / smelt set an unreadable slot aside, name it and proceed when the inputs are certainly present; F2's cause was the spent (black-only) durability bar, fixed; 94 pickups added; `rsg.perception.hud.icon_bench` (real frames 236/251, 0 wrong). Left: entry 11:40 below |
-| P0-2 | **The full suite is red: 40 distinct failing tests**, mostly not caused by tonight's flagged work. Tracks ran only their own suites. Largest clusters: (a) 19 portal set-piece sims fail `portal.prepare_pool` with `motor.refused_underfoot` (the scaffold `clear` targets a block under the player's hitbox edge after the walk); (b) `test_threat_sweep::test_pause_tier_with_perception_lag`: magma_cube_lava 0/10 (`survival.plug_failed ... motor.no_progress` near lava); (c) nether bunker / barter / warped-forest and endgame crystal / perched-dragon sims; (d) 14 real validation overlays written to `data/validation_results/` on 10-06 changed shipped fact values (`stronghold.portal_room_never_within` 2 vs 5, `fire_resistance.blocks_blaze_fireball`), so fact tests and `test_shipped_overlay_directory_is_clean` fail | motor (a, b: movement / hazard-memory changes of 10-06 21:00-23:00 are the first suspects; tonight's `look_to` stale-read guard was ruled out for (b)), nether / endgame skills (c), validation owner (d) | steward entry 08:05 | bisect (a) and (b) against `rsg/motor/{move,gait,hazards}.py`; decide (d): review the overlays (V02 shows equal HP in both arms) and either keep them and update the tests, or move them out of the shipped directory |
-| P0-3 | Policy A/B is n = 1 per arm and masked by shared lower-layer defects; no arm can be preferred yet | live | DECISIONS 05:00, 07:15 | after P0-1 and P0-2 (a): S1 with arms alternated, >= 3 per arm, scored with `python -m rsg.live.timeline` |
+| # | Debt | Prio | Owner | Entry | Way out |
+|---|---|---|---|---|---|
+| A-1 | No live A/B has been counted: Commander vs Direct vs Direct v2 (DECISIONS 16:20 [ab], 19:20 [direct2]) and advisory vs guarded (19:40 [advisory]) are built and replayed offline only; live runs paused by the user since 19:23 | 5, 1 | live | 16:20 [ab], 19:40 [advisory] | the A/B commands in docs/ADVISORY_CONTROL.md section 6 on both instances; then decide D-7 (default `direct2`) and D-3 (act-path deletion) |
+| P1-5 | The packet does not say a screen is open when skills fail `perception_unknown`; GUI primitives other than `read_full_inventory` unaudited for cancellation | 4, 3 | commander packet, motor | 04:25 [live] | SCREEN line in the packet; audit the GUI primitives' `finally` paths |
+| P1-7 | S2 portal blockers: `find_lava` budget inside short steps; motor lava memory never corrected by a later verified reading; `find_lava` cell count | 3, 2 | commander compile, motor, portal skills | 05:43 [live] | time-sliced `find_lava` (advisory slices); verified-reading correction in `rsg/motor/hazards.py` |
+| P1-8 | S1b descent throughput (~15 s IGT per stair step), cave openings stop the staircase (partly fixed 14:00) | 3 | motor, overworld skills | 14:00 [bugs] | live check of the aim-freeze bench; cave-opening handling |
+| P1-9 | The first blind `survival.threat_response` (no mob class) still runs to its 120 s timeout (partly fixed 14:00) | 3, 1 | survival | 14:00 [bugs] | D-5 (time-sliced skills returning status) |
+| P1-10 | `commander.survey` frames reach no model (`contact_sheet` has no caller) | 4 | commander | 07:45 [steward] | wire it into the packet or delete the store |
 
-**P1: costs minutes in most attempts, or is a correctness / safety hole**
+**Open: structure and measurement debt**
 
-| # | Debt | Owner | Entry below | Status |
-|---|---|---|---|---|
-| P1-1 | Core import-boundary test is red since ~02:00 (and `tests/practice/test_boundary.py` since 02:45: `rsg/training/hazard_collect.py` imports `rsg.practice`): `rsg.calculators.{eye_subpixel,precise_eye}` import `rsg.perception.detector.camera`, and `rsg.worldmodel.search_bench` imports `rsg.skills.nether.geometry` (`tests/core/test_import_boundaries.py::test_dependency_direction`) | advantages, memory, detector | steward entry (this file, 07:45) |
-| P1-2 | Default mismatch: `rsg.live run` and `models.arbiter` default to the legacy `llm` policy; the experiment default is `commander`; live runs only work as intended because operators pass `--arbiter` | core / live (user decision) | steward entry |
-| P1-3 | Reflex paths `_run_reflex` / `_run_skill_reflex` call `_ensure_running` without the operator-pause check; `PauseController.reason` is private | supervisor, core | sentinel 02:50 |
-| P1-4 | `survival.eat` offered with no food (5x in D1); each failure feeds the "failed 3x" loop replan | supervisor (INV-E offer) | live 04:25 | **Fixed 14:00 (DECISIONS 14:00 [bugs]):** `survival.eat` fails `survival.no_food` first; the coded `hungry` rule skips eat with no food held. Left: entry 14:00 below |
-| P1-5 | The packet does not say a screen is open when skills fail `perception_unknown` (C1 looped ~2 min); GUI primitives other than `read_full_inventory` unaudited for the cancellation path | commander packet, motor | live 04:25 |
-| P1-6 | F3 OCR fails on snow (white on white): "dimension unknown" on the v1 snowy-peak spawn | perception | live 04:25 | **Fixed 14:00 (DECISIONS 14:00 [bugs]):** whole-band outside test (`_BandOut`); real-scenery bench 796 -> 835 of 840 fully read, 0 wrong |
-| P1-7 | S2 portal blockers: `find_lava` IGT budget inside 20-40 s Commander steps; motor lava memory never corrected by a later verified reading; `find_lava` cell count | commander compile, motor, portal skills | perception 05:43, requests.md 05:55 |
-| P1-8 | S1b descent throughput (~15 s IGT per stair step), cave openings stop the staircase, flooded-channel traps | motor, overworld skills | requests.md 03:30, DECISIONS 03:10 | **Partly fixed 14:00 (DECISIONS 14:00 [bugs]):** the staircase stops and turns on water; stops keep their aim diagnostics; aim-freeze benched offline (30-45% of a step's sim IGT), needs a live check. Throughput and cave openings remain |
-| P1-9 | `survival.threat_response` with no mob class runs to its 120 s timeout | survival | live 03:10 (filed under [detector]) | **Partly fixed 14:00 (DECISIONS 14:00 [bugs]):** a re-offered bare hit (T3s) ends at once; the first blind response is unchanged (entry 14:00 below) |
-| P1-10 | Opus plans `spawn_survey` at every spawn though it cannot succeed without detector weights; and the `commander.survey` frames reach no model (`contact_sheet` has no caller, and the store is written to a dict the executive copied) | commander / overworld skills | live S1 night; memory 02:15 "found in passing"; steward entry | **Fixed 14:00 for the survey (DECISIONS 14:00 [bugs]):** the packet names unavailable ops and the planner skips them; the `commander.survey` frames part is open |
+| # | Debt | Prio | Owner | Entry | Way out |
+|---|---|---|---|---|---|
+| P2-1 | Endgame flags (`precise_eye`, `precise_f3c`, `ballistics_v2`) are unreachable live (`SkillContext.extras["endgame_config"]` is never set); env `RSG_SENTINEL` is a second flag mechanism. Commander flags have one home since B-3 (`RSG__COMMANDER__<FIELD>` derived from the fields) | 5, 6 | core / live | 07:45 [steward]; 2026-10-08 [cleanup] | CLEANUP_PLAN D-6: one `--skills-config` JSON; ARCHITECTURE 0.3 lists where each flag lives |
+| P2-2 | `Direct2Planner -> DirectPlanner -> CommanderPlanner` reach 11 private base members; three PacketBuilders built | 6, 4 | commander | direct 02:30 | CLEANUP_PLAN D-1 (`PlannerCore` composition) once the A/B picks the default |
+| P2-3 | Six no-progress detectors with untuned thresholds (table in ARCHITECTURE 0.4) | 1, 5 | each owner | direct 02:30 | CLEANUP_PLAN D-4 from scoreboard data |
+| P2-5 | Hazard-gate coverage in Direct (drops rarely known from pixels); `click_slot` has no slot map; containers close across the pixel think pause | 3 | commander | direct 01:45 / 02:30 | |
+| P2-6 | Sentinel: water clutch flaky by tick phase, no "place a block" lava first aid, held alarms not re-dispatched, dragon-phase low-health row | 1 | motor, supervisor | sentinel 02:50 | |
+| P2-7 | Perception: lava region treated as one surface; 1-block verified-cell margin | 2 | perception | 05:18 / 05:43 [live] | |
+| P2-8 | Spatial memory / search assumptions (sight radii, P(village), region resolution) | 2 | memory | memory 01:40 / 02:15 | |
+| C-1 | Legacy strategist + LlmArbiter path kept as the `llm` comparison arm (quarantined in docstrings, not deleted) | 6 | arbiter, strategist, runner | 2026-10-08 [cleanup] | CLEANUP_PLAN D-2 (blast radius in that entry) |
+| C-2 | Skill-internal give-ups (`MotorAbort`, refusals, deadlines) are not time-sliced statuses | 3, 1 | skills | 19:40 [advisory] | CLEANUP_PLAN D-5 |
+| C-3 | Cleanup leftovers: angle helpers not formula-identical, two nether "fatal" sets, skills import `rsg.motor.primitives.*` directly | 6 | core, nether skills, motor | 23:50 and 2026-10-08 [cleanup] | see those entries |
 
-**P2: structure and measurement debt (does not block a milestone today)**
+**Open: later stages / Track B**
 
-| # | Debt | Entry below | Owner |
-|---|---|---|---|
-| P2-1 | Three flag mechanisms: env `RSG_SENTINEL`, `--commander-config` JSON, and `SkillContext.extras["endgame_config"]`, which nothing populates in live runs, so `precise_eye`, `precise_f3c` and `ballistics_v2` cannot be switched on live | steward entry | core / live |
-| P2-2 | `DirectPlanner` subclasses `CommanderPlanner` internals; the sentinel calls `Executive` internals | direct 01:45 / 02:30; sentinel 02:00 | commander, supervisor |
-| P2-3 | Four no-progress detectors (supervisor stall/loop, Commander IGT watchdog + 20 s count guard, Direct no-effect streak, spatial loop warnings) with thresholds untuned on live data | direct 02:30, memory 01:40, live S1 night | each owner; tune from the scoreboard |
-| P2-4 | Scoreboard and attempt tooling lived in the scratchpad (`night/timeline.py`, `sb.py`, `cmdr.py`, `record.py`, `stopcheck.py`); the 10-06 bring-up toolbox `live/ops/` (rig, prim, calib, game, launcher ...) is stale and partly duplicates `rsg.live` / `rsg.live.bench` | steward entry | live; **timeline moved into `rsg/live/timeline.py` (07:45); fixed 14:41 (DECISIONS 14:41 [tools]): oracle, probe, window, launcher, terminal, perc, inspect and scoreboard CLIs in the package, live output defaults to `../live`** |
-| P2-5 | Hazard-gate coverage in Direct (drops rarely known from pixels); `click_slot` has no slot map; containers close across the pixel body's think pause | direct 01:45 / 02:30 | commander |
-| P2-6 | Sentinel: water clutch flaky by tick phase, no "place a block" lava first aid, held non-sentinel alarms not re-dispatched, dragon-phase low-health row | sentinel 02:00 / 02:50 | motor, supervisor |
-| P2-7 | Perception: lava region treated as one surface; 1-block verified-cell margin (the `count_in` vocabulary item is closed by P0-1 at 11:40) | perception 05:18 / 05:43 | perception |
-| P2-8 | Spatial memory / search: sight radii, P(village), region resolution and phase candidates are assumptions | memory 01:40 / 02:15 | memory |
-
-**P3: needed only for later stages or for Track B**
-
-| # | Debt | Entry below |
+| # | Debt | Entry |
 |---|---|---|
-| P3-1 | Precise eye needs a lattice-sensitivity profile (core), sprite mirror and capture geometry measured live (V-A1 to V-A5); yaw float range unguarded without F3+C | advantages 02:00 |
-| P3-2 | Hazard detector has no real-frame model; TorchScript on Python 3.14 deprecated; practice collector untested live; summoned hazards are not natural scenes | detector 02:50 |
+| P3-1 | Precise eye needs a lattice-sensitivity profile (core), sprite mirror and capture geometry measured live | advantages 02:00 |
+| P3-2 | Hazard detector has no real-frame model; TorchScript on 3.14 deprecated; collector untested live | detector 02:50 |
 | P3-3 | Ballistics ignore blocks; pie-ray not wired or calibrated | advantages 02:00 |
-| P3-4 | Endgame sim reds (`test_end_crystals[3]`, `[8]`, `test_perched_dragon[3]`, one dragon stall in `tests/integration/test_sim_campaign.py`); the fact test is explained by P0-2 (d) | advantages 02:00, steward 08:05 |
-| P3-5 | S1b uses kit `night` + `/give` instead of a dedicated `s1_exit` kit (needs a mod rebuild) | live 03:10 |
+| P3-4 | Seven deterministic set-piece sims are strict `xfail` with their cause (endgame `test_end_crystals[3]`, `[8]`, `test_perched_dragon[3]`; nether `test_booth_barter_site[2]`, `test_spawner_bunker_site[1]`, `[5]`, `test_warped_forest_hunt_is_safe[1]`); the sim campaign is `run_alone` (load-sensitive) | 10:35 [suite]; 2026-10-08 [cleanup] |
+| P3-5 | S1b uses kit `night` + `/give` instead of an `s1_exit` kit (mod rebuild) | live 03:10 |
+
+**Closed since 07:45** (details in the entries): P0-1 one UNKNOWN slot blocks crafts (fixed 11:40 [slots]); P0-2 red
+suite (fixed 10:05 [suite]; 0 failed since cleanup A1, docs/CLEANUP_GATE.md); P0-3 n = 1 A/B (superseded by the parallel
+two-instance A/B, 16:30 [instances]; the count itself is A-1); P1-1 import boundaries (fixed 10:05); P1-2 default
+`--arbiter llm` (fixed 2026-10-08 00:50 [cleanup]: the live CLIs default to `commander`); P1-3 reflex paths and the
+operator pause (closed 2026-10-08 [cleanup]: not a defect, see that entry); P1-4 eat with no food (fixed 14:00); P1-6 F3
+OCR on snow (fixed 14:00); P2-4 ops tooling in the scratchpad (fixed 14:41 [tools]).
 
 ## Entries (per track, in the order written)
 
@@ -461,3 +462,43 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   `cell_gap` from `rsg.motor.reflexes.skills` (now in `rsg.motor.geometry`).
 - **`GameFrameKeeper` / `spotter_targets` / `_get` stay in `rsg.arbiter.vision_input` (A2-4 step 2).** The packet
   imports the private `_get`; moving them is part of B-2 with the direct2 encoder half.
+
+## 2026-10-08 01:45 [cleanup] Wave B: knowingly left (docs/CLEANUP_PLAN.md B; docs/CLEANUP_GATE.md "Wave B")
+- **P1-3 closed as not a defect.** `Executive._run_reflex` / `_run_skill_reflex` run only in the realtime tier, where
+  `PauseController.pause` raises (`RulesetViolation`) and `resume` is a no-op, so no PauseController operator pause can
+  exist for them to lift; the realtime operator stop is the OPERATOR body-lock lease, which a REFLEX lease cannot
+  preempt. A test written for the fix could not even set up the pause. What remains is core's: `PauseController` has
+  no public `reason` (the sentinel hook reads `_reason`); ask the core owner for the accessor.
+- **Legacy path deletion blast radius (CLEANUP_PLAN D-2), for when an arm passes a stage.** Modules:
+  `rsg/arbiter/{llm_arbiter,text_state,wire}.py` (+ the parked `jev`, `openjev`, `decision_model`, `random_arbiter`
+  if the ablation slots go too), `rsg/arbiter/vision_input.py` (`encode_frame`, `targets_text`; `GameFrameKeeper` and
+  the target readers moved to `rsg/vision_advisor` in B-2b), `rsg/strategist/*` (about 5,600 lines with the arbiter
+  modules). Callers to cut: `rsg/runner/stack.py` (the `is_llm_kind` branch and the strategist loop), `rsg/runner/
+  executive.py`, `rsg/runner/sim_campaign.py` (`scripted_llm` arm), `rsg/commander/simrun.py`, `rsg/core/{config,
+  registry,guards}.py` and `rsg/core/data/rejected_claims.yaml` (frozen core: its owner), `rsg/supervisor/supervisor.py`,
+  `rsg/calculators/tools.py`, `rsg/llm/{calllog,openai_client}.py`, `rsg/cli.py`, `rsg/live/{__main__,bench}.py`,
+  `rsg/__init__.py`. Tests: `tests/arbiter`, `tests/strategist` (its client tests cover `rsg.llm` and must move, not
+  go), `tests/integration/test_sim_campaign.py` (re-home on a commander scripted arm first), `tests/core/{test_config_
+  assets,test_guards,test_import_boundaries}.py`, `tests/eval/{test_process,test_verify_run}.py`, `tests/live/{test_
+  bench,test_segment_harness}.py`, `tests/runner/test_stack_parts.py`.
+- **B-10 not done (skills-facing motor surface).** Skills import 18 names from `rsg.motor.primitives.{blocks,move,aim,
+  gui}` in 40 lines (`CellState` x19, `probe_cell`, `aim_at_block`, `lava_near`, `assess_hazards`, `guard_use_target`,
+  `pie_slice`, `screen_size`, `vertical_fov` ...; two import whole modules to monkeypatch in tests). Re-exporting them
+  from `rsg.motor` would add a second import path for each without removing a dependency; the real step (skills go
+  through the `Motor` facade) is a design change for the motor owner.
+- **B-11 not done (sim-campaign flake).** A1-7 suspected the wall-clock respawn throttle (`executive.py` `_respawn`,
+  `deaths.respawn_retry_s` 2.0 s). The sim advances IGT per executive cycle (pull pump), and under load a cycle is
+  slower, so fewer ticks pass per throttled wall second: that weakens the hypothesis, and the flake has not reproduced
+  since (8/8 alone, twice in A1-7), so no executive change was made without evidence. Instead
+  the campaign tests carry `@pytest.mark.run_alone` and `scripts/gate_lanes.py` runs them with nothing else running.
+  Way out if it recurs: record the seed's stall trace (IGT ticks of the death screen vs executive cycles).
+- **B-5 scope.** One fact rule per hazard is in place at the reading level (ARCHITECTURE 0.4 table): lava via
+  `rsg.motor.physics` in all four layers (the gates since B-4), health from `WorldView.hud`, falls via
+  `rsg.motor.physics`. Not done: a computed-once `HazardFacts` / `Vitals` object (it would be a second mechanism next
+  to the WorldView readings; revisit only if the readings diverge), unifying the no-progress *signal* into the packet
+  (it changes guarded prompts, which must stay byte-identical for the advisory A/B), any threshold change (D-4).
+- **B-12 not done (calibration attic).** `calibration/` is shared data in main; moving records needs a re-derived
+  orphan list and the jar-gated suites run in main inside a merge window. Low value against the risk of moving a
+  record a loader still reads by glob; left for a quiet window with the calibration owner.
+- **Packet assembly across policies.** The packet is already one class (`PacketBuilder`) with one encoder; what differs
+  is the planners' inheritance chain (P2-2 / D-1), deferred until the A/B picks the default policy.

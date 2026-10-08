@@ -30,6 +30,9 @@ when a wave passes this gate. This file records the baseline and every wave's ga
     (`RSG__PATHS__CLIENT_JAR_PATH="$HOME/Library/Application Support/minecraft/versions/1.16.1/1.16.1.jar"`;
     read-only asset input, not game input). A wave that touches perception, bodies, calculators,
     knowledge, supervisor, worldmodel or skills_survival re-runs those directories with the jar set.
+- Since wave B one command runs all of the above: `python scripts/gate_lanes.py --out <dir> [--acceptance]` (lanes,
+  then the `run_alone`-marked tests alone, then the acceptance sweeps; writes `<dir>/summary.md` in the table form
+  below; keep `<dir>` under `../live/checks/cleanup_gate/`, not in a scratchpad).
 - Pass rule for a wave: no failure that is not in the baseline list below, and the sim end-to-end
   runs listed below still pass. No game input, no model calls (the conftest disables them).
 - Since wave A1 (HT-01) the 7 baseline failures are `xfail(strict=True)` with their diagnosed cause
@@ -318,3 +321,79 @@ Same procedure as A1 (4 lanes, then `tests/integration` alone, then the acceptan
   (in the 227) exercises the advisory hooks of all three policies. `python -m rsg commander sim --seed 1 --steps 120`,
   twice per mode: `step_limit`, 120 steps, 40 programs, 10 verified, 28 failed, tiers 37 / 6 / 62 / 12 / 1, igt 1045
   (the side-by-side run at `79569c1` before the wave: the same, igt 1045 / 1070). No behaviour change.
+
+
+### Wave B (2026-10-08 00:35-01:40, worktree at `b781a90`)
+
+Starting point: main after the wave-A2 merge (`8de80f4`; the advisory-control and Direct v2 work was already in it via
+the wave-1 snapshot; `[advisory] landed` 22:45, `[direct2]` review 19:20). Commits:
+
+| Commit | Item | What |
+| --- | --- | --- |
+| `6c4c9ce` | B-9 | one-wave aliases (`FrameGeometry`, the reflex-module geometry re-exports) and dead `STRUCTURAL` / `count_for` removed |
+| `90b9e05` | B-3 DL-05 | `RSG__COMMANDER__*` env names derived from the config fields (equal to the old hand list); flags-OFF test |
+| `c740eb5` | B-1 DL-01 | live CLIs default to `--arbiter commander` (DECISIONS 2026-10-08 00:50 [cleanup]) |
+| `135184c` | B-8 PK-5 | the objective tree expands over the run's goal graph (DECISIONS 01:00; flag OFF) |
+| `8013361` | B-2a DL-03 | one SKILLS line / image block / SOUND line in the direct2 trio (old vs new equal on 3000 records and 4 widths) |
+| `2f656ba` | B-2b DL-03 | `GameFrameKeeper` and the spotter-target readers move to `rsg/vision_advisor` |
+| `a17404a` | HT | `scripts/gate_lanes.py` lane runner; `run_alone` marker on the sim campaign |
+| `ff91e51` | B-4 SL-02 | the lava gates apply the F3 block-light refutation (DECISIONS 01:25) |
+| `c6760f4` | B-6 DL-02 | legacy picker / strategist marked as the comparison arm (docstrings) |
+| `b781a90` | B-7 + B-5 docs | DEBT index refreshed, DECISIONS index extended, ARCHITECTURE 0.2-0.5, LIVE_RULES pointer |
+
+Not done (DEBT 2026-10-08 01:45 [cleanup]): B-10, B-11, B-12, the computed-once hazard object of B-5; P1-3 closed as
+not a defect.
+
+#### Wave B gate (2026-10-08 01:13-01:37, every directory with the client jar)
+
+Run with the new runner: `python scripts/gate_lanes.py --out ../live/checks/cleanup_gate/waveB --lanes 3 --acceptance`
+(skills_nether in its own lane, three more lanes, then the `run_alone` tests with nothing else running, then the
+acceptance sweeps). Logs in `../live/checks/cleanup_gate/waveB/` (the session scratchpad was wiped at 01:11 by something
+outside this workflow, killing the first attempt: gate logs now live in the persistent live workspace). Load 4-6.
+`tests/integration` appears as two rows: its 22 ordinary tests in a lane, its 8 sim-campaign tests in `run_alone`.
+
+| run | passed | failed/error | skipped | xfailed | xpassed | deselected | wall | exit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| arbiter | 222 | 0 | 1 | 0 | 0 | 0 | 7s | 0 |
+| body_pixel | 348 | 0 | 1 | 0 | 0 | 0 | 44s | 0 |
+| body_sim | 332 | 0 | 0 | 0 | 0 | 0 | 131s | 0 |
+| body_state | 193 | 0 | 1 | 0 | 0 | 0 | 9s | 0 |
+| calculators | 248 | 0 | 0 | 0 | 0 | 0 | 50s | 0 |
+| commander | 232 | 0 | 0 | 0 | 0 | 0 | 86s | 0 |
+| core | 124 | 0 | 0 | 0 | 0 | 0 | 7s | 0 |
+| eval | 204 | 0 | 3 | 0 | 0 | 0 | 2s | 0 |
+| gates | 265 | 0 | 0 | 0 | 0 | 0 | 3s | 0 |
+| integration | 22 | 0 | 0 | 0 | 0 | 8 | 92s | 0 |
+| knowledge | 186 | 0 | 0 | 0 | 0 | 0 | 11s | 0 |
+| live | 202 | 0 | 0 | 0 | 0 | 0 | 73s | 0 |
+| motor | 290 | 0 | 0 | 0 | 0 | 0 | 99s | 0 |
+| perception_detector | 348 | 0 | 1 | 0 | 0 | 0 | 16s | 0 |
+| perception_hud_gui | 323 | 0 | 1 | 0 | 0 | 0 | 57s | 0 |
+| perception_overlay | 194 | 0 | 0 | 0 | 0 | 0 | 8s | 0 |
+| policy_rocket | 28 | 0 | 0 | 0 | 0 | 0 | 20s | 0 |
+| policy_vpt | 55 | 0 | 0 | 0 | 0 | 0 | 12s | 0 |
+| practice | 198 | 0 | 2 | 0 | 0 | 0 | 7s | 0 |
+| runner | 98 | 0 | 0 | 0 | 0 | 0 | 14s | 0 |
+| skills_endgame | 140 | 0 | 0 | 3 | 0 | 0 | 568s | 0 |
+| skills_nether | 138 | 0 | 0 | 9 | 1 | 9 | 647s | 0 |
+| skills_overworld | 182 | 0 | 0 | 0 | 0 | 0 | 394s | 0 |
+| skills_survival | 270 | 0 | 0 | 0 | 0 | 0 | 387s | 0 |
+| strategist | 206 | 0 | 0 | 0 | 0 | 0 | 7s | 0 |
+| supervisor | 320 | 0 | 0 | 0 | 0 | 0 | 23s | 0 |
+| training | 181 | 0 | 0 | 0 | 0 | 0 | 7s | 0 |
+| validation | 143 | 0 | 1 | 0 | 0 | 0 | 12s | 0 |
+| vision_advisor | 30 | 0 | 0 | 0 | 0 | 0 | 2s | 0 |
+| worldmodel | 179 | 0 | 0 | 0 | 0 | 0 | 10s | 0 |
+| acceptance | 0 | 0 | 0 | 8 | 1 | 5933 | 826s | 0 |
+| run_alone | 8 | 0 | 0 | 0 | 0 | 5934 | 74s | 0 |
+| **total** (without acceptance) | **5909** | **0** | 11 | 12 | 1 | 9 | | |
+
+- Against wave A2 (5902): **5909 passed** (+7 new tests: `test_config_flags.py` 3, the tree's run-graph test, the shared
+  SKILLS line, the two lava-light gate tests), **0 failed**; skips, xfails, xpasses and the default deselections
+  unchanged; acceptance sweeps unchanged (8 xfailed, 1 xpassed).
+- Sim end-to-end, both control modes (`RSG__COMMANDER__CONTROL=guarded|advisory`): `test_sim_e2e.py` + the two Direct runs
+  11 passed, the four Direct v2 runs 4 passed, in each mode. `python -m rsg commander sim --seed 1 --steps 120`, this branch
+  and main (`8de80f4`) side by side, each mode: `step_limit`, 120 steps, igt 1045, 40 programs, 10 verified, 28 failed,
+  tiers commander 37 / coded takeover 6 / screen 12 / gate_blocked 1 / coded rest (budget) 62 in all four runs. B-1 does
+  not touch this CLI (it changes `rsg.live run` / `rsg segment run` defaults only); B-4 and B-8 do not apply in the sim
+  (SIM-provenance hazards; tree flag OFF).

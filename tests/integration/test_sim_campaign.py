@@ -20,6 +20,9 @@ from rsg.runner.sim_campaign import CampaignConfig, render_report, run_campaign
 
 PHASES = [p.value for p in PhaseId]
 
+# flaky only when other test processes load the machine (DEBT 10:35 [suite], 2026-10-08 [cleanup] HT-03): the gate runs it alone
+pytestmark = pytest.mark.run_alone
+
 
 @pytest.fixture(scope="module")
 def campaign(tmp_path_factory):

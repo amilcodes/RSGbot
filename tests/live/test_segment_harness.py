@@ -360,7 +360,9 @@ def test_cli_defaults_put_claude_at_the_top_level() -> None:
     from rsg.live.__main__ import apply_model_flags, parser
 
     a = parser().parse_args(["run", "S1_wood_to_stone"])
-    assert a.arbiter == "llm" and a.knowledge is None and a.strategist_provider is None and a.vision is None
+    # the Commander is the CLI default (DECISIONS 2026-10-08 00:50 [cleanup]); llm stays a named comparison arm
+    assert a.arbiter == "commander" and parser().parse_args(["run", "S1_wood_to_stone", "--arbiter", "llm"]).arbiter == "llm"
+    assert a.knowledge is None and a.strategist_provider is None and a.vision is None
     s = apply_model_flags(Settings(), a)
     assert s.models.arbiter == "llm" and s.models.strategist_provider == "claude_code" and s.vision.enabled
     b = parser().parse_args(["run", "S1_wood_to_stone", "--arbiter", "coded", "--knowledge", "none", "--vision", "off", "--picker-model", "claude-opus-5-5", "--strategist-model", "claude-fable-5-1"])
@@ -370,6 +372,11 @@ def test_cli_defaults_put_claude_at_the_top_level() -> None:
     from rsg.live.director import DirectorOptions
 
     assert DirectorOptions(out_root=Path("x")).arbiter == "llm"
+    import inspect
+
+    from rsg.cli import segment_run
+
+    assert inspect.signature(segment_run).parameters["arbiter"].default.default == "commander"
 
 
 def test_reasoning_log_writes_model_calls_and_a_readable_decisions_md(tmp_path: Path) -> None:

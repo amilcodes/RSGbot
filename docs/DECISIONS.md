@@ -42,6 +42,45 @@ The entries below are the audit record and are not rewritten. This index groups 
 | 07:15 [live] | No architecture change from F1/F2; fix the unknown-slot defect before more from-spawn attempts |
 | 07:45 [steward] | End-of-night coherence review (below); the full suite is red (DEBT P0-2) |
 
+### Index continued: entries after 07:45 (added 2026-10-08 [cleanup])
+
+Same grouping. "Pending A/B" = built, OFF by default, adoption test not run live at n >= 3 (DEBT A-1).
+
+**Architecture choices (flagged, OFF by default unless marked)**
+
+| Entry | Decision | Flag | Status |
+|---|---|---|---|
+| 09:45, 10:10, 10:30 [progression], [review] | Progression context in the shared packet (NEXT block, ladder, auto-landmarks) | `commander.progression_context` | Pending A/B (replay: sensible tactics 46% -> 85%) |
+| 10:45, 11:25, 11:55, 12:10 [tree] | Objective tree: code owns the tree, the model steers it with checked ops | `commander.objective_tree` | Pending A/B (replay ties NEXT); 2026-10-08 01:00 [cleanup]: built on the run's goal graph |
+| 17:00, 17:40, 19:00, 19:20 [direct2], [direct2-replay] | Direct v2: one persistent conversation per attempt; the intended central controller | `--arbiter direct2` | Pending A/B; default once adopted (CLEANUP_PLAN D-7) |
+| 19:40, 21:50, 22:30, 22:35 [advisory], [advisory-replay], [advisory-replay-opus], [advisory-review] | Advisory control: guards / reflexes / critics report to the model; class C interlocks and class D infrastructure still act | `commander.control: advisory` (+ `advisory.interlocks`) | Pending A/B (offline replay: advice >= overrides, false-lava paralysis gone) |
+| 14:40 [models] -> 22:35 [models] | Top-level model: Fable 5.1 (14:40-22:35), then Opus 5.5 again (user request) | `commander.escalation`, `direct2.model` | **In force: Opus 5.5** |
+| 09:30 [video] | Every live attempt records `video.mp4`; raw frames pruned after 3 days | `live.video` | **ON** |
+| 2026-10-08 00:50 [cleanup] | Live CLIs default to `--arbiter commander`; `llm` is a named comparison arm | `--arbiter` | **In force** |
+
+**Fixes and tools (ON; each with a failing-then-passing test)**
+
+| Entry | Fix |
+|---|---|
+| 10:05 [suite] | Root causes of the red suite (portal step-off, threat sweep clocks, overlays are validated facts, boundaries) |
+| 11:40 [slots] | One unreadable slot never blocks crafting; worn tools and early pickups read; icon bench |
+| 14:00 [bugs] | Seven root-cause fixes from the night (eat with no food, F3 on snow, staircase on water, bare-hit threat response, survey skip ...) |
+| 14:41 [tools] | The live toolbox moves into the package; live output defaults to `../live` |
+| 16:20 [ab] | Frame size must match the profile; blocked partials count toward the loop; budget parity |
+| 16:30, 16:45 [instances] | Second practice instance, lean profile, parallel A/B runner; memory guard waives swap headroom when the disk can grow swap |
+| 17:25 [anchors] | Fresh-spawn segments start at audited spawn anchors with a per-attempt site restore |
+| 18:15, 18:45 [motor-fixes] | Leaf-blocked trees, instant sweeps, 3-5 block drops, harmless falls, lava false alarms (F3 block light) |
+| 19:25 [restart] | Motor restart smoke as a package tool (`python -m rsg.live.motor_smoke`) |
+| 21:47 [cleanup] | Nether enderman hunt without an axe ends FAILED `survival.no_weapon` (was a ValueError) |
+| 2026-10-08 01:25 [cleanup] | The lava gates apply the F3 block-light refutation the alarm / sentinel / walker apply |
+
+**Experiment management**
+
+| Entry | Decision |
+|---|---|
+| 16:20 [ab] | Day-1 S1 A/B: shared low-level fixes and budget parity before counted pairs |
+| 16:30 [instances] | A/B arms run concurrently, one per instance, swapping instances every round (`rsg segment ab`) |
+
 ## 2026-10-07 01:40 [memory] Spatial memory: compact MAP block + loop detector tuned on saved attempts (flag stays OFF)
 
 **Context.** `commander.spatial_memory` (rsg/worldmodel/spatial.py, rsg/commander/spatial_hook.py; default False) was built before the 01:05 direction in requests.md: the map lives in code, the per-decision MAP section must be <= ~120 tokens, the ASCII map only on a loop / stall flag or an explicit request, and long-horizon search must be a coded policy that needs chunk / sector coverage APIs. The old block was ~350 tokens on every packet (measured on the test fixture `busy_memory`) and carried the 21x21 ASCII map (~880 tokens) at every start, phase change, death and respawn. The loop detector had never been checked against real attempts.
@@ -1510,3 +1549,51 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   ~350 tokens, not 200 tokens.
 - **Tests:** `tests/commander/test_advisory.py` 22 passed (new: `test_arbiter_reports_a_class_d_coded_pick`,
   `test_subsystems_line_ages_the_sentinel_note_and_lets_it_expire`).
+
+## 2026-10-08 00:50 [cleanup] B-1: the live CLIs default to `--arbiter commander`; `llm` becomes a named comparison arm (DEBT P1-2)
+- **Context.** `python -m rsg.live run` and `rsg segment run` defaulted to `--arbiter llm`, the legacy strategist +
+  skill picker, while every live experiment since 2026-10-07 05:00 ran `commander`, `direct` or `direct2` and the
+  aligned priorities (one advised central controller = Direct v2; Commander the alternative; coded the fallback) do
+  not include the legacy path. Live runs worked only because operators pass `--arbiter` (DEBT P1-2, steward 07:45).
+- **Options.** (a) leave it; (b) `commander` now, `direct2` once the live A/B adopts it (steward 07:45 recommendation,
+  docs/CLEANUP_PLAN.md B-1); (c) `direct2` now (not yet adopted: priority 5).
+- **Choice.** (b). Changed: `rsg/live/__main__.py` (`--arbiter` default and help, choices reordered, docstring),
+  `rsg/cli.py segment run` (`--arbiter` default). `--arbiter llm` still works (no removal). Not changed:
+  `Settings.models.arbiter` (`rsg/core` is frozen; it is the runner stack's picker when no policy is named, i.e.
+  `rsg run`, and stays `llm`), `DirectorOptions.arbiter` (library default; tests build directors with fake bodies),
+  `rsg bench` / `rsg.live.bench` (`llm|coded` only: the bench drives one skill through the runner-stack picker and
+  has no policy wiring). Their comments now say what they are.
+- **Effect.** Only an invocation that omits `--arbiter` changes; `rsg segment ab` and `rsg.live.parallel` always pass
+  the arm. With `commander` the knowledge mode defaults to `none` (as for any explicit `--arbiter commander`).
+- **Judged by.** Nothing to measure live; `tests/live/test_segment_harness.py::test_cli_defaults_put_claude_at_the_top_level`
+  pins both CLI defaults. Rollback: revert the commit (two default strings).
+
+## 2026-10-08 01:00 [cleanup] B-8: the objective tree expands over the run's goal graph (PK-5; flag `commander.objective_tree` stays OFF)
+- **Context.** `TreeHook.graph` fell back to `GoalGraph.default()`, which loads a FactBase from the global
+  `Settings.load()`; the supervisor, the overworld kit and the strategist build `GoalGraph(run facts)` from the run's
+  `KnowledgeBase` (`rsg/runner/stack.py`: `facts = knowledge.facts`). A run with a different config path or an
+  `RSG__` fact override would have had a tree built on other facts than the ones that judge it (priority 2: code owns
+  the structure, from one source).
+- **Choice.** `CommanderPlanner` passes `deps.knowledge.graph` to `TreeHook`; `GoalGraph.default()` stays for CLIs,
+  replays (`direct_replay`) and tests that build a hook without a run.
+- **Effect.** None live (the flag is OFF; with the default config both graphs are equal). Test:
+  `tests/commander/test_objective_tree_hook.py::test_the_tree_expands_over_the_runs_goal_graph` (fails on the old code:
+  `GoalGraph.default()` was used). Rollback: revert (one keyword argument).
+
+## 2026-10-08 01:25 [cleanup] B-4: the lava gates apply the F3 block-light refutation the alarm, sentinel and walker already apply (SL-02)
+- **Context.** A pixel lava sighting within 2.5 blocks with F3 block light <= 4 is a false positive (lava emits light
+  15; live S1 2026-10-07 attempt 162022: a rose bush). Since 18:15 [motor-fixes] the alarm (`_hazard`), the sentinel
+  (`lava_signals`) and the walker (`motor.primitives.blocks.lava_near`) ignore such a sighting; the two gate predicates
+  (`gates.lava_behind` -> `gate.lava.no_fight_with_lava_behind`, `gates.lava_within_reach` ->
+  `gate.portal.scaffold_not_wood`) did not, so the same rose bush still removed fight options and wood placement:
+  one hazard, two answers (priority 2: one fact source per hazard).
+- **Choice.** Both predicates skip a hazard item that is `LAVA`, from a `PIXEL_DETECTOR` reading, at a known distance
+  within `LAVA_LIGHT_REFUTE_RANGE` (2.5 b, now a named constant in `rsg/motor/physics.py`), when
+  `pixel_lava_refuted` holds for the F3 reading. Fail closed everywhere else: unknown light, unknown distance, an
+  `UNKNOWN` hazard, a lava *detection*, a non-pixel reading, lava beyond 2.5 b (`lava_within_reach` with reach 4.5)
+  are unchanged.
+- **Risk.** It loosens a fail-closed safety input, bounded by the rule three other layers already trust; the F3
+  targeted-fluid line is not a hazard item and is unaffected. Sims are unaffected (SimBody readings are `SIM`).
+- **Judged by.** `tests/gates/test_terrain_gates.py` (2 new tests: refuted / real light / unknown light / UNKNOWN kind /
+  non-pixel / unknown distance / beyond range; both fail on the old code). Live: no gate-removed fight or scaffold
+  option on a pixel-only lava reading in the dark (`gate_blocked` rows in run.log). Rollback: revert the commit.

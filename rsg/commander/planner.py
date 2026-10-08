@@ -219,7 +219,8 @@ class CommanderPlanner:
             from .tree_hook import TreeHook
 
             foods = getattr(deps.knowledge, "foods", None)
-            self.tree = TreeHook(food_points=lambda inv: food_points(inv, foods), out_dir=lambda: self.caller.out_dir, jsonl=self.caller.jsonl, root_title=cfg.segment_goal, line=self.line)
+            # the run's goal graph (the supervisor's FactBase), not GoalGraph.default() over the global settings (cleanup B-8)
+            self.tree = TreeHook(food_points=lambda inv: food_points(inv, foods), graph=getattr(deps.knowledge, "graph", None), out_dir=lambda: self.caller.out_dir, jsonl=self.caller.jsonl, root_title=cfg.segment_goal, line=self.line)
             self.progression = self.tree
             self.builder.ctx.next_text = self.tree.next_text
             self.builder.ctx.next_name = "TREE"

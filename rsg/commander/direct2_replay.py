@@ -23,25 +23,13 @@ from pathlib import Path
 from typing import Any
 
 from .direct2_actions import DIRECT2_SYSTEM, direct2_wire_schema, parse_direct2
+from .direct2_seqreplay import _sound, image_block
 
 DROP_BLOCKS = {"DIRECT", "TRIGGER", "GAME_TEXT"}
 
 
-def _jpeg_b64(path: Path, width: int) -> str:
-    import cv2
-
-    from .packet import encode_bgr, prepare_frame
-
-    img = cv2.imread(str(path), cv2.IMREAD_COLOR)
-    px = prepare_frame(img, width)
-    enc = encode_bgr(px, quality=80) if px is not None else None
-    if enc is None:
-        raise RuntimeError(f"cannot read {path}")
-    return enc.data_b64
-
-
 def _image(path: Path, width: int) -> dict[str, Any]:
-    return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": _jpeg_b64(path, width)}}
+    return image_block(path, width, quality=80)
 
 
 def _effects(direct: str, seen: set[str]) -> list[str]:
@@ -52,11 +40,6 @@ def _effects(direct: str, seen: set[str]) -> list[str]:
             seen.add(ln)
             out.append(ln)
     return out[-3:]
-
-
-def _sound(game_text: str) -> str:
-    rows = [ln.split(":", 1)[1].strip() for ln in game_text.splitlines() if ln.startswith("heard")]
-    return " | ".join(rows) if rows else "nothing heard since the last step"
 
 
 def build_turns(att: Path, calls: list[str]) -> list[dict[str, Any]]:

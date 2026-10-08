@@ -5,6 +5,9 @@
   :class:`LastFrameProvider` wraps a body's ``last_frame``; :func:`pixel_frame_provider` binds it
   to a PixelBody with the HUD strip as the mask (the F3 text columns are not masked: they
   overlap the sky and the 3D view; the model is told to ignore them instead).
+* :class:`GameFrameKeeper` - a perception-pump check that keeps the body's newest **in-game**
+  frame, so a pause screen (the policy decides inside a think pause) or a GUI never replaces the
+  picture of the world a decision is about (the runner stack builds one for every policy).
 * :func:`encode_views` - downscales each frame to ``width`` (aspect kept, INTER_AREA), encodes
   JPEG or PNG, optionally adds a zoomed centre crop per view, and returns the
   :class:`~rsg.llm.base.LlmImage` list with the :class:`~rsg.vision_advisor.types.ImageMap` that
@@ -16,6 +19,8 @@
 from __future__ import annotations
 
 import base64
+import logging
+import time
 from typing import Any, Callable, Protocol, Sequence, runtime_checkable
 
 import cv2
@@ -25,6 +30,8 @@ from rsg.core.observation import Frame
 from rsg.llm.base import LlmImage
 
 from .types import ImageMap, Rect, VisionFrame
+
+log = logging.getLogger(__name__)
 
 MARK_COLOUR_BGR = (255, 0, 255)  # magenta ring: never a natural Minecraft colour
 
@@ -166,4 +173,39 @@ def mark_point(frame: VisionFrame, x: float, y: float) -> VisionFrame:
     return VisionFrame(frame.frame_id, img, frame.masks, frame.facing, frame.fov_deg, frame.label, frame.meta)
 
 
-__all__ = ["FrameProvider", "LastFrameProvider", "MARK_COLOUR_BGR", "encode_views", "mark_point", "pixel_frame_provider"]
+class GameFrameKeeper:
+    """Perception-pump check that keeps the body's newest in-game frame (never a pause / GUI screen)."""
+
+    def __init__(self, body: Any, *, clock: Callable[[], float] = time.monotonic) -> None:
+        self.body = body
+        self._clock = clock
+        self.frame: Any = None
+        self.frame_id: int | None = None
+        self.view_at: float | None = None
+        self.kept = 0
+
+    def __call__(self, obs: Any) -> None:
+        try:
+            frame = getattr(self.body, "last_frame", None)
+            if frame is None or getattr(frame, "frame_id", None) != getattr(obs, "frame_id", None):
+                return
+            screen = None
+            try:
+                scr = obs.screen.value_or_none()
+                screen = getattr(getattr(scr, "screen", None), "value", None)
+            except Exception:  # noqa: BLE001 - no screen channel: judged unknown
+                screen = None
+            if screen == "in_game" or (screen is None and self.frame is None):
+                self.frame, self.frame_id, self.view_at = frame, frame.frame_id, self._clock()
+                self.kept += 1
+        except Exception:  # noqa: BLE001 - a pump check must never break a capture
+            log.debug("frame keeper failed", exc_info=True)
+
+    def latest(self) -> tuple[Any, float | None]:
+        """``(frame, age_s)``; ``(None, None)`` before the first in-game frame."""
+        if self.frame is None or self.view_at is None:
+            return None, None
+        return self.frame, max(0.0, self._clock() - self.view_at)
+
+
+__all__ = ["FrameProvider", "GameFrameKeeper", "LastFrameProvider", "MARK_COLOUR_BGR", "encode_views", "mark_point", "pixel_frame_provider"]

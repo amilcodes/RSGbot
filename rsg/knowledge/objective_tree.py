@@ -52,7 +52,6 @@ MAX_CHILDREN = 6
 ID_RE = re.compile(r"^[a-z0-9_.]{1,60}$")
 COORD_RE = re.compile(r"-?\d+(?:\.\d+)?\s*[\s,/]\s*-?\d+(?:\.\d+)?\s*[\s,/]\s*-?\d+(?:\.\d+)?")
 OPS = ("choose", "abandon", "split", "order", "note", "expand")
-STRUCTURAL = frozenset({"choose", "abandon", "split", "order"})
 KEEP_ON_DEATH = frozenset({"ledger", "landmark", "dim", "phase", "segment"})
 """Evidence kinds a death does not reopen (everything else came from the dropped inventory)."""
 OK_RESULTS = frozenset({"OK", "VERIFIED", "ALREADY", "UNVERIFIED"})

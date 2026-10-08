@@ -12,7 +12,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any
+import logging
+from typing import Any, Iterable, Mapping
 
 import numpy as np
 
@@ -215,7 +216,38 @@ class Assessment:
         return self.answered and self.answer is Answer.NO
 
 
+def target_field(t: Any, *names: str) -> Any:
+    """The first non-None of ``names`` on a target (a mapping or an object), or None."""
+    for n in names:
+        if isinstance(t, Mapping):
+            if n in t and t[n] is not None:
+                return t[n]
+        else:
+            v = getattr(t, n, None)
+            if v is not None:
+                return v
+    return None
+
+
+def spotter_targets(spotter: Any) -> list[Any]:
+    """The spotter's latest targets (empty when there is no spotter or it has none): anything with
+    ``latest_targets()`` (or ``targets``); shared by the Commander packet and the legacy picker's SPOTTER block."""
+    if spotter is None:
+        return []
+    try:
+        fn = getattr(spotter, "latest_targets", None)
+        got = fn() if callable(fn) else getattr(spotter, "targets", spotter)
+        if got is None or isinstance(got, (str, bytes)):
+            return []
+        return list(got) if isinstance(got, Iterable) else []
+    except Exception:  # noqa: BLE001 - a broken spotter is reported as "no targets"
+        logging.getLogger(__name__).debug("spotter targets unavailable", exc_info=True)
+        return []
+
+
 __all__ = [
+    "spotter_targets",
+    "target_field",
     "Answer",
     "Assessment",
     "CLASS_DESCRIPTIONS",

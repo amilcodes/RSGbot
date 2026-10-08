@@ -47,7 +47,7 @@ from .caller import CallResult, ModelCaller
 from .compile import FrameGeometry, PlannedCall, StepPlan, cell_key
 from .config import CommanderConfig
 from .direct import DirectPlanner, Item, step_config
-from .direct2_actions import CROSSHAIR, DIRECT2_SYSTEM, SUMMARY_REQUEST, V2_ACTIONS, Direct2Answer, direct2_wire_schema, parse_direct2
+from .direct2_actions import CROSSHAIR, DIRECT2_SYSTEM, SUMMARY_REQUEST, V2_ACTIONS, Direct2Answer, direct2_wire_schema, parse_direct2, skills_line
 from .direct2_skill import BLOCK_SKILL, SCAN_SKILL, ScanBuffer, ScanView
 from .dsl import Step
 from .memory import quote
@@ -510,11 +510,7 @@ class Direct2Planner(DirectPlanner):
         return "EFFECTS of your last actions (measured by code):\n" + "\n".join(f"  {e}" for e in self.effects_buf)
 
     def _skills_line(self) -> str:
-        rows = []
-        for name, r in sorted(self.memory.skills.items(), key=lambda t: -(t[1].ok + t[1].failed))[:12]:
-            n = r.ok + r.failed
-            rows.append(f"{name} {r.ok}/{n} ok" + (f" (last failure: {r.last_reason})" if r.failed else ""))
-        return "SKILLS (this attempt): " + ("; ".join(rows) if rows else "none run yet")
+        return skills_line((name, r.ok, r.ok + r.failed, r.last_reason if r.failed else None) for name, r in self.memory.skills.items())
 
     def _delta(self, packet: ObservationPacket, view: Any, full: bool) -> tuple[str, str]:
         """(text, sound): the packet blocks this session has not seen (all of them when ``full``)."""

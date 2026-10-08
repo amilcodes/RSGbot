@@ -98,6 +98,7 @@ def fall_is_harmless(drop_blocks: float, health: float | None, *, max_hp: float 
 
 
 LAVA_LIGHT_REFUTE_MAX = 4
+LAVA_LIGHT_REFUTE_RANGE = 2.5  # blocks: the lava margin the light rule speaks for (no refutation for a wider margin)
 """F3 block light at the player's cell at or below this refutes a PIXEL lava sighting within the lava
 margin. Lava emits light 15, one level less per block of air path; lava the camera can see within the
 margin (a horizontal gap of 2, up to 4 below or 3 above) is at most ~9 blocks of air path from the
@@ -121,4 +122,4 @@ def pixel_lava_refuted(view: WorldView, f3: Any, margin: float) -> bool:
     and escalated with F3 block light 0 (a rose bush); the reflex then failed and blocked the only
     slope down the mountain."""
     r = view.hazards
-    return margin <= 2.5 and r is not None and getattr(r, "provenance", None) is Provenance.PIXEL_DETECTOR and light_refutes_pixel_lava(f3)
+    return margin <= LAVA_LIGHT_REFUTE_RANGE and r is not None and getattr(r, "provenance", None) is Provenance.PIXEL_DETECTOR and light_refutes_pixel_lava(f3)
