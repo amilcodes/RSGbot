@@ -275,3 +275,35 @@ def test_carried_drops_a_late_read_reveals_are_not_this_attempts_gain(monkeypatc
     ok["read"] = True
     assert asyncio.run(t2.confirm_unconfirmed())
     assert t2.revealed == 2 and t2.gain(total["n"], start) == 1  # 10 - 7 - 2 revealed + 0 unconfirmed
+
+
+# --- never SUCCEEDED on unconfirmed drops (review 2026-10-08, finding 3) -------------------------------------------------
+
+
+@pytest.mark.parametrize("flags", [R5, R5 | {"progress_stop"}, R5 | {"collect_loop"}], ids=["old_loop", "r3", "r4"])
+async def test_a_failed_inventory_read_never_lets_the_gather_succeed_on_unconfirmed_drops(facts: Any, monkeypatch: Any, flags: frozenset[str]) -> None:
+    import rsg.skills.survival.common as sc
+
+    w = flat_world(seed=7)
+    give(w, *[(f"minecraft:{b}", 64) for b in ("dirt", "cobblestone", "sand", "gravel", "andesite", "diorite", "granite", "netherrack", "oak_planks")])
+    for y in range(70, 73):
+        set_block(w, 4, y, 2, OAK)
+    h, sink = await harness(w, facts, flags)
+
+    async def unreadable(run: Any) -> None:
+        raise D.SkillFailure("overworld.no_source", "inventory screen unreadable")
+
+    monkeypatch.setattr(sc, "read_inventory", unreadable)
+    out = await h.run_skill(GATHER, {"item": OAK, "count": 1}, tick_budget=GATHER.spec.max_tick_budget)
+    r = sink.take(out.call_id)
+    assert w.player.inventory.count(OAK) >= 1  # it was picked up (the truth); our perception never confirmed it
+    assert out.status is OutcomeStatus.UNVERIFIED, (out, r.text())
+    assert r.code == "DROP_UNCONFIRMED" and r.status != "succeeded" and "result" in r.unconfirmed, r.text()
+
+
+def test_loop_end_code_needs_confirmed_gain_for_count_met() -> None:
+    assert K.loop_end_code(3, 3, 0, None) == "COUNT_MET"
+    assert K.loop_end_code(3, 3, 1, None) == "DROP_UNCONFIRMED"
+    assert K.loop_end_code(4, 3, 1, None) == "COUNT_MET"
+    assert K.loop_end_code(1, 3, 1, "FRUITLESS_ROUTES") == "FRUITLESS_ROUTES"
+    assert K.loop_end_code(1, 3, 1, None) == "DROP_UNCONFIRMED" and K.loop_end_code(1, 3, 0, None) is None

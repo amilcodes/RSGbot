@@ -267,8 +267,10 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
         await drops.confirm_unconfirmed()
         got = drops.gain(await K.count_items(run, counted), start)
         K._gained(run, item, got, drops)
+    unconf = drops.unconfirmed if drops is not None else 0
+    run.gather_unconfirmed = unconf  # R5: the gain no inventory read confirmed (_gather never succeeds on it)
     if run.receipt is not None:
-        code = "COUNT_MET" if got >= n else stop
+        code = K.loop_end_code(got, n, unconf, stop)
         if code is None and drops is not None and drops.n["abandoned"]:
             code = "DROP_ABANDONED"
         run.gather_stop = code

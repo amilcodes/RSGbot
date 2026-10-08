@@ -491,9 +491,22 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
         if await drops.confirm_unconfirmed():
             got = drops.gain(await count_items(run, counted), start)
         _gained(run, item, got, drops)
-    if run.receipt is not None and pol is not None:
-        run.gather_stop = "COUNT_MET" if got >= n else stop  # the loop's own codes only under the R3 stop rule
+    unconf = drops.unconfirmed if drops is not None else 0
+    run.gather_unconfirmed = unconf  # R5: the gain no inventory read confirmed (_gather never succeeds on it)
+    if run.receipt is not None and (pol is not None or unconf):
+        run.gather_stop = loop_end_code(got, n, unconf, stop)  # the loop's own codes only under the R3 stop rule
     return got
+
+
+def loop_end_code(got: int, n: int, unconfirmed: int, stop: str | None) -> str | None:
+    """How a gathering loop ended, for the receipt: COUNT_MET only when the count is met by CONFIRMED gain;
+    DROP_UNCONFIRMED when it is met only with drops no inventory read confirmed (or nothing else stopped it);
+    otherwise the stop rule's code."""
+    if got >= n and got - unconfirmed >= n:
+        return "COUNT_MET"
+    if unconfirmed and (got >= n or stop is None):
+        return "DROP_UNCONFIRMED"
+    return stop
 
 
 def _eye_d(run: FieldRun, cell: BlockPos) -> float | None:
@@ -912,6 +925,10 @@ async def _gather(run: FieldRun, p: GatherParams) -> Outcome:
         raise SkillFailure("overworld.no_source", f"no {p.item} gathered", partial=bool(run.evidence))
     if got < p.count:
         raise SkillFailure("core.partial_progress", f"{got} of {p.count} {p.item}", partial=True)
+    unconf = int(getattr(run, "gather_unconfirmed", 0) or 0)
+    if unconf and got - unconf < p.count:
+        # R5: the count is met only with drops picked up out of the hotbar's sight that no inventory read confirmed
+        return run.unverified(f"{got} {p.item}, {unconf} of them unconfirmed (picked up out of the hotbar's sight; the inventory read failed)")
     return run.succeeded(f"{got} {p.item}")
 
 
