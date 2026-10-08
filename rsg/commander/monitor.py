@@ -186,6 +186,7 @@ class CommanderMonitor:
         # uids of steps that ended (program ended by a phase change / death / glance while a call was
         # in flight): their interrupt stays raised, so the stale call is cancelled by its own poll
         self.ended: deque[str] = deque(maxlen=256)
+        self.stuck: Any = None  # R6 StuckLayers (commander.layered_stuck; rsg/commander/stuck.py): fed L1 / L4 here
 
     # -- step lifecycle -------------------------------------------------------------------------------------------
     def begin_step(self, plan: StepPlan, view: Any) -> StepWatch:
@@ -226,6 +227,12 @@ class CommanderMonitor:
             self.ended.remove(plan.uid)
         self.steps[plan.uid] = sw
         self.active = plan.uid
+        if self.stuck is not None:
+            from .stuck import sample_of
+
+            p0 = plan.calls[0].params if plan.calls else {}
+            tgt = (math.floor(p0["x"]), math.floor(p0["y"]), math.floor(p0["z"])) if all(isinstance(p0.get(k), (int, float)) for k in ("x", "y", "z")) else None
+            self.stuck.step_started(plan.step.short(), sample_of(view), target=tgt, op=plan.step.op, expected_ticks=getattr(plan, "expected_ticks", None))
         return sw
 
     def end_step(self, uid: str) -> StepWatch | None:
@@ -234,6 +241,8 @@ class CommanderMonitor:
             self.ended.append(uid)
         if self.active == uid:
             self.active = None
+            if self.stuck is not None:
+                self.stuck.step_ended()
         return sw
 
     def interrupt(self, uid: str, reason: str) -> bool:
@@ -250,6 +259,10 @@ class CommanderMonitor:
             return
         self._last_seq = seq
         self.views_seen += 1
+        if self.stuck is not None and self.active is not None:
+            from .stuck import sample_of
+
+            self.stuck.observe(sample_of(view))  # L1 at tick rate while a call runs
         uid = self.active
         sw = self.steps.get(uid) if uid else None
         if sw is None:

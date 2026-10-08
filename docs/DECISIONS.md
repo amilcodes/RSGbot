@@ -1690,3 +1690,24 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   `tests/body_sim/test_study_f1_world.py`. Flag off, the director makes no block read: the fake oracle server sees no
   `state.blocks`, and `tests/live/test_segment_harness.py` stays green. Sim smoke results are in
   `../live/checks/study_early/incidents/`. Rollback: the flag; the tools are offline.
+
+## 2026-10-08 17:36 [study-early] R6 layered stuck detection (flag `commander.layered_stuck`, OFF)
+- **Context.** Six overlapping detectors with their own thresholds and wording (study doc §1.6). Census
+  (`python -m rsg.commander.stuck_census ../live/attempts`, 11 attempts, 5 with firings; output
+  `live/checks/study_early/stuck_census.json`): first fired = step guard 2, supervisor loop 2, supervisor stall 1;
+  firings = motor no-progress (motor.blocked) 17, supervisor stall 14, supervisor loop 9, step guard 4, watchdog 4
+  (by layer L1 21, L3 9, L4 14, L5 4, L2 0: the spatial memory was off); the stall repeats every ~121 s (its window),
+  motor.blocked every ~25 s; after a firing the next step changed op in every case seen (no "repeated").
+- **Choice.** New `rsg/commander/stuck.py` `StuckLayers`: L1 STEP_STALLED (nothing changed for 10 ticks, plus a
+  160-tick dig allowance while the crosshair is on a block; or past expected + 100), L2 NO_NEARER (3 routes from
+  receipts no nearer than 1 b), L3 REPEATED_FAILURE / REPEATED_TARGET (2x), L4 ANCHOR_STALL (20 s within 1 b with no
+  gain and no break), L5 NO_MILESTONE (120 s) / NO_EFFECT_DECISIONS (3). One report per layer per episode, re-armed by
+  that layer's progress; pixel-legal signals only (F3, HUD counts, receipts, IGT). Fed by the monitor (tick rate while
+  a call runs), the planner's cycle (L4 / L5), receipts and Direct decisions. It never acts: every report goes to
+  commander.jsonl (`{"kind": "stuck"}`) and the next receipt's `stuck`; in advisory control it is posted as
+  `stuck:<layer>` (warn; L5 repeats info) and the old detectors' advisories (watchdog, loop_breaker, supervisor
+  stall / loop, failure index, spatial) are re-keyed to their layer, so the model sees one line per layer. Guarded
+  act-paths are unchanged (removing them is the advisory A/B's call, CLEANUP_PLAN D-3).
+- **Judged by.** tests/commander/test_study_r6_stuck.py (each layer once, productive gather trips nothing, one line per
+  layer, guarded goldens with the flag, census on a copied fixture, all BUILD-A flags together on the sim). Rollback:
+  the flag.

@@ -368,6 +368,8 @@ class DirectPlanner(CommanderPlanner):
         ``loop_decisions``-th to Opus); at twice that, the coded scheduler takes over for a few decisions."""
         if self.decisions == 0:
             return False
+        if self.stuck is not None:
+            self.stuck.on_decision(self.dec_changed, igt_s(self.view()))  # R6 L5 (reports only)
         self.noeffect_streak = 0 if self.dec_changed else self.noeffect_streak + 1
         self.dec_changed = True  # an invalid / failed decision installs nothing: it does not count
         if self.noeffect_streak < 2 * self.dc.loop_decisions:

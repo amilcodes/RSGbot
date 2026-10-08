@@ -521,3 +521,17 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   (`live/checks/advisory_replay`).
 - **Overrides are read at mod init.** Using `compile-practice` output needs a game start after the files are copied.
   `/tp @p` assumes a single-player world.
+
+## 2026-10-08 17:36 [study-early] BUILD-A (R1, R2, R3, R6) knowingly-added debt
+- **R6 thresholds are starting values.** The census has 11 attempts (5 with firings) and no spatial-memory run, so L2
+  and the L1 dig allowance (160 ticks) are not evidence-set; re-run `rsg.commander.stuck_census` after the S1 A/B and
+  re-set `commander.stuck.*`.
+- **R2: only overworld.walk_to adopts requests in BUILD-A.** The gather loop (kit.py `gather_item`) adopts it in
+  BUILD-C; until then a re-issued gather still rescans (its receipt says attempt 1).
+- **R1: gather reports its gain only at its end.** `run.data` (item, gained) is absorbed when the call returns; a cut
+  gather's receipt has no `gained.*` until BUILD-C writes `run.receipt.gained(...)` after each count in kit.py.
+  The model still sees the inventory diff in the EFFECTS / history effects.
+- **R1 receipts for non-SurvivalRun skills** (commander.*, direct.*, nether / endgame skills with their own bases) come
+  from `Receipt.from_outcome` (code + reason, no numbers).
+- **R3 IGT cap per request** (`progress.igt_cap_s` 600 s) is checked only by loops that call
+  `run.progress.stop(have, now_s)` (BUILD-C wiring).

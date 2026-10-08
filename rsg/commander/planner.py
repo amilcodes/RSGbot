@@ -269,6 +269,13 @@ class CommanderPlanner:
             from rsg.skills.request import RequestStore, ResumeSettings
 
             self.requests = RequestStore(ResumeSettings(**cfg.resume.model_dump()))
+        self.stuck: Any = None  # R6 StuckLayers (rsg/commander/stuck.py): reports named layers, never acts
+        self._stuck_codes: list[str] = []  # codes raised while the current call ran (into its receipt)
+        if "layered_stuck" in self.study:
+            from .stuck import StuckLayers
+
+            self.stuck = StuckLayers(cfg.stuck, emit=self._on_stuck)
+            self.monitor.stuck = self.stuck
         if "progress_stop" in self.study:
             # R3: gather / mine_down stop on progress inside the skill; their count guard is only a hang net
             self.compiler.progress_stop = True
@@ -311,9 +318,30 @@ class CommanderPlanner:
 
         r = self.receipts.take(outcome.call_id)
         r = r.reconcile(outcome) if r is not None else Receipt.from_outcome(outcome)
+        if self.stuck is not None:
+            import dataclasses
+
+            v = self.view()
+            plan = getattr(self, "plan", None)
+            op = getattr(getattr(plan, "step", None), "op", "") if not callable(plan) else ""
+            self.stuck.on_receipt(r, op=op or r.skill, igt_s=igt_s(v) if v is not None else None)
+            if self._stuck_codes:
+                r = dataclasses.replace(r, stuck=tuple(dict.fromkeys((*r.stuck, *self._stuck_codes))))
+                self._stuck_codes = []
         self.last_receipt = r
         self.caller.jsonl(r.row())
         return r
+
+    def _on_stuck(self, rep: Any) -> None:
+        """R6: a layer fired. Logged always; in advisory control posted as the layer's one advisory; in guarded control
+        it only rides on the next receipt (nothing acts on it)."""
+        self.caller.jsonl(rep.row())
+        self.line("STUCK", rep.text()[:300])
+        self._stuck_codes.append(rep.code)
+        if self.advisor is not None:
+            sev = "warn" if rep.layer != "L5" or (self.stuck is not None and self.stuck.l5_count <= 1) else "info"
+            ev = ", ".join(f"{k} {v}" for k, v in list(rep.numbers.items())[:4])
+            self.advise(Advisory(f"stuck:{rep.layer}", f"stuck:{rep.layer}", sev, f"{rep.code}: {rep.what}"[:300], why=f"layered stuck detection, layer {rep.layer}", options=rep.options, evidence=ev[:200]))
 
     def _receipt_text(self, width: int = 240) -> str:
         r = self.last_receipt
@@ -325,6 +353,13 @@ class CommanderPlanner:
         """Post an advisory (advisory control only); True when it is new or escalated."""
         if self.advisor is None:
             return False
+        if self.stuck is not None and not adv.source.startswith("stuck:"):
+            from .stuck import layer_of_advisory
+
+            layer = layer_of_advisory(adv.source, adv.key, adv.what)
+            if layer is not None:
+                # R6: the old detectors' findings are keyed to their layer: one line per layer, not four overlapping
+                adv.source, adv.key = f"stuck:{layer} {adv.source}", f"stuck:{layer}"
         fresh = self.advisor.post(adv)
         if fresh:
             self.line("ADVISE", f"[{adv.severity}] {adv.source}: {adv.what}"[:300] + (f" (code did: {adv.acted})" if adv.acted else ""))
@@ -650,6 +685,12 @@ class CommanderPlanner:
                 self.line("FALLBACK", f"coded for the rest of the attempt: {self.meter.line()}")
         # [R2] global no-progress watchdog: milestones + exit-gate have/need
         mark = self._progress_mark(view)
+        if self.stuck is not None:
+            from .stuck import sample_of
+
+            if mark != self.progress_mark:
+                self.stuck.on_progress(now)
+            self.stuck.observe(sample_of(view))  # L4 / L5 every cycle
         if mark != self.progress_mark:
             self.progress_mark = mark
             self.progress_igt = now
