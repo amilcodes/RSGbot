@@ -9,7 +9,19 @@ from __future__ import annotations
 import os
 from typing import Any, Mapping
 
-COMMANDER_FLAGS: tuple[str, ...] = ("progression_context", "objective_tree", "spatial_memory", "search_policy")
+STUDY_FLAGS: tuple[str, ...] = (
+    "coded_results",
+    "resumable_skills",
+    "progress_stop",
+    "collect_loop",
+    "pending_drops",
+    "layered_stuck",
+    "incident_capture",
+)
+"""The early-game study flags (docs/STUDY_EARLY_GAME.md; all OFF by default). ``getattr(cfg, k, False)`` below keeps
+the row valid on a config that does not define them yet."""
+
+COMMANDER_FLAGS: tuple[str, ...] = ("progression_context", "objective_tree", "spatial_memory", "search_policy", *STUDY_FLAGS)
 
 
 def feature_flags(commander_overrides: Mapping[str, Any] | None = None, env: Mapping[str, str] | None = None) -> dict[str, Any]:
@@ -39,4 +51,4 @@ def flags_cell(row: Mapping[str, Any]) -> str:
     return ", ".join(on) if on else "defaults"
 
 
-__all__ = ["COMMANDER_FLAGS", "feature_flags", "flags_cell"]
+__all__ = ["COMMANDER_FLAGS", "STUDY_FLAGS", "feature_flags", "flags_cell"]
