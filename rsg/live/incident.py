@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import Any, Literal, Mapping
 
@@ -523,6 +524,12 @@ def slots_from_counts(counts: Mapping[str, int], hotbar: list[str | None] | None
     return order, note
 
 
+def _block_str(b: Mapping[str, Any]) -> str:
+    """``minecraft:oak_log`` or ``minecraft:oak_log[axis=y]`` from a ``state.blocks`` row."""
+    st = b.get("state") or {}
+    return str(b["id"]) + ("[" + ",".join(f"{k}={v}" for k, v in sorted(st.items())) + "]" if st else "")
+
+
 def _rel(path: Path, root: Path | None) -> str:
     try:
         return str(path.resolve().relative_to(root.resolve())) if root is not None else str(path)
@@ -635,12 +642,25 @@ def from_attempt(
     )
     # terrain: the incident capture when the attempt made one, else the anchor golden, else none
     needs: list[str] = []
+    durability = "unknown"
     cap = _jsonl(d / "incident_blocks.jsonl")
     if cap:
         c = cap[0]
-        blocks = [(int(b["pos"][0]) - origin[0], int(b["pos"][1]) - origin[1], int(b["pos"][2]) - origin[2], str(b["id"])) for b in c.get("blocks") or []]
+        blocks = [(int(b["pos"][0]) - origin[0], int(b["pos"][1]) - origin[1], int(b["pos"][2]) - origin[2], _block_str(b)) for b in c.get("blocks") or []]
         terrain = Terrain(source="capture", origin=origin, base=TerrainBase(kind="none"), blocks=blocks, note=f"incident capture at t={c.get('t')} radius {c.get('radius')} ({len(blocks)} blocks; air omitted)")
         terrain_fid = "recorded"
+        cslots = [SlotStack(slot=x["slot"], item=x["item"], count=x["count"], damage=x.get("damage"), source="capture") for x in c.get("slots") or [] if 1 <= int(x.get("count") or 0) <= 64]
+        if cslots:
+            ccounts: dict[str, int] = {}
+            for x in cslots:
+                ccounts[x.item] = ccounts.get(x.item, 0) + x.count
+            if ccounts == {k: int(v) for k, v in (sample.get("inventory") or {}).items() if int(v) > 0}:
+                inv, inv_note, durability = cslots, "slots and durability from the incident capture (the oracle's player state at the failure; same counts as at the start)", "recorded"
+            else:
+                dmg = {x.item: x.damage for x in cslots if x.damage is not None}
+                inv = [s.model_copy(update={"damage": dmg.get(s.item)}) for s in inv]
+                inv_note += "; durability of matching tools from the incident capture (taken later, at the failure)"
+                durability = "estimated" if dmg else durability
     elif anc.get("id"):
         terrain = Terrain(source="golden", origin=origin, base=TerrainBase(kind="none"), golden={"instance": site.instance, "set": anc.get("set"), "anchor": anc.get("id")}, note="terrain as at attempt start (the anchor golden); blocks the attempt changed are not in it")
         terrain_fid = "estimated"
@@ -687,8 +707,8 @@ def from_attempt(
             "position": "recorded",
             "facing": "recorded",
             "vitals": "recorded",
-            "inventory": "recorded" if not inv or all(s.source == "oracle+hud" for s in inv) else "estimated",
-            "durability": "unknown",
+            "inventory": "recorded" if not inv or all(s.source in ("oracle+hud", "capture") for s in inv) else "estimated",
+            "durability": durability,
             "day_time": "estimated" if day_time is not None else "unknown",
             "terrain": terrain_fid,
             "task": "recorded" if (chosen or {}).get("start_row") is not None else "estimated",
@@ -697,6 +717,124 @@ def from_attempt(
     )
     return fx
 
+
+
+# -- the live incident capture (flag commander.incident_capture, OFF) -------------------------------------------------------
+
+INCIDENT_RADIUS = 8
+INCIDENT_DY = (-8, 8)
+
+
+def failure_class(ev: Any) -> str | None:
+    """A one-line description when a bus event is failure-class (the same classes :func:`failure_events` lists
+    offline), else None. Duck-typed on ``ev.kind``."""
+    k = getattr(ev, "kind", None)
+    if k == "skill_finished":
+        st, why = str(getattr(ev, "status", "")), str(getattr(ev, "reason", ""))
+        if st in FAILURE_SKILL_STATUSES or (st == "cancelled" and why in CANCEL_REASONS_COUNTED):
+            return f"{getattr(ev, 'skill', '')} {st} {why}"
+        return None
+    if k == "alarm_raised":
+        return f"{getattr(ev, 'alarm_id', '')}: {getattr(ev, 'detail', '')}"
+    if k in ("stall_detected", "loop_detected", "death"):
+        return f"{k}: {getattr(ev, 'detail', '') or getattr(ev, 'seconds_without_progress', '')}"
+    return None
+
+
+def player_slots(player: Mapping[str, Any] | None) -> list[dict[str, Any]]:
+    """The oracle player's inventory as fixture slots (``slot`` 0-8 hotbar, 9-35 main; armor; offhand) with damage."""
+    out: list[dict[str, Any]] = []
+    if not player:
+        return out
+    for e in player.get("inventory") or []:
+        if not isinstance(e, Mapping) or not e.get("item") or int(e.get("count") or 0) <= 0:
+            continue
+        n = int(e.get("slot", -1))
+        slot = f"hotbar.{n}" if 0 <= n <= 8 else (f"main.{n - 9}" if 9 <= n <= 35 else None)
+        if slot is None:
+            continue
+        out.append({"slot": slot, "item": str(e["item"]), "count": int(e["count"]), "damage": int(e["damage"]) if e.get("damage") is not None and int(e.get("max_damage") or 0) > 0 else None})
+    for part, st in (player.get("armor_slots") or {}).items():
+        if isinstance(st, Mapping) and st.get("item"):
+            out.append({"slot": f"armor.{part}", "item": str(st["item"]), "count": 1, "damage": st.get("damage") if int(st.get("max_damage") or 0) > 0 else None})
+    off = player.get("offhand")
+    if isinstance(off, Mapping) and off.get("item"):
+        out.append({"slot": "offhand", "item": str(off["item"]), "count": int(off.get("count") or 1), "damage": off.get("damage") if int(off.get("max_damage") or 0) > 0 else None})
+    return out
+
+
+class IncidentCapture:
+    """The director's capture hook: on the first failure-class event of an attempt (a bus event or a death the
+    oracle saw) it reads ``state.blocks`` round the player once (radius 8, dy -8..+8) and appends it, with the
+    oracle's full player state (slots with durability), to ``incident_blocks.jsonl``. Privileged, judge-only
+    evidence like ``oracle.jsonl``: never in a WorldView, a packet, a skill context or a prompt. Disabled (the
+    default): :meth:`note` returns at once and no block read is ever made."""
+
+    def __init__(self, enabled: bool) -> None:
+        self.enabled = bool(enabled)
+        self.pending: dict[str, Any] | None = None
+        self.done = False
+        self.reads = 0
+
+    @property
+    def due(self) -> bool:
+        return self.enabled and not self.done and self.pending is not None
+
+    def note(self, ev: Any) -> None:
+        if not self.enabled or self.done or self.pending is not None:
+            return
+        why = failure_class(ev)
+        if why is not None:
+            import time as _t
+
+            self.pending = {"t": round(_t.monotonic(), 3), "kind": getattr(ev, "kind", "?"), "detail": why[:300]}
+
+    def note_death(self) -> None:
+        if self.enabled and not self.done and self.pending is None:
+            import time as _t
+
+            self.pending = {"t": round(_t.monotonic(), 3), "kind": "death", "detail": "the oracle saw the player die"}
+
+    async def capture(self, client: Any, sample: Any, evidence: Any) -> dict[str, Any] | None:
+        """One read, once (errors are recorded in the row, never raised: the attempt goes on)."""
+        if not self.due:
+            return None
+        self.done = True
+        player = getattr(sample, "player", None) or {}
+        pos = player.get("pos")
+        row: dict[str, Any] = {"t": self.pending["t"] if self.pending else None, "event": self.pending, "radius": INCIDENT_RADIUS, "dy": list(INCIDENT_DY),
+                               "igt_ticks": getattr(sample, "igt_ticks", None), "player": {k: player.get(k) for k in ("dimension", "pos", "yaw", "pitch", "health", "food", "saturation")}, "slots": player_slots(player)}
+        if client is None or not hasattr(client, "state_blocks"):
+            row["error"] = "the arena has no oracle client with state.blocks"
+        elif pos is None:
+            row["error"] = "no player position in the sample"
+        else:
+            x, y, z = (int(math.floor(float(v))) for v in pos)
+            lo, hi = [x - INCIDENT_RADIUS, max(0, y + INCIDENT_DY[0]), z - INCIDENT_RADIUS], [x + INCIDENT_RADIUS, min(255, y + INCIDENT_DY[1]), z + INCIDENT_RADIUS]
+            row["center"], row["min"], row["max"] = [x, y, z], lo, hi
+            try:
+                self.reads += 1
+                r = await client.state_blocks(min=lo, max=hi, limit=16384)
+                row["blocks"] = [{"pos": list(b["pos"]), "id": str(b["id"]), **({"state": dict(b["state"])} if b.get("state") else {})} for b in r.get("blocks") or []]
+                row["truncated"] = bool(r.get("truncated"))
+                row["unloaded_chunks"] = r.get("unloaded_chunks")
+            except Exception as exc:  # noqa: BLE001 - evidence is best effort
+                row["error"] = f"{type(exc).__name__}: {exc}"[:300]
+        try:
+            evidence.append_jsonl("incident_blocks.jsonl", row)
+        except OSError:
+            pass
+        return row
+
+
+def incident_capture_on(commander_overrides: Mapping[str, Any] | None) -> bool:
+    """``commander.incident_capture`` from the attempt's Commander overrides + env (False on any config error)."""
+    try:
+        from rsg.commander.config import load_config
+
+        return bool(getattr(load_config(overrides=dict(commander_overrides or {}) or None), "incident_capture", False))
+    except Exception:  # noqa: BLE001
+        return False
 
 # -- the results store: the plan is declared before any result --------------------------------------------------------------
 
@@ -1001,6 +1139,10 @@ def main(argv: list[str] | None = None) -> int:
 
 __all__ = [
     "COMPLETION_STATUSES",
+    "IncidentCapture",
+    "failure_class",
+    "incident_capture_on",
+    "player_slots",
     "PlanMissing",
     "ResultsStore",
     "golden_blocks",
