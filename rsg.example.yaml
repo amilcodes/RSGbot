@@ -55,7 +55,7 @@ models:
   claude_code_max_retries: 1
   openai_model: null             # GPT-6 Astra model id once available
   openai_api_key_env: OPENAI_API_KEY
-  arbiter: llm                   # llm (default: Claude picks every skill) | coded (fallback / comparison arm) | jev | openjev | random (ablation)
+  arbiter: llm                   # the runner stack's picker when no policy is named (rsg run): llm (legacy comparison arm) | coded (fallback / comparison arm) | jev | openjev | random (ablation); live attempts take --arbiter (default commander)
   llm_arbiter:                   # used only with arbiter: llm (pause tier); docs/ENABLING.md#llm-arbiter
     provider: null               # null: strategist_provider | anthropic | openai | claude_code
     model: claude-sonnet-5-5     # fast picker; claude-opus-5-5 for the strongest picks; null: the provider's model setting

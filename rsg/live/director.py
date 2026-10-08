@@ -111,7 +111,7 @@ class AttemptRefused(RuntimeError):
 @dataclass
 class DirectorOptions:
     out_root: Path
-    arbiter: str = "llm"  # the Claude skill picker (default); "coded": the comparison arm / fallback
+    arbiter: str = "llm"  # library default (the legacy skill picker); the CLIs pass --arbiter (default "commander", DECISIONS 2026-10-08 00:50 [cleanup])
     knowledge_mode: str | None = None  # None: models.knowledge_mode (phase_cards: the Claude strategist runs)
     operator_log: Path | None = None
     results_path: Path | None = None  # None: <out_root>/results.json

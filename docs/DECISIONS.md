@@ -1510,3 +1510,21 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   ~350 tokens, not 200 tokens.
 - **Tests:** `tests/commander/test_advisory.py` 22 passed (new: `test_arbiter_reports_a_class_d_coded_pick`,
   `test_subsystems_line_ages_the_sentinel_note_and_lets_it_expire`).
+
+## 2026-10-08 00:50 [cleanup] B-1: the live CLIs default to `--arbiter commander`; `llm` becomes a named comparison arm (DEBT P1-2)
+- **Context.** `python -m rsg.live run` and `rsg segment run` defaulted to `--arbiter llm`, the legacy strategist +
+  skill picker, while every live experiment since 2026-10-07 05:00 ran `commander`, `direct` or `direct2` and the
+  aligned priorities (one advised central controller = Direct v2; Commander the alternative; coded the fallback) do
+  not include the legacy path. Live runs worked only because operators pass `--arbiter` (DEBT P1-2, steward 07:45).
+- **Options.** (a) leave it; (b) `commander` now, `direct2` once the live A/B adopts it (steward 07:45 recommendation,
+  docs/CLEANUP_PLAN.md B-1); (c) `direct2` now (not yet adopted: priority 5).
+- **Choice.** (b). Changed: `rsg/live/__main__.py` (`--arbiter` default and help, choices reordered, docstring),
+  `rsg/cli.py segment run` (`--arbiter` default). `--arbiter llm` still works (no removal). Not changed:
+  `Settings.models.arbiter` (`rsg/core` is frozen; it is the runner stack's picker when no policy is named, i.e.
+  `rsg run`, and stays `llm`), `DirectorOptions.arbiter` (library default; tests build directors with fake bodies),
+  `rsg bench` / `rsg.live.bench` (`llm|coded` only: the bench drives one skill through the runner-stack picker and
+  has no policy wiring). Their comments now say what they are.
+- **Effect.** Only an invocation that omits `--arbiter` changes; `rsg segment ab` and `rsg.live.parallel` always pass
+  the arm. With `commander` the knowledge mode defaults to `none` (as for any explicit `--arbiter commander`).
+- **Judged by.** Nothing to measure live; `tests/live/test_segment_harness.py::test_cli_defaults_put_claude_at_the_top_level`
+  pins both CLI defaults. Rollback: revert the commit (two default strings).

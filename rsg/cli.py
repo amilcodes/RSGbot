@@ -228,7 +228,7 @@ def segment_list() -> None:
 @segment_app.command("run")
 def segment_run(
     segment: str = typer.Argument(..., help="segment id (rsg segment list)"),
-    arbiter: str = typer.Option("llm", help="llm (default: Claude picks every skill) | coded (comparison arm) | random"),
+    arbiter: str = typer.Option("commander", help="commander (default) | direct2 | direct | llm (legacy comparison arm) | coded (fallback as comparison arm) | random"),
     knowledge: Optional[str] = typer.Option(None, help="phase_cards | none (default: models.knowledge_mode, phase_cards: the Claude strategist runs)"),
     strategist_provider: Optional[str] = typer.Option(None, help="claude_code (default) | anthropic | openai | none"),
     picker_model: Optional[str] = typer.Option(None, help="skill picker model (default claude-sonnet-5-5; or claude-opus-5-5)"),
