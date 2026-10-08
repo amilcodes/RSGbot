@@ -47,7 +47,8 @@ from .compile import FrameGeometry, PlannedCall, StepPlan, cell_key
 from .config import CommanderConfig
 from .direct_actions import DIRECT_SYSTEM, PRIMS, DirectAction, DirectAnswer, direct_wire_schema, parse_direct
 from .direct_skill import SKILL as PRIMS_SKILL
-from .dsl import Step
+from .advisory import Advisory
+from .dsl import OPS, Step
 from .memory import fingerprint, quote, reason_class
 from .monitor import igt_s
 from .packet import ObservationPacket, PacketBuilder
@@ -121,6 +122,10 @@ class DirectPlanner(CommanderPlanner):
         self.noeffect_streak = 0  # decisions in a row that changed nothing (loop detector)
         self.igt_first: float | None = None
         self.dstats: dict[str, Any] = {"decisions": 0, "opus_reasons": {}, "actions": {}, "results": {}, "results_by_kind": {"prims": {}, "skill": {}}, "refusals": {}, "risky_signoffs": 0, "risky_cut": 0, "notes_rewrites": 0, "loop_takeovers": 0}
+        self.sliced = False  # advisory control: the running call's budget is the time slice (it hands back when spent)
+        if self.advisor is not None:
+            self.dstats["yields"] = {}
+            self._advisory_prompt()
 
     # -- program-loop hooks the base class calls -------------------------------------------------------------------
     @property
@@ -282,7 +287,7 @@ class DirectPlanner(CommanderPlanner):
         packet = self.builder.build(view, self.memory, trig.text(), last_ops=self.last_ops[-3:])
         i = next((k for k, b in enumerate(packet.blocks) if b.name == "TRIGGER"), len(packet.blocks))
         packet.blocks.insert(i, ContextBlock(name="DIRECT", text=self._direct_block(view, role, why, trig)))
-        return packet
+        return self._with_advisories(packet, view)
 
     async def _decide(self) -> None:
         if self._loop_breaker():
@@ -310,10 +315,16 @@ class DirectPlanner(CommanderPlanner):
             if items is None and res is not None and res.ok and errors and self.cfg.repair_rounds > 0:
                 self.stats["repairs"] += 1
                 self.line("REPAIR", "; ".join(errors)[:400])
-                rtrig = Trigger("repair", "; ".join(errors)[:900] + "\nYour previous answer was rejected for the errors above; answer again.")
+                check = all(e.startswith("CHECK ") for e in errors)
+                tail = "\nCode checks flagged your answer (information, not a refusal). Answer again: repeat the same actions to run them anyway, or change them." if check else "\nYour previous answer was rejected for the errors above; answer again."
+                rtrig = Trigger("check" if check else "repair", "; ".join(errors)[:900] + tail)
                 packet = self._packet(view, rtrig, role, why)
                 self.geom = packet.geometry
-                res, ans, items, errors = await self._ask(role, packet, view, rtrig)
+                self._insist = check
+                try:
+                    res, ans, items, errors = await self._ask(role, packet, view, rtrig)
+                finally:
+                    self._insist = False
             # escalation configured off (cfg.escalation None) is the operator's choice: risky actions then run as proposed
             if items is not None and role == "commander" and self.cfg.escalation is not None and self.dc.opus_signs_risky and any(it.plan.risky for it in items):
                 risky = [it.label for it in items if it.plan.risky]
@@ -326,7 +337,10 @@ class DirectPlanner(CommanderPlanner):
                     r2, a2, i2, _e2 = await self._ask("escalation", spacket, view, strig)
                     if i2 is not None:
                         res, ans, items, role, why = r2, a2, i2, "escalation", f"{why}; risky sign-off"
-                if i2 is None:
+                if i2 is None and self.advisor is not None:
+                    # advisory control: no sign-off is reported, not enforced (the step model's choice runs)
+                    self.advise(Advisory("critic", "risky_unsigned", "info", f"ran without the stronger model's sign-off: {'; '.join(risky)[:200]}"))
+                elif i2 is None:
                     # no sign-off (Opus budget, provider error or an invalid Opus answer): a risky action never
                     # runs unreviewed; the actions before it still run, and the next decision is told why
                     k = next(j for j, it in enumerate(items) if it.plan.risky)
@@ -356,6 +370,14 @@ class DirectPlanner(CommanderPlanner):
         self.dec_changed = True  # an invalid / failed decision installs nothing: it does not count
         if self.noeffect_streak < 2 * self.dc.loop_decisions:
             return False
+        if self.advisor is not None:
+            # advisory control: reported (and the next step is a REFLECT step), never a coded takeover
+            n = self.noeffect_streak
+            self.noeffect_streak = 0
+            self.advise(Advisory("loop_breaker", "loop_breaker", "warn", f"{n} decisions in a row changed nothing observable (position, facing, target, inventory, health)", why="the current approach is not affecting the world", options=("change the approach: another target, action or place", "scan, then pick a new target")))
+            if self.replan is None:
+                self.next_trigger = Trigger("loop_detected", f"{n} decisions in a row changed nothing; change the approach")
+            return False
         self.dstats["loop_takeovers"] += 1
         self.coded_left = max(self.coded_left, self.cfg.coded_takeover_decisions)
         self.line("FALLBACK", f"coded takes {self.coded_left} decisions: {self.noeffect_streak} decisions in a row changed nothing")
@@ -384,6 +406,10 @@ class DirectPlanner(CommanderPlanner):
             return res, ans, None, (ans.errors or ["no actions"])[:12]
         items, errors = self._compile(ans, view, packet.geometry, packet)
         if errors:
+            self._soft = []
+            return res, ans, None, errors[:12]
+        errors = self._check_errors()
+        if errors:
             return res, ans, None, errors[:12]
         return res, ans, items, []
 
@@ -411,11 +437,11 @@ class DirectPlanner(CommanderPlanner):
                 errors += [f"actions[{i}] {a.do}: {e}" for e in errs]
                 continue
             feas = self.compiler.feasibility(plan, view, first=not items, trust_suspects=packet.trust.suspects.keys())
-            errors += [f"actions[{i}] {a.do}: {e}" for e in feas]
+            errors += self._soft_errors([f"actions[{i}] {a.do}: {e}" for e in feas])
             items.append(Item("skill", [a], plan, self.decisions))
         flush()
         if self.spatial is not None:
-            errors += self.spatial.dead_end_errors([it.plan for it in items if it.kind == "skill"])
+            errors += self._soft_errors(self.spatial.dead_end_errors([it.plan for it in items if it.kind == "skill"]))
         return items, errors
 
     @staticmethod
@@ -551,6 +577,13 @@ class DirectPlanner(CommanderPlanner):
             return "replanning"
         spec = self.d.registry.get(call.skill).spec if call.skill in self.d.registry else None
         budget = min(remaining, spec.max_tick_budget) if spec is not None else remaining
+        self.sliced = False
+        if self.advisor is not None and it.kind == "skill":
+            # advisory control: a movement / count skill runs in time slices; each hands control back with its progress
+            op = OPS.get(plan.step.op)
+            sl = int(self.cfg.advisory.slice_s * 20)
+            if op is not None and op.watch and budget > sl:
+                budget, self.sliced = sl, True
         return Ticket(plan, call, max(1, int(budget)), self.monitor.specs_for(plan, plan.guards), self.program_role, f"D{it.decision} {it.kind} {it.label}"[:200])
 
     def gate_blocked(self, skill: str, gate_ids: Any) -> None:
@@ -586,6 +619,10 @@ class DirectPlanner(CommanderPlanner):
             self.line("STEP", f"{it.label}: {reason}; reissued")
             self._submit()
             return
+        y = self._yield_why(outcome, interrupt) if self.advisor is not None else None
+        if y is not None:
+            self._finish("YIELDED", y, (outcome.detail or "")[:200], view)
+            return
         ok = st in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) or (it.kind == "prims" and st is OutcomeStatus.UNVERIFIED)
         if it.kind == "skill" and ok and self.call_idx + 1 < len(plan.calls):
             self.call_idx += 1
@@ -604,6 +641,20 @@ class DirectPlanner(CommanderPlanner):
             reason = f"interrupted ({interrupt})"
         self._finish(result, reason, (outcome.detail or "")[:200] + (f" verify: {verify}" if verify else ""), view)
 
+    def _yield_why(self, outcome: Outcome, interrupt: str | None) -> str | None:
+        """Advisory control: why the running item handed control back (not a failure), or None."""
+        st, reason = outcome.status, outcome.reason
+        if st is OutcomeStatus.CANCELLED:
+            if interrupt:
+                return interrupt.removeprefix("replan:")
+            if reason == "core.aborted":
+                d = outcome.detail or ""
+                return "guard " + (d.split("abort condition ", 1)[-1].split(" {", 1)[0] if "abort condition" in d else "tripped")
+            return reason or "cancelled"
+        if st is OutcomeStatus.FAILED and reason == "core.timeout" and self.sliced and self.cur is not None and self.ticks_used < self.cur.plan.budget_ticks:
+            return f"time slice of {self.cfg.advisory.slice_s:g}s"
+        return None
+
     def _finish(self, result: str, reason: str, detail: str, view: Any) -> None:
         it = self.cur
         if it is None:
@@ -613,6 +664,16 @@ class DirectPlanner(CommanderPlanner):
         self.cur = None
         self.step_started = False
         self.issued_call_id = None
+        if result == "YIELDED":
+            y = self.dstats.setdefault("yields", {})
+            k = reason.split(" ", 1)[0].split(":", 1)[0]
+            y[k] = y.get(k, 0) + 1
+            dropped = len(self.queue)
+            self.queue.clear()
+            if self.replan is None and self.next_trigger is None:
+                used = f"{self.ticks_used / 20.0:.0f}s"
+                self.next_trigger = Trigger("yielded", f"{it.label[:120]} yielded after {used} ({reason}); it is not a failure: re-issue it to continue, or change course" + (f"; {dropped} queued action(s) dropped" if dropped else ""))
+            return
         if result in ("OK", "ALREADY", "UNVERIFIED"):
             if not self.queue and self.next_trigger is None:  # keep a pending note (e.g. a risky action that was cut)
                 self.next_trigger = Trigger("next", f"actions of decision #{it.decision} done")
@@ -627,8 +688,7 @@ class DirectPlanner(CommanderPlanner):
             trust = self.builder.check.check(view, f3=None)
             e = self.memory.note_failure(key, f"{reason} {detail}".strip(), fingerprint(view, trust.suspects.keys()), igt_s(view))
             if e.count >= 3 and key[1] != "perception":
-                self.coded_left = max(self.coded_left, self.cfg.coded_takeover_decisions)
-                self.line("FALLBACK", f"coded takes {self.coded_left} decisions: {key[0]} failed {e.count}x")
+                self._takeover(self.cfg.coded_takeover_decisions, f"{key[0]} failed {e.count}x", key=f"failure:{key[0]}")
         dropped = len(self.queue)
         self.queue.clear()
         self.next_trigger = Trigger("action_failed", f"{it.label[:120]} -> {result} ({reason})" + (f"; {dropped} queued action(s) dropped" if dropped else ""))
@@ -668,7 +728,7 @@ class DirectPlanner(CommanderPlanner):
             elif result == "ALREADY":
                 self.stats["verified"] += 1
                 self.stats["verified_already"] = self.stats.get("verified_already", 0) + 1
-            elif result not in ("OK", "DROPPED", "UNVERIFIED"):
+            elif result not in ("OK", "DROPPED", "UNVERIFIED", "YIELDED"):
                 self.stats["failed"] += 1
         self.line("ACT", line[:600])
         self.caller.jsonl({"kind": "direct_action", "decision": it.decision, "item": it.kind, "label": it.label, "result": result, "reason": reason, "detail": detail[:300], "effects": eff, "igt_s": after.get("igt")})

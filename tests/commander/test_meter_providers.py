@@ -37,20 +37,22 @@ def test_budgets_scale_with_the_segment():
 
 def test_cost_profile_matches_the_design():
     # 2026-10-07: the top-level role (escalation + irreversible critic) moved from Opus 5.5 to
-    # Fable 5.1 at the user's request (DECISIONS 14:40 [models]); the default profile is ~$4.5
-    # at API prices (the Max login bills $0 within plan limits).
+    # Opus 5.5 at the user's request (DECISIONS 22:35 [models]; Fable 5.1 14:40-22:35 was ~$4.5); the default profile
+    # is ~$2.8 at API prices (the Max login bills $0 within plan limits).
     p = cost_profile(60, "default")
-    assert 3.0 < p["usd_per_attempt"] < 5.5
+    assert 2.0 < p["usd_per_attempt"] < 5.5
     assert p["rows"]["escalation"]["usd_per_call"] > cost_profile(60, "default")["rows"]["commander"]["usd_per_call"]
 
 
-def test_fable_is_the_top_level_model_and_is_priced():
-    from rsg.commander.config import FABLE
+def test_opus_is_the_top_level_model_and_fable_stays_priced():
+    """DECISIONS 22:35 [models]: Opus 5.5 is the top-level model again (escalation and Direct v2); Fable stays selectable."""
+    from rsg.commander.config import FABLE, OPUS
     from rsg.commander.meter import COMMANDER_PRICES
 
     cfg = CommanderConfig()
-    assert cfg.escalation is not None and cfg.escalation.model == FABLE == "claude-fable-5-1"
-    assert FABLE in COMMANDER_PRICES
+    assert cfg.escalation is not None and cfg.escalation.model == OPUS == "claude-opus-5-5"
+    assert cfg.direct2.model == OPUS
+    assert OPUS in COMMANDER_PRICES and FABLE in COMMANDER_PRICES
     m = CommanderMeter(cfg)
     assert m.record("escalation", "claude_code", FABLE, TokenUsage(input_tokens=1000, output_tokens=100), 1.0, "ok") > 0
 

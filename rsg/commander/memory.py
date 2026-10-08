@@ -118,7 +118,7 @@ def reason_class(reason: str | None, *, guard: str | None = None, verify: str | 
 FailureKey = tuple[str, str, str]
 
 OK_RESULTS = frozenset({"OK", "VERIFIED", "ALREADY", "UNVERIFIED"})
-NEUTRAL_RESULTS = frozenset({"DROPPED", "SKIPPED", "CANCELLED"})
+NEUTRAL_RESULTS = frozenset({"DROPPED", "SKIPPED", "CANCELLED", "YIELDED"})  # YIELDED: advisory control handed back (docs/ADVISORY_CONTROL.md)
 
 
 @dataclass

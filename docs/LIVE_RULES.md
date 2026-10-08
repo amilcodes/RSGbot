@@ -40,6 +40,7 @@ with the repo venv (`.venv/bin/python -m ...`), all tested (`tests/live/test_liv
 | Parallel A/B | `python -m rsg segment ab SEGMENT --arms commander,direct --instances 1,2 --n 4 [--dry-run]` | One arm per instance, concurrently, instances swapped between rounds; record in `attempts/ab/` |
 | Make an instance | `.venv/bin/python scripts/make_instance.py --n 2 --profile practice_lean` | Reads instance 1 only; writes `live/INSTANCE2_SETUP.md` (launcher steps for the user) |
 | Spawn anchors | `python -m rsg.live.anchors list\|audit\|locate\|survey\|scan\|verify\|prepare\|goldens --instance N` | S1 / S1b / the chop smoke start at the audited `s1_clean` anchors (variant = anchor index), restored from per-instance golden snapshots; `--anchor-set s1_stress\|none` on run / ab. `audit --offline` reads region files only (safe on an idle instance). docs/ANCHORS.md |
+| Motor smoke | `python -m rsg.live.motor_smoke run scan\|leaves\|descent\|walk\|snow --instance N [--variant K] [--operator-log FILE]`; `... plan walk\|descent --instance N` (offline) | One measured check per motor complaint on audited anchors (DECISIONS 19:25 [restart]); summary in `<attempt>/smoke.json` and `night/restart_smoke.jsonl`; refuses when no world is loaded |
 
 Every attempt row in `results.json` now carries `flags` (the Commander A/B flags and the sentinel that
 were on), next to `mode`, `input_path` and `capture_path`.
@@ -125,4 +126,4 @@ were on), next to `mode`, `input_path` and `capture_path`.
 | Danger sentinel (`RSG_SENTINEL`) | off | Ran as a test arm overnight. Awaiting A/B |
 | Advantages (eye kit) | off | Needs mouse sensitivity 0.058765005 (user decision pending) |
 | `live.video` | on | Evidence only |
-| Top-level model (`commander.escalation`) | Fable 5.1 | Since 14:40 (user request); Sonnet routine/per-step, Haiku glances |
+| Top-level model (`commander.escalation`, Direct v2 session) | Opus 5.5 | Since 22:35 (user request; DECISIONS 22:35 [models]); Fable 5.1 was top-level 14:40-22:35 and stays selectable per run. Sonnet routine/per-step, Haiku glances |

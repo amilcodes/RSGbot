@@ -158,6 +158,7 @@ class Direct2Planner(DirectPlanner):
         self.schema = direct2_wire_schema(tree=self.tree is not None)
         self.system = DIRECT2_SYSTEM if self.tree is None else with_tree_ops(DIRECT2_SYSTEM)
         self.prefix_sha = prefix_hash(self.system)
+        self._advisory_prompt()  # advisory control only (docs/ADVISORY_CONTROL.md): the ADVISORY CONTROL prompt section
         self.scan_buffer = ScanBuffer()
         self.episode = Episode(steps=deque(maxlen=max(1, self.d2.keep_steps)))
         self.session: Any = None
@@ -173,12 +174,17 @@ class Direct2Planner(DirectPlanner):
         self.prev_frame: LlmImage | None = None
         self.prev_state: dict[str, Any] = {}
         self.v1 = False  # more restarts than allowed (or no session provider): v1 Direct for the rest
+        self.session_images = 0  # images / base64 bytes sent in the current session (every turn re-sends them all)
+        self.session_b64 = 0
+        self.lean_seed = False  # the next SEED carries no thumbnails (after the API rejected the request: 400 / 413)
+        self.restart_at: deque[int] = deque()  # decision numbers of recent restarts (the restart window)
+        self._bg: set[asyncio.Task[Any]] = set()  # fire-and-forget closes (kept referenced until done)
         self.last_reflect = 0
         self.dstats["results_by_kind"]["v2"] = {}
         self.d2stats: dict[str, Any] = {
             "turns": 0, "step_turns": 0, "summary_turns": 0, "repair_turns": 0, "seed_turns": 0, "chapters": 0, "restarts": 0, "restart_reasons": {},
             "api_retries": 0, "compactions": 0, "context_peak": 0, "latencies": [], "tokens": {"input": 0, "cache_read": 0, "cache_write": 0, "output": 0},
-            "images": 0, "reflects": {}, "infra": None, "v1_fallback_at": None, "scan_methods": {},
+            "images": 0, "reflects": {}, "infra": None, "v1_fallback_at": None, "scan_methods": {}, "lean_seeds": 0, "ignored_summaries": 0,
         }
 
     # -- lifecycle --------------------------------------------------------------------------------------------
@@ -259,17 +265,22 @@ class Direct2Planner(DirectPlanner):
                 for k in reflect.split(", "):
                     key = k.split(" (")[0]
                     self.d2stats["reflects"][key] = self.d2stats["reflects"].get(key, 0) + 1
-            packet = self.builder.build(view, self.memory, trig.text(), last_ops=self.last_ops[-3:])
+            packet = self._with_advisories(self.builder.build(view, self.memory, trig.text(), last_ops=self.last_ops[-3:]), view)
             self.geom = packet.geometry
             res, ans, items, errors = await self._ask2(packet, view, trig, reflect)
             if items is None and ans is not None and errors and res is not None and res.error is None and self.cfg.repair_rounds > 0 and not self.v1:
                 self.stats["repairs"] += 1
                 self.line("REPAIR", "; ".join(errors)[:400])
-                res, ans, items, errors = await self._ask2(packet, view, trig, reflect, repair=errors)
+                self._insist = all(e.startswith("CHECK ") for e in errors)  # advisory control: a CHECK turn, not a rejection
+                try:
+                    res, ans, items, errors = await self._ask2(packet, view, trig, reflect, repair=errors)
+                finally:
+                    self._insist = False
             if items is not None and ans is not None:
                 self._install2(ans, items, res, view, packet)
         if items is not None:
             return
+        self._keep_summary(ans)
         if self.v1 and res is None:
             # the session gave up on this step: v1 Direct decides it at the next cycle (the arbiter waits)
             self.decisions -= 1
@@ -298,6 +309,8 @@ class Direct2Planner(DirectPlanner):
         self.chapter += 1
         self.chapter_turns = 0
         self.ctx_tokens = 0
+        self.session_images = 0
+        self.session_b64 = 0
         self.sent = {}
         self.d2stats["chapters"] = self.chapter
         if self.chapter > 1:
@@ -315,18 +328,31 @@ class Direct2Planner(DirectPlanner):
         self.schema = direct_wire_schema(tree=self.tree is not None)
         self.prefix_sha = prefix_hash(self.system)
         self.d2stats["infra"] = "session"
+        self._advisory_prompt()
         self.d2stats["v1_fallback_at"] = self.decisions
         self.line("FALLBACK", f"infra:session: v1 Direct (stateless) for the rest of the attempt: {why}"[:400])
         s, self.session = self.session, None
         if s is not None:
             try:
-                asyncio.get_running_loop().create_task(s.close())
+                t = asyncio.get_running_loop().create_task(s.close())
+                self._bg.add(t)
+                t.add_done_callback(self._bg.discard)
             except RuntimeError:
                 pass
 
-    async def _restart(self, why: str) -> bool:
-        """Drop the session after a failure; False when the restart budget is spent (v1 from now on)."""
+    async def _restart(self, why: str, *, lean: bool = False) -> bool:
+        """Drop the session after a failure; False when the restart budget is spent (v1 from now on).
+
+        The budget is ``max_restarts`` restarts within the last ``restart_window_steps`` decisions: a broken CLI /
+        login still falls back within one step, while a long attempt with a timeout now and then keeps its
+        conversation (a lifetime count turned such attempts into infra:session, which the A/B does not count)."""
         self.d2stats["restarts"] += 1
+        self.restart_at.append(self.decisions)
+        while self.restart_at and self.restart_at[0] <= self.decisions - self.d2.restart_window_steps:
+            self.restart_at.popleft()
+        if lean:
+            self.lean_seed = True
+            self.d2stats["lean_seeds"] += 1
         k = why.split(":")[0]
         self.d2stats["restart_reasons"][k] = self.d2stats["restart_reasons"].get(k, 0) + 1
         s, self.session = self.session, None
@@ -336,9 +362,9 @@ class Direct2Planner(DirectPlanner):
             except Exception:  # noqa: BLE001
                 pass
         self.need_seed = True
-        self.line("SESSION", f"restart {self.d2stats['restarts']}/{self.d2.max_restarts}: {why}"[:300])
-        if self.d2stats["restarts"] > self.d2.max_restarts:
-            self._to_v1(f"{self.d2stats['restarts']} session restarts (last: {why})")
+        self.line("SESSION", f"restart {len(self.restart_at)}/{self.d2.max_restarts} in {self.d2.restart_window_steps} steps ({self.d2stats['restarts']} in all): {why}"[:300])
+        if len(self.restart_at) > self.d2.max_restarts:
+            self._to_v1(f"{len(self.restart_at)} session restarts within {self.d2.restart_window_steps} steps (last: {why})")
             return False
         return True
 
@@ -356,6 +382,11 @@ class Direct2Planner(DirectPlanner):
 
     def _want_summary(self) -> bool:
         if self.chapter_turns + 1 >= self.d2.chapter_steps:
+            return True
+        # the next two turns (this one and a repair) must still fit the session's image / byte caps
+        if self.session_images + 2 * self.d2.max_images >= self.d2.chapter_images:
+            return True
+        if self.session_b64 + 2 * self.d2.max_images * 400_000 >= self.d2.chapter_mb * 1_000_000:
             return True
         return self.ctx_tokens > 0 and self.ctx_tokens + 6000 >= self.d2.chapter_tokens
 
@@ -388,16 +419,24 @@ class Direct2Planner(DirectPlanner):
             self._log_request(n, logged_text, content, seed=seed, summary=summary, repair=repair is not None)
             tr = await self.session.turn(content, timeout_s=self.d2.step_timeout_s)
             res = self._account(n, tr, n_images, trig, seed=seed, summary=summary, repair=repair is not None)
+            # the turn is in the session's history whatever its outcome (a retry re-sends it): count what it carries
+            self.session_images += n_images
+            self.session_b64 += sum(len(str(p.get("source", {}).get("data", ""))) if p.get("type") == "image" else len(str(p.get("text", ""))) for p in content)
             if not tr.ok:
                 self.sent = sent_before  # the model may not have seen this turn: the retry re-sends those blocks
             if tr.ok:
                 self.need_seed = False
+                if seed:
+                    self.lean_seed = False
                 if repair is None:
                     self.chapter_turns += 1
                     self.summary_asked = summary
-                if tr.context_tokens:
-                    self.ctx_tokens = tr.context_tokens
-                    self.d2stats["context_peak"] = max(self.d2stats["context_peak"], tr.context_tokens)
+                ctx = tr.context_tokens or (tr.usage.total_input + tr.usage.output_tokens if tr.usage is not None else 0)
+                if ctx:
+                    # get_context_usage when the CLI answers it, else the turn's own prompt size (an over-estimate when
+                    # a turn makes several requests: the chapter only ends earlier)
+                    self.ctx_tokens = ctx
+                    self.d2stats["context_peak"] = max(self.d2stats["context_peak"], ctx)
                 if tr.compacted:
                     self.d2stats["compactions"] += 1
                     self.rotate_due = "the CLI compacted the context"
@@ -409,8 +448,28 @@ class Direct2Planner(DirectPlanner):
                     latch.check(ROLE, LlmError(f"plan usage limit reached (429): {tr.detail}"[:300], provider="claude_code", status_code=429), provider="claude_code", model=tr.model)
                 return res, None, None, []
             if tr.error == "invalid":
-                return res, Direct2Answer(errors=["the answer did not match the schema (the CLI gave up on structured output)"]), None, ["the answer did not match the schema (the CLI gave up on structured output)"]
-            if tr.error == "api" and not api_retried and (tr.api_status is None or tr.api_status in (429, 500, 502, 503, 504, 529)):
+                # the session lives: one repair turn in it (the planner's repair round), not a coded pick
+                res.error = None
+                why_bad = "the answer did not match the schema (the CLI gave up on structured output): answer with one JSON object of the schema"
+                return res, Direct2Answer(errors=[why_bad]), None, [why_bad]
+            st = tr.api_status
+            if tr.error == "api" and st in (401, 402, 403):
+                # login / billing: no restart helps (and none is spent); v1's stateless client reports it from now on
+                self._to_v1(f"API {st}: {tr.detail[:160]}")
+                return None, None, None, []
+            if tr.error == "api" and st == 429 and api_retried:
+                # a 429 that persists after the retry: the plan limit (the stateless client treats any 429 so)
+                if latch is not None:
+                    latch.check(ROLE, LlmError(f"plan usage limit reached (429): {tr.detail}"[:300], provider="claude_code", status_code=429), provider="claude_code", model=tr.model)
+                res.error = "usage_limit"
+                return res, None, None, []
+            if tr.error == "api" and st in (400, 413):
+                # the request itself was rejected (too large, an image): it is now in the conversation, so every
+                # later turn would repeat it; a new session from a SEED without thumbnails
+                if not await self._restart(f"api: {st} {tr.detail[:150]}", lean=True):
+                    return None, None, None, []
+                continue
+            if tr.error == "api" and not api_retried and (st is None or st in (429, 500, 502, 503, 504, 529)):
                 api_retried = True
                 self.d2stats["api_retries"] += 1
                 self.line("SESSION", f"API error {tr.api_status}: {tr.detail[:120]}; one retry in {self.d2.api_retry_delay_s:g}s")
@@ -429,6 +488,10 @@ class Direct2Planner(DirectPlanner):
         if not ans.ok:
             return res, ans, None, (ans.errors or ["no actions"])[:12]
         items, errors = self._compile(ans, view, packet.geometry, packet)
+        if errors:
+            self._soft = []
+            return res, ans, None, errors[:12]
+        errors = self._check_errors()  # advisory control: soft findings ask once (CHECK)
         if errors:
             return res, ans, None, errors[:12]
         return res, ans, items, []
@@ -484,7 +547,10 @@ class Direct2Planner(DirectPlanner):
         images: list[LlmImage] = []
         frame = packet.images[0] if packet.images else None
         if repair is not None:
-            t = "REPAIR: your answer above was rejected for these errors; answer this same step again, corrected:\n" + "\n".join(f"- {e}" for e in repair)
+            if repair and all(e.startswith("CHECK ") for e in repair):
+                t = "CHECK: code checks flagged your answer above (information, not a refusal). Answer this same step again: repeat the same actions to run them anyway, or change them:\n" + "\n".join(f"- {e[6:]}" for e in repair)
+            else:
+                t = "REPAIR: your answer above was rejected for these errors; answer this same step again, corrected:\n" + "\n".join(f"- {e}" for e in repair)
             parts.append(_content(t))
             return parts, 0, t
         if seed:
@@ -497,7 +563,7 @@ class Direct2Planner(DirectPlanner):
                 intro.append(f"THE LAST {len(self.episode.steps)} STEPS (oldest first; your answers, what they changed, a thumbnail of the frame you saw):")
             parts.append(_content("\n\n".join(intro)))
             texts += intro
-            budget = max(0, self.d2.max_images - 1)
+            budget = 0 if self.lean_seed else max(0, self.d2.max_images - 1)
             for st in self.episode.steps:
                 t = f"step {st.no} (IGT {st.igt:.0f}s): EFFECTS before it: {st.effects or 'none'}\n  state: {st.facts[:400]}\n  your answer: {st.answer[:900]}"
                 parts.append(_content(t))
@@ -518,7 +584,9 @@ class Direct2Planner(DirectPlanner):
         texts.append(body)
         extra: list[LlmImage] = []
         views, method, ticks = scan
-        if views:
+        if seed and self.lean_seed:
+            parts.append(_content("(thumbnails left out: the API rejected the last request)"))
+        elif views:
             self.d2stats["scan_methods"][method] = self.d2stats["scan_methods"].get(method, 0) + 1
             for k, v in enumerate(views[:8]):
                 px = prepare_frame(v.frame, self.d2.scan_thumb_px) if v.frame is not None else None
@@ -655,11 +723,11 @@ class Direct2Planner(DirectPlanner):
                 errors += [f"actions[{i}] {a.do}: {e}" for e in errs]
                 continue
             feas = self.compiler.feasibility(plan, view, first=not items, trust_suspects=packet.trust.suspects.keys())
-            errors += [f"actions[{i}] {a.do}: {e}" for e in feas]
+            errors += self._soft_errors([f"actions[{i}] {a.do}: {e}" for e in feas])
             items.append(Item("skill", [a], plan, self.decisions))
         flush()
         if self.spatial is not None:
-            errors += self.spatial.dead_end_errors([it.plan for it in items if it.kind == "skill"])
+            errors += self._soft_errors(self.spatial.dead_end_errors([it.plan for it in items if it.kind == "skill"]))
         return items, errors
 
     def _v2_item(self, a: Any, geom: FrameGeometry | None, view: Any) -> Item:
@@ -697,9 +765,7 @@ class Direct2Planner(DirectPlanner):
             self.episode.notes = ans.notes
             self.notes = ans.notes
             self.dstats["notes_rewrites"] += 1
-        if ans.summary:
-            self.episode.summaries.append(ans.summary)
-            self.line("SUMMARY", f"chapter {self.chapter}: {ans.summary}"[:600])
+        self._keep_summary(ans)
         try:
             self.last_dim = getattr(view.dimension.value_or_none(), "value", None) or self.last_dim
         except Exception:  # noqa: BLE001
@@ -717,6 +783,19 @@ class Direct2Planner(DirectPlanner):
         cost = f" ~${res.shadow_usd:.3f}" if res is not None else ""
         self.line("DECIDE", f"#{self.decisions} {self.d2.model}{lat}{cost} ch{self.chapter}.{self.chapter_turns} saw {quote(ans.observation, 160)} why {quote(ans.reasoning, 160)} -> {' | '.join(it.label for it in items)}"[:600])
         self.caller.jsonl({"kind": "direct2_decision", "no": self.decisions, "model": self.d2.model, "chapter": self.chapter, "observation": ans.observation, "reasoning": ans.reasoning, "plan": ans.plan, "notes": self.episode.notes, "summary": ans.summary, "items": [{"kind": it.kind, "label": it.label, "calls": [(c.skill, c.params) for c in it.plan.calls]} for it in items], "prefix_sha": self.prefix_sha})
+
+    def _keep_summary(self, ans: Direct2Answer | None) -> None:
+        """Keep the chapter summary of a SUMMARY REQUEST turn (even when its actions were rejected); a summary
+        nobody asked for is ignored (it would push the real chapter summaries out of the story)."""
+        if ans is None or not ans.summary:
+            return
+        if not self.summary_asked:
+            self.d2stats["ignored_summaries"] += 1
+            return
+        if self.episode.summaries and self.episode.summaries[-1] == ans.summary:
+            return
+        self.episode.summaries.append(ans.summary)
+        self.line("SUMMARY", f"chapter {self.chapter}: {ans.summary}"[:600])
 
     def _seed_facts(self, view: Any) -> str:
         """The few numbers of a step worth replaying in a SEED turn: position, facing, targeted block, held, health."""

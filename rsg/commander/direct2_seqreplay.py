@@ -342,7 +342,7 @@ async def run_v1(steps: list[Step], *, model: str, effort: str, settings: Any, r
     return list(await asyncio.gather(*(one(s) for s in steps)))
 
 
-async def run_v2(steps: list[Step], *, settings: Any, ruleset: Any, model: str, effort: str, system: str | None = None, rotate_at: int | None = None, keep_steps: int = 6, replay_note: bool = True, timeout_s: float = 180.0, log: Any = print) -> list[dict[str, Any]]:
+async def run_v2(steps: list[Step], *, settings: Any, ruleset: Any, model: str, effort: str, system: str | None = None, rotate_at: int | set[int] | None = None, keep_steps: int = 6, replay_note: bool = True, timeout_s: float = 180.0, log: Any = print) -> list[dict[str, Any]]:
     """One persistent session over the sequence (optionally a chapter change before step ``rotate_at``)."""
     from rsg.llm.claude_session import ClaudeSessionProvider
 
@@ -355,18 +355,19 @@ async def run_v2(steps: list[Step], *, settings: Any, ruleset: Any, model: str, 
     history: list[tuple[int, str]] = []
     summary: str | None = None
     notes: str | None = None
+    rot: set[int] = set() if rotate_at is None else ({rotate_at} if isinstance(rotate_at, int) else set(rotate_at))
     sess = await prov.open(sysp, direct2_wire_schema(), name="seqreplay")
     try:
         for i, st in enumerate(steps):
             own_prev = rows[-1]["actions"] if rows else None
             content: list[dict[str, Any]] = []
             seed = False
-            if rotate_at is not None and i == rotate_at:
+            if i in rot:
                 await sess.close()
                 sess = await prov.open(sysp, direct2_wire_schema(), name="seqreplay-ch2")
                 content = tb.seed(i, summary, notes, history, keep=keep_steps)
                 seed = True
-            sreq = SUMMARY_REQUEST.format(n=1500) if rotate_at is not None and i == rotate_at - 1 else ""
+            sreq = SUMMARY_REQUEST.format(n=1500) if (i + 1) in rot else ""
             content += tb.turn(i, own_prev=own_prev, summary_request=sreq)
             r = None
             for attempt in range(2):
@@ -390,7 +391,7 @@ async def run_v2(steps: list[Step], *, settings: Any, ruleset: Any, model: str, 
                 "uncached_in": u.input_tokens, "cache_read": u.cache_read_tokens, "cache_write": u.cache_write_tokens, "out": u.output_tokens,
                 "context_tokens": r.context_tokens, "seed": seed, "summary_asked": bool(sreq), "answer": ans, "actions": _actions_text(ans),
             })
-            log(f"  v2{'c' if rotate_at is not None else ''} {st.call}: {r.latency_s:.1f}s ctx {r.context_tokens} -> {'; '.join(rows[-1]['actions'])[:160]}")
+            log(f"  {st.call}: {r.latency_s:.1f}s ctx {r.context_tokens} -> {'; '.join(rows[-1]['actions'])[:160]}")
     finally:
         await sess.close()
     return rows
@@ -550,7 +551,11 @@ async def main_async(a: argparse.Namespace) -> dict[str, Any]:
                 jobs[arm] = run_v1(steps, model="claude-fable-5-1", effort="medium", settings=settings, ruleset=rs, sem=sem)
             elif arm.startswith("v2"):
                 flags = arm[2:]  # c: a chapter change at --rotate-at; l: effort low; t: a tuned prompt (whatever the code / --system holds now)
-                rot = a.rotate_at if "c" in flags else None
+                rot: Any = None
+                if "e" in flags:  # a chapter change every --rotate-every steps
+                    rot = set(range(a.rotate_every, len(steps), a.rotate_every))
+                elif "c" in flags:
+                    rot = a.rotate_at
                 jobs[arm] = run_v2(steps, settings=settings, ruleset=rs, model="claude-fable-5-1", effort="low" if "l" in flags else a.effort, system=system, rotate_at=rot, log=lambda m, s=s, arm=arm: print(f"[{s}][{arm}]{m}", flush=True))
         done = await asyncio.gather(*jobs.values())
         for arm, rows in zip(jobs, done):
@@ -566,7 +571,8 @@ async def main_async(a: argparse.Namespace) -> dict[str, Any]:
         async def gseq(s: str) -> None:
             att, f, l, _w = SEQUENCES[s]
             steps = load_sequence(att, f, l)
-            grades[s] = await grade(steps, answers[s], settings=settings, ruleset=rs, sem=sem, seq=s)
+            ga = [x.strip() for x in a.grade_arms.split(",")] if a.grade_arms else list(answers[s])
+            grades[s] = await grade(steps, {k: v for k, v in answers[s].items() if k in ga}, settings=settings, ruleset=rs, sem=sem, seq=s)
             (out / f"grades_{s}.json").write_text(json.dumps(grades[s], indent=1, default=str))
             print(f"[{s}] graded", flush=True)
 
@@ -575,7 +581,7 @@ async def main_async(a: argparse.Namespace) -> dict[str, Any]:
     report = {
         "tag": a.tag, "arms": arms, "seqs": {s: {"attempt": str(SEQUENCES[s][0].name), "calls": f"{SEQUENCES[s][1]:03d}-{SEQUENCES[s][2]:03d}", "what": SEQUENCES[s][3]} for s in seqs},
         "effort_v2": a.effort, "rotate_at": a.rotate_at, "system_file": a.system,
-        "table": table(grades, arms) if grades else None,
+        "table": table(grades, [x for x in arms if not a.grade_arms or x in a.grade_arms.split(",")]) if grades else None,
         "latency_p50_s": {k: (statistics.median(v) if v else None) for k, v in lat.items()},
         "valid": {arm: f"{sum(1 for s in seqs for r in answers[s].get(arm, []) if r.get('ok'))}/{sum(len(answers[s].get(arm, [])) for s in seqs)}" for arm in arms},
         "uses_gather": {arm: sum(1 for s in seqs for r in answers[s].get(arm, []) if any(x.startswith("gather") for x in r.get("actions", []))) for arm in arms},
@@ -592,6 +598,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tag", default="base")
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high"])
     ap.add_argument("--rotate-at", type=int, default=5, help="v2c: the chapter changes before this 0-based step (SUMMARY asked one step earlier)")
+    ap.add_argument("--rotate-every", type=int, default=4, help="arms with 'e': a chapter change every N steps")
+    ap.add_argument("--grade-arms", default=None, help="grade only these arms (default: all)")
     ap.add_argument("--system", default=None, help="a file holding an alternative v2 system prompt (tuning)")
     ap.add_argument("--reuse", default=None, help="a previous out dir: reuse its answers_<seq>_<arm>.json where present")
     ap.add_argument("--parallel", type=int, default=6)

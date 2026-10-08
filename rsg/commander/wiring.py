@@ -137,6 +137,11 @@ def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] 
                 planner.spatial.search_enabled = True  # the MAP block names the skill and the searches in progress
         elif getattr(cfg, "search_policy", False):
             log.warning("commander.search_policy needs commander.spatial_memory: search.target not registered")
+        if getattr(planner, "advisor", None) is not None and ex is not None:
+            # advisory control (commander.control: advisory; docs/ADVISORY_CONTROL.md): the executive offers and reports
+            # forced actions instead of running them over the policy, and the sentinel's first aid asks the interlocks
+            ex.advisory_control = True
+            ex.interlock_allows = planner.interlock_allows_sentinel
         coded = parts.get("coded")
         arb = CommanderArbiter(planner, coded=coded if hasattr(coded, "screen") else None, calls=getattr(coded, "calls", None), bus=parts.get("bus"), monitor=parts.get("latency"), facts=parts.get("facts"))
         arb.before_cycle = planner.process_due  # type: ignore[attr-defined]

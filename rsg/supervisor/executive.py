@@ -188,6 +188,13 @@ class Executive:
         self._takes_forced = self._accepts_forced(options)
         self._forced_unsupported_reported = False
         self.steps = 0
+        # advisory control (set by the Commander wiring when commander.control is "advisory"; docs/ADVISORY_CONTROL.md):
+        # forced actions are offered and reported, never run over the arbiter's choice; no pre-fight top-up swap; no
+        # exclusive / loop-cooldown narrowing; supervisor preemption and loop cancels are left to the policy (it yields
+        # the running action itself). Alarm pauses ("stop and think") and death / terminal cancels are unchanged.
+        self.advisory_control = False
+        # class C interlocks for the sentinel's first aid in advisory control: (threat, view) -> may it run?
+        self.interlock_allows: Callable[[str, WorldView], bool] | None = None
         # the danger sentinel (flag, OFF by default): answers its alarms and its own tick-rate triggers
         # with release -> first aid -> freeze -> note (rsg.supervisor.sentinel; docs/DECISIONS.md)
         self.sentinel: Any = None
@@ -266,6 +273,8 @@ class Executive:
     def _apply_report(self, sr: SupervisorReport) -> None:
         if sr.cancel_running is None or self._running is None:
             return
+        if self.advisory_control and sr.cancel_running in ("supervisor.preempted", "supervisor.loop"):
+            return  # advisory control: reported to the policy (forced option / ReplanForced), which yields the call itself
         if sr.cancel_running == "supervisor.preempted":
             head = next((a for a in self.supervisor.actions.preempting() if not a.advisory), None)
             run = self._running
@@ -600,6 +609,8 @@ class Executive:
         return self.options.options(view, directive, self.skills)
 
     def _restrict(self, os_: OptionSet, forced: Sequence[ForcedAction], tick: int) -> OptionSet:
+        if self.advisory_control:
+            return os_  # advisory control: exclusivity and loop cool-downs are reported, never enforced by narrowing
         exclusive = any(a.exclusive for a in forced)
         forced_names = {a.skill for a in forced}
         cooling = self.supervisor.loops.cooling(tick)
@@ -704,7 +715,7 @@ class Executive:
         offered = set(os_.offered_names())
         head: ForcedAction | None = None
         for a in forced:
-            if a.advisory:
+            if a.advisory or self.advisory_control:
                 continue  # offered to the arbiter, never forced over its choice
             if a.skill in offered:
                 head = a
@@ -714,6 +725,13 @@ class Executive:
         chosen = decision.call if decision is not None and decision.status is ArbiterStatus.OK else None
         result = self._resolve_choice(view, rep, head, chosen, forced, offered)
         used = result[2]
+        if self.advisory_control:
+            # every forced action is an advisory here; it stays on offer until the policy actually chose another call
+            if chosen is not None:
+                for a in forced:
+                    if used is None or used.key != a.key:
+                        self.supervisor.actions.drop(a, "advisory_declined" if a.skill in offered else "advisory_not_offered")
+            return result
         for a in forced:
             if a.advisory and (used is None or used.key != a.key):
                 self.supervisor.actions.drop(a, "advisory_declined" if a.skill in offered else "advisory_not_offered")
@@ -738,10 +756,10 @@ class Executive:
                     self.bus.publish(ForcedOverride(forced_skill=head.skill, arbiter_choice=chosen.skill, action_id=head.action_id))
                 return call, head.priority, head
         if chosen is not None:
-            advisory = next((a for a in forced if a.advisory and a.skill == chosen.skill), None)
+            advisory = next((a for a in forced if (a.advisory or self.advisory_control) and a.skill == chosen.skill), None)
             if advisory is not None:
                 return chosen, advisory.priority, advisory
-            top_up = self._pre_fight_top_up(view, chosen, offered)
+            top_up = None if self.advisory_control else self._pre_fight_top_up(view, chosen, offered)
             if top_up is not None:
                 return top_up
             return chosen, Priority.SKILL, None

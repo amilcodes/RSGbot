@@ -138,10 +138,10 @@ def cost_profile(igt_min: float = 60.0, profile: str = "default") -> dict[str, A
     """docs/COMMANDER.md section 13 as code (``rsg commander cost``): $ per attempt at API prices."""
     per_call = {
         "commander": (6800, 2042, 700, "claude-sonnet-5-5"),
-        "escalation": (6800, 2500, 2000, "claude-fable-5-1"),
+        "escalation": (6800, 2500, 2000, "claude-opus-5-5"),
         "glance": (0, 1350, 60, "claude-haiku-4-5"),
         "critic_sonnet": (3000, 2242, 400, "claude-sonnet-5-5"),
-        "critic_opus": (3000, 2242, 1200, "claude-fable-5-1"),
+        "critic_opus": (3000, 2242, 1200, "claude-opus-5-5"),
         "spotter": (1236, 3241, 383, "claude-sonnet-5-5"),
     }
     counts = {

@@ -162,8 +162,9 @@ class FakeTurn:
     status), ``invalid`` (structured output retries exhausted), ``usage_limit``, ``compact`` (a compact boundary,
     then ``answer``)."""
 
-    def __init__(self, kind: str, *, status: int | None = None, answer: Any = None) -> None:
+    def __init__(self, kind: str, *, status: int | None = None, answer: Any = None, text: str | None = None, assistant_error: str | None = None) -> None:
         self.kind, self.status, self.answer = kind, status, answer
+        self.text, self.assistant_error = text, assistant_error  # api: the result text / the assistant message's error kind
 
 
 class FakeSessionScript:
@@ -243,7 +244,9 @@ class FakeSessionClient:
             if a.kind == "hang":
                 await asyncio.sleep(3600)
             if a.kind == "api":
-                yield ResultMessage(is_error=True, subtype="error_during_execution", api_error_status=a.status, result=f"API Error: {a.status}")
+                if a.assistant_error:
+                    yield AssistantMessage(error=a.assistant_error)
+                yield ResultMessage(is_error=True, subtype="error_during_execution", api_error_status=a.status, result=a.text or f"API Error: {a.status}")
                 return
             if a.kind == "usage_limit":
                 yield ResultMessage(is_error=True, subtype="error_during_execution", api_error_status=429, result="Claude usage limit reached")

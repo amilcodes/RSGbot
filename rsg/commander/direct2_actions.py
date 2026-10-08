@@ -200,12 +200,13 @@ Output: one JSON object matching the schema, through the structured-output chann
 - reasoning is the only part of your thinking that stays in the conversation: say why, and what the next frame should show if the actions work. Judge the next step against it.
 - Targets: px:U/V, cell:e2 and mark:C always mean that point of image 0 AS SENT; code turns them into absolute angles when you answer, so they stay right after earlier looks in the same answer, but they never follow a walk. target=crosshair means wherever the crosshair points when the action runs: use it for any block action that comes after a walk, a clear_path_to or a look in the same answer.
 - Block actions act on exactly what you point at. To get a block you can see: clear_path_to its cell / pixel with expect=<item> (it breaks leaves or dirt in the way and steps closer until the block is in reach, leaving the crosshair on it), then mine_at target=crosshair; for the next log of a trunk, look dpitch=-30 and mine_at target=crosshair again. EFFECTS shows each block broken and each item gained.
-- clear_path_to walks at most about 12 one-block steps: for a target farther than about 10 blocks, first approach it (approach target=cell:.. expect_block=..) or walk_bearing toward it, then clear_path_to on the next step.
+- clear_path_to walks at most about 12 one-block steps: for a target farther than about 10 blocks, first approach it (approach target=cell:.. expect_block=..) or walk_bearing toward it, then clear_path_to on the next step. For a visible target, approach (it walks to the point and faces it, refusing drops) beats a blind walk_bearing.
 - Bearings are F3 yaws: 0 south (+Z), 90 west (-X), 180 north (-Z), -90 east (+X); turning right raises the yaw. To face something you see, look_at its cell instead of working out a bearing.
 - Primitives are exact and cheap (aiming, short walks, hotbar, GUI clicks). Skill actions run whole routines (craft, goto, mine_down, build_portal ...): prefer one when it does exactly what you need. gather searches by itself and often wanders: use it only when no target is in view, and watch its record in SKILLS.
 - scan costs no game time: use it instead of look_around (slow, and it timed out) or turning step by step when you need to see what is around you. One scan is enough: after it, act on the thumbnails.
 - After a skill or block action you are called again, so put it last (later actions are dropped if it fails). Any refused or failed action ends the batch.
 - notes: optional pinned facts that must survive a chapter change (coordinates, the plan of record). null keeps them.
+- Make every step count: a lone small look or a short wait is rarely the best step when a scan, an approach or a block action would get you further.
 - If two steps in a row changed nothing (EFFECTS), change the approach: another target, another bearing, another action. REFLECT on a step asks you to review the last steps against the goal before acting.
 """
 

@@ -348,3 +348,96 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
 - **A harmless-fall sample is judged on the drop so far.** A long fall is HOLD until its measured drop passes about 5 blocks, then PRESENT on the next sample. The water clutch starts about one sample later than when 3.3 blocks counted as a fall.
 - **Client light can lag right after a teleport or a chunk load.** A freshly loaded chunk can read "0 block" next to real lava for a moment, and the light gate would then drop a pixel-only sighting within 2 blocks. The targeted-fluid line and the sentinel's LAVA_IN still apply.
 - **The sweep still orders frames by wall clock.** `ack + 1.25 render periods` assumes a steady fps. A frame that renders slower than that can show the old facing. It is labelled with its own F3 facing, so it is still correct, and only half or more mismatching views turn the freeze off.
+
+## 2026-10-07 19:00 [direct2-replay] Sequence replay: knowingly left (DECISIONS 19:00 [direct2-replay]; docs/DIRECT_V2.md section 8)
+- **No craft-loop sequence.** No saved Direct calls reach crafting. The night's FULL_to_nether files are gone. Rebuild one from the first direct2 / direct live attempt that crafts.
+- **The replay feeds recorded outcomes.** When v2's own plan differs, the turn says the recorded actions ran. v2's context then carries plans that never executed, a handicap live does not have. The scores are decision quality, not pass rates.
+- **The replay packets have no NEXT block.** Live v2 has it on, and the recorded packets predate it. They also have v1's INVENTORY, not the clean one, and no scan thumbnails (a scan's outcome is the recorded one).
+- **Grader noise is about ±0.4 overall.** Absolute numbers shift between gradings (v1s 2.8-3.3). Compare arms only within one grading.
+- **tuned2 leans on `approach`.** It is used in 24 of 41 steps. Watch its record on the live A/B.
+
+## 2026-10-07 19:20 [direct2] Adversarial review: knowingly left (DECISIONS 19:20 [direct2]; docs/DIRECT_V2.md section 9)
+- **API image limits not confirmed for Fable through the CLI.** The caps (80 images, 20 MB of base64 per session) are
+  conservative guesses. Read `summary.json` commander.direct2 (`chapters`, `lean_seeds`, `restart_reasons`) after the
+  first live attempts.
+- **The director closes the session after `_record`.** If writing the record raised, the CLI process would live until
+  the Python process exits. Move `handle.aclose()` into a `finally` when the director is next touched; it belongs to the
+  cleanup workflow's area.
+- **One empty temp dir per attempt** (`ClaudeSessionProvider.workdir`, `mkdtemp`). Harmless; never removed.
+- **The world freezes while a step is re-asked.** The worst case is about 6 min wall per step (90 s timeouts across
+  restarts) at no IGT cost.
+- **`max_turns=4` per session option.** The 5-turn real check passed, so the CLI counts it per query. Re-check if the
+  CLI changes.
+- **The SOUND front cone is fixed at 60 degrees** (cos 0.5, as the state body's fact). It ignores pitch: a sound far
+  above or below can get an arrow while it is "ahead" in yaw.
+
+## 2026-10-07 19:25 [restart] Motor restart smoke: knowingly left (DECISIONS 19:25 [restart])
+- **Not run live yet.** At 17:49:48 and 17:49:52 both games were saved and quit to the title screen by hand, and they are still there at 19:21. The first attempt (20261007-182135-coded-i2) died at setup with "no world is loaded" and is marked invalid (infra). As a result, none of the motor-fixes 18:20 items is verified live: the frozen instant sweep in TRAINING, the leaf-blocked approach, 3-5 block drops, harmless-fall sentinel, and the lava rejection on snow.
+- **Leaves site is natural, not built.** The `leaves` check relies on short oaks at `s1_clean[4]`, chosen offline. If `overworld.gather` picks a trunk without low leaves, the check passes without exercising the fix. Read `crosshair_scans` and the gather trace.
+- **Fall meter samples at 10 Hz.** `FallMeter` sees landings at about 10 Hz from `on_ground`, so it can merge two quick drops into one.
+- **Uses executive internals.** The probe calls `Executive._execute` / `_monitor_loop` / `_context` directly, so a rename there breaks the tool.
+
+
+## 2026-10-07 19:40 [advisory] Advisory control: knowingly left (DECISIONS 19:40 [advisory]; docs/ADVISORY_CONTROL.md)
+- **Not run live.** Every number in ADVISORY_CONTROL.md section 6 is still to be measured. First check in run.log /
+  summary.json:
+  - ADVISE lines;
+  - `commander.advisory` (`yields`, `checks`, `insisted`, `interlocks`);
+  - YIELDED rows.
+- **A sliced skill restarts, it does not resume.** `gather` / `walk_to` lose their internal state (scan results, the
+  path) at each 20 s slice. If live shows re-scans eating the gain, add a resumable skill protocol, or a per-op slice
+  (`slice_s` per watch op).
+- **The Commander program loop** keeps FAILED for guard trips and has no time slices: only Direct has YIELDED. Port
+  `_yield_why` to `CommanderPlanner.on_outcome` if the Commander arm is kept.
+- **A false `lava_in_view` still costs a model turn.** The pause-tier alarm still freezes and stops the skill; only the
+  substitution is gone. If false alarms dominate, demote `alarm.lava_in_view` to `warn` without a freeze (alarms.yaml
+  owner).
+- **`use_skill reflex.*` works only while the reflex is on offer** (forced, situational or alarm). Otherwise the gates
+  remove it as `filter.excluded_namespace` and the step is REFUSED with that reason.
+- **Skill-internal give-ups are not audited:** timeouts, "no stand", refusals inside `rsg/skills/**`, and the motor's
+  drop / hazard refusals. They return reasons and are class B in spirit. A per-skill pass should decide which become
+  "report and continue".
+- **The CHECK turn trusts any repeated answer.** It does not compare the second answer with the first: any answer
+  after a CHECK runs its soft findings. Fine for a strong model; compare actions if live shows blind repeats.
+- **Interlock conditions are coarse.** `lava` uses the HUD lava overlay or fire, and `fall` trusts the sentinel. A void
+  fall in the End has no interlock: the gate `gate.end.never_pearl_over_void` and the motor drop rule are the only
+  protection.
+- **The executive's realtime-tier reflex paths are unchanged** (class C in realtime); advisory control is designed for
+  the pause tier.
+
+## 2026-10-07 21:50 [advisory-replay] Offline replay: knowingly left (DECISIONS 21:50 [advisory-replay]; docs/ADVISORY_CONTROL.md section 7)
+- **The replay cannot show the yields.** Every step is fed the recorded outcome; YIELDED, CHECK turns and 20 s slices
+  are framing only. The live A/B is the only measure of what advisory control gains in play.
+- **One grader, one grading.** Identical sessions differ by about 1.25 points per step; differences under that are
+  noise. A second grading run (different seed) would tighten it if the live A/B is inconclusive.
+- **The advisory arm does less per turn in places** (D/005-006 approach-then-replan, D/004 and D/008 single looks)
+  and repeated a failed `mine_down` at E/014. If live shows the same, the ADVISORY_RULES text should say that a
+  yield is not a reason to shorten the plan.
+- **A/007: one advisory session walked back down a cliff at health 13** with the fall and sentinel advisories shown
+  as refreshed "(now)" lines. Refreshed advisories render with "x2" / "x3" and no new trigger; if live repeats this,
+  make a refreshed HIGH advisory re-trigger a YIELD line, not just a count.
+- **Plan usage limits stop long offline runs mid-way.** The 20:39 run lost 6 answers and all grades to a 429; the
+  tool now resumes with `--reuse`, but the answers of an interrupted session cannot resume (one persistent session
+  per sequence), so a hit mid-sequence costs the whole sequence.
+
+## 2026-10-07 22:30 [advisory-replay-opus] Knowingly left (DECISIONS 22:30 [advisory-replay-opus]; docs/ADVISORY_CONTROL.md section 7b)
+- **Stale danger in the SUBSYSTEMS line.** `planner._subsystems` quotes the sentinel's last note with no age and no
+  expiry, so a false "DANGER lava_ahead" stays on the line for the rest of the attempt (seen at E/026 while the model
+  was drowning). Suggested fix, advisory-only so guarded stays byte-identical: show the note's age and fall back to
+  "quiet since Ns" after `advisory.expiry_s`. Not changed now so the replay runs stay comparable; do it before the
+  live A/B if possible.
+- **Old WARN/HIGH lines may cost action_fit with Opus.** With Opus, advisory lost on step wins 14 / 27, mostly
+  rescans instead of moves (B/015-020). A shorter expiry for WARN, or rendering only "(now)" lines in full and older
+  ones as one count line, is the next thing to try if the live A/B shows the same.
+- **Grader context.** The grader sees only fresh detector reports, so it called references to an 11 s old advisory
+  "made-up" (B/015). Small bias against the advisory arm; add the advisory block to the grader's view in a rerun.
+
+## 2026-10-07 22:35 [advisory-review] Knowingly left after the review (DECISIONS 22:35 [advisory-review])
+- **Fixed, remove from 22:30:** the stale sentinel quote in SUBSYSTEMS (now aged, "quiet for Ns" after expiry).
+- **The sentinel note's age is when the planner first saw it,** not when the sentinel wrote it (notes carry no IGT).
+  The next decision follows a freeze at once, so the error is small; add an IGT to `SentinelHook.notes` if it matters.
+- **Class D coded picks still act in advisory control** (provider error, backoff). They are reported now, not removed.
+  If live shows coded picks during backoff hurting, make the backoff a NO_OPTION wait in the frozen world instead.
+- **Yield thrash is possible in principle:** each new advisory key at WARN+ yields the running action. Keys are
+  stable per finding (dedupe), but `classify_reason`'s catch-all key is `replan:<first 40 chars>`, so varying reason
+  texts could yield repeatedly. Watch `advisory.yields` per IGT minute in the live A/B.

@@ -322,7 +322,7 @@ def segment_ab(
     variants: Optional[str] = typer.Option(None, help="comma list of scenario variants (default: the anchor set's / Commander segment's dev split)"),
     anchor_set: Optional[str] = typer.Option(None, help="spawn-anchor set for every slot (s1_clean | s1_stress | none; default: the segment's, S1 / S1b: s1_clean)"),
     igt_budget: Optional[float] = typer.Option(None, help="IGT seconds per attempt (default: the segment's)"),
-    escalation: str = typer.Option("fable", help="top-level model of commander / direct (fable, the 14:40 default; opus | off)"),
+    escalation: str = typer.Option("opus", help="top-level model of commander / direct (opus, the default again since DECISIONS 22:35 [models]; fable | off)"),
     commander_config: Optional[str] = typer.Option(None, help="JSON CommanderConfig overrides for both arms (replaces the defaults built from --escalation)"),
     operator_log: Optional[Path] = typer.Option(None, help="plain-English progress lines (default <live>/operator_log.md)"),
     stagger_s: float = typer.Option(5.0, help="seconds between the starts of the slots of one round"),

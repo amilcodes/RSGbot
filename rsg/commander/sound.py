@@ -8,8 +8,8 @@ heard since the last packet:
 * deduplicated by text (the latest hearing wins: its direction, the facing at that frame, its age);
 * the age is computed at packet time (IGT now minus IGT heard, where IGT heard = the frame's IGT
   minus the line's own fade age);
-* the subtitle arrow becomes a bearing range from the facing at capture (``<``: left, yaw - 150 ..
-  yaw - 30; ``>``: right, yaw + 30 .. yaw + 150; no arrow: ahead or behind);
+* the subtitle arrow becomes a bearing range from the facing at capture (no arrow: ahead, yaw +- 60;
+  ``<``: left or behind-left, yaw - 180 .. yaw - 60; ``>``: right or behind-right, yaw + 60 .. yaw + 180);
 * lines whose sound event is a hostile mob's subtitle alarm (``rsg/core/data/alarms.yaml``: subtitle
   triggers with a ``mob_class``), or whose text names a hostile mob, are marked ``hostile``.
 
@@ -34,6 +34,7 @@ HOSTILE_WORDS = (
     "evoker", "ravager", "blaze", "ghast", "magma cube", "slime", "hoglin", "zoglin", "piglin brute", "wither", "silverfish",
     "endermite", "guardian", "shulker", "vex", "enderman",
 )
+FRONT_CONE_DEG = 60.0  # acos(0.5): no subtitle arrow inside this cone (rsg/bodies/state/subtitles.py)
 REPEAT_TOL_S = 1.0  # the fade-age estimate jitters between frames; a re-played sound restarts near age 0
 _HOSTILE_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in HOSTILE_WORDS) + r")s?\b", re.IGNORECASE)
 
@@ -167,14 +168,20 @@ class SoundRing:
     # -- the block ------------------------------------------------------------------------------------------
     @staticmethod
     def bearing(direction: str, yaw: float | None) -> str:
+        """What the arrow says, as F3 bearings from the facing at capture. The 1.16 overlay draws no arrow when the
+        sound lies within its front cone (cos > 0.5: about 60 degrees of the look direction; the state body's
+        ``subtitles.front_cone_cos``), else ``<`` / ``>`` by the side, so BEHIND gets an arrow too (2026-10-07
+        [direct2] review: the block used to say "ahead or behind" for no arrow and +-30..150 for an arrow)."""
         if direction in ("left", "right"):
             if yaw is None:
-                return direction
-            lo, hi = (yaw - 150.0, yaw - 30.0) if direction == "left" else (yaw + 30.0, yaw + 150.0)
-            return f"{direction}: bearing {_wrap(lo):.0f}..{_wrap(hi):.0f}"
+                return f"{direction} (side or behind)"
+            lo, hi = (yaw - 180.0, yaw - FRONT_CONE_DEG) if direction == "left" else (yaw + FRONT_CONE_DEG, yaw + 180.0)
+            return f"{direction} or behind-{direction}: bearing {_wrap(lo):.0f}..{(_wrap(hi) if _wrap(hi) > -180.0 else 180.0):.0f}"
+        if direction == "both":
+            return "direction unclear"
         if yaw is None:
-            return "ahead or behind"
-        return f"ahead or behind: bearing {_wrap(yaw):.0f} or {_wrap(yaw + 180.0):.0f}"
+            return "ahead"
+        return f"ahead: bearing {_wrap(yaw - FRONT_CONE_DEG):.0f}..{_wrap(yaw + FRONT_CONE_DEG):.0f}"
 
     def text(self, view: Any) -> str:
         """The SOUND block for a packet built now (lines heard since the last :meth:`mark`)."""

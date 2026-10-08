@@ -38,6 +38,7 @@ from rsg.core.predicates import PredicateSpec
 from rsg.core.version import TICKS_PER_SECOND
 from rsg.llm.base import ContextBlock
 
+from .advisory import ADVISORY_RULES, Advisory, AdvisoryBus, classify_reason
 from .caller import CallResult, ModelCaller
 from .compile import FrameGeometry, PlannedCall, StepCompiler, StepPlan, inv_count, promised_items
 from .config import CommanderConfig
@@ -240,6 +241,207 @@ class CommanderPlanner:
             if self.tree is not None:
                 for et in (DeadlineExpired, FallbackTriggered, PhaseChanged):
                     bus.subscribe(self.tree.on_event, et)
+        # advisory control (flag cfg.control, default "guarded"; docs/ADVISORY_CONTROL.md, rsg/commander/advisory.py): the
+        # mechanisms below report to the model as ADVISORIES instead of overriding it; actions yield instead of being cut
+        self.advisor: AdvisoryBus | None = None
+        self._insist = False  # inside the CHECK round: soft feasibility findings do not block this answer
+        self._soft: list[str] = []  # soft findings of the last compile (advisory mode)
+        self.critic_objected: dict[str, str] = {}  # step key -> the critic's objection (advisory: re-issuing it runs it)
+        self._sentinel_seen: tuple[tuple[int, str], float] | None = None  # SUBSYSTEMS: (the last note seen, IGT first seen)
+        if getattr(cfg, "control", "guarded") == "advisory":
+            self.advisor = AdvisoryBus(cfg.advisory, now=self._igt_now, on_urgent=self._on_urgent, record=self.caller.jsonl)
+            self.compiler.allow_reflex = True
+            if bus is not None:
+                bus.subscribe(self._on_fallback_event, FallbackTriggered)
+            self._advisory_prompt()
+
+    # -- advisory control -----------------------------------------------------------------------------------------
+    def _igt_now(self) -> float:
+        v = self.view()
+        return igt_s(v) if v is not None else 0.0
+
+    def _advisory_prompt(self) -> None:
+        """Append the ADVISORY CONTROL section to the system prompt (idempotent; the subclasses call it after they
+        set their own prompt)."""
+        if self.advisor is None or ADVISORY_RULES[:60] in self.system:
+            return
+        self.system = self.system + "\n\n" + ADVISORY_RULES
+        self.prefix_sha = prefix_hash(self.system)
+
+    def advise(self, adv: Advisory) -> bool:
+        """Post an advisory (advisory control only); True when it is new or escalated."""
+        if self.advisor is None:
+            return False
+        fresh = self.advisor.post(adv)
+        if fresh:
+            self.line("ADVISE", f"[{adv.severity}] {adv.source}: {adv.what}"[:300] + (f" (code did: {adv.acted})" if adv.acted else ""))
+        return fresh
+
+    def _on_urgent(self, adv: Advisory) -> None:
+        """An advisory at or above ``advisory.yield_severity``: the running action hands control back (YIELDED, not
+        failed) and the model decides next with the advisory in front of it. Nothing is substituted for its choice."""
+        if self.mode != "commander" or self.infra is not None or self._in_think:
+            return  # inside a decision the model is about to see the block anyway
+        if self.plan is None and self.issued_call_id is None and not getattr(self, "queue", None):
+            return  # nothing running or queued: the next decision shows it
+        self.request_replan(Trigger("advisory", f"[{adv.severity}] {adv.source}: {adv.what}"[:400]))
+
+    def _takeover(self, n: int, why: str, *, source: str = "failure_index", key: str | None = None) -> None:
+        """A circuit breaker that hands decisions to the coded scheduler (guarded) or reports to the model (advisory)."""
+        if self.advisor is None:
+            self.coded_left = max(self.coded_left, n)
+            self.line("FALLBACK", f"coded takes {self.coded_left} decisions: {why}")
+            return
+        self.advise(Advisory(source, key or f"{source}:{why[:40]}", "warn", why, why="in guarded control the coded scheduler would take over here", options=("change the approach: another target, tool, place or skill", "do not repeat the same call unchanged")))
+
+    def advisories_block(self, view: Any) -> ContextBlock | None:
+        if self.advisor is None:
+            return None
+        return ContextBlock(name="ADVISORIES", text=self.advisor.block_text(self._subsystems(view)))
+
+    def _with_advisories(self, packet: ObservationPacket, view: Any) -> ObservationPacket:
+        """The ADVISORIES block, just before TRIGGER (advisory control only)."""
+        b = self.advisories_block(view)
+        if b is not None:
+            i = next((k for k, x in enumerate(packet.blocks) if x.name == "TRIGGER"), len(packet.blocks))
+            packet.blocks.insert(i, b)
+        return packet
+
+    def _subsystems(self, view: Any) -> str:
+        """One line: what each subsystem currently thinks."""
+        bits: list[str] = []
+        try:
+            hz = view.hazards.value_or_none() if view is not None and view.hazards.known else None
+            near = sorted((h for h in hz or () if h.distance_est is not None), key=lambda h: h.distance_est)[:2]
+            bits.append("hazards: " + (", ".join(f"{getattr(h.kind, 'value', h.kind)} {h.distance_est:.1f}b" for h in near) or "none seen"))
+        except Exception:  # noqa: BLE001
+            bits.append("hazards: unknown")
+        now = igt_s(view) if view is not None else 0.0
+        sen = getattr(self.d.executive, "sentinel", None)
+        if sen is not None:
+            # the sentinel's last note with its age; after advisory.expiry_s it is old news ("quiet for"): a stale
+            # "DANGER lava_ahead" (poppies) was quoted for the rest of an attempt (DEBT 22:30 [advisory-replay-opus])
+            notes = list(getattr(sen, "notes", ()) or ())
+            if not notes:
+                bits.append("sentinel: quiet")
+            else:
+                mark = (len(notes), notes[-1])
+                if self._sentinel_seen is None or self._sentinel_seen[0] != mark:
+                    self._sentinel_seen = (mark, now)
+                age = max(0.0, now - self._sentinel_seen[1])
+                if age > float(self.cfg.advisory.expiry_s):
+                    bits.append(f"sentinel: quiet for {age:.0f}s")
+                else:
+                    bits.append(f"sentinel ({age:.0f}s ago): " + quote(notes[-1], 80))
+        bits.append(f"progress watchdog: last objective progress {max(0.0, now - self.progress_igt):.0f}s ago (reports at {self.cfg.no_progress_igt_s:.0f}s)")
+        if self.spatial is not None:
+            bits.append(f"spatial: {self.spatial.loop_replans} loop warnings")
+        rows = [f"{n} {r.ok}/{r.ok + r.failed}" for n, r in sorted(self.memory.skills.items(), key=lambda t: -t[1].failed)[:3] if r.failed]
+        bits.append("skill record: " + ("; ".join(rows) if rows else "no failures"))
+        crit = self.stats.get("critic", {})
+        if any(crit.values()):
+            bits.append(f"critic: {crit.get('approve', 0)} approve / {crit.get('veto', 0)} object")
+        return " | ".join(bits)
+
+    def _advise_event(self, ev: Event) -> None:
+        if isinstance(ev, ReplanForced):
+            adv = classify_reason(str(getattr(ev, "reason", "")))
+        elif isinstance(ev, StallDetected):
+            lvl = int(getattr(ev, "level", 1))
+            adv = Advisory("supervisor.stall", "stall", "info" if lvl <= 1 else "warn", f"level {lvl}: no ledger progress for {getattr(ev, 'seconds_without_progress', 0):.0f}s in {getattr(ev, 'phase', '?')}", why="the phase's stall window passed without ledger progress", options=("change the approach or the place",))
+        else:  # LoopDetected
+            adv = Advisory("supervisor.loop", "loop", "warn", f"{getattr(ev, 'skill', '')} failed {getattr(ev, 'failures', '?')}x: {str(getattr(ev, 'detail', ''))[:200]}", why="the same call keeps failing", options=("do not repeat it unchanged", "change target, tool or place"))
+        self.advise(adv)
+
+    def _on_fallback_event(self, ev: Event) -> None:
+        try:
+            fid = str(getattr(ev, "fallback_id", ""))
+            self.advise(Advisory("supervisor.clock", f"fallback:{fid}", "warn", f"{fid}: {str(getattr(ev, 'reason', ''))[:220]}", why="a milestone deadline of the phase table expired (in guarded control its fallback is forced)", options=("its skill is offered as an option; take it, or keep your plan if it is on pace",)))
+        except Exception:  # noqa: BLE001 - an event handler never breaks the bus
+            log.exception("advisory fallback handler failed")
+
+    def advise_options(self, view: Any, options: Any, screened: Any) -> None:
+        """The coded safety screen's view of this cycle, as advisories (CommanderArbiter, advisory control): every
+        forced option (supervisor fallbacks, invariant actions, alarm reflexes, situational reflexes) and the safety
+        rule that would fire. Nothing is chosen for the model."""
+        if self.advisor is None:
+            return
+        floor = 50.0
+        pending = {}
+        try:
+            for a in self.d.supervisor.actions.pending():
+                pending.setdefault(a.skill, a)
+        except Exception:  # noqa: BLE001
+            pending = {}
+        from .advisory import ALARM_OPTIONS, options_for_skill
+
+        for o in getattr(options, "offered", ()):
+            if o.score is None or o.score < floor:
+                continue
+            a = pending.get(o.skill)
+            if a is not None:
+                src = getattr(a.source, "value", str(a.source))
+                key = f"{src}:{a.source_id}" if src != "alarm" else f"alarm:{a.source_id}"
+                sev = "high" if src in ("alarm", "death") or bool(getattr(a, "preempt", False)) else "warn"
+                opts = ALARM_OPTIONS.get(a.source_id, ()) + options_for_skill(o.skill) if src == "alarm" else options_for_skill(o.skill)
+                self.advise(Advisory(src if src != "fallback" else "supervisor.clock", key, sev, f"{a.source_id} recommends {o.skill}: {a.reason}"[:300], why="in guarded control this would be forced over your choice", options=tuple(dict.fromkeys(opts))[:3]))
+            else:
+                hud = None
+                try:
+                    hud = view.hud.value_or_none()
+                except Exception:  # noqa: BLE001
+                    pass
+                ev = f"health {getattr(hud, 'health', '?')}, air {getattr(hud, 'air', '?')}, food {getattr(hud, 'hunger', '?')}" if hud is not None else ""
+                self.advise(Advisory("situation", f"situation:{o.skill}", "high", f"the reading calls for {o.skill} (score {o.score:g})", why="a situational reflex (in guarded control the coded screen runs it)", options=options_for_skill(o.skill), evidence=ev))
+        d = getattr(screened, "draft", None)
+        tier = getattr(d, "tier", None) if d is not None else None
+        if d is not None and str(tier) == "safety" and d.call is not None:
+            rule = str(d.rationale or "").split(":", 1)[0]
+            sev = {"on_fire": "high", "creeper_near": "high", "hostile_attack": "warn", "low_health": "warn", "hungry": "info"}.get(rule, "warn")
+            self.advise(Advisory("safety_screen", f"safety:{rule}", sev, f"safety rule {d.rationale}: would pick {d.call.skill}"[:300], why="the coded safety screen's rule holds on this view", options=options_for_skill(d.call.skill)))
+
+    def interlock_allows_sentinel(self, threat: str, view: Any) -> bool:
+        """The executive's sentinel hook asks before a first aid (advisory control): only an enabled class C interlock
+        lets it run; either way the model hears about it."""
+        if self.advisor is None:
+            return True
+        from .advisory import interlock_for_threat
+
+        il = interlock_for_threat(self.cfg.advisory, threat)
+        if il is None:
+            return False
+        st = self.advisor.stats["interlocks"]
+        st[il.name] = st.get(il.name, 0) + 1
+        self.advise(Advisory("interlock", f"interlock:{il.name}", "high", f"{il.name}: {il.summary}", acted=f"the sentinel ran its first aid for {threat}", why="a class C last-resort interlock (flag advisory.interlocks)"))
+        return True
+
+    def _soft_errors(self, errs: Sequence[str]) -> list[str]:
+        """Advisory control: split feasibility findings into hard ones (returned) and soft ones (kept in ``_soft``;
+        reported in a CHECK turn, run when the model repeats them). Gates stay hard."""
+        if self.advisor is None or not self.cfg.advisory.check_turns:
+            return list(errs)
+        hard = []
+        for e in errs:
+            body = e.split(": ", 1)[1] if ": " in e and e.split(": ", 1)[0].startswith(("actions[", "steps[", "plan[")) else e
+            if body.startswith(("precondition:", "avoid:")):
+                self._soft.append(e)
+            else:
+                hard.append(e)
+        return hard
+
+    def _check_errors(self) -> list[str]:
+        """The CHECK findings that block this answer (none in the CHECK round itself: the model repeated them)."""
+        soft, self._soft = self._soft, []
+        if not soft:
+            return []
+        if self._insist:
+            assert self.advisor is not None
+            self.advisor.stats["insisted"] += 1
+            self.advise(Advisory("check", f"check:{soft[0][:40]}", "info", "ran despite: " + "; ".join(soft)[:260], why="you repeated the actions after the CHECK"))
+            return []
+        assert self.advisor is not None
+        self.advisor.stats["checks"] += 1
+        return ["CHECK " + e for e in soft]
 
     # -- small helpers ------------------------------------------------------------------------------------------
     def view(self) -> Any:
@@ -305,9 +507,15 @@ class CommanderPlanner:
                 self.request_replan(Trigger("respawn", "", frozenset({"death"})))
             elif isinstance(ev, ReplanForced):
                 if not str(getattr(ev, "reason", "")).startswith("no option to run"):  # our own NO_OPTION cycles are handled here
-                    self.request_replan(Trigger("supervisor_interrupt", f"replan forced: {str(getattr(ev, 'reason', ''))[:120]}"))
+                    if self.advisor is not None:
+                        self._advise_event(ev)  # advisory control: reported; yields the running action only when severe enough
+                    else:
+                        self.request_replan(Trigger("supervisor_interrupt", f"replan forced: {str(getattr(ev, 'reason', ''))[:120]}"))
             elif isinstance(ev, (LoopDetected, StallDetected)):
-                self.request_replan(Trigger("supervisor_interrupt", f"{ev.kind}: {str(getattr(ev, 'skill', '') or getattr(ev, 'detail', ''))[:120]}"))
+                if self.advisor is not None:
+                    self._advise_event(ev)
+                else:
+                    self.request_replan(Trigger("supervisor_interrupt", f"{ev.kind}: {str(getattr(ev, 'skill', '') or getattr(ev, 'detail', ''))[:120]}"))
         except Exception:  # noqa: BLE001 - an event handler never breaks the bus
             log.exception("commander event handler failed")
 
@@ -376,32 +584,46 @@ class CommanderPlanner:
                 self.fallback = "usage_limit"
                 self.line("FALLBACK", f"coded: usage limit (role {latch.role})")
         if self.meter.level() >= 1.0 and self.mode != "coded_rest":
-            self.mode = "coded_rest"
-            self.fallback = "budget_exhausted"
-            self.line("FALLBACK", f"coded for the rest of the attempt: {self.meter.line()}")
+            if self.advisor is not None:
+                # advisory control: the cap is infrastructure (class D) and stays; coded play in the model's place does not
+                self._infra("budget", f"shadow budget spent: {self.meter.line()}"[:200])
+            else:
+                self.mode = "coded_rest"
+                self.fallback = "budget_exhausted"
+                self.line("FALLBACK", f"coded for the rest of the attempt: {self.meter.line()}")
         # [R2] global no-progress watchdog: milestones + exit-gate have/need
         mark = self._progress_mark(view)
         if mark != self.progress_mark:
             self.progress_mark = mark
             self.progress_igt = now
             self.programs_since_progress = 0
+            if self.advisor is not None:
+                self.advisor.resolve("watchdog")
         elif self.program_no > 0 and self.mode == "commander" and (self.programs_since_progress >= self.cfg.no_progress_programs or now - self.progress_igt >= self.cfg.no_progress_igt_s):
             self.no_progress_fired += 1
             self.programs_since_progress = 0
+            span = now - self.progress_igt
             self.progress_igt = now
-            if self.no_progress_fired >= 2:
-                self.coded_left = self.cfg.coded_takeover_decisions
-                self.no_progress_fired = 0
-                self.line("FALLBACK", f"coded takes {self.coded_left} decisions: no objective progress twice")
             detail = "; ".join(self.memory.last_intents(3))
-            self.request_replan(Trigger("no_progress_global", f"no milestone / exit-gate progress; last intents {detail}"[:400], frozenset({"no_progress_global"})))
+            if self.advisor is not None:
+                # advisory control: reported (it yields the running action), never a coded takeover
+                self.advise(Advisory("watchdog", "watchdog", "warn", f"no milestone / exit-gate progress for {span:.0f}s IGT ({self.no_progress_fired}x this attempt)", why="the goal is not getting closer", options=("change the approach, place or target", "check NEXT / TREE for the current milestone"), evidence=f"last intents: {detail}"[:200]))
+            else:
+                if self.no_progress_fired >= 2:
+                    self.coded_left = self.cfg.coded_takeover_decisions
+                    self.no_progress_fired = 0
+                    self.line("FALLBACK", f"coded takes {self.coded_left} decisions: no objective progress twice")
+                self.request_replan(Trigger("no_progress_global", f"no milestone / exit-gate progress; last intents {detail}"[:400], frozenset({"no_progress_global"})))
         if self.spatial is not None:
             warn = self.spatial.on_cycle(view, since_progress_s=now - self.progress_igt)
             if warn is not None:
                 self.line("LOOP", warn.detail[:300])
                 if self.program_no > 0 and self.mode == "commander":
                     self.spatial.loop_replans += 1
-                    self.request_replan(Trigger("loop_detected", warn.detail[:400], frozenset({"no_progress_global", "loop"})))
+                    if self.advisor is not None:
+                        self.advise(Advisory("spatial", "spatial:loop", "warn", warn.detail[:300], why="the spatial memory sees the path circling or stuck in one area", options=("go somewhere new (MAP frontier)", "change the target")))
+                    else:
+                        self.request_replan(Trigger("loop_detected", warn.detail[:400], frozenset({"no_progress_global", "loop"})))
         # a supervisor action suspended the program: resume unless something material changed
         if self.suspended_at is not None and self.issued_call_id is None:
             x, y, z, hp, dim0 = self.suspended_at
@@ -539,16 +761,22 @@ class CommanderPlanner:
         res: CallResult | None = None
         async with self._think("plan"):
             view = self.view()
-            packet = self.builder.build(view, self.memory, self._trigger_text(trig, f"{role} ({choice.reason})"), last_ops=self.last_ops[-3:])
+            packet = self._with_advisories(self.builder.build(view, self.memory, self._trigger_text(trig, f"{role} ({choice.reason})"), last_ops=self.last_ops[-3:]), view)
             self.geom = packet.geometry
             res, result, errors = await self._ask(role, packet, view, trig)
             if result is None and res is not None and res.ok and errors and self.cfg.repair_rounds > 0:
                 self.stats["repairs"] += 1
                 self.line("REPAIR", "; ".join(errors)[:400])
-                rtrig = Trigger("repair", "; ".join(errors)[:900])
-                packet = self.builder.build(view, self.memory, rtrig.text() + "\nYour previous program was rejected for the errors above; answer again with a corrected program.", last_ops=self.last_ops[-3:])
+                check = all(e.startswith("CHECK ") for e in errors)
+                rtrig = Trigger("check" if check else "repair", "; ".join(errors)[:900])
+                tail = "\nCode checks flagged the program above (information, not a refusal). Answer again: repeat the same program to run it anyway, or change it." if check else "\nYour previous program was rejected for the errors above; answer again with a corrected program."
+                packet = self._with_advisories(self.builder.build(view, self.memory, rtrig.text() + tail, last_ops=self.last_ops[-3:]), view)
                 self.geom = packet.geometry
-                res, result, errors = await self._ask(role, packet, view, rtrig)
+                self._insist = check
+                try:
+                    res, result, errors = await self._ask(role, packet, view, rtrig)
+                finally:
+                    self._insist = False
             if result is not None and role == "commander" and self.cfg.escalation is not None:
                 prog = result[0]
                 if (prog.escalate or prog.confidence < 0.5) and self.meter.allow("escalation")[0]:
@@ -571,9 +799,15 @@ class CommanderPlanner:
         """An answer still invalid after the repair round: the coded scheduler picks this cycle, the next
         decision gets the errors; repeated invalid answers back off like provider errors (each costs 2 calls)."""
         self.stats["invalid_programs"] += 1
-        self.coded_once = True
         self.replan = Trigger("repair_failed", "; ".join(errors)[:600])
-        self.line("FALLBACK", f"coded pick this cycle: invalid {what} after repair ({'; '.join(errors)[:200]})")
+        if self.advisor is not None:
+            # advisory control: no coded pick; the model is asked again with the errors. Repeated invalid answers still
+            # back off (a circuit breaker, class D): the coded scheduler picks during the backoff cycles, and each pick
+            # is reported to the model as an "infra" advisory (CommanderArbiter._decide)
+            self.line("REASK", f"invalid {what} after repair; asked again next cycle ({'; '.join(errors)[:200]})")
+        else:
+            self.coded_once = True
+            self.line("FALLBACK", f"coded pick this cycle: invalid {what} after repair ({'; '.join(errors)[:200]})")
         self.consecutive_failures += 1
         if self.consecutive_failures >= self.cfg.backoff_after_failures:
             self.backoff_left = self.cfg.backoff_cycles
@@ -588,6 +822,9 @@ class CommanderPlanner:
                 self.mode, self.fallback = "coded_rest", "usage_limit"
             return
         if res.error == "budget":
+            if self.advisor is not None:
+                self._infra("budget", res.detail[:200])  # advisory control: the cap ends the attempt (class D); no coded play
+                return
             self.mode, self.fallback = "coded_rest", "budget_exhausted"
             self.line("FALLBACK", f"coded for the rest of the attempt: {res.detail}")
             return
@@ -643,7 +880,7 @@ class CommanderPlanner:
                 continue
             total += st.budget_s
             feas = self.compiler.feasibility(plan, view, promised=promised_items(plans), first=(i == 0), trust_suspects=packet.trust.suspects.keys())
-            errors += [f"steps[{i}] {st.op}: {e}" for e in feas]
+            errors += self._soft_errors([f"steps[{i}] {st.op}: {e}" for e in feas])
             if names and st.op not in SAFETY_OPS and st.serves not in names and not (self.tree is not None and self.tree.valid_node(st.serves)):
                 if role == "escalation" or OPS[st.op].optional:
                     # Opus's own new plan of record, or an optional information step: note it, no repair call
@@ -657,7 +894,11 @@ class CommanderPlanner:
         if total > self.cfg.program_max_igt_s * max(1, len(prog.steps)) and total > 3600:
             errors.append(f"program budget {total:.0f}s is too large")
         if self.spatial is not None:
-            errors += self.spatial.dead_end_errors(plans)
+            errors += self._soft_errors(self.spatial.dead_end_errors(plans))
+        if errors:
+            self._soft = []
+            return res, None, errors[:12]
+        errors = self._check_errors()
         if errors:
             return res, None, errors[:12]
         return res, (prog, plans), []
@@ -823,6 +1064,20 @@ class CommanderPlanner:
         key = "precondition" if v.precondition else v.verdict if v.source == "model" else "fallback"
         self.stats["critic"][key] = self.stats["critic"].get(key, 0) + 1
         self.line("CRITIC", f"{'opus' if opus else 'sonnet'} {plan.step.op}: {v.verdict} (risk {v.risk}, {v.source}) {quote(v.reason, 160)}")
+        if v.verdict == "veto" and self.advisor is not None:
+            # advisory control: the critic's objection is reported and the program re-asked once; the same step issued
+            # again after the objection runs (the model heard the critic and insisted)
+            k = f"{plan.step.op} {format_args(plan.step.op, plan.step.args)}"
+            if k in self.critic_objected:
+                self.advise(Advisory("critic", f"critic:{k[:60]}", "info", f"you re-issued {k[:80]} after the critic's objection ({quote(self.critic_objected[k], 100)}): it runs", why="the controller decided"))
+                return "approved"
+            self.critic_objected[k] = v.reason
+            self.memory.critic_notes.append(f"{plan.step.op}: {quote(v.reason, 160)}")
+            self._end_program("critic_objection")
+            self.advise(Advisory("critic", f"critic:{k[:60]}", "high", f"the critic objects to {k[:100]}: {v.reason}"[:300], why=f"risk {v.risk}", options=("re-issue the same step to run it anyway", "choose a safer step first")))
+            if self.replan is None:
+                self.request_replan(Trigger("critic_objection", v.reason[:160]))
+            return None
         if v.verdict == "veto":
             self.memory.critic_notes.append(f"{plan.step.op}: {quote(v.reason, 160)}")
             n = self.vetoes[plan.step.op] = self.vetoes.get(plan.step.op, 0) + 1
@@ -876,7 +1131,14 @@ class CommanderPlanner:
             return False
         self._count("glance_verdicts", v.verdict)
         self.line("CHECK", f"boundary {plan.step.op}: {v.verdict} ({v.hazard}) {quote(v.reason, 120)}")
-        effective = self.cfg.checkin.authority == "full" or (v.verdict == "abort" and v.hazard in HAZARD_ABORTS)
+        if self.advisor is not None:
+            if v.verdict in ("abort", "escalate"):
+                self.advise(Advisory("glance", f"glance:{plan.step.op}", "high" if v.verdict == "abort" else "warn", f"before {plan.step.op}: {v.verdict} ({v.hazard}) {v.reason}"[:300], why="a quick look at the frame at the step boundary", options=(f"run {plan.step.op} as planned", "re-plan")))
+            if self.replan is not None:
+                self._end_program("glance_advisory")
+                return True
+            return False
+        effective =self.cfg.checkin.authority == "full" or (v.verdict == "abort" and v.hazard in HAZARD_ABORTS)
         if v.verdict in ("abort", "escalate") and effective:
             flags = frozenset({"glance_escalate"}) if v.verdict == "escalate" else frozenset()
             self._count("aborts_by_source", "glance")
@@ -907,6 +1169,11 @@ class CommanderPlanner:
                 return
             self._count("glance_verdicts", v.verdict)
             self.line("CHECK", f"{plan.step.op}: {v.verdict} ({v.hazard}) {quote(v.reason, 120)} [{', '.join(reasons)}]")
+            if self.advisor is not None:
+                # advisory control: the glance reports; an abort / escalate yields the step (the model decides)
+                if v.verdict in ("abort", "escalate", "adjust"):
+                    self.advise(Advisory("glance", f"glance:{plan.uid}", "high" if v.verdict == "abort" else "warn" if v.verdict == "escalate" else "info", f"during {plan.step.op}: {v.verdict} ({v.hazard}) {v.reason}"[:300], why="a quick look at the frame mid-step", options=((f"adjust {v.adjust_param}={v.adjust_value}",) if v.verdict == "adjust" and v.adjust_param else ())))
+                return
             full = self.cfg.checkin.authority == "full"
             if v.verdict == "abort" and (full or v.hazard in HAZARD_ABORTS):
                 self.monitor.interrupt(sw.uid, f"glance_abort:{v.reason[:120]}")
@@ -1167,8 +1434,7 @@ class CommanderPlanner:
         if self.spatial is not None:
             self.spatial.on_failure(view, key)
         if e.count >= 3 and cls != "perception":
-            self.coded_left = max(self.coded_left, self.cfg.coded_takeover_decisions)
-            self.line("FALLBACK", f"coded takes {self.coded_left} decisions: {key[0]} failed {e.count}x ({cls})")
+            self._takeover(self.cfg.coded_takeover_decisions, f"{key[0]} failed {e.count}x ({cls})", key=f"failure:{key[0]}")
         if plan.step.on_fail == "skip":
             if not recorded:
                 self._record_step(plan, "SKIPPED", rc_reason, self.ticks_used / TICKS_PER_SECOND, vs)
@@ -1195,8 +1461,7 @@ class CommanderPlanner:
         e = self.memory.note_failure(key, detail, fingerprint(view), igt_s(view))
         if e is not None and e.count >= 3:
             # the same failure as _fail: a step the gates / critic keep refusing must not loop replans
-            self.coded_left = max(self.coded_left, self.cfg.coded_takeover_decisions)
-            self.line("FALLBACK", f"coded takes {self.coded_left} decisions: {key[0]} failed {e.count}x ({reason})")
+            self._takeover(self.cfg.coded_takeover_decisions, f"{key[0]} failed {e.count}x ({reason})", key=f"failure:{key[0]}")
         self._end_program("failed")
         self.request_replan(trigger)
 
@@ -1236,6 +1501,9 @@ class CommanderPlanner:
             out["spatial"] = self.spatial.finish()  # writes spatial.json + spatial.png into the attempt evidence
         if self.progression is not None:
             out["progression"] = self.progression.summary()
+        if self.advisor is not None:
+            out["control"] = "advisory"
+            out["advisory"] = self.advisor.summary()
         return out
 
 

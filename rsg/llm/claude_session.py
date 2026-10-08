@@ -39,6 +39,7 @@ from rsg.core.errors import NotConfigured
 
 from .base import TokenUsage
 from .claude_code_client import (
+    _ASSISTANT_ERRORS,
     COMPONENT,
     ClaudeCodeClient,
     _import_sdk,
@@ -259,11 +260,14 @@ class SessionActor:
             if sub == "error_max_structured_output_retries":
                 return TurnResult(False, error="invalid", detail="the model did not produce schema-valid structured output", **base)
             status = getattr(result, "api_error_status", None)
-            if status is None and assistant_error == "rate_limit":
-                status = 429
+            if status is None and assistant_error in _ASSISTANT_ERRORS:
+                # the CLI names the error kind on the assistant message only (as the stateless client reads it):
+                # without the status an auth / billing / bad-request error looked transient and cost restarts
+                status = _ASSISTANT_ERRORS[assistant_error][0]
             text = str(getattr(result, "result", None) or "; ".join(str(e) for e in (getattr(result, "errors", None) or [])) or sub or "error")[:300]
             low = text.lower()
-            if status == 429 and (rate_status == "rejected" or "usage limit" in low or "limit reached" in low):
+            if rate_status == "rejected" or (status in (None, 429) and ("usage limit" in low or "limit reached" in low)):
+                # the plan limit, whether or not the CLI reported a status: never retried, never a restart
                 return TurnResult(False, error="usage_limit", detail=text, api_status=429, **base)
             return TurnResult(False, error="api", detail=text, api_status=int(status) if isinstance(status, int) else None, **base)
         if getattr(result, "stop_reason", None) == "refusal":

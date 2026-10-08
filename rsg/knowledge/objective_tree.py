@@ -56,7 +56,7 @@ STRUCTURAL = frozenset({"choose", "abandon", "split", "order"})
 KEEP_ON_DEATH = frozenset({"ledger", "landmark", "dim", "phase", "segment"})
 """Evidence kinds a death does not reopen (everything else came from the dropped inventory)."""
 OK_RESULTS = frozenset({"OK", "VERIFIED", "ALREADY", "UNVERIFIED"})
-NEUTRAL_RESULTS = frozenset({"DROPPED", "SKIPPED", "CANCELLED"})
+NEUTRAL_RESULTS = frozenset({"DROPPED", "SKIPPED", "CANCELLED", "YIELDED"})  # YIELDED: advisory control handed back (docs/ADVISORY_CONTROL.md)
 HEAD = "TREE (code-kept from inventory / F3 / ledger evidence; steer it with tree ops; only code marks done)"
 
 

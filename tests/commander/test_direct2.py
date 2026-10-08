@@ -119,16 +119,16 @@ def test_sound_ring_keeps_every_line_since_the_last_step() -> None:
     ring.observe(_view(11.0, [("Zombie groans", "entity.zombie.ambient", "right", 0.0)], yaw=0.0))
     ring.observe(_view(12.0, [("Splashing", None, "left", 2.0), ("Zombie groans", "entity.zombie.ambient", "right", 1.0)], yaw=0.0))  # the same lines, fading
     t = ring.text(_view(14.0, [], yaw=0.0))
-    assert t.startswith('"Zombie groans" (hostile; right: bearing 30..150; 3 s ago)'), t  # hostile first, bearing from the facing at capture
+    assert t.startswith('"Zombie groans" (hostile; right or behind-right: bearing 60..180; 3 s ago)'), t  # hostile first, bearing from the facing at capture
     # one line per text; the latest frame's arrow and facing win (the game redraws the arrow for the current facing)
-    assert '"Splashing" (left: bearing -150..-30; 4 s ago)' in t and t.count("Splashing") == 1
+    assert '"Splashing" (left or behind-left: bearing -180..-60; 4 s ago)' in t and t.count("Splashing") == 1
     ring.mark()
     # a line still on screen after it was sent is not sent again; a new hearing is
     ring.observe(_view(14.5, [("Splashing", None, "left", 4.4)], yaw=0.0))
     assert ring.text(_view(15.0, [])) == "nothing heard since the last step"
     ring.mark()
     ring.observe(_view(20.0, [("Splashing", None, "none", 0.0)], yaw=180.0))
-    assert "ahead or behind: bearing -180 or 0" in ring.text(_view(20.0, [], yaw=180.0))
+    assert "ahead: bearing 120..-120" in ring.text(_view(20.0, [], yaw=180.0))
 
 
 def test_sound_ring_marks_hostiles_by_text_and_reports_unavailable() -> None:
@@ -634,3 +634,91 @@ async def test_four_primitives_split_into_two_prim_calls(kb: Any) -> None:
     steps = [x for x in lines(r, "STEP") if x.startswith("#1 ")]
     assert len(steps) == 2 and steps[0].count("look") == 3 and steps[1].count("look") == 1, steps
     assert r.summary["direct"]["actions"].get("look") == 4
+
+
+# --- 2026-10-07 [direct2] adversarial review ----------------------------------------------------------------------------
+
+
+def test_sound_bearings_follow_the_vanilla_front_cone() -> None:
+    # no arrow = inside the front cone (about +-60 degrees), never "behind"; an arrow covers the side AND behind
+    assert SoundRing.bearing("none", 0.0) == "ahead: bearing -60..60"
+    assert SoundRing.bearing("left", 0.0) == "left or behind-left: bearing -180..-60"
+    assert SoundRing.bearing("right", 90.0) == "right or behind-right: bearing 150..-90"
+    assert SoundRing.bearing("both", 0.0) == "direction unclear"
+
+
+@pytest.mark.parametrize(
+    "turn,error,status",
+    [
+        (FakeTurn("api", status=None, assistant_error="authentication_failed", text="Invalid API key"), "api", 401),
+        (FakeTurn("api", status=None, text="Claude AI usage limit reached|1760000000"), "usage_limit", 429),
+        (FakeTurn("api", status=None, assistant_error="rate_limit", text="5-hour limit reached"), "usage_limit", 429),
+        (FakeTurn("api", status=None, assistant_error="invalid_request", text="image too large"), "api", 400),
+    ],
+)
+async def test_session_classifies_errors_the_cli_reports_without_a_status(turn: Any, error: str, status: int) -> None:
+    script = FakeSessionScript([turn])
+    s = await fake_session_provider(script).open("S", direct2_wire_schema())
+    try:
+        r = await s.turn([{"type": "text", "text": "x"}], timeout_s=1)
+        assert r.error == error and r.api_status == status, r
+    finally:
+        await s.close()
+
+
+async def test_auth_error_goes_to_v1_without_spending_restarts(kb: Any) -> None:
+    v1 = ScriptedCommander([v1_answer()])
+    script = FakeSessionScript([ans2(("look", "dyaw=5")), FakeTurn("api", status=401)])
+    r = await run2(kb, cfg2(), clients2(script, v1), 8)
+    d2 = r.summary["direct2"]
+    assert d2["infra"] == "session" and d2["restarts"] == 0 and len(script.sessions) == 1 and v1.calls >= 1, d2
+
+
+async def test_rejected_request_reseeds_lean_without_thumbnails(kb: Any, frames: None) -> None:
+    script = FakeSessionScript([ans2(("look", "dyaw=40"), ("move", "keys=forward ticks=20")), ans2(("look", "dyaw=40")), FakeTurn("api", status=413), ans2(("look", "dyaw=5"))])
+    r = await run2(kb, cfg2(), clients2(script), 10)
+    d2 = r.summary["direct2"]
+    assert d2["restart_reasons"].get("api") == 1 and d2["lean_seeds"] == 1 and d2["api_retries"] == 0 and d2["infra"] is None, d2
+    seed = script.sessions[1].turns[0]
+    assert content_text(seed).startswith("SEED") and "thumbnails left out" in content_text(seed)
+    assert content_images(seed) == 1  # image 0 only
+
+
+async def test_a_persistent_429_is_the_usage_limit_not_a_restart_loop(kb: Any) -> None:
+    script = FakeSessionScript([ans2(("look", "dyaw=5")), FakeTurn("api", status=429)])
+    r = await run2(kb, cfg2(), clients2(script), 8)
+    d2 = r.summary["direct2"]
+    assert d2["api_retries"] == 1 and d2["restarts"] == 0 and len(script.sessions) == 1, d2
+    assert any("infra:usage_limit" in x for x in lines(r, "FALLBACK"))
+
+
+async def test_cli_invalid_output_gets_a_repair_turn_not_a_coded_pick(kb: Any) -> None:
+    script = FakeSessionScript([FakeTurn("invalid"), ans2(("look", "dyaw=5"))])
+    r = await run2(kb, cfg2(), clients2(script), 6)
+    d2 = r.summary["direct2"]
+    assert d2["repair_turns"] == 1 and d2["restarts"] == 0 and len(script.sessions) == 1, d2
+    assert content_text(script.sessions[0].turns[1]).startswith("REPAIR")
+
+
+async def test_restarts_are_counted_in_a_window_not_for_the_whole_attempt(kb: Any) -> None:
+    ok = ans2(("look", "dyaw=5"))
+    script = FakeSessionScript([ok, FakeTurn("crash"), ok, ok, ok, ok, FakeTurn("crash"), ok])
+    r = await run2(kb, cfg2(max_restarts=1, restart_window_steps=2), clients2(script), 24)
+    d2 = r.summary["direct2"]
+    assert d2["restarts"] == 2 and d2["infra"] is None, d2  # a lifetime count (2 > 1) would have ended v2
+
+
+async def test_unrequested_summaries_are_ignored_and_images_rotate_the_chapter(kb: Any, frames: None) -> None:
+    def answer(script: Any, sess: Any, content: list[dict[str, Any]]) -> dict[str, Any]:
+        if "SUMMARY REQUEST" in content_text(content):
+            return ans2(("wait_ticks", "ticks=2"), summary="REAL-SUMMARY")
+        return ans2(("look", "dyaw=5"), summary="NOT-ASKED")
+
+    script = FakeSessionScript([answer])
+    r = await run2(kb, cfg2(chapter_images=22, max_images=9), clients2(script), 20)  # summary once 4 images are in
+    d2 = r.summary["direct2"]
+    assert d2["chapters"] >= 2 and d2["ignored_summaries"] >= 1, d2
+    first = script.sessions[0]
+    assert len(first.turns) <= 6 and sum(content_images(t) for t in first.turns) <= 22  # the cap held, well before chapter_steps
+    seed = content_text(script.sessions[1].turns[0])
+    assert "REAL-SUMMARY" in seed and "NOT-ASKED" not in seed

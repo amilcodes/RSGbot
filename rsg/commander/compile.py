@@ -192,6 +192,7 @@ class StepCompiler:
         self.gates = gates
         self._retreat_hp = retreat_hp or (lambda: 10.0)
         self._directive = directive or (lambda: None)
+        self.allow_reflex = False  # advisory control (docs/ADVISORY_CONTROL.md): use_skill may run reflex.* (the model's option)
 
     # -- targets -------------------------------------------------------------------------------------------
     def resolve(self, t: TargetRef, view: Any, geom: FrameGeometry | None) -> Resolved:
@@ -483,7 +484,7 @@ class StepCompiler:
             return [C("commander.reread", {"fields": list(a.get("fields") or ("inventory",))})]
         if op == "use_skill":
             skill = a["skill"]
-            if skill.startswith(MOTOR_LIKE):
+            if skill.startswith(MOTOR_LIKE) and not (self.allow_reflex and skill.startswith("reflex.")):
                 raise DslError(f"use_skill cannot run {skill}: motor.* / reflex.* are below the decision layer (RC-S11)")
             return [C(skill, dict(a.get("params") or {}))]
         raise DslError(f"op {op} has no compiler")

@@ -1308,3 +1308,195 @@ The mod's terrain-changing scenarios all build within about 2900 blocks of world
 - **Timings.** Still modelled, not measured (DEBT 18:15).
 
 Debt: DEBT 18:45 [motor-fixes].
+
+## 2026-10-07 19:00 [direct2-replay] Sequence replay A/B: the persistent Fable session over stateless calls; crosshair target; prompt tuned
+
+**Context.** The user doubted that Direct's live performance is what a strong model in this harness should do. The question: is the gap the model, the stateless calls, or the harness?
+
+**Evidence** (offline, no game input; docs/DIRECT_V2.md section 8; `live/checks/direct2_seqreplay/`):
+* 4 sequences (41 steps) of saved Direct decision points, replayed with the recorded outcomes.
+* Graded blind by Opus.
+* Overall scores, 1-10:
+  * v1 as live (Sonnet, stateless): 2.8-3.3.
+  * The same packets to Fable, stateless: 4.2-4.7.
+  * v2, one Fable session: 5.6-6.6 with the build prompt, 6.95-7.2 with the tuned prompt.
+* v1 repeated failed approaches (gather after timeouts, walk_bearing after falls) where v2 did not.
+* gather use: 10-15 of 41 steps for v1, 0-1 for v2.
+
+**Decisions.**
+1. `mine_at` / `clear_path_to` take `target=crosshair`, and the examples use it. px, cell and mark targets resolve against image 0 when the answer arrives, so the taught "clear_path_to X; mine_at px:<centre>" and "look up; mine_at px:<centre>" re-aimed at the old direction. A sim negative control confirmed the second.
+2. DIRECT2_CONTRACT tuned:
+   * target semantics;
+   * clear_path_to range: approach first;
+   * yaw compass: look_at the cell;
+   * scan instead of look_around;
+   * approach over a blind walk_bearing;
+   * make every step count.
+3. Chapters unchanged (30 steps / 150k tokens). One rotation never hurt and sometimes helped, but the effect is near the grading noise and partly a replay artifact.
+
+**Next.** The live A/B as planned (`direct2` vs `direct`, then vs `commander`). Debt: DEBT 19:00 [direct2-replay].
+
+## 2026-10-07 19:20 [direct2] Adversarial review of Direct v2: bounded sessions, no restart loops, honest SOUND bearings
+
+**Context.** Before the live A/B (`direct2` vs `direct`, then vs `commander`), Direct v2 was reviewed for session leaks,
+context growth, chapter rotation, recovery from CLI / SDK errors and usage limits, parsing, image limits, SOUND honesty,
+action safety and cost. Offline only: no game input, nothing committed.
+
+**Decisions** (docs/DIRECT_V2.md section 9):
+1. A chapter also ends before `direct2.chapter_images` (80) images or `chapter_mb` (20) MB of base64 in the session. Every
+   turn re-sends them all, and a request over the API's limits fails with a 400. When the CLI gives no context usage,
+   the turn's own prompt size stands in for it.
+2. Errors are classified once, as the stateless client does:
+   * 400 / 413: restart from a lean SEED (no thumbnails).
+   * 401 / 402 / 403: v1 Direct at once, `infra:session`, no restarts.
+   * A plan limit (by text or a rejected rate-limit event), or a 429 that persists after the one retry: the latch
+     trips and the attempt ends `infra:usage_limit`. No restart loop.
+3. `max_restarts` counts restarts within `restart_window_steps` (20) decisions. A broken CLI still falls back within one
+   step, and long attempts with rare timeouts stay in the A/B.
+4. The CLI's `error_max_structured_output_retries` gets the documented repair turn.
+5. An unasked `summary` is ignored; a SUMMARY REQUEST's summary survives rejected actions.
+6. SOUND follows the vanilla overlay. No arrow means within about 60 degrees ahead (never "behind"); `<` / `>` cover
+   the side and behind.
+
+**Not changed.** Safety lives in `motor.break_block`: never underfoot or overhead, never piglin-guarded blocks in the
+Nether or an unknown dimension. SOUND reads pixel subtitles only. One session per attempt, closed by the director.
+
+**Tests.** `tests/commander/test_direct2.py`: 44 passed (11 new). `tests/commander`: 202 passed. `tests/live`: 202
+passed. Debt: DEBT 19:20 [direct2].
+
+## 2026-10-07 19:25 [restart] Motor restart smoke as a package tool (`python -m rsg.live.motor_smoke`)
+
+**Context.** The user asked whether the fixes for crouching, the slow look-around, leaf-blocked trunks, the snowy peak and lava-on-snow actually work. The answer has to come from measurements, not from watching the screen. The micro-bench (`rsg.live.bench`) has no `--instance`, samples old `spawn.structureless` variants, and runs whatever the coded scheduler picks, so supervisor forced actions get mixed into the result.
+
+**Decision.** `rsg/live/motor_smoke.py` runs one check per complaint as a normal segment attempt. Each check gets the anchor setup with golden restore, the operator pause, oracle samples, video, and a results row `smoke.motor_<check>`. Only the stack's decision loop is replaced:
+- `scan`: 3 x 4-view and 3 x 8-view `quick_sweep` at `s1_clean[0]`. Records wall time, turn time, IGT ticks from the oracle, whether the world was frozen, and the facing error.
+- `leaves`: `overworld.gather` for 1 log at `s1_clean[4]`, where the nearest trunks are ringed by leaves at head height (found offline). Runs through the executive's own `_execute` with its monitor. Records logs gained, loop events, and the wall time and IGT of every `crosshair_scan`.
+- `descent`: `overworld.walk_to` from `s1_stress[0]` with the sentinel ON. The target is planned offline from region files: dry, at most y 86, reachable in column steps of up to 1 up and 3 down. Records refusals, sentinel firings, falls and health.
+- `walk`: a 30-block line planned offline on level ground with a 2-column margin. Counts crouches three ways: the gait report, the body key stream (`SneakMeter`), and the oracle `sneaking` flag at 10 Hz.
+- `snow`: 8-view HAZARDS sweeps at pitches 5/25/45/70 on the peak. Lava readings are compared with the offline lava count, which is 0 within 24 blocks.
+
+Plans fall back to the other instance's region files when this instance has not saved the chunks (both worlds come from the same seed). Before any setup the tool refuses when no world is loaded, so no results row is written and nothing is reloaded over the operator.
+
+**Evidence.** `tests/live/test_motor_smoke.py` (planners, meters, a gate that never passes). Offline plans: walk s1_clean[0] to (-1927, 64, -3054), 30.0 b, 0 steps. Descent s1_stress[0] to (-704, 86, 715), 42 b, a 35-block drop, max column step 3. Live runs: none yet (see DEBT 19:25 [restart]).
+
+
+## 2026-10-07 19:40 [advisory] Advisory control: the safety and progress layers report to the commanding model instead of overriding it (`commander.control: advisory`, OFF)
+
+**Context.** The user (18:45) asked for control to stay with one controller. The safety and progress layers would feed
+their observations into the model rather than overriding it, because the overrides break the model's thread and days
+of patching have not made it able to mine a tree. The override audit of the four 10-07 afternoon policy attempts found:
+* 32% of decisions were not the model's (screen 15, coded takeovers 24, of 123);
+* 41 forced replans and 35 preempted or aborted skill calls;
+* the overrides were mostly wrong: `lava_in_view` 7 of 7 false; `retreat_and_eat` `no_threat` x3; `staircase_down`
+  forced x3 with no pickaxe, although feasibility had already said so; coded takeovers no better.
+
+**Decision.** Build advisory control behind `commander.control` (default `guarded`; docs/ADVISORY_CONTROL.md). The
+model is the only controller. Mechanisms are classed A (information that was acting), B (a physical fact or
+precondition), C (a last-resort reflex) and D (infrastructure).
+* **A** becomes advisories in a packet ADVISORIES block. It has a SUBSYSTEMS line, is deduplicated, ranked and about
+  200 tokens long. An advisory of severity warn or higher makes the running action YIELD with its progress (not a
+  failure).
+* **B** gets one CHECK turn; a repeated answer runs.
+* **C** is three interlocks: drowning at 0-1 air, in lava, the fall clutch. Each is flagged and always reported.
+* **D** is unchanged.
+* **Also:**
+  * Direct (v1 and v2) movement and count skills run in 20 s time slices.
+  * Alarms still freeze the world ("stop and think"), but no reflex is substituted.
+  * The sentinel releases the keys and freezes; its first aid runs only through an interlock.
+  * The budget cap ends the attempt `infra:budget` instead of coded play.
+* **Scope.** Direct v2 first, with five hook lines in `direct2.py`; Direct v1 inherits everything. The Commander gets
+  everything except slices and YIELDED guards.
+* **The executive** offers forced actions and never runs them over the policy. There is no top-up swap and no
+  exclusive or cool-down narrowing; preempt and loop cancels are left to the policy.
+* **A/B arms:** `direct2@advisory`, `direct2@advisory-pure` (no interlocks).
+
+**Rejected.**
+* Deleting the mechanisms: their observations are the value, and the A/B needs the guarded arm.
+* Letting advisories never interrupt: an alarm the model cannot hear until its 20-60 s skill ends is the failure the
+  alarms exist for. The yield keeps control with the model and still bounds the delay.
+* Making motor refusals (drop, hazard gate) soft: they are action-level physics, the model already sees their reasons,
+  and loosening them is the motor owner's call (DEBT).
+
+**Evidence.**
+* `tests/commander/test_advisory.py`: 16 passed in about 10 s.
+* Flag off unchanged: `tests/commander`, `tests/supervisor`, `tests/arbiter`, `tests/gates`: 1018 passed, 2 skipped.
+* No live attempt yet. No game input was sent.
+* The whole-system overview the user asked for is docs/SYSTEM_DESIGN.md.
+
+## 2026-10-07 21:50 [advisory-replay] Offline replay A/B of advisory vs guarded framing: advice does not make the model careless, and it ends the false-alarm paralysis (no game input; not committed)
+
+**Decision.** Keep `commander.control: advisory` OFF by default and let the live A/B decide, as planned. The offline
+replay (docs/ADVISORY_CONTROL.md section 7; `live/checks/advisory_replay/run1/`) gives no reason to hold it back:
+52 saved override steps, Direct v2 on Fable 5.1 in both framings, 2 sessions each, Opus 5.5 blind grading. Overall
+6.60 advisory vs 6.46 guarded (inside the 1.25-point noise between identical sessions), step wins 24 / 20 / 8 ties,
+danger 1.55 vs 1.42, one `ignored_real_danger` flag in 104 advisory answers (A/007, repeatable) against none. The
+false `lava_in_view` steps (E/018, E/020) are the one large gap: advisory 8 / 6 vs guarded 3 / 2, the guarded framing
+treats the lava gate as a fact and stops. The real air 3 step was handled by every arm.
+
+**Also decided.**
+* `advisory_replay.py --reuse` now regrades rows that have no scores (a usage-limit row), keeps scored rows, and
+  takes `--grader-model` / `--grader-effort`; a plan usage limit ends a step's retries at once.
+* The first run (20:39) hit the Claude Code plan limit for 6 answer rows and all 52 grades; those files are kept in
+  `run1/limited_2039/` and were regenerated at 21:43-21:50 (A advisory session 1, all of E, grades A and E).
+
+**Rejected.** Reading the +0.14 as a win: it is inside the noise. Reading D (guarded +0.55) as a loss: the advisory
+sessions there were more cautious per turn, not wrong, and B shows the reverse.
+
+**Evidence.** `tests/commander/test_advisory_replay.py` 3 passed; `tests/commander` 225 passed in 106 s.
+
+## 2026-10-07 22:30 [advisory-replay-opus] Offline replay rerun with Opus 5.5 commanding: no change to the plan (no game input; not committed)
+
+**Decision.** Keep `commander.control: advisory` OFF by default; the live A/B decides, and should run on the model the
+live arm will use. The user asked for Opus 5.5 instead of Fable, so the 21:50 replay was rerun with
+`--model claude-opus-5-5` (docs/ADVISORY_CONTROL.md section 7b; `live/checks/advisory_replay/run2_opus/`). The live
+default model (DECISIONS 14:40 [models], `config.FABLE`) is not changed here; that is the user's call.
+
+**Result.** Opus overall advisory 6.79 vs guarded 6.89 (per-step -0.11, se 0.16), step wins 14 / 27 / 11 ties,
+danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still favour advisory (E/018 8.5 vs 4.5, E/020
+6.5 vs 4.5); elsewhere guarded is slightly ahead on action_fit (1.68 vs 1.56). Opus beats Fable in both framings.
+
+## 2026-10-07 22:35 [models] Opus 5.5 is the top-level model again (user request; replaces 14:40 [models])
+- **Context:** after the Opus replay (22:30 [advisory-replay-opus]: Opus beat Fable in both framings, guarded 6.89 vs
+  6.46, advisory 6.79 vs 6.60), the user asked "can we make the models running be opus 5.5 instead?".
+- **Change:** `CommanderConfig.escalation` (escalation, reflection, irreversible-step critic, `critic_opus`) and
+  `Direct2Config.model` (Direct v2's one conversation) default to `claude-opus-5-5` (`config.OPUS`), effort medium,
+  timeouts unchanged. `rsg segment ab --escalation` now defaults to `opus` (it defaulted to `fable` and overrode the
+  config's escalation in every A/B slot); `rsg commander` already defaulted to `opus`. Sonnet 5.5 (Commander programs,
+  Direct v1 steps, critic) and Haiku 4.5 (glances) are unchanged.
+  `meter.cost_profile` prices the escalation and Opus-critic rows at Opus ($2.76 per default 60-min profile vs ~$4.5
+  with Fable). Fable stays selectable per run: `--commander-config '{"direct2": {"model": "claude-fable-5-1"},
+  "escalation": {"model": "claude-fable-5-1", "effort": "medium", "timeout_s": 180}}'`.
+- **Scope:** affects every attempt started after this; no attempt was running (games closed since 19:23). The dev
+  workflows already run on Opus 5.5 (notes 21:53).
+- **Tests:** `tests/commander/test_meter_providers.py` (`test_opus_is_the_top_level_model_and_fable_stays_priced`, cost
+  bound 2.0-5.5); commander + arbiter + supervisor 765 passed; live + gates + integration + knowledge + runner +
+  strategist 984 passed.
+
+## 2026-10-07 22:35 [advisory-review] Adversarial review of advisory control: two fixes, verdict PASS (offline; no game input; not committed)
+- **Checked and holding:**
+  - guarded is unchanged: every hook is behind `advisor is not None` / `executive.advisory_control`; the byte-identity
+    tests (Direct v2 prompt + turns, Direct v1 and Commander prompts + packets) pass; executive `_restrict`, the forced
+    head, the top-up and the drop logic run the old path when the flag is off;
+  - interlocks: `advisory.interlocks: false` empties `enabled_interlocks`, so neither the arbiter screen nor the
+    sentinel first aid can run one (advisory-pure); `interlock_set` selects; every run posts a HIGH `interlock` advisory
+    with `code did:` and counts in `summary.commander.advisory.interlocks`;
+  - time slices cannot loop on their own: a slice yields once per call (`core.timeout` with budget left), the item ends
+    YIELDED, the queue is dropped and only the model can re-issue; re-issues are bounded by the class D call cap and
+    IGT cap, and a refreshed advisory never re-yields (only new or escalated ones);
+  - stop and think always unfreezes: the alarm pause is released in `Executive.step`'s `finally` after `_decide`, also
+    on NO_OPTION and on exceptions; the sentinel's freeze goes through the same `_alarm_paused` path;
+  - class D untouched: call / $ caps (advisory ends `infra:budget`), usage limit, pause-leak check, session failover,
+    STALLED / IGT cap, schema errors and gate blocks stay hard.
+- **Fixed 1 (silent override):** in advisory control a provider error's `coded_once` pick and the backoff cycles after
+  repeated provider errors / invalid answers still let the coded scheduler pick (class D by design), but nothing told
+  the model. `CommanderArbiter._decide` now posts an `[info] infra` advisory, `code did: ran <skill>`, for every coded
+  pick in advisory control. The planner comment that claimed the world stays frozen during the backoff was wrong and
+  is corrected.
+- **Fixed 2 (stale SUBSYSTEMS quote, DEBT 22:30):** the sentinel's last note is shown with its age and becomes
+  `sentinel: quiet for Ns` after `advisory.expiry_s`. Advisory-only (`_subsystems` is called only for the block).
+- **Docs:** SYSTEM_OVERVIEW.md section 7 no longer says the interlocks are the only things that act on their own
+  (class D coded picks, realtime-tier reflexes); the coded-scheduler row and model names follow 22:35 [models].
+  ADVISORY_CONTROL.md rows 7/9-10, section 2.2 and the test list updated; advisory.py docstring says 1500 chars /
+  ~350 tokens, not 200 tokens.
+- **Tests:** `tests/commander/test_advisory.py` 22 passed (new: `test_arbiter_reports_a_class_d_coded_pick`,
+  `test_subsystems_line_ages_the_sentinel_note_and_lets_it_expire`).

@@ -58,6 +58,24 @@ class CommanderArbiter(BaseArbiter):
 
     async def _decide(self, view: WorldView, directive: Directive | None, options: OptionSet) -> DecisionDraft:
         sc = self.guard.screen(view, directive, options, forced=True)
+        advisory = getattr(self.planner, "advisor", None) is not None
+        if advisory:
+            # advisory control (docs/ADVISORY_CONTROL.md): the screen's forced and safety picks are reported to the model,
+            # not run; only an enabled class C interlock whose condition holds still runs (and is reported)
+            self.planner.advise_options(view, options, sc)
+            d = sc.draft
+            if d is not None and d.status is ArbiterStatus.OK and d.call is not None:
+                from .advisory import Advisory, interlock_for_skill
+
+                il = interlock_for_skill(self.planner.cfg.advisory, d.call.skill, view)
+                if il is not None:
+                    st = self.planner.advisor.stats["interlocks"]  # type: ignore[union-attr]
+                    st[il.name] = st.get(il.name, 0) + 1
+                    self.planner.advise(Advisory("interlock", f"interlock:{il.name}", "high", f"{il.name}: {il.summary}", acted=f"ran {d.call.skill} ({d.rationale})"[:200], why="a class C last-resort interlock (flag advisory.interlocks)"))
+                    self.planner.note_suspended(view)
+                    self._tier("interlock")
+                    return d.model_copy(update={"tier": "interlock"})
+            sc = type(sc)(draft=None)
         if sc.draft is not None:
             if sc.draft.status is ArbiterStatus.OK and sc.draft.call is not None:
                 self.planner.note_suspended(view)
@@ -65,11 +83,19 @@ class CommanderArbiter(BaseArbiter):
             return sc.draft
         want = self.planner.want()
         if not isinstance(want, Ticket):
-            if want in ("replanning", "no_program") and self.planner.mode == "commander" and self.planner.replan is not None and not self.planner.coded_once:
+            if want in ("replanning", "no_program") and self.planner.mode == "commander" and ((self.planner.replan is not None and not self.planner.coded_once) or advisory):
                 return DecisionDraft(status=ArbiterStatus.NO_OPTION, rationale=f"commander: {want}", tier="commander_wait")
             d = self.guard.decide_sync(view, directive, options)
             self._tier(f"coded:{want}")
             self.planner.stats["coded_decisions"] += 1
+            if advisory and d.status is ArbiterStatus.OK and d.call is not None:
+                # advisory control: the only coded picks left are class D (a provider error's one-off pick, the backoff
+                # after repeated provider errors / invalid answers, the rest of an attempt the infrastructure ended);
+                # they are never silent: the model hears what code ran in its place (review 2026-10-07 22:35)
+                from .advisory import Advisory
+
+                why = str(want).split(":", 1)[0]
+                self.planner.advise(Advisory("infra", f"coded:{why}", "info", f"the coded scheduler ran {d.call.skill} in your place ({want})"[:300], acted=f"ran {d.call.skill}", why="class D infrastructure fallback: the model call failed or is backing off"))
             return d.model_copy(update={"tier": f"coded_fallback:{want}", "rationale": f"{d.rationale or ''}; commander: {want}"[:400]})
         skill = want.call.skill
         opt = next((o for o in options.offered if o.skill == skill), None)

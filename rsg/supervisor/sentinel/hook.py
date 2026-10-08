@@ -423,6 +423,19 @@ class SentinelHook:
 
     async def _first_aid(self, d: Decision, view: WorldView) -> AidResult:
         res = AidResult(d)
+        if getattr(self.ex, "advisory_control", False):
+            # advisory control (docs/ADVISORY_CONTROL.md): the first aid is the policy's decision unless an enabled class C
+            # interlock covers this threat; the keys are still released and the world frozen ("stop and think")
+            allows = getattr(self.ex, "interlock_allows", None)
+            ok = False
+            try:
+                ok = bool(allows(d.threat.value, view)) if allows is not None else False
+            except Exception:  # noqa: BLE001 - an unreadable interlock never runs a first aid
+                ok = False
+            if not ok:
+                res.skipped = ["advisory control: first aid left to the policy"]
+                self.core.first_aid_result(d, None, tick=int(self.ex.views.latest().clock.igt_ticks))
+                return res
         ctx = AidContext(view=view, tier_pause=self.ex.tier is TimingTier.PAUSE, lava_safe_blocks=self.cfg.lava_safe_blocks, signal=d.signal)
         cands, res.skipped = candidates(d.threat, ctx, lambda n: n in self.ex.skills)
         for skill, params in cands:

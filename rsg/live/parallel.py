@@ -40,6 +40,23 @@ from rsg.practice.instances import PracticeInstance, resolve_instance
 POLICY_ARMS = ("commander", "direct", "direct2")
 """Arms that take ``--knowledge none --commander-config`` (the Commander family)."""
 
+ARM_VARIANTS: dict[str, dict[str, Any]] = {
+    "advisory": {"control": "advisory"},
+    "advisory-pure": {"control": "advisory", "advisory": {"interlocks": False}},
+}
+"""``<policy>@<variant>`` arms (e.g. ``direct2@advisory``): the same ``--arbiter`` with these CommanderConfig overrides
+merged over the run's ``commander_config`` (docs/ADVISORY_CONTROL.md section 6). A plain arm name is unchanged."""
+
+
+def split_arm(arm: str) -> tuple[str, dict[str, Any]]:
+    """``direct2@advisory`` -> (``direct2``, its overrides); a plain arm -> (arm, {})."""
+    base, _, var = arm.partition("@")
+    if not var:
+        return arm, {}
+    if var not in ARM_VARIANTS or base not in POLICY_ARMS:
+        raise ValueError(f"unknown arm {arm!r}: variants {', '.join(sorted(ARM_VARIANTS))} of {', '.join(POLICY_ARMS)}")
+    return base, ARM_VARIANTS[var]
+
 
 @dataclass(frozen=True)
 class Slot:
@@ -165,13 +182,15 @@ def installation_name(n: int) -> str:
 
 
 def slot_argv(slot: Slot, segment: str, *, python: str = sys.executable, commander_config: Mapping[str, Any] | None = None, igt_budget: float | None = None, operator_log: Path | None = None, results: Path | None = None, fix_note: str = "", out_root: Path | None = None, anchor_set: str | None = None) -> list[str]:
-    argv = [python, "-m", "rsg.live", "run", segment, "--arbiter", slot.arm, "--mode", "training", "--background", "--instance", str(slot.instance)]
+    arbiter, extra = split_arm(slot.arm)
+    argv = [python, "-m", "rsg.live", "run", segment, "--arbiter", arbiter, "--mode", "training", "--background", "--instance", str(slot.instance)]
     if anchor_set is not None:
         argv += ["--anchor-set", anchor_set]
-    if slot.arm in POLICY_ARMS:
+    if arbiter in POLICY_ARMS:
         argv += ["--knowledge", "none"]
-        if commander_config:
-            argv += ["--commander-config", json.dumps(dict(commander_config), separators=(",", ":"))]
+        merged = _merge(dict(commander_config or {}), extra)
+        if merged:
+            argv += ["--commander-config", json.dumps(merged, separators=(",", ":"))]
     if slot.variant is not None:
         argv += ["--variant", str(slot.variant)]
     if igt_budget is not None:
@@ -185,6 +204,13 @@ def slot_argv(slot: Slot, segment: str, *, python: str = sys.executable, command
     if fix_note:
         argv += ["--fix-note", fix_note]
     return argv
+
+
+def _merge(base: dict[str, Any], upd: Mapping[str, Any]) -> dict[str, Any]:
+    out = dict(base)
+    for k, v in upd.items():
+        out[k] = _merge(dict(out[k]), v) if isinstance(v, Mapping) and isinstance(out.get(k), Mapping) else v
+    return out
 
 
 def slot_env(inst: PracticeInstance, profile: str, fb: Sequence[int] | None, base: Mapping[str, str] | None = None) -> dict[str, str]:
@@ -437,4 +463,4 @@ def variant_pool(segment: str, explicit: Sequence[int] | None = None, *, anchor_
     return [get_segment(segment).setup.variant]
 
 
-__all__ = ["AbConfig", "POLICY_ARMS", "Preflight", "Slot", "balance", "default_launcher", "installation_name", "is_balanced", "last_json", "plan_rounds", "preflight", "run_ab", "slot_argv", "slot_env", "summarize", "variant_pool"]
+__all__ = ["ARM_VARIANTS", "AbConfig", "POLICY_ARMS", "Preflight", "Slot", "balance", "default_launcher", "installation_name", "is_balanced", "last_json", "plan_rounds", "preflight", "run_ab", "slot_argv", "slot_env", "split_arm", "summarize", "variant_pool"]

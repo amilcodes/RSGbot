@@ -119,7 +119,9 @@ Order inside the turn, with stable text first:
   * Lines are deduplicated by text. The age is computed at packet time, and left / right / ahead is turned into a
     bearing range from the facing at capture.
   * Lines that `alarms.yaml` lists as hostile are marked `hostile`.
-  * Example: `SOUND: Zombie groans (hostile; left: bearing 30..120; 2 s ago) | Splashing (ahead; 0 s)`. It says
+  * Example: `SOUND: "Zombie groans" (hostile; left or behind-left: bearing -150..-30; 2 s ago) | "Splashing" (ahead: bearing
+    -60..60; 0 s ago)`. No arrow means inside the overlay's front cone (about 60 degrees); `<` / `>` cover the side and
+    behind (corrected 19:20 [direct2] review). It says
     `nothing heard since the last step` when nothing was heard, and `unavailable` when subtitles are off.
   * This replaces the 4 undated "heard" lines of `_game_text` in v2.
 * **EFFECTS line**, computed by code from `DirectPlanner.effects` with new fields. For each action of the last batch it
@@ -295,3 +297,127 @@ and step). Either plan is reasonable from that frame; re-check on the live A/B.
 --instance N --knowledge none` (effort low: add `--commander-config '{"direct2":{"effort":"low"}}'`). The A/B:
 `rsg segment ab S1_wood_to_stone --arms direct2,direct --instances 1,2 --n 4` (then `direct2,commander`). Motor-fixes reported its fixes landed at 18:20 (live/notes.md);
 the first TRAINING attempt should confirm in run.log that frozen sweeps apply ("vision ring:" / "instant sweep:" lines).
+
+## 8. Sequence replay A/B (2026-10-07 19:00)
+
+Offline only: no game input. Tool: `rsg/commander/direct2_seqreplay.py`. Evidence: `live/checks/direct2_seqreplay/{base,tuned1,tuned2}/` (answers per arm and sequence, blind grades, `report_*.json`) and the prompts used (`system_base.txt`, `system_tuned1.txt`, `system_tuned2.txt`).
+
+**Method.**
+* Four sequences of consecutive saved decision points from the two Direct attempts that saved their calls:
+  * A: 155613 calls 002-012, the snowy-peak descent.
+  * B: 155613 calls 013-021, terrace to valley.
+  * C: 155613 calls 022-033, the river and tree loop the user watched.
+  * D: 164411-i1 calls 001-009, a snowy peak with a gather loop.
+* No saved Direct calls contain a craft loop: no Direct attempt saved with calls has ever got a log, and the night's FULL_to_nether files are gone (only its reports remain).
+* The world cannot react offline, so every arm is fed the recorded outcome after each step. v2 turns say that the recorded actions ran instead of its own.
+* Arms:
+  * `v1s`: the saved request verbatim, stateless, Sonnet 5.5 at effort low (as live).
+  * `v1f`: the same request to Fable 5.1, stateless.
+  * `v2`: one Fable session, with turns built as the live planner builds them.
+  * `c`: one chapter change before step 6, with a SUMMARY request and then a SEED turn.
+  * `e`: a chapter change every 4 steps.
+  * `t` / `t2`: the tuned prompts.
+* Grading: Opus 5.5 at effort high, blind (shuffled letters; `reasoning` and `notes` hidden). It sees the sequence so far with thumbnails, the current packet and the frame. Each step scores 0-2 on memory, no_repeat, action_fit and milestone, plus overall 1-10. Every arm in a table is graded in the same call.
+
+**Results** (overall 1-10, mean of 41 steps; the three gradings are separate runs, so compare within a row):
+
+| Grading | v1s (Sonnet, stateless) | v1f (Fable, stateless) | v2 | v2c | v2t | v2tc | v2t2 | v2tc2 | v2te2 |
+|---|---|---|---|---|---|---|---|---|---|
+| base | 3.34 | 4.71 | 6.56 | 7.07 | | | | | |
+| tuned1 | 3.24 | 4.20 | 5.61 | 6.27 | 6.24 | 7.15 | | | |
+| tuned2 | 2.80 | | | | 6.17 | 6.73 | **6.95** | **7.22** | 6.76 |
+
+Sub-scores in the tuned1 grading (memory / no_repeat / action_fit / milestone):
+* v1s: 0.66 / 0.85 / 0.39 / 0.73
+* v1f: 1.12 / 0.93 / 0.78 / 1.02
+* v2: 1.32 / 1.73 / 1.15 / 1.24
+* v2tc: 1.76 / 1.98 / 1.73 / 1.63
+
+How often each arm used `gather` in 41 steps: v1s 10, v1f 15, every v2 arm 0-1.
+
+Latency p50:
+* v1s: 4.7 s
+* v1f: 12.3 s
+* v2: 7.3 s
+* v2t2: 7.9 s
+* v2tc2: 8.4 s
+
+**Reading.**
+* About a third of v1's gap is the model: Sonnet to Fable, stateless, adds +1.0 to +1.4.
+* The rest is the persistent session and the v2 inputs and actions: a further +1.4 to +2.6.
+* v1's characteristic errors are all repeats of something the sequence already showed:
+  * gather after 2-3 timeouts or falls (C027, C033, D003);
+  * walk_bearing 117 after it fell 8.7 blocks (A006);
+  * the sneak that just did nothing (B013);
+  * look_around after it timed out (C028).
+
+**Compaction.** A chapter change never hurt. After the change, the rotated arm beat the unrotated one in 24 of 42 step pairs and lost 12 (tuned1). With the tuned2 prompt the gap shrank to within the noise (about ±0.4, measured as the spread between identical arms on steps 1-4). Rotating every 4 steps was not better than rotating once. Part of the long session's handicap is a replay artifact: its own plans, which never ran, stay in its context. `chapter_steps` stays at 30, and the SEED and SUMMARY formats stay as they are. The summaries are good: sub-goal, F3 places, what failed and why, and the next steps.
+
+**Bug found and fixed: `target=crosshair`.**
+* px, cell and mark targets resolve to absolute angles from image 0 when the answer arrives.
+* So the pattern the prompt's own examples taught failed:
+  * "clear_path_to X; mine_at px:<centre>" re-aimed at the OLD centre after the walk. It is right only when X sat on the centre ray.
+  * "look dpitch=-30; mine_at px:<centre>" swung the view back down: the sim negative control mined nothing above the first log.
+* `mine_at` / `clear_path_to` now take `target=crosshair`, which keeps the facing the earlier actions left (`BlockParams.yaw` None, filled from F3 when the action starts). A sim test covers clearing the leaves, mining the log and the next log up, in one answer then the next.
+* The examples and the reference now teach this.
+
+**Prompt tuning** (DIRECT2_CONTRACT):
+* the target semantics, and crosshair;
+* clear_path_to reaches at most about 12 steps: approach a far target first;
+* the F3 yaw compass, and "look_at its cell instead of computing a bearing";
+* scan instead of look_around, and one scan is enough;
+* approach beats a blind walk_bearing for a visible target;
+* make every step count: no lone small look or wait.
+
+tuned2 vs the build prompt: +0.8 to +1.3 in the same grading. Crosshair is used in 23 of 41 steps and the old centre-px pattern in 0. One answer out of 123 tuned answers failed to parse.
+
+**Watch on the live A/B.** tuned2 leans on `approach` (24 of 41 steps). In the Commander attempts, approach failed on `motor.drop_ahead`; motor-fixes' 3-5 block drops should help. Check `approach` in SKILLS on the first direct2 attempts.
+
+## 9. Adversarial review (2026-10-07 19:20)
+
+Offline only: no game input, nothing committed. Scope: session leaks, context growth, chapter rotation, recovery from
+CLI / SDK errors and usage limits, answer parsing, image limits, SOUND honesty, the new actions' safety, cost per step.
+
+**Fixed** (tests in `tests/commander/test_direct2.py`, section "adversarial review"):
+* **Image / byte caps per session.** Every turn re-sends the whole conversation, so images pile up (image 0, the
+  previous-frame thumbnail, up to 8 scan views per turn). Nothing bounded them but the 30-step / 150k-token chapter, and
+  a request over the Messages API's image or size limit fails with a 400 that costs a restart. A chapter now also ends
+  (SUMMARY REQUEST, then SEED) before `direct2.chapter_images` (80) images or `direct2.chapter_mb` (20) MB of base64.
+* **Context estimate.** When `get_context_usage` gives nothing, the turn's own prompt size (input + cache read + cache
+  write + output) stands in, so the 150k chapter cap still applies.
+* **Rejected requests (400 / 413).** The request is in the conversation after the rejection, so every later turn would
+  repeat it. The planner restarts from a lean SEED: no thumbnails, image 0 only. No same-session API retry is spent.
+* **Login / billing (401 / 402 / 403).** No restart (they never help): v1 Direct at once, marked `infra:session`.
+* **Usage limits.** The session classifies the plan limit by its text or a rejected rate-limit event, even without a
+  status, as the stateless client does. A 429 that persists after the one retry is the plan limit: the latch trips and
+  the attempt ends `infra:usage_limit`. Before, it restarted up to 4 CLI processes, then fell to v1.
+* **Error kinds without a status.** The CLI sometimes names the error only on the assistant message
+  (`authentication_failed`, `invalid_request`, `rate_limit` ...). These now map to their status as in the stateless
+  client. Before, they looked transient and were retried and restarted.
+* **Restart budget.** `max_restarts` now counts restarts within `direct2.restart_window_steps` (20) decisions, not the
+  whole attempt. A broken CLI still falls back within one step. A 300-step attempt with four scattered timeouts no
+  longer becomes `infra:session`, which the A/B excludes.
+* **CLI gave up on structured output.** It now gets the documented repair turn in the same session, not a coded pick.
+* **Summaries.** A `summary` the model fills unasked is ignored (`ignored_summaries`), so it cannot push the real
+  chapter summaries out of the story. The summary of a SUMMARY REQUEST turn is kept even when that turn's actions were
+  rejected.
+* **SOUND bearings.** No arrow was called "ahead or behind", and an arrow was given as yaw +-30..150. The 1.16 overlay
+  draws no arrow only inside its front cone (cos > 0.5, the state body's `subtitles.front_cone_cos`), and an arrow for
+  side AND behind. Now: ahead = yaw +-60; left = yaw -180..-60; right = yaw +60..180; `both` = direction unclear.
+* The fire-and-forget close in the v1 fallback keeps a task reference.
+
+**Checked, no change.**
+* **Honesty.** SOUND reads pixel subtitles only (`rsg/perception/overlay/subtitles.py`; keys come from the rendered text
+  through the language table). Age comes from the grey fade, direction from the arrow. The state body's synthesized
+  subtitles are offline only.
+* **Safety.** `mine_at` / `clear_path_to` break through `motor.break_block`. It always refuses underfoot and overhead
+  cells, and it refuses piglin-guarded blocks (gold block, gilded blackstone, nether gold ore, chests, barrels, shulker
+  boxes) outside the Overworld and the End, including an unknown dimension. The skill cannot pass `allow_guarded`.
+  Lava and falling blocks are checked there too. `clear_path_to` steps are hazard-gated as `direct.prims` moves are.
+* **Leaks.** One planner, session provider and CLI process per attempt. The director calls `handle.aclose()` after the
+  record, which also stops the SOUND watcher. The session actor disconnects (ends the process) on crash, timeout and
+  close.
+* **Parsing.** Structured output only; over-long text is cut with a warning, everything else is an error and gets
+  the repair turn.
+* **Cost / latency.** About 7-8 s p50 per step in the replay. Cache reads grow with the chapter: about 75k tokens per
+  step on average at the 150k cap. That is $0 on the Max login, but it counts toward the plan's usage.

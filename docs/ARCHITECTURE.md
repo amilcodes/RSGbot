@@ -75,6 +75,16 @@ Commander and Direct share `PacketBuilder`, `CommanderMemory`, `RoleClients`, `M
 | No progress / loops | supervisor stall (phase `stall_seconds`) and loop (same call fails K = 3) | Commander IGT watchdog (120 s) and count-mode step guard (20 s); Direct no-effect streak (3 -> Opus, 6 -> coded); spatial `stuck_area` / `oscillating` (flag) | four detectors measure different things (time, failures, decisions, space); thresholds untuned on live data (DEBT P2) |
 | Operator | body lock OPERATOR lease, operator pause | everything stands down | `_ensure_running` in reflex paths lacks the operator-pause check (DEBT P1) |
 
+With `commander.control: advisory` (flag, OFF by default; built 2026-10-07 19:40, docs/ADVISORY_CONTROL.md) these
+responders report to the commanding model instead of acting over it:
+* **Advisories.** They post advisories (an ADVISORIES block in the packet), and a severe one makes the running action
+  yield with its progress.
+* **Physical findings** get one CHECK turn.
+* **What still acts:** three flagged class C interlocks (drowning, lava, a confirmed fall) and the infrastructure
+  limits.
+
+docs/SYSTEM_DESIGN.md is the short whole-system overview.
+
 ### 0.5 What tonight showed (why the next work is below the policy)
 
 No stage passed: S1 0 of 6 scored (N2-N5, C2 Commander; D1 Direct), S1b 0 of 4 (I1-I3 Commander; D2 Direct), S2 0 of 5 (P2-P6 Commander), FULL_to_nether 0 of 2 (F1 Commander, F2 Direct). Every arm was bounded by defects below the decision policy, each now fixed or filed: the one-step-late facing read in `look_to` (fixed 03:10), lava measured to a raised plane (fixed 05:18/05:43), stone variants outside the icon vocabulary (fixed 06:34), and one UNKNOWN slot failing every craft (open, DEBT P0). With n = 1 per arm the policy A/B could not separate Commander from Direct (DECISIONS 05:00, 07:15). The furthest from-spawn progress is F2 (Direct): stone pickaxe at IGT 915 s; the fastest early game is F1 (Commander): cobblestone at 169 s. The offline suite is also red: 40 failing tests, led by a portal set-piece regression in the S2 skill and the core import-boundary test (DEBT P0-2, P1-1). A track is done only when the full suite is green or every red test is in DEBT.

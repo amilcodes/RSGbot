@@ -30,8 +30,8 @@ Authority = Literal["advisory", "full", "off"]
 Granularity = Literal["program", "step", "direct2"]  # program: the Commander loop; step: the hybrid per-step policy (rsg/commander/direct.py); direct2: one persistent conversation per attempt (rsg/commander/direct2.py)
 
 SONNET = "claude-sonnet-5-5"
-OPUS = "claude-opus-5-5"
-FABLE = "claude-fable-5-1"  # the top-level model since 2026-10-07 (user request; DECISIONS 14:40 [models])
+OPUS = "claude-opus-5-5"  # the top-level model again since 2026-10-07 22:35 (user request; DECISIONS 22:35 [models])
+FABLE = "claude-fable-5-1"  # the top-level model 14:40-22:35 on 2026-10-07 (DECISIONS 14:40 [models]); selectable per run
 HAIKU = "claude-haiku-4-5"
 
 
@@ -116,16 +116,21 @@ class Direct2Config(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    model: str = FABLE  # decides every step (no Sonnet step model, no escalation role)
+    model: str = OPUS  # decides every step (no Sonnet step model, no escalation role); Fable 14:40-22:35 (DECISIONS 22:35 [models])
     effort: Effort = "medium"  # fixed per session (the SDK has no per-turn effort)
     chapter_steps: int = Field(30, ge=2, le=500)  # a session (chapter) ends after this many steps ...
     chapter_tokens: int = Field(150_000, ge=20_000, le=900_000)  # ... or this much context, whichever first
+    # ... or this many images / base64 MB sent in the session (every turn re-sends the whole conversation: the
+    # Messages API caps images and bytes per request; a 400 there would cost a restart). 2026-10-07 [direct2] review
+    chapter_images: int = Field(80, ge=10, le=500)
+    chapter_mb: float = Field(20.0, ge=2.0, le=30.0)
+    restart_window_steps: int = Field(20, ge=1, le=500)  # max_restarts counts restarts within this many decisions
     keep_steps: int = Field(6, ge=0, le=20)  # steps replayed (text + thumbnail) into a new session's SEED turn
     story_chapters: int = Field(3, ge=0, le=10)  # earlier chapter summaries kept verbatim in the story so far
     summary_chars: int = Field(1500, ge=200, le=4000)
     notes_chars: int = Field(600, ge=0, le=2000)  # pinned facts (optional; the conversation is the memory)
     step_timeout_s: float = Field(90.0, gt=5.0, le=600.0)
-    max_restarts: int = Field(3, ge=0, le=20)  # more session restarts than this in an attempt: v1 Direct for the rest (infra:session)
+    max_restarts: int = Field(3, ge=0, le=20)  # more session restarts than this within restart_window_steps: v1 Direct for the rest (infra:session)
     api_retry_delay_s: float = Field(2.0, ge=0.0, le=30.0)
     context: Literal["next", "tree"] = "next"  # progression context in the packet: NEXT (default) or the objective TREE
     max_actions: int = Field(4, ge=1, le=4)
@@ -141,6 +146,23 @@ class Direct2Config(BaseModel):
     clean_inventory: bool = True  # INVENTORY as clean counts + hotbar map (commander.clean_inventory)
 
 
+class AdvisoryConfig(BaseModel):
+    """Advisory control (``control: advisory``, docs/ADVISORY_CONTROL.md, rsg/commander/advisory.py): the safety and
+    progress mechanisms report to the commanding model instead of overriding it. Used only with ``control: advisory``."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    yield_severity: Literal["warn", "high", "critical"] = "warn"  # an advisory this severe makes the running action yield (hand back)
+    slice_s: float = Field(20.0, ge=2.0, le=600.0)  # Direct: a movement / count skill hands back after this much IGT with its progress
+    max_lines: int = Field(6, ge=1, le=20)  # ADVISORIES block: advisories shown ...
+    max_chars: int = Field(1500, ge=200, le=4000)  # ... within about 350 tokens (900 fit only 2 advisories: lines run ~260 chars)
+    expiry_s: float = Field(90.0, gt=0.0)  # IGT an advisory stays live after its last refresh
+    check_turns: bool = True  # feasibility findings (missing tool, precondition, avoid, dead end) ask once (CHECK), then run if repeated
+    interlocks: bool = True  # class C last-resort reflexes (the "advisory+interlocks" arm); False: the "advisory-pure" arm
+    interlock_set: tuple[str, ...] = ("drowning", "lava", "fall")  # which ones (rsg/commander/advisory.py INTERLOCKS)
+    interlock_air: int = Field(1, ge=0, le=9)  # drowning interlock: air bubbles at or below this
+
+
 class CommanderConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -148,7 +170,7 @@ class CommanderConfig(BaseModel):
     api_enabled: bool = False  # the anthropic provider needs this AND a key (never spends money otherwise)
     api_key_env: str = "ANTHROPIC_API_KEY"
     commander: RoleModel = RoleModel(model=SONNET, effort="low", timeout_s=60.0)
-    escalation: RoleModel | None = RoleModel(model=FABLE, effort="medium", timeout_s=180.0)  # top-level model (escalation, reflection, irreversible-step critic); None: no escalation
+    escalation: RoleModel | None = RoleModel(model=OPUS, effort="medium", timeout_s=180.0)  # top-level model (escalation, reflection, irreversible-step critic); None: no escalation
     glance: RoleModel | None = RoleModel(model=HAIKU, effort=None, timeout_s=20.0)  # None: glances off
     critic: RoleModel = RoleModel(model=SONNET, effort="low", timeout_s=40.0)
     wire_form: WireForm = "compact"
@@ -202,6 +224,11 @@ class CommanderConfig(BaseModel):
     sound_block: bool = False
     # INVENTORY as clean counts + the hotbar map and held slot. Shared; Direct v2 turns it on. OFF: packet unchanged.
     clean_inventory: bool = False
+    # control: "guarded" (default: coded screen, forced actions, coded takeovers and guards act on their own) or "advisory"
+    # (docs/ADVISORY_CONTROL.md: they report to the model as ADVISORIES and actions yield instead of being overridden;
+    # class C interlocks behind advisory.interlocks; class D unchanged). OFF until a live A/B adopts it.
+    control: Literal["guarded", "advisory"] = "guarded"
+    advisory: AdvisoryConfig = AdvisoryConfig()
 
     def scale(self) -> float:
         if not self.budget.scale_by_igt or not self.igt_budget_s:
@@ -258,7 +285,7 @@ def env_overrides(env: Mapping[str, str] | None = None) -> dict[str, Any]:
             out["objective_tree"] = _env_bool(v)
         elif key in ("sound_block", "clean_inventory"):
             out[key] = _env_bool(v)
-        elif key in ("provider", "wire_form", "api_key_env", "granularity"):
+        elif key in ("provider", "wire_form", "api_key_env", "granularity", "control"):
             out[key] = v.strip()
     return out
 
@@ -287,6 +314,7 @@ __all__ = [
     "HAIKU",
     "OPUS",
     "SONNET",
+    "AdvisoryConfig",
     "BudgetConfig",
     "CheckinConfig",
     "CommanderConfig",
