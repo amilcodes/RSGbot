@@ -10,6 +10,7 @@ Layer Code                    Fires when (pixel-legal signals only)             
 L1    STEP_STALLED            a running call changed nothing (position, facing, F3 target,         motor no_progress, the
                               inventory) for ``step_still_ticks`` (plus a dig allowance while the   step guard
                               crosshair is on a block), or ran past its expected ticks + overrun
+                              (movement steps: ``monitor.expected_step_ticks``)
 L2    NO_NEARER               ``route_no_nearer`` (3) routes in a row (``Receipt.routes``) that     spatial oscillating
                               ended no nearer their goal than they started (minus ``route_slack_b``)
 L3    REPEATED_FAILURE /      the same (op, target, code) failure ``repeat_n`` (2) times / the     supervisor loop, the
@@ -262,17 +263,6 @@ class StuckLayers:
         elif status == "succeeded":
             self.rearm("L3")
         return out
-
-    def note_failure(self, op: str, target: Any, code: str, igt_s: float | None = None) -> StuckReport | None:
-        """A failure the planner saw without a receipt (a primitive refusal, a verify failure)."""
-        key = (op, target, code)
-        n = self.failures.get(key, 0) + 1
-        self.failures[key] = n
-        if target is not None:
-            self.failed_targets.add(target)
-        if n >= self.cfg.repeat_n:
-            return self._fire("REPEATED_FAILURE", f"{op} failed the same way {n}x ([{code}]" + (f" at {target}" if target is not None else "") + ")", igt_s, op=op, failed_code=code, times=n)
-        return None
 
     # -- decisions and milestones (L5) -------------------------------------------------------------------------
     def on_decision(self, changed: bool, igt_s: float | None = None) -> StuckReport | None:

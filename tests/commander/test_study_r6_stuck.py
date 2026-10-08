@@ -278,3 +278,48 @@ def test_time_slices_and_gaining_partials_are_not_repeated_failures() -> None:
     layers.on_receipt(failed, op="gather", igt_s=90.0)
     layers.on_receipt(failed, op="gather", igt_s=91.0)
     assert [r.code for r in seen] == ["REPEATED_FAILURE"]
+
+
+def test_the_monitor_gives_movement_steps_a_deadline_from_a_real_step_plan() -> None:
+    """Review 2026-10-08 (finding 9): StepPlan has no expected_ticks, so L1's step deadline never ran in production.
+    The monitor now derives it for movement steps (distance / the measured live speed) and the overrun fires."""
+    from rsg.commander.compile import StepCompiler
+    from rsg.commander.config import CheckinConfig
+    from rsg.commander.dsl import Step, parse_args
+    from rsg.commander.macros import install_commander_skills
+    from rsg.commander.memory import CommanderMemory
+    from rsg.commander.monitor import CommanderMonitor, expected_step_ticks
+    from rsg.core.predicates import default_registry
+    from rsg.core.provenance import Provenance
+    from rsg.core.stamp import Stamp
+    from rsg.core.units import Dimension, Vec3
+    from rsg.core.observation import Reading
+    from rsg.runner.registry import build_skill_registry
+    from rsg.supervisor.testing import sup_view
+
+    def v(tick: int, x: float) -> Any:
+        pos = Reading.ok(Vec3(x, 64.0, 0.0), provenance=Provenance.SIM, stamp=Stamp(tick=tick, wall=tick / 20), source="t", confidence=1.0)
+        return sup_view(tick, seq=tick, phase="overworld_kit", position=pos, dimension=Dimension.OVERWORLD)
+
+    reg = build_skill_registry()
+    install_commander_skills(reg)
+    preds = default_registry()
+    mon = CommanderMonitor(CheckinConfig(expected_speed_bps=1.5))
+    mon.register(preds)
+    got: list[StuckReport] = []
+    mon.stuck = StuckLayers(CommanderConfig().stuck, emit=got.append)
+    comp = StepCompiler(reg, CommanderMemory(), predicates=preds)
+    plan, errs = comp.compile_step(Step(op="goto", args=parse_args("goto", "target=xyz:32/64/0 tol=2"), budget_s=120), v(0, 0.0))
+    assert not errs and not hasattr(plan, "expected_ticks")
+    exp = expected_step_ticks(plan, (0.0, 64.0, 0.0), 1.5)
+    assert exp is not None and 380 <= exp <= 420  # ~30 b at 1.5 b/s
+    mon.begin_step(plan, v(0, 0.0))
+    assert mon.stuck.step["expected"] == exp
+    t = 0
+    while t <= exp + 100:
+        t += 10
+        mon.observe(v(t, t / 40.0))  # 0.5 b/s, a third of the expected speed (never still): only the deadline fires
+    assert [r.code for r in got] == ["STEP_STALLED"] and "past its expected" in got[0].what
+    # a gather has no clock: progress decides (R3)
+    gplan, errs = comp.compile_step(Step(op="gather", args=parse_args("gather", "item=minecraft:oak_log count=3"), budget_s=120), v(0, 0.0))
+    assert not errs and expected_step_ticks(gplan, (0.0, 64.0, 0.0), 1.5) is None
