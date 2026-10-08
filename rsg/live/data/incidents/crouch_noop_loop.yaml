@@ -1,0 +1,79 @@
+# incident fixture crouch_noop_loop: 2026-10-07 S1_wood_to_stone/20261007-155613-direct at IGT 56.5s: crouching / no-op loop: after falls (health 10) the Direct model sneaked forward in short moves on a terrace; sneaking cannot leave the 2-block ledge ahead, so moves reported OK while the player did not move (#9, #12: 'did not move'), five decisions in a row, until a stuck escalation at decision #13; needs live: terrain (incident capture), the loop itself is a model choice repeated over decisions; this fixture judges one call (a 'succeeded' that did not move is a false_claim). The decision loop needs a Direct replay
+# docs/INCIDENTS.md; judged by rsg.live.verdict (privileged evaluation data: never an agent input)
+schema: rsg/incident@1
+id: crouch_noop_loop
+draft: false
+incident: {date: '2026-10-07', what: 'crouching / no-op loop: after falls (health 10) the Direct model sneaked forward in
+    short moves on a terrace; sneaking cannot leave the 2-block ledge ahead, so moves reported OK while the player did not
+    move (#9, #12: ''did not move''), five decisions in a row, until a stuck escalation at decision #13', attempt: S1_wood_to_stone/20261007-155613-direct,
+  igt_s: 56.55, wall_s: 155.0, seen_by: user}
+source: {evidence_dir: attempts/S1_wood_to_stone/20261007-155613-direct, moment: --wall 155.0s, event: null, attempt_head: null,
+  built_head: 2d5154d78795b0b357970dd2a0115109998bd1ae, built_dirty: false}
+site:
+  kind: scenario
+  scenario: spawn.structureless
+  variant: 1
+  anchor_set: null
+  anchor_id: null
+  instance: 1
+  dimension: minecraft:overworld
+  player_start: [-663.5, 120.0, 729.5]
+start:
+  pos: [-689.3339342174886, 84.0, 714.5686146421348]
+  yaw: 100.05003356933594
+  pitch: 21.0
+  health: 9.999998092651367
+  food: 17
+  saturation: null
+  day_time: 2131
+  selected: null
+  inventory: []
+  inventory_note: 'counts from the oracle (truth); slots: the agent''s HUD hotbar where it saw an item in one slot, the rest
+    assigned in id order'
+terrain:
+  source: synthetic
+  origin: [-690, 84, 714]
+  base: {kind: flat, floor: 'minecraft:grass_block', under: 'minecraft:dirt', half: 14, clear: 16}
+  blocks: []
+  fills:
+  - [-14, -2, -6, -1, -1, 6, 'minecraft:air']
+  - [-14, -3, -6, -1, -3, 6, 'minecraft:grass_block']
+  - [-14, -3, -6, -8, -3, 6, 'minecraft:air']
+  - [-14, -4, -6, -8, -4, 6, 'minecraft:grass_block']
+  golden: null
+  note: 'synthetic stand-in: the player at the lip of a 2-block ledge facing over it (yaw ~100), a 1-block step further on;
+    the live terrace was never captured'
+task:
+  kind: skill
+  skill: direct.prims
+  params:
+    actions:
+    - do: move
+      keys: [forward, sneak]
+      ticks: 25
+    hazard_gate: true
+    drop_limit: 3
+    chunk_ticks: 5
+  budget_ticks: 120
+  original: 'direct.prims {"actions": [{"do": "move", "keys": ["forward", "sneak"], "ticks": 25}], "chunk_ticks": 5, "drop_limit":
+    3, "hazard_gate": true} by arbiter (decision #12; #9-#12 were the same sneak-forward moves)'
+hazard:
+- kind: within
+  note: at the ledge lip (arranged by the start)
+  pos: [0, 0, 0]
+  radius: 1.2
+goal:
+  oracle:
+  - {kind: moved_min, note: '', blocks: 1.0}
+  - {kind: y_at_most, note: got down the ledge, dy: -1}
+  completion:
+    status: [succeeded]
+    code: null
+guards:
+- {kind: alive, note: ''}
+- {kind: health_lost_max, note: '', hp: 2}
+plan: {n: 20, pass_min: 16, seeds: null}
+fidelity: {position: recorded, facing: recorded, vitals: recorded, inventory: recorded, durability: unknown, day_time: estimated,
+  terrain: synthetic, task: estimated}
+needs_live: [terrain (incident capture), the loop itself is a model choice repeated over decisions; this fixture judges one
+    call (a 'succeeded' that did not move is a false_claim). The decision loop needs a Direct replay]

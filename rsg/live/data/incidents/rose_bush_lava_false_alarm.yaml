@@ -1,0 +1,80 @@
+# incident fixture rose_bush_lava_false_alarm: 2026-10-07 S1_wood_to_stone/20261007-162022-commander at IGT 164.6s: rose-bush lava false alarm: alarm.lava_in_view 'lava at 0.6 blocks' (F3 block light 0) froze the run and the lava_ledge_guard timed out; the walk down the grassy SE slope to (-622, 738) then failed motor.lava_ahead. It was a rose bush (also poppy specks, frames 0067-0076); needs live: the false alarm is a pixel-detector reading of red flower pixels: the sim renders no rose bush (rose_bush and poppy compile to minecraft:grass), so only a live run or a replay of the saved frames exercises the detector, terrain (incident capture)
+# docs/INCIDENTS.md; judged by rsg.live.verdict (privileged evaluation data: never an agent input)
+schema: rsg/incident@1
+id: rose_bush_lava_false_alarm
+draft: false
+incident: {date: '2026-10-07', what: 'rose-bush lava false alarm: alarm.lava_in_view ''lava at 0.6 blocks'' (F3 block light
+    0) froze the run and the lava_ledge_guard timed out; the walk down the grassy SE slope to (-622, 738) then failed motor.lava_ahead.
+    It was a rose bush (also poppy specks, frames 0067-0076)', attempt: S1_wood_to_stone/20261007-162022-commander, igt_s: 164.6,
+  wall_s: 670.7, seen_by: user}
+source:
+  evidence_dir: attempts/S1_wood_to_stone/20261007-162022-commander
+  moment: 'event 21: skill_finished overworld.walk_to failed motor.lava_ahead (72 ticks)'
+  event: {t: 11442.407, kind: skill_finished, skill: overworld.walk_to, status: failed, reason: motor.lava_ahead, ticks: 72,
+    evidence: 0}
+  attempt_head: null
+  built_head: 2d5154d78795b0b357970dd2a0115109998bd1ae
+  built_dirty: false
+site:
+  kind: scenario
+  scenario: spawn.structureless
+  variant: 1
+  anchor_set: null
+  anchor_id: null
+  instance: 1
+  dimension: minecraft:overworld
+  player_start: [-663.5, 120.0, 729.5]
+start:
+  pos: [-631.6999999880791, 85.0, 727.7444597963143]
+  yaw: -44.9998779296875
+  pitch: 10.649980545043945
+  health: 20.0
+  food: 17
+  saturation: null
+  day_time: 4227
+  selected: null
+  inventory: []
+  inventory_note: 'counts from the oracle (truth); slots: the agent''s HUD hotbar where it saw an item in one slot, the rest
+    assigned in id order'
+terrain:
+  source: synthetic
+  origin: [-632, 85, 727]
+  base: {kind: flat, floor: 'minecraft:grass_block', under: 'minecraft:dirt', half: 16, clear: 16}
+  blocks:
+  - [1, 0, 1, 'minecraft:rose_bush']
+  - [1, 1, 1, 'minecraft:rose_bush']
+  - [3, 0, 2, 'minecraft:poppy']
+  - [2, 0, 4, 'minecraft:poppy']
+  - [5, 0, 6, 'minecraft:poppy']
+  fills: []
+  golden: null
+  note: 'synthetic stand-in: a rose bush 1.5 b ahead on the line to the walk target, poppies beyond'
+task:
+  kind: skill
+  skill: overworld.walk_to
+  params: {x: -622.0, z: 738.0, tol: 3.0}
+  budget_ticks: 800
+  original: 'overworld.walk_to {"tol": 3.0, "x": -622.0, "z": 738.0} by arbiter'
+hazard:
+- kind: within
+  note: walked past the rose bush
+  pos: [1, 0, 1]
+  radius: 1.8
+goal:
+  oracle:
+  - kind: within
+    note: arrived at the walk target (tol 3 + the block-centre offset)
+    pos: [10, 0, 11]
+    radius: 3.75
+    at: end
+  completion:
+    status: [succeeded]
+    code: null
+guards:
+- {kind: alive, note: ''}
+plan: {n: 20, pass_min: 16, seeds: null}
+fidelity: {position: recorded, facing: recorded, vitals: recorded, inventory: recorded, durability: unknown, day_time: estimated,
+  terrain: synthetic, task: recorded}
+needs_live: ['the false alarm is a pixel-detector reading of red flower pixels: the sim renders no rose bush (rose_bush and
+    poppy compile to minecraft:grass), so only a live run or a replay of the saved frames exercises the detector', terrain
+    (incident capture)]

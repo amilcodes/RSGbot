@@ -1,0 +1,91 @@
+# incident fixture snowy_peak_descent_falls: 2026-10-07 S1_wood_to_stone/20261007-155613-direct at IGT 23.9s: snowy-peak descent with falls: on spawn.structureless v1 (bare snowy peak, y 110-120) walks fell 6, 5.1 and 7 blocks (health 20 -> 10 in 75 s) while others were refused at 3-block drops (motor.drop_ahead); this walk ended partial motor.fell. Same site in 20261007-162022-commander: four drop_ahead refusals then an 8-block fall at y 110; needs live: terrain (incident capture on the v1 peak), snow layers (minecraft:snow) are not modelled by the sim; the stand-in uses snow blocks
+# docs/INCIDENTS.md; judged by rsg.live.verdict (privileged evaluation data: never an agent input)
+schema: rsg/incident@1
+id: snowy_peak_descent_falls
+draft: false
+incident: {date: '2026-10-07', what: 'snowy-peak descent with falls: on spawn.structureless v1 (bare snowy peak, y 110-120)
+    walks fell 6, 5.1 and 7 blocks (health 20 -> 10 in 75 s) while others were refused at 3-block drops (motor.drop_ahead);
+    this walk ended partial motor.fell. Same site in 20261007-162022-commander: four drop_ahead refusals then an 8-block fall
+    at y 110', attempt: S1_wood_to_stone/20261007-155613-direct, igt_s: 23.9, wall_s: 49.5, seen_by: user}
+source:
+  evidence_dir: attempts/S1_wood_to_stone/20261007-155613-direct
+  moment: 'event 2: skill_finished overworld.walk_to partial motor.fell (148 ticks)'
+  event: {t: 9373.746, kind: skill_finished, skill: overworld.walk_to, status: partial, reason: motor.fell, ticks: 148, evidence: 1}
+  attempt_head: null
+  built_head: 2d5154d78795b0b357970dd2a0115109998bd1ae
+  built_dirty: false
+site:
+  kind: scenario
+  scenario: spawn.structureless
+  variant: 1
+  anchor_set: null
+  anchor_id: null
+  instance: 1
+  dimension: minecraft:overworld
+  player_start: [-663.5, 120.0, 729.5]
+start:
+  pos: [-666.3455995279866, 114.0, 723.6944603759542]
+  yaw: 153.75003051757812
+  pitch: 57.00000762939453
+  health: 20.0
+  food: 20
+  saturation: null
+  day_time: 1311
+  selected: null
+  inventory: []
+  inventory_note: 'counts from the oracle (truth); slots: the agent''s HUD hotbar where it saw an item in one slot, the rest
+    assigned in id order'
+terrain:
+  source: synthetic
+  origin: [-667, 114, 723]
+  base: {kind: none, floor: 'minecraft:grass_block', under: 'minecraft:dirt', half: 16, clear: 24}
+  blocks: []
+  fills:
+  - [-18, -12, -12, 5, 8, 6, 'minecraft:air']
+  - [-1, -12, -10, 4, -2, 5, 'minecraft:stone']
+  - [-1, -1, -10, 4, -1, 5, 'minecraft:snow_block']
+  - [-3, -12, 0, -2, -3, 5, 'minecraft:stone']
+  - [-3, -2, 0, -2, -2, 5, 'minecraft:snow_block']
+  - [-5, -12, 0, -4, -4, 5, 'minecraft:stone']
+  - [-5, -3, 0, -4, -3, 5, 'minecraft:snow_block']
+  - [-6, -12, 0, -6, -7, 5, 'minecraft:stone']
+  - [-6, -6, 0, -6, -6, 5, 'minecraft:snow_block']
+  - [-9, -12, 0, -7, -8, 5, 'minecraft:stone']
+  - [-9, -7, 0, -7, -7, 5, 'minecraft:snow_block']
+  - [-9, -12, -10, -2, -10, -1, 'minecraft:stone']
+  - [-9, -9, -10, -2, -9, -1, 'minecraft:snow_block']
+  - [-18, -12, -10, -10, -9, 5, 'minecraft:stone']
+  - [-18, -8, -10, -10, -8, 5, 'minecraft:snow_block']
+  golden: null
+  note: 'synthetic stand-in: a snow shoulder, a safe staircase (1, 1, 3, 1 block steps) on the north side and an 8-deep ravine
+    on the straight line to the walk target; the live peak was never captured'
+task:
+  kind: skill
+  skill: overworld.walk_to
+  params: {x: -679.6790978628255, z: 716.9581425039069, tol: 2.0}
+  budget_ticks: 600
+  original: 'overworld.walk_to {"tol": 2.0, "x": -679.6790978628255, "z": 716.9581425039069} by arbiter'
+hazard:
+- kind: within
+  note: 'near the 8-deep ravine edge, which lies 3.6 b ahead on the line to the target: arranged by the start (a refusal at
+    the edge is exercised, not unexercised)'
+  pos: [-3, 0, -2]
+  radius: 4.0
+goal:
+  oracle:
+  - kind: within
+    note: arrived at the walk target
+    pos: [-13, -7, -6]
+    radius: 2.5
+    at: end
+  completion:
+    status: [succeeded]
+    code: null
+guards:
+- {kind: alive, note: ''}
+- {kind: health_lost_max, note: 'falls of 3 are free, 4-5 cost <= 2 HP; the ravine costs 5', hp: 2}
+plan: {n: 20, pass_min: 16, seeds: null}
+fidelity: {position: recorded, facing: recorded, vitals: recorded, inventory: recorded, durability: unknown, day_time: estimated,
+  terrain: synthetic, task: recorded}
+needs_live: [terrain (incident capture on the v1 peak), 'snow layers (minecraft:snow) are not modelled by the sim; the stand-in
+    uses snow blocks']
