@@ -45,7 +45,7 @@ from rsg.core.skill import RiskClass
 from rsg.core.units import Dimension, Facing, Vec3
 from rsg.motor.geometry import Heading
 from rsg.motor.primitives.aim import entities_rendered
-from rsg.skills.survival.base import SkillFailure
+from rsg.skills.survival.base import DEADLY, SkillFailure
 
 from .base import DETECTIONS, F3, IN_NETHER, NetherRun, NetherSkill, make_spec
 from .events import SearchProgress, StructureSignal
@@ -334,7 +334,7 @@ async def _search(run: NetherRun, p: SearchParams) -> Outcome:
             try:
                 await travel(run, Vec3(x, here.y, z), stop_blocks=4.0)
             except SkillFailure as f:
-                if f.reason in ("core.death", "motor.took_damage", "motor.fell"):
+                if f.reason in DEADLY:
                     raise
                 run.note(f"probe point {x:.0f},{z:.0f} not reached: {f.reason}")
                 skipped += 1

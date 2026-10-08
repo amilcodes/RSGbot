@@ -39,7 +39,7 @@ from rsg.motor.geometry import estimate_position
 from rsg.motor.reflexes.skills import AGGRO_PREFIXES, HOSTILE_PREFIXES
 from rsg.motor.sense import Snapshot, keep
 
-from .base import SkillFailure, SurvivalRun
+from .base import DEADLY, SkillFailure, SurvivalRun
 from .items import ItemKey
 
 ITEM_PREFIX = "item."
@@ -212,7 +212,7 @@ async def travel_to(
         last = r
         if r.ok:
             continue
-        if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+        if r.reason in DEADLY:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         if r.reason == "motor.blocked" and climb_item is not None and target.y > pos.y + 1.0:
             if await climb_toward(run, target, climb_item):
@@ -321,7 +321,7 @@ async def _grid_walk(run: SurvivalRun, center: Vec3) -> int:
         pts.remove(p)
         r_ = await run.m.move.walk_to(p, 0.3)  # sneaks near deep edges, stops before drops past the limit
         run.keep(r_)
-        if r_.reason in ("core.death", "motor.took_damage", "motor.fell"):
+        if r_.reason in DEADLY:
             raise SkillFailure.from_motor(r_, partial=bool(run.evidence))
         await run.mc.wait(4)
         s, pos = await _pos(run)

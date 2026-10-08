@@ -32,13 +32,13 @@ from rsg.motor.context import F3
 from rsg.motor.geometry import Heading, feet_block
 from rsg.motor.primitives.blocks import CellState
 from rsg.motor.sense import Snapshot, keep
+from rsg.skills.survival.base import DEADLY
 
 from .base import EndgameRun, SkillFailure
 
 Check = Callable[[Snapshot], Awaitable[None]]
 
 _BLOCKED = ("motor.blocked", "motor.no_progress")
-_FATAL = ("core.death", "motor.took_damage", "motor.fell")
 _DETOUR = ("motor.lava_ahead", "motor.void_ahead", "motor.drop_ahead", "motor.no_support", "motor.lava_exposed", "motor.target_occluded", "motor.unbreakable", "motor.cell_refilled", "motor.break_timeout")
 
 
@@ -80,7 +80,7 @@ async def clear_ahead(run: EndgameRun, yaw: float) -> bool:
         r = run.keep(await run.m.move.staircase_up(here.y + 1, h, max_steps=1))
         if r.ok:
             return True
-        if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+        if r.reason in DEADLY:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         return False
     r = run.keep(await run.m.move.tunnel(h, 1, width=1, trench=False))
@@ -136,7 +136,7 @@ async def travel_overland(
         last = r
         if r.ok:
             continue
-        if r.reason in _FATAL:
+        if r.reason in DEADLY:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         heading = yaw_to(pos, goal) if pos.horizontal_distance(goal) > 1e-6 else 0.0
         if r.reason in _BLOCKED and clears < cfg.travel_max_clears:
@@ -151,7 +151,7 @@ async def travel_overland(
                 dmg = run.efacts.fall_damage(float(depth))
                 if dmg <= cfg.travel_drop_hp_budget and health - dmg > run.risk.retreat_health_hp:
                     r2 = run.keep(await run.m.move.walk_to(goal, seg_tol, allow_drop=True, sneak=False))
-                    if r2.ok or r2.reason not in _FATAL:
+                    if r2.ok or r2.reason not in DEADLY:
                         continue
                     raise SkillFailure.from_motor(r2, partial=bool(run.evidence))
         if r.reason not in _BLOCKED and r.reason not in _DETOUR:
@@ -165,7 +165,7 @@ async def travel_overland(
         s, pos = await _pos(run)
         aside = Vec3(pos.x - math.sin(y) * d, pos.y, pos.z + math.cos(y) * d)
         r3 = run.keep(await run.m.move.walk_to(aside, 1.0))
-        if not r3.ok and r3.reason in _FATAL:
+        if not r3.ok and r3.reason in DEADLY:
             raise SkillFailure.from_motor(r3, partial=bool(run.evidence))
     s, pos = await _pos(run)
     raise SkillFailure(

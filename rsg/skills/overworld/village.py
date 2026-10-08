@@ -21,10 +21,10 @@ from rsg.core.skill import RiskClass
 from rsg.core.units import BlockPos, Dimension, Vec3
 from rsg.motor.context import F3
 from rsg.motor.primitives.blocks import CellState
-from rsg.skills.survival.base import SkillFailure
+from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 
 from .base import FieldRun, FieldSkill, field_spec
-from .common import DEATHLY, approach, break_block, collect, count_of, held_any, look_for_block, loot_chest, reach_cell, search_blocks, sweep, sweep_checked
+from .common import approach, break_block, collect, count_of, held_any, look_for_block, loot_chest, reach_cell, search_blocks, sweep, sweep_checked
 from .events import StructureLooted
 from .kit import craft
 from .signals import nearest_record
@@ -71,7 +71,7 @@ async def tools_first(run: FieldRun) -> list[str]:
                     made.append(item)
                     break
             except SkillFailure as f:
-                if f.reason in DEATHLY:
+                if f.reason in DEADLY_OR_BLIND:
                     raise
                 run.note(f"{item} not crafted ({f.reason})")
     return made
@@ -98,7 +98,7 @@ async def _loot_village(run: FieldRun, p: LootVillageParams) -> Outcome:
         try:
             got = await loot_chest(run, cell, cfg.wanted_loot)
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             run.note(f"chest {cell.x},{cell.y},{cell.z}: {f.reason}")
             continue
@@ -126,7 +126,7 @@ async def blacksmith_first(run: FieldRun, chests: list[BlockPos], center: Vec3) 
     try:
         markers = await look_for_block(run, run.ocfg.blacksmith_markers, near=center, radius=run.ocfg.chest_search_radius_blocks)
     except SkillFailure as f:
-        if f.reason in DEATHLY:
+        if f.reason in DEADLY_OR_BLIND:
             raise
         run.note(f"no blacksmith look ({f.reason})")
         return chests
@@ -154,7 +154,7 @@ async def _take_blocks(run: FieldRun, center: Vec3, ids: tuple[str, ...], limit:
         try:
             await reach_cell(run, cell, tries=4)
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             run.note(f"{ids[0]} at {cell.x},{cell.y},{cell.z}: {f.reason} ({f.detail})")
             continue

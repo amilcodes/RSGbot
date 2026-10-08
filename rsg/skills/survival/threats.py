@@ -45,7 +45,7 @@ from rsg.motor.geometry import bearing_of, estimate_position, nearest
 from rsg.motor.reflexes.skills import CREEPER, CREEPER_HISS, away_from_subtitle, look_back, retreat
 from rsg.motor.sense import Snapshot
 
-from .base import SkillFailure, SurvivalRun, SurvivalSkill, make_spec
+from .base import DEADLY, SkillFailure, SurvivalRun, SurvivalSkill, make_spec
 from .builder import Builder
 from .common import is_threat, unsneaked_ok
 from .shelter import build_box_shelter
@@ -93,7 +93,7 @@ class _FleeMemory:
 
 def _fatal(run: SurvivalRun, r: MotorResult) -> None:
     """Death, damage or a fall during a flee walk ends the evasion."""
-    if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+    if r.reason in DEADLY:
         raise SkillFailure.from_motor(r, partial=bool(run.evidence))
 
 

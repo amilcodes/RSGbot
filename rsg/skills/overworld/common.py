@@ -31,7 +31,7 @@ from rsg.motor.context import F3, HUD, SCREEN
 from rsg.motor.geometry import estimate_position, feet_block
 from rsg.motor.sense import Snapshot
 from rsg.motor.primitives.blocks import CellState, aim_at_block
-from rsg.skills.survival.base import SkillFailure
+from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 from rsg.skills.survival.chests import close_screen, container_counts, open_chest
 from rsg.skills.survival.common import collect_items, travel_to
 from rsg.skills.survival.items import ItemKey
@@ -39,7 +39,6 @@ from rsg.skills.survival.items import ItemKey
 from .base import FieldRun
 
 DETECTIONS = ObsChannel.DETECTIONS
-DEATHLY = frozenset({"core.death", "motor.took_damage", "motor.fell", "motor.f3_unreadable"})
 SOFT_TOOL_KINDS = frozenset({"axe", "shovel", "hoe"})
 """Blocks :func:`walk_through` may break out of the way (wood, dirt, leaves, hay; never stone
 walls it could use for cover, never containers)."""
@@ -242,7 +241,7 @@ async def scan_turn(run: FieldRun, goal: Facing) -> Snapshot | None:
     run.last_facing = None
     if not r.ok:
         run.keep(r)
-        if r.reason in DEATHLY:
+        if r.reason in DEADLY_OR_BLIND:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         return None
     s = await run.snap(F3)
@@ -269,7 +268,7 @@ async def clear_leaves(run: FieldRun, leaves: list[tuple[BlockPos, str]]) -> int
         r = await break_block(run, cell, bid)
         if r.ok:
             broken += 1
-        elif r.reason in DEATHLY:
+        elif r.reason in DEADLY_OR_BLIND:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
     run.trace(f"cleared {broken} of {len(order)} leaves within reach")
     return broken
@@ -339,7 +338,7 @@ async def crosshair_scan(
                 try:
                     await approach(run, centre, tol=3.0)
                 except SkillFailure as f:
-                    if f.reason in DEATHLY:
+                    if f.reason in DEADLY_OR_BLIND:
                         raise
                     run.note(f"canopy at {c.x},{c.y},{c.z} unreachable ({f.reason})")
                     continue
@@ -429,7 +428,7 @@ async def search_blocks(run: FieldRun, ids: Iterable[str], center: Vec3, *, radi
                 try:
                     await approach(run, spot, tol=1.5)
                 except SkillFailure as f:
-                    if f.reason in DEATHLY:
+                    if f.reason in DEADLY_OR_BLIND:
                         raise
                     continue
             for c in await look_for_block(run, ids, near=center, radius=radius, pitches=pitches):
@@ -457,7 +456,7 @@ async def approach(run: FieldRun, target: Vec3, tol: float) -> None:
         await travel_to(run, target, tol=tol)
         return
     except SkillFailure as f:
-        if f.reason in DEATHLY or f.reason not in APPROACH_DIG_REASONS:
+        if f.reason in DEADLY_OR_BLIND or f.reason not in APPROACH_DIG_REASONS:
             raise
         run.trace(f"approach {target.x:.1f},{target.z:.1f} blocked ({f.reason}): digging through")
     await walk_through(run, target, tol=max(tol, 0.5), max_breaks=10)
@@ -472,7 +471,7 @@ async def walk_through(run: FieldRun, goal: Vec3, *, tol: float = 0.35, max_brea
         run.keep(r)
         if r.ok:
             return
-        if r.reason in DEATHLY or r.reason.startswith("motor.lava") or r.reason in ("motor.drop_ahead", "motor.void_ahead", "motor.water_ahead") or breaks >= max_breaks:
+        if r.reason in DEADLY_OR_BLIND or r.reason.startswith("motor.lava") or r.reason in ("motor.drop_ahead", "motor.void_ahead", "motor.water_ahead") or breaks >= max_breaks:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         s, feet = await run.feet()
         here = feet_block(feet)
@@ -542,7 +541,7 @@ async def clear_sightline(run: FieldRun, cell: BlockPos, *, max_breaks: int = 3)
         r = await run.m.aim.look_at_point(Vec3(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5), tol_deg=1.0)
         if not r.ok:
             run.keep(r)
-            if r.reason in DEATHLY:
+            if r.reason in DEADLY_OR_BLIND:
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
             return False
         s = await run.snap(F3)
@@ -558,7 +557,7 @@ async def clear_sightline(run: FieldRun, cell: BlockPos, *, max_breaks: int = 3)
             return False
         br = await break_block(run, tb, tid)
         if not br.ok:
-            if br.reason in DEATHLY:
+            if br.reason in DEADLY_OR_BLIND:
                 raise SkillFailure.from_motor(br, partial=bool(run.evidence))
             return False
         run.trace(f"cleared {tid} at {tb.x},{tb.y},{tb.z} in front of {cell.x},{cell.y},{cell.z}")
@@ -578,7 +577,7 @@ async def reach_cell(run: FieldRun, cell: BlockPos, *, tries: int = 6) -> None:
         try:
             await approach(run, centre, tol=2.5)
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             last = f.reason
         if await can_target(run, cell):
@@ -600,7 +599,7 @@ async def reach_cell(run: FieldRun, cell: BlockPos, *, tries: int = 6) -> None:
         try:
             await walk_through(run, Vec3(stand.x + 0.5, float(stand.y), stand.z + 0.5), tol=0.3)
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             last = f.reason
             continue
@@ -644,14 +643,14 @@ async def reach_trunk(run: FieldRun, cell: BlockPos, logs: Iterable[str], *, tri
             # for the base logs; no detours round the tree (they were the "backs off and loops")
             r = await run.m.move.walk_to(centre, TRUNK_STAND_BLOCKS)
             run.keep(r)
-            if not r.ok and r.reason in DEATHLY:
+            if not r.ok and r.reason in DEADLY_OR_BLIND:
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
             _, here = await run.feet()
             if here.horizontal_distance(centre) > run.ff.block_reach:
                 try:
                     await approach(run, centre, tol=TRUNK_STAND_BLOCKS)
                 except SkillFailure as f:
-                    if f.reason in DEATHLY:
+                    if f.reason in DEADLY_OR_BLIND:
                         raise
         for low in lows:
             if await clear_sightline(run, low):

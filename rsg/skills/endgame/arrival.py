@@ -35,6 +35,7 @@ from rsg.motor.context import F3
 from rsg.motor.geometry import Heading, feet_block
 from rsg.motor.primitives.blocks import CellState
 from rsg.motor.sense import Snapshot
+from rsg.skills.survival.base import DEADLY
 
 from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
 from .common import position, require_dimension
@@ -176,7 +177,7 @@ async def end_walk(run: EndgameRun, tx: float, tz: float, *, tol: float = 1.0, m
         if r.ok:
             continue
         run.data["last_walk"] = f"{r.reason} {r.data.get('depth', '')}".strip()
-        if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+        if r.reason in DEADLY:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         if r.reason in ("motor.blocked", "motor.no_progress") and jump_ok:
             yaw = math.degrees(math.atan2(-(goal.x - pos.x), goal.z - pos.z))
@@ -192,7 +193,7 @@ async def end_walk(run: EndgameRun, tx: float, tz: float, *, tol: float = 1.0, m
             dmg = run.efacts.fall_damage(float(r.data["depth"]))
             if hp is not None and dmg <= cfg.travel_drop_hp_budget and hp - dmg > run.risk.retreat_health_hp:
                 r2 = run.keep(await run.m.move.walk_to(goal, 1.0, allow_jump=False, allow_drop=True, sneak=False, allow_outside_ring=allow_outside_ring))
-                if r2.ok or r2.reason not in ("core.death", "motor.took_damage", "motor.fell"):
+                if r2.ok or r2.reason not in DEADLY:
                     continue
                 raise SkillFailure.from_motor(r2, partial=bool(run.evidence))
         detours += 1
@@ -327,7 +328,7 @@ async def staircase_west(run: EndgameRun) -> None:
         r = run.keep(await run.m.move.staircase_up(feet_block(pos).y + 1, Heading.WEST, max_steps=1))
         if r.ok or r.reason == "motor.target_reached_partial":
             continue
-        if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+        if r.reason in DEADLY:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         if r.reason == "motor.no_support":
             if not await _extend_west(run):

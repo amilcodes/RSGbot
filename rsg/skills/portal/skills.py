@@ -36,7 +36,7 @@ from rsg.motor.context import F3, HUD
 from rsg.motor.geometry import column_fit_tol, feet_block
 from rsg.motor.primitives.blocks import CellState, aim_at_block
 from rsg.skills.survival import get_skill as survival_skill
-from rsg.skills.survival.base import SkillFailure
+from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 from rsg.skills.survival.builder import Builder
 
 from ..overworld.base import FieldRun, FieldSkill, field_spec
@@ -76,7 +76,6 @@ NAME_PREPARE = "portal.prepare_pool"
 NAME_CAST = "portal.cast"
 NAME_LIGHT = "portal.light"
 NAME_SET_BASE = "portal.set_base"
-DEATHLY = ("core.death", "motor.took_damage", "motor.fell", "motor.f3_unreadable")
 
 
 def _triple(b: BlockPos) -> tuple[int, int, int]:
@@ -169,7 +168,7 @@ async def _find_lava(run: FieldRun, p: FindLavaParams) -> Outcome:
                 goal = Vec3(feet.x + (c.x - feet.x) * k, feet.y, feet.z + (c.z - feet.z) * k)
                 r = await run.m.move.walk_to(goal, 1.0)
                 run.keep(r)
-                if not r.ok and r.reason in DEATHLY:
+                if not r.ok and r.reason in DEADLY_OR_BLIND:
                     raise SkillFailure.from_motor(r, partial=bool(run.evidence))
                 continue
             # close: look at the pool from both sides of its centre bearing
@@ -189,7 +188,7 @@ async def _find_lava(run: FieldRun, p: FindLavaParams) -> Outcome:
         goal = Vec3(feet.x + (target.x - feet.x) * step / d, feet.y, feet.z + (target.z - feet.z) * step / d)
         r = await run.m.move.walk_to(goal, 1.5)
         run.keep(r)
-        if not r.ok and r.reason in DEATHLY:
+        if not r.ok and r.reason in DEADLY_OR_BLIND:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
     if not pool.cells:
         raise SkillFailure("portal.no_lava", "no lava in view", partial=False)
@@ -429,7 +428,7 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
                 await walk_legs(run, legs[:-1])
             await b.goto(ps)
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             why.append(f"{_triple(cand.site.origin)}: {f.reason}")
             continue

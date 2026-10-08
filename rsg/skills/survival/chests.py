@@ -52,7 +52,7 @@ from rsg.motor.geometry import Heading
 from rsg.motor.primitives.gui import layout_for
 from rsg.motor.sense import Snapshot
 
-from .base import SkillFailure, SurvivalRun, SurvivalSkill, make_spec
+from .base import DEADLY, SkillFailure, SurvivalRun, SurvivalSkill, make_spec
 from .builder import Builder, center
 from .common import climb_toward, collect_items, read_inventory, travel_to
 from .events import ChestBuilt, ItemsBanked, ItemsRetrieved
@@ -145,7 +145,7 @@ async def find_chest_site(run: SurvivalRun, b: Builder, *, avoid: list[BlockPos]
                 try:
                     await b.goto(stand)
                 except SkillFailure as f:
-                    if f.reason in ("core.death", "motor.took_damage", "motor.fell"):
+                    if f.reason in DEADLY:
                         raise
                     continue
             for c in (shell.chest, shell.access_cell, shell.top):
@@ -320,7 +320,7 @@ async def approach(run: SurvivalRun, anchor: Vec3, direction: tuple[float, float
     try:
         await travel_to(run, goal, tol=1.0, climb_item=climb)
     except SkillFailure as f:
-        if f.reason in ("core.death", "motor.took_damage", "motor.fell"):
+        if f.reason in DEADLY:
             raise
         return False
     s = await run.snap(F3)
@@ -432,7 +432,7 @@ async def _undo_deposit(run: SurvivalRun, b: Builder, shell: ChestShell, moved: 
         try:
             await b.goto(shell.stand)
         except SkillFailure as f:
-            if f.reason in ("core.death", "motor.took_damage", "motor.fell"):
+            if f.reason in DEADLY:
                 raise
         await open_chest(run, shell.chest)
         await take_items(run, moved)

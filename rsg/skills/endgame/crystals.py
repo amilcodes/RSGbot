@@ -59,6 +59,7 @@ from rsg.motor.context import F3, HUD
 from rsg.motor.geometry import Heading, column_fit_tol, feet_block
 from rsg.motor.primitives.blocks import CellState
 from rsg.motor.sense import Snapshot
+from rsg.skills.survival.base import DEADLY
 
 from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
 from .common import ARROW, BOW, BUCKET, OBSIDIAN, PICKAXES, SNOWBALL, WATER_BUCKET, eat_if_needed, first_owned, inventory_counts, position, propose, require_dimension
@@ -1027,7 +1028,7 @@ async def _climb(run: EndgameRun, blocks: str, budget: int, toward: Heading, *, 
         r = run.keep(await run.m.move.pillar_up(n, blocks, allow_in_end=True))
         placed += int(r.data.get("placed", 0) or 0)
         if not r.ok:
-            if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+            if r.reason in DEADLY:
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
             if not r.data.get("placed"):
                 raise SkillFailure("endgame.caged_setup_failed", f"climb: {r.reason} {r.detail}", partial=bool(run.evidence))

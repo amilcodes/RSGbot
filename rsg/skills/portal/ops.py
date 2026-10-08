@@ -46,7 +46,7 @@ from rsg.motor.context import F3, HUD
 from rsg.motor.geometry import BlockFace, Face, facing_toward, feet_block
 from rsg.motor.primitives.blocks import CellState, aim_at_block
 from rsg.motor.sense import Snapshot
-from rsg.skills.survival.base import SkillFailure
+from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 
 from ..overworld.base import FieldRun
 from ..overworld.route import Box, cell_box, route_around
@@ -432,7 +432,7 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
         try:
             await walk_legs(run, legs_to(run, st, feet, opt.stand), tol=0.2)
         except SkillFailure as f:
-            if f.reason in ("core.death", "motor.took_damage", "motor.fell", "motor.f3_unreadable"):
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             bad_stands.add(opt.stand_cell)
             run.note(f"pool stand {opt.stand.x:.1f},{opt.stand.z:.1f}: {f.reason}")

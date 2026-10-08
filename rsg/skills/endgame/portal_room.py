@@ -37,6 +37,7 @@ from rsg.motor.geometry import BlockFace, Face, feet_block
 from rsg.motor.primitives.blocks import CellState
 from rsg.motor.sense import Snapshot
 from rsg.skills.survival import PLACE_SPARE_KIT, SET_RESPAWN
+from rsg.skills.survival.base import DEADLY
 
 from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
 from .careful import careful_step, walk_cells
@@ -229,7 +230,7 @@ async def read_ring(run: EndgameRun, *, hint: tuple[float, float] | None = None)
         r = await run.m.move.walk_to(Vec3(tx, pos.y, tz), 3.5)
         run.keep(r)
         run.note(f"{len(cells)} frame cells pinned: walked closer ({r.reason})")
-        if not r.ok and r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+        if not r.ok and r.reason in DEADLY:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
     if fit is None or fit[2] < 3:
         raise SkillFailure("endgame.frames_unreadable", f"only {len(cells)} frame cells pinned", partial=bool(run.evidence))
@@ -404,7 +405,7 @@ async def go_side(run: EndgameRun, ring: FrameRing, side: tuple[int, int]) -> bo
     if math.hypot(here.x - spot[0], here.z - spot[1]) > 2.5:
         r = await run.m.move.walk_to(Vec3(spot[0] + 0.5, pos.y, spot[1] + 0.5), 0.5)
         run.keep(r)
-        if not r.ok and r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+        if not r.ok and r.reason in DEADLY:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
     return await walk_cells(run, spot, forbidden=ring.forbidden, bounds=ring.bounds)
 

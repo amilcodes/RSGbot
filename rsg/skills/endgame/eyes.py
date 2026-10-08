@@ -39,6 +39,7 @@ from rsg.motor.fov import fov_in_force  # no switch possible: align at the FOV s
 from rsg.motor.primitives import aim as _aim
 from rsg.motor.primitives.blocks import CellState
 from rsg.skills.survival.common import collect_items
+from rsg.skills.survival.base import DEADLY
 
 from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
 from .common import BLAZE_POWDER, BLAZE_ROD, ENDER_EYE, ENDER_PEARL, inventory_counts, position, propose, require_dimension
@@ -252,7 +253,7 @@ async def _pick_up(run: EndgameRun, origin: Vec3, yaw: float, end: Vec3 | None =
         try:
             await collect_items(run, center, radius=radius, rounds=3, wanted=frozenset({ENDER_EYE}))
         except SkillFailure as f:
-            if f.reason in ("core.death", "motor.took_damage", "motor.fell"):
+            if f.reason in DEADLY:
                 raise
             run.note(f"eye pickup: {f.reason}")
         s = await run.snap(HUD)

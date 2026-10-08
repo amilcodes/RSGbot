@@ -64,7 +64,7 @@ from rsg.motor.primitives.blocks import lava_near
 from rsg.motor.reflexes.skills import CREEPER, CREEPER_HISS, enderman_water_or_roof, retreat, retreat_from
 from rsg.motor.sense import Snapshot
 
-from .base import SkillFailure, SurvivalRun, SurvivalSkill, make_spec
+from .base import DEADLY, SkillFailure, SurvivalRun, SurvivalSkill, make_spec
 from .builder import Builder
 from .checksix import Hypothesis, LocStatus, Localisation, ThreatCue, check_six, found, newest_health
 from .combat import ShieldStance, has_shield
@@ -82,7 +82,6 @@ NAME = "survival.threat_response"
 DETECTIONS = ObsChannel.DETECTIONS
 SUBTITLES = ObsChannel.SUBTITLES
 HAZARDS = ObsChannel.HAZARDS
-FATAL = frozenset({"core.death", "motor.took_damage", "motor.fell"})
 FIRE_RES_POTION = "minecraft:potion"
 WARPED_FUNGUS = "minecraft:warped_fungus"
 WAIT_CHUNK = 10
@@ -373,7 +372,7 @@ async def _plug(x: _Ctx, heading: Heading, *, layers: int | None = None, width: 
     try:
         await plug_toward(run, x.b, heading, layers=layers, width=width)
     except SkillFailure as f:
-        if f.reason in FATAL:
+        if f.reason in DEADLY:
             raise
         s1 = await run.snap(HUD, SUBTITLES)
         bl1 = blocked_line(s1.subtitles, lang)
@@ -415,7 +414,7 @@ async def _eat_up(x: _Ctx) -> None:
         start, end, eaten = await eat_to(run, run.facts.max_hunger)
         run.data.update({"hunger_before": start, "hunger_after": end, "eaten": eaten})
     except SkillFailure as f:
-        if f.reason in FATAL:
+        if f.reason in DEADLY:
             raise
         run.note(f"eating stopped: {f.reason}")
 
@@ -530,7 +529,7 @@ async def _tunnel_seal_unlocalised(x: _Ctx) -> tuple[bool, Heading | None, bool]
         try:
             s, moved = await bolt(run, other.yaw, run.cfg.tunnel_flee_ticks)
         except SkillFailure as f:
-            if f.reason in FATAL:
+            if f.reason in DEADLY:
                 raise
             break
         run.note(f"ran {moved:.1f} blocks {other.name.lower()}")
@@ -586,7 +585,7 @@ async def _seal(x: _Ctx, *, wait_s: float | None = None, reopen: bool | None = N
             x.shelter = await build_box_shelter(run, builder=x.b)
             sealed = True
         except SkillFailure as f:
-            if f.reason in FATAL:
+            if f.reason in DEADLY:
                 raise
             run.note(f"box not closed: {f.reason}")
             return await _close_defence(x, fight=allow_fight)
@@ -610,7 +609,7 @@ async def _seal_now(x: _Ctx) -> Outcome:
             x.shelter = await build_box_shelter(run, builder=x.b)
             sealed = True
         except SkillFailure as f:
-            if f.reason in FATAL:
+            if f.reason in DEADLY:
                 raise
             run.note(f"box not closed: {f.reason}")
     if not sealed:
@@ -638,7 +637,7 @@ async def _pocket(x: _Ctx) -> bool:
     try:
         await pocket_into_wall(run, x.b, found_wall[0], found_wall[1])
     except SkillFailure as f:
-        if f.reason in FATAL:
+        if f.reason in DEADLY:
             raise
         run.note(f"pocket failed: {f.reason} {f.detail}")
         x.b = Builder(run)
@@ -879,7 +878,7 @@ async def _hoglin(x: _Ctx) -> Outcome:
 
             _, feet, here = await x.b.feet()
             r = run.keep(await run.m.move.walk_to(stand_point(back.step(here, run.cfg.tunnel_retreat_cells)), 0.4, sneak=True))
-            if r.reason in FATAL:
+            if r.reason in DEADLY:
                 raise SkillFailure.from_motor(r, partial=True)
             x.b = Builder(run)
         if await _plug(x, toward):
@@ -898,7 +897,7 @@ async def _hoglin(x: _Ctx) -> Outcome:
                     run.note("warped fungus placed")
                     return await _protected(x, "warped fungus placed beside the player", sealed=False)
             except SkillFailure as f:
-                if f.reason in FATAL:
+                if f.reason in DEADLY:
                     raise
     d = x.loc.distance
     if _pillarable(x) and not _close(x) and (d is None or d >= run.cfg.hoglin_pillar_min_blocks):
@@ -952,7 +951,7 @@ async def _shooter(x: _Ctx, plan: Plan) -> Outcome:
             x.resolved = out.status.value == "succeeded"
             return out
         except SkillFailure as f:
-            if f.reason in FATAL:
+            if f.reason in DEADLY:
                 raise
             run.note(f"no cover from the witch: {f.reason}")
         return await _seal(x, allow_fight=False)
@@ -980,7 +979,7 @@ async def _shooter(x: _Ctx, plan: Plan) -> Outcome:
             x.resolved = out.status.value == "succeeded"
             return out
         except SkillFailure as f:
-            if f.reason in FATAL:
+            if f.reason in DEADLY:
                 raise
             run.note(f"no cover: {f.reason}")
     return await _wall_with_shield(x, what=f"no cover from the {cls}: shield toward it")
@@ -1002,7 +1001,7 @@ async def _hand_off(x: _Ctx, plan: Plan) -> Outcome:
         try:
             await eat_to(run, sit.pre_fight_hunger)
         except SkillFailure as f:
-            if f.reason in FATAL:
+            if f.reason in DEADLY:
                 raise
             run.note(f"pre-fight top-up stopped: {f.reason}")
     await _shield_toward_bearing(x)

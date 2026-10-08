@@ -39,6 +39,7 @@ from rsg.core.units import Dimension, Facing, Vec3
 from rsg.motor.context import F3
 from rsg.motor.geometry import Heading, feet_block
 from rsg.motor.sense import Snapshot
+from rsg.skills.survival.base import DEADLY
 
 from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
 from .common import ENDER_EYE, eat_if_needed, excluded_chunks, hotbar_or_inventory, position, propose, require_dimension, throw_entries
@@ -445,7 +446,7 @@ async def climb_to_surface(run: EndgameRun, *, max_rounds: int = 30) -> None:
         s, pos = await position(run)
         r = run.keep(await run.m.move.staircase_up(feet_block(pos).y + 6, heading, max_steps=6))
         if not r.ok and r.reason not in ("motor.target_reached_partial",):
-            if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+            if r.reason in DEADLY:
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
             heading = heading.right  # something in the way: try another direction
     if not await open_sky(run):
