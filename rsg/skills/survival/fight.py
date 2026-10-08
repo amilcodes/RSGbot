@@ -45,7 +45,8 @@ from rsg.core.ruleset import Difficulty
 from rsg.core.skill import RiskClass
 from rsg.core.units import Dimension, Facing, Vec3, seconds_to_ticks, wrap_degrees
 from rsg.motor.context import F3, HUD
-from rsg.motor.reflexes.skills import CREEPER, CREEPER_HISS, bearing_of, nearest
+from rsg.motor.geometry import bearing_of, nearest
+from rsg.motor.reflexes.skills import CREEPER, CREEPER_HISS
 from rsg.motor.sense import Snapshot
 
 from .base import SkillFailure, SurvivalRun, SurvivalSkill, make_spec

@@ -12,7 +12,8 @@ from rsg.core.ruleset import TimingTier
 from rsg.core.skill import run_skill_call
 from rsg.core.units import Dimension
 from rsg.motor import get_reflex, run_primitive
-from rsg.motor.reflexes.skills import CREEPER, _shield_toward, break_line_of_sight, nearest, retreat
+from rsg.motor.geometry import nearest
+from rsg.motor.reflexes.skills import CREEPER, _shield_toward, break_line_of_sight, retreat
 
 
 async def _run(rig, w, name, *, tier=TimingTier.REALTIME, budget=None):

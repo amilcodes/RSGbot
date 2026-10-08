@@ -33,7 +33,8 @@ from rsg.core.units import Facing, Vec3, seconds_to_ticks, wrap_degrees
 from rsg.motor import run_primitive
 from rsg.motor.context import F3
 from rsg.motor.primitives.aim import look_at_point
-from rsg.motor.reflexes.skills import SHOOTER_PREFIXES, away_from_subtitle, bearing_of, estimate_position, nearest
+from rsg.motor.geometry import bearing_of, estimate_position, nearest
+from rsg.motor.reflexes.skills import SHOOTER_PREFIXES, away_from_subtitle
 from rsg.motor.reflexes.skills import break_line_of_sight as reflex_wall
 from rsg.motor.sense import Snapshot
 

@@ -25,10 +25,10 @@ from rsg.core.provenance import Provenance
 from rsg.core.skill import RiskClass
 from rsg.core.units import BlockPos, ChunkPos, Dimension, Vec3, chunk_coord
 from rsg.motor.context import F3, HUD
-from rsg.motor.geometry import feet_block
+from rsg.motor.geometry import estimate_position, feet_block
 from rsg.motor.primitives.blocks import CellState
 from rsg.motor import run_primitive
-from rsg.motor.reflexes.skills import breath_avoidance, estimate_position
+from rsg.motor.reflexes.skills import breath_avoidance
 from rsg.skills.survival.base import SkillFailure
 
 from .base import FieldRun, FieldSkill, field_spec

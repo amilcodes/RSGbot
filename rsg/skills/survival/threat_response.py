@@ -59,9 +59,9 @@ from rsg.gates.predicates import gold_armour_not_verified
 from rsg.gates.signals import EXTRA_ARMOR_WORN as ARMOR_WORN_EXTRA
 from rsg.motor import run_primitive
 from rsg.motor.context import F3, HUD
-from rsg.motor.geometry import Heading
+from rsg.motor.geometry import Heading, bearing_of, cell_gap, nearest
 from rsg.motor.primitives.blocks import lava_near
-from rsg.motor.reflexes.skills import CREEPER, CREEPER_HISS, bearing_of, cell_gap, enderman_water_or_roof, nearest, retreat, retreat_from
+from rsg.motor.reflexes.skills import CREEPER, CREEPER_HISS, enderman_water_or_roof, retreat, retreat_from
 from rsg.motor.sense import Snapshot
 
 from .base import SkillFailure, SurvivalRun, SurvivalSkill, make_spec

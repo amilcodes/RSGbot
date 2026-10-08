@@ -26,7 +26,8 @@ from rsg.core.observation import ObsChannel
 from rsg.core.units import wrap_degrees
 from rsg.motor.context import HUD
 from rsg.motor.reflexes import retreat
-from rsg.motor.reflexes.skills import bearing_of, estimate_position, look_back, nearest, retreat_from
+from rsg.motor.geometry import bearing_of, estimate_position, nearest
+from rsg.motor.reflexes.skills import look_back, retreat_from
 from rsg.motor.sense import Snapshot
 
 from .base import SkillFailure, SurvivalRun, SurvivalSkill, make_spec

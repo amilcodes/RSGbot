@@ -25,7 +25,7 @@ from rsg.core.skill import RiskClass
 from rsg.core.units import Dimension, Facing, Vec3, wrap_degrees
 from rsg.core.version import TICKS_PER_SECOND
 from rsg.motor.context import F3, HUD
-from rsg.motor.reflexes.skills import estimate_position
+from rsg.motor.geometry import estimate_position
 from rsg.skills.survival.base import SkillFailure
 
 from .base import FieldRun, FieldSkill, field_spec

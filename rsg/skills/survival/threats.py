@@ -41,7 +41,8 @@ from rsg.core.skill import RiskClass
 from rsg.core.units import Dimension, Facing, Vec3, seconds_to_ticks, wrap_degrees, yaw_to
 from rsg.motor.context import F3
 from rsg.motor.result import MotorResult
-from rsg.motor.reflexes.skills import CREEPER, CREEPER_HISS, away_from_subtitle, bearing_of, estimate_position, look_back, nearest, retreat
+from rsg.motor.geometry import bearing_of, estimate_position, nearest
+from rsg.motor.reflexes.skills import CREEPER, CREEPER_HISS, away_from_subtitle, look_back, retreat
 from rsg.motor.sense import Snapshot
 
 from .base import SkillFailure, SurvivalRun, SurvivalSkill, make_spec

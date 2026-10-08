@@ -35,7 +35,8 @@ from rsg.core.units import Dimension, Facing, Vec3, wrap_degrees, yaw_to
 from rsg.motor import MotorResult
 from rsg.motor.context import F3, MotorContext
 from rsg.motor.primitives.move import assess_hazards
-from rsg.motor.reflexes.skills import AGGRO_PREFIXES, HOSTILE_PREFIXES, estimate_position
+from rsg.motor.geometry import estimate_position
+from rsg.motor.reflexes.skills import AGGRO_PREFIXES, HOSTILE_PREFIXES
 from rsg.motor.sense import Snapshot, keep
 
 from .base import SkillFailure, SurvivalRun

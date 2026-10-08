@@ -31,7 +31,7 @@ from rsg.core.observation import Detection, ObsChannel, ReadingStatus
 from rsg.core.units import Facing, seconds_to_ticks, wrap_degrees
 from rsg.motor.primitives.move import assess_hazards
 from rsg.motor.context import F3, HUD
-from rsg.motor.reflexes.skills import bearing_of, nearest
+from rsg.motor.geometry import bearing_of, nearest
 from rsg.motor.sense import Snapshot
 
 from .base import SkillFailure, SurvivalRun

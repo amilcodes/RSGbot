@@ -58,7 +58,7 @@ from rsg.core.outcome import Outcome
 from rsg.core.skill import RiskClass
 from rsg.core.units import BlockPos, Dimension, Facing, Vec3
 from rsg.motor.primitives.blocks import CellState, probe_cell
-from rsg.motor.reflexes.skills import estimate_position
+from rsg.motor.geometry import estimate_position
 from rsg.motor.sense import Snapshot
 from rsg.skills.survival.base import SkillFailure
 from rsg.skills.survival.builder import Builder

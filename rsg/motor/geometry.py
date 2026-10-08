@@ -14,7 +14,9 @@ What lives here:
   *underfoot* and *overhead* (the hard-safety rule: never break those);
 * ray-box intersection that also reports the entry face, so a primitive can check from the
   F3 facing alone that the crosshair hits the intended face before it clicks;
-* aim points on a face, visible faces, and a sub-sample peak finder for sweeps.
+* aim points on a face, visible faces, and a sub-sample peak finder for sweeps;
+* detection geometry for skills: the nearest detection, its world bearing, its estimated world
+  position, and horizontal / cell gaps (moved here from ``rsg.motor.reflexes.skills``, cleanup A2-6).
 """
 
 from __future__ import annotations
@@ -22,9 +24,14 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from enum import Enum
-from typing import Iterable, Sequence
+from typing import TYPE_CHECKING, Iterable, Sequence
 
+from rsg.core.observation import Detection
 from rsg.core.units import BlockPos, Cardinal, Facing, Vec3, cardinal_from_yaw, facing_to, wrap_degrees
+
+if TYPE_CHECKING:
+    from .context import MotorContext
+    from .sense import Snapshot
 
 EPS = 1e-6
 
@@ -356,3 +363,47 @@ def parabolic_peak(xs: Sequence[float], ys: Sequence[float | None]) -> tuple[flo
             step = x1 - x0
             return x1 + off * step, y1 - 0.25 * (y0 - y2) * off
     return x1, y1
+
+
+# -- detection geometry (skills) -----------------------------------------------------------------------------------
+
+
+def nearest(dets: list[Detection]) -> Detection | None:
+    with_d = [d for d in dets if d.distance_est is not None]
+    if with_d:
+        return min(with_d, key=lambda d: d.distance_est)  # type: ignore[arg-type,return-value]
+    return dets[0] if dets else None
+
+
+def bearing_of(snap: "Snapshot", d: Detection) -> float | None:
+    if d.world_yaw is not None:
+        return d.world_yaw
+    if d.yaw_offset_deg is not None and snap.facing is not None:
+        return wrap_degrees(snap.facing.yaw + d.yaw_offset_deg)
+    return None
+
+
+def estimate_position(mc: "MotorContext", snap: "Snapshot", d: Detection) -> Vec3 | None:
+    """World position of a detection from the eye, its bearing, pitch offset and distance."""
+    pos, f = snap.position, snap.facing
+    if pos is None or f is None or d.distance_est is None:
+        return None
+    yaw = bearing_of(snap, d)
+    if yaw is None:
+        return None
+    pitch = f.pitch + (d.pitch_offset_deg or 0.0)
+    eye = mc.eye(pos)
+    dv = Facing(yaw, pitch).direction()
+    return Vec3(eye.x + dv.x * d.distance_est, eye.y + dv.y * d.distance_est, eye.z + dv.z * d.distance_est)
+
+
+def horizontal_gap(feet: Vec3, point: Vec3) -> float:
+    return math.hypot(point.x - feet.x, point.z - feet.z)
+
+
+def cell_gap(feet: Vec3, point: Vec3) -> float:
+    """Horizontal gap from the feet to the block cell containing ``point``."""
+    cx, cz = math.floor(point.x), math.floor(point.z)
+    gx = max(cx - feet.x, 0.0, feet.x - (cx + 1))
+    gz = max(cz - feet.z, 0.0, feet.z - (cz + 1))
+    return math.hypot(gx, gz)

@@ -37,9 +37,8 @@ from rsg.core.outcome import Outcome
 from rsg.core.skill import RiskClass
 from rsg.core.units import Dimension, Facing, Vec3
 from rsg.motor import run_primitive
-from rsg.motor.geometry import Heading
+from rsg.motor.geometry import Heading, estimate_position
 from rsg.motor.primitives import aim as maim
-from rsg.motor.reflexes.skills import estimate_position
 from rsg.skills.survival.base import SkillFailure
 from rsg.skills.survival.common import collect_items, read_inventory
 from rsg.skills.survival.events import ShelterBuilt, ShelterOpened

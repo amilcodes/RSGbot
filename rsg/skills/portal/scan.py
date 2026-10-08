@@ -16,7 +16,7 @@ from rsg.core.evidence import Evidence, EvidenceKind
 from rsg.core.observation import ObsChannel
 from rsg.core.units import BlockPos, Facing, Vec3, wrap_degrees
 from rsg.motor.context import F3
-from rsg.motor.reflexes.skills import estimate_position
+from rsg.motor.geometry import estimate_position
 
 from ..overworld.base import FieldRun
 from .pool import lava_cells_from_hazards

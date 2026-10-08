@@ -32,7 +32,7 @@ from rsg.core.units import BlockPos, Dimension, Facing, Vec3
 from rsg.motor import run_primitive
 from rsg.motor.context import F3
 from rsg.motor.primitives import aim as maim
-from rsg.motor.reflexes.skills import estimate_position
+from rsg.motor.geometry import estimate_position
 from rsg.skills.survival.base import SkillFailure
 from rsg.skills.survival.builder import Builder
 from rsg.skills.survival.events import ShelterOpened

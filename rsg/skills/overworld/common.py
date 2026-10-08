@@ -28,10 +28,9 @@ from rsg.core.observation import Detection, ObsChannel
 from rsg.core.units import BlockPos, Facing, Vec3, wrap_degrees, yaw_to
 from rsg.motor import MotorAbort, MotorResult
 from rsg.motor.context import F3, HUD, SCREEN
-from rsg.motor.geometry import feet_block
+from rsg.motor.geometry import estimate_position, feet_block
 from rsg.motor.sense import Snapshot
 from rsg.motor.primitives.blocks import CellState, aim_at_block
-from rsg.motor.reflexes.skills import estimate_position
 from rsg.skills.survival.base import SkillFailure
 from rsg.skills.survival.chests import close_screen, container_counts, open_chest
 from rsg.skills.survival.common import collect_items, travel_to
