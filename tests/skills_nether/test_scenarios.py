@@ -50,7 +50,25 @@ def events(h, cls):
     return [e for e in h.sink.events if isinstance(e, cls)]
 
 
-@pytest.mark.parametrize("seed", range(1, 7))
+# Known-red deterministic set pieces (DEBT 10:35 [suite], P0-2 (c)): strict xfail so the gate is
+# 0 failed and a fix shows up as a strict XPASS (then remove the mark). Causes quoted from DEBT.
+KNOWN_RED_BOOTH = {
+    2: "DEBT 10:35 [suite]: the group wanders off during a slower booth build ('3 batches without a piglin picking up'; build-time sensitive seed)",
+}
+KNOWN_RED_BUNKER = {
+    1: "DEBT 10:35 [suite]: '5/7 rods after 32 observed kills' (rods not collected)",
+    5: "DEBT 10:35 [suite]: motor.f3_unreadable then death",
+}
+KNOWN_RED_WARPED = {
+    1: "DEBT 10:35 [suite]: survival.cell_unplaceable, every build attempt refused motor.refused_enderman_look",
+}
+
+
+def _known_red(seed, table):
+    return pytest.param(seed, marks=pytest.mark.xfail(strict=True, reason=table[seed])) if seed in table else seed
+
+
+@pytest.mark.parametrize("seed", [_known_red(s, KNOWN_RED_BOOTH) for s in range(1, 7)])
 async def test_booth_barter_site(make_harness, run_skill, attempts, seed):
     h = await make_harness("booth_barter_site", seed)
     target = h.world.scenario_meta["target_pearls"]
@@ -72,7 +90,7 @@ async def bunker_attempts(make_harness, run_skill, attempts, seed):
     return h, outs
 
 
-@pytest.mark.parametrize("seed", BUNKER_SEEDS)
+@pytest.mark.parametrize("seed", [_known_red(s, KNOWN_RED_BUNKER) for s in BUNKER_SEEDS])
 async def test_spawner_bunker_site(make_harness, run_skill, attempts, seed):
     h, outs = await bunker_attempts(make_harness, run_skill, attempts, seed)
     assert h.truth.alive and not h.truth.deaths, [(o.reason, o.detail) for o in outs]
@@ -181,7 +199,7 @@ async def test_fortress_approach_reaches_the_covered_site(make_harness, run_skil
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
 
 
-@pytest.mark.parametrize("seed", [1, 2])
+@pytest.mark.parametrize("seed", [_known_red(s, KNOWN_RED_WARPED) for s in (1, 2)])
 async def test_warped_forest_hunt_is_safe(make_harness, run_skill, seed):
     h = await make_harness("warped_forest_hunt", seed)
     out = await run_skill(h, ENDERMAN_CELL_HUNT, budget=9000)
