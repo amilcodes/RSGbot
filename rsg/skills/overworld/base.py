@@ -28,11 +28,10 @@ from rsg.core.outcome import Outcome
 from rsg.core.predicates import PredicateSpec
 from rsg.core.skill import RiskClass, SkillContext, SkillSpec
 from rsg.core.units import Dimension, Facing, Vec3
-from rsg.motor import MotorAbort
 from rsg.motor import safe_idle as motor_safe_idle
 from rsg.motor.context import F3
 from rsg.motor.sense import Snapshot
-from rsg.skills.survival.base import SkillFailure, SurvivalRun
+from rsg.skills.survival.base import SkillFailure, SurvivalRun, drive
 
 from . import reasons  # noqa: F401  (registers the overworld.* and portal.* reason codes)
 from .config import OverworldConfig, PortalConfig
@@ -104,13 +103,7 @@ class FieldSkill:
     async def run(self, ctx: SkillContext) -> Outcome:
         run = FieldRun(ctx)
         params = self.spec.params_model.model_validate(ctx.call.params) if self.spec.params_model is not None else None
-        try:
-            return await self._body(run, params)
-        except SkillFailure as f:
-            return run.failed(f)
-        except MotorAbort as abort:
-            run.keep(abort.result)
-            return run.failed(SkillFailure.from_motor(abort.result, partial=bool(run.evidence)))
+        return await drive(run, self._body, params)  # the survival exits, plus the study's receipt / request close
 
     async def safe_idle(self, ctx: SkillContext) -> None:
         """Release everything and stand still, sneaking (keeps the player on any edge)."""

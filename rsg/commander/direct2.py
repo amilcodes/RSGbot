@@ -158,6 +158,7 @@ class Direct2Planner(DirectPlanner):
         self.schema = direct2_wire_schema(tree=self.tree is not None)
         self.system = DIRECT2_SYSTEM if self.tree is None else with_tree_ops(DIRECT2_SYSTEM)
         self.prefix_sha = prefix_hash(self.system)
+        self._study_prompt()  # study flags only (docs/STUDY_EARLY_GAME.md)
         self._advisory_prompt()  # advisory control only (docs/ADVISORY_CONTROL.md): the ADVISORY CONTROL prompt section
         self.scan_buffer = ScanBuffer()
         self.episode = Episode(steps=deque(maxlen=max(1, self.d2.keep_steps)))
@@ -328,6 +329,7 @@ class Direct2Planner(DirectPlanner):
         self.schema = direct_wire_schema(tree=self.tree is not None)
         self.prefix_sha = prefix_hash(self.system)
         self.d2stats["infra"] = "session"
+        self._study_prompt()
         self._advisory_prompt()
         self.d2stats["v1_fallback_at"] = self.decisions
         self.line("FALLBACK", f"infra:session: v1 Direct (stateless) for the rest of the attempt: {why}"[:400])
@@ -816,7 +818,10 @@ class Direct2Planner(DirectPlanner):
         after = self._state(view)
         eff = self.effects(before, after) if before else "no reading"
         show = bool(detail) and (result != "OK" or it.kind == "v2")
-        self.effects_buf.append(f"{it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 220)}]" if show else "") + f" | {eff}")
+        if it.receipt is not None and "coded_results" in self.study:
+            self.effects_buf.append(f"{it.label[:140]} -> {self._result_text(it, result, reason, detail, 220)} | {eff}")  # R1
+        else:
+            self.effects_buf.append(f"{it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 220)}]" if show else "") + f" | {eff}")
         del self.effects_buf[:-8]
 
     # -- the attempt record ------------------------------------------------------------------------------------

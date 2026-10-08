@@ -49,7 +49,7 @@ from .meter import CommanderMeter
 from .monitor import CommanderMonitor, PauseHealth, StepWatch, guard_holds, igt_s
 from .packet import ObservationPacket, PacketBuilder, prepare_frame, encode_bgr
 from .policy import EscalationPolicy
-from .prompts import COMMANDER_SYSTEM, phase_card_block, prefix_hash, with_tree_ops
+from .prompts import COMMANDER_SYSTEM, RECEIPT_RULES, phase_card_block, prefix_hash, with_tree_ops
 
 log = logging.getLogger(__name__)
 
@@ -255,6 +255,16 @@ class CommanderPlanner:
             if bus is not None:
                 bus.subscribe(self._on_fallback_event, FallbackTriggered)
             self._advisory_prompt()
+        # the early-game study (docs/STUDY_EARLY_GAME.md; every flag OFF by default: then all of this is inert)
+        self.study: frozenset[str] = cfg.study_flags()
+        self.receipts: Any = None  # R1 ReceiptSink (rsg/skills/receipt.py), installed in ctx.extras by the wiring
+        self.last_receipt: Any = None  # the reconciled receipt of the last outcome of the running step / item
+        self._verify_receipt: Any = None  # the receipt of a step waiting for its verify re-read
+        if self.study:
+            from rsg.skills.receipt import ReceiptSink
+
+            self.receipts = ReceiptSink()
+        self._study_prompt()
 
     # -- advisory control -----------------------------------------------------------------------------------------
     def _igt_now(self) -> float:
@@ -268,6 +278,32 @@ class CommanderPlanner:
             return
         self.system = self.system + "\n\n" + ADVISORY_RULES
         self.prefix_sha = prefix_hash(self.system)
+
+    def _study_prompt(self) -> None:
+        """Append the study's prompt sections that are on (idempotent; the subclasses call it after they set their own
+        prompt). Nothing with the flags off."""
+        if "coded_results" in self.study and RECEIPT_RULES[:40] not in self.system:
+            self.system = self.system + "\n\n" + RECEIPT_RULES
+            self.prefix_sha = prefix_hash(self.system)
+
+    def _take_receipt(self, outcome: Outcome) -> Any:
+        """R1: the skill's receipt for this outcome (reconciled with it), or one made from the outcome; logged as a
+        ``{"kind": "receipt"}`` row of commander.jsonl. None with every study flag off."""
+        if self.receipts is None:
+            return None
+        from rsg.skills.receipt import Receipt
+
+        r = self.receipts.take(outcome.call_id)
+        r = r.reconcile(outcome) if r is not None else Receipt.from_outcome(outcome)
+        self.last_receipt = r
+        self.caller.jsonl(r.row())
+        return r
+
+    def _receipt_text(self, width: int = 240) -> str:
+        r = self.last_receipt
+        if "coded_results" not in self.study or r is None or (r.code == "OK" and not r.measures):
+            return ""  # an OK without numbers says nothing the outcome word does not
+        return r.text(width)
 
     def advise(self, adv: Advisory) -> bool:
         """Post an advisory (advisory control only); True when it is new or escalated."""
@@ -1045,6 +1081,7 @@ class CommanderPlanner:
             self.call_idx = 0
             self.ticks_used = 0
             self.reissues = 0
+            self.last_receipt = None
             self.adjusts = 0
             self.not_offered = 0
             self.stats["steps"] += 1
@@ -1278,6 +1315,7 @@ class CommanderPlanner:
         plan = self.plan
         if plan is None:
             return
+        self._take_receipt(outcome)  # study flags only (R1)
         self.ticks_used += int(outcome.ticks_used or 0)
         sw = self.monitor.steps.get(plan.uid)
         interrupt = sw.interrupt if sw is not None else None
@@ -1317,6 +1355,8 @@ class CommanderPlanner:
             self.verify_pending = None
             vs = self._verify_all(expects, view, target_plan)
             vs = [v if v.status != "UNKNOWN" else Verdict(v.expect, "FAILED", "unknown after a re-read") for v in vs]
+            if self._verify_receipt is not None:
+                self.last_receipt, self._verify_receipt = self._verify_receipt, None  # the verified step's receipt, not the re-read's
             ok = all(v.status == "VERIFIED" for v in vs)
             self.line("VERIFY", f"after re-read: {'; '.join(v.short() for v in vs)}")
             self.monitor.end_step(plan.uid)
@@ -1357,6 +1397,7 @@ class CommanderPlanner:
             pp, _errs = self.compiler.compile_step(rr, view, firsts=self.firsts)
             if pp is not None:
                 self.verify_pending = (tuple(v.expect for v in vs if v.status != "VERIFIED"), plan)
+                self._verify_receipt = self.last_receipt
                 self.line("VERIFY", f"{plan.step.op}: {'; '.join(v.short() for v in vs)} -> one re-read")
                 self.monitor.end_step(plan.uid)
                 self.plans.insert(self.idx + 1, pp)
@@ -1412,7 +1453,9 @@ class CommanderPlanner:
         self.memory.note_skill(plan.step.op, outcome, reason)
         if self.tree is not None:
             self.tree.charge_step(plan.step.serves, outcome, reason)
-        self.memory.log_step(StepRecord(self.program_no, self.idx, plan.step.op, format_args(plan.step.op, plan.step.args)[:80], outcome, reason[:60], igt_used, "; ".join(v.short() for v in vs)[:160], note))
+        rtext = self._receipt_text()
+        self.last_receipt = None
+        self.memory.log_step(StepRecord(self.program_no, self.idx, plan.step.op, format_args(plan.step.op, plan.step.args)[:80], outcome, reason[:60], igt_used, "; ".join(v.short() for v in vs)[:160], note, rtext))
         self.caller.jsonl({"kind": "step", "program": self.program_no, "index": self.idx, "op": plan.step.op, "outcome": outcome, "reason": reason, "igt_used_s": round(igt_used, 1), "verify": [v.short() for v in vs]})
         if outcome == "VERIFIED":
             self.stats["verified"] += 1

@@ -13,10 +13,15 @@ Skills stop early by raising :class:`SkillFailure` (or letting a ``MotorAbort`` 
 
 ``NotConfigured``, lease loss, pause errors and cancellation propagate to
 :func:`~rsg.core.skill.run_skill_call`, which maps them.
+
+Early-game study (docs/STUDY_EARLY_GAME.md; flags in ``ctx.extras["commander.study_flags"]``, absent = all off):
+``run.receipt`` (R1, :mod:`rsg.skills.receipt`) collects what the skill measured and :func:`drive` hands the receipt to
+the sink on every exit, the cancellation path included. With every flag off ``run.receipt`` is None and nothing changes.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any, Awaitable, Callable, Iterable
 
@@ -34,6 +39,7 @@ from rsg.core.worldview import WorldView
 from rsg.motor import Motor, MotorAbort, MotorResult
 from rsg.motor import safe_idle as motor_safe_idle
 from rsg.motor.sense import Snapshot
+from rsg.skills.receipt import RECEIPTS_EXTRAS_KEY, ReceiptBuilder, study_flags
 
 from . import reasons  # noqa: F401  (registers the survival.* reason codes)
 from .config import SurvivalConfig
@@ -83,6 +89,10 @@ class SurvivalRun:
         # mob classes that must never be hit (an angry piglin heard near): digging is refused while one
         # may stand on the crosshair line (Builder.clear); set by the threat response
         self.never_hit: tuple[str, ...] = ()
+        # the early-game study (all None / empty with every study flag off: nothing below runs)
+        self.flags: frozenset[str] = study_flags(ctx.extras)
+        self.receipt: ReceiptBuilder | None = ReceiptBuilder(ctx.call.call_id, ctx.call.skill) if self.flags else None
+        self.start_tick: int | None = ctx.clock.igt_ticks() if self.flags else None
 
     # -- shortcuts ---------------------------------------------------------------------------------------
     @property
@@ -178,7 +188,86 @@ class SurvivalRun:
         return Outcome(status=OutcomeStatus.FAILED, retryable=f.retryable, **common)
 
 
+    # -- the study's exits (R1 receipts, R2 requests) ---------------------------------------------------------------
+    def _sink(self) -> Any:
+        return self.ctx.extras.get(RECEIPTS_EXTRAS_KEY)
+
+    def interrupted_reason(self) -> str:
+        """Why the call is being ended from outside (the cancellation path): the same order ``run_skill_call`` checks."""
+        if not self.ctx.body.lease_active:
+            return "core.preempted"
+        if self.ctx.cancel.cancelled:
+            r = self.ctx.cancel.reason
+            return r if r and reason_registered(r) else "core.cancelled"
+        if self.start_tick is not None and self.ctx.clock.igt_ticks() - self.start_tick > self.ctx.call.tick_budget:
+            return "core.timeout"
+        return "core.aborted"
+
+    def close(self, outcome: Outcome) -> None:
+        """The skill decided how it ends: hand the receipt over (study flags only)."""
+        if self.receipt is None:
+            return
+        self.receipt.absorb(self.data)
+        sink = self._sink()
+        if sink is not None:
+            sink.put(self.receipt.build(outcome))
+
+    def close_interrupted(self, reason: str | None = None) -> None:
+        """The call is being ended from outside (cancelled, preempted, timed out, a guard): report the progress so far.
+        Never raises (it runs inside the cancellation path)."""
+        if self.receipt is None:
+            return
+        try:
+            r = reason or self.interrupted_reason()
+            self.receipt.absorb(self.data)
+            sink = self._sink()
+            if sink is not None:
+                sink.put(self.receipt.build(None, reason=r))
+        except Exception:  # noqa: BLE001 - reporting must never mask the cancellation
+            log.exception("receipt on the cancellation path failed for %s", self.name)
+
+
 Body = Callable[[SurvivalRun, Any], Awaitable[Outcome]]
+
+
+def _exc_reason(exc: BaseException) -> str:
+    """The reason ``run_skill_call`` gives a propagating exception (the receipt says the same)."""
+    from rsg.core.errors import BodyLockLost, InputDenied, NotConfigured, WorldPausedError
+
+    if isinstance(exc, NotConfigured):
+        return "core.not_configured"
+    if isinstance(exc, BodyLockLost):
+        return "core.preempted"
+    if isinstance(exc, WorldPausedError):
+        return "core.world_paused"
+    if isinstance(exc, InputDenied):
+        return "core.input_denied"
+    return "core.exception"
+
+
+async def drive(run: SurvivalRun, body: Callable[[Any, Any], Awaitable[Outcome]], params: Any) -> Outcome:
+    """Run a skill body and map its exits (shared by :class:`SurvivalSkill` and the Overworld ``FieldSkill``).
+
+    A :class:`SkillFailure` or a ``MotorAbort`` becomes an outcome; ``NotConfigured``, lease loss, pause errors and
+    cancellation propagate to ``run_skill_call``. With a study flag on, every exit also closes the receipt: the skill's
+    own outcome, or (propagating exits) the progress so far under the interruption's reason."""
+    try:
+        try:
+            out = await body(run, params)
+        except SkillFailure as f:
+            if run.receipt is not None:
+                run.receipt.absorb(f.data)
+            out = run.failed(f)
+        except MotorAbort as abort:
+            run.keep(abort.result)
+            out = run.failed(SkillFailure.from_motor(abort.result, partial=bool(run.evidence)))
+    except BaseException as exc:
+        if run.flags:
+            run.close_interrupted(None if isinstance(exc, asyncio.CancelledError) else _exc_reason(exc))
+        raise
+    if run.flags:
+        run.close(out)
+    return out
 
 
 class SurvivalSkill:
@@ -191,13 +280,7 @@ class SurvivalSkill:
     async def run(self, ctx: SkillContext) -> Outcome:
         run = SurvivalRun(ctx)
         params = self.spec.params_model.model_validate(ctx.call.params) if self.spec.params_model is not None else None
-        try:
-            return await self._body(run, params)
-        except SkillFailure as f:
-            return run.failed(f)
-        except MotorAbort as abort:
-            run.keep(abort.result)
-            return run.failed(SkillFailure.from_motor(abort.result, partial=bool(run.evidence)))
+        return await drive(run, self._body, params)
 
     async def safe_idle(self, ctx: SkillContext) -> None:
         """Release everything and stand still, sneaking (keeps the player on any edge)."""

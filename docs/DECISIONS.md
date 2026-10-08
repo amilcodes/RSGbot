@@ -1611,3 +1611,19 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   written also from the skill's cancellation path. Three builders with disjoint files (doc §12).
 - **Judged by.** Flags-off goldens per builder (byte-identical), offline sim fixtures with oracle + completion verdicts
   (F1, including `unexercised`), then the live S1 A/B (ARCHITECTURE 0.6). Rollback: the flags.
+
+## 2026-10-08 17:16 [study-early] R1 coded receipts (flag `commander.coded_results`, OFF)
+- **Context.** Skill measurements (`run.data`, `SkillFailure.data`) never reached the model, and a cut call's override
+  outcome carried no progress (docs/STUDY_EARLY_GAME.md §1.2, §1.5).
+- **Choice.** New `rsg/skills/receipt.py` (Receipt, ReceiptBuilder, ReceiptSink, codes). One shared `drive()` in
+  `rsg/skills/survival/base.py` (used by SurvivalSkill and FieldSkill) closes the receipt on every exit, the
+  propagating ones (cancel, preempt, timeout, NotConfigured ...) included, with the reason `run_skill_call` will give;
+  `run.data` / `SkillFailure.data` numbers are absorbed (`item` + `gained` -> `gained.<item>`). The planner
+  takes the receipt by `call_id`, reconciles status / reason with the authoritative Outcome, logs a
+  `{"kind": "receipt", "v": 1}` row, and with `coded_results` renders it in Direct v1 history, Direct v2 EFFECTS
+  (`label -> [CODE] status: numbers; fix; owes | effects`, plus `planner WORD` when its verdict differs) and the
+  Commander StepRecord (`receipt:`; an OK without numbers is omitted; carried over the verify re-read). A hand-back
+  is relabelled `yielded` (TIME_SLICE / GUARD_TRIPPED / HANDED_BACK). Prompt: RECEIPTS lines with the flag only.
+  `run.receipt` is a builder whenever ANY study flag is on (R4/R5 write to it), None with all off.
+- **Judged by.** tests/commander/test_study_r1_receipts.py, tests/skills_survival/test_study_r1_receipt_sim.py;
+  flags off: tests/commander/test_study_flags_off.py goldens unchanged. Rollback: the flag.
