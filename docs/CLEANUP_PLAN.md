@@ -308,6 +308,9 @@ runs. Order: smallest blast radius first.
   commits keep reviewable.
 
 ### A2-8  HT-03 fix, if A1-7 placed the cause in the runner half
+- **Dropped (A1-7 evidence, CLEANUP_GATE.md "Wave A1"):** the campaign fixture runs in 62-85 s against
+  the 900 s wall limit; the stall verdict counts IGT ticks, so the cause is the executive's wall-clock
+  paths (the respawn throttle) -> B-11.
 - Files: `tests/integration/test_sim_campaign.py:29`, `rsg/runner/sim_campaign.py:396`.
 - Steps: apply the chosen limit (IGT-based or `max_steps`); keep the test serial; record the measured
   wall times in CLEANUP_GATE.md.

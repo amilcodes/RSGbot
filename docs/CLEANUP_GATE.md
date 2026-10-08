@@ -18,8 +18,11 @@ when a wave passes this gate. This file records the baseline and every wave's ga
   `.git/info/exclude` so they never show up in `git status` or get committed.
 - Command, from the worktree root, one process per test directory (30 directories):
   `python -m pytest tests/<dir> -q -rfE -p no:cacheprovider`
-  - `tests/skills_nether` runs in its own lane (26-50 min: ten `xfail` bunker acceptance sweeps at
-    4-5 min each; DEBT 10:35 [suite]).
+  - `tests/skills_nether` runs in its own lane. Since wave A1 (HT-02) the nine bunker acceptance
+    sweeps (4-5 min each, `xfail(strict=False)`) carry the `acceptance` marker and the default
+    `addopts` deselects them (`-m "not acceptance"`): the lane takes under 10 min. The gate runs them
+    once per wave with `python -m pytest tests/skills_nether -m acceptance` and records their counts
+    separately (they are rate measurements, not regressions).
   - `tests/integration` runs alone after every other lane has finished (its 3 `test_sim_campaign.py`
     tests are flaky under load; DEBT 10:35 [suite]).
   - Other directories run in 3 parallel lanes.
@@ -29,6 +32,10 @@ when a wave passes this gate. This file records the baseline and every wave's ga
     knowledge, supervisor, worldmodel or skills_survival re-runs those directories with the jar set.
 - Pass rule for a wave: no failure that is not in the baseline list below, and the sim end-to-end
   runs listed below still pass. No game input, no model calls (the conftest disables them).
+- Since wave A1 (HT-01) the 7 baseline failures are `xfail(strict=True)` with their diagnosed cause
+  as the reason (`tests/skills_endgame/test_scenarios.py`, `tests/skills_nether/test_scenarios.py`),
+  so the comparison becomes **0 failed** and the baseline's 7 move to xfailed. A strict XPASS there
+  means a fix landed: remove that seed's mark.
 
 ## Sim end-to-end runs (offline SimBody, scripted policies; no model calls)
 
@@ -147,3 +154,45 @@ is compared against.
 ## Wave gates
 
 (appended per wave: date, commits, directories re-run, counts, new failures = none, sim e2e results)
+
+### Wave A1 (2026-10-07 21:10-22:50, worktree at `c0da890` + this file)
+
+Commits on `cleanup/aligned-priorities` (each one item, each revertable on its own):
+
+| Commit | Item | What |
+| --- | --- | --- |
+| `9ecfc4a` | A1-1 HT-01 | the 7 known-red sims are `xfail(strict=True)` with their DEBT 10:35 cause |
+| `fbdf3fe` | A1-2 HT-02 | `acceptance` marker on the 9 bunker sweeps; default `addopts` deselects them |
+| `6d0d286` | A1-3a PK-1 | 19 dead perception / knowledge / worldmodel symbols deleted (+3 orphaned imports) |
+| `1293725` | A1-3b MS-03 | dead motor / skills / sim-body helpers and 2 unused `MotorConfig` fields deleted |
+| `b1b5588` | A1-3c | unused exported `table_summary` deleted; `ExecRig` kept (used through `build_executive`) |
+| `4112874` | A1-4 MS-02 | 19 never-emitted reason rows and 2 unregistered literals removed |
+| `2493b07` | A1-5a SL-01 | `rsg/motor/physics.py`: fall model + pixel-lava light rule, one-wave re-exports |
+| `aea183f` | A1-5b SL-01 | alarms, blocks, sentinel and tests read `rsg.motor.physics`; re-exports dropped |
+| `c0da890` | A1-6 MS-01 | enderman hunt without an axe -> FAILED `survival.no_weapon` (DECISIONS 21:47 [cleanup]) |
+
+Skipped: `ExecRig` deletion (the audit counted name mentions; `build_executive` returns it and
+`tests/supervisor/test_executive.py`, `tests/runner/test_stack_parts.py` use the rig);
+`objective_tree.STRUCTURAL`, `CommanderMemory.count_for`, `sound._wrap` (advisory-owned files, B-9).
+
+Per-item tests (run on a snapshot of the committed tree so later edits could not leak in):
+A1-1/A1-2 `tests/skills_nether` 137 passed, 9 deselected, 9 xfailed, 1 xpassed in 8m29 (baseline 4
+failed, 13 xfailed, 2 xpassed, 35m35), `tests/skills_endgame` 140 passed, 3 xfailed in 7m07 (baseline
+3 failed); A1-3 with the jar: core 124, gates 263, knowledge 186, motor 290, perception_detector
+348/1 skipped, perception_hud_gui 323/1, perception_overlay 194, supervisor 320, worldmodel 179,
+body_sim 332, all equal to the jar baseline; A1-4 `tests/core` + the four `test_registry.py` +
+`tests/motor/test_result_sense.py` 167 passed; A1-5 `tests/core/test_import_boundaries.py`,
+`tests/supervisor`, `tests/gates`, `tests/motor/test_lava_light.py` 588 passed, 1 skipped (no jar), import
+order checked in fresh interpreters (gates-first, sentinel-first, motor-first: no cycle); A1-6 the new
+test is `core.exception` on the old code and passes on the new (0.4 s).
+
+**A1-7 (HT-03) evidence, no code change.** `tests/integration/test_sim_campaign.py` run alone twice
+with `--durations=0` (another workflow's `pytest tests/commander` and an advisory replay shared the
+machine): 8 passed both times; the campaign fixture (20 attempts, 10 workers) took 84.7 s at load
+6-15 and 62.0 s at load 9-15 on 10 cores, against `wall_timeout_s=900` (a >10x margin), so the
+runner-half limit is not what fails under load (A2-8 is dropped). The flaky verdict "stall level 3 ...
+in dragon" comes from `rsg/supervisor/stall.py`, which counts **IGT ticks** (`view.clock.igt_ticks`),
+so it is a genuine in-sim stall that appears only when the executive's wall-clock paths lag behind
+the simulator's IGT: the `time.monotonic()` respawn throttle (`rsg/supervisor/executive.py:839`,
+`deaths.respawn_retry_s`) sits exactly on the dragon phase's death / re-entry path. Fix in B-11
+(executive half, advisory-owned file), with a DECISIONS entry if the live throttle changes.
