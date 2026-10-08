@@ -33,7 +33,7 @@ docs/LICENSING.md requires for Mojang data.
 from __future__ import annotations
 
 import re
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -77,14 +77,6 @@ def tag_fact_id(tag: str) -> str:
 
 def food_fact_id(item: str) -> str:
     return f"food.item.{fact_segment(bare(item))}"
-
-
-def food_effect_fact_id(item: str) -> str:
-    return f"food.effect.{fact_segment(bare(item))}"
-
-
-def acquire_fact_id(item: str) -> str:
-    return f"acquire.{fact_segment(bare(item))}"
 
 
 def item_fact_id(item: str) -> str:
@@ -307,8 +299,3 @@ class LootSummaryValue(BaseModel):
     pools: int = Field(ge=0)
     items: dict[str, LootItemSummary]
     unsupported: tuple[str, ...] = ()  # entry/function kinds ignored by the closed form
-
-
-def parse_value(model: type[BaseModel], value: Any) -> Any:
-    """Validate a fact value against its family schema."""
-    return model.model_validate(value)

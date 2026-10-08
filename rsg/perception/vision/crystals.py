@@ -26,7 +26,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterable
 
-import cv2
 import numpy as np
 
 from rsg.core.observation import Detection
@@ -94,14 +93,3 @@ class CrystalAnnotator:
 
 def count_crystals(dets: Iterable[Detection]) -> int:
     return sum(1 for d in dets if d.cls == CRYSTAL_CLS)
-
-
-def crystal_mask_debug(bgr: np.ndarray, book: ColourBook) -> np.ndarray:
-    """Obsidian | iron-bars mask, for calibration screenshots (not used at run time)."""
-    h, w = bgr.shape[:2]
-    out = np.zeros((h, w), np.uint8)
-    for name in (OBSIDIAN, IRON_BARS):
-        m = book.get(name)
-        if m is not None:
-            out = cv2.bitwise_or(out, m.mask(bgr))
-    return out

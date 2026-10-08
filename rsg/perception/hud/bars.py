@@ -114,8 +114,6 @@ def classify_slot(pixels: np.ndarray, x: int, y: int, scale: int, comps: Composi
 
 # -- heart / status composites -------------------------------------------------------------------------------------
 
-VARIANTS = ("normal", "poison", "wither")
-
 
 def _shift(ref: SpriteRef, du: int) -> SpriteRef:
     return ref.model_copy(update={"u": ref.u + du})

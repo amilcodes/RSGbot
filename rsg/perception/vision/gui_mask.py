@@ -41,7 +41,6 @@ import numpy as np
 from .frame_ops import exclusion_mask
 from .hints import Rect
 
-TEXT_GREY = 224  # F3 text colour 0xE0E0E0
 PANEL_GREY = 198  # container background 0xC6C6C6
 FORMAT_COLOURS = (  # saturated formatting colours (RGB): gold, blue, green, aqua, red, light purple, yellow
     (255, 170, 0),

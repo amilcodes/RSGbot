@@ -67,12 +67,6 @@ def downscale(pixels: np.ndarray, factor: int) -> np.ndarray:
     return cv2.resize(pixels, (max(1, w // factor), max(1, h // factor)), interpolation=cv2.INTER_AREA)
 
 
-def center_rect(width: int, height: int, half_size: int) -> Rect:
-    """Square rect around the crosshair (used to ignore the crosshair / F3 axis gizmo)."""
-    cx, cy = width // 2, height // 2
-    return (cx - half_size, cy - half_size, 2 * half_size, 2 * half_size)
-
-
 @dataclass(frozen=True, slots=True)
 class CrosshairGeometry:
     """Where the crosshair and the F3 axis gizmo are drawn (frame pixels).
