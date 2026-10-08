@@ -446,7 +446,7 @@ async def search_blocks(run: FieldRun, ids: Iterable[str], center: Vec3, *, radi
 # --- moving ----------------------------------------------------------------------------------------------------------------
 
 
-APPROACH_DIG_REASONS = frozenset({"survival.travel_failed", "motor.blocked", "motor.no_progress", "motor.target_unreached"})
+APPROACH_DIG_REASONS = frozenset({"survival.travel_failed", "motor.blocked", "motor.no_progress"})
 
 
 async def approach(run: FieldRun, target: Vec3, tol: float) -> None:

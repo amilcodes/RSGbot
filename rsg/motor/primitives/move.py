@@ -719,14 +719,16 @@ async def walk_to(
 
 
 def _publish_gait(mc: MotorContext, ok: bool, reason: str, target: tuple[float, float], start: Vec3, end: Vec3, metrics: dict[str, Any]) -> None:
-    """One GaitReport per walk on the run's event bus (never raises: the walk's result stands)."""
+    """One GaitReport per walk on the run's event bus (never raises: the walk's result stands).
+    ``reason`` is the MotorResult's (always registered); a failure without one is reported as
+    ``core.evidence_missing`` rather than an unregistered ``motor.unknown``."""
     bus = getattr(mc.ctx, "bus", None)
     if bus is None:
         return
     try:
         from rsg.core.events import GaitReport
 
-        bus.publish(GaitReport(stamp=getattr(mc.last, "stamp", None), ok=ok, reason=reason or ("core.ok" if ok else "motor.unknown"), target=target, start=(start.x, start.y, start.z), end=(end.x, end.y, end.z), metrics=metrics))
+        bus.publish(GaitReport(stamp=getattr(mc.last, "stamp", None), ok=ok, reason=reason or ("core.ok" if ok else "core.evidence_missing"), target=target, start=(start.x, start.y, start.z), end=(end.x, end.y, end.z), metrics=metrics))
     except Exception:  # noqa: BLE001 - reporting only
         pass
 

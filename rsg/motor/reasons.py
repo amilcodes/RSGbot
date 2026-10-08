@@ -39,7 +39,6 @@ MOTOR_REASONS: dict[str, str] = {
     "refused_enderman_look": "refused: aiming at an enderman outside a roofed cell",
     "refused_over_lava": "refused: open bridging or walking next to visible lava",
     "refused_pillar_dragon_flying": "refused: building up in the End while the dragon flies",
-    "refused_unsafe_drop": "refused: a drop deeper than the voluntary-drop limit",
     "refused_lava_bucket": "refused: emptying a lava bucket is only done by the portal skill (gate.portal.water_before_lava)",
     "refused_respawn_anchor": "refused: using a respawn anchor outside the Nether (it explodes)",
     "refused_outside_pillar_ring": "refused: the move leaves the End pillar ring (gate.end.inside_pillar_ring)",
@@ -110,9 +109,7 @@ REFLEX_REASONS: dict[str, str] = {
 POLICY_REASONS: dict[str, str] = {
     "latency_alarm": "end-to-end motor latency exceeded the alarm bound too often",
     "chunk_too_long": "the policy produced an action chunk longer than two ticks",
-    "no_frames": "the policy needs frames and the body has no frame source",
     "unverified_goal": "the policy stopped without observable evidence of its goal",
-    "policy_done": "the policy reported completion",
     "realtime_only": "the learned policy runs only in the realtime tier (the pause tier uses Track A primitives)",
 }
 
