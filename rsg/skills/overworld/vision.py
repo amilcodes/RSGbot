@@ -38,13 +38,12 @@ from rsg.core.ruleset import TimingTier
 from rsg.core.units import BlockPos, Facing, Vec3, wrap_degrees
 from rsg.motor.context import F3
 from rsg.motor.sense import Snapshot
-from rsg.skills.survival.base import SkillFailure
+from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 
 from .base import FieldRun
 
 VISION_EXTRA = "vision_advisor"
 SPOTTER_EXTRA = "vision_spotter"  # the same advisor as the runner installs it for the skill picker
-DEATHLY = frozenset({"core.death", "motor.took_damage", "motor.fell", "motor.f3_unreadable"})
 REFINE_OFFSETS: tuple[tuple[float, float], ...] = ((0.0, 1.5), (0.0, -1.5), (1.5, 0.0), (-1.5, 0.0), (0.0, 3.0), (0.0, -3.0))
 """Fine look offsets (yaw, pitch degrees) tried round a target whose exact pixel missed the block."""
 LEAD_MIN_BLOCKS = 4.0
@@ -203,7 +202,7 @@ async def capture_ring(run: FieldRun, adv: Any, *, pitch: float, views: int = 4)
             r = await run.m.aim.look_to(Facing(yaw, pitch), tol_deg=3.0, stepping=False)
             if not r.ok:
                 run.keep(r)
-                if r.reason in DEATHLY:
+                if r.reason in DEADLY_OR_BLIND:
                     raise SkillFailure.from_motor(r, partial=bool(run.evidence))
                 continue
         v = await capture_view(run, adv)
@@ -252,7 +251,7 @@ async def aim_at_target(run: FieldRun, t: Any, *, last_view: int | None = None) 
         run.last_facing = None
         if not r.ok:
             run.keep(r)
-            if r.reason in DEATHLY:
+            if r.reason in DEADLY_OR_BLIND:
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
             return None
         return await run.snap(F3)
@@ -416,7 +415,7 @@ async def vision_find_blocks(run: FieldRun, ids: Iterable[str], *, near: Vec3 | 
         try:
             await approach(run, lead, tol=2.5)
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             run.note(f"vision lead at {lead.x:.0f},{lead.z:.0f} unreachable ({f.reason})")
             break

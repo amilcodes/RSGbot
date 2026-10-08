@@ -18,7 +18,6 @@ instruction (the same rule as quoted game text).
 
 from __future__ import annotations
 
-import base64
 import logging
 import time
 from typing import Any, Callable, Iterable, Mapping
@@ -26,6 +25,7 @@ from typing import Any, Callable, Iterable, Mapping
 from pydantic import BaseModel, ConfigDict, Field
 
 from rsg.llm.base import LlmImage
+from rsg.llm.images import encode_image, prepare_frame
 
 log = logging.getLogger(__name__)
 
@@ -61,45 +61,15 @@ class FrameImageConfig(BaseModel):
         )
 
 
-def _pixels(frame: Any) -> Any:
-    return getattr(frame, "pixels", frame)
-
-
 def encode_frame(frame: Any, *, width: int = 768, fmt: str = "jpeg", jpeg_quality: int = 80, label: str = "") -> LlmImage | None:
-    """The frame downscaled to ``width`` (aspect kept, never upscaled) as an LlmImage; None when it cannot be encoded."""
-    if frame is None:
-        return None
-    try:
-        import cv2
-        import numpy as np
+    """The frame downscaled to ``width`` (aspect kept, never upscaled) as an LlmImage; None when it cannot be encoded.
 
-        px = np.asarray(_pixels(frame))
-        if px.ndim == 2:
-            px = cv2.cvtColor(px, cv2.COLOR_GRAY2BGR)
-        elif px.ndim == 3 and px.shape[2] == 4:
-            px = cv2.cvtColor(px, cv2.COLOR_BGRA2BGR)
-        if px.ndim != 3 or px.shape[2] != 3 or px.shape[0] < 2 or px.shape[1] < 2:
-            return None
-        if px.dtype != np.uint8:
-            px = np.clip(px, 0, 255).astype(np.uint8)
-        h, w = px.shape[:2]
-        if w > width:
-            nh = max(1, int(round(h * width / w)))
-            px = cv2.resize(px, (width, nh), interpolation=cv2.INTER_AREA)
-        h, w = px.shape[:2]
-        if fmt == "png":
-            ok, buf = cv2.imencode(".png", px)
-            media = "image/png"
-        else:
-            ok, buf = cv2.imencode(".jpg", px, [int(cv2.IMWRITE_JPEG_QUALITY), int(jpeg_quality)])
-            media = "image/jpeg"
-        if not ok:
-            return None
-        data = base64.b64encode(buf.tobytes()).decode("ascii")
-        return LlmImage(media_type=media, data_b64=data, width=int(w), height=int(h), label=label or f"image 0: {w}x{h}, the current frame")
-    except Exception as exc:  # noqa: BLE001 - a frame that cannot be encoded is simply not sent
-        log.warning("frame not encoded for the model: %r", exc)
+    The downscale and the encoder are :mod:`rsg.llm.images`, shared with the Commander packet."""
+    px = prepare_frame(frame, width)
+    if px is None:
         return None
+    h, w = px.shape[:2]
+    return encode_image(px, quality=jpeg_quality, fmt=fmt, label=label or f"image 0: {w}x{h}, the current frame")
 
 
 class GameFrameKeeper:

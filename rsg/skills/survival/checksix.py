@@ -57,7 +57,7 @@ from rsg.core.observation import Detection, ObsChannel, SubtitleDirection
 from rsg.core.units import wrap_degrees
 from rsg.motor.context import F3, HUD
 from rsg.motor.primitives.aim import enderman_in_crosshair, horizontal_fov, look_off_enderman, screen_size, vertical_fov
-from rsg.motor.reflexes.skills import bearing_of, nearest
+from rsg.motor.geometry import bearing_of, nearest
 from rsg.motor.sense import Snapshot
 from rsg.motor.stepping import Stepper
 

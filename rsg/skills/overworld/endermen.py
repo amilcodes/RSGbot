@@ -32,14 +32,14 @@ from rsg.core.units import BlockPos, Dimension, Facing, Vec3
 from rsg.motor import run_primitive
 from rsg.motor.context import F3
 from rsg.motor.primitives import aim as maim
-from rsg.motor.reflexes.skills import estimate_position
-from rsg.skills.survival.base import SkillFailure
+from rsg.motor.geometry import estimate_position
+from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 from rsg.skills.survival.builder import Builder
 from rsg.skills.survival.events import ShelterOpened
 from rsg.skills.survival.shelter import build_box_shelter
 
 from .base import FieldRun, FieldSkill, field_spec
-from .common import DEATHLY, collect, count_of, sweep, sweep_checked, weapon
+from .common import collect, count_of, sweep, sweep_checked, weapon
 
 ENDERMAN = "entity.minecraft.enderman"
 PEARL = "minecraft:ender_pearl"
@@ -210,7 +210,7 @@ async def _hunt(run: FieldRun, p: EndermanHuntParams) -> Outcome:
             try:
                 await b.place(c, stands=())
             except SkillFailure as f:
-                if f.reason in DEATHLY:
+                if f.reason in DEADLY_OR_BLIND:
                     raise
     await collect(run, Vec3(door[0].x + 0.5 + side[0], float(door[0].y), door[0].z + 0.5 + side[1]), wanted=[PEARL], radius=4.0)
     pearls = (await count_of(run, PEARL) or 0) - pearls0

@@ -36,7 +36,7 @@ from ..calibration.layout import PauseDimLayout
 from ..overlay.chat import ChatReader
 from ..text.ink import scaled_size
 from .bars import CountRow, HeartsRead, StatusBarReader
-from .context import FrameGeometry, HudGuiContext
+from .context import HudFrame, HudGuiContext
 from .indicators import (
     AttackIndicatorReader,
     AttackRead,
@@ -83,7 +83,7 @@ class HudParse:
     """Everything the HUD reader saw in one frame."""
 
     visible: bool
-    geometry: FrameGeometry | None
+    geometry: HudFrame | None
     hotbar_frame: HotbarFrame | None = None
     hotbar: tuple[SlotAnalysis, ...] = ()
     offhand_present: bool | None = None
@@ -270,7 +270,7 @@ class HudReader:
     """GUI units above the bottom edge that hold every HUD row (hotbar, xp, 4 heart rows, armour, air,
     action bar, the newest chat line beside them) and are un-dimmed under a menu."""
 
-    def _through_dim(self, frame: Frame | np.ndarray, g: FrameGeometry) -> tuple[FrameGeometry, HotbarFrame] | None:
+    def _through_dim(self, frame: Frame | np.ndarray, g: HudFrame) -> tuple[HudFrame, HotbarFrame] | None:
         """The HUD under a menu's background dim, when the hotbar verifies once the dim is inverted.
 
         Every 1.16.1 menu over a world (the Esc game menu, options, advancements ...) first draws a
@@ -289,12 +289,12 @@ class HudReader:
             scales += [s for s in ctx.candidate_scales(w, h) if s != g.scale]
         y0 = max(0, h - self.HUD_ROWS * max(scales))
         und = undim_rows(g.pixels, y0, lay)
-        hits: list[tuple[FrameGeometry, HotbarFrame]] = []
+        hits: list[tuple[HudFrame, HotbarFrame]] = []
         for s in scales:
             sw, sh = scaled_size(w, h, s)
             hb = read_hotbar_frame(und, sw, sh, s, ctx.sheets, ctx.hud)
             if hb.visible:
-                hits.append((FrameGeometry(und, s, sw, sh, g.origin_px), hb))
+                hits.append((HudFrame(und, s, sw, sh, g.origin_px), hb))
                 if s == g.scale:
                     break
         if not hits:
@@ -308,7 +308,7 @@ class HudReader:
         ctx.reset_scale_probe("hud_dim", w, h)
         return hits[0]
 
-    def _detect_scale(self, frame: Frame | np.ndarray, g: FrameGeometry) -> tuple[FrameGeometry, HotbarFrame] | None:
+    def _detect_scale(self, frame: Frame | np.ndarray, g: HudFrame) -> tuple[HudFrame, HotbarFrame] | None:
         """The one other GUI scale at which the hotbar verifies, when the current scale shows none.
 
         A profile / frame scale that disagrees with the client (GUI scale "Auto" on a large Retina
@@ -320,7 +320,7 @@ class HudReader:
         """
         ctx = self.ctx
         h, w = g.pixels.shape[:2]
-        hits: list[tuple[FrameGeometry, HotbarFrame]] = []
+        hits: list[tuple[HudFrame, HotbarFrame]] = []
         for s in ctx.candidate_scales(w, h):
             if s == g.scale:
                 continue

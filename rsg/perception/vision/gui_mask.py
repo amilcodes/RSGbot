@@ -38,6 +38,7 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
+from ..text.ink import auto_gui_scale  # the one definition; re-exported here for the detectors
 from .frame_ops import exclusion_mask
 from .hints import Rect
 
@@ -123,14 +124,6 @@ class GuiExclusion:
     def keep(self, shape: tuple[int, int]) -> np.ndarray | None:
         """uint8 mask (255 = usable scene) of a (h, w) frame."""
         return exclusion_mask(shape, self.rects)
-
-
-def auto_gui_scale(width: int, height: int, *, max_scale: int | None = None) -> int:
-    """The client's "Auto" GUI scale: the largest ``s`` with ``w / s >= 320`` and ``h / s >= 240``."""
-    s = 1
-    while (max_scale is None or s < max_scale) and width // (s + 1) >= 320 and height // (s + 1) >= 240:
-        s += 1
-    return s
 
 
 def _scaled(width: int, height: int, gs: int) -> tuple[int, int]:

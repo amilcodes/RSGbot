@@ -37,7 +37,7 @@ from rsg.motor.primitives import blocks as mblocks
 from rsg.motor.primitives.blocks import CellState
 from rsg.motor.sense import Snapshot
 
-from .base import SkillFailure, SurvivalRun
+from .base import DEADLY_OR_BLIND, SkillFailure, SurvivalRun
 from .common import unsneaked_ok
 from .geometry import CellMap, body_cells_at, face_between, face_distance, face_visible_from, neighbours, stand_point
 
@@ -473,7 +473,7 @@ class Builder:
                 try:
                     await self.goto(stand)
                 except SkillFailure as f:
-                    if f.reason in ("core.death", "motor.took_damage", "motor.fell", "motor.f3_unreadable"):
+                    if f.reason in DEADLY_OR_BLIND:
                         raise
                     tried.add(stand)
                 continue
@@ -520,7 +520,7 @@ async def center(run: SurvivalRun) -> BlockPos:
     r = await run.m.move.center()
     run.keep(r)
     if not r.ok:
-        if r.reason in ("core.death", "motor.took_damage", "motor.fell", "motor.f3_unreadable"):
+        if r.reason in DEADLY_OR_BLIND:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         run.note(f"not centred ({r.reason})")
     s = await run.mc.snap(F3)

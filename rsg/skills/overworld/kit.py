@@ -33,13 +33,13 @@ from rsg.motor import run_primitive
 from rsg.motor.geometry import feet_block
 from rsg.motor.primitives import gui as mgui
 from rsg.motor.primitives.blocks import CellState
-from rsg.skills.survival.base import SkillFailure
+from rsg.skills.survival.base import DEADLY, DEADLY_OR_BLIND, SkillFailure
 from rsg.skills.survival.builder import Builder
 from rsg.skills.survival.common import read_inventory
 from rsg.skills.survival.items import ItemKey
 
 from .base import FieldRun, FieldSkill, field_spec
-from .common import DEATHLY, approach, best_tool, break_block, can_target, collect, count_of, look_for_block, reach_cell, reach_trunk
+from .common import approach, best_tool, break_block, can_target, collect, count_of, look_for_block, reach_cell, reach_trunk
 from .events import KitCrafted
 
 OVERWORLD_PHASE = "overworld_kit"
@@ -153,7 +153,7 @@ async def ensure_station(run: FieldRun, block: str, placed: list[tuple[BlockPos,
         try:
             await reach_cell(run, cell, tries=4)
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             run.note(f"placed {block} at {cell.x},{cell.y},{cell.z} out of reach ({f.reason})")
             continue
@@ -217,7 +217,7 @@ async def carry_stations(run: FieldRun, placed: list[tuple[BlockPos, str]]) -> N
                 placed.remove((cell, block))
                 run.trace(f"carried the {block} from {cell.x},{cell.y},{cell.z}")
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
 
 
@@ -397,7 +397,7 @@ async def gather_item(run: FieldRun, item: str, n: int) -> int:
             else:
                 await reach_cell(run, cell, tries=4)
         except SkillFailure as f:
-            if f.reason in ("core.death", "motor.took_damage", "motor.fell", "motor.f3_unreadable"):
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             run.note(f"{source} at {cell.x},{cell.y},{cell.z} unreachable ({f.detail or f.reason})")
             skip.add(cell)
@@ -488,7 +488,7 @@ async def collect_drop(run: FieldRun, cell: BlockPos, counted: list[str], before
                 continue  # already beside the cell (and the drop was not picked up: look closer)
             r = await run.m.move.walk_to(goal, tol)
             run.keep(r)
-            if not r.ok and r.reason in DEATHLY:
+            if not r.ok and r.reason in DEADLY_OR_BLIND:
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
             await run.mc.wait(DROP_WAIT_TICKS)
         if await count_items(run, counted) > before:
@@ -510,7 +510,7 @@ async def step_off(run: FieldRun, cell: BlockPos) -> bool:
         try:
             await walk_through(run, Vec3(stand.x + 0.5, float(stand.y), stand.z + 0.5), tol=0.3, max_breaks=2)
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             continue
         if await can_target(run, cell):
@@ -556,7 +556,7 @@ async def explore_leg(run: FieldRun, leg: int, *, purpose: str | None = None) ->
             run.note(f"explore leg {leg}: walked toward the spotter's heading {yaw:.0f}")
             return True
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             _, now = await run.feet()
             if now.horizontal_distance(here) >= run.ocfg.explore_leg_blocks * 0.5:
@@ -577,7 +577,7 @@ async def explore_leg(run: FieldRun, leg: int, *, purpose: str | None = None) ->
             run.note(f"explore leg {leg}: walked {h.name.lower()}")
             return True
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             _, here = await run.feet()
             if here.horizontal_distance(feet) >= run.ocfg.explore_leg_blocks * 0.5:
@@ -607,7 +607,7 @@ async def dig_for_stone(run: FieldRun, item: str, need: int, tool: str | None, c
         r = await run.m.move.staircase_down(here_y - 1, h, tool=tool, max_steps=1)
         run.keep(r)
         if not r.ok:
-            if r.reason in DEATHLY or r.reason == "motor.lava_exposed":
+            if r.reason in DEADLY_OR_BLIND or r.reason == "motor.lava_exposed":
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
             if r.reason == "motor.hazards_unreadable" and rechecks < run.ocfg.stone_dig_rechecks:
                 # the block was broken but the opened cell lay outside the verified view: run the
@@ -689,7 +689,7 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
                 try:
                     got = await gather_item(run, step.item, step.count)
                 except SkillFailure as f:
-                    if f.reason in ("core.death", "motor.took_damage", "motor.fell"):
+                    if f.reason in DEADLY:
                         raise
                     run.note(f"gather {step.item}: {f.reason}")
                     got = 0
@@ -740,7 +740,7 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
                     await pick_up(run, cell, block)
                     placed.remove((cell, block))
                 except SkillFailure as f:
-                    if f.reason in ("core.death", "motor.took_damage", "motor.fell"):
+                    if f.reason in DEADLY:
                         raise
                     run.note(f"{block} left at {cell.x},{cell.y},{cell.z} ({f.reason})")
     counts = _plain(await read_inventory(run))

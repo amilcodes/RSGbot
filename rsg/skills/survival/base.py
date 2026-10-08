@@ -43,6 +43,11 @@ log = logging.getLogger(__name__)
 
 MAX_EVIDENCE = 48
 
+DEADLY: frozenset[str] = frozenset({"core.death", "motor.took_damage", "motor.fell"})
+"""Motor reasons meaning the body died, was hurt or fell: a skill stops instead of retrying."""
+DEADLY_OR_BLIND: frozenset[str] = DEADLY | {"motor.f3_unreadable"}
+""":data:`DEADLY`, or the F3 screen is unreadable (position and facing unknown): no blind retry either."""
+
 
 class SkillFailure(Exception):
     """Stop the skill with a registered reason; ``partial`` keeps the evidence gathered so far."""

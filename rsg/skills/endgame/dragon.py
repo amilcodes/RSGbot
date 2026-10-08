@@ -61,6 +61,7 @@ from rsg.motor.context import F3, HUD
 from rsg.motor.geometry import BlockFace, Face, Heading, feet_block
 from rsg.motor.primitives.blocks import CellState
 from rsg.motor.sense import Snapshot
+from rsg.skills.survival.base import DEADLY
 
 from .arrival import HITBOX_TAG, ensure_hitboxes, note_hitbox_tags, press_hitboxes_once
 from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
@@ -365,7 +366,7 @@ async def return_to_watch(run: EndgameRun, *, max_legs: int = 12) -> bool:
         r = run.keep(await run.m.move.walk_to(Vec3(tx, pos.y, tz), 1.0, allow_jump=jump_ok))
         if r.ok:
             continue
-        if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+        if r.reason in DEADLY:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         await step_out_of_breath(run)
         await run.mc.wait(20)

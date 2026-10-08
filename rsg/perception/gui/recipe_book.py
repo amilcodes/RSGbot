@@ -18,7 +18,7 @@ import numpy as np
 
 from rsg.core.observation import ScreenRect, ScreenType
 
-from ..hud.context import FrameGeometry, HudGuiContext
+from ..hud.context import HudFrame, HudGuiContext
 from ..hud.icons import ICON, IconMatch
 from ..hud.layout import SpriteRef
 from ..hud.sprites import Interval, sample_area, sample_centres, sample_native, score
@@ -67,7 +67,7 @@ class RecipeBookReader:
     def available(self) -> bool:
         return self.panel is not None and all(f[3] is not None for f in self.frames)
 
-    def panel_score(self, g: FrameGeometry) -> float:
+    def panel_score(self, g: HudFrame) -> float:
         assert self.panel is not None
         rb = self.ctx.gui.recipe_book
         bx, by = self.ctx.gui.recipe_book_origin(g.sw, g.sh)
@@ -83,7 +83,7 @@ class RecipeBookReader:
         mask[rb.next_page[1] - 2 :, :] = False
         return score(obs, iv, float(self.ctx.gui.style.tolerance), mask).agree
 
-    def read(self, g: FrameGeometry, screen: ScreenType) -> RecipeBookRead:
+    def read(self, g: HudFrame, screen: ScreenType) -> RecipeBookRead:
         if not self.available:
             return RecipeBookRead(None, 0.0, detail="recipe book sprites unavailable")
         rb = self.ctx.gui.recipe_book
@@ -122,7 +122,7 @@ class RecipeBookReader:
         widgets["recipe_book.search"] = g.rect(bx + sx, by + sy, sw_, sh_)
         return RecipeBookRead(True, sc, tuple(buttons), page, widgets)
 
-    def _button(self, g: FrameGeometry, k: int, x: int, y: int) -> RecipeButton | None:
+    def _button(self, g: HudFrame, k: int, x: int, y: int) -> RecipeButton | None:
         """One result button (cached by appearance: the book redraws the same pixels every frame)."""
         n = self.ctx.gui.recipe_book.button
         s = g.scale
@@ -137,7 +137,7 @@ class RecipeBookReader:
             self._cache.popitem(last=False)
         return out
 
-    def _button_uncached(self, g: FrameGeometry, k: int, x: int, y: int) -> RecipeButton | None:
+    def _button_uncached(self, g: HudFrame, k: int, x: int, y: int) -> RecipeButton | None:
         rb = self.ctx.gui.recipe_book
         n = rb.button
         obs = sample_centres(g.pixels, x, y, n, n, g.scale)
@@ -170,7 +170,7 @@ class RecipeBookReader:
                 break
         return RecipeButton(k, match.item if match.state == "item" else None, match.variant, craftable, multiple, rect, match)
 
-    def _page(self, g: FrameGeometry, bx: int, by: int) -> tuple[int, int] | None:
+    def _page(self, g: HudFrame, bx: int, by: int) -> tuple[int, int] | None:
         rb = self.ctx.gui.recipe_book
         cx, ty = rb.page_text
         line = self.ctx.reader.read_line(g.pixels, (bx + cx - 20) * g.scale, (by + ty) * g.scale, g.scale, n_cols=40, ink=InkSpec(mode=InkMode.MIN, threshold=200), charset=DIGITS + "/", exact_start=False, approximate=False)

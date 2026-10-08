@@ -12,112 +12,88 @@
 Every decision passes ``rsg.core.arbiter.validate_decision``; invalid answers are counted;
 ``Layer.ARBITER`` latency is recorded and ``ArbiterDecided`` is published. A Jev-style model
 never sits at the motor base. ``build_arbiter`` is the runner's factory (core.registry.ARBITER_FACTORY).
+
+The names below are exported lazily (PEP 562): importing ``rsg.arbiter.coded`` or ``rsg.arbiter.base``
+(as the Commander does) no longer loads the LLM picker, its HTTP wire client and the text-state renderer.
 """
 
-from .base import (
-    MOTOR_BASE_NAMESPACES,
-    ArbiterInvalidAnswer,
-    ArbiterStats,
-    ArbiterUnavailable,
-    BaseArbiter,
-    CallBuilder,
-    CallPolicy,
-    FailureCooldown,
-    RecentChoice,
-    fresh_directive,
-)
-from .catalog import HEALING_OR_SHELTER_SKILLS, healing_or_shelter_skills
-from .coded import COMBAT_TAGS, DEFAULT_SAFETY_RULES, CodedScheduler, CodedSchedulerConfig, CodedTier, SafetyRule, Screened
-from .decision_model import DecisionModelArbiter, DecisionModelConfig
-from .factory import arbiter_availability, arbiter_kind, build_arbiter, is_llm_kind
-from .jev import JevArbiter, jev_availability
-from .llm_arbiter import (
-    Cadence,
-    ConsultOutcome,
-    LlmArbiter,
-    LlmArbiterConfig,
-    LlmArbiterDecision,
-    llm_arbiter_availability,
-    parse_answer,
-    register_llm_provider,
-    resolve_llm_client,
-    unregister_llm_provider,
-)
-from .openjev import OpenJevArbiter, openjev_availability
-from .random_arbiter import RandomArbiter, seed_from_run_id
-from .text_state import QUESTION_INSTRUCTIONS, RULES_TEXT, TextState, TextStateConfig, TextStateRenderer
-from .wire import (
-    ChoiceAnswer,
-    ChoiceQuestion,
-    DecisionClient,
-    DecisionResult,
-    DecisionTransportError,
-    InvalidChoice,
-    MalformedResponse,
-    WireDialect,
-    build_request_body,
-    detect_dialect,
-    parse_choice_answer,
-    resolve_endpoint,
-)
+from __future__ import annotations
 
-__all__ = [
-    "COMBAT_TAGS",
-    "DEFAULT_SAFETY_RULES",
-    "HEALING_OR_SHELTER_SKILLS",
-    "MOTOR_BASE_NAMESPACES",
-    "QUESTION_INSTRUCTIONS",
-    "RULES_TEXT",
-    "ArbiterInvalidAnswer",
-    "ArbiterStats",
-    "ArbiterUnavailable",
-    "BaseArbiter",
-    "CallBuilder",
-    "CallPolicy",
-    "Cadence",
-    "ConsultOutcome",
-    "ChoiceAnswer",
-    "ChoiceQuestion",
-    "CodedScheduler",
-    "CodedSchedulerConfig",
-    "CodedTier",
-    "DecisionClient",
-    "DecisionModelArbiter",
-    "DecisionModelConfig",
-    "DecisionResult",
-    "DecisionTransportError",
-    "FailureCooldown",
-    "InvalidChoice",
-    "JevArbiter",
-    "LlmArbiter",
-    "LlmArbiterConfig",
-    "LlmArbiterDecision",
-    "MalformedResponse",
-    "OpenJevArbiter",
-    "RandomArbiter",
-    "RecentChoice",
-    "SafetyRule",
-    "Screened",
-    "TextState",
-    "TextStateConfig",
-    "TextStateRenderer",
-    "WireDialect",
-    "arbiter_availability",
-    "arbiter_kind",
-    "build_arbiter",
-    "build_request_body",
-    "detect_dialect",
-    "fresh_directive",
-    "healing_or_shelter_skills",
-    "is_llm_kind",
-    "jev_availability",
-    "llm_arbiter_availability",
-    "openjev_availability",
-    "parse_answer",
-    "parse_choice_answer",
-    "register_llm_provider",
-    "resolve_endpoint",
-    "resolve_llm_client",
-    "seed_from_run_id",
-    "unregister_llm_provider",
-]
+import importlib
+from typing import Any
+
+_EXPORTS: dict[str, str] = {
+    "COMBAT_TAGS": "coded",
+    "DEFAULT_SAFETY_RULES": "coded",
+    "HEALING_OR_SHELTER_SKILLS": "catalog",
+    "MOTOR_BASE_NAMESPACES": "base",
+    "QUESTION_INSTRUCTIONS": "text_state",
+    "RULES_TEXT": "text_state",
+    "ArbiterInvalidAnswer": "base",
+    "ArbiterStats": "base",
+    "ArbiterUnavailable": "base",
+    "BaseArbiter": "base",
+    "CallBuilder": "base",
+    "CallPolicy": "base",
+    "Cadence": "llm_arbiter",
+    "ConsultOutcome": "llm_arbiter",
+    "ChoiceAnswer": "wire",
+    "ChoiceQuestion": "wire",
+    "CodedScheduler": "coded",
+    "CodedSchedulerConfig": "coded",
+    "CodedTier": "coded",
+    "DecisionClient": "wire",
+    "DecisionModelArbiter": "decision_model",
+    "DecisionModelConfig": "decision_model",
+    "DecisionResult": "wire",
+    "DecisionTransportError": "wire",
+    "FailureCooldown": "base",
+    "InvalidChoice": "wire",
+    "JevArbiter": "jev",
+    "LlmArbiter": "llm_arbiter",
+    "LlmArbiterConfig": "llm_arbiter",
+    "LlmArbiterDecision": "llm_arbiter",
+    "MalformedResponse": "wire",
+    "OpenJevArbiter": "openjev",
+    "RandomArbiter": "random_arbiter",
+    "RecentChoice": "base",
+    "SafetyRule": "coded",
+    "Screened": "coded",
+    "TextState": "text_state",
+    "TextStateConfig": "text_state",
+    "TextStateRenderer": "text_state",
+    "WireDialect": "wire",
+    "arbiter_availability": "factory",
+    "arbiter_kind": "factory",
+    "build_arbiter": "factory",
+    "build_request_body": "wire",
+    "detect_dialect": "wire",
+    "fresh_directive": "base",
+    "healing_or_shelter_skills": "catalog",
+    "is_llm_kind": "factory",
+    "jev_availability": "jev",
+    "llm_arbiter_availability": "llm_arbiter",
+    "openjev_availability": "openjev",
+    "parse_answer": "llm_arbiter",
+    "parse_choice_answer": "wire",
+    "register_llm_provider": "llm_arbiter",
+    "resolve_endpoint": "wire",
+    "resolve_llm_client": "llm_arbiter",
+    "seed_from_run_id": "random_arbiter",
+    "unregister_llm_provider": "llm_arbiter",
+}
+
+__all__ = sorted(_EXPORTS)
+
+
+def __getattr__(name: str) -> Any:
+    mod = _EXPORTS.get(name)
+    if mod is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(importlib.import_module(f"{__name__}.{mod}"), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))

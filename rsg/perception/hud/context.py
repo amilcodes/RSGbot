@@ -42,8 +42,12 @@ from .textures import TextureSource
 
 
 @dataclass(frozen=True)
-class FrameGeometry:
-    """The game image inside a captured frame and its GUI scaling."""
+class HudFrame:
+    """The game image inside a captured frame (its pixels) and its GUI scaling.
+
+    Named apart from :class:`rsg.perception.overlay.geometry.FrameGeometry` (where the game image
+    sits: origin, size, scale) and :class:`rsg.commander.compile.FrameGeometry` (the frame the model
+    saw: size, facing, FOV, marks); this one carries the pixels the HUD / GUI readers sample."""
 
     pixels: np.ndarray  # BGR view of the game image
     scale: int
@@ -56,6 +60,9 @@ class FrameGeometry:
         ox, oy = self.origin_px
         return ScreenRect(x=ox + x * self.scale, y=oy + y * self.scale, w=w * self.scale, h=h * self.scale)
 
+
+FrameGeometry = HudFrame
+"""Old name of :class:`HudFrame`, kept for one wave (cleanup A2-3); removed in wave B."""
 
 
 class HudGuiContext:
@@ -141,7 +148,7 @@ class HudGuiContext:
     def gui(self) -> GuiLayout:
         return self.hud_gui.gui
 
-    def geometry(self, frame: Frame | np.ndarray, *, scale: int | None = None) -> FrameGeometry:
+    def geometry(self, frame: Frame | np.ndarray, *, scale: int | None = None) -> HudFrame:
         """The game image and its GUI scale.
 
         Origin, size and scale are the frame's shared geometry decision
@@ -159,7 +166,7 @@ class HudGuiContext:
         if scale is None:
             scale = og.scale
         sw, sh = scaled_size(w, h, scale)
-        return FrameGeometry(px, scale, sw, sh, (og.x, og.y))
+        return HudFrame(px, scale, sw, sh, (og.x, og.y))
 
     def _validate_hotbar(self, view: FrameView, geo: OverlayGeometry) -> bool:
         """The hotbar sprite verifies at ``geo`` (plain, or through a menu's dim)."""

@@ -68,8 +68,11 @@ class IdentifiedButton:
     value: str | None = None  # the value part of a "Name: value" label
 
 
-def gui_grid(pixels: np.ndarray, scale: int) -> np.ndarray:
-    """uint8 (sh, sw, 3) BGR view of the centre pixel of every GUI unit (strided, no copy)."""
+def gui_grid_view(pixels: np.ndarray, scale: int) -> np.ndarray:
+    """uint8 (sh, sw, 3) BGR view of the centre pixel of every GUI unit (strided, no copy).
+
+    A cheaper contract than :func:`rsg.perception.fast.gui_grid` (no copy, no resample, no partial
+    last row / column): for the GUI classifiers, which only read whole widgets."""
     off = scale // 2
     return pixels[off::scale, off::scale]
 
@@ -82,7 +85,7 @@ class ButtonFinder:
     def find(self, pixels: np.ndarray, scale: int, *, region: tuple[int, int, int, int] | None = None) -> list[ButtonRead]:
         """Every outlined button rectangle (optionally inside ``region`` = x, y, w, h in GUI units),
         top to bottom, left to right. Hovered buttons (white outline) carry ``hovered=True``."""
-        g = gui_grid(pixels, scale)
+        g = gui_grid_view(pixels, scale)
         c0, c1, c2 = g[..., 0], g[..., 1], g[..., 2]
         hi = np.maximum(np.maximum(c0, c1), c2)
         lo = np.minimum(np.minimum(c0, c1), c2)

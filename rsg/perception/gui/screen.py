@@ -29,7 +29,7 @@ import numpy as np
 from rsg.core.items import SlotReading
 from rsg.core.observation import Frame, GameText, ScreenRect, ScreenState, ScreenType
 
-from ..hud.context import FrameGeometry, HudGuiContext
+from ..hud.context import HudFrame, HudGuiContext
 from .classifier import Classification, FrameButton, ScreenClassifier
 from .containers import ContainerRead, recipe_toggle_rect, slot_rects
 from .recipe_book import RecipeBookRead, RecipeBookReader
@@ -44,7 +44,7 @@ RECIPE_BOOK_SCREENS = frozenset({ScreenType.INVENTORY, ScreenType.CRAFTING_TABLE
 
 @dataclass(frozen=True)
 class ScreenParse:
-    geometry: FrameGeometry
+    geometry: HudFrame
     classification: Classification
     container: ContainerRead | None = None
     recipe_book: RecipeBookRead | None = None

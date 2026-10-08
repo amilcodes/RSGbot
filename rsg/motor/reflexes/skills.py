@@ -48,6 +48,9 @@ from rsg.core.errors import NotConfigured
 
 from ..context import F3, HUD, MotorAbort, MotorContext, fail, run_primitive
 from ..geometry import BlockFace, Face, Heading, feet_block
+# detection geometry lives in rsg.motor.geometry (cleanup A2-6); these names stay importable from here
+# for one wave, removed in wave B
+from ..geometry import bearing_of, cell_gap, estimate_position, horizontal_gap, nearest  # noqa: F401
 from ..primitives import items
 from ..primitives.aim import look_to
 from ..primitives.blocks import guard_use_target, lava_near, place_on
@@ -96,21 +99,6 @@ def _is_threat(d: Detection) -> bool:
     if any(d.cls.startswith(p) for p in HOSTILE_PREFIXES):
         return True
     return any(d.cls.startswith(p) for p in AGGRO_PREFIXES) and "aggro" in d.tags
-
-
-def nearest(dets: list[Detection]) -> Detection | None:
-    with_d = [d for d in dets if d.distance_est is not None]
-    if with_d:
-        return min(with_d, key=lambda d: d.distance_est)  # type: ignore[arg-type,return-value]
-    return dets[0] if dets else None
-
-
-def bearing_of(snap: Snapshot, d: Detection) -> float | None:
-    if d.world_yaw is not None:
-        return d.world_yaw
-    if d.yaw_offset_deg is not None and snap.facing is not None:
-        return wrap_degrees(snap.facing.yaw + d.yaw_offset_deg)
-    return None
 
 
 def away_from_subtitle(snap: Snapshot, direction: SubtitleDirection) -> float | None:
@@ -189,32 +177,6 @@ async def retreat(mc: MotorContext, away_yaw: float, ticks: int, *, until: Calla
             raise fail("core.death", "died while retreating")
         pos = s.position
     return s, math.hypot(pos.x - start.x, pos.z - start.z)
-
-
-def estimate_position(mc: MotorContext, snap: Snapshot, d: Detection) -> Vec3 | None:
-    """World position of a detection from the eye, its bearing, pitch offset and distance."""
-    pos, f = snap.position, snap.facing
-    if pos is None or f is None or d.distance_est is None:
-        return None
-    yaw = bearing_of(snap, d)
-    if yaw is None:
-        return None
-    pitch = f.pitch + (d.pitch_offset_deg or 0.0)
-    eye = mc.eye(pos)
-    dv = Facing(yaw, pitch).direction()
-    return Vec3(eye.x + dv.x * d.distance_est, eye.y + dv.y * d.distance_est, eye.z + dv.z * d.distance_est)
-
-
-def horizontal_gap(feet: Vec3, point: Vec3) -> float:
-    return math.hypot(point.x - feet.x, point.z - feet.z)
-
-
-def cell_gap(feet: Vec3, point: Vec3) -> float:
-    """Horizontal gap from the feet to the block cell containing ``point``."""
-    cx, cz = math.floor(point.x), math.floor(point.z)
-    gx = max(cx - feet.x, 0.0, feet.x - (cx + 1))
-    gz = max(cz - feet.z, 0.0, feet.z - (cz + 1))
-    return math.hypot(gx, gz)
 
 
 async def retreat_from(mc: MotorContext, points: list[Vec3], min_gap: float, ticks: int, *, gap: Callable[[Vec3, Vec3], float] = horizontal_gap) -> tuple[Snapshot, float]:

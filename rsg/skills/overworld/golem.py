@@ -44,11 +44,11 @@ from rsg.core.units import BlockPos, Dimension, Facing, Vec3
 from rsg.motor.context import F3
 from rsg.motor.geometry import feet_block
 from rsg.motor.primitives.blocks import CellProbe, CellState, probe_cell
-from rsg.skills.survival.base import SkillFailure
+from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 from rsg.skills.survival.builder import Builder
 
 from .base import FieldRun, FieldSkill, field_spec
-from .common import DEATHLY, collect, count_of, held_any, sweep_checked, weapon
+from .common import collect, count_of, held_any, sweep_checked, weapon
 from .events import PillarBuilt, PillarLeft
 
 GOLEM = "entity.minecraft.iron_golem"
@@ -208,7 +208,7 @@ async def _golem_pillar(run: FieldRun, p: GolemPillarParams) -> Outcome:
             goal = Vec3(feet.x + (gpos.x - feet.x) * k, feet.y, feet.z + (gpos.z - feet.z) * k)
             r = await run.m.move.walk_to(goal, 0.5)
             run.keep(r)
-            if not r.ok and r.reason in DEATHLY:
+            if not r.ok and r.reason in DEADLY_OR_BLIND:
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
     item = await held_any(run, run.cfg.building_blocks)
     if item is None:
@@ -262,7 +262,7 @@ async def place_step(run: FieldRun, base: BlockPos, away_from: Vec3 | None) -> B
             if b.solid(c) is True:
                 return c
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             continue
     run.note("no step beside the pillar base")
@@ -380,7 +380,7 @@ async def climb_down(run: FieldRun, height: int) -> None:
                 r2 = await run.m.move.walk_to(o2, 0.4, sneak=False, allow_jump=False)
                 run.keep(r2)
             return
-        if r.reason in DEATHLY:
+        if r.reason in DEADLY_OR_BLIND:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
     raise SkillFailure("motor.blocked", "could not step off the pillar", partial=bool(run.evidence))
 

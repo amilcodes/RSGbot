@@ -15,7 +15,7 @@ from rsg.core.ledger import CoordEntry, CoordKind
 from rsg.core.observation import Detection, ObsChannel
 from rsg.core.units import Dimension, Vec3
 from rsg.motor.context import F3, HUD
-from rsg.motor.reflexes.skills import estimate_position
+from rsg.motor.geometry import estimate_position
 from rsg.motor.sense import Snapshot
 from rsg.skills.survival.common import read_inventory
 

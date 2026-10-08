@@ -45,10 +45,11 @@ from rsg.core.ruleset import Difficulty
 from rsg.core.skill import RiskClass
 from rsg.core.units import Dimension, Facing, Vec3, seconds_to_ticks, wrap_degrees
 from rsg.motor.context import F3, HUD
-from rsg.motor.reflexes.skills import CREEPER, CREEPER_HISS, bearing_of, nearest
+from rsg.motor.geometry import bearing_of, nearest
+from rsg.motor.reflexes.skills import CREEPER, CREEPER_HISS
 from rsg.motor.sense import Snapshot
 
-from .base import SkillFailure, SurvivalRun, SurvivalSkill, make_spec
+from .base import DEADLY, SkillFailure, SurvivalRun, SurvivalSkill, make_spec
 from .builder import Builder
 from .checksix import ThreatCue, check_six
 from .combat import FightState, ShieldStance, cooldown_ready, has_shield, hurt_seen, kill_seen, release_keys, select_axe, strike
@@ -354,7 +355,7 @@ async def _fight(run: SurvivalRun, p: FightParams) -> Outcome:
                         step = min(2.0, d - reach)
                         goal = Vec3(pos.x - math.sin(y) * step, pos.y, pos.z + math.cos(y) * step)
                         r = await run.m.move.walk_to(goal, 0.5, max_ticks=20)
-                        if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+                        if r.reason in DEADLY:
                             raise SkillFailure.from_motor(r, partial=True)
                     await stance.raise_(face)
                     await run.mc.wait(4)

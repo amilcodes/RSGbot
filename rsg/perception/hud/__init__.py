@@ -34,7 +34,8 @@ _EXPORTS: dict[str, str] = {
     "fit_block_projection": "calibration",
     "BlockModel": "blocks",
     "render_block_gui": "blocks",
-    "FrameGeometry": "context",
+    "FrameGeometry": "context",  # one-wave alias of HudFrame (cleanup A2-3); removed in wave B
+    "HudFrame": "context",
     "HudGuiContext": "context",
     "BlockProjection": "icons",
     "IconKind": "icons",

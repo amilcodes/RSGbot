@@ -26,10 +26,10 @@ from rsg.core.skill import RiskClass
 from rsg.core.units import BlockPos, Vec3
 from rsg.motor import MotorResult
 from rsg.motor.geometry import Heading, feet_block
-from rsg.skills.survival.base import SkillFailure
+from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 
 from .base import FieldRun, FieldSkill, field_spec
-from .common import DEATHLY, best_tool, break_block, collect, count_of, look_for_block
+from .common import best_tool, break_block, collect, count_of, look_for_block
 from .events import DescentDone
 
 FALLBACK_ID = "ow.staircase_y40_50"
@@ -129,7 +129,7 @@ async def mine_ores_in_view(run: FieldRun, *, max_blocks: int = 6) -> dict[str, 
         before = await count_of(run, drop) or 0
         r = await break_block(run, cell, bid)
         if not r.ok:
-            if r.reason in DEATHLY or r.reason == "motor.lava_exposed":
+            if r.reason in DEADLY_OR_BLIND or r.reason == "motor.lava_exposed":
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
             continue
         await collect(run, Vec3(cell.x + 0.5, float(cell.y), cell.z + 0.5), wanted=[drop], radius=3.0)
@@ -165,7 +165,7 @@ async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
                 ores[k] = ores.get(k, 0) + v
         if r.ok:
             continue
-        if r.reason in DEATHLY:
+        if r.reason in DEADLY_OR_BLIND:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         if r.reason == "motor.target_reached_partial":
             continue
@@ -189,7 +189,7 @@ async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
                 for k, v in (await mine_ores_in_view(run)).items():
                     ores[k] = ores.get(k, 0) + v
             if not r.ok:
-                if r.reason in DEATHLY:
+                if r.reason in DEADLY_OR_BLIND:
                     raise SkillFailure.from_motor(r, partial=bool(run.evidence))
                 run.note(f"strip mine stopped ({r.reason})")
                 break

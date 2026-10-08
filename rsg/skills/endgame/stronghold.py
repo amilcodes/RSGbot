@@ -50,6 +50,7 @@ from rsg.motor.context import F3
 from rsg.motor.geometry import feet_block, hit_face
 from rsg.motor.primitives.aim import pie_slice
 from rsg.motor.sense import Snapshot
+from rsg.skills.survival.base import DEADLY
 
 from .base import EndgameRun, EndgameSkill, SkillFailure, endgame_spec
 from .combat import clear_silverfish
@@ -301,7 +302,7 @@ async def scan_room(run: EndgameRun, *, pitch: float | None = None, step_deg: fl
 async def walk(run: EndgameRun, x: float, z: float, tol: float = 0.6) -> bool:
     s, pos = await position(run)
     r = run.keep(await run.m.move.walk_to(Vec3(x, pos.y, z), tol))
-    if not r.ok and r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+    if not r.ok and r.reason in DEADLY:
         raise SkillFailure.from_motor(r, partial=bool(run.evidence))
     return r.ok
 

@@ -25,14 +25,14 @@ from rsg.core.provenance import Provenance
 from rsg.core.skill import RiskClass
 from rsg.core.units import BlockPos, ChunkPos, Dimension, Vec3, chunk_coord
 from rsg.motor.context import F3, HUD
-from rsg.motor.geometry import feet_block
+from rsg.motor.geometry import estimate_position, feet_block
 from rsg.motor.primitives.blocks import CellState
 from rsg.motor import run_primitive
-from rsg.motor.reflexes.skills import breath_avoidance, estimate_position
-from rsg.skills.survival.base import SkillFailure
+from rsg.motor.reflexes.skills import breath_avoidance
+from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 
 from .base import FieldRun, FieldSkill, field_spec
-from .common import DEATHLY, approach, break_block, can_target, count_of, look_for_block, loot_chest, search_blocks, walk_through
+from .common import approach, break_block, can_target, count_of, look_for_block, loot_chest, search_blocks, walk_through
 from .events import StructureLooted
 from .signals import nearest_record
 from .village import find_structure
@@ -121,14 +121,14 @@ async def _loot_shipwreck(run: FieldRun, p: LootShipwreckParams) -> Outcome:
             try:
                 await walk_through(run, Vec3(center.x, center.y, center.z), tol=1.0, max_breaks=8)
             except SkillFailure as f:
-                if f.reason in DEATHLY:
+                if f.reason in DEADLY_OR_BLIND:
                     raise
                 run.note(f"into the hull: {f.reason}")
         elif spot is not None:
             try:
                 await approach(run, spot, tol=2.0)
             except SkillFailure as f:
-                if f.reason in DEATHLY:
+                if f.reason in DEADLY_OR_BLIND:
                     raise
                 continue
         for cell in await look_for_block(run, [CHEST], near=center, radius=14.0, pitches=(20.0, 45.0, 0.0)):
@@ -141,7 +141,7 @@ async def _loot_shipwreck(run: FieldRun, p: LootShipwreckParams) -> Outcome:
             try:
                 got = await loot_chest(run, cell, run.ocfg.wanted_loot)
             except SkillFailure as f:
-                if f.reason in DEATHLY:
+                if f.reason in DEADLY_OR_BLIND:
                     raise
                 run.note(f"chest {cell.x},{cell.y},{cell.z}: {f.reason}")
                 continue
@@ -267,7 +267,7 @@ async def dig_for_chest(run: FieldRun, tx: int, tz: int, surface_y: int) -> Bloc
         try:
             await walk_through(run, Vec3(s1.x + 0.5, float(s1.y), s1.z + 0.5), tol=0.3)
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             continue
         found = await _dig_column(run, tx, tz, surface_y, surface_y - max_depth)
@@ -278,7 +278,7 @@ async def dig_for_chest(run: FieldRun, tx: int, tz: int, surface_y: int) -> Bloc
         try:
             await walk_through(run, Vec3(s2.x + 0.5, float(s2.y), s2.z + 0.5), tol=0.3)
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             continue
         for y in range(surface_y, max(surface_y - 2, surface_y - max_depth) - 1, -1):
@@ -375,7 +375,7 @@ async def _ruined_portal(run: FieldRun, p: RuinedPortalParams) -> Outcome:
         try:
             got = await loot_chest(run, cell, run.ocfg.wanted_loot)
         except SkillFailure as f:
-            if f.reason in DEATHLY:
+            if f.reason in DEADLY_OR_BLIND:
                 raise
             run.note(f"chest {cell.x},{cell.y},{cell.z}: {f.reason}")
             continue

@@ -25,8 +25,8 @@ from rsg.core.skill import RiskClass
 from rsg.core.units import Dimension, Facing, Vec3, wrap_degrees
 from rsg.core.version import TICKS_PER_SECOND
 from rsg.motor.context import F3, HUD
-from rsg.motor.reflexes.skills import estimate_position
-from rsg.skills.survival.base import SkillFailure
+from rsg.motor.geometry import estimate_position
+from rsg.skills.survival.base import DEADLY, SkillFailure
 
 from .base import FieldRun, FieldSkill, field_spec
 from .common import held_any
@@ -153,7 +153,7 @@ async def _survey(run: FieldRun, p: SurveyParams) -> Outcome:
                 out = Vec3(feet.x - math.sin(math.radians(f)) * 1.4, feet.y, feet.z + math.cos(math.radians(f)) * 1.4)
                 r2 = await run.m.move.walk_to(out, 0.5, sneak=False, allow_jump=False)
                 run.keep(r2)
-                if not r2.ok and r2.reason in ("core.death", "motor.took_damage", "motor.fell"):
+                if not r2.ok and r2.reason in DEADLY:
                     raise SkillFailure.from_motor(r2, partial=bool(run.evidence))
             else:
                 run.note(f"no survey pillar ({r.reason})")

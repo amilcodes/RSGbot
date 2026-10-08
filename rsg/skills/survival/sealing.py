@@ -36,7 +36,7 @@ from rsg.core.units import BlockPos, Dimension, Vec3, seconds_to_ticks
 from rsg.motor.context import F3, HUD
 from rsg.motor.sense import Snapshot
 
-from .base import SkillFailure, SurvivalRun, SurvivalSkill, make_spec
+from .base import DEADLY, DEADLY_OR_BLIND, SkillFailure, SurvivalRun, SurvivalSkill, make_spec
 from .beds import BedResult, bed_site_at, click_and_sleep, held_bed, pick_up_bed, use_bed
 from .builder import Builder, center
 from .common import hostiles_in_box, travel_to
@@ -50,7 +50,7 @@ NAME_REINFORCE = "survival.reinforce_shelter"
 NAME_SEAL_AND_EAT = "survival.seal_and_eat"
 NAME_SLEEP_OR_SEAL = "survival.sleep_or_seal_in"
 DETECTIONS = ObsChannel.DETECTIONS
-FATAL_REASONS = frozenset({"core.death", "motor.took_damage", "motor.fell", "motor.f3_unreadable", "survival.perception_unknown"})
+FATAL_REASONS = DEADLY_OR_BLIND | {"survival.perception_unknown"}
 """Failures of the bed attempt that end the skill instead of falling back to sealing in."""
 
 
@@ -291,7 +291,7 @@ async def _settle_bed(run: SurvivalRun, b: Builder, res: BedResult, *, stand: Bl
     if broken and stand is not None:
         # back to the cell the bed was planned from (its terrain was the one checked), best effort
         r = run.keep(await run.m.move.walk_to(Vec3(stand.x + 0.5, float(stand.y), stand.z + 0.5), 0.3))
-        if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+        if r.reason in DEADLY:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
     if not broken:
         run.data["bed_left_placed"] = res.respawn_set
@@ -329,7 +329,7 @@ async def _seal_beside(run: SurvivalRun, b: Builder, keep: tuple[BlockPos, ...])
             raise
         run.note(f"shelter at {spot} failed ({f.reason}): building round the bed at {origin}")
     r = run.keep(await run.m.move.walk_to(Vec3(origin.x + 0.5, float(origin.y), origin.z + 0.5), 0.3))
-    if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+    if r.reason in DEADLY:
         raise SkillFailure.from_motor(r, partial=bool(run.evidence))
     return await build_box_shelter(run, builder=builder(), keep=keep)
 
@@ -368,7 +368,7 @@ async def _step_clear_of(run: SurvivalRun, cells: tuple[BlockPos, ...], *, avoid
                 if cell in avoid or not clear_of(cell, need):
                     continue
                 r = run.keep(await run.m.move.walk_to(Vec3(cell.x + 0.5, pos.y, cell.z + 0.5), 0.3))
-                if r.reason in ("core.death", "motor.took_damage", "motor.fell"):
+                if r.reason in DEADLY:
                     raise SkillFailure.from_motor(r, partial=bool(run.evidence))
                 s2 = await run.snap(F3)
                 if s2.position is not None and s2.position.block() not in avoid and clear_of(s2.position.block(), half + 1):
