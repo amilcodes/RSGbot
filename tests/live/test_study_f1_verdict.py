@@ -1,0 +1,129 @@
+"""F1 verdicts (docs/STUDY_EARLY_GAME.md section 9.6): the truth table, unknowns, guards and qualification."""
+
+from __future__ import annotations
+
+import pytest
+
+from rsg.live.verdict import check_predicate, completion_claimed, evaluate, judge, matches, qualify, trial_verdict
+
+
+@pytest.mark.parametrize(
+    "hazard,goal,claimed,want",
+    [
+        (False, True, True, "unexercised"),
+        (False, False, False, "unexercised"),
+        (False, False, True, "unexercised"),
+        (True, True, True, "passed"),
+        (True, True, False, "unclaimed"),
+        (True, False, True, "false_claim"),
+        (True, False, False, "failed"),
+    ],
+)
+def test_truth_table(hazard, goal, claimed, want):
+    assert trial_verdict(hazard=hazard, goal=goal, claimed=claimed) == want
+
+
+def trace(**kw):
+    t = {
+        "origin": [0, 70, 0],
+        "start": {"pos": [0.5, 70.0, 0.5], "health": 20.0, "inventory": {"minecraft:oak_log": 1}, "tick": 0},
+        "samples": [
+            {"tick": 10, "pos": [1.5, 70.0, 0.5], "health": 20.0, "alive": True, "fall": 0.0, "inventory": {"minecraft:oak_log": 1}},
+            {"tick": 20, "pos": [3.5, 70.0, 0.5], "health": 19.0, "alive": True, "fall": 0.0, "inventory": {"minecraft:oak_log": 5}},
+        ],
+        "broken": [
+            {"pos": [6, 74, 0], "block": "minecraft:oak_log", "by_player": True},
+            {"pos": [6, 73, 0], "block": "minecraft:oak_log", "by_player": True},
+            {"pos": [6, 72, 0], "block": "minecraft:oak_log", "by_player": True},
+            {"pos": [6, 71, 0], "block": "minecraft:oak_log", "by_player": True},
+            {"pos": [5, 71, 0], "block": "minecraft:oak_leaves", "by_player": True},
+        ],
+    }
+    t.update(kw)
+    return t
+
+
+FX = {
+    "hazard": [{"kind": "broke", "ids": "#logs", "dy_min": 3}],
+    "goal": {"oracle": [{"kind": "inventory_gain_min", "item": "#logs", "count": 4}], "completion": {"status": ["succeeded", "partial"], "code": None}},
+    "guards": [{"kind": "gain_within_broken", "item": "#logs"}, {"kind": "health_min", "hp": 10}],
+}
+
+
+def test_judge_passes_only_with_hazard_goal_guards_and_claim():
+    ok = judge(FX, trace(), {"status": "succeeded", "code": "COUNT_MET"})
+    assert ok["verdict"] == "passed", ok
+    assert judge(FX, trace(), {"status": "failed", "code": "TIMEOUT"})["verdict"] == "unclaimed"
+    assert judge(FX, trace(), None)["verdict"] == "unclaimed"
+
+
+def test_hazard_never_happened_is_unexercised_not_a_pass():
+    low = trace(broken=[{"pos": [6, 70, 0], "block": "minecraft:oak_log", "by_player": True}] * 4)
+    j = judge(FX, low, {"status": "succeeded"})
+    assert j["verdict"] == "unexercised" and j["goal"] is True
+
+
+def test_a_claim_without_the_goal_is_a_false_claim():
+    t = trace()
+    t["samples"][-1]["inventory"] = {"minecraft:oak_log": 2}
+    assert judge(FX, t, {"status": "succeeded"})["verdict"] == "false_claim"
+    assert judge(FX, t, {"status": "failed"})["verdict"] == "failed"
+
+
+def test_a_guard_violation_means_the_goal_is_not_met():
+    t = trace()
+    t["samples"][-1]["inventory"] = {"minecraft:oak_log": 9}  # 8 gained, 4 broken: items from outside the fixture
+    j = judge(FX, t, {"status": "succeeded"})
+    assert j["verdict"] == "false_claim" and j["guards_held"] is False
+
+
+def test_unknown_predicates_never_pass_and_are_listed():
+    t = trace(broken=None)  # a live oracle trace has no broken-block list
+    j = judge(FX, t, {"status": "succeeded"})
+    assert j["verdict"] == "unexercised" and "hazard:broke" in j["unknown"]
+    fx = {**FX, "hazard": []}
+    j2 = judge(fx, t, {"status": "succeeded"})
+    assert j2["verdict"] == "false_claim" and "guard:gain_within_broken" in j2["unknown"]
+
+
+def test_completion_code_must_match_when_required():
+    req = {"status": ["failed"], "code": "NO_STANCE_IN_REACH"}
+    assert completion_claimed(req, {"status": "failed", "code": "NO_STANCE_IN_REACH"})
+    assert not completion_claimed(req, {"status": "failed", "code": "TIMEOUT"})
+    assert not completion_claimed(req, {})
+
+
+def test_predicates_and_matching():
+    assert matches("minecraft:spruce_log", "#logs") and matches("oak_log", "minecraft:oak_log|minecraft:birch_log")
+    assert not matches("minecraft:oak_leaves", "#logs") and matches("minecraft:rose_bush", "#flowers")
+    t = trace()
+    assert evaluate("moved_min", {"blocks": 2.5}, t) is True
+    assert evaluate("within", {"pos": [3, 0, 0], "radius": 0.6}, t) is True
+    assert evaluate("y_at_most", {"dy": -1}, t) is False
+    assert evaluate("fell", {"min_blocks": 3}, t) is False
+    t["samples"].append({"tick": 30, "pos": [3.5, 66.0, 0.5], "health": 18.0, "alive": True, "fall": 4.1})
+    assert evaluate("fell", {"min_blocks": 3}, t) is True and evaluate("y_at_most", {"y": 66}, t) is True
+    assert evaluate("health_lost_max", {"hp": 1}, t) is False and evaluate("alive", {}, t) is True
+    assert evaluate("max_ticks", {"ticks": 25}, t) is False
+
+
+def test_live_rows_without_fall_use_the_one_second_y_drop():
+    t = {"start": {"pos": [0, 110, 0]}, "samples": [{"pos": [0, 110, 0]}, {"pos": [0, 106.5, 0]}, {"pos": [0, 106, 0]}]}
+    assert evaluate("fell", {"min_blocks": 3}, t) is True
+
+
+def test_check_predicate_rejects_bad_specs():
+    assert check_predicate("teleported", {}) and check_predicate("broke", {})
+    assert check_predicate("broke", {"ids": "#logs", "height": 3})
+    assert check_predicate("y_at_most", {"y": 3, "dy": 1}) and check_predicate("within", {"pos": [1, 2]})
+    assert check_predicate("inventory_min", {"item": "#logs", "at": "middle"})
+    assert check_predicate("broke", {"ids": "#logs", "dy_min": 3}) is None
+
+
+def test_qualify_counts_unexercised_apart_and_needs_every_trial():
+    q = qualify(5, 3, ["passed", "passed", "unexercised", "passed", "failed"])
+    assert q["qualifies"] and q["exercised"] == 4 and q["failures"] == 1
+    assert not qualify(5, 3, ["passed", "passed", "passed"])["qualifies"]  # incomplete run
+    assert not qualify(4, 3, ["passed", "passed", "unexercised", "unexercised"])["qualifies"]
+    with pytest.raises(ValueError):
+        qualify(1, 1, ["green"])
