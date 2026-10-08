@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import re as _re
 
-import base64
 import hashlib
 import math
 from dataclasses import dataclass, field
@@ -29,6 +28,8 @@ from typing import Any, Callable, Mapping, Sequence
 
 from rsg.core.version import TICKS_PER_SECOND
 from rsg.llm.base import ContextBlock, LlmImage
+from rsg.llm.images import encode_image as encode_bgr  # the one frame encoder (cleanup A2-4)
+from rsg.llm.images import prepare_frame
 
 from .compile import FrameGeometry, inv_count
 from .dsl import DEFAULT_MIN_CONFIDENCE, ITEM_GROUPS, unavailable_ops
@@ -166,44 +167,6 @@ def draw_marks(px: Any, marks: Mapping[str, tuple[float, float, float | None]], 
         cv2.circle(img, (cx, cy), 9, (0, 255, 255), 1)
         cv2.putText(img, label, (cx - 5, cy + 5), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 255, 255), 1, cv2.LINE_AA)
     return img
-
-
-def encode_bgr(px: Any, *, quality: int = 80, label: str = "") -> LlmImage | None:
-    try:
-        import cv2
-
-        ok, buf = cv2.imencode(".jpg", px, [int(cv2.IMWRITE_JPEG_QUALITY), int(quality)])
-        if not ok:
-            return None
-        h, w = px.shape[:2]
-        return LlmImage(media_type="image/jpeg", data_b64=base64.b64encode(buf.tobytes()).decode("ascii"), width=int(w), height=int(h), label=label)
-    except Exception:  # noqa: BLE001
-        return None
-
-
-def prepare_frame(frame: Any, width: int) -> Any | None:
-    """BGR uint8 pixels downscaled to ``width`` (never upscaled), or None."""
-    if frame is None:
-        return None
-    try:
-        import cv2
-        import numpy as np
-
-        px = np.asarray(getattr(frame, "pixels", frame))
-        if px.ndim == 2:
-            px = cv2.cvtColor(px, cv2.COLOR_GRAY2BGR)
-        elif px.ndim == 3 and px.shape[2] == 4:
-            px = cv2.cvtColor(px, cv2.COLOR_BGRA2BGR)
-        if px.ndim != 3 or px.shape[2] != 3 or px.shape[0] < 2 or px.shape[1] < 2:
-            return None
-        if px.dtype != np.uint8:
-            px = np.clip(px, 0, 255).astype(np.uint8)
-        h, w = px.shape[:2]
-        if w > width:
-            px = cv2.resize(px, (width, max(1, int(round(h * width / w)))), interpolation=cv2.INTER_AREA)
-        return px
-    except Exception:  # noqa: BLE001
-        return None
 
 
 def contact_sheet(frames: Sequence[Any], yaws: Sequence[float], *, tile_w: int = 384) -> tuple[Any | None, list[str]]:
