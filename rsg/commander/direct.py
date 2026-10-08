@@ -663,13 +663,14 @@ class DirectPlanner(CommanderPlanner):
         it = self.cur
         if it is None:
             return
+        if result == "YIELDED":
+            self._yield_receipt(it, reason)  # R1: relabelled before it is rendered
         self._record(it, result, reason, detail, view, before=it.before)
         self.monitor.end_step(it.plan.uid)
         self.cur = None
         self.step_started = False
         self.issued_call_id = None
         if result == "YIELDED":
-            self._yield_receipt(it, reason)
             y = self.dstats.setdefault("yields", {})
             k = reason.split(" ", 1)[0].split(":", 1)[0]
             y[k] = y.get(k, 0) + 1
@@ -677,7 +678,10 @@ class DirectPlanner(CommanderPlanner):
             self.queue.clear()
             if self.replan is None and self.next_trigger is None:
                 used = f"{self.ticks_used / 20.0:.0f}s"
-                self.next_trigger = Trigger("yielded", f"{it.label[:120]} yielded after {used} ({reason}); it is not a failure: re-issue it to continue, or change course" + (f"; {dropped} queued action(s) dropped" if dropped else ""))
+                cont = "re-issue it to continue"
+                if self.requests is not None and it.receipt is not None and it.receipt.request_id:
+                    cont = f"re-issue the same action to continue: it resumes ({it.receipt.resume or 'its progress'})"  # R2
+                self.next_trigger = Trigger("yielded", f"{it.label[:120]} yielded after {used} ({reason}); it is not a failure: {cont}, or change course" + (f"; {dropped} queued action(s) dropped" if dropped else ""))
             return
         if result in ("OK", "ALREADY", "UNVERIFIED"):
             if not self.queue and self.next_trigger is None:  # keep a pending note (e.g. a risky action that was cut)

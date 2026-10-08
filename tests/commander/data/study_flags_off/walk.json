@@ -1,0 +1,18 @@
+{
+ "short": [
+  "succeeded",
+  "core.ok",
+  "within 0.6 of (0.5, 8.5): 6.16 blocks at 3.62 b/s IGT, sneak toggles 0, jumps 0 (0 onto confirmed steps), stops 0, detours 1",
+  110,
+  0.416,
+  8.399
+ ],
+ "long": [
+  "partial",
+  "motor.blocked",
+  "no progress at 0.6,70.0,2.7",
+  224,
+  0.558,
+  2.7
+ ]
+}

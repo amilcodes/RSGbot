@@ -149,6 +149,11 @@ def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] 
                     d[STUDY_FLAGS_EXTRAS_KEY] = study
                     d[RECEIPTS_EXTRAS_KEY] = planner.receipts
                     d[PROGRESS_EXTRAS_KEY] = cfg.progress.model_dump()  # R3 settings (skills never import rsg.commander)
+                    if getattr(planner, "requests", None) is not None:
+                        from rsg.skills.request import REQUESTS_EXTRAS_KEY, RESUME_EXTRAS_KEY
+
+                        d[REQUESTS_EXTRAS_KEY] = planner.requests  # R2: open requests survive across skill calls
+                        d[RESUME_EXTRAS_KEY] = cfg.resume.model_dump()
         if getattr(planner, "advisor", None) is not None and ex is not None:
             # advisory control (commander.control: advisory; docs/ADVISORY_CONTROL.md): the executive offers and reports
             # forced actions instead of running them over the policy, and the sentinel's first aid asks the interlocks

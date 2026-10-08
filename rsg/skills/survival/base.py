@@ -94,6 +94,7 @@ class SurvivalRun:
         self.receipt: ReceiptBuilder | None = ReceiptBuilder(ctx.call.call_id, ctx.call.skill) if self.flags else None
         self.start_tick: int | None = ctx.clock.igt_ticks() if self.flags else None
         self.progress: Any = None  # R3 ProgressPolicy of a gathering loop (start_progress)
+        self.request: Any = None  # R2 RequestState of a resumable skill (open_request)
 
     # -- shortcuts ---------------------------------------------------------------------------------------
     @property
@@ -204,6 +205,52 @@ class SurvivalRun:
         self.progress = ProgressPolicy(want, ProgressSettings.from_extras(self.ctx.extras), state, black, now_s=self.now_tick() / 20.0)
         return self.progress
 
+    # -- the study (R2 requests) -------------------------------------------------------------------------------------
+    async def open_request(self, **identity: Any) -> Any:
+        """R2: open (or resume) this skill's request, keyed by the skill and ``identity`` (default: the call's params
+        minus amounts; ``rsg.skills.request.request_key``). None unless ``resumable_skills`` is on and the planner
+        installed the store. One F3 read gives the freshness position and dimension. Sets ``run.request`` and the
+        receipt's request fields; a dropped stale request is named in the receipt's evidence."""
+        if "resumable_skills" not in self.flags:
+            return None
+        from rsg.motor.context import F3
+        from rsg.skills.request import REQUESTS_EXTRAS_KEY, request_key
+
+        store = self.ctx.extras.get(REQUESTS_EXTRAS_KEY)
+        if store is None:
+            return None
+        key = request_key(self.name, identity or self.ctx.call.params)
+        s = await self.snap(F3)
+        dim = getattr(s.dimension, "value", None) if s.dimension is not None else None
+        r = store.open(self.name, key, pos=s.position, igt=self.now_tick() / 20.0, dim=dim)
+        self.request = r
+        if self.receipt is not None:
+            self.receipt.request_id, self.receipt.attempt, self.receipt.interruptions = r.request_id, r.attempt, tuple(r.interruptions)
+            why = store.last_restart.get(key)
+            if why:
+                self.receipt.evidence(f"earlier request not resumed ({why}): started fresh")
+            if r.resumed:
+                self.receipt.evidence(f"resumed {r.request_id} attempt {r.attempt}" + (f"; re-verify {', '.join(sorted(r.reverify))}" if r.reverify else ""))
+        return r
+
+    def _end_request(self, reason: str, handed: bool) -> None:
+        """R2: an attempt ended: a hand-back keeps the request open (checkpoint at the last F3 position), the skill's own
+        decision closes it. The receipt then says what a re-issue resumes."""
+        r = self.request
+        if r is None:
+            return
+        from rsg.skills.request import REQUESTS_EXTRAS_KEY
+
+        store = self.ctx.extras.get(REQUESTS_EXTRAS_KEY)
+        last = self.mc.last
+        pos = last.position if last is not None else None
+        if store is not None:
+            store.end(r, reason=reason, handed_back=handed, pos=pos, igt=self.now_tick() / 20.0)
+        if self.receipt is not None:
+            self.receipt.interruptions = tuple(r.interruptions[:-1] if handed and r.open else r.interruptions)
+            if handed and r.open:
+                self.receipt.resume = r.summary()
+
     # -- the study's exits (R1 receipts, R2 requests) ---------------------------------------------------------------
     def _sink(self) -> Any:
         return self.ctx.extras.get(RECEIPTS_EXTRAS_KEY)
@@ -220,7 +267,12 @@ class SurvivalRun:
         return "core.aborted"
 
     def close(self, outcome: Outcome) -> None:
-        """The skill decided how it ends: hand the receipt over (study flags only)."""
+        """The skill decided how it ends: close (or, for its own cancel reasons, keep) the request and hand the receipt
+        over (study flags only)."""
+        if self.request is not None:
+            from rsg.skills.request import handed_back
+
+            self._end_request(outcome.reason, outcome.status is OutcomeStatus.CANCELLED and handed_back(outcome.reason))
         if self.receipt is None:
             return
         self.receipt.absorb(self.data)
@@ -233,10 +285,16 @@ class SurvivalRun:
     def close_interrupted(self, reason: str | None = None) -> None:
         """The call is being ended from outside (cancelled, preempted, timed out, a guard): report the progress so far.
         Never raises (it runs inside the cancellation path)."""
-        if self.receipt is None:
+        if self.receipt is None and self.request is None:
             return
         try:
             r = reason or self.interrupted_reason()
+            if self.request is not None:
+                from rsg.skills.request import handed_back
+
+                self._end_request(r, handed_back(r))
+            if self.receipt is None:
+                return
             self.receipt.absorb(self.data)
             if self.progress is not None:
                 self.progress.report(self.receipt)

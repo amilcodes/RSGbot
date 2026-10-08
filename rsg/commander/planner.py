@@ -260,10 +260,15 @@ class CommanderPlanner:
         self.receipts: Any = None  # R1 ReceiptSink (rsg/skills/receipt.py), installed in ctx.extras by the wiring
         self.last_receipt: Any = None  # the reconciled receipt of the last outcome of the running step / item
         self._verify_receipt: Any = None  # the receipt of a step waiting for its verify re-read
+        self.requests: Any = None  # R2 RequestStore (rsg/skills/request.py), installed in ctx.extras by the wiring
         if self.study:
             from rsg.skills.receipt import ReceiptSink
 
             self.receipts = ReceiptSink()
+        if "resumable_skills" in self.study:
+            from rsg.skills.request import RequestStore, ResumeSettings
+
+            self.requests = RequestStore(ResumeSettings(**cfg.resume.model_dump()))
         if "progress_stop" in self.study:
             # R3: gather / mine_down stop on progress inside the skill; their count guard is only a hang net
             self.compiler.progress_stop = True
@@ -541,6 +546,8 @@ class CommanderPlanner:
                 self.policy.opus_verified_in_phase = False
                 self.request_replan(Trigger("phase_change", f"{ev.old} -> {ev.new}", frozenset({"phase_change"})))
             elif isinstance(ev, Death):
+                if self.requests is not None:
+                    self.requests.close_all("death")  # R2: nothing an open request learned still holds
                 if self.spatial is not None:
                     self.spatial.on_death(str(getattr(ev, "cause", "") or ""))
                 if self.tree is not None:
@@ -552,6 +559,8 @@ class CommanderPlanner:
                 self._end_program("death")
                 self.request_replan(Trigger("death", str(getattr(ev, "cause", ""))[:80], frozenset({"death"})))
             elif isinstance(ev, Respawned):
+                if self.requests is not None:
+                    self.requests.close_all("respawn")
                 self.request_replan(Trigger("respawn", "", frozenset({"death"})))
             elif isinstance(ev, ReplanForced):
                 if not str(getattr(ev, "reason", "")).startswith("no option to run"):  # our own NO_OPTION cycles are handled here

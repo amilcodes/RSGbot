@@ -1643,3 +1643,22 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   `gather_item` / R4's loop is BUILD-C's (kit.py).
 - **Judged by.** tests/skills_survival/test_study_r3_policy.py (truth table), tests/commander/test_study_r3_guards.py
   (guards, a 40 s slow harvest not cut before 60 s, parse, prompts); flags-off goldens unchanged. Rollback: the flag.
+
+## 2026-10-08 17:26 [study-early] R2 resumable skills (flag `commander.resumable_skills`, OFF)
+- **Context.** A sliced / preempted / guarded skill restarted from scratch: a re-issued gather kept only the count
+  (`compile.py:379-383`) and redid its scan, trunk choice and legs (DEBT "A sliced skill restarts, it does not resume").
+- **Choice.** New `rsg/skills/request.py` (RequestStore in `ctx.extras["skills.requests"]`, owned by the planner).
+  A skill opens its request with `await run.open_request(**identity)` (key = skill + params minus amounts). Resume
+  only when the last attempt was a **hand-back** (core.timeout / preempted / cancelled / aborted, supervisor.alarm /
+  preempted; never supervisor.loop, never the skill's own outcome) and it is fresh: same dimension, <= 16 b from the
+  checkpoint, <= 120 s IGT, < 8 attempts, position known. Survives: count baseline, blacklist, known targets, the
+  last scan, `interruptions`, namespaced `state` (progress, collect.*, drops.*, gather.*, walk.*). Re-verified:
+  every known target gets one F3 probe before use (always); `reverify` marks `moved` (> 2 b: stance / route
+  recomputed), `scan` (old or moved: scan cells are candidates), `inventory` (`rebase` moves the baseline so the
+  gain so far is kept). Death / respawn close all requests. The model is told through the receipt (request id,
+  attempt, interruptions, `resume` summary; a restart names why in its evidence) and the YIELDED trigger ("re-issue
+  the same action to continue: it resumes (...)"). `overworld.walk_to` adopts it (detours tried carry over and the
+  side alternates; route + left_b in the receipt). The gather loop adopts it in BUILD-C's kit.py.
+- **Judged by.** tests/skills_survival/test_study_r2_resume.py (store rules, sliced resume without a second scan,
+  preempt reissue, stale restarts, coded failure closes, walk golden flags-off), tests/commander/test_study_r2_yield.py.
+  Rollback: the flag.
