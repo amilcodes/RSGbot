@@ -1744,3 +1744,28 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   `inventory_mode="observed"`), the flags-off goldens, and F1's leaf_blocked_tree_loop in the sim (n = 10 per arm):
   off 1/10 passed, R3 1/10, R5 1/10, R4 10/10 (median 44.7 s IGT), R4+R5 10/10 (43.8 s), R1-R5 10/10 (43.8 s).
   Rollback: the flags.
+
+## 2026-10-08 19:18 [study-early] Review A of study/early-game: what each finding changed
+- **Per attempt, not per request.** A re-issued gather asks for `count - gained` and measures `have` from its own start,
+  so everything compared with them is per attempt too: R3's break budget (`ProgressPolicy.breaks_this_attempt`; the
+  request keeps the totals for the receipt, the fruitless streak, blacklist and IGT-cap start) and R5's unconfirmed
+  drops (`DropTracker.unconfirmed`; `drops.counts` stay request totals). Drops an earlier attempt left unconfirmed get
+  the one inventory read before the next attempt's start count (`DropTracker.open_attempt`).
+- **No SUCCEEDED on unconfirmed drops.** When the count is met only with drops no inventory read confirmed, the gather
+  ends UNVERIFIED with `[DROP_UNCONFIRMED]` (`kit.loop_end_code`), not SUCCEEDED / COUNT_MET.
+- **Collect loop:** after digging down meets the stone count the stop rule decides (COUNT_MET); no exploration leg.
+- **Verdicts:** an empty `goal.oracle` is never a pass (and a non-draft fixture must declare one). A hazard already
+  true at the start never counts unless the fixture declares `hazard_at_start: true` (refused at load otherwise); a
+  substituted `hazard_blocks` block makes a trial `unexercised`. crouch_noop_loop and snowy_peak_descent_falls declare
+  `hazard_at_start` (their notes already said so); the rose-bush fixture lists rose_bush / poppy (so it is unexercised
+  in the sim, as it must be: the hazard is a pixel false alarm) and its "walked past" radius is 1.0 (start 1.4 b away).
+  Fixture shas change; earlier results stay under their own sha.
+- **R6:** the progress that resolves the watchdog resolves its `stuck:L5` line (`CommanderPlanner.resolve_advice`);
+  L3 does not count hand-backs (time slices, preemptions) or gaining partials as failures; the L1 step deadline gets
+  its expected ticks from the monitor for movement steps (distance / `checkin.expected_speed_bps`), gathering has no
+  clock; `StuckLayers.note_failure` (no caller) is removed rather than wired, because receipts already feed L3 and
+  wiring the planner's failure index too would count each failure twice.
+- **Deferred:** R6's parallel detectors and R1's codes for non-gather skills (DEBT 19:18).
+- **Judged by.** Each fix's regression test (fails on the parent commit), the flags-off goldens, and the targeted
+  neighbour suites listed in live/notes.md 19:18 [study-early].
+

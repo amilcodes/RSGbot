@@ -550,8 +550,33 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
 - **Stance floor probes are capped** (`collect_stance_probes` 8 per target): a non-level stance is never walked
   unprobed, so on a hillside with many candidates the cheapest stances can be skipped for lack of probes.
 - **R3's break budget across R2 attempts** compares the request's cumulative wanted breaks with the *current* call's
-  count + slack (BUILD-A's policy); a re-issued gather asking for the remainder gets a smaller budget.
+  count + slack (BUILD-A's policy); a re-issued gather asking for the remainder gets a smaller budget. (Closed
+  2026-10-08 19:18 [study-early], review fix 1: the budget counts this attempt's breaks.)
 - **The seed fixtures other than leaf_blocked_tree_loop are not gather tasks** (walk, sneak, lava alarm): R4 / R5 do not
   apply to them. Their terrain is still a synthetic stand-in (DEBT 17:35 [study-early]).
 - **Pillar material** is the first held of `collect_pillar_items` (dirt, cobblestone, netherrack, stone...); the pillar
   block stays in the world.
+
+## 2026-10-08 19:18 [study-early] Review A fixes: knowingly left
+- **R6 is a fifth stuck detector beside the four it is meant to replace.** The supervisor stall / loop, the Commander
+  IGT watchdog, the Direct no-effect streak + loop breaker (`DirectPlanner.noeffect_streak`), motor `no_progress` and
+  the spatial warnings all keep their own counters and still act in guarded control; `StuckLayers` is fed beside them
+  (monitor `begin_step` / `observe`, planner cycle and `_take_receipt`, Direct `on_decision`) and in advisory control
+  only re-keys their advisories to its layers (`layer_of_advisory`). The same evidence is counted twice (a no-effect
+  decision by `noeffect_streak` AND `StuckLayers.on_decision`; a failure by the failure index AND L3). Exit: when the
+  A/B adopts `commander.layered_stuck`, each old detector is either deleted or rerouted to emit through `StuckLayers`
+  (one counter per signal), detector by detector, under CLEANUP_PLAN D-3; until then the census
+  (`rsg.commander.stuck_census`) is the way to compare them.
+- **R1 codes and fixes exist only for the gathering loops.** Of the 292 registered reason codes, 283 map
+  (`receipt.code_for`) to a receipt code with no registered description or default fix; only gather emits `owes`. A
+  walk refused at a ledge gives `[DROP_AHEAD] failed: ...` with no remedy line (likewise craft, smelt and portal
+  skills). The review finding was truncated in the hand-off, so its proposed fix is unknown. Way out: register codes
+  with a one-line remedy for the early-game reasons the S1 attempts actually hit (start from `failure_events` over the
+  2026-10-07 attempts), and give count-shaped skills (`mine_down`, `craft`, `smelt`) an `owes` from their params;
+  measure what the model does with them on the A/B, not by inspection.
+- **The L1 step deadline covers movement ops only** (`goto`, `approach`, `walk_bearing`) at the measured live
+  1.5 b/s; `tunnel`, `find_lava` and the search ops have no estimate and no deadline.
+- **A carried unconfirmed drop whose start-of-attempt inventory read fails** stays out of that attempt's gain even
+  after a later read shows it (conservative: the request's earlier receipt reported it); the request total in the
+  receipt still counts it.
+
