@@ -196,3 +196,59 @@ so it is a genuine in-sim stall that appears only when the executive's wall-cloc
 the simulator's IGT: the `time.monotonic()` respawn throttle (`rsg/supervisor/executive.py:839`,
 `deaths.respawn_retry_s`) sits exactly on the dragon phase's death / re-entry path. Fix in B-11
 (executive half, advisory-owned file), with a DECISIONS entry if the live throttle changes.
+
+#### Wave A1 gate (2026-10-07 21:56-22:31, worktree at `2df9dff`, every directory with the client jar)
+
+4 lanes (skills_nether alone; the other three as in the baseline), then `tests/integration` alone,
+then the acceptance sweeps alone. An offline advisory replay (API-bound) shared the machine; load
+average 7-12 on 10 cores.
+
+| directory | passed | failed/error | skipped | xfailed | xpassed | deselected | wall |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| tests/arbiter | 219 | 0 | 1 | 0 | 0 | 0 | 7s |
+| tests/body_pixel | 348 | 0 | 1 | 0 | 0 | 0 | 48s |
+| tests/body_sim | 332 | 0 | 0 | 0 | 0 | 0 | 132s |
+| tests/body_state | 193 | 0 | 1 | 0 | 0 | 0 | 9s |
+| tests/calculators | 248 | 0 | 0 | 0 | 0 | 0 | 56s |
+| tests/commander | 191 | 0 | 0 | 0 | 0 | 0 | 89s |
+| tests/core | 124 | 0 | 0 | 0 | 0 | 0 | 10s |
+| tests/eval | 204 | 0 | 3 | 0 | 0 | 0 | 3s |
+| tests/gates | 263 | 0 | 0 | 0 | 0 | 0 | 3s |
+| tests/integration (alone) | 30 | 0 | 0 | 0 | 0 | 0 | 178s |
+| tests/knowledge | 186 | 0 | 0 | 0 | 0 | 0 | 10s |
+| tests/live | 202 | 0 | 0 | 0 | 0 | 0 | 73s |
+| tests/motor | 290 | 0 | 0 | 0 | 0 | 0 | 99s |
+| tests/perception_detector | 348 | 0 | 1 | 0 | 0 | 0 | 18s |
+| tests/perception_hud_gui | 323 | 0 | 1 | 0 | 0 | 0 | 62s |
+| tests/perception_overlay | 194 | 0 | 0 | 0 | 0 | 0 | 9s |
+| tests/policy_rocket | 28 | 0 | 0 | 0 | 0 | 0 | 18s |
+| tests/policy_vpt | 55 | 0 | 0 | 0 | 0 | 0 | 8s |
+| tests/practice | 198 | 0 | 2 | 0 | 0 | 0 | 6s |
+| tests/runner | 98 | 0 | 0 | 0 | 0 | 0 | 16s |
+| tests/skills_endgame | 140 | 0 | 0 | 3 | 0 | 0 | 519s |
+| tests/skills_nether | 138 | 0 | 0 | 9 | 1 | 9 | 595s |
+| tests/skills_overworld | 182 | 0 | 0 | 0 | 0 | 0 | 348s |
+| tests/skills_survival | 270 | 0 | 0 | 0 | 0 | 0 | 370s |
+| tests/strategist | 206 | 0 | 0 | 0 | 0 | 0 | 7s |
+| tests/supervisor | 320 | 0 | 0 | 0 | 0 | 0 | 25s |
+| tests/training | 181 | 0 | 0 | 0 | 0 | 0 | 11s |
+| tests/validation | 143 | 0 | 1 | 0 | 0 | 0 | 13s |
+| tests/vision_advisor | 30 | 0 | 0 | 0 | 0 | 0 | 3s |
+| tests/worldmodel | 179 | 0 | 0 | 0 | 0 | 0 | 11s |
+| **total** | **5863** | **0** | 11 | 12 | 1 | 9 | 35 min wall |
+| `tests/skills_nether -m acceptance` (alone) | 0 | 0 | 0 | 8 | 1 | 148 | 905s |
+
+- Against the jar baseline (5862 passed, 7 failed, 11 skipped, 13 xfailed, 2 xpassed): +1 passed (the
+  new A1-6 precondition test), the 7 known failures are now strict xfails, **0 failed, no new
+  failure**. Every xfail/xpass of the baseline is accounted for: nether 4 failed + 13 xfailed + 2
+  xpassed = 4 strict xfails + 5 xfailed + 1 xpassed (default lane) + 8 xfailed + 1 xpassed (acceptance).
+- `tests/skills_nether` default lane: 35m35 -> 9m55 (HT-02).
+- Sim end-to-end: `tests/commander` 191 passed includes `test_sim_e2e.py` (9), the two Direct runs and
+  the four Direct v2 runs listed above. `python -m rsg commander sim --seed 1 --steps 120`: exit 0,
+  `step_limit`, 120 steps, 40 programs, 10 verified, 28 failed, tiers commander 37 / coded takeover 6 /
+  coded rest (budget) 62 / screen 12 / gate_blocked 1. **The recorded baseline trace (39/9/29, igt 911)
+  is not reproducible**: the CLI's coded-rest budget depends on wall time, so the trace varies with
+  machine load. Measured side by side at 21:55 under the same load, a `git archive cleanup-baseline`
+  copy (same symlinked data) gave 40/10/28 with igt 1045 and 1070; this branch gave 40/10/28 with igt
+  1045, 1065 and 1070. Equal distributions: no behaviour change. Later waves compare against a
+  side-by-side baseline run, not the recorded numbers.
