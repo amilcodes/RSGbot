@@ -1,4 +1,4 @@
-"""rsg.llm (M18): provider clients for the strategist.
+"""rsg.llm (M18): model provider clients, shared by the Commander / Direct, the strategist and the legacy skill picker.
 
 * :mod:`.base` - provider-neutral request / response types and the :class:`LlmClient` protocol.
 * :mod:`.anthropic_client` - Claude (default ``claude-opus-5-5``, alternative
@@ -11,6 +11,7 @@
   NotConfigured without ``claude-agent-sdk``, the ``claude`` CLI or a logged-in ``claude auth status``.
 * :mod:`.openai_client` - GPT-6 Astra via the Responses API. NotConfigured without
   ``models.openai_model`` and ``OPENAI_API_KEY``.
+* :mod:`.images` - the one frame downscale and encoder for every model image.
 * :mod:`.pricing` / :mod:`.usage` - list prices and the per-run ``LlmUsage`` meter.
 * :mod:`.testing` - scripted client and wire fixtures (tests only).
 
