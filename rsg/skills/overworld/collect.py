@@ -226,8 +226,13 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
         bid = str(lt.targeted_block_id)
         if drops is not None:
             await drops.before_break()
+        await _not_straddling(run, cell)
         before = start + got - (drops.unconfirmed if drops is not None else 0)
         r = await break_block(run, cell, bid)
+        if not r.ok and r.reason in ("motor.refused_overhead", "motor.refused_underfoot") and await K.step_off(run, cell):
+            # the walk's momentum left the hitbox straddling the target's column: step aside and break again (a
+            # refusal of the motor's safety rule is not a fruitless target)
+            r = await break_block(run, cell, bid)
         if not r.ok:
             if r.reason in ("motor.lava_exposed", "core.death", "motor.took_damage") or r.reason in DEADLY_OR_BLIND:
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
@@ -266,6 +271,20 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
             code = "DROP_ABANDONED"
         run.gather_stop = code
     return got
+
+
+async def _not_straddling(run: FieldRun, cell: BlockPos) -> None:
+    """A walk stops within its tolerance (0.3) and the 0.6-wide hitbox can then overlap the target's column, where the
+    motor refuses the cell overhead / underfoot: shuffle to the centre of the feet cell first (the motor's ``center``)."""
+    from rsg.motor.geometry import overhead_cells, underfoot_cells
+
+    _, feet = await run.feet()
+    f = run.mc.facts
+    if cell in overhead_cells(feet, f.player_width, f.player_height) or cell in underfoot_cells(feet, f.player_width):
+        r = await run.m.move.center()
+        run.keep(r)
+        if not r.ok and r.reason in DEADLY_OR_BLIND:
+            raise SkillFailure.from_motor(r, partial=bool(run.evidence))
 
 
 def _soft(pol: Any, soft: list[tuple[BlockPos, str]]) -> None:

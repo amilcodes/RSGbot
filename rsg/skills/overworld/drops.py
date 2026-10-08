@@ -211,7 +211,7 @@ class DropTracker:
         if d.land in self.black or not self._reachable(d.land, feet):
             return self._abandon(d, f"resting on {(d.support or 'something').split(':')[-1]} at y {d.land[1]}, out of pickup reach from the ground")
         stood = 0  # ticks standing within pickup range of the landing cell (the abandon / unseen windows)
-        spots: list[tuple[Cell, float, float, float, bool]] = [(d.land, dx, dz, tol, True) for dx, dz, tol in STAND_POINTS]
+        spots = [(d.land, dx, dz, tol, True) for dx, dz, tol in self._stand_points(d.land, feet)]
         rolled = False
         while spots:
             land, dx, dz, tol, at_land = spots.pop(0)
@@ -219,8 +219,9 @@ class DropTracker:
                 continue
             _, feet = await run.feet()
             goal = Vec3(land[0] + 0.5 + dx, feet.y, land[2] + 0.5 + dz)
-            if not (tol > 0.5 and feet.horizontal_distance(goal) <= tol):
-                await self._walk(goal, tol)
+            first = at_land and stood == 0 and not any(sp[4] is False for sp in spots) and len(spots) == len(STAND_POINTS) - 1
+            if not ((tol > 0.5 and feet.horizontal_distance(goal) <= tol) or (first and self._in_range(feet, land))):
+                await self._walk(goal, tol)  # (already within pickup range of the landing cell: the first stand is here)
             await run.mc.wait(o.drop_step_ticks)
             _, feet = await run.feet()
             if at_land and self._in_range(feet, land):
@@ -237,8 +238,27 @@ class DropTracker:
                 return d.state
             if not spots and not rolled:
                 rolled = True  # nothing round the landing cell: follow the fall line (one wait at each lower cell)
-                spots = [(c, 0.0, 0.0, 0.35, False) for c in await self._downhill(d.land)]
+                chain = await self._downhill(d.land)
+                prev = d.land
+                for c in chain:
+                    # aim 0.35 past the centre along the fall line: a stop within the tolerance then stands on that
+                    # step, not on the edge of the step above (a tighter tolerance sneaks, and sneaking never steps down)
+                    sx, sz = c[0] - prev[0], c[2] - prev[2]
+                    spots.append((c, 0.35 * sx, 0.35 * sz, 0.35, False))
+                    prev = c
         return self._abandon(d, f"no gain after {stood} ticks in pickup range")
+
+    @staticmethod
+    def _stand_points(land: Cell, feet: Vec3) -> list[tuple[float, float, float]]:
+        """The stand points round the landing cell, from the player's side first: beside it on the line from the player
+        (the drop is in the pickup box from there, and that side was just walked), then the cardinal points nearest
+        first, then onto the cell (often under the rest of a column, which the walk cannot enter)."""
+        cx, cz = land[0] + 0.5, land[2] + 0.5
+        vx, vz = feet.x - cx, feet.z - cz
+        n = math.hypot(vx, vz)
+        first = [(0.0, 0.0, 0.9)] if n < 1e-6 else [(vx / n * 0.9, vz / n * 0.9, 0.35)]
+        ring = sorted(((dx, dz, tol) for dx, dz, tol in STAND_POINTS if (dx, dz) != (0.0, 0.0)), key=lambda t: math.hypot(cx + t[0] - feet.x, cz + t[1] - feet.z))
+        return first + ring + [(0.0, 0.0, 0.35)]
 
     async def _walk(self, goal: Vec3, tol: float) -> None:
         """Walk to a stand point, breaking soft blocks in the way (leaves at head height under a canopy kept the walk
