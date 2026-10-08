@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Any, Literal, Mapping
+from typing import Any, Literal, Mapping, get_origin
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -257,9 +257,31 @@ def _deep_update(base: dict[str, Any], upd: Mapping[str, Any]) -> dict[str, Any]
     return out
 
 
+ON_BY_DEFAULT = frozenset({"marks", "end_on_usage_limit", "escalate_on_phase_start", "escalate_on_failure", "log_calls"})
+"""The top-level ``bool`` knobs that are ON by default: behaviour every policy has, not opt-in features. Every
+other top-level ``bool`` is a flag that is OFF until an A/B adopts it (priority 5; tests/commander/test_config_flags.py)."""
+NOT_FROM_ENV = frozenset({"segment_goal"})  # set by the segment runner per attempt
+
+
+def _env_kind(name: str) -> str | None:
+    """How ``RSG__COMMANDER__<NAME>`` is read for a top-level field: "bool" for an OFF-by-default flag, "str" for a
+    Literal / plain string setting, None for everything else (numbers, nested sections: use ``RSG__COMMANDER__JSON``)."""
+    f = CommanderConfig.model_fields.get(name)
+    if f is None or name in NOT_FROM_ENV:
+        return None
+    a = f.annotation
+    if a is bool:
+        return "bool" if name not in ON_BY_DEFAULT else None
+    if a is str or get_origin(a) is Literal:
+        return "str"
+    return None
+
+
 def env_overrides(env: Mapping[str, str] | None = None) -> dict[str, Any]:
-    """``RSG__COMMANDER__API_ENABLED=1``, ``RSG__COMMANDER__PROVIDER=anthropic``,
-    ``RSG__COMMANDER__JSON='{...}'`` (any nested override as JSON)."""
+    """``RSG__COMMANDER__<FIELD>`` for every OFF-by-default flag (truthy: 1 / true / yes / on) and every string
+    setting (``PROVIDER``, ``WIRE_FORM``, ``API_KEY_ENV``, ``GRANULARITY``, ``CONTROL``), derived from the fields, so
+    a new flag needs no edit here; ``RSG__COMMANDER__JSON='{...}'`` for any nested override (``api_enabled`` excluded:
+    only its own variable turns the paid provider on)."""
     e = os.environ if env is None else env
     out: dict[str, Any] = {}
     for k, v in e.items():
@@ -273,19 +295,11 @@ def env_overrides(env: Mapping[str, str] | None = None) -> dict[str, Any]:
                 continue
             if isinstance(j, Mapping):
                 out = _deep_update(out, {k2: v2 for k2, v2 in j.items() if k2 != "api_enabled"})
-        elif key == "api_enabled":
-            out["api_enabled"] = _env_bool(v)
-        elif key == "spatial_memory":
-            out["spatial_memory"] = _env_bool(v)
-        elif key == "search_policy":
-            out["search_policy"] = _env_bool(v)
-        elif key == "progression_context":
-            out["progression_context"] = _env_bool(v)
-        elif key == "objective_tree":
-            out["objective_tree"] = _env_bool(v)
-        elif key in ("sound_block", "clean_inventory"):
+            continue
+        kind = _env_kind(key)
+        if kind == "bool":
             out[key] = _env_bool(v)
-        elif key in ("provider", "wire_form", "api_key_env", "granularity", "control"):
+        elif kind == "str":
             out[key] = v.strip()
     return out
 
@@ -312,6 +326,7 @@ def load_config(path: Path | None = None, *, env: Mapping[str, str] | None = Non
 __all__ = [
     "FABLE",
     "HAIKU",
+    "ON_BY_DEFAULT",
     "OPUS",
     "SONNET",
     "AdvisoryConfig",
