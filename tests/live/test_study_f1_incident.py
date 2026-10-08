@@ -174,3 +174,91 @@ def test_failed_receipts_are_failure_events(tmp_path):
     (d / "commander.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     ev = [e for e in failure_events(d) if e["kind"] == "receipt"]
     assert len(ev) == 1 and "[NO_STANCE_IN_REACH]" in ev[0]["detail"] and abs(ev[0]["wall_s"] - 900.0) < 0.01
+
+
+# -- the results store and run-sim ------------------------------------------------------------------------------------------
+
+import os
+
+from rsg.live.incident import PlanMissing, ResultsStore, outcome_completion, run_sim, source_identity
+
+BARE = {
+    "schema": "rsg/incident@1",
+    "id": "test_bare_trunk",
+    "incident": {"date": "2026-10-08", "what": "a bare trunk in the open (control)"},
+    "start": {"pos": [0.5, 70.0, 0.5]},
+    "terrain": {"source": "synthetic", "origin": [0, 70, 0], "base": {"kind": "flat", "half": 12, "clear": 16, "floor": "minecraft:stone"},
+                "blocks": [[4, dy, 2, "minecraft:oak_log"] for dy in range(4)]},
+    "task": {"skill": "overworld.gather", "params": {"item": "minecraft:oak_log", "count": 2}, "budget_ticks": 1200},
+    "hazard": [{"kind": "within", "pos": [4, 0, 2], "radius": 3.5}],
+    "goal": {"oracle": [{"kind": "inventory_gain_min", "item": "#logs", "count": 2}], "completion": {"status": ["succeeded"]}},
+    "guards": [{"kind": "alive"}, {"kind": "gain_within_broken", "item": "#logs"}],
+    "plan": {"n": 1, "pass_min": 1},
+}
+
+IDENT = {"head": "abc", "dirty": [], "dirty_sha": {}, "tree": "t1"}
+
+
+def test_results_need_a_declared_plan_first(tmp_path):
+    fx = load_fixture(BARE)
+    st = ResultsStore(tmp_path, fx.id)
+    with pytest.raises(PlanMissing):
+        st.append("r1", {"fixture_sha": fx.sha(), "verdict": "passed"})
+    assert not st.results.exists()
+    st.declare(fx, n=2, pass_min=2, seeds=[0, 1], arm="off", flags={}, identity=IDENT, run_id="r1")
+    with pytest.raises(ValueError):
+        st.declare(fx, n=2, pass_min=2, seeds=[0, 1], arm="off", flags={}, identity=IDENT, run_id="r1")
+    with pytest.raises(PlanMissing):
+        st.append("r1", {"fixture_sha": "other", "verdict": "passed"})
+    st.append("r1", {"fixture_sha": fx.sha(), "verdict": "failed"})
+    st.append("r1", {"fixture_sha": fx.sha(), "verdict": "passed"})
+    with pytest.raises(PlanMissing):
+        st.append("r1", {"fixture_sha": fx.sha(), "verdict": "passed"})  # beyond the declared n: no retry to green
+    st.declare(fx, n=1, pass_min=1, seeds=[0], arm="off", flags={}, identity=IDENT, run_id="r2")
+    st.append("r2", {"fixture_sha": fx.sha(), "verdict": "passed"})
+    runs = st.runs()
+    assert [r["run_id"] for r in runs] == ["r1", "r2"]
+    assert runs[0]["summary"]["failures"] == 1 and not runs[0]["summary"]["qualifies"] and runs[1]["summary"]["qualifies"]
+    assert [r["trial"] for r in st.result_rows()] == [0, 1, 0]
+
+
+def test_source_identity_names_head_and_tree():
+    a = source_identity()
+    assert a["head"] and len(a["tree"]) == 16 and a["files"] > 100 and isinstance(a["dirty"], list)
+    assert source_identity()["tree"] == a["tree"]
+
+
+def test_outcome_completion_maps_statuses():
+    from rsg.core.outcome import Outcome, OutcomeStatus
+
+    from types import SimpleNamespace
+
+    assert outcome_completion(SimpleNamespace(status=OutcomeStatus.SUCCEEDED, reason="core.ok", detail=""))["status"] == "succeeded"
+    assert outcome_completion(SimpleNamespace(status=OutcomeStatus.UNVERIFIED, reason="core.ok", detail=""))["status"] == "unverified"
+    c = outcome_completion(Outcome(call_id="c", skill="s", status=OutcomeStatus.FAILED, reason="core.timeout", detail="x"))
+    assert c["status"] == "failed" and c["code"] == "TIMEOUT"
+
+
+async def test_run_sim_judges_declared_trials_and_records_the_source(tmp_path):
+    fx = load_fixture(BARE)
+    before = os.environ.get("RSG__COMMANDER__COLLECT_LOOP")
+    res = await run_sim(fx, root=tmp_path, flags={"collect_loop": True, "pending_drops": False}, arm="r4", identity=IDENT)
+    assert os.environ.get("RSG__COMMANDER__COLLECT_LOOP") == before  # the arm's env is restored
+    assert res["counts"]["passed"] == 1 and res["qualifies"], res
+    st = ResultsStore(tmp_path, fx.id)
+    plan, row = st.plan_rows()[0], st.result_rows()[0]
+    assert plan["flags"] == {"collect_loop": True, "pending_drops": False} and plan["source"]["head"] == "abc" and plan["fixture_sha"] == fx.sha()
+    assert row["verdict"] == "passed" and row["completion"]["status"] == "succeeded" and row["head"] == "abc" and row["tree"] == "t1"
+    assert {c["kind"]: c["result"] for c in row["checks"]} == {"within": True, "inventory_gain_min": True, "alive": True, "gain_within_broken": True}
+
+
+async def test_run_sim_refuses_drafts_and_missing_terrain(tmp_path):
+    doc = copy.deepcopy(BARE)
+    doc["draft"] = True
+    with pytest.raises(ValueError, match="draft"):
+        await run_sim(load_fixture(doc), root=tmp_path, identity=IDENT)
+    doc = copy.deepcopy(BARE)
+    doc["terrain"] = {"source": "none", "origin": [0, 70, 0]}
+    with pytest.raises(ValueError, match="terrain"):
+        await run_sim(load_fixture(doc), root=tmp_path, identity=IDENT)
+    assert not (tmp_path / "test_bare_trunk" / "plans.jsonl").exists()

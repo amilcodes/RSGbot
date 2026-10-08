@@ -697,8 +697,317 @@ def from_attempt(
     )
     return fx
 
+
+# -- the results store: the plan is declared before any result --------------------------------------------------------------
+
+
+class PlanMissing(RuntimeError):
+    """A result was offered for a run whose plan was not declared first (or for a different fixture)."""
+
+
+def default_results_root() -> Path:
+    """``<live>/checks/study_early/incidents`` (the persistent live workspace; never /tmp)."""
+    from .paths import live_root
+
+    return live_root() / "checks" / "study_early" / "incidents"
+
+
+class ResultsStore:
+    """``<root>/<fixture id>/plans.jsonl`` then ``results.jsonl`` (both append-only). :meth:`declare` writes a run's
+    plan (n, pass_min, seeds, fixture sha, arm, flags, source identity) before any trial; :meth:`append` refuses a trial
+    whose run was not declared, whose fixture sha differs, or beyond the declared n. Nothing is ever rewritten: a later
+    pass never erases an earlier failure (:meth:`runs` lists every run)."""
+
+    def __init__(self, root: Path, fixture_id: str) -> None:
+        self.dir = Path(root) / fixture_id
+        self.plans = self.dir / "plans.jsonl"
+        self.results = self.dir / "results.jsonl"
+
+    def _append(self, path: Path, row: Mapping[str, Any]) -> None:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        with path.open("a") as f:
+            f.write(json.dumps(row, sort_keys=True) + "\n")
+
+    def plan_rows(self) -> list[dict[str, Any]]:
+        return _jsonl(self.plans)
+
+    def result_rows(self) -> list[dict[str, Any]]:
+        return _jsonl(self.results)
+
+    def declare(self, fx: IncidentFixture, *, n: int, pass_min: int, seeds: list[int], arm: str, flags: Mapping[str, bool], identity: Mapping[str, Any], run_id: str | None = None) -> dict[str, Any]:
+        import time as _t
+
+        if len(seeds) != n or n < 1 or not 0 <= pass_min <= n:
+            raise ValueError(f"bad plan: n={n} pass_min={pass_min} seeds={len(seeds)}")
+        rid = run_id or f"{_t.strftime('%Y%m%d-%H%M%S')}-{arm}-{fx.sha()[:6]}"
+        if any(r.get("run_id") == rid for r in self.plan_rows()):
+            raise ValueError(f"run {rid} is already declared")
+        row = {"run_id": rid, "declared": _t.strftime("%Y-%m-%dT%H:%M:%S"), "fixture": fx.id, "fixture_sha": fx.sha(), "n": n, "pass_min": pass_min, "seeds": list(seeds), "arm": arm, "flags": dict(flags), "source": dict(identity)}
+        self._append(self.plans, row)
+        return row
+
+    def append(self, run_id: str, row: Mapping[str, Any]) -> None:
+        plan = next((r for r in self.plan_rows() if r.get("run_id") == run_id), None)
+        if plan is None:
+            raise PlanMissing(f"run {run_id}: no plan declared before its results ({self.plans})")
+        if row.get("fixture_sha") != plan["fixture_sha"]:
+            raise PlanMissing(f"run {run_id}: the result is for fixture {row.get('fixture_sha')}, the plan for {plan['fixture_sha']}")
+        done = sum(1 for r in self.result_rows() if r.get("run_id") == run_id)
+        if done >= int(plan["n"]):
+            raise PlanMissing(f"run {run_id}: {done} trials already judged of the declared n={plan['n']}")
+        self._append(self.results, {**row, "run_id": run_id, "trial": done})
+
+    def runs(self) -> list[dict[str, Any]]:
+        from .verdict import qualify
+
+        res = self.result_rows()
+        out = []
+        for plan in self.plan_rows():
+            vs = [r["verdict"] for r in res if r.get("run_id") == plan["run_id"]]
+            out.append({**plan, "verdicts": vs, "summary": qualify(int(plan["n"]), int(plan["pass_min"]), vs)})
+        return out
+
+
+# -- run in the simulator -------------------------------------------------------------------------------------------------
+
+
+def golden_blocks(fx: IncidentFixture, anchors_root: Path | None = None) -> dict[tuple[int, int, int], str] | None:
+    """The anchor golden's blocks for a ``golden`` terrain (``<live>/anchors/i<N>/<set>/<anchor>.json.gz``)."""
+    g = fx.terrain.golden
+    if fx.terrain.source != "golden" or not g:
+        return None
+    from .anchors import decode_golden, golden_path, read_golden
+
+    if anchors_root is None:
+        from .paths import live_root
+
+        anchors_root = live_root() / "anchors"
+    doc = read_golden(golden_path(anchors_root, int(g.get("instance") or 1), str(g["set"]), str(g["anchor"])))
+    if doc is None:
+        raise FileNotFoundError(f"no golden for {g} under {anchors_root}")
+    return decode_golden(doc)[2]
+
+
+def outcome_completion(outcome: Any) -> dict[str, Any]:
+    """The agent's completion from a skill ``Outcome`` (until R1's receipts reach the sim runner): status by the R1
+    mapping, code from the reason's last part (``overworld.no_source`` -> ``NO_SOURCE``)."""
+    st = str(getattr(getattr(outcome, "status", None), "value", getattr(outcome, "status", "")) or "").lower()
+    status = {"succeeded": "succeeded", "partial": "partial", "failed": "failed", "unavailable": "failed", "cancelled": "cancelled", "unverified": "unverified"}.get(st, st or "failed")
+    reason = str(getattr(outcome, "reason", "") or "")
+    return {"status": status, "code": reason.rsplit(".", 1)[-1].upper() if reason else None, "reason": reason, "detail": str(getattr(outcome, "detail", "") or "")[:200]}
+
+
+async def run_trial(fx: IncidentFixture, seed: int, *, flags: Mapping[str, bool] | None = None, golden: Mapping[tuple[int, int, int], str] | None = None, facts: Any = None) -> dict[str, Any]:
+    """One trial on SimBody (``inventory_mode="observed"``): compile the world, run the task with the arm's flags,
+    record the oracle trace from the world's truth (samples every tick, inventory every 20 ticks and at the end, the
+    blocks the player broke), and return ``{"trace", "completion", "ticks", "error"}``. The trace is the judge's: the
+    skill never sees it."""
+    import os
+    import time as _t
+
+    from rsg.bodies.sim import SimHarness
+    from rsg.bodies.sim.incident import compile_world
+    from rsg.skills.overworld import get_skill
+
+    on = sorted(k for k, v in (flags or {}).items() if v)
+    world, rep = compile_world(fx.doc(), seed, golden=golden)
+    ox, _oy, oz = rep["offset"]
+    p = world.player
+
+    def snap(full: bool) -> dict[str, Any]:
+        row = {"tick": world.tick, "pos": [round(p.x + ox, 3), round(p.y, 3), round(p.z + oz, 3)], "health": round(p.health, 2), "food": p.hunger, "alive": bool(p.alive), "fall": round(float(p.fall_distance), 3)}
+        if full:
+            row["inventory"] = {k[0]: v for k, v in p.inventory.counts().items()}
+        return row
+
+    start = snap(True)
+    start.pop("fall", None)
+    samples: list[dict[str, Any]] = []
+
+    def hook(_w: Any) -> None:
+        samples.append(snap(world.tick % 20 == 0))
+
+    env_keys = {f"RSG__COMMANDER__{k.upper()}": "1" for k in on}
+    saved = {k: os.environ.get(k) for k in env_keys}
+    os.environ.update(env_keys)
+    t_wall = _t.monotonic()
+    error = None
+    outcome = None
+    t0 = world.tick
+    try:
+        h = await SimHarness.create(world, inventory_mode="observed")
+        if facts is not None:
+            h.facts = facts
+        world.tick_hooks.append(hook)
+        skill = get_skill(fx.task.skill)
+        outcome = await h.run_skill(skill, dict(fx.task.params), tick_budget=fx.task.budget_ticks, **{"commander.study_flags": frozenset(on)})
+    except Exception as exc:  # noqa: BLE001 - a crash is a finding, judged like any other trial
+        error = f"{type(exc).__name__}: {exc}"[:300]
+    finally:
+        if hook in world.tick_hooks:
+            world.tick_hooks.remove(hook)
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    samples.append(snap(True))
+    broken = []
+    for ev in world.truth:
+        if ev.kind == "block_removed" and ev.tick >= t0:
+            x, y, z = ev.data["pos"]
+            broken.append({"pos": [x + ox, y, z + oz], "block": ev.data.get("block"), "by_player": bool(ev.data.get("by_player"))})
+    trace = {"origin": rep["origin"], "start": start, "samples": samples, "broken": broken, "placed": None}
+    completion = outcome_completion(outcome) if outcome is not None else None
+    return {"trace": trace, "completion": completion, "ticks": world.tick - t0, "error": error, "wall_s": round(_t.monotonic() - t_wall, 2), "substituted": rep["substituted"]}
+
+
+async def run_sim(
+    fx: IncidentFixture,
+    *,
+    n: int | None = None,
+    flags: Mapping[str, bool] | None = None,
+    arm: str = "default",
+    root: Path | None = None,
+    allow_draft: bool = False,
+    golden: Mapping[tuple[int, int, int], str] | None = None,
+    run_id: str | None = None,
+    identity: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Declare the run's plan, then judge ``n`` trials (the fixture plan's seeds; ``n`` overrides with the pass bar
+    scaled, rounded up). Every trial is appended as it finishes; nothing is retried."""
+    import math
+
+    from rsg.knowledge.facts import load_fact_base
+
+    from .verdict import judge
+
+    if fx.draft and not allow_draft:
+        raise ValueError(f"{fx.id} is a draft (from-attempt output): review the hazard / goal, set draft: false, or pass --allow-draft")
+    if fx.terrain.source == "none":
+        raise ValueError(f"{fx.id}: terrain source 'none' (no capture, golden or synthetic stand-in): nothing faithful to run")
+    if golden is None and fx.terrain.source == "golden":
+        golden = golden_blocks(fx)
+    pn = fx.plan.n if n is None else int(n)
+    seeds = fx.plan.seed_list() if n is None else list(range(pn))
+    pass_min = fx.plan.pass_min if n is None else int(math.ceil(fx.plan.pass_min * pn / fx.plan.n))
+    store = ResultsStore(root or default_results_root(), fx.id)
+    ident = dict(identity) if identity is not None else source_identity()
+    plan = store.declare(fx, n=pn, pass_min=pass_min, seeds=seeds, arm=arm, flags=dict(flags or {}), identity=ident, run_id=run_id)
+    facts = load_fact_base(include_overlays=False)
+    for seed in seeds:
+        t = await run_trial(fx, seed, flags=flags, golden=golden, facts=facts)
+        j = judge(fx, t["trace"], t["completion"])
+        store.append(plan["run_id"], {
+            "fixture": fx.id, "fixture_sha": fx.sha(), "seed": seed, "arm": arm, "verdict": j["verdict"], "hazard": j["hazard"], "goal": j["goal"],
+            "guards_held": j["guards_held"], "claimed": j["claimed"], "completion": t["completion"], "unknown": j["unknown"],
+            "checks": [{"where": c["where"], "kind": c["kind"], "result": c["result"]} for c in j["checks"]],
+            "ticks": t["ticks"], "igt_s": round(t["ticks"] / 20.0, 2), "wall_s": t["wall_s"], "error": t["error"], "head": ident.get("head"), "tree": ident.get("tree"),
+        })
+    run = next(r for r in store.runs() if r["run_id"] == plan["run_id"])
+    return {"run_id": plan["run_id"], "dir": str(store.dir), **run["summary"]}
+
+
+# -- the CLI ------------------------------------------------------------------------------------------------------------------
+
+
+def _print(obj: Any) -> None:
+    print(json.dumps(obj, indent=1, sort_keys=False, default=str))
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    import asyncio
+
+    ap = argparse.ArgumentParser(prog="python -m rsg.live.incident", description="Incident fixtures from live failures (docs/INCIDENTS.md). Offline: never contacts the game, the oracle or the mod.")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("events", help="the failure-class events of a saved attempt (indexes for --event)")
+    e.add_argument("attempt")
+    f = sub.add_parser("from-attempt", help="a draft fixture from a saved attempt moment")
+    f.add_argument("attempt")
+    g = f.add_mutually_exclusive_group()
+    g.add_argument("--event", type=int)
+    g.add_argument("--at", type=float, help="attempt IGT seconds")
+    g.add_argument("--wall", type=float, help="wall seconds since the attempt's first oracle sample")
+    f.add_argument("--id")
+    f.add_argument("--what")
+    f.add_argument("--out", help="output YAML (default: print)")
+    s = sub.add_parser("show", help="validate a fixture and print its header and summary")
+    s.add_argument("fixture")
+    c = sub.add_parser("compile-sim", help="build the SimWorld and print the compile report")
+    c.add_argument("fixture")
+    c.add_argument("--seed", type=int, default=0)
+    cp = sub.add_parser("compile-practice", help="practice-mod scenario + kit override JSON and the command list (nothing is sent)")
+    cp.add_argument("fixture")
+    cp.add_argument("--out", help="directory for scenarios/ kits/ commands.txt (default: print)")
+    r = sub.add_parser("run-sim", help="run the fixture's task in the simulator and judge every trial")
+    r.add_argument("fixture")
+    r.add_argument("--n", type=int)
+    r.add_argument("--flags", default="{}", help='JSON, e.g. \'{"collect_loop": true}\'')
+    r.add_argument("--arm", default="default")
+    r.add_argument("--out", help="results root (default <live>/checks/study_early/incidents)")
+    r.add_argument("--allow-draft", action="store_true")
+    rp = sub.add_parser("report", help="every declared run of a fixture with its source identity and verdict counts")
+    rp.add_argument("fixture")
+    rp.add_argument("--out")
+    a = ap.parse_args(argv)
+    if a.cmd == "events":
+        for ev in failure_events(a.attempt):
+            print(f"{ev['index']:3d}  {ev['wall_s']:8.1f}s  {ev['kind']:15s} {ev['detail']}")
+        return 0
+    if a.cmd == "from-attempt":
+        fx = from_attempt(a.attempt, event=a.event, at_igt=a.at, at_wall=a.wall, fixture_id=a.id, what=a.what)
+        if a.out:
+            print(save_fixture(fx, a.out))
+        else:
+            print(dump_fixture(fx))
+        return 0
+    fx = load_fixture(a.fixture)
+    if a.cmd == "show":
+        _print({"id": fx.id, "sha": fx.sha(), "draft": fx.draft, "header": fx.header(), "task": fx.task.model_dump(), "terrain": fx.terrain.source, "fidelity": fx.fidelity, "needs_live": fx.needs_live, "plan": fx.plan.model_dump()})
+        return 0
+    if a.cmd == "compile-sim":
+        from rsg.bodies.sim.incident import compile_world
+
+        _w, rep = compile_world(fx.doc(), a.seed, golden=golden_blocks(fx))
+        _print(rep)
+        return 0
+    if a.cmd == "compile-practice":
+        from rsg.practice.incident_setup import compile_practice, write_practice
+
+        out = compile_practice(fx)
+        if a.out:
+            _print(write_practice(out, Path(a.out)))
+        else:
+            _print(out)
+        return 0
+    if a.cmd == "run-sim":
+        flags = {str(k): bool(v) for k, v in json.loads(a.flags).items()}
+        res = asyncio.run(run_sim(fx, n=a.n, flags=flags, arm=a.arm, root=Path(a.out) if a.out else None, allow_draft=a.allow_draft))
+        _print(res)
+        return 0 if res.get("qualifies") else 1
+    if a.cmd == "report":
+        store = ResultsStore(Path(a.out) if a.out else default_results_root(), fx.id)
+        rows = store.runs()
+        for r in rows:
+            sm = r["summary"]
+            src = r.get("source") or {}
+            print(f"{r['run_id']}  arm={r['arm']} flags={[k for k, v in (r.get('flags') or {}).items() if v] or 'defaults'}  head={str(src.get('head'))[:9]} tree={src.get('tree')} dirty={len(src.get('dirty') or [])}  "
+                  f"{sm['counts']}  exercised {sm['exercised']}/{sm['n']}  {'QUALIFIES' if sm['qualifies'] else 'does not qualify'}")
+        if any(r["summary"]["failures"] for r in rows):
+            print("failures on record (never erased by a later pass): " + ", ".join(r["run_id"] for r in rows if r["summary"]["failures"]))
+        return 0
+    return 2
+
 __all__ = [
     "COMPLETION_STATUSES",
+    "PlanMissing",
+    "ResultsStore",
+    "golden_blocks",
+    "main",
+    "outcome_completion",
+    "run_sim",
+    "run_trial",
     "failure_events",
     "from_attempt",
     "parse_receipt_row",
@@ -725,3 +1034,7 @@ __all__ = [
     "load_fixture",
     "save_fixture",
 ]
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
