@@ -133,7 +133,7 @@ def test_a_stance_four_blocks_down_is_never_offered() -> None:
         st = C.reach_stances(cell, here, reach=4.5, eye_height=1.62)
         assert st and min(s.feet.y for s in st) >= 71
         assert all(distance_to_block(Vec3(s.feet.x + 0.5, s.feet.y + s.pillar + 1.62, s.feet.z + 0.5), cell) <= 4.0 for s in st)
-        assert all((s.feet.x, s.feet.z) != (cell.x, cell.z) for s in st)  # never under / on the target's column
+        assert all((s.feet.x, s.feet.z) != (cell.x, cell.z) or cell.y - s.feet.y >= 3 for s in st)  # in its column only 3+ below it
     # tiers: the feet level first, then one up / down (probed floor), then a pillar
     st = C.reach_stances(BlockPos(6, 76, 0), Vec3(2.5, 70.0, 0.5), reach=4.5, eye_height=1.62)
     assert st[0].feet.y == 71 and st[0].pillar == 0 and st[-1].pillar == 1 and not any(s.feet.y == 70 and s.pillar == 0 for s in st)
@@ -230,3 +230,29 @@ async def test_the_low_canopy_and_the_bank_tree_with_the_loop(facts: Any, flags:
         assert out.status is OutcomeStatus.SUCCEEDED, (build.__name__, out.detail)
         r = sink.take(out.call_id)
         assert r.code == "COUNT_MET" and r.value("routes.fruitless") == 0, (build.__name__, r.text())
+
+
+def test_a_column_above_an_opened_cell_is_dug_from_inside_it_and_an_unknown_overhead_line_costs_more() -> None:
+    """Under a canopy every slanted line to a log three up runs through the leaf right above the head (never broken):
+    such stances cost OVERHEAD_LINE_PRICE more; standing in the opened column below the log is offered."""
+    cell = BlockPos(4, 78, -2)
+    here = Vec3(3.7, 75.0, -1.2)
+    opened = {(4, 75, -2), (4, 76, -2), (4, 77, -2)}
+    st = C.reach_stances(cell, here, reach=4.5, eye_height=1.62, open_cells=opened)
+    inside = [s for s in st if (s.feet.x, s.feet.y, s.feet.z) == (4, 75, -2)]
+    assert inside and st.index(inside[0]) < 3, st[:4]
+    adjacent = next(s for s in st if (s.feet.x, s.feet.y, s.feet.z) == (3, 75, -2))
+    assert adjacent.price >= C.OVERHEAD_LINE_PRICE
+    assert not any((s.feet.x, s.feet.z) == (4, -2) and s.feet.y > 75 for s in st)  # never within 3 below it
+
+
+async def test_the_2026_10_07_leaf_blocked_tree_fixture(facts: Any, no_tree_code: Any) -> None:
+    """F1's leaf_blocked_tree_loop (synthetic stand-in terrain): 5 logs within the live call's 1200-tick budget."""
+    from rsg.bodies.sim.incident import world_from_fixture
+
+    w = world_from_fixture("rsg/live/data/incidents/leaf_blocked_tree_loop.yaml", 0)
+    h, sink = await harness(w, facts, R45)
+    out = await h.run_skill(GATHER, {"item": OAK, "count": 5}, tick_budget=1200)
+    assert out.status is OutcomeStatus.SUCCEEDED, out.detail
+    r = sink.take(out.call_id)
+    assert r.code == "COUNT_MET" and r.value("drops.confirmed") == 5 and r.value("routes.fruitless") == 0, r.text()

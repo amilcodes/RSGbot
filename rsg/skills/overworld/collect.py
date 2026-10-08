@@ -201,7 +201,7 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
         for _ in range(run.ocfg.collect_stance_tries):
             # one route: stances in price order until one has the target on the crosshair (a stance whose line of
             # sight runs through a block overhead, which is never broken, gives way to the next)
-            stance = await take_stance(run, cell, broke=soft, skip=used, keep=blocks)
+            stance = await take_stance(run, cell, broke=soft, skip=used, keep=blocks, open_cells=opened)
             if stance is None:
                 why = why or "overworld.no_stance"
                 break
