@@ -1627,3 +1627,19 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   `run.receipt` is a builder whenever ANY study flag is on (R4/R5 write to it), None with all off.
 - **Judged by.** tests/commander/test_study_r1_receipts.py, tests/skills_survival/test_study_r1_receipt_sim.py;
   flags off: tests/commander/test_study_flags_off.py goldens unchanged. Rollback: the flag.
+
+## 2026-10-08 17:20 [study-early] R3 progress-based stopping, policy + Commander side (flag `commander.progress_stop`, OFF)
+- **Context.** Gathering stopped on clocks: the Commander's `no_progress(20s,1b)` on gather / mine_down
+  (`dsl.py:469,471`; it still cut slow harvests, DEBT.md:112) and Direct v2's 20 s gather budget.
+- **Choice.** New `rsg/skills/progress.py` `ProgressPolicy`: COUNT_MET, FRUITLESS_ROUTES (5 in a row; a fruitless
+  route blacklists the failing target), BREAK_BUDGET (count + 4 wanted breaks; soft breaks never count), and IGT_CAP
+  (`progress.igt_cap_s` 600 s per request) as the only clock, an infrastructure limit checked last. Counters are a
+  plain dict so R2 keeps them in `request.state["progress"]`. `run.start_progress(want)` builds it (only with
+  `progress_stop` or `collect_loop`); the run base reports its counters to the receipt. Skills read the settings
+  from `ctx.extras["commander.progress"]` (never import rsg.commander). Commander side with the flag: gather /
+  mine_down default guard -> `no_progress(60s,1b)` (`progress.hang_net_s`, exemptions unchanged, tighten at most
+  2x), the ops reference says so; Direct v2's gather default budget -> the op max (300 s) and its prompt line says it
+  stops on progress. The advisory time slice is unchanged (a hand-back; R2 resumes). Wiring the policy into
+  `gather_item` / R4's loop is BUILD-C's (kit.py).
+- **Judged by.** tests/skills_survival/test_study_r3_policy.py (truth table), tests/commander/test_study_r3_guards.py
+  (guards, a 40 s slow harvest not cut before 60 s, parse, prompts); flags-off goldens unchanged. Rollback: the flag.

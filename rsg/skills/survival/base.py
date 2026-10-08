@@ -93,6 +93,7 @@ class SurvivalRun:
         self.flags: frozenset[str] = study_flags(ctx.extras)
         self.receipt: ReceiptBuilder | None = ReceiptBuilder(ctx.call.call_id, ctx.call.skill) if self.flags else None
         self.start_tick: int | None = ctx.clock.igt_ticks() if self.flags else None
+        self.progress: Any = None  # R3 ProgressPolicy of a gathering loop (start_progress)
 
     # -- shortcuts ---------------------------------------------------------------------------------------
     @property
@@ -188,6 +189,21 @@ class SurvivalRun:
         return Outcome(status=OutcomeStatus.FAILED, retryable=f.retryable, **common)
 
 
+    # -- the study (R3 progress) ------------------------------------------------------------------------------------
+    def start_progress(self, want: int) -> Any:
+        """R3: the stop policy of a gathering loop for ``want`` more items (``rsg.skills.progress``), or None unless
+        ``progress_stop`` or ``collect_loop`` is on. Its counters and blacklist live in the open request when R2 is on,
+        so a resumed attempt keeps them. Sets ``run.progress``."""
+        if not (self.flags & {"progress_stop", "collect_loop"}):
+            return None
+        from rsg.skills.progress import ProgressPolicy, ProgressSettings
+
+        req = getattr(self, "request", None)
+        state = req.state.setdefault("progress", {}) if req is not None else None
+        black = req.blacklist if req is not None else None
+        self.progress = ProgressPolicy(want, ProgressSettings.from_extras(self.ctx.extras), state, black, now_s=self.now_tick() / 20.0)
+        return self.progress
+
     # -- the study's exits (R1 receipts, R2 requests) ---------------------------------------------------------------
     def _sink(self) -> Any:
         return self.ctx.extras.get(RECEIPTS_EXTRAS_KEY)
@@ -208,6 +224,8 @@ class SurvivalRun:
         if self.receipt is None:
             return
         self.receipt.absorb(self.data)
+        if self.progress is not None:
+            self.progress.report(self.receipt)
         sink = self._sink()
         if sink is not None:
             sink.put(self.receipt.build(outcome))
@@ -220,6 +238,8 @@ class SurvivalRun:
         try:
             r = reason or self.interrupted_reason()
             self.receipt.absorb(self.data)
+            if self.progress is not None:
+                self.progress.report(self.receipt)
             sink = self._sink()
             if sink is not None:
                 sink.put(self.receipt.build(None, reason=r))

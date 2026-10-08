@@ -264,6 +264,10 @@ class CommanderPlanner:
             from rsg.skills.receipt import ReceiptSink
 
             self.receipts = ReceiptSink()
+        if "progress_stop" in self.study:
+            # R3: gather / mine_down stop on progress inside the skill; their count guard is only a hang net
+            self.compiler.progress_stop = True
+            self.compiler.hang_net_s = cfg.progress.hang_net_s
         self._study_prompt()
 
     # -- advisory control -----------------------------------------------------------------------------------------
@@ -282,8 +286,15 @@ class CommanderPlanner:
     def _study_prompt(self) -> None:
         """Append the study's prompt sections that are on (idempotent; the subclasses call it after they set their own
         prompt). Nothing with the flags off."""
-        if "coded_results" in self.study and RECEIPT_RULES[:40] not in self.system:
-            self.system = self.system + "\n\n" + RECEIPT_RULES
+        text = self.system
+        if "progress_stop" in self.study:
+            # R3: the ops reference names the hang net, and Direct v2's gather default budget is the op's maximum
+            text = text.replace("default guards no_progress(20s,1b)", f"default guards no_progress({self.cfg.progress.hang_net_s:g}s,1b) (a hang net only: it stops by itself on progress)")
+            text = text.replace("gather's default budget here is 20 s (budget_s= up to its max).", f"gather's default budget here is its maximum ({OPS['gather'].budget[1]:g} s): it stops on progress (count met, {self.cfg.progress.fruitless_max} fruitless routes in a row, a break budget), not on a clock.")
+        if "coded_results" in self.study and RECEIPT_RULES[:40] not in text:
+            text = text + "\n\n" + RECEIPT_RULES
+        if text != self.system:
+            self.system = text
             self.prefix_sha = prefix_hash(self.system)
 
     def _take_receipt(self, outcome: Outcome) -> Any:
