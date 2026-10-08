@@ -1308,3 +1308,13 @@ The mod's terrain-changing scenarios all build within about 2900 blocks of world
 - **Timings.** Still modelled, not measured (DEBT 18:15).
 
 Debt: DEBT 18:45 [motor-fixes].
+
+## 2026-10-07 21:47 [cleanup] A1-6: the enderman cell hunt without an axe ends as FAILED `survival.no_weapon` (was a ValueError)
+
+**Context.** Aligned-priorities cleanup, wave A1 item A1-6 (MS-01 in the motor/skills audit). `rsg/skills/nether/endermen.py` `_hunt` raised `SkillFailure("survival.no_tool", ...)` when no axe was carried. `survival.no_tool` is not a registered reason code (survival registers `no_weapon`, "no axe to fight with (never a sword)"; only the overworld package has `no_tool`), and `SkillFailure.__init__` checks the registry, so the constructor raised `ValueError` and the skill executor reported the hunt as `core.exception` (the ValueError's text) instead of a FAILED with the precondition the model can act on (get an axe).
+
+**Decision.** The hunt raises `SkillFailure("survival.no_weapon", "no axe carried (never a sword: gate.weapon.no_sword)")`: the same code `survival.fight_threat` uses for the same precondition (`rsg/skills/survival/fight.py`), so no new code is registered and the Commander's memory / reason tables see one name for "no axe". Priority 1 (one advised controller): a precondition failure is information for the model, never an exception.
+
+**Test.** `tests/skills_nether/test_preconditions.py::test_enderman_hunt_without_an_axe_fails_with_a_registered_reason` (the warped-forest scenario with every axe removed: FAILED `survival.no_weapon`, registered, player alive, 0.3 s). On the old code the outcome is `core.exception` ("reason code 'survival.no_tool' is not registered").
+
+**Behaviour change.** Only this error path; no run that carried an axe changes. Flags: none. Rollback: revert the A1-6 commit on `cleanup/aligned-priorities`.
