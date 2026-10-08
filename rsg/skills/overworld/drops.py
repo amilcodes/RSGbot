@@ -94,9 +94,10 @@ async def read_counts(run: FieldRun, counted: list[str]) -> CountRead:
 class DropTracker:
     """``run``'s pending drops for one gathering request (R5)."""
 
-    def __init__(self, run: FieldRun, counted: list[str], *, req: Any = None) -> None:
+    def __init__(self, run: FieldRun, counted: list[str], *, req: Any = None, keep: tuple[str, ...] = ()) -> None:
         self.run = run
         self.counted = list(counted)
+        self.keep = tuple(keep) + tuple(counted)  # never broken walking to a drop: the gathered blocks are targets
         st: dict[str, Any] = req.state if req is not None else {}
         self.n: dict[str, int] = st.setdefault("drops.counts", {"confirmed": 0, "abandoned": 0, "unconfirmed": 0})
         self.pending: list[PendingDrop] = st.setdefault("drops.pending", [])
@@ -120,7 +121,7 @@ class DropTracker:
         r = await read_counts(self.run, self.counted)
         self.opened.add(_t(cell))
         land, fall, support = await self._landing(cell)
-        d = PendingDrop(_t(cell), _t(land), min(int(before), r.total), r.hotbar, tick, fall, support)
+        d = PendingDrop(_t(cell), _t(land), max(int(before), r.total), r.hotbar, tick, fall, support)  # the caller's count may predate a deferred pickup
         self.st.setdefault("drops.base", d.before)
         self.pending.append(d)
         return d
@@ -164,7 +165,7 @@ class DropTracker:
     def _in_range(self, feet: Vec3, land: Cell) -> bool:
         o = self.run.ocfg
         h = math.hypot(feet.x - (land[0] + 0.5), feet.z - (land[2] + 0.5))
-        return h <= o.drop_pickup_h_b and land[1] - feet.y <= o.drop_pickup_up_b and feet.y - (land[1] + 0.25) <= o.drop_pickup_down_b
+        return h <= o.drop_pickup_h_b and land[1] - feet.y <= o.drop_pickup_up_b and feet.y - land[1] <= o.drop_pickup_down_b
 
     def _reachable(self, land: Cell, feet: Vec3) -> bool:
         """Can a stand at the player's ground level, or one block up (a step, a bank), bring the landing cell into
@@ -219,10 +220,7 @@ class DropTracker:
             _, feet = await run.feet()
             goal = Vec3(land[0] + 0.5 + dx, feet.y, land[2] + 0.5 + dz)
             if not (tol > 0.5 and feet.horizontal_distance(goal) <= tol):
-                w = await run.m.move.walk_to(goal, tol)
-                run.keep(w)
-                if not w.ok and w.reason in DEADLY_OR_BLIND:
-                    raise SkillFailure.from_motor(w, partial=bool(run.evidence))
+                await self._walk(goal, tol)
             await run.mc.wait(o.drop_step_ticks)
             _, feet = await run.feet()
             if at_land and self._in_range(feet, land):
@@ -241,6 +239,17 @@ class DropTracker:
                 rolled = True  # nothing round the landing cell: follow the fall line (one wait at each lower cell)
                 spots = [(c, 0.0, 0.0, 0.35, False) for c in await self._downhill(d.land)]
         return self._abandon(d, f"no gain after {stood} ticks in pickup range")
+
+    async def _walk(self, goal: Vec3, tol: float) -> None:
+        """Walk to a stand point, breaking soft blocks in the way (leaves at head height under a canopy kept the walk
+        two blocks short of the drop in the sim); a refused or blocked walk just leaves the player where it stopped."""
+        from .common import walk_through
+
+        try:
+            await walk_through(self.run, goal, tol=tol, max_breaks=self.run.ocfg.collect_walk_breaks, keep=self.keep)
+        except SkillFailure as f:
+            if f.reason in DEADLY_OR_BLIND:
+                raise
 
     async def _downhill(self, land: Cell) -> list[Cell]:
         """The fall line from the landing cell (the drop bounced or rolled off an edge): from each cell the lowest open

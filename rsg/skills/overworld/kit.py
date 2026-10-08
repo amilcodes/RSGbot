@@ -364,7 +364,7 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
     # R3 (progress_stop; None otherwise): the stop rule of this loop, its counters kept in the open request (R2)
     pol = run.start_progress(n) if "progress_stop" in run.flags else None
     # R5 (pending_drops; None otherwise): each drop is tracked until the inventory count confirms it or it is abandoned
-    drops = _drop_tracker(run, counted, req) if "pending_drops" in run.flags else None
+    drops = _drop_tracker(run, counted, req, blocks) if "pending_drops" in run.flags else None
     if req is not None:
         _resume_counts(req, item, start)
     legs = int(req.state.get("gather.legs", 0)) if req is not None else 0
@@ -549,10 +549,10 @@ async def _still_there(run: FieldRun, cells: list[BlockPos], blocks: list[str]) 
     return out
 
 
-def _drop_tracker(run: FieldRun, counted: list[str], req: Any) -> Any:
+def _drop_tracker(run: FieldRun, counted: list[str], req: Any, blocks: list[str] = ()) -> Any:
     from .drops import DropTracker
 
-    return DropTracker(run, counted, req=req)
+    return DropTracker(run, counted, req=req, keep=tuple(blocks))
 
 
 TRUNK_APPROACH_MAX = 1
@@ -883,13 +883,16 @@ class GatherParams(BaseModel):
 
     item: str
     count: int = Field(1, ge=1, le=64)
+    at: tuple[int, int, int] | None = None
+    """A pointed seed cell (the study's R4, ``commander.collect_loop``): the first target, probed once before use.
+    Ignored by the gather without the flag."""
 
 
 async def _gather(run: FieldRun, p: GatherParams) -> Outcome:
     await run.require_overworld()
     # R2 (resumable_skills; None otherwise): a re-issued gather of the same item resumes its request
     req = await run.open_request(item=p.item)
-    got = await gather_item(run, p.item, p.count, req=req)
+    got = await gather_item(run, p.item, p.count, req=req, at=BlockPos(*p.at) if p.at is not None else None)
     run.data.update({"item": p.item, "gained": got})
     _exit_code(run, p.item, p.count, got)
     if got <= 0:
