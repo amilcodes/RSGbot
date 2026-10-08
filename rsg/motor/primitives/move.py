@@ -878,25 +878,6 @@ def _after_step(mc: MotorContext, s: Snapshot, pos: Vec3, start: Vec3, start_hea
     return new
 
 
-def _sneak_reason(hz: HazardAssessment, forced: bool | None, fine: bool) -> str:
-    """Why a walk chunk sneaked (first reason wins): the trace's gait counts."""
-    if forced:
-        return "sneak:caller"
-    if hz.lava_near or hz.lava_ahead:
-        return "sneak:lava_seen"
-    if not hz.hazards_known and hz.lava_unverified:
-        return "sneak:lava_unverified"
-    if not hz.hazards_known and hz.edge_unverified:
-        return "sneak:floor_unverified"
-    if not hz.hazards_known:
-        return "sneak:hazards_unknown"
-    if hz.near_edge:
-        return "sneak:edge_seen"
-    if fine:
-        return "sneak:final_approach"
-    return "sneak:other"
-
-
 async def center(mc: MotorContext, cell: BlockPos | None = None, tol: float | None = None) -> MotorResult:
     """Shuffle (sneaking) to the centre of ``cell`` (default: the current feet cell)."""
     s = await mc.snap(F3)
@@ -1399,4 +1380,3 @@ async def tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, wi
     if here.y != level:
         return MotorResult.failure("motor.fell", f"level changed {level} -> {here.y}", evidence=keep(evidence), partial=True, data={"cells": done})
     return MotorResult.success(keep(evidence), data={"cells": done, "position": (here.x, here.y, here.z)})
-

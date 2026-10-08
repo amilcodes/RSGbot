@@ -63,12 +63,10 @@ class MotorConfig(BaseModel):
     end_walk_pitch_deg: float = 35.0  # the End: camera pitched down while moving (gate.end.camera_down_while_moving)
     walk_stall_steps: int = Field(8, ge=1)
     walk_max_steps: int = Field(3000, ge=1)
-    walk_jump_ticks: int = Field(8, ge=1)
     center_tol: float = Field(0.15, gt=0)
     fine_approach_blocks: float = Field(0.8, gt=0)
     settle_max_ticks: int = Field(20, ge=0)
     climb_max_ticks: int = Field(16, ge=1)
-    gui_poll_ticks: int = Field(2, ge=1)
     gui_open_max_ticks: int = Field(10, ge=1)
     screen_px: tuple[int, int] | None = None  # capture frame size; default from the client profile
     fov_deg: float | None = None  # vertical FOV when perception does not publish one

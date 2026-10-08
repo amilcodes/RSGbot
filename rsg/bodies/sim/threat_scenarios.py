@@ -383,10 +383,6 @@ def _kit(w: SimWorld, *, blocks: str = "minecraft:cobblestone", n_blocks: int = 
         w.player.inventory.offhand = SimStack("minecraft:shield", 1)
 
 
-def _yaw_toward(dx: float, dz: float) -> float:
-    return math.degrees(math.atan2(-dx, dz))
-
-
 def _finish(w: SimWorld, name: str, seed: int, params: dict[str, Any], threat_ids: list[int], *, track_los: tuple[int, ...] = (), **meta: Any) -> SimWorld:
     mon = ThreatMonitor(w, threat_ids, track_los=track_los)
     _meta(

@@ -398,11 +398,6 @@ async def crystal_at(run: EndgameRun, bearing: float, elevation: float) -> bool 
     return any(angle_between(o.bearing, bearing) <= 3.0 and abs(o.elevation - elevation) <= 3.0 for o in (_sighting(s, d) for d in s.detections_of(CRYSTAL_CLASS)) if o is not None)
 
 
-async def still_there(run: EndgameRun, sg: CrystalSighting) -> bool | None:
-    """Look back along the sighting's own bearing and elevation (:func:`crystal_at`)."""
-    return await crystal_at(run, sg.bearing, sg.elevation)
-
-
 async def confirm_gone(run: EndgameRun, sg: CrystalSighting, point: Vec3 | None, *, retries: int = 3) -> bool | None:
     """Is the shot crystal destroyed? The direction is recomputed from where the player stands
     now (a dodge during the flight moves the player; the crystal's world point is known from

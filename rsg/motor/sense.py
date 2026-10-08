@@ -34,7 +34,6 @@ from rsg.core.observation import (
     ScreenType,
     Subtitle,
 )
-from rsg.core.provenance import Provenance
 from rsg.core.units import BlockPos, Dimension, Facing, Vec3
 
 FOV_EXTRA_KEY = "perception.fov_detected"
@@ -334,11 +333,3 @@ class Snapshot:
 def keep(evidence: Iterable[Evidence | None]) -> list[Evidence]:
     """Drop the ``None`` entries of an evidence list."""
     return [e for e in evidence if e is not None]
-
-
-def provenance_of(snap: Snapshot, channel: ObsChannel) -> Provenance:
-    return snap.reading(channel).provenance
-
-
-def slot_matches(s: SlotReading | None, item: str, variant: str | None = None, *, any_variant: bool = False) -> bool:
-    return s is not None and s.stack is not None and s.stack.item == item and (any_variant or s.stack.variant == variant)

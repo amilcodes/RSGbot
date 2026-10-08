@@ -119,22 +119,3 @@ POLICY_REASONS: dict[str, str] = {
 register_reason_codes("motor", MOTOR_REASONS)
 register_reason_codes("reflex", REFLEX_REASONS)
 register_reason_codes("policy", POLICY_REASONS)
-
-
-def motor_reason(name: str) -> str:
-    """``motor.<name>``, checked against the registered table (typos fail loudly)."""
-    if name not in MOTOR_REASONS:
-        raise KeyError(f"unknown motor reason {name!r}")
-    return f"motor.{name}"
-
-
-def reflex_reason(name: str) -> str:
-    if name not in REFLEX_REASONS:
-        raise KeyError(f"unknown reflex reason {name!r}")
-    return f"reflex.{name}"
-
-
-def policy_reason(name: str) -> str:
-    if name not in POLICY_REASONS:
-        raise KeyError(f"unknown policy reason {name!r}")
-    return f"policy.{name}"
