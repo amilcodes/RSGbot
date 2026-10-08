@@ -132,11 +132,13 @@ def load_sequence(att: Path, first: int, last: int) -> list[Step]:
 
 
 # --- images ------------------------------------------------------------------------------------------------------
-_IMG_CACHE: dict[tuple[str, int], str] = {}
+_IMG_CACHE: dict[tuple[str, int, int], str] = {}
 
 
-def jpeg_b64(path: Path, width: int) -> str:
-    key = (str(path), width)
+def jpeg_b64(path: Path, width: int, quality: int | None = None) -> str:
+    """``path`` downscaled to ``width`` as base64 JPEG (quality 80, 75 below 640 px unless given), cached."""
+    q = quality if quality is not None else (80 if width >= 640 else 75)
+    key = (str(path), width, q)
     if key not in _IMG_CACHE:
         import cv2
 
@@ -144,15 +146,15 @@ def jpeg_b64(path: Path, width: int) -> str:
 
         img = cv2.imread(str(path), cv2.IMREAD_COLOR)
         px = prepare_frame(img, width)
-        enc = encode_bgr(px, quality=80 if width >= 640 else 75) if px is not None else None
+        enc = encode_bgr(px, quality=q) if px is not None else None
         if enc is None:
             raise RuntimeError(f"cannot read {path}")
         _IMG_CACHE[key] = enc.data_b64
     return _IMG_CACHE[key]
 
 
-def image_block(path: Path, width: int) -> dict[str, Any]:
-    return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpeg_b64(path, width)}}
+def image_block(path: Path, width: int, quality: int | None = None) -> dict[str, Any]:
+    return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": jpeg_b64(path, width, quality)}}
 
 
 def llm_image(path: Path, width: int, label: str) -> Any:
@@ -174,13 +176,10 @@ def _sound(game_text: str) -> str:
     return " | ".join(rows) if rows else "nothing heard since the last step"
 
 
-def _skills_line(record: dict[str, list[int]]) -> str:
-    if not record:
-        return "SKILLS (this attempt): none run yet"
-    rows = []
-    for name, (ok, n, last) in sorted(((k, (v[0], v[1], v[2])) for k, v in record.items()), key=lambda t: -t[1][1])[:12]:
-        rows.append(f"{name} {ok}/{n} ok" + (f" (last failure: {last})" if ok < n and last else ""))
-    return "SKILLS (this attempt): " + "; ".join(rows)
+def _skills_line(record: dict[str, list[Any]]) -> str:
+    from .direct2_actions import skills_line
+
+    return skills_line((k, v[0], v[1], v[2] if v[0] < v[1] and v[2] else None) for k, v in record.items())
 
 
 _RES = re.compile(r"^#\d+ (\S+) .*?-> (OK|FAILED|CANCELLED|DROPPED)(?: \(([^)]*)\))?")

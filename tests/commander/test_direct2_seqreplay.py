@@ -116,3 +116,20 @@ def test_table_means_and_best() -> None:
     g = {"X": [{"best": "v2", "grades": {"v2": {"memory": 2, "no_repeat": 2, "action_fit": 1, "milestone": 1, "overall": 8}, "v1s": {"memory": 0, "no_repeat": 0, "action_fit": 1, "milestone": 1, "overall": 3}}}]}
     t = table(g, ["v1s", "v2"])
     assert t["v2"]["overall"] == 8 and t["v2"]["best"] == 1 and t["v1s"]["best"] == 0 and t["v1s"]["overall_by_seq"] == {"X": 3}
+
+
+def test_one_skills_line_for_the_planner_and_the_replays() -> None:
+    """Direct v2's SKILLS line has one formatter (cleanup B-2); the planner and the replay feed it the same rows."""
+    import types
+
+    from rsg.commander.direct2 import Direct2Planner
+    from rsg.commander.direct2_actions import skills_line
+    from rsg.commander.direct2_seqreplay import _skills_line
+
+    assert skills_line([]) == _skills_line({}) == "SKILLS (this attempt): none run yet"
+    rec = {"craft": [1, 1, ""], "gather": [1, 3, "core.timeout"], "eat": [0, 2, ""]}
+    want = "SKILLS (this attempt): gather 1/3 ok (last failure: core.timeout); eat 0/2 ok; craft 1/1 ok"
+    assert _skills_line(rec) == want
+    skills = {k: types.SimpleNamespace(ok=v[0], failed=v[1] - v[0], last_reason=v[2] or "motor.no_progress") for k, v in rec.items()}
+    planner = types.SimpleNamespace(memory=types.SimpleNamespace(skills=skills))
+    assert Direct2Planner._skills_line(planner) == "SKILLS (this attempt): gather 1/3 ok (last failure: core.timeout); eat 0/2 ok (last failure: motor.no_progress); craft 1/1 ok"

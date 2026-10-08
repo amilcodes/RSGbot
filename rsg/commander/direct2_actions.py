@@ -16,7 +16,7 @@ conversation, because the model's thinking does not) and ``summary`` (only when 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Iterable
 
 from .direct_actions import ACTION_NAMES, DIRECT_RULES, DirectAction, DirectAnswer, PrimSpec, _clauses, direct_reference, parse_action, parse_spec
 from .dsl import Arg, DslError, TargetRef, load_json
@@ -256,6 +256,15 @@ SUMMARY_REQUEST = (
 )
 
 
+def skills_line(rows: Iterable[tuple[str, int, int, str | None]]) -> str:
+    """The SKILLS line of Direct v2 (live planner and the replays): ``(name, ok, runs, last failure or None)`` rows,
+    the 12 most-run first."""
+    out = []
+    for name, ok, n, last in sorted(rows, key=lambda r: -r[2])[:12]:
+        out.append(f"{name} {ok}/{n} ok" + (f" (last failure: {last})" if last is not None else ""))
+    return "SKILLS (this attempt): " + ("; ".join(out) if out else "none run yet")
+
+
 def lint_direct2_prefix() -> list[str]:
     from rsg.core.knowledge import lint_text_against_rejected_claims
 
@@ -276,4 +285,5 @@ __all__ = [
     "lint_direct2_prefix",
     "parse_direct2",
     "parse_v2_action",
+    "skills_line",
 ]
