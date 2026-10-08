@@ -1540,3 +1540,21 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Effect.** None live (the flag is OFF; with the default config both graphs are equal). Test:
   `tests/commander/test_objective_tree_hook.py::test_the_tree_expands_over_the_runs_goal_graph` (fails on the old code:
   `GoalGraph.default()` was used). Rollback: revert (one keyword argument).
+
+## 2026-10-08 01:25 [cleanup] B-4: the lava gates apply the F3 block-light refutation the alarm, sentinel and walker already apply (SL-02)
+- **Context.** A pixel lava sighting within 2.5 blocks with F3 block light <= 4 is a false positive (lava emits light
+  15; live S1 2026-10-07 attempt 162022: a rose bush). Since 18:15 [motor-fixes] the alarm (`_hazard`), the sentinel
+  (`lava_signals`) and the walker (`motor.primitives.blocks.lava_near`) ignore such a sighting; the two gate predicates
+  (`gates.lava_behind` -> `gate.lava.no_fight_with_lava_behind`, `gates.lava_within_reach` ->
+  `gate.portal.scaffold_not_wood`) did not, so the same rose bush still removed fight options and wood placement:
+  one hazard, two answers (priority 2: one fact source per hazard).
+- **Choice.** Both predicates skip a hazard item that is `LAVA`, from a `PIXEL_DETECTOR` reading, at a known distance
+  within `LAVA_LIGHT_REFUTE_RANGE` (2.5 b, now a named constant in `rsg/motor/physics.py`), when
+  `pixel_lava_refuted` holds for the F3 reading. Fail closed everywhere else: unknown light, unknown distance, an
+  `UNKNOWN` hazard, a lava *detection*, a non-pixel reading, lava beyond 2.5 b (`lava_within_reach` with reach 4.5)
+  are unchanged.
+- **Risk.** It loosens a fail-closed safety input, bounded by the rule three other layers already trust; the F3
+  targeted-fluid line is not a hazard item and is unaffected. Sims are unaffected (SimBody readings are `SIM`).
+- **Judged by.** `tests/gates/test_terrain_gates.py` (2 new tests: refuted / real light / unknown light / UNKNOWN kind /
+  non-pixel / unknown distance / beyond range; both fail on the old code). Live: no gate-removed fight or scaffold
+  option on a pixel-only lava reading in the dark (`gate_blocked` rows in run.log). Rollback: revert the commit.

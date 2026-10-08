@@ -1,5 +1,7 @@
 """Edges, lava, digging, boats, portal casting, shelters, banking, golems."""
 
+from typing import Any
+
 import pytest
 
 from rsg.core.directive import RiskPolicy
@@ -245,3 +247,38 @@ def test_golem_only_from_a_safe_pillar_conservative_height(reg):
     assert gid in removed_by(reg, gate_view(dimension=OW), hit)
     d = reg.evaluate(on(4.0), None, [hit], publish=False).decision(gid)
     assert d.used_conservative_fact and d.fact_statuses["golem.safe_pillar_height"] == "conflicting"
+
+
+# --- lava: the F3 block light refutes a close pixel sighting (DECISIONS 2026-10-08 [cleanup] B-4) --------------------
+
+
+def _lit(light: int | None, *, kind: HazardKind = HazardKind.LAVA, distance: float = 1.5, prov: Any = None) -> Any:
+    from rsg.core.observation import F3Readout
+    from rsg.core.provenance import Provenance
+    from rsg.core.units import Facing
+    from rsg.gates.testing import reading
+
+    p = prov or Provenance.PIXEL_DETECTOR
+    f3 = F3Readout(xyz=Vec3(0.5, 64.0, 0.5), facing=Facing(0.0, 30.0), dimension=OW, light_block=light)
+    return gate_view(dimension=OW, hazards=reading((hazard(kind, distance, yaw=170.0),), p), f3=f3, provenance=p)
+
+
+def test_a_rose_bush_in_the_dark_no_longer_removes_the_fight(reg):
+    from rsg.core.provenance import Provenance
+
+    gid = "gate.lava.no_fight_with_lava_behind"
+    assert removed_by(reg, _lit(0), FIGHT) == []  # pixel lava 1.5 b behind, block light 0: refuted
+    assert gid in removed_by(reg, _lit(12), FIGHT)  # real lava lights the cell
+    assert gid in removed_by(reg, _lit(None), FIGHT)  # light unknown: fail closed
+    assert gid in removed_by(reg, _lit(0, kind=HazardKind.UNKNOWN), FIGHT)  # an unclassified hazard is never refuted
+    assert gid in removed_by(reg, _lit(0, prov=Provenance.SIM), FIGHT)  # only pixel sightings are refuted
+    assert gid in removed_by(reg, _lit(0, distance=None), FIGHT)  # unknown distance: fail closed
+
+
+def test_lava_within_reach_keeps_far_lava_the_light_rule_cannot_speak_for():
+    from rsg.gates.predicates import lava_within_reach
+
+    args = {"reach_blocks": 4.5}
+    assert lava_within_reach(_lit(0, distance=1.0), args) is False
+    assert lava_within_reach(_lit(12, distance=1.0), args) is True
+    assert lava_within_reach(_lit(0, distance=4.0), args) is True  # beyond LAVA_LIGHT_REFUTE_RANGE (2.5 b)

@@ -150,6 +150,7 @@ def gate_view(
     position: Vec3 | Reading[Any] | None = None,
     detections: Iterable[Detection] | Reading[Any] | None = None,
     hazards: Iterable[HazardObservation] | Reading[Any] | None = None,
+    f3: Any = None,
     hud: HudState | Reading[Any] | None = None,
     extras: Mapping[str, Any] | None = None,
     reached: Iterable[str] = (),
@@ -169,6 +170,8 @@ def gate_view(
         fields["detections"] = detections if isinstance(detections, Reading) else reading(tuple(detections), provenance)
     if hazards is not None:
         fields["hazards"] = hazards if isinstance(hazards, Reading) else reading(tuple(hazards), provenance)
+    if f3 is not None:
+        fields["f3"] = _wrap(f3, provenance)
     if hud is not None:
         fields["hud"] = _wrap(hud, provenance)
     if extras:
