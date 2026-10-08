@@ -272,3 +272,15 @@ def test_sim_params_move_absolute_targets_with_the_scene():
     assert resolve_skill("direct.prims").spec.name == "direct.prims"
     with pytest.raises(KeyError):
         resolve_skill("nether.bastion_loot")
+
+
+def test_r1_receipt_rows_match_the_f1_parser():
+    """docs/STUDY_EARLY_GAME.md 10.4: F1 reads receipts only as JSON; R1's Receipt.row() must parse."""
+    from rsg.skills.receipt import Measure, Receipt
+
+    r = Receipt(call_id="c1", skill="overworld.gather", status="partial", code="FRUITLESS_ROUTES", reason="core.ok",
+                measures=(Measure("gained.oak_log", 2, "items"), Measure("routes.fruitless", 5, "routes", confirmed=False)), unconfirmed=("routes.fruitless",))
+    row = json.loads(json.dumps(r.row()))
+    got = parse_receipt_row(row)
+    assert got == {"status": "partial", "code": "FRUITLESS_ROUTES", "skill": "overworld.gather", "call_id": "c1",
+                   "measures": {"gained.oak_log": 2, "routes.fruitless": 5}, "unconfirmed": ["routes.fruitless"]}
