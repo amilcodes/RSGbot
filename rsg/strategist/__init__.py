@@ -17,6 +17,11 @@
 (``rsg.core.registry.STRATEGIST_FACTORY``); ``build_strategist_loop(...)`` wires the scheduler.
 The strategist never imports the worldmodel, the supervisor, the runner or a body: state,
 options, game text and the directive sink are injected callables.
+
+**Status (2026-10-08, docs/ARCHITECTURE.md 0.2).** Part of the **legacy comparison arm** (``--arbiter llm`` with
+``knowledge_mode: phase_cards``) and of the ``scripted_llm`` arm of ``tests/integration``; the Commander / Direct /
+Direct v2 policies do not run it. Kept, not extended: deletion is deferred (docs/CLEANUP_PLAN.md D-2; blast radius in
+docs/DEBT.md 2026-10-08 [cleanup]).
 """
 
 from __future__ import annotations

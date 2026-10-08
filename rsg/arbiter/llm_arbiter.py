@@ -1,5 +1,7 @@
 """LlmArbiter: a general LLM as the skill picker over the gated OptionSet (pause tier).
 
+Legacy comparison arm since 2026-10-08 (``--arbiter llm``; not a live controller: see rsg/arbiter/__init__.py).
+
 ``models.arbiter: llm``. The arbiter asks a model from :mod:`rsg.llm` (any
 :class:`~rsg.llm.base.LlmClient`: Anthropic, OpenAI, a Claude Code subscription provider, a
 test double) to choose exactly one offered option. It is provider-agnostic: it builds a

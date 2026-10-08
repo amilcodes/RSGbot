@@ -1,6 +1,6 @@
 """rsg.arbiter: the tactic arbiter (layer 3), one SkillCall at a time over the gated OptionSet.
 
-    CodedScheduler   DEFAULT. Deterministic priority scheduler (forced > safety > directive > phase default).
+    CodedScheduler   the fallback. Deterministic priority scheduler (forced > safety > directive > phase default).
                      Its screen (forced, safety, no fight below retreat, cool-down, idle) runs before
                      every other arbiter's choice as well.
     JevArbiter       TypeSafe hosted Jev (direct or via OpenRouter). Placeholder: NotConfigured until enabled.
@@ -12,6 +12,13 @@
 Every decision passes ``rsg.core.arbiter.validate_decision``; invalid answers are counted;
 ``Layer.ARBITER`` latency is recorded and ``ArbiterDecided`` is published. A Jev-style model
 never sits at the motor base. ``build_arbiter`` is the runner's factory (core.registry.ARBITER_FACTORY).
+
+**Status (2026-10-08, docs/ARCHITECTURE.md 0.2).** The live controllers are the Commander / Direct / Direct v2 policies
+(``rsg.commander``), which plug into the same seam and reuse :mod:`.base` and :mod:`.coded` (the coded screen and the
+fallback). ``LlmArbiter`` (+ :mod:`.text_state`, :mod:`.wire`) is the **legacy comparison arm** (``--arbiter llm``,
+the ``scripted_llm`` arm of ``tests/integration``); the Jev / OpenJev / decision-model / random arbiters are parked
+ablation slots. Kept, not extended: deletion is deferred until an arm passes a stage (docs/CLEANUP_PLAN.md D-2; the
+blast radius is listed in docs/DEBT.md 2026-10-08 [cleanup]).
 
 The names below are exported lazily (PEP 562): importing ``rsg.arbiter.coded`` or ``rsg.arbiter.base``
 (as the Commander does) no longer loads the LLM picker, its HTTP wire client and the text-state renderer.
