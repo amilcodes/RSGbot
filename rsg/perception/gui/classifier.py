@@ -50,7 +50,7 @@ from ..text.ink import InkMode, InkSpec
 from ..text.lexicon import normalise
 from .containers import ContainerReader, PanelFit
 from .layouts import MenuLayout
-from .widgets import ButtonRead, IdentifiedButton, gui_grid, identify_buttons, read_centred_title
+from .widgets import ButtonRead, IdentifiedButton, gui_grid_view, identify_buttons, read_centred_title
 
 CONTAINER_ACCEPT = 0.86
 CONTAINER_MARGIN = 0.04
@@ -174,13 +174,13 @@ class ScreenClassifier:
         return None if best is None else (best[0], best[1])
 
     def _death_tint(self, g: FrameGeometry) -> float:
-        grid = gui_grid(g.pixels, g.scale).astype(np.float32)
+        grid = gui_grid_view(g.pixels, g.scale).astype(np.float32)
         b, gg, r = grid[..., 0].mean(), grid[..., 1].mean(), grid[..., 2].mean()
         return float((r + 1.0) / (0.5 * (gg + b) + 1.0))
 
     def _chat_box(self, g: FrameGeometry) -> float:
         """Fraction of edge samples consistent with a 50 % black box at (2, sh-14)-(sw-2, sh-2)."""
-        grid = gui_grid(g.pixels, g.scale).astype(np.float32)
+        grid = gui_grid_view(g.pixels, g.scale).astype(np.float32)
         sh, sw = grid.shape[:2]
         if sh < 20 or sw < 20:
             return 0.0
@@ -208,7 +208,7 @@ class ScreenClassifier:
         return 0.0
 
     def _loading_at(self, pixels: np.ndarray, scale: int) -> float:
-        grid = gui_grid(pixels, scale).astype(np.float32)
+        grid = gui_grid_view(pixels, scale).astype(np.float32)
         sh, sw = grid.shape[:2]
         p = self.ctx.gui.loading_tile
         if sh < 2 * p or sw < 4 * p:
@@ -227,7 +227,7 @@ class ScreenClassifier:
         return 1.0 if periodic else 0.0
 
     def _credits(self, g: FrameGeometry) -> float:
-        grid = np.ascontiguousarray(gui_grid(g.pixels, g.scale))
+        grid = np.ascontiguousarray(gui_grid_view(g.pixels, g.scale))
         sh, sw = grid.shape[:2]
         x0, x1 = max(0, sw // 2 - 128), min(sw, sw // 2 + 128)
         hsv = cv2.cvtColor(grid[:, x0:x1], cv2.COLOR_BGR2HSV)
@@ -245,7 +245,7 @@ class ScreenClassifier:
         x, y = (g.sw - ww) // 2, (g.sh - wh) // 2
         if x < 0 or y < 0:
             return 0.0, None
-        grid = gui_grid(g.pixels, g.scale).astype(np.float32)
+        grid = gui_grid_view(g.pixels, g.scale).astype(np.float32)
         panel = np.asarray(self.ctx.gui.style.panel, np.float32)
         tol = self.ctx.gui.style.tolerance
         top = grid[y + 2, x + 4 : x + ww - 4]
