@@ -22,7 +22,8 @@ from rsg.core.units import BlockPos, Dimension, Facing, Vec3
 from rsg.supervisor.alarms import AlarmWatchdog
 from rsg.supervisor.sentinel import SentinelConfig
 from rsg.supervisor.sentinel.sentinel import DangerSentinel
-from rsg.supervisor.sentinel.signals import Threat, fall_damage_hp, fall_is_harmless
+from rsg.motor.physics import fall_damage_hp, fall_is_harmless
+from rsg.supervisor.sentinel.signals import Threat
 from rsg.supervisor.sentinel.testing import free_fall, hud, view
 from rsg.supervisor.testing import reading
 

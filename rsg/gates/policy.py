@@ -32,8 +32,6 @@ from rsg.core.observation import Reading, ReadingStatus
 from rsg.core.provenance import Provenance
 from rsg.core.ruleset import RunMode, evidence_allowed
 
-from rsg.motor.physics import LAVA_LIGHT_REFUTE_MAX, light_refutes_pixel_lava  # noqa: F401 - re-exported for one wave (cleanup A1-5)
-
 from .signals import coerce_payload
 
 T = TypeVar("T")

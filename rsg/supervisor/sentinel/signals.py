@@ -25,17 +25,7 @@ from rsg.core.observation import HazardKind, ScreenType
 from rsg.core.units import Dimension, Vec3
 from rsg.core.worldview import WorldView
 from rsg.gates.policy import danger_value
-from rsg.motor.physics import (  # noqa: F401 - re-exported for one wave (cleanup A1-5); callers move to rsg.motor.physics
-    FALL_KEEP_HP,
-    GRAVITY_BPT2,
-    HARMLESS_FALL_HP,
-    MAX_FALL_SPEED_BPT,
-    fall_damage_hp,
-    fall_distance_at_speed,
-    fall_is_harmless,
-    max_fall_drop,
-    pixel_lava_refuted,
-)
+from rsg.motor.physics import FALL_KEEP_HP, GRAVITY_BPT2, HARMLESS_FALL_HP, MAX_FALL_SPEED_BPT, fall_distance_at_speed, fall_is_harmless, max_fall_drop, pixel_lava_refuted
 
 __all__ = [
     "AGGRO_ALARMS",
@@ -52,11 +42,7 @@ __all__ = [
     "Threat",
     "hotbar_families",
     "item_family",
-    "fall_damage_hp",
-    "fall_distance_at_speed",
-    "fall_is_harmless",
     "lava_signals",
-    "pixel_lava_refuted",
     "matches_any",
     "structure_kind",
 ]

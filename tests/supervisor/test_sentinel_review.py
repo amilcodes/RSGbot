@@ -25,7 +25,8 @@ from rsg.core.units import Vec3
 from rsg.supervisor.sentinel import SentinelConfig
 from rsg.supervisor.sentinel.events import SentinelFired, SentinelResponded
 from rsg.supervisor.sentinel.sentinel import DangerSentinel
-from rsg.supervisor.sentinel.signals import FallTracker, Threat, max_fall_drop
+from rsg.motor.physics import max_fall_drop
+from rsg.supervisor.sentinel.signals import FallTracker, Threat
 from rsg.supervisor.sentinel.testing import f3, free_fall, hb, hit, hud, lava_hz, under_feet_fluid, view
 from rsg.supervisor.testing import ScriptedSkill, make_spec
 
