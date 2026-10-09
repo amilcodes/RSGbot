@@ -58,6 +58,7 @@ PORTAL_REASONS: dict[str, str] = {
     "wrong_dimension": "the portal set piece runs only in the Overworld",
     "no_lava": "no lava was found within the look and travel box",
     "pool_too_small": "fewer lava sources are reachable than the frame needs",
+    "site_spoiled": "the recorded frame site holds a block no held tool can dig (an earlier pour's obsidian)",
     "no_site": "no frame site near the lava passed the probes (flat floor, free plane, solid backs)",
     "site_unknown": "no planned frame site is recorded; run portal.prepare_pool first",
     "no_bucket": "no bucket (empty or filled) is held",

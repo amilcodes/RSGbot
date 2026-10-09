@@ -19,6 +19,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from typing import Any
 
 from rsg.core.evidence import EvidenceKind
@@ -169,6 +171,16 @@ async def use(
     await mc.body.use(max(1, int(hold_ticks)))
     s2 = await mc.snap(HUD)
     after = s2.hotbar_count(held) if held else None
+    if expect_count_delta is not None and before is not None:
+        # a frame read right after the click can still show the hotbar from before it (live S2 062544: two lava scoops
+        # that filled read "no lava", both buckets ended full of lava and the contact water could not be scooped):
+        # read again before calling it unverified, like a lagging facing (aim_stale_rereads)
+        for _ in range(mc.config.aim_stale_rereads):
+            if after is not None and after - before == expect_count_delta:
+                break
+            await asyncio.sleep(mc.config.aim_stale_wait_s)
+            s2 = await mc.snap(HUD)
+            after = s2.hotbar_count(held) if held else None
     if expect_count_delta is not None and before is not None and after is not None:
         if after - before == expect_count_delta:
             ev = s2.hud_evidence(f"{held}: {before} -> {after}", before=before, after=after, kind=EvidenceKind.INVENTORY_READ)

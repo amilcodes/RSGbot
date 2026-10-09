@@ -19,6 +19,7 @@ uncast cell, which re-opens the gate for the retry.
 from __future__ import annotations
 
 import dataclasses
+import math
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -274,6 +275,8 @@ async def _validate_site(run: FieldRun, b: Builder, plan: FramePlan) -> str | No
         st = await b.probe(c)
         if st is True and c not in plan.trench():
             return f"{_triple(c)} is blocked ({b.cells.ids.get(c)})"
+        if st is True and "obsidian" in (b.cells.ids.get(c) or ""):
+            return f"obsidian in the trench at {_triple(c)} (no held pickaxe digs it)"
         if c in b.lava:
             return f"lava at {_triple(c)}"
         if _water(b, c):
@@ -368,6 +371,19 @@ async def build_scaffold(run: FieldRun, b: Builder, plan: FramePlan) -> None:
                 await b.clear(c)
 
 
+def pool_lava_only(pool: set[BlockPos], exposed: list[Any], cell: BlockPos) -> bool:
+    """The lava a break exposed (positions the motor reported) is the recorded pool's own, not lava nobody knew (an
+    earlier attempt's spill, a cave): only the pool's lava beside a cell dug next to it is expected."""
+    lava = [BlockPos(int(math.floor(p[0])), int(math.floor(p[1])), int(math.floor(p[2]))) for p in exposed if len(p) == 3]
+    if lava:
+        return all(q in pool for q in lava)
+    return any(cell.offset(dx, 0, dz) in pool or cell.offset(dx, -1, dz) in pool for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+
+def _pool_lava_only(run: FieldRun, f: SkillFailure, cell: BlockPos) -> bool:
+    return pool_lava_only(known_pool(run).cells, list(f.data.get("lava", ())), cell)
+
+
 async def _dig_cell(run: FieldRun, b: Builder, plan: FramePlan, c: BlockPos) -> None:
     """Dig a trench cell or pit ``c``. One F3 shows empty already is left as it is (live S2 054222: the trench cell
     was a hole in the floor, and a break aimed into the air read the stand's own block as hiding it, twice). From each
@@ -391,6 +407,9 @@ async def _dig_cell(run: FieldRun, b: Builder, plan: FramePlan, c: BlockPos) -> 
         try:
             await b.clear(c)
         except SkillFailure as f:
+            if f.reason == "motor.lava_exposed" and _pool_lava_only(run, f, c):
+                run.note(f"digging {_triple(c)} opened onto the pool's own lava (expected beside the pool)")
+                return
             if f.reason != "motor.target_occluded":
                 raise
             hidden.append(f"stand {_triple(stand)}: {f.detail}")
@@ -412,6 +431,15 @@ async def stage_first_water(run: FieldRun, st: CastState) -> tuple[BlockPos, Blo
         if step.contact[1] != 0:
             return None  # a mid-air contact is never staged (it would spread); portal.cast pours it
         contact = st.plan.at(*step.contact)
+        cstate, cid = await block_in(run, contact)
+        if cstate is CellState.SOLID:
+            # a block in the contact cell (an earlier failed pour's obsidian / cobblestone: live S2 062544, every resume
+            # then failed portal.pour_failed "(-70, 68, -14) hides" its own faces): dig it out first; obsidian needs a
+            # diamond pickaxe, so a frame with obsidian there is given up for a new site
+            if cid is not None and "obsidian" in cid:
+                raise SkillFailure("portal.site_spoiled", f"{cid} in the contact cell {_triple(contact)} beside {_triple(target)} (an earlier pour's leftover)", partial=bool(run.evidence))
+            await _dig_cell(run, Builder(run, materials=run.pcfg.scaffold_blocks), st.plan, contact)
+            run.note(f"dug {cid} out of the contact cell {_triple(contact)} before staging water")
         if await fluid_at(run, contact, "water") is None:
             counts = await bucket_counts(run)
             if not counts.water:
@@ -481,7 +509,12 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
     supply = await _supply_mode(run, p.supply)
     if p.resume and frame_records(run.view):
         plan, _ = load_plan(run)
-        return await _resume(run, plan, supply)
+        try:
+            return await _resume(run, plan, supply)
+        except SkillFailure as f:
+            if f.reason != "portal.site_spoiled":
+                raise
+            run.note(f"the frame recorded at {_triple(plan.site.origin)} is spoiled ({f.detail}): planning a new site")
     pool = known_pool(run)
     s, feet = await run.feet()
     sweep = await sweep_for_lava(run, pitches=(25.0, 45.0), step_deg=30.0)

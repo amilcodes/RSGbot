@@ -2284,3 +2284,39 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   build_portal) 2/2 (76 s), find_lava first 2/2 (110 s).
 - **Tests:** tests/skills_overworld/test_portal_live_s2_layout.py (the dump as data/s2_portal_054222_blocks.json;
   fails on 8471f0b with the live error); portal skill, pixel-hazard, chain and step tests: 67 passed.
+
+## 2026-10-09 07:02 [portal-pure] Frame-site search, verified scoops / pours, spoiled frames (live S2 055517, 060940, 061803, 062544)
+- **Evidence:** the attempts' block dumps (live/checks/portal_pure/s2live/) and run logs.
+  - 055517 / 061803 `portal.no_site` x2: an earlier attempt's water stood in the floor beside the frame site (a
+    one-deep pool). The search walked into it; no step is confirmed from inside it (the F3 probe reads water) and
+    `Builder.goto` never jumped, so all 16 sites failed `motor.blocked` (86-110 s each). Reproduced on the dump.
+  - 062544 `portal.pour_failed` x5: the first cast scooped lava twice, but each scoop read "no lava": the hotbar frame
+    read right after the click still showed the empty bucket (`motor.use_unverified`). Both buckets ended full of
+    lava, the contact water could not be scooped back (`portal.no_bucket`), and that water later made obsidian in
+    the contact cell; every resume then aimed its pour at faces the contact cell's own block hid.
+  - 060940 `motor.lava_exposed` x2: a trench dig at (-70, 68, -13) opened onto lava 6 blocks from the pool: an
+    earlier attempt's spill in the same frame site (the scenario reuses the site; its residue commands clear portal,
+    fire and obsidian only, not water, cobblestone scaffolds or spilled lava: the dumps show scaffold walls at x -78..-73
+    and x -70 and a lava row at z -17).
+- **Decision:**
+  - Sites are ruled out from where the player stands before any walk (cells read so far; the pillar stand's floor and
+    body read on F3); water in the frame plane, its access or trench, and obsidian in the trench reject a site; a walk
+    that starts inside the pool's lava margin first steps straight out of it; known floor water is routed around;
+    feet below a stand climb out first (`Builder.climb_out`, motor `climb_into`); under minimal safety a stalled
+    walk takes one jump before `motor.blocked`; three site walks in a row that do not move end the search with what
+    to do.
+  - `motor.use` with an expected count reads the hotbar again while the frame lags (`aim_stale_rereads`, like a
+    lagging facing); a scoop is judged by the filled bucket.
+  - A block in a contact cell is dug out before water is staged; obsidian there (no iron pickaxe digs it) gives the
+    recorded frame up and plans a new site in the same call (`portal.site_spoiled`, noted in the outcome).
+  - A dig that opens onto the recorded pool's own lava beside it is expected (noted); any other exposed lava stays the
+    hard stop (`pool_lava_only`), so 060940's spill still stops the dig (and the site validation now rejects a site
+    whose trench holds lava or water it can read).
+- **Results (sim, live `pure` arm, live-like reading):** the three attempts' dumps (062544, 060940, 061803; the frame
+  site's x -69 column lies outside them) each reach the Nether in the model's order (79 / 88 / 69 s); 055517's dump
+  2/2 both orders; the S2 bank shape 4/4 both orders, find_lava first 74 s median (was 197 s); live S2 layout 2/2.
+- **Recommendation (scenario side):** S2_portal v0 reuses one site; rotate variants or extend its residue commands to
+  water and the scaffold blocks, or later attempts start inside earlier ones' leftovers.
+- **Tests:** tests/skills_overworld/test_portal_live_062544.py (hotbar lag, obsidian in a contact cell, pool-only
+  exposure: 3 fail on ee9cbb1), tests/skills_overworld/test_portal_live_s2_layout.py (055517 dump: from inside the
+  pool fails on ee9cbb1), tests/motor/test_walk_out_of_a_pool.py.

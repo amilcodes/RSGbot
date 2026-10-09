@@ -235,11 +235,16 @@ async def scoop(run: FieldRun, cell: BlockPos, fluid: str, solid: dict[BlockPos,
         run.add_evidence([s.f3_evidence(f"targeted fluid {tf[1]} at {tf[0].x},{tf[0].y},{tf[0].z}")])
         r = await run.m.items.use(1, expect_count_delta=-1)
         run.keep(r)
-        s2 = await run.snap(HUD)
-        after = s2.hotbar_count(filled)
-        if r.ok and before is not None and after is not None and after > before:
-            run.add_evidence([s2.hud_evidence(f"{filled}: {before} -> {after}", before=before, after=after)])
-            return True
+        # judged by the filled bucket, read again while the frame lags (the use's own count check can miss it)
+        for k in range(4):
+            s2 = await run.snap(HUD)
+            after = s2.hotbar_count(filled)
+            if (before is not None and after is not None and after > before) or (s2.held_item() == filled and not r.ok):
+                run.add_evidence([s2.hud_evidence(f"{filled}: {before} -> {after} (held {s2.held_item()})", before=before, after=after)])
+                return True
+            if r.ok and before is not None and after is not None:
+                break
+            await run.mc.wait(1)
         return False
     return False
 

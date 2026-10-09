@@ -362,7 +362,7 @@ class Builder:
         self.nonsolid.discard(cell)
         self.broken.append(cell)
         if r.data.get("lava_exposed"):
-            raise SkillFailure("motor.lava_exposed", f"breaking {cell} exposed lava", partial=True)
+            raise SkillFailure("motor.lava_exposed", f"breaking {cell} exposed lava", partial=True, data={"lava": list(r.data.get("lava") or [])})
 
     async def dig_guard(self, cell: BlockPos) -> None:
         classes = tuple(getattr(self.run, "never_hit", ()) or ())
