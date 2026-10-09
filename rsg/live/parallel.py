@@ -49,6 +49,8 @@ ARM_VARIANTS: dict[str, dict[str, Any]] = {
     # assistance-context block on (progression NEXT, objective TREE, spatial MAP) and the early-game skill fixes
     "pure": {
         "control": "advisory", "advisory": {"interlocks": False, "slice_s": 60.0},  # 20 s slices: 24 hand-backs while digging (live 024230)
+        # the game-time budget ends an attempt, not a model-call count (live 115245: Fable stopped at 381 of 500 calls, 44 min IGT)
+        "direct2": {"calls_per_attempt": 5000},
         "progression_context": True, "objective_tree": True, "spatial_memory": True,
         "progress_stop": True, "collect_loop": True, "pending_drops": True, "layered_stuck": True, "incident_capture": True,
     },
@@ -57,7 +59,7 @@ ARM_VARIANTS: dict[str, dict[str, Any]] = {
 # 2026-10-09: "didn't we wire Fable to control this system?" (Opus 5.5 has been the default since DECISIONS 22:35 [models])
 ARM_VARIANTS["pure-fable"] = {
     **ARM_VARIANTS["pure"],
-    "direct2": {"model": "claude-fable-5-1"},
+    "direct2": {"model": "claude-fable-5-1", "calls_per_attempt": 5000},
     "escalation": {"model": "claude-fable-5-1", "effort": "medium", "timeout_s": 180.0},
 }
 """``<policy>@<variant>`` arms (e.g. ``direct2@advisory``): the same ``--arbiter`` with these CommanderConfig overrides

@@ -138,3 +138,19 @@ def test_a_build_portal_timeout_yields_with_how_to_resume() -> None:
     out = SimpleNamespace(status=OutcomeStatus.FAILED, reason="core.timeout", detail="tick budget 3112 exceeded")
     why = p._yield_why(out, None)
     assert why is not None and "budget ran out mid-work" in why and "build_portal again continues it" in why
+
+
+def test_a_portal_step_at_its_pool_is_not_on_the_short_leash_for_the_pools_lava():
+    """main 49f4a20's short leash (every skill hands back within 1 s near lava) would cut build_portal at every pool:
+    the pool's lava in view is expected there; damage, fire or burning still puts it on the leash."""
+    from rsg.commander.advisory import Advisory, AdvisoryBus, danger_near
+    from rsg.commander.config import AdvisoryConfig
+    from rsg.commander.direct import POOL_LAVA_MARKERS, POOL_OPS
+
+    now = [100.0]
+    bus = AdvisoryBus(AdvisoryConfig(), now=lambda: now[0])
+    bus.post(Advisory("alarm", "alarm.lava_in_view", "warn", "lava at 1.4 blocks (margin 2)", igt_s=100.0, last_s=100.0))
+    assert "build_portal" in POOL_OPS
+    assert danger_near(bus, 10.0) and not danger_near(bus, 10.0, expected=POOL_LAVA_MARKERS)
+    bus.post(Advisory("alarm", "alarm.health_drop", "high", "health 20 -> 16 within 1 s", igt_s=100.0, last_s=100.0))
+    assert danger_near(bus, 10.0, expected=POOL_LAVA_MARKERS)

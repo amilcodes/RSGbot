@@ -241,6 +241,27 @@ ALARM_OPTIONS = {
 DANGER_SEVERITY = {"fall": "high", "lava_in": "critical", "lava_below": "high", "lava_ahead": "warn", "fire": "high", "fireball": "high", "aggro": "warn", "low_health": "high"}
 
 
+DANGER_MARKERS: tuple[str, ...] = ("lava", "fire", "burn", "drown", "air ", "health", "damage", "hurt")
+"""Advisory text that puts the controller on the short leash (:func:`danger_near`)."""
+
+
+def danger_near(bus: "AdvisoryBus | None", recent_s: float, *, expected: tuple[str, ...] = ()) -> bool:
+    """Lava, fire, drowning or fresh damage was reported (warn or worse) within ``recent_s`` of game time. ``expected``:
+    markers the running step meets on purpose (the lava of the pool a portal step works at): an advisory naming only
+    those does not count; one that also names damage, fire or burning does."""
+    if bus is None:
+        return False
+    now = bus.now()
+    for a in bus.active():
+        if now - a.last_s > recent_s or a.severity not in ("warn", "high", "critical"):
+            continue
+        text = f"{a.key} {a.what}".lower()
+        hits = [m for m in DANGER_MARKERS if m in text]
+        if hits and any(m not in expected for m in hits):
+            return True
+    return False
+
+
 def classify_reason(reason: str) -> Advisory:
     """A supervisor ``ReplanForced`` reason as an advisory (key, source, severity, options)."""
     r = (reason or "").strip()

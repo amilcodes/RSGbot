@@ -157,6 +157,12 @@ class AdvisoryConfig(BaseModel):
     # running call, they are shown at the next decision; time slices and guards still hand back
     yield_severity: Literal["never", "warn", "high", "critical"] = "never"
     slice_s: float = Field(20.0, ge=2.0, le=600.0)  # Direct: a movement / count skill hands back after this much IGT with its progress
+    # the short leash: while lava, fire, drowning or fresh damage was reported in the last danger_recent_s, EVERY skill
+    # hands back after danger_slice_s of game time with a fresh frame (live S2_portal 2026-10-09: prepare_pool ran blind
+    # for seconds while lava poured in, 20 -> 7 health, death). The world is frozen while the model thinks, so this
+    # costs real time, not game time.
+    danger_slice_s: float = Field(1.0, ge=0.25, le=600.0)
+    danger_recent_s: float = Field(10.0, ge=0.0)
     max_lines: int = Field(6, ge=1, le=20)  # ADVISORIES block: advisories shown ...
     max_chars: int = Field(1500, ge=200, le=4000)  # ... within about 350 tokens (900 fit only 2 advisories: lines run ~260 chars)
     expiry_s: float = Field(90.0, gt=0.0)  # IGT an advisory stays live after its last refresh

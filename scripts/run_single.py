@@ -24,13 +24,14 @@ def main() -> int:
     ap.add_argument("--instance", type=int, default=1)
     ap.add_argument("--n", type=int, default=4)
     ap.add_argument("--escalation", default="opus")
+    ap.add_argument("--budget-usd", type=float, default=5000.0, help="shadow (API-equivalent) cap per attempt; the Max plan is not billed per token")
     ap.add_argument("--igt-budget", type=float, default=None, help="game-time cap per attempt (s)")
     ap.add_argument("--wall-budget", type=float, default=None, help="real-time cap per attempt (s); game time is what counts")
     ap.add_argument("--variants", default="", help="comma list of scenario variants (default: the segment pool)")
     a = ap.parse_args()
     from rsg.commander import segments as _segs  # noqa: F401 - registers the segments
 
-    ov = build_overrides(commander="sonnet", effort="medium", escalation=a.escalation, glance="advisory", checkin_s=None, critic="on", provider="claude_code", budget_usd=None, mode="training", budget_profile="max")
+    ov = build_overrides(commander="sonnet", effort="medium", escalation=a.escalation, glance="advisory", checkin_s=None, critic="on", provider="claude_code", budget_usd=a.budget_usd, mode="training", budget_profile="max")
     lp = live_paths(live_settings(None))
     inst = resolve_instance(a.instance)
     pool = par.variant_pool(a.segment, [int(v) for v in a.variants.split(",")] if a.variants else None)
