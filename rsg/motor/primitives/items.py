@@ -150,7 +150,9 @@ async def use(
         if is_bed(held) and not (allow_bed and s.dimension is Dimension.OVERWORLD):
             raise fail("motor.refused_bed_dimension", "gate.bed.outside_overworld (beds are used only by the bed skills)")
         if held == LAVA_BUCKET and not allow_lava:
-            raise fail("motor.refused_lava_bucket", "gate.portal.water_before_lava")
+            # minimal safety: a hand bucket cast is the model's call (live S2_portal 2026-10-09: water placed first,
+            # then three lava pours refused while casting the portal by hand)
+            mc.soft_refusal("motor.refused_lava_bucket", "gate.portal.water_before_lava; pouring lava by hand")
         if held == CARVED_PUMPKIN:
             raise fail("motor.refused_pumpkin", "gate.pumpkin.never_wear")
         if mc.facts.is_flammable(held) and not allow_flammable_near_lava:

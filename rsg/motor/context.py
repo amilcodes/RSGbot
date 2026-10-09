@@ -68,12 +68,13 @@ SAFETY_WARNINGS_KEY = "motor.safety_warnings"
 HARD_STOPS: frozenset[str] = frozenset(
     {
         "motor.lava_ahead", "motor.void_ahead", "motor.lava_exposed", "motor.refused_over_lava", "motor.refused_pumpkin",
-        "motor.refused_bed_dimension", "motor.refused_respawn_anchor", "motor.refused_pearl_in_end", "motor.refused_lava_bucket",
+        "motor.refused_bed_dimension", "motor.refused_respawn_anchor", "motor.refused_pearl_in_end",
     }
 )
 """Refusals that stop a primitive under every ``MotorConfig.safety`` (documentation and tests: these sites never call
 :meth:`MotorContext.soft_refusal`): stepping into lava or the void, lava exposed by a break, the pumpkin, a bed
-outside the Overworld, a pearl in the End, the lava-bucket rule."""
+outside the Overworld, a pearl in the End. (The lava-bucket rule is a soft refusal since 2026-10-09: a hand bucket cast is the model's call
+in minimal safety.)"""
 
 
 class MotorConfig(BaseModel):
