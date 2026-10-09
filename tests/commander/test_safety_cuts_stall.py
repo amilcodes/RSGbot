@@ -181,9 +181,14 @@ async def test_advisory_stall_loop_and_no_option_are_advisories_not_supervisor_i
     p._on_event(LoopDetected(skill="overworld.walk_to", failures=3, detail="walk_to failed 3 times"))
     keys = {a.key for a in p.advisor.active()}
     assert {"stall", "loop"} <= keys
-    # a warn advisory hands the call back (a yield the model sees as YIELDED), never a supervisor replan
-    assert p.replan is None or p.replan.kind == "advisory"
-    assert sw.interrupt in (None, "replan:advisory")
+    # 2026-10-09 (live 005111: a smelting wait cut after 8.5 s, a mine interrupted): no advisory stops a running call,
+    # whatever its severity; it is in the block at the next decision
+    from rsg.commander.advisory import Advisory
+
+    p.advise(Advisory("stuck:L1", "stuck:L1", "warn", "STEP_STALLED: wait_ticks ran 8.5s IGT, past its expected 4.0s"))
+    p.advise(Advisory("sentinel", "sentinel:lava_in", "critical", "DANGER lava_in"))
+    assert p.replan is None and sw.interrupt is None
+    assert p.advisor.stats["yields"] == 0
 
 
 # --- the executive's position-loop cancel ----------------------------------------------------------------------------

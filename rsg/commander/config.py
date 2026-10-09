@@ -152,7 +152,10 @@ class AdvisoryConfig(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    yield_severity: Literal["warn", "high", "critical"] = "warn"  # an advisory this severe makes the running action yield (hand back)
+    # an advisory this severe makes the running action yield (hand back). "never" (default since 2026-10-09, the user via
+    # the coordinator: live 005111 cut a smelting wait after 8.5 s and a mine for advisories): advisories never stop a
+    # running call, they are shown at the next decision; time slices and guards still hand back
+    yield_severity: Literal["never", "warn", "high", "critical"] = "never"
     slice_s: float = Field(20.0, ge=2.0, le=600.0)  # Direct: a movement / count skill hands back after this much IGT with its progress
     max_lines: int = Field(6, ge=1, le=20)  # ADVISORIES block: advisories shown ...
     max_chars: int = Field(1500, ge=200, le=4000)  # ... within about 350 tokens (900 fit only 2 advisories: lines run ~260 chars)

@@ -82,7 +82,10 @@ on.
 
 ### 2.3 Yield, not abort (time-sliced execution)
 
-* **On an advisory.** An advisory at or above `advisory.yield_severity` (default `warn`) makes the running action
+* **On an advisory (off by default since 2026-10-09).** `advisory.yield_severity` defaults to `never`: no advisory
+  stops a running action; the ones that arrive while it runs are in the block at the next decision (live 005111: a
+  smelting wait was cut after 8.5 s by a stuck-layer advisory, a mine by another). With a severity set there, an
+  advisory at or above it makes the running action
   **hand control back**: it is interrupted, recorded as `YIELDED`, and the next step's trigger says
   `... yielded after Ns (why); it is not a failure: re-issue it to continue`.
 * **Not a failure.** A YIELDED action is neutral: it does not count in the failure index, the skill record or the

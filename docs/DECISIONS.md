@@ -1925,3 +1925,15 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   Chest transfers and the survival / nether skills' strict reads are unchanged (DEBT).
 - **Tests:** `tests/motor/test_safety_cuts_craft.py`, `tests/skills_overworld/test_safety_cuts_kit_unknown.py` (fail on
   main); unreadable_slots, items_gui, kit_from_scratch, overworld_scenarios pass.
+
+## 2026-10-09 01:47 [safety-cuts] Advisory control: no advisory ever stops a running call (item 2, follow-up)
+- **Evidence (coordinator, live 005111, direct2 pure):** "the wait skill was cut off by the stall detector after 8.5 s;
+  about 50 s of smelting remain" and "the mine was interrupted by the advisory": 8 actions came back YIELDED
+  (advisory), from `stuck:L1 STEP_STALLED` and other warn advisories through `AdvisoryBus.on_urgent`.
+- **Decision:** `AdvisoryConfig.yield_severity` gains `never` and defaults to it: under advisory control a stall, loop,
+  stuck-layer, watchdog or any other advisory is posted and shown at the next decision, never interrupting the running
+  call. Hand-backs left: the movement / count time slices (`advisory.slice_s`) and a skill's own guards; the alarm's
+  stop-and-think pause (a real-time hazard alarm still freezes and stops the action) is unchanged. The prompt's
+  ADVISORY CONTROL section says so. `warn` restores the old behaviour.
+- **Tests:** `tests/commander/test_safety_cuts_stall.py::test_advisory_stall_loop_and_no_option_are_advisories_not_supervisor_interrupts`
+  (warn and critical advisories, no interrupt, 0 yields; fails on main); the bus test pins `yield_severity: warn`.

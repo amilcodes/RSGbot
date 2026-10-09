@@ -46,7 +46,7 @@ def test_bus_dedupes_refreshes_escalates_and_expires() -> None:
     clk = Clock()
     urgent: list[Advisory] = []
     rows: list[dict[str, Any]] = []
-    bus = AdvisoryBus(AdvisoryConfig(expiry_s=30.0), now=clk, on_urgent=urgent.append, record=rows.append)
+    bus = AdvisoryBus(AdvisoryConfig(expiry_s=30.0, yield_severity="warn"), now=clk, on_urgent=urgent.append, record=rows.append)
     assert bus.post(Advisory("supervisor.stall", "stall", "info", "level 1"))
     assert urgent == []  # info never yields
     assert bus.post(Advisory("alarm", "alarm:alarm.low_air", "high", "air 3"))
