@@ -239,11 +239,15 @@ class Builder:
                 if not self.path_blocked(feet, wp) and not self.path_blocked(wp, goal) and self.standable(wp.block()):
                     legs = [wp, goal]
                     break
+        # a stand below the feet is reached down a step: a held sneak stops the player on the edge (live S2 080804: from
+        # a bank one block above the frame sites every walk failed motor.blocked); the gait walks confirmed steps of
+        # up to three blocks (no fall damage) upright and keeps its own crouch rules
+        down = stand.y < here.y
         for i, leg in enumerate(legs):
             last = i == len(legs) - 1
             # no jumps while building (off a scaffold edge), except up out of a hole to a stand on higher ground (live
             # S2 055517: in a one-deep pool every walk to a site failed motor.blocked)
-            r = await self.run.m.move.walk_to(leg, tol if last else 0.35, sneak=True if self.sneak else None, allow_jump=here.y < stand.y)
+            r = await self.run.m.move.walk_to(leg, tol if last else 0.35, sneak=None if down else (True if self.sneak else None), allow_jump=here.y < stand.y)
             self.run.keep(r)
             if not r.ok:
                 raise SkillFailure.from_motor(r, partial=bool(self.run.evidence))
