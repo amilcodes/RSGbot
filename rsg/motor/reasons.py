@@ -67,6 +67,7 @@ MOTOR_REASONS: dict[str, str] = {
     # movement
     "lava_exposed": "lava became visible within the lava margin after breaking a block",
     "lava_ahead": "lava within the lava margin ahead",
+    "fire_ahead": "fire in the cells the next move sweeps (walk_to stops before it)",
     "drop_ahead": "a drop deeper than the voluntary-drop limit ahead",
     "water_ahead": "water in the walking corridor ahead (walk_to stops before it unless allow_water)",
     "void_ahead": "a void edge ahead",

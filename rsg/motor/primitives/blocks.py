@@ -162,7 +162,11 @@ async def aim_at_block(mc: MotorContext, block: BlockPos, *, want_face: Face | N
         # already on it (F3 says so): no fine re-aim. Micro-bench T1 2026-10-06: a log was
         # re-aimed to 0.3 degrees three times between reaching it and the first hit
         hit = hit_face(eye, s.facing, block)
-        return s, (hit[1] if hit is not None else Face.UP)
+        # ... where the crosshair ray meets it within reach: F3 names blocks up to 20 b out, the attack reaches only the
+        # block reach along the ray (live S2 v3 111915: mine_at held attack 600 ticks on grass whose nearest corner was
+        # 4.3 b away but whose face the crosshair hit 4.6-5.0 b away, motor.break_timeout twice)
+        if hit is not None and hit[0] <= reach - 0.05:
+            return s, hit[1]
     if want_face is not None and want_face not in visible_faces(eye, block):
         raise fail("motor.face_not_hit", f"the {want_face.name.lower()} face of {block} faces away from the eye")
     cands = aim_candidates(eye, block, faces=[want_face] if want_face is not None else faces)
@@ -691,13 +695,25 @@ async def place_on(
     if s.targeted_block == cell:
         raise fail("motor.place_cell_occupied", f"{cell} already holds {s.targeted_block_id}")
     was_sneaking = mc.sneak_held
+
+    async def aim(step: bool | None) -> tuple[Snapshot, Face]:
+        try:
+            return await aim_at_block(mc, face.block, want_face=face.face, stepping=step)
+        except MotorAbort as abort:
+            occ = abort.result.data.get("occluder") if abort.result.reason == "motor.target_occluded" else None
+            if occ is not None and tuple(occ) == (cell.x, cell.y, cell.z):
+                # the face is covered by a block in the very cell to fill (live S2 v3 111915: "(-1044, 64, 725) hides
+                # (-1044, 63, 725)", the cobblestone placed there a minute earlier): the cell is taken, not hidden
+                raise fail("motor.place_cell_occupied", f"{cell} already holds a block (it covers the {face.face.name.lower()} face of {face.block})", data={"cell": (cell.x, cell.y, cell.z)}) from None
+            raise
+
     if not was_sneaking:
         # coarse aim first (move-pause-check in the pause tier; a pause would release sneak)
-        s, hit = await aim_at_block(mc, face.block, want_face=face.face, stepping=stepping)
+        s, hit = await aim(stepping)
     async with mc.holding(mc.keys.model_copy(update={"sneak": True})):
         if not was_sneaking:
             await mc.wait(1)  # the eye drops to the sneaking height
-        s, hit = await aim_at_block(mc, face.block, want_face=face.face, stepping=False)
+        s, hit = await aim(False)
         guard_use_target(mc, s, allow_bed=allow_bed, allow_guarded=allow_guarded)
         await mc.ensure_running()
         await mc.body.use(1)

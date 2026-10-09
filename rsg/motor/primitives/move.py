@@ -195,6 +195,48 @@ def assess_hazards(mc: MotorContext, snap: Snapshot, pos: Vec3, heading_yaw: flo
     return out
 
 
+FIRE_BLOCK = "minecraft:fire"
+FIRE_SLACK_BLOCKS = 0.15
+"""Added to the hitbox half-width when a fire cell is matched against the next move (a pixel position is an estimate)."""
+
+
+def fire_points(snap: Snapshot) -> list[Vec3]:
+    """Fire the hazard channel saw (any confidence) and a fire block on the F3 targeted-block line."""
+    pts = [h.position for h in snap.hazard_items(HazardKind.FIRE) if h.position is not None]
+    tb = snap.targeted_block
+    if tb is not None and snap.targeted_block_id == FIRE_BLOCK:
+        pts.append(Vec3(tb.x + 0.5, tb.y + 0.5, tb.z + 0.5))
+    return pts
+
+
+def fire_in_path(pos: Vec3, heading_yaw: float, length: float, points: list[Vec3], *, half_width: float, slack: float = FIRE_SLACK_BLOCKS) -> list[Vec3]:
+    """The fire cells (at the feet's level, the head's or a step down) the hitbox would overlap moving ``length`` blocks
+    along ``heading_yaw`` from ``pos``. A cell the hitbox overlaps where it stands now is left out: walking on is the
+    way out of it. Vanilla sets an entity whose box overlaps a fire cell on fire (8 s, 1 HP a second), whatever the
+    fire's thin shape."""
+    if length <= 0.0 or not points:
+        return []
+    y = math.radians(heading_yaw)
+    fx, fz = -math.sin(y), math.cos(y)
+    level = math.floor(pos.y + 1e-3)
+    hw = half_width + slack
+    n = max(1, int(math.ceil(length / 0.2)))
+    out: list[Vec3] = []
+    for p in points:
+        cx, cy, cz = math.floor(p.x), math.floor(p.y), math.floor(p.z)
+        if not (level - 1 <= cy <= level + 1):
+            continue
+        if cx - hw < pos.x < cx + 1 + hw and cz - hw < pos.z < cz + 1 + hw:
+            continue  # already in it: the walk leaves it
+        for i in range(1, n + 1):
+            d = length * i / n
+            x, z = pos.x + fx * d, pos.z + fz * d
+            if cx - hw < x < cx + 1 + hw and cz - hw < z < cz + 1 + hw:
+                out.append(p)
+                break
+    return out
+
+
 def _gap(col: tuple[int, int], pos: Vec3) -> float:
     """Horizontal distance from ``pos`` to the nearest point of column ``col``."""
     gx = max(col[0] - pos.x, 0.0, pos.x - (col[0] + 1))
@@ -572,6 +614,14 @@ async def _walk_to(
                 lp = min(hz.lava_ahead, key=lambda q: horizontal_distance(pos, q))
                 ev = s.evidence(ObsChannel.HAZARDS, EvidenceKind.READING, f"lava within {m:.1f} blocks ahead")
                 raise fail("motor.lava_ahead", f"lava at {math.floor(lp.x)},{math.floor(lp.y)},{math.floor(lp.z)} within {m:.1f} blocks ahead (feet {pos.x:.1f},{pos.y:.0f},{pos.z:.1f}, {dist:.1f} b short of the goal)", evidence=keep([ev]), partial=progressed, data={"lava": [(p.x, p.y, p.z) for p in hz.lava_ahead], **done(False, "motor.lava_ahead")})
+            # fire in the next move's path (live S2 v3 111915: lava set the oaks beside the pool burning; a site walk passed
+            # the burning trunk, the player burned for 8 HP): stopped before it, whatever the safety level
+            v_stop = max(v_now, v_walk)
+            fire = fire_in_path(pos, heading, min(v_stop * (max(1.0, cycle_ticks) + lat) + glide(v_stop) + 0.3, max(0.0, dist - tol) + 0.4), fire_points(s), half_width=mc.facts.player_width / 2.0)
+            if fire:
+                await stop()
+                fp = fire[0]
+                raise fail("motor.fire_ahead", f"fire at {math.floor(fp.x)},{math.floor(fp.y)},{math.floor(fp.z)} in the next step (feet {pos.x:.1f},{pos.y:.0f},{pos.z:.1f}, {dist:.1f} b short of the goal)", partial=progressed, data={"fire": [(p.x, p.y, p.z) for p in fire], **done(False, "motor.fire_ahead")})
             if hz.void_ahead is not None:
                 await stop()
                 raise fail("motor.void_ahead", "void edge ahead", partial=progressed, data=done(False, "motor.void_ahead"))
