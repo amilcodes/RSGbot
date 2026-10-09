@@ -298,6 +298,14 @@ class WorldModel:
         self._publish_view(view)
         return view
 
+    def current_ledgers(self, view: WorldView | None = None) -> WorldView:
+        """``view`` (default: the latest) with the coordinate book and the milestones as they stand now: same seq,
+        nothing published. The view an outcome is handed with is taken before the supervisor credits the call's
+        milestones, and a skill's coordinate proposals publish no view; whoever judges the outcome reads this. (The
+        inventory is not touched: every capture re-issues the view with it.)"""
+        v = view or self._latest
+        return v.evolve(coords=self._coords_snapshot(), milestones=self._milestone_snapshot())
+
     def digest(self, view: WorldView | None = None) -> dict[str, Any]:
         """Compact state digest (stable key order) of ``view`` or the latest view."""
         return build_digest(view or self._latest, self.config)

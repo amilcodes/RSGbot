@@ -3,12 +3,14 @@
 Two paths, both requiring evidence the run mode accepts (the ledger re-checks):
 
 1. **Skill outcomes.** A call's outcome credits the milestones its ``SkillSpec.milestones``
-   lists, only when ``outcome.credited_in(mode)`` holds, only for milestones of the
-   current phase (or an earlier one), and, where a state check exists, only when the
+   lists, only when ``outcome.credited_in(mode)`` holds, whatever the current phase (the
+   skill proved them: a model may cast the portal before the kit phase's exit gate, which
+   wants a shield, a boat and a bed), and, where a state check exists, only when the
    state check also holds now. UNVERIFIED counts as failure. A SUCCEEDED outcome whose
    evidence the mode does not accept (SimBody or StateBody evidence in a ruleset run)
    credits nothing and publishes ``supervisor.milestone_refused``.
-2. **State checks.** :data:`STATE_CHECKS` derive a milestone from verified state with the
+2. **State checks.** :data:`STATE_CHECKS` derive a milestone of the current phase (or an
+   earlier one; :data:`ANY_PHASE_STATE_CHECKS` in any phase) from verified state with the
    evidence that proves it: committed inventory entries (their read provenance and stamp),
    confident readings (F3 dimension line, eye track, credits screen) and accepted
    coordinate entries. Derived provenances (LEDGER, CALCULATED, DEAD_RECKONED, ASSUMED)
@@ -54,7 +56,7 @@ from .readings import (
     reading_evidence,
 )
 
-__all__ = ["STATE_CHECKS", "MilestoneCrediter", "StateCheck", "phase_of_milestone"]
+__all__ = ["ANY_PHASE_STATE_CHECKS", "STATE_CHECKS", "MilestoneCrediter", "StateCheck", "phase_of_milestone"]
 
 CheckResult = tuple[bool | None, list[Evidence]]
 StateCheck = Callable[[WorldView, SupervisorContext], CheckResult]
@@ -273,6 +275,11 @@ STATE_CHECKS: dict[str, StateCheck] = {
 }
 """Milestone id -> state check. Milestones absent here are credited only by skill outcomes."""
 
+ANY_PHASE_STATE_CHECKS: frozenset[str] = frozenset({"portal.entered_nether"})
+"""State checks that credit in any phase: the F3 dimension line proves the entry whatever the phase clock says (a
+model-led run reaches the Nether while the kit phase still waits for a shield, a boat and a bed; the entering call
+itself ends cancelled by the dimension change, so no outcome credits it)."""
+
 
 def phase_of_milestone(ctx: SupervisorContext, milestone_id: str) -> PhaseId | None:
     for p in ctx.phase_table.phases:
@@ -339,7 +346,7 @@ class MilestoneCrediter:
         """Credit every eligible, not-yet-reached milestone whose state check holds now."""
         credited: list[str] = []
         for mid, check in self.checks.items():
-            if self.ledger.reached(mid) or not self.eligible(mid):
+            if self.ledger.reached(mid) or not (self.eligible(mid) or mid in ANY_PHASE_STATE_CHECKS):
                 continue
             try:
                 ok, ev = check(view, self.ctx)
@@ -366,12 +373,14 @@ class MilestoneCrediter:
 
     # -- outcome path --------------------------------------------------------------------------------------------
     def credit_outcome(self, spec: SkillSpec | None, outcome: Outcome, view: WorldView) -> list[str]:
-        """Credit the skill's milestones when the outcome is credited in this mode."""
+        """Credit the skill's milestones when the outcome is credited in this mode, in any phase: the phase order
+        gates only the state checks (live FULL_to_nether 2026-10-09: the kit phase never ends without a shield, a
+        boat and a bed, so a cast and lit portal credited nothing and every portal step verified FAILED)."""
         if spec is None or not spec.milestones:
             return []
         if not outcome.status.is_success:
             return []
-        candidates = [m for m in spec.milestones if not self.ledger.reached(m) and self.eligible(m)]
+        candidates = [m for m in spec.milestones if not self.ledger.reached(m) and phase_of_milestone(self.ctx, m) is not None]
         if not candidates:
             return []
         if not outcome.credited_in(self.mode):

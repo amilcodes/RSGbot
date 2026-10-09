@@ -1,3 +1,0 @@
-2026-10-08 23:00:07,646 WARNING rsg.vision: vision spotter unavailable (vision.enabled is false): skills use their scripted finders
-2026-10-08 23:00:08,341 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
-2026-10-08 23:00:08,492 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout

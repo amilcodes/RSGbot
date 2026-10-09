@@ -1,7 +1,0 @@
-A/B 20261008-222702-S1_wood_to_stone-direct2@early-vs-commander@early refused: preflight: the game windows differ in framebuffer size ({'i1': [1708, 960], 'i2': [2992, 1800]}); calibration and perception are keyed by size: make the windows the same size
-{
- "ab_id": "20261008-222702-S1_wood_to_stone-direct2@early-vs-commander@early",
- "stopped": "preflight: the game windows differ in framebuffer size ({'i1': [1708, 960], 'i2': [2992, 1800]}); calibration and perception are keyed by size: make the windows the same size",
- "summary": {},
- "record": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/ab/20261008-222702-S1_wood_to_stone-direct2@early-vs-commander@early.json"
-}
