@@ -43,15 +43,15 @@ PRIMS: dict[str, PrimSpec] = {
     for p in (
         PrimSpec("look", "turn the camera by a relative amount (degrees; +dyaw turns right, +dpitch looks down)", {"dyaw": Arg("num", default=0.0, lo=-180, hi=180), "dpitch": Arg("num", default=0.0, lo=-90, hi=90)}, 40),
         PrimSpec("look_at", "turn the camera onto a point of image 0: target=px:U/V (image pixels), mark:C or cell:e2; or bearing:YAW (absolute F3 yaw, pitch unchanged)", {"target": Arg("target", True)}, 40),
-        PrimSpec("move", "hold movement keys for N ticks (20 ticks = 1 s; about 4 blocks/s walking, 5.5 sprinting, 1.3 sneaking; jump+forward climbs one block)", {"keys": Arg("word", True), "ticks": Arg("int", True, lo=1, hi=60)}, 60),
-        PrimSpec("attack", "hold attack (left button) for N ticks (hits a mob, or digs the targeted block while held)", {"ticks": Arg("int", default=10, lo=1, hi=100)}, 100),
+        PrimSpec("move", "hold movement keys for N ticks (20 ticks = 1 s; about 4 blocks/s walking, 5.5 sprinting, 1.3 sneaking; jump+forward climbs one block)", {"keys": Arg("word", True), "ticks": Arg("int", True, lo=1, hi=200)}, 200),
+        PrimSpec("attack", "hold attack (left button) for N ticks (hits a mob, or digs the targeted block while held)", {"ticks": Arg("int", default=10, lo=1, hi=400)}, 400),
         PrimSpec("mine_target", "break the block the F3 targeted-block line names now, until it changes (verified; never underfoot or overhead)", {"expect": Arg("item")}, 600),
         PrimSpec("use", "hold use (right button) for N ticks with the held item (code refuses pearls, beds, lava buckets and flammables near lava)", {"ticks": Arg("int", default=1, lo=1, hi=100)}, 100),
         PrimSpec("hotbar", "select hotbar slot 1-9", {"slot": Arg("int", True, lo=1, hi=9)}, 4),
         PrimSpec("inventory", "open or close the inventory screen (the world keeps running while it is open)", {"action": Arg("enum", True, choices=("open", "close"))}, 10),
         PrimSpec("click_slot", "click a slot of the open screen (container slot id; button left|right; shift=true moves the stack)", {"slot": Arg("int", True, lo=0, hi=89), "button": Arg("enum", default="left", choices=("left", "right")), "shift": Arg("bool", default=False)}, 6),
         PrimSpec("drop", "drop the held item (stack=true: the whole stack; code refuses irreplaceables)", {"stack": Arg("bool", default=False)}, 4),
-        PrimSpec("wait_ticks", "do nothing for N ticks (the world runs)", {"ticks": Arg("int", True, lo=1, hi=100)}, 100),
+        PrimSpec("wait_ticks", "do nothing for N ticks (the world runs; up to 60 s, e.g. a furnace smelting)", {"ticks": Arg("int", True, lo=1, hi=1200)}, 1200),
         PrimSpec("craft_item", "craft N of an item through the recipe book (2x2 in the inventory, or the open / adjacent crafting table)", {"item": Arg("item", True), "n": Arg("int", default=1, lo=1, hi=64)}, 400),
     )
 }
