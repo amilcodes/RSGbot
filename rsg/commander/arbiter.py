@@ -85,9 +85,14 @@ class CommanderArbiter(BaseArbiter):
         if not isinstance(want, Ticket):
             if want in ("replanning", "no_program") and self.planner.mode == "commander" and ((self.planner.replan is not None and not self.planner.coded_once) or advisory):
                 return DecisionDraft(status=ArbiterStatus.NO_OPTION, rationale=f"commander: {want}", tier="commander_wait")
-            d = self.guard.decide_sync(view, directive, options)
+            # bounded to the goal the model was working on (its directive), and reported to it with its result
+            # (2026-10-08 [early-fixes] FIX-3: an unbounded exit-gate kit ran 500 s and wore out the only pickaxe)
+            d = self.guard.decide_covering(view, directive, options, why=str(want))
             self._tier(f"coded:{want}")
             self.planner.stats["coded_decisions"] += 1
+            note = getattr(self.planner, "note_coded_issued", None)
+            if note is not None and d.status is ArbiterStatus.OK and d.call is not None:
+                note(d.call, str(want), d.rationale or "", view)
             if advisory and d.status is ArbiterStatus.OK and d.call is not None:
                 # advisory control: the only coded picks left are class D (a provider error's one-off pick, the backoff
                 # after repeated provider errors / invalid answers, the rest of an attempt the infrastructure ended);
@@ -121,6 +126,9 @@ class CommanderArbiter(BaseArbiter):
         self.guard.note_outcome(outcome, self.issued_params(outcome.call_id), view)
         if view is None:
             view = self.planner.view()
+        note = getattr(self.planner, "note_coded_outcome", None)
+        if note is not None:
+            note(outcome, view)
         self.planner.on_outcome(outcome, view)
 
     def summary(self) -> dict[str, Any]:

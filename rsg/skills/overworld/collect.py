@@ -38,6 +38,7 @@ from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 
 from .base import FieldRun
 from .common import break_block, clear_sightline, in_reach_here, take_stance
+from .wear import wear_stop
 
 Cell = tuple[int, int, int]
 
@@ -158,14 +159,18 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
     last: Cell | None = st.get("collect.last")
     stance_fails = 0
     stop: str | None = None
+    run.wear_stop = None  # the pickaxe wear floor (rsg.skills.overworld.wear) stops this loop with TOOL_WORN
     for _ in range(4 * run.ocfg.mine_max_blocks_per_call):
         stop = pol.stop(got, now_s=run.now_tick() / 20.0)
         if stop is not None:
             break
+        if run.wear_stop:
+            stop = "TOOL_WORN"
+            break
         nxt = await targets.next(last)
         if nxt is None:
             last = None
-            found = await K._sources_near(run, blocks, explored=legs > 0)
+            found = await K._sources_near(run, blocks, explored=K._explored(run, legs))
             if source == K.IRON_ORE:
                 high = [c for c in found if c.y > run.ff.iron_y_max]
                 found = [c for c in found if c.y <= run.ff.iron_y_max]
@@ -173,7 +178,7 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
                     raise SkillFailure("overworld.iron_above_range", f"iron ore seen only above y {run.ff.iron_y_max} (e.g. {high[0].x},{high[0].y},{high[0].z})", partial=bool(run.evidence))
             fresh = [c for c in found if _t(c) not in opened and not pol.blacklisted(_t(c))]
             if req is not None:
-                req.remember_scan([_t(c) for c in fresh], run.now_tick() / 20.0)
+                req.remember_scan([_t(c) for c in fresh], run.now_tick() / 20.0, at=K._feet_at(run))
             for c in fresh:
                 targets.add(c, seen_id=source)  # just seen on F3 by this scan: no second probe (the break re-reads the id)
             if fresh:
@@ -182,6 +187,9 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
                 dug = await K.dig_for_stone(run, item, n - got, tool, counted)
                 got = _gain(drops, await K.count_items(run, counted), start)
                 K._gained(run, item, got, drops)
+                if run.wear_stop:
+                    stop = "TOOL_WORN"  # never an explore leg after it: walking a leg clears blocks with the same pickaxe
+                    break
                 if dug or got >= n:
                     continue  # dug some (more to dig) or met the count: the stop rule decides next, never an explore leg
             if legs >= run.ocfg.explore_legs:
@@ -229,6 +237,9 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
             await drops.before_break()
         await _not_straddling(run, cell)
         before = start + got - (drops.unconfirmed if drops is not None else 0)
+        if await wear_stop(run, tool, item):
+            stop = "TOOL_WORN"
+            break
         r = await break_block(run, cell, bid)
         if not r.ok and r.reason in ("motor.refused_overhead", "motor.refused_underfoot") and await K.step_off(run, cell):
             # the walk's momentum left the hitbox straddling the target's column: step aside and break again (a
@@ -250,6 +261,8 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
         if cell.y - 1 >= math.floor(feet.y + 1e-3):
             targets.add(cell.offset(0, -1, 0))
         targets.add(cell.offset(0, 1, 0))
+        if req is not None:
+            req.mark([_t(cell.offset(0, -1, 0)), _t(cell.offset(0, 1, 0))], run.now_tick() / 20.0, feet.y)  # R2: seen from here, now
         if drops is not None:
             d = await drops.note_break(cell, before)
             if not drops.can_defer(d, feet):

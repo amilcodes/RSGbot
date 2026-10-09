@@ -705,7 +705,7 @@ class DirectPlanner(CommanderPlanner):
         if it.kind == "skill":
             key = it.plan.failure_key(reason_class(reason) if not reason.startswith("verify:") else reason)
             trust = self.builder.check.check(view, f3=None)
-            e = self.memory.note_failure(key, f"{reason} {detail}".strip(), fingerprint(view, trust.suspects.keys()), igt_s(view))
+            e = self.memory.note_failure(key, f"{reason} {detail}".strip(), fingerprint(view, trust.suspects.keys()), igt_s(view), budget_ticks=it.plan.budget_ticks)
             if e.count >= 3 and key[1] != "perception":
                 self._takeover(self.cfg.coded_takeover_decisions, f"{key[0]} failed {e.count}x", key=f"failure:{key[0]}")
         dropped = len(self.queue)
@@ -779,6 +779,17 @@ class DirectPlanner(CommanderPlanner):
         if it.receipt is not None:
             row["receipt"] = it.receipt.text(400)  # study flags only
         self.caller.jsonl(row)
+
+    # -- coded picks in the model's place (2026-10-08 [early-fixes] FIX-3): the line goes into the action history ------
+    def _coded_state(self, view: Any) -> dict[str, Any]:
+        return self._state(view)
+
+    def _coded_effects(self, a: dict[str, Any], b: dict[str, Any]) -> str:  # type: ignore[override]
+        return self.effects(a, b)
+
+    def _report_coded(self, line: str, rec: dict[str, Any], outcome: Outcome, view: Any) -> None:
+        self.history.append(line)
+        self.caller.jsonl({"kind": "coded_action", "skill": rec["skill"], "params": rec["params"], "why": rec["why"], "result": outcome.status.name, "reason": outcome.reason, "line": line})
 
     # -- the attempt record ---------------------------------------------------------------------------------------
     def summary(self) -> dict[str, Any]:

@@ -80,3 +80,17 @@ facts:
     source_url: https://minecraft.wiki/w/Breaking
     status: cited
     notes: Speed only; any block here also breaks without the tool (slower), except ores that need a pickaxe tier to drop.
+  - id: tool.durability
+    title: Uses a tool survives (its maximum damage) per tool tier
+    value:
+      wooden: 59
+      golden: 32
+      stone: 131
+      iron: 250
+      diamond: 1561
+      netherite: 2031
+    unit: uses
+    version: "1.16.1"
+    source_url: https://minecraft.wiki/w/Item_durability
+    status: cited
+    notes: A tool breaks when its damage reaches this value; breaking a block with a tool costs one use (a block that breaks instantly costs none). The tier is the item id's prefix (minecraft:stone_pickaxe -> stone). The pickaxe wear floor (OverworldConfig.pickaxe_floor_uses) reads it.

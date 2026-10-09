@@ -169,6 +169,17 @@ class CodedSchedulerConfig(BaseModel):
     use_objectives: bool = True
     use_preferred: bool = True
     use_bias: bool = True
+    # covering (:meth:`CodedScheduler.decide_covering`): the coded scheduler picking in a model's place
+    cover_gather_skills: tuple[str, ...] = ("overworld.gather",)  # count skills whose ``item`` / ``count`` a goal bounds
+    cover_kit_skills: tuple[str, ...] = ("overworld.craft_kit",)  # kit skills whose ``items`` targets a goal bounds
+    cover_margin: int = Field(2, ge=0, le=16)  # units a covering call may gather beyond the goal it covers for
+    cover_tool_ladder: tuple[str, ...] = ("minecraft:wooden_pickaxe", "minecraft:stone_pickaxe")
+    """Without a goal in the directive, an unbounded kit call covers for the first of these tools not held (the next
+    recipe step of the early game) instead of the whole exit-gate kit (64 cobblestone)."""
+    cover_max_tick_budget: int = Field(2400, ge=20)
+    """A covering gather or kit call (``cover_gather_skills`` / ``cover_kit_skills``) hands control back after at most
+    this (120 s IGT). Other skills keep their budget: an endgame triangulation needs ~390 s IGT, and 120 s slices of
+    it time out three times in a row, the supervisor's same-call loop threshold (review 2026-10-08 [early-fixes])."""
     generic_reflex_needs_threat: bool = True  # safety rules pick reflex.retreat_and_eat only with a threat in view (threat_in_view)
 
 
@@ -366,6 +377,84 @@ class CodedScheduler(BaseArbiter):
             return self._pick(swap, view, directive, sc, CodedTier.PRE_FIGHT, f"top up before {o.skill} (hunger below {sc.risk.pre_fight_min_hunger})")
         return self._pick(o, view, directive, sc, tier, why)
 
+    def decide_covering(self, view: WorldView, directive: Directive | None, options: OptionSet, *, why: str = "") -> DecisionDraft:
+        """:meth:`decide_sync` for a pick made in a model's place (a takeover, a provider error's one-off pick, the
+        backoff, the rest of an attempt): the call is bounded to the goal it covers for (:meth:`bound_to_goal`).
+
+        Pre-existing bug, fixed 2026-10-08 [early-fixes] FIX-3: with the directive's gather objective on failure
+        cool-down, the phase default ``overworld.craft_kit {items: null}`` ran the whole exit-gate kit (64
+        cobblestone, a 600 s budget) in place of "gather 6 cobblestone"; it mined 80-99 and wore out the only
+        pickaxe."""
+        d = self.decide_sync(view, directive, options)
+        if d.status is not ArbiterStatus.OK or d.call is None:
+            return d
+        return self.bound_to_goal(d, view, fresh_directive(directive, view), why=why)
+
+    def bound_to_goal(self, d: DecisionDraft, view: WorldView, directive: Directive | None, *, why: str = "") -> DecisionDraft:
+        """``d`` with its call bounded to the goal it covers for (:func:`covering_goal`): a gather's count to the
+        goal plus ``cover_margin``, a kit call's targets to the goal (no goal: the next tool of
+        ``cover_tool_ladder``), and a gather's or kit call's tick budget to ``cover_max_tick_budget`` (other skills
+        keep theirs: the bug was the early-game kit, and a long skill cut into slices loops). Safety and forced picks
+        (tiers ``forced`` / ``safety`` / ``pre_fight``) are never changed. A bounded params dict that the skill's
+        params model rejects is dropped (the original params stay)."""
+        call = d.call
+        if call is None or d.tier in (CodedTier.FORCED, CodedTier.SAFETY, CodedTier.PRE_FIGHT):
+            return d
+        cfg = self.config
+        goal = covering_goal(directive, view, gather_skills=cfg.cover_gather_skills, kit_skills=cfg.cover_kit_skills)
+        params = dict(call.params)
+        notes: list[str] = []
+        if call.skill in cfg.cover_gather_skills and isinstance(params.get("item"), str) and params["item"] in goal:
+            item = params["item"]
+            held = _held(view, item) or 0
+            cap = max(1, goal[item] + cfg.cover_margin - held)
+            n = _as_int(params.get("count"), 1)
+            if n > cap:
+                params["count"] = cap
+                notes.append(f"count {n} -> {cap} ({_short(item)} goal {goal[item]} + margin {cfg.cover_margin}, held {held})")
+        elif call.skill in cfg.cover_kit_skills:
+            items = params.get("items")
+            if isinstance(items, Mapping) and items:
+                capped = {k: min(_as_int(v, 1), goal[k] + cfg.cover_margin) if k in goal else _as_int(v, 1) for k, v in items.items()}
+                if capped != {k: _as_int(v, 1) for k, v in items.items()}:
+                    params["items"] = capped
+                    notes.append(f"targets capped to the goal + {cfg.cover_margin}: {_items_text(capped)}")
+            elif goal:
+                params["items"] = dict(goal)
+                notes.append(f"targets = the covered goal {_items_text(goal)} (not the whole exit-gate kit)")
+            else:
+                nxt = self.next_tool(view)
+                if nxt is not None:
+                    params["items"] = {nxt: 1}
+                    notes.append(f"targets = the next tool {_short(nxt)} (no goal in the directive; not the whole exit-gate kit)")
+        bounded_skill = call.skill in cfg.cover_gather_skills or call.skill in cfg.cover_kit_skills
+        budget = min(call.tick_budget, cfg.cover_max_tick_budget) if bounded_skill else call.tick_budget
+        if budget < call.tick_budget:
+            notes.append(f"budget {call.tick_budget} -> {budget} ticks")
+        if params != call.params:
+            spec = self.calls.spec(call.skill)
+            if spec is not None:
+                try:
+                    params = spec.validate_params(params)
+                except (ValueError, TypeError):
+                    params, notes = dict(call.params), [n for n in notes if n.startswith("budget")] + ["bounded params rejected by the skill"]
+        if not notes:
+            return d
+        lead = f"covering for the model ({why})" if why else "covering for the model"
+        bounded = call.model_copy(update={"params": params, "tick_budget": budget})
+        return d.model_copy(update={"call": bounded, "rationale": f"{d.rationale or ''}; {lead}: {'; '.join(notes)}"[:400]})
+
+    def next_tool(self, view: WorldView) -> str | None:
+        """The first tool of ``cover_tool_ladder`` not held (a known inventory or the hotbar), or None (all held, or
+        nothing known)."""
+        for item in self.config.cover_tool_ladder:
+            held = _held(view, item)
+            if held is None:
+                return None
+            if held < 1:
+                return item
+        return None
+
     def screen(
         self,
         view: WorldView,
@@ -548,6 +637,68 @@ class CodedScheduler(BaseArbiter):
     def cooling_down(self, skill: str, params: Mapping | None = None, *, at_tick: int) -> bool:
         """Whether ``skill`` (with ``params``) is on failure cool-down at IGT ``at_tick``."""
         return self.cooldown.active(skill, dict(params or {}), at_tick)
+
+
+def covering_goal(
+    directive: Directive | None,
+    view: WorldView,
+    *,
+    gather_skills: Sequence[str] = ("overworld.gather",),
+    kit_skills: Sequence[str] = ("overworld.craft_kit",),
+) -> dict[str, int]:
+    """The item totals the fresh ``directive``'s objectives ask for: the goal a coded pick covers for.
+
+    A gather skill objective ``{item, count}`` asks for ``count`` more than held (the gather counts its gain); a kit
+    skill objective's ``items`` and an ``item_target`` objective's ``count`` are totals. Several objectives on one
+    item: the largest. No directive or no item objective: ``{}``."""
+    out: dict[str, int] = {}
+    if directive is None:
+        return out
+    for obj in directive.objectives:
+        p = obj.params or {}
+        if obj.kind == "skill" and obj.target in gather_skills and isinstance(p.get("item"), str):
+            item = p["item"]
+            want = (_held(view, item) or 0) + _as_int(p.get("count"), 1)
+        elif obj.kind == "skill" and obj.target in kit_skills and isinstance(p.get("items"), Mapping):
+            for k, v in p["items"].items():
+                out[str(k)] = max(out.get(str(k), 0), _as_int(v, 1))
+            continue
+        elif obj.kind == "item_target":
+            item, want = obj.target, _as_int(p.get("count"), 1)
+        else:
+            continue
+        out[item] = max(out.get(item, 0), want)
+    return out
+
+
+def _held(view: WorldView, item: str) -> int | None:
+    """Held count of ``item``: the larger of the verified inventory and the hotbar read (None when both unknown)."""
+    led = view.inventory.count(item)
+    hb: int | None = None
+    hud = view.hud.value_or_none()
+    if hud is not None and len(hud.hotbar) == 9 and all(s.state != "unknown" for s in hud.hotbar):
+        hb = sum(s.stack.count for s in hud.hotbar if s.stack is not None and s.stack.item == item)
+    if led is None and hb is None:
+        return None
+    return max(led or 0, hb or 0)
+
+
+def _as_int(v: object, default: int) -> int:
+    if isinstance(v, bool):
+        return default
+    if isinstance(v, (int, float)):
+        return int(v)
+    if isinstance(v, str) and v.strip().isdigit():
+        return int(v)
+    return default
+
+
+def _short(item: str) -> str:
+    return item.split(":", 1)[-1]
+
+
+def _items_text(items: Mapping[str, int]) -> str:
+    return ", ".join(f"{_short(k)} {v}" for k, v in items.items())
 
 
 def _by_score(cands: Sequence[OfferedOption], order: Mapping[str, int]) -> list[OfferedOption]:

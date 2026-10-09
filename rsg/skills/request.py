@@ -32,6 +32,27 @@ ended); namespaced loop state in ``state``: ``progress`` (R3 counters), ``collec
   away, dropped, another skill gathered): :meth:`RequestState.rebase` moves the baseline so the gain so far is kept;
 * ``scan``: the last scan is older than ``max_age_s / 2``, or the player moved: its cells are candidates, not facts.
 
+**What a resumed attempt drops before it trusts anything** (:meth:`RequestState.revalidate`, FIX-4 2026-10-08: the eval
+of R2 saw resumed stone slices walk back up the staircase to targets found before it descended, and 7 of 23 resumed
+stone slices break nothing). Every known target and last-scan cell carries where it was seen (:attr:`RequestState.marks`:
+the IGT and the feet level). Before the first probe a resumed attempt drops a cell that is
+
+* ``stale``: seen more than ``target_max_age_s`` (45 s IGT) ago: saved targets have a short life of their own, whatever
+  the request's age;
+* ``above the descent``: seen from a feet level at least ``descent_b`` (2 b) above the feet now (a staircase or a
+  fall committed the player downwards), above the head now and out of reach: going back for it climbs back up;
+* ``beyond a fresh scan``: not among the cells the skill's own fresh scan from here would find first (``near``, given
+  by the skill: the stone probe ring is cheap and finds the stone round the feet first, and the farther ring cells
+  again when there is none, so a farther saved stone cell only costs a walk round the stone in between; seed 5 of the
+  FIX-4 A/B spent a whole slice on one, 2 b away behind another block); no limit for a skill whose scan is a camera
+  sweep (logs).
+
+The kept cells are still probed once before use. When nothing is kept the attempt re-scans as a new request would
+(``rescan``). When the last scan was taken elsewhere (more than ``reverify_move_b`` away, e.g. the slice ended at the end
+of an explore leg), the resumed attempt's first scan is the full one a new request would make, not the cheaper
+after-a-leg scan its carried leg count would give (``full_scan``: FIX-4 A/B seed 5, R2 alone, missed the trunk a
+restart found 1.4 b away). The receipt says ``resumed (n targets kept, m dropped: why)`` (:attr:`ResumeCheck.text`).
+
 **How the model is told.** The receipt carries ``request_id``, ``attempt``, ``interruptions`` and ``resume`` (what a
 re-issue resumes: "3 known targets, 1 blacklisted, 2 legs walked"); a YIELDED trigger says "re-issue the same action
 to continue: it resumes (...)". A different item or a far move starts fresh, and the receipt says it restarted.
@@ -67,6 +88,8 @@ class ResumeSettings:
     max_age_s: float = 120.0
     max_attempts: int = 8
     reverify_move_b: float = 2.0
+    target_max_age_s: float = 45.0
+    descent_b: float = 2.0
 
     @classmethod
     def from_extras(cls, extras: Mapping[str, Any] | None) -> "ResumeSettings":
@@ -111,6 +134,8 @@ class RequestState:
     counts: dict[str, int] = field(default_factory=dict)  # counted items at the last checkpoint
     reverify: set[str] = field(default_factory=set)  # why this attempt must re-verify (empty on attempt 1)
     open: bool = True
+    marks: dict[Cell, tuple[float, float | None]] = field(default_factory=dict)  # cell -> (IGT seen, feet y then)
+    check: "ResumeCheck | None" = None  # what this (resumed) attempt kept and dropped (:meth:`revalidate`)
 
     @property
     def resumed(self) -> bool:
@@ -150,8 +175,75 @@ class RequestState:
         self.counts = {k: int(v) for k, v in counts.items()}
         return self.gained(counts)
 
-    def remember_scan(self, cells: list[Cell], igt: float, facing: tuple[float, float] | None = None) -> None:
-        self.state["scan"] = {"igt_s": float(igt), "facing": facing, "cells": [tuple(c) for c in cells]}
+    def remember_scan(self, cells: list[Cell], igt: float, facing: tuple[float, float] | None = None, *, at: Any = None) -> None:
+        """The last scan: when, the facing, the cells it found and where the feet were (``at``, FIX-4: its cells are
+        marked as seen from there, and a resumed attempt that stands elsewhere scans in full first)."""
+        a = _vec(at)
+        self.state["scan"] = {"igt_s": float(igt), "facing": facing, "cells": [tuple(c) for c in cells], "at": a}
+        self.mark(cells, igt, a[1] if a is not None else None)
+
+    def mark(self, cells: Any, igt: float, feet_y: float | None = None) -> None:
+        """Where ``cells`` were seen (IGT, feet level): what :meth:`revalidate` judges them by. A cell seen again is
+        re-marked (a fresh sighting resets its age)."""
+        for c in cells:
+            t = tuple(int(v) for v in c)
+            self.marks[t] = (float(igt), None if feet_y is None else float(feet_y))  # type: ignore[index]
+
+    def mark_unmarked(self, igt: float, feet_y: float | None) -> None:
+        """Targets added without a mark (a column neighbour, a test) are marked at the checkpoint: seen by then."""
+        for t in self.targets:
+            if tuple(t) not in self.marks:
+                self.marks[tuple(t)] = (float(igt), None if feet_y is None else float(feet_y))  # type: ignore[index]
+
+    def revalidate(self, feet: Any, igt: float, *, reach: Any = None, near: Any = None, done: Any = (), settings: "ResumeSettings | None" = None) -> "ResumeCheck":
+        """A resumed attempt re-checks its saved targets (known targets and the last scan's cells) against where the
+        player stands now, before any of them is probed or walked to (see the module docstring): drops the ``stale``,
+        the ``above the descent`` and the ``beyond a fresh scan`` ones from :attr:`targets` and the saved scan, and
+        says what it kept. ``reach(cell) -> bool``: the cell can be broken from here (the skill's reach rule; None:
+        never). ``near(cell) -> bool``: the skill's own fresh scan from here would find the cell first (None: no limit).
+        ``done``: cells the request already broke (never counted as saved). Attempt 1 checks nothing (an empty check)."""
+        s = settings or ResumeSettings()
+        if not self.resumed:
+            self.check = ResumeCheck()
+            return self.check
+        p = _vec(feet)
+        sc = self.state.get("scan") or {}
+        scan_igt = float(sc.get("igt_s", self.igt_s)) if sc else self.igt_s
+        cells: list[Cell] = []
+        done = {tuple(c) for c in done}
+        for c in [*self.targets, *(tuple(x) for x in sc.get("cells", ()))]:
+            t = tuple(int(v) for v in c)
+            if t not in cells and t not in self.blacklist and t not in done:
+                cells.append(t)  # type: ignore[arg-type]
+        dropped: dict[Cell, str] = {}
+        for t in cells:
+            seen_igt, seen_y = self.marks.get(t, (scan_igt, None))
+            if float(igt) - seen_igt > s.target_max_age_s:
+                dropped[t] = "stale"
+                continue
+            if p is None:
+                continue
+            in_reach = bool(reach(t)) if reach is not None else False
+            feet_y = math.floor(p[1] + 1e-3)
+            if seen_y is not None and seen_y - p[1] >= s.descent_b and t[1] > feet_y + 1 and not in_reach:
+                dropped[t] = "above the descent"
+                continue
+            if near is not None and not near(t):
+                dropped[t] = "beyond a fresh scan"
+        if dropped:
+            self.targets[:] = [t for t in self.targets if tuple(t) not in dropped]
+            if sc:
+                sc["cells"] = [tuple(c) for c in sc.get("cells", ()) if tuple(c) not in dropped]
+            for t in dropped:
+                self.marks.pop(t, None)
+        why: dict[str, int] = {}
+        for w in dropped.values():
+            why[w] = why.get(w, 0) + 1
+        kept = len(cells) - len(dropped)
+        at = sc.get("at") if sc else None
+        elsewhere = p is None or at is None or math.dist(p, tuple(at)) > s.reverify_move_b
+        self.check = ResumeCheck(kept=kept, dropped=why, rescan=kept == 0 and bool(dropped), full_scan=elsewhere)
+        return self.check
 
     def scan_cells(self) -> list[Cell]:
         """The last scan's cells that are not blacklisted: candidates to probe, never facts (see :attr:`reverify`)."""
@@ -180,6 +272,30 @@ class RequestState:
         if det:
             bits.append(f"{len(det)} detours tried")
         return ", ".join(bits) or "from where it stopped"
+
+
+@dataclass(frozen=True)
+class ResumeCheck:
+    """What a resumed attempt kept of its saved targets and what it dropped, by why (:meth:`RequestState.revalidate`)."""
+
+    kept: int = 0
+    dropped: dict[str, int] = field(default_factory=dict)
+    rescan: bool = False  # nothing kept: the attempt scans as a new request would
+    full_scan: bool = False  # the last scan was taken elsewhere (or never): this attempt's first scan is a full one
+    @property
+    def n_dropped(self) -> int:
+        return sum(self.dropped.values())
+
+    def text(self) -> str:
+        """``2 targets kept, 3 dropped: 2 above the descent, 1 stale`` (the receipt's ``resumed (...)``)."""
+        if not self.kept and not self.dropped:
+            return "no saved targets"
+        s = f"{self.kept} target{'s' if self.kept != 1 else ''} kept"
+        if self.dropped:
+            s += f", {self.n_dropped} dropped: " + ", ".join(f"{n} {w}" for w, n in sorted(self.dropped.items(), key=lambda kv: (-kv[1], kv[0])))
+        if self.rescan:
+            s += "; re-scanned"
+        return s
 
 
 def _vec(p: Any) -> Vec | None:
@@ -256,6 +372,8 @@ class RequestStore:
             r.interruptions.append(_why(reason))
             del r.interruptions[:-8]
             r.checkpoint(pos, igt)
+            p = _vec(pos)
+            r.mark_unmarked(igt, p[1] if p is not None else None)
             r.open = True
             self._open[r.key] = r
             self._note(event="handed_back", key=r.key, request_id=r.request_id, attempt=r.attempt, reason=reason)
@@ -291,4 +409,4 @@ def handed_back(reason: str) -> bool:
     return reason in HANDBACK_REASONS and reason not in CLOSING_REASONS
 
 
-__all__ = ["CLOSING_REASONS", "HANDBACK_REASONS", "REQUESTS_EXTRAS_KEY", "RESUME_EXTRAS_KEY", "RequestState", "RequestStore", "ResumeSettings", "handed_back", "request_key"]
+__all__ = ["CLOSING_REASONS", "HANDBACK_REASONS", "REQUESTS_EXTRAS_KEY", "RESUME_EXTRAS_KEY", "RequestState", "ResumeCheck", "RequestStore", "ResumeSettings", "handed_back", "request_key"]

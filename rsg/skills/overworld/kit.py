@@ -20,6 +20,7 @@ faces); ore seen only above it ends the gather with ``overworld.iron_above_range
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -39,8 +40,9 @@ from rsg.skills.survival.common import read_inventory
 from rsg.skills.survival.items import ItemKey
 
 from .base import FieldRun, FieldSkill, field_spec
-from .common import approach, best_tool, break_block, can_target, collect, count_of, look_for_block, reach_cell, reach_trunk
+from .common import approach, best_tool, break_block, can_target, count_of, look_for_block, reach_cell, reach_trunk
 from .events import KitCrafted
+from .wear import STAIRCASE_STEP_COST, wear_stop
 
 OVERWORLD_PHASE = "overworld_kit"
 CRAFTING_TABLE = "minecraft:crafting_table"
@@ -193,13 +195,56 @@ async def ensure_station(run: FieldRun, block: str, placed: list[tuple[BlockPos,
     raise SkillFailure("overworld.no_station", f"could not place a {block} ({last})", partial=bool(run.evidence))
 
 
-def plan_counts(counts: dict[str, int], placed: list[tuple[BlockPos, str]]) -> dict[str, int]:
+def station_near(cell: BlockPos, feet: Vec3, walk_b: float, walk_dy: int) -> bool:
+    """A remembered station is a short walk back from ``feet``: within ``walk_b`` blocks horizontally and ``walk_dy``
+    blocks up or down (``OverworldConfig.station_walk_back_b`` / ``station_walk_back_dy``)."""
+    here = feet_block(feet)
+    return abs(cell.y - here.y) <= walk_dy and math.hypot(cell.x + 0.5 - feet.x, cell.z + 0.5 - feet.z) <= walk_b
+
+
+def near_stations(run: FieldRun, feet: Vec3) -> Callable[[BlockPos], bool]:
+    """:func:`station_near` with the run's overworld config, for :func:`plan_counts`."""
+    walk_b, walk_dy = run.ocfg.station_walk_back_b, run.ocfg.station_walk_back_dy
+    return lambda cell: station_near(cell, feet, walk_b, walk_dy)
+
+
+def plan_counts(counts: dict[str, int], placed: list[tuple[BlockPos, str]], near: Callable[[BlockPos], bool] | None = None) -> dict[str, int]:
     """Inventory counts for planning: a station this call placed (and can walk back to) counts as
-    held, so the plan does not craft a second one (sim 2026-10-06: a second crafting table)."""
+    held, so the plan does not craft a second one (sim 2026-10-06: a second crafting table).
+
+    ``near``: when given, only the stations it accepts count (a short walk back, :func:`near_stations`); a table left
+    at the surface above a staircase pit is not one (review 2026-10-08 [early-fixes])."""
     out = dict(counts)
-    for _, block in placed:
-        out[block] = max(out.get(block, 0), 1)
+    for cell, block in placed:
+        if near is None or near(cell):
+            out[block] = max(out.get(block, 0), 1)
     return out
+
+
+async def kit_plan_near(run: FieldRun, counts: dict[str, int], placed: list[tuple[BlockPos, str]], targets: dict[str, int] | None) -> Any:
+    """The kit plan, with a remembered station counted as held only when it is a short walk back, or when a new one
+    would cost more gathering than the plan that walks back to it (a new table from held logs or planks costs no
+    gathering; one from a log still to gather does, so the walk back stays: live S1 2026-10-06).
+
+    Review 2026-10-08 [early-fixes]: FIX-1's budget reserve leaves the table at the surface; from a staircase pit 12
+    blocks down the next craft counted it as held, planned no table, walked 52 s towards it and failed
+    ``overworld.no_station`` with 2 logs and 3 planks held."""
+    plan_all = kit_plan(run, plan_counts(counts, placed), targets)
+    if not placed:
+        return plan_all
+    _, feet = await run.feet()
+    near = near_stations(run, feet)
+    far = [(c, b) for c, b in placed if not near(c) and counts.get(b, 0) < 1]
+    if not far:
+        return plan_all
+    plan_near = kit_plan(run, plan_counts(counts, placed, near), targets)
+    if plan_near.unresolved or any(n > plan_all.raw_materials.get(k, 0) for k, n in plan_near.raw_materials.items()):
+        return plan_all
+    for c, b in far:
+        why = f"{b} at {c.x},{c.y},{c.z} is far: a new one from what is held"
+        if why not in run.notes:  # re-planned every pass
+            run.note(why)
+    return plan_near
 
 
 async def carry_stations(run: FieldRun, placed: list[tuple[BlockPos, str]]) -> None:
@@ -221,10 +266,25 @@ async def carry_stations(run: FieldRun, placed: list[tuple[BlockPos, str]]) -> N
                 raise
 
 
-async def pick_up(run: FieldRun, cell: BlockPos, block: str) -> None:
+async def pick_up(run: FieldRun, cell: BlockPos, block: str) -> bool:
+    """Break a placed station and pick it up, verified by the held count rising (:func:`collect_drop`, as
+    :func:`carry_stations` does). True when the block was broken (it no longer stands there, picked up or not).
+
+    It used the survival item sweep (``collect``: a camera scan for item detections, then a grid walk; never
+    count-verified), which took 18-40 s of game time after the item was already crafted, so a 40 s craft budget cut
+    the call and a made kit read ``core.timeout`` (eval 2026-10-08)."""
+    before = await count_of(run, block) or 0
     r = await break_block(run, cell, block)
-    if r.ok:
-        await collect(run, Vec3(cell.x + 0.5, float(cell.y), cell.z + 0.5), wanted=[block], radius=3.0)
+    if not r.ok:
+        return False
+    if not await collect_drop(run, cell, [block], before):
+        run.note(f"{block} broken at {cell.x},{cell.y},{cell.z} but not picked up")
+    return True
+
+
+def _ticks_left(run: FieldRun, t0: int) -> int:
+    """Game ticks left of this call's budget (``run_skill_call`` times the call out after it), from the body's start."""
+    return run.ctx.call.tick_budget - (run.now_tick() - t0)
 
 
 # --- crafting and smelting ------------------------------------------------------------------------------------------------
@@ -355,6 +415,8 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
         else:
             tool_needed = tool
     blocks, counted = source_ids(run, item, source)
+    chk = resume_check(run, req, source) if req is not None else None  # R2: drop the saved targets that no longer fit, first
+    run.full_scan_due = bool(chk is not None and chk.full_scan)  # R2: the first scan of a resumed attempt elsewhere is full
     if "collect_loop" in run.flags:
         from .collect import collect_loop
 
@@ -377,8 +439,12 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
     column: list[BlockPos] = req.state.setdefault("gather.column", []) if req is not None else []  # the rest of a trunk above a log just broken: probed before any new scan
     resumed_scan = [BlockPos(*c) for c in req.scan_cells()] if req is not None and req.resumed else []
     stop: str | None = None
+    run.wear_stop = None  # the pickaxe wear floor (:mod:`.wear`) stops this loop with TOOL_WORN
     for _ in range(run.ocfg.mine_max_blocks_per_call if pol is None else 4 * run.ocfg.mine_max_blocks_per_call):
         if got >= n:
+            break
+        if run.wear_stop:
+            stop = "TOOL_WORN"
             break
         if pol is not None:
             stop = pol.stop(got, now_s=run.now_tick() / 20.0)
@@ -391,9 +457,9 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
             cells = await _still_there(run, resumed_scan, blocks)
             resumed_scan = []
         if not cells:
-            cells = [c for c in await _sources_near(run, blocks, explored=legs > 0) if c not in skip and dead_cols.get((c.x, c.z), 0) < TRUNK_APPROACH_MAX]
+            cells = [c for c in await _sources_near(run, blocks, explored=_explored(run, legs)) if c not in skip and dead_cols.get((c.x, c.z), 0) < TRUNK_APPROACH_MAX]
             if req is not None:
-                req.remember_scan([(c.x, c.y, c.z) for c in cells], run.now_tick() / 20.0)
+                req.remember_scan([(c.x, c.y, c.z) for c in cells], run.now_tick() / 20.0, at=_feet_at(run))
         if pol is not None:
             cells = [c for c in cells if not pol.blacklisted((c.x, c.y, c.z))]
         if source == IRON_ORE:
@@ -409,6 +475,9 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
                 dug = await dig_for_stone(run, item, n - got, tool_needed, counted)
                 got = await count_items(run, counted) - start
                 _gained(run, item, got)
+                if run.wear_stop:
+                    stop = "TOOL_WORN"  # never an explore leg after it: walking a leg clears blocks with the same pickaxe
+                    break
                 if dug and got < n:
                     continue
                 if got < n and legs < run.ocfg.explore_legs:
@@ -453,6 +522,9 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
             cell, bid = await trunk_base(run, cell, bid, blocks)
         if drops is not None:
             await drops.resolve_all()  # R5: never break while a drop is pending (this loop resolves each one at once)
+        if await wear_stop(run, tool_needed, item):
+            stop = "TOOL_WORN"
+            break
         r = await break_block(run, cell, bid)
         if not r.ok and r.reason in ("motor.refused_overhead", "motor.refused_underfoot") and await step_off(run, cell):
             # standing in the trunk's column (the drop pickup walks there): step aside and retry
@@ -544,6 +616,52 @@ def _route_end(run: FieldRun, pol: Any, req: Any, cell: BlockPos, start_d: float
 def _save_legs(req: Any, legs: int) -> None:
     if req is not None:
         req.state["gather.legs"] = legs
+
+
+def stone_ring_near(feet: Any) -> Any:
+    """The cells :func:`_sources_near`'s probe ring for plain stone finds first from ``feet``: the 8 columns round the
+    feet cell, one level up to one down (it looks 2 b out only when these hold fewer than 2 stone). A resumed stone
+    gather keeps only saved cells among them (R2): a farther one costs a walk the cheap ring does not need."""
+    fb = feet_block(feet)
+    return lambda t: max(abs(t[0] - fb.x), abs(t[2] - fb.z)) <= 1 and abs(t[1] - fb.y) <= 1
+
+
+def _feet_at(run: FieldRun) -> Any:
+    """The feet of the last F3 read (no capture): where a scan was taken from (R2 marks)."""
+    last = run.mc.last
+    return last.position if last is not None else None
+
+
+def _explored(run: FieldRun, legs: int) -> bool:
+    """The cheaper after-a-leg scan rows once a leg was walked, except for the first scan of a resumed attempt whose last
+    scan was taken elsewhere (R2, ``run.full_scan_due``: that one is the full scan a new request would make)."""
+    if getattr(run, "full_scan_due", False):
+        run.full_scan_due = False
+        return False
+    return legs > 0
+
+
+def resume_check(run: FieldRun, req: Any, source: str) -> Any:
+    """R2 (FIX-4): before a resumed gather probes or walks to anything it saved, the saved targets are judged against
+    where the player stands now (:meth:`rsg.skills.request.RequestState.revalidate`): stale ones, ones above a committed
+    descent and out of reach, and (stone) ones the fresh probe ring would not find first are dropped. The receipt says
+    ``resumed (n targets kept, m dropped: why)``. Attempt 1: nothing to check."""
+    from rsg.skills.request import ResumeSettings
+
+    from .common import in_reach_here
+
+    if not req.resumed:
+        return None
+    last = run.mc.last
+    pos = last.position if last is not None else None  # open_request's F3 read: no second capture
+    reach = (lambda t: in_reach_here(run, pos, BlockPos(*t), margin=0.0)) if pos is not None else None
+    near = stone_ring_near(pos) if source == STONE and pos is not None else None
+    done = req.state.get("collect.opened", ())  # R4: cells this request already broke are not saved targets
+    chk = req.revalidate(pos, run.now_tick() / 20.0, reach=reach, near=near, done=done, settings=ResumeSettings.from_extras(run.ctx.extras))
+    run.trace(f"resumed {req.request_id} attempt {req.attempt}: {chk.text()}")
+    if run.receipt is not None:
+        run.receipt.resumed = chk.text()
+    return chk
 
 
 def _resume_counts(req: Any, item: str, now: int) -> None:
@@ -750,8 +868,11 @@ async def dig_for_stone(run: FieldRun, item: str, need: int, tool: str | None, c
     rechecks = 0
     while dug < run.ocfg.stone_dig_max_steps:
         here_y = feet_block(feet).y
+        if await wear_stop(run, tool, item, cost=STAIRCASE_STEP_COST):
+            break  # the only pickaxe is at its wear floor (:mod:`.wear`); gather_item ends with TOOL_WORN
         r = await run.m.move.staircase_down(here_y - 1, h, tool=tool, max_steps=1)
         run.keep(r)
+        staircase_receipt(run, r, here_y)
         if not r.ok:
             if r.reason in DEADLY_OR_BLIND or r.reason == "motor.lava_exposed":
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
@@ -774,6 +895,24 @@ async def dig_for_stone(run: FieldRun, item: str, need: int, tool: str | None, c
         if await count_items(run, counted) - start >= need:
             break
     return dug > 0
+
+
+def staircase_receipt(run: FieldRun, r: Any, from_y: int) -> None:
+    """R1: one ``motor.staircase_down`` call's work on the receipt (steps, blocks broken, levels down, the feet level
+    reached), added up over the call: what a stone gather by staircase or ``overworld.staircase_down`` produced (the
+    eval of 2026-10-08 read "broke 0 target; routes 0" there after 6-8 cobblestone came out of the staircase)."""
+    b = run.receipt
+    if b is None:
+        return
+    data = r.data or {}
+    b.count("staircase.steps", int(data.get("steps", 0) or 0), "steps")
+    b.count("broken.staircase", int(data.get("broken", 0) or 0), "blocks")
+    feet_y = data.get("feet_y")
+    if isinstance(feet_y, (int, float)) and not isinstance(feet_y, bool):
+        b.count("staircase.depth", max(0, from_y - int(feet_y)), "b")
+        b.set("staircase.feet_y", int(feet_y))
+    else:
+        b.count("staircase.depth", 0, "b")
 
 
 async def _sources_near(run: FieldRun, sources: list[str], *, explored: bool = False) -> list[BlockPos]:
@@ -814,6 +953,11 @@ class CraftKitParams(BaseModel):
 
 
 async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
+    t0 = run.now_tick()
+    if run.receipt is not None:
+        # R1: the kit's own measures (crafted, smelted, gathered in total, a staircase dug for stone); the inner
+        # gathering loops' counters (routes, target breaks, drops) are theirs, not the kit's (eval 2026-10-08)
+        run.receipt.scope("crafted.", "smelted.", "gained.", "staircase.", "broken.staircase")
     await run.require_overworld()
     goal_graph(run)  # NotConfigured without recipe facts: UNAVAILABLE, nothing touched
     counts = _plain(await read_inventory(run, partial_ok=True))
@@ -821,7 +965,7 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
     made: dict[str, int] = {}
     placed = station_memory(run)  # shared with earlier calls of this run (a fresh list without the runner's memory)
     for _pass in range(run.ocfg.craft_max_passes):
-        plan = kit_plan(run, plan_counts(counts, placed), targets)
+        plan = await kit_plan_near(run, counts, placed, targets)
         progressed = False
         run.trace(f"pass {_pass}: counts {counts}; plan {[(st.kind, st.item, st.count) for st in plan.steps]}")
         for step in plan.steps[: run.ocfg.craft_max_steps]:
@@ -839,6 +983,9 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
                         raise
                     run.note(f"gather {step.item}: {f.reason}")
                     got = 0
+                finally:
+                    if run.receipt is not None:
+                        run.receipt.carry_gains()  # the next gather of the same item adds to this one's gain
                 if got > 0:
                     made[step.item] = made.get(step.item, 0) + got
                     progressed = True
@@ -871,6 +1018,8 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
                     continue
             if got > 0:
                 made[step.item] = made.get(step.item, 0) + got
+                if run.receipt is not None:
+                    run.receipt.count(f"{'smelted' if step.kind == 'smelt' else 'crafted'}.{step.item.split(':', 1)[-1]}", got, "items")
                 progressed = True
                 counts = _plain(await read_inventory(run, partial_ok=True))
                 break
@@ -878,13 +1027,23 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
             break
     pick = run.ocfg.pick_up_stations if p.pick_up_stations is None else p.pick_up_stations
     if pick:
+        reserve = int(round(run.ocfg.station_pickup_reserve_s * 20))
+        near = near_stations(run, (await run.feet())[1]) if placed else None
         for cell, block in list(placed):
+            if near is not None and not near(cell):
+                # a station an earlier call left far away stays remembered: no walk back for it after the kit is made
+                run.trace(f"{block} at {cell.x},{cell.y},{cell.z} is far: not picked up")
+                continue
+            if _ticks_left(run, t0) < reserve:
+                # the kit is made: leaving the station beats a pick-up the budget cuts (core.timeout on a made kit)
+                run.note(f"{block} left at {cell.x},{cell.y},{cell.z} (budget)")
+                continue
             probe = await run.m.blocks.probe(cell)
             if probe.state is CellState.SOLID and probe.block_id == block:
                 try:
                     await reach_cell(run, cell, tries=3)
-                    await pick_up(run, cell, block)
-                    placed.remove((cell, block))
+                    if await pick_up(run, cell, block):
+                        placed.remove((cell, block))
                 except SkillFailure as f:
                     if f.reason in DEADLY:
                         raise
@@ -894,6 +1053,9 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
     run.publish(KitCrafted(skill=run.name, made=made, missing=missing))
     run.data.update({"made": made, "missing": missing})
     if missing:
+        worn = getattr(run, "wear_stop", None)
+        if worn:  # a gather of the kit stopped at the pickaxe wear floor (:mod:`.wear`): say so, not just "missing"
+            raise SkillFailure("overworld.tool_worn", f"missing {missing}; {worn}", partial=bool(made) and bool(run.evidence))
         raise SkillFailure("overworld.kit_incomplete", f"missing {missing}", partial=bool(made) and bool(run.evidence))
     return run.succeeded(f"kit complete (made {made})")
 
@@ -921,6 +1083,9 @@ async def _gather(run: FieldRun, p: GatherParams) -> Outcome:
     got = await gather_item(run, p.item, p.count, req=req, at=BlockPos(*p.at) if p.at is not None else None)
     run.data.update({"item": p.item, "gained": got})
     _exit_code(run, p.item, p.count, got)
+    worn = getattr(run, "wear_stop", None)
+    if worn and got < p.count:
+        raise SkillFailure("overworld.tool_worn", f"{got} of {p.count} {p.item}; {worn}", partial=got > 0 and bool(run.evidence))
     if got <= 0:
         raise SkillFailure("overworld.no_source", f"no {p.item} gathered", partial=bool(run.evidence))
     if got < p.count:

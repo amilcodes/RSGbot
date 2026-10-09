@@ -831,6 +831,13 @@ class Direct2Planner(DirectPlanner):
             self.effects_buf.append(f"{it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 220)}]" if show else "") + f" | {eff}")
         del self.effects_buf[:-8]
 
+    def _report_coded(self, line: str, rec: dict[str, Any], outcome: Any, view: Any) -> None:
+        """A coded pick in the model's place goes into EFFECTS (2026-10-08 [early-fixes] FIX-3)."""
+        super()._report_coded(line, rec, outcome, view)
+        if not self.v1:
+            self.effects_buf.append(line)
+            del self.effects_buf[:-8]
+
     # -- the attempt record ------------------------------------------------------------------------------------
     def summary(self) -> dict[str, Any]:
         out = super().summary()
