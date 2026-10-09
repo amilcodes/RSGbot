@@ -97,6 +97,7 @@ def build_live_agent(
     from rsg.runner.registry import build_skill_registry
     from rsg.runner.stack import StackConfig, build_upper_stack
     from rsg.supervisor import SupervisorConfig
+    from rsg.supervisor.config import StallConfig
     from rsg.supervisor.config import ExecutiveConfig
 
     knowledge = KnowledgeBase.load(settings, ruleset=ruleset)
@@ -118,6 +119,7 @@ def build_live_agent(
     audit = audit or PixelOnlyAudit()
     registry = build_skill_registry(policy=skill_policy)  # a learned policy (rsg.policy_rocket / policy_vpt) adds its task skills
     overrides = dict(stack_overrides or {})
+    pure_arm = False
     if arbiter in POLICY_ARBITERS and "arbiter_factory" not in overrides:
         # the Commander (rsg.commander): Sonnet / Opus programs over the gated skills; the segment
         # goal is the root of its objective stack and the segment IGT budget scales its call budgets
@@ -130,12 +132,15 @@ def build_live_agent(
         step = {"granularity": "step"} if arbiter == "direct" else {"granularity": "direct2"} if arbiter == "direct2" else {}
         cfg = load_config(overrides={"segment_goal": f"{goal} (exit gate: {spec.exit_gate.describe()})"[:600], "segment_items": seg_items, "igt_budget_s": spec.igt_budget_s, **(commander or {}), **step})
         overrides["arbiter_factory"] = commander_factory(cfg, clients=commander_clients)
+        pure_arm = cfg.control == "advisory" and not cfg.advisory.interlocks
         overrides.setdefault("knowledge_mode", "none")
     km = overrides.pop("knowledge_mode", None) if arbiter in POLICY_ARBITERS else None
     cfg = StackConfig(
         arbiter_kind=arbiter,
         knowledge_mode=km or knowledge_mode or spec.knowledge_mode,  # type: ignore[arg-type]
-        supervisor=SupervisorConfig(executive=ExecutiveConfig(pause_for_decisions=spec.pause_decisions)),
+        # the pure arm: the model decides when to give up; the IGT budget is the only end (live S2_portal 2026-10-09:
+        # two attempts ended STALLED at ~480 s of a 600 s budget while the model was still casting)
+        supervisor=SupervisorConfig(executive=ExecutiveConfig(pause_for_decisions=spec.pause_decisions), **({"stall": StallConfig(max_level3_repeats=1000)} if pure_arm else {})),
         pump_mode="push",
         start_phase=spec.start_phase.value,
         **overrides,
