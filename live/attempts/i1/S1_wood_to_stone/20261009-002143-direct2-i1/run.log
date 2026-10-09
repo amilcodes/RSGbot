@@ -1,0 +1,10 @@
+2026-10-09 00:21:46,001 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-09 00:24:58,062 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:oak_log': 3}; plan [('craft', 'minecraft:oak_planks', 12), ('craft', 'minecraft:crafting_table', 1), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 00:25:05,320 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:oak_planks': 12}; plan [('craft', 'minecraft:crafting_table', 1), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 00:25:08,673 INFO rsg.skills.overworld: overworld.craft_kit: pass 2: counts {'minecraft:crafting_table': 1, 'minecraft:oak_planks': 8}; plan [('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 00:25:11,922 INFO rsg.skills.overworld: overworld.craft_kit: pass 3: counts {'minecraft:stick': 4, 'minecraft:crafting_table': 1, 'minecraft:oak_planks': 6}; plan [('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 00:25:26,919 INFO rsg.skills.overworld: overworld.craft_kit: pass 4: counts {'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:oak_planks': 3}; plan []
+2026-10-09 00:25:54,329 INFO rsg.skills.overworld: overworld.staircase_down: turned west at y 64 (motor.hazards_unreadable)
+2026-10-09 00:26:01,673 INFO rsg.skills.overworld: overworld.staircase_down: turned east at y 64 (motor.hazards_unreadable)
+2026-10-09 00:28:35,979 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:crafting_table': 1, 'minecraft:birch_log': 1, 'minecraft:dirt': 10, 'minecraft:cobblestone': 5, 'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:oak_planks': 3}; plan [('craft', 'minecraft:stone_pickaxe', 1)]
+2026-10-09 00:28:41,588 INFO rsg.skills.overworld: overworld.craft_kit: minecraft:crafting_table held: not walking back to the one at -1902,64,-3024
