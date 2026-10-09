@@ -580,3 +580,29 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   after a later read shows it (conservative: the request's earlier receipt reported it); the request total in the
   receipt still counts it.
 
+
+## 2026-10-08 20:45 [study-early] Found by the offline evaluation (docs/STUDY_EARLY_GAME_EVAL.md)
+- **R2 resumes to stale targets after it has moved down.** A resumed stone gather probes and walks to cells from attempt
+  1's surface scan, recorded before the staircase went 5 b down. In 7 of 23 resumed 20 s slices it broke nothing.
+  Way out: when `reverify` has `moved`, drop or rank down targets more than 2 b above the feet and dig the stone round
+  the feet first. Or let `advisory.slice_s` not apply to count skills while `progress_stop` is on; R3 already bounds
+  them.
+- **R3 has no effect in advisory control.** `advisory.slice_s` (20 s) still hands every count skill back, whatever
+  budget R3 sets.
+- **R1 wrong numbers.**
+  - craft_kit's receipt does not carry its inner gathers' breaks, routes and drops ("broke 0 target; routes 0").
+  - The stone staircase (`dig_for_stone`) does not count its breaks.
+  - A craft that made the item but ran past its budget reads `[TIMEOUT] failed` with "re-issue with a larger budget_s".
+- **Not study items (same in both arms), for main:**
+  - **craft_kit runs past its budget after the craft.** 56 of 88 Direct v2 crafts ended `FAILED core.timeout`; 42 of
+    them had made the item.
+  - **The repeat-failure rule refuses a re-issue that only raises `budget_s`.**
+  - **The coded fallback mines 80+ cobblestone and wears out the only pickaxe.** No detector, old or R6, called this
+    stuck, because mining counted as progress.
+- **Never exercised offline:**
+  - R3: FRUITLESS_ROUTES, BREAK_BUDGET, IGT_CAP.
+  - R4: NO_STANCE_IN_REACH.
+  - R5: DROP_UNCONFIRMED, DROP_ABANDONED.
+  - R6: L2 NO_NEARER.
+
+  The live A/B is their first real test.

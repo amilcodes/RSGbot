@@ -1769,3 +1769,18 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Judged by.** Each fix's regression test (fails on the parent commit), the flags-off goldens, and the targeted
   neighbour suites listed in live/notes.md 19:18 [study-early].
 
+
+## 2026-10-08 20:45 [study-early] Offline evaluation of R1-R6: verdicts (docs/STUDY_EARLY_GAME_EVAL.md)
+- **Live A/B arm:** R3 + R4 + R5, with R6 report-only. R1 joins once its two wrong-number cases are fixed: craft_kit and
+  the stone staircase report "broke 0 target; routes 0" after a gain, and a craft that made the item reads `[TIMEOUT]
+  failed`. R2 stays off for now.
+- **Why R3:** Direct v2 @ guarded goes from 6/10 to 9/10 S1 successes in the sim with R3 alone; 0 runs at the 900 s cap
+  vs 3. It is never slower to the stone pickaxe on a paired seed.
+- **Why R4 (+R5):** the leaf fixture goes from 1/20 to 19/20 passed. Fresh-spawn first log is 8.4 s sooner (mean;
+  19-42 s on 5-6 of 17 seeds).
+- **Why not R2:** with advisory's 20 s slices, all flags on is +31.5 s (median) to the stone pickaxe for Direct v2.
+  Resumed stone attempts walk back to targets recorded before the staircase descent.
+- **Why not all flags as one bundle in advisory control:** for the same reason it is slower than all flags off there.
+- **Judged by:** 20 seeds per arm at skill level; 10 seeds × {Commander, Direct v2} × {guarded, advisory} × {off, on}
+  at stack level, plus a Direct v2 R3-only ablation; F1's four fixtures 20 times per arm; and the gate (6092 passed,
+  0 failed after `6e8801c`). Rollback: the flags.
