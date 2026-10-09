@@ -295,8 +295,7 @@ async def _face_heading(mc: MotorContext, snap: Snapshot, yaw: float, pitch: flo
         raise fail("motor.f3_unreadable", "facing unknown")
     dy, dp = wrap_degrees(yaw - f.yaw), pitch - f.pitch
     if abs(dy) > 2.0 or abs(dp) > 5.0:
-        await mc.ensure_running()
-        await mc.body.look(dy, dp, LookMode.REL)
+        await mc.look(dy, dp, LookMode.REL)  # kept frozen under the tick freeze (MotorContext.look)
         snap = await mc.snap(*need)
     return snap
 
@@ -342,6 +341,9 @@ async def walk_to(
 ) -> MotorResult:
     """Walk to the (x, z) of ``target`` within ``tol`` blocks, F3-guided, with a continuous gait.
 
+    The gait reads with the world going, also inside a dig primitive's frozen-read scope
+    (:meth:`MotorContext.running_reads`: its timing model counts ticks between captures).
+
     The movement keys stay held across captures while the heading continues; small heading errors
     are corrected with the camera while walking, and the keys are released only at decision points
     (arrival, a hazard stop, a big turn, a glance that must happen at rest, a stall). Near the
@@ -368,6 +370,23 @@ async def walk_to(
     ``allow_outside_ring``. ``data["gait"]`` counts cycles by gait reason; ``data["gait_metrics"]``
     holds the per-walk gait trace (:class:`~rsg.motor.gait.GaitTrace`).
     """
+    async with mc.running_reads():
+        return await _walk_to(mc, target, tol, sneak=sneak, allow_jump=allow_jump, allow_drop=allow_drop, allow_water=allow_water, allow_outside_ring=allow_outside_ring, pitch=pitch, max_ticks=max_ticks)
+
+
+async def _walk_to(
+    mc: MotorContext,
+    target: Vec3 | tuple[float, float],
+    tol: float,
+    *,
+    sneak: bool | None,
+    allow_jump: bool | None,
+    allow_drop: bool,
+    allow_water: bool,
+    allow_outside_ring: bool,
+    pitch: float | None,
+    max_ticks: int | None,
+) -> MotorResult:
     path_surveys = 0
     tx, tz = (target.x, target.z) if isinstance(target, Vec3) else (float(target[0]), float(target[1]))
     goal = Vec3(tx, 0.0, tz)
@@ -393,8 +412,7 @@ async def walk_to(
             # the hazard memory for the walk (live W1 2026-10-06: at 854x480 points and GUI 3 the
             # overlays leave ~4 % of a frame verifiable, and only its centre strip, far ahead at
             # shallow pitches; every walk sneaked on "lava unverified" columns the walking pitch never covered)
-            await mc.ensure_running()
-            await mc.body.look(wrap_degrees(yaw_to(pos, goal) - s.facing.yaw), cfg.walk_path_survey_pitch_deg - s.facing.pitch, LookMode.REL)
+            await mc.look(wrap_degrees(yaw_to(pos, goal) - s.facing.yaw), cfg.walk_path_survey_pitch_deg - s.facing.pitch, LookMode.REL)
             s = await mc.snap(F3, HAZARDS)
             pos = s.position or pos
             path_surveys = 1
@@ -583,8 +601,7 @@ async def walk_to(
                         if not moving and not tried_max:
                             # at rest: look before moving onto floor nobody confirmed
                             force_glance = False
-                            await mc.ensure_running()
-                            await mc.body.look(dyaw, aim - f.pitch, LookMode.REL)
+                            await mc.look(dyaw, aim - f.pitch, LookMode.REL)
                             s, t_prev, cycle_ticks, v_est = await _advance(mc, s, clock, t_prev, cycle_ticks, poll=0, held=held is not None)
                             pos = _after_step(mc, s, pos, start, start_health, trace, fall_limit=deep_limit)
                             continue
@@ -653,8 +670,7 @@ async def walk_to(
                 # close and at rest: one sized tap (hold, release, glide), then look again
                 n = max(1, ticks_to_cover(max(0.0, dist - 0.5 * tol), speed))
                 if abs(dyaw) > 2.0 or abs(want_pitch - f.pitch) > (1.0 if track_fine and track_pitch is not None else 5.0):
-                    await mc.ensure_running()
-                    await mc.body.look(dyaw, want_pitch - f.pitch, LookMode.REL)
+                    await mc.look(dyaw, want_pitch - f.pitch, LookMode.REL)
                 if sneaking and not (held is not None and held.sneak):
                     trace.sneak_toggles += 1
                 await mc.move(KeyState(forward=True, sneak=sneaking), n)  # releases every key at the end
@@ -694,8 +710,7 @@ async def walk_to(
                 trace.swim_ticks += int(round(cycle_ticks))
             keys = KeyState(forward=True, sneak=sneaking, jump=jump or swim)
             if abs(dyaw) > cfg.walk_steer_tol_deg or abs(want_pitch - f.pitch) > (1.0 if track_fine and track_pitch is not None else 5.0):
-                await mc.ensure_running()
-                await mc.body.look(dyaw, want_pitch - f.pitch, LookMode.REL)  # steer while the keys stay held
+                await mc.look(dyaw, want_pitch - f.pitch, LookMode.REL)  # steer while the keys stay held
                 trace.steer_looks += 1
             if keys != held:
                 if held is None or not held.forward:
@@ -909,8 +924,11 @@ def _after_step(mc: MotorContext, s: Snapshot, pos: Vec3, start: Vec3, start_hea
 
 
 async def center(mc: MotorContext, cell: BlockPos | None = None, tol: float | None = None) -> MotorResult:
-    """Shuffle (sneaking) to the centre of ``cell`` (default: the current feet cell)."""
-    s = await mc.snap(F3)
+    """Shuffle (sneaking) to the centre of ``cell`` (default: the current feet cell). Inside the dig
+    primitives under the TRAINING tick freeze a few sneaked nudges with frozen reads do it
+    (:func:`_nudge_to_centre`); otherwise, or when they do not get there, the walk (its gait reads with
+    the world going: :meth:`MotorContext.running_reads`)."""
+    s = await mc.read(F3)
     pos = s.position
     if pos is None:
         raise fail("motor.f3_unreadable", "position unknown")
@@ -919,21 +937,60 @@ async def center(mc: MotorContext, cell: BlockPos | None = None, tol: float | No
     goal = cell_feet_center(c)
     if horizontal_distance(pos, goal) <= t:
         return MotorResult.success([s.f3_evidence(f"centred in {c.x},{c.y},{c.z}")], data={"cell": (c.x, c.y, c.z)})
+    if mc.tick_freeze and mc.in_freeze_scope and feet_block(pos) == c:
+        done = await _nudge_to_centre(mc, s, c, goal, t)
+        if done is not None:
+            return done
     # centring stays within the current cell: the End ring rule concerns moves between cells
     return await walk_to(mc, goal, t, sneak=True, allow_jump=False, allow_outside_ring=True)
+
+
+CENTRE_NUDGES = 4
+"""Sneaked nudges :func:`_nudge_to_centre` tries before handing the centring to the walk."""
+
+
+async def _nudge_to_centre(mc: MotorContext, s: Snapshot, cell: BlockPos, goal: Vec3, tol: float) -> MotorResult | None:
+    """Centre the feet in ``cell`` (already in it) by sneaked nudges sized for the gap: face the centre
+    (a frozen turn), sneak forward ``gap / sneak speed`` ticks, let the glide end (frozen reads), and
+    again. Sneaking never steps off an edge, and the feet never leave their own cell (a nudge that ends
+    outside it hands over to the walk). Live 2026-10-09: the centring walk cost ~20 ticks of game time
+    per staircase step (``gait_report``) for 0.06-0.28 blocks. None: not centred (the caller walks)."""
+    v = max(1e-3, mc.facts.speed_bps("sneak") / 20.0)
+    for _ in range(CENTRE_NUDGES):
+        pos = s.position
+        if pos is None or feet_block(pos) != cell:
+            return None
+        d = horizontal_distance(pos, goal)
+        if d <= tol:
+            return MotorResult.success([s.f3_evidence(f"centred in {cell.x},{cell.y},{cell.z} (nudged)")], data={"cell": (cell.x, cell.y, cell.z), "nudged": True})
+        if s.facing is None:
+            return None
+        s = await _face_heading(mc, s, yaw_to(pos, goal), _walk_pitch(mc, s, s.facing.pitch))  # the End: camera down while moving
+        await mc.move(KeyState(forward=True, sneak=True), max(1, min(6, int(round(d / v)))))
+        s = await mc.settle(4)
+    pos = s.position
+    if pos is not None and feet_block(pos) == cell and horizontal_distance(pos, goal) <= tol:
+        return MotorResult.success([s.f3_evidence(f"centred in {cell.x},{cell.y},{cell.z} (nudged)")], data={"cell": (cell.x, cell.y, cell.z), "nudged": True})
+    return None
 
 
 # --- digging helpers ----------------------------------------------------------------------------------------------------
 
 
 async def ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None = None, evidence: list | None = None, stop_on_water: bool = False, broken: list[int] | None = None) -> None:
-    """Make ``cell`` passable: break it if solid, refuse lava, stop on exposed lava.
+    """Make ``cell`` passable: break it if solid, refuse lava, stop on exposed lava (reads frozen under
+    the TRAINING tick freeze: :meth:`MotorContext.frozen_reads`).
 
     ``stop_on_water``: water in the cell (F3 targets a fluid in it, a source or flowing), or water read
     in it once broken, stops with ``motor.water_ahead`` instead of counting as passable (a staircase
     must not dig into a flooded channel: live S1b 2026-10-07, the descent got trapped in flowing water).
     ``broken`` (a one-element counter) is raised by one when the cell was broken, also when a hazard check after the
     break then stops the caller (the block is gone either way)."""
+    async with mc.frozen_reads():
+        await _ensure_clear(mc, cell, tool=tool, evidence=evidence, stop_on_water=stop_on_water, broken=broken)
+
+
+async def _ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None, evidence: list | None, stop_on_water: bool, broken: list[int] | None) -> None:
     probe = await probe_cell(mc, cell)
     if probe.state is CellState.UNKNOWN:
         raise fail("motor.f3_unreadable", f"cannot probe {cell}")
@@ -980,7 +1037,7 @@ async def _floor_probe(mc: MotorContext, cell: BlockPos, *, top: bool = True) ->
 
 
 async def _feet(mc: MotorContext) -> tuple[Snapshot, Vec3, BlockPos]:
-    s = await mc.snap(F3)
+    s = await mc.read(F3)
     pos = s.position
     if pos is None:
         raise fail("motor.f3_unreadable", "position unknown")
@@ -1025,7 +1082,16 @@ async def staircase_down(mc: MotorContext, target_y: int, heading: Heading | str
     on lava, ``motor.water_ahead`` on water in the front column (still or flowing, or let in by a break), ``motor.hazards_unreadable`` when a break's lava check could not be made, and
     ``motor.unbreakable`` at bedrock. In the Nether the target stays above the lava-sea
     clearance (``motor.below_lava_sea``); in the End no step leaves the pillar ring outward.
+
+    Under the TRAINING tick freeze every read with no key held is taken frozen and turns are made
+    frozen (:meth:`MotorContext.frozen_reads`): game time goes to breaking, stepping down and the
+    centring walk only (live 2026-10-09: ~8 s of game time per step, ~75 % of it reads with the world going).
     """
+    async with mc.frozen_reads():
+        return await _staircase_down(mc, target_y, heading, tool=tool, max_steps=max_steps, allow_outside_ring=allow_outside_ring)
+
+
+async def _staircase_down(mc: MotorContext, target_y: int, heading: Heading | str | float | None, *, tool: str | None, max_steps: int, allow_outside_ring: bool) -> MotorResult:
     s, pos, here = await _feet(mc)
     h = Heading.parse(heading if heading is not None else (s.facing.yaw if s.facing else 0.0))
     if target_y < here.y:
@@ -1079,8 +1145,14 @@ async def staircase_up(mc: MotorContext, target_y: int, heading: Heading | str |
     with ``motor.target_reached_partial``). The step cell must probe SOLID (step up) or EMPTY
     (walk on); an unreadable probe fails closed (``motor.f3_unreadable``), an occluded one is
     ``motor.target_occluded``, lava is ``motor.lava_ahead`` and any other fluid (water) is
-    ``motor.no_support``: the primitive never jumps blind.
+    ``motor.no_support``: the primitive never jumps blind. Reads are frozen under the TRAINING tick
+    freeze (:meth:`MotorContext.frozen_reads`).
     """
+    async with mc.frozen_reads():
+        return await _staircase_up(mc, target_y, heading, tool=tool, max_steps=max_steps, allow_outside_ring=allow_outside_ring)
+
+
+async def _staircase_up(mc: MotorContext, target_y: int, heading: Heading | str | float | None, *, tool: str | None, max_steps: int, allow_outside_ring: bool) -> MotorResult:
     s, pos, here = await _feet(mc)
     h = Heading.parse(heading if heading is not None else (s.facing.yaw if s.facing else 0.0))
     evidence: list = []
@@ -1381,10 +1453,16 @@ async def tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, wi
     walks the high side. ``width=1`` is the plain 1x2 tunnel (tagged ``tunnel_1x2_plain``).
     Every break is followed by a lava check; exposed lava (or an unknown hazard channel) stops
     the tunnel. In the Nether the feet level must stay above the lava-sea clearance (the
-    trench floor is one lower still): ``motor.below_lava_sea``.
+    trench floor is one lower still): ``motor.below_lava_sea``. Reads are frozen under the TRAINING
+    tick freeze (:meth:`MotorContext.frozen_reads`).
     """
     if width not in (1, 2):
         raise ValueError("width is 1 or 2")
+    async with mc.frozen_reads():
+        return await _tunnel(mc, heading, n, width=width, trench=trench, tool=tool, allow_outside_ring=allow_outside_ring)
+
+
+async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, width: int, trench: bool, tool: str | None, allow_outside_ring: bool) -> MotorResult:
     h = Heading.parse(heading)
     s, pos, here = await _feet(mc)
     refuse_below_lava_sea(mc, s, here.y - (1 if width == 2 and trench else 0))

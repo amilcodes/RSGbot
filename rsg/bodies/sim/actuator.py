@@ -16,6 +16,12 @@ While paused (``Body.pause`` / PauseController) every input that would act on th
 ``wait_ticks``) fails with ``sim.paused`` and performs nothing, whichever way the pause
 was entered; only ``Body.resume`` unpauses. Pause-menu widgets and F3 chords still work.
 
+The TRAINING tick freeze (:class:`SimTickFreezer`, the model of ``rsg.live.operator.TickFreezePauser``)
+opens no menu: perception keeps reading the game view. Body input still fails while it holds (the
+client handles keys in its tick; the core body refuses a look on a paused world); a camera turn goes
+through the quick-view port (:class:`SimQuickViews`, the practice mod's exact turn on the render
+thread), which applies at once and costs no tick.
+
 Ground truth (``SimTruth``) goes to ``truth_sink`` when given (an evaluator's sink that
 bus subscribers never see) and to the shared bus only if ``SimConfig.publish_truth``.
 """
@@ -32,7 +38,10 @@ from rsg.core.ruleset import CapabilityToken, Channel, PrivilegedAdapter
 from .reasons import SimTruth
 from .world import SimWorld
 
-__all__ = ["SimActuator", "SimTickSource", "align_clock"]
+__all__ = ["SimActuator", "SimQuickViews", "SimTickFreezer", "SimTickSource", "TICK_FREEZE", "align_clock"]
+
+TICK_FREEZE = "tick_freeze"
+"""``SimWorld.pause_variant`` (and the pause actuator's ``variant_label``) of the TRAINING tick freeze."""
 
 log = logging.getLogger(__name__)
 
@@ -340,6 +349,76 @@ class SimActuator(PrivilegedAdapter):
 
     async def query_paused(self) -> bool | None:
         return self.world.paused
+
+
+class SimTickFreezer:
+    """The TRAINING think-pause actuator over a SimWorld: the model of
+    :class:`rsg.live.operator.TickFreezePauser` (``tick.freeze`` / ``tick.unfreeze`` through the practice
+    mod's oracle). Pausing releases every key and freezes the world (``pause_variant`` ``tick_freeze``):
+    no menu opens, F3, the HUD and the screen keep reading the game view, camera turns still apply
+    (:meth:`SimActuator.look`), and no tick runs until :meth:`resume`. Confirmation is the world's own
+    flag (the live pauser asks the mod's ``tick.status``). Install it as the PauseController's actuator
+    (``SimHarness.create(think_pause="tick_freeze")``)."""
+
+    variant_label = TICK_FREEZE
+
+    def __init__(self, world: SimWorld) -> None:
+        self.world = world
+        self.pauses = 0
+        self.resumes = 0
+
+    async def pause(self, variant: Any = None) -> PrimitiveResult:  # noqa: ARG002 - every variant freezes
+        w = self.world
+        w.action_release_all()
+        if not w.paused:
+            self.pauses += 1
+        w.paused = True
+        w.pause_variant = TICK_FREEZE
+        return PrimitiveResult.success(ticks_elapsed=0, detail={"variant": TICK_FREEZE})
+
+    async def resume(self) -> PrimitiveResult:
+        w = self.world
+        if w.paused:
+            self.resumes += 1
+        w.paused = False
+        w.pause_variant = None
+        return PrimitiveResult.success(ticks_elapsed=0, detail={"variant": TICK_FREEZE})
+
+    async def confirm_paused(self) -> bool:
+        return self.world.paused and self.world.pause_variant == TICK_FREEZE
+
+    async def confirm_running(self) -> bool:
+        return not self.world.paused
+
+
+class SimQuickViews:
+    """The quick-view port over a SimBody: the model of :class:`rsg.bodies.pixel.sweep.ModQuickViews`
+    (practice-mod input and frames), installed as ``ctx.extras["quick_views"]`` by
+    ``SimHarness.create(think_pause="tick_freeze")``. :meth:`turn` applies a relative turn at once,
+    frozen or not, and costs no tick (the mod's exact turn, applied on the render thread);
+    :meth:`view` is a turn plus a capture (the observation stands in for the frame) and :meth:`read`
+    returns that observation. ``freeze_ok`` is the flag the motor clears when frozen turns never show."""
+
+    def __init__(self, world: SimWorld, body: Any) -> None:
+        self.world = world
+        self.body = body
+        self.freeze_ok = True
+        self.turns = 0
+        self.views = 0
+
+    async def turn(self, dyaw: float, dpitch: float) -> float:
+        if self.world.player.alive:
+            self.world.action_look(float(dyaw), float(dpitch), LookMode.REL)
+        self.turns += 1
+        return 0.0
+
+    async def view(self, dyaw: float, dpitch: float) -> Any:
+        await self.turn(dyaw, dpitch)
+        self.views += 1
+        return await self.body.capture()
+
+    async def read(self, frame: Any, channels: Any) -> Any:  # noqa: ARG002 - the stored observation has every channel
+        return frame
 
 
 def _jsonable(v: Any) -> Any:

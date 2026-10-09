@@ -16,7 +16,7 @@ Numbers come from the core facts plus the ``sim.*`` tables (``data/sim_facts.yam
 through :class:`SimRules`; see docs/modules/body_sim.md for the full contract.
 """
 
-from .actuator import SimActuator, SimTickSource, align_clock
+from .actuator import SimActuator, SimQuickViews, SimTickFreezer, SimTickSource, align_clock
 from .body import SIM_CHORDS, SIM_WIDGETS, SimComposedBody, build_sim_body, make_sim_clock, profile_hash, sim_config_from_settings
 from .harness import SimHarness
 from .inventory import SimStack
@@ -47,6 +47,8 @@ __all__ = [
     "SimRules",
     "SimScenarioLoaded",
     "SimStack",
+    "SimQuickViews",
+    "SimTickFreezer",
     "SimTickSource",
     "SimTruth",
     "SimTruthView",

@@ -29,7 +29,7 @@ from rsg.core.predicates import PredicateRegistry, default_registry
 from rsg.core.ruleset import ProcessRole, Ruleset, RunMode, TimingTier
 from rsg.core.skill import CancellationToken, Skill, SkillContext, run_skill_call
 
-from .actuator import align_clock
+from .actuator import SimQuickViews, SimTickFreezer, align_clock
 from .body import SimComposedBody, build_sim_body, make_sim_clock
 from .scenarios import SCENARIOS, Scenario, build_scenario
 from .truth import SimTruthView
@@ -70,8 +70,13 @@ class SimHarness:
         mode: RunMode = RunMode.OFFLINE_SIM,
         config: SimConfig | None = None,
         inventory_mode: Literal["observed", "truth"] = "observed",
+        think_pause: Literal["menu", "tick_freeze"] = "menu",
         **params: Any,
     ) -> "SimHarness":
+        """``think_pause="tick_freeze"``: the PauseController freezes ticks (:class:`~rsg.bodies.sim.actuator.SimTickFreezer`,
+        the TRAINING think pause) instead of opening the pause menu, and the contexts get the quick-view
+        port (:class:`~rsg.bodies.sim.actuator.SimQuickViews`, ``extras["quick_views"]``) as a TRAINING run
+        with the practice mod's input and frames does."""
         world = scenario if isinstance(scenario, SimWorld) else build_scenario(scenario, seed, config=config, **params)
         sc = SCENARIOS.get(world.scenario_name)
         role = ProcessRole.TEST if mode is RunMode.OFFLINE_SIM else ProcessRole.TRAINER
@@ -85,7 +90,7 @@ class SimHarness:
         # ground truth goes straight into the harness's memory sink (the run record), never
         # to bus subscribers, so agent components under test cannot read it
         body = build_sim_body(None, ruleset, clock, bus, scenario=world, truth_sink=sink)
-        pause = PauseController(ruleset, clock, body, publish=bus.publish)
+        pause = PauseController(ruleset, clock, SimTickFreezer(world) if think_pause == "tick_freeze" else body, publish=bus.publish)
         writer = WriterKey("worldmodel")
         sup = WriterKey("supervisor")
         inv = InventoryLedger(writer, ruleset.mode)
@@ -93,6 +98,8 @@ class SimHarness:
         ms = MilestoneLedger(sup, ruleset.mode)
         views = SimViews(body, world, clock, ruleset.mode, writer=writer, inventory=inv, coords=coords, milestones=ms, inventory_mode=inventory_mode)
         h = cls(world, sc, ruleset, clock, body, bus, sink, pause, BodyLock(body, publish=bus.publish), writer, sup, inv, coords, ms, views, default_registry(), world.rules.facts)
+        if think_pause == "tick_freeze":
+            h.extras["quick_views"] = SimQuickViews(world, body)
         await body.start()
         await views.refresh()
         return h

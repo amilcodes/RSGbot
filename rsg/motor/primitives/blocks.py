@@ -154,7 +154,7 @@ async def aim_at_block(mc: MotorContext, block: BlockPos, *, want_face: Face | N
     ``want_face``, the crosshair ray enters that face). Returns the confirming snapshot.
     ``accept_current``: a crosshair F3 already shows on the block (within reach) is kept as it is
     (breaking needs no particular point; placing and opening keep the face-centre aim)."""
-    s = await mc.snap(F3)
+    s = await mc.read(F3)
     feet = _require_feet(s)
     eye = mc.eye(feet)
     reach = mc.facts.block_reach
@@ -189,7 +189,7 @@ async def aim_at_block(mc: MotorContext, block: BlockPos, *, want_face: Face | N
             r = abort.result
         if not r.ok and r.reason != "motor.aim_not_converged":
             continue
-        s = await mc.snap(F3)
+        s = await mc.read(F3)
         tb = s.targeted_block
         if tb == block:
             if s.facing is None:
@@ -225,6 +225,37 @@ def _ray_order(eye: Vec3, facing: Facing, cell: BlockPos, other: BlockPos | None
     return (None if tc is None else tc[0]), to
 
 
+PROBE_RAY_INSET = 0.1
+"""The read in hand classifies a probed cell only when its crosshair ray crosses the cell this far
+inside every face (a grazing ray is aimed again at a face centre)."""
+
+
+def probe_from_view(mc: MotorContext, s: Snapshot, cell: BlockPos) -> CellProbe | None:
+    """Classify ``cell`` from a read already in hand, without turning, when its crosshair ray settles it:
+    F3 targets the cell (SOLID) or a fluid in it (FLUID), or the ray crosses the cell well inside its
+    faces (:data:`PROBE_RAY_INSET`) before any targeted block (EMPTY). None: aim at the cell instead
+    (the ray misses it, grazes it, or meets another block first). After a break the crosshair still
+    looks through the opened cell, so its check needs no re-aim."""
+    f = s.f3
+    if f is None or s.facing is None or s.position is None:
+        return None
+    tf = s.targeted_fluid
+    if tf is not None and tf[0] == cell:
+        return CellProbe(cell, CellState.FLUID, tf[1], snapshot=s)
+    tb = s.targeted_block
+    if tb == cell:
+        return CellProbe(cell, CellState.SOLID, s.targeted_block_id, snapshot=s)
+    eye = mc.eye(s.position)
+    lo, hi = block_box(cell)
+    m = PROBE_RAY_INSET
+    if ray_box(eye, s.facing.direction(), Vec3(lo.x + m, lo.y + m, lo.z + m), Vec3(hi.x - m, hi.y - m, hi.z - m)) is None:
+        return None
+    t_cell, t_tb = _ray_order(eye, s.facing, cell, tb)
+    if t_cell is not None and (t_tb is None or t_cell < t_tb - 1e-6):
+        return CellProbe(cell, CellState.EMPTY, snapshot=s)
+    return None
+
+
 async def probe_cell(mc: MotorContext, cell: BlockPos, point: Vec3 | None = None, *, stepping: bool | None = False) -> CellProbe:
     """Classify ``cell`` from F3 by looking at it.
 
@@ -232,11 +263,24 @@ async def probe_cell(mc: MotorContext, cell: BlockPos, point: Vec3 | None = None
     whose crosshair ray makes F3 target the cell means SOLID; a ray that passes through the
     cell before reaching the targeted block (or reaches nothing) means EMPTY; a ray stopped by
     a nearer block is OCCLUDED and the next point is tried.
+
+    Under the TRAINING tick freeze the looks and reads are frozen (:meth:`MotorContext.frozen_reads`),
+    and without ``point`` the read in hand settles the cell when its ray already does
+    (:func:`probe_from_view`, ``MotorConfig.probe_current_ray``).
     """
-    s = await mc.snap(F3)
+    async with mc.frozen_reads():
+        return await _probe_cell(mc, cell, point, stepping=stepping)
+
+
+async def _probe_cell(mc: MotorContext, cell: BlockPos, point: Vec3 | None, *, stepping: bool | None) -> CellProbe:
+    s = await mc.read(F3)
     feet = s.position
     if feet is None:
         return CellProbe(cell, CellState.UNKNOWN)
+    if point is None and mc.tick_freeze and mc.config.probe_current_ray:
+        seen = probe_from_view(mc, s, cell)
+        if seen is not None:
+            return seen
     eye = mc.eye(feet)
     if point is not None:
         points = [point]
@@ -248,7 +292,7 @@ async def probe_cell(mc: MotorContext, cell: BlockPos, point: Vec3 | None = None
         if math.dist((eye.x, eye.y, eye.z), (p.x, p.y, p.z)) < 1e-6:
             continue
         r = await look_to(mc, facing_toward(eye, p, s.facing.yaw if s.facing else 0.0), tol_deg=0.3, stepping=stepping)
-        last = await mc.snap(F3)
+        last = await mc.read(F3)
         if not r.ok or last.f3 is None or last.facing is None:
             continue
         tf = last.targeted_fluid
@@ -288,11 +332,21 @@ async def break_target(
     the cell is probed again from F3: EMPTY or FLUID is a break; the same block (the crosshair
     was knocked off) or a falling block (gravel column) is re-aimed and broken again, up to
     ``config.break_max_refills`` times; anything else is ``motor.cell_refilled``.
+
+    Under the TRAINING tick freeze every read except the checks while attack is held is taken with
+    the world frozen (:meth:`MotorContext.frozen_reads`); holding attack runs with the world going, and
+    its checks are the body's fast motor read (F3 is all they need; ~10-30 ms instead of a full ~100 ms
+    capture) every ``config.break_poll_ticks``, so the break is seen sooner after it happens.
     """
+    async with mc.frozen_reads():
+        return await _break_target(mc, target, tool=tool, expect_id=expect_id, allow_guarded=allow_guarded, max_ticks=max_ticks, stepping=stepping)
+
+
+async def _break_target(mc: MotorContext, target: BlockPos | BlockFace, *, tool: str | None, expect_id: str | None, allow_guarded: bool, max_ticks: int | None, stepping: bool | None) -> MotorResult:
     want_face: Face | None = None
     if isinstance(target, BlockFace):
         target, want_face = target.block, target.face
-    s = await mc.snap(F3)
+    s = await mc.read(F3)
     feet = _require_feet(s)
     refuse_unsafe_break(mc, feet, target)
     eye = mc.eye(feet)
@@ -305,7 +359,8 @@ async def break_target(
         if not r.ok:
             return r
     limit = int(max_ticks or mc.config.break_max_ticks)
-    chunk = mc.config.break_chunk_ticks
+    quick = mc.tick_freeze  # the hold's checks: the fast motor read, polled more often
+    chunk = mc.config.break_poll_ticks if quick else mc.config.break_chunk_ticks
     refills = 0
     held = 0
     first_id: str | None = None
@@ -327,7 +382,7 @@ async def break_target(
             while held < limit:
                 await mc.wait(chunk)
                 held += chunk
-                s2 = await mc.snap(F3)
+                s2 = await (mc.snap_motor(F3) if quick else mc.snap(F3))
                 if s2.dead:
                     raise fail("core.death", "died while breaking")
                 if s2.f3 is None:
@@ -350,7 +405,7 @@ async def break_target(
         if refills > mc.config.break_max_refills or not (mc.facts.is_falling_block(rid) or rid == bid):
             raise fail("motor.cell_refilled", f"{target} holds {rid} after the attack", data={"refills": refills, "block_id": rid, "retryable": True})
         # the same block (the crosshair was knocked off it) or a falling block refilled the cell
-    s3 = await mc.snap(F3, HAZARDS)
+    s3 = await mc.read(F3, HAZARDS)
     feet3 = s3.position or feet
     lava = _exposed_lava(mc, s3, feet3, target)
     if not lava and not s3.hazards_known and s3.hazard_coverage is not None and not cell_in_view(mc, s3, target):
@@ -400,7 +455,7 @@ async def _look_into_cell(mc: MotorContext, snap: Snapshot, target: BlockPos) ->
     except MotorAbort as abort:
         if abort.result.reason != "motor.aim_not_converged":
             raise
-    return await mc.snap(F3, HAZARDS)
+    return await mc.read(F3, HAZARDS)
 
 
 def lava_gate_strict(snap: Snapshot) -> bool:

@@ -13,6 +13,21 @@ Injected services are read from ``SkillContext.extras``:
     "motor.safety_warnings"  list[str] the call's soft refusals land in (created on first use; one list per call)
     "latency"       rsg.core.latency.LatencyMonitor (Track B runtime)
     "frame_source"  rsg.core.body.FrameSource for policies that need pixels
+    "quick_views"   the instant-sweep port (rsg.motor.sweep); its ``freeze_ok`` also says whether turns apply while frozen
+
+Frozen reads (TRAINING): when think pauses freeze ticks (the PauseController's actuator has
+``variant_label == "tick_freeze"``, :class:`rsg.live.operator.TickFreezePauser`) nothing covers the
+game view while paused, so a read can be taken with the world frozen and cost no game time. The
+move-pause-check (:class:`~rsg.motor.stepping.Stepper`) then acts, freezes and reads (turns stay
+frozen: the client turns the camera on its render thread, and the run's quick-view port sends the
+practice mod's exact turn, ``deg_per_count``; the body's own ``look`` refuses a paused world), and
+inside :meth:`MotorContext.frozen_reads` (the dig primitives) every capture with no key held is taken
+frozen; a capture taken while the freeze has held since, with no turn sent, is the current state and
+is not repeated (:meth:`MotorContext.current`).
+Holding attack and walking (keys held) still capture with the world going, and anything that needs a
+client tick (a hotbar tap, a GUI, the walk gait) runs inside :meth:`MotorContext.running_reads`. Live
+2026-10-09 (attempt 024230, Direct v2 staircase): every read of a 400-tick slice ran with the world
+going (~250 captures of ~100 ms), 1-3 blocks per slice. ``MotorConfig.freeze_reads`` off restores that.
 """
 
 from __future__ import annotations
@@ -23,9 +38,10 @@ from typing import Any, AsyncIterator, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from rsg.core.body import KeyState, PrimitiveResult
+from rsg.core.body import KeyState, LookMode, PrimitiveResult
+from rsg.core.clock import PauseReason
 from rsg.core.directive import RiskPolicy
-from rsg.core.errors import Unavailable
+from rsg.core.errors import RulesetViolation, Unavailable
 from rsg.core.observation import ObsChannel
 from rsg.core.ruleset import TimingTier
 from rsg.core.skill import SkillContext
@@ -40,6 +56,13 @@ F3 = ObsChannel.F3
 HUD = ObsChannel.HUD
 SCREEN = ObsChannel.SCREEN
 
+
+FREEZE_VARIANT = "tick_freeze"
+"""The pause actuator's ``variant_label`` when think pauses freeze ticks (TRAINING:
+:class:`rsg.live.operator.TickFreezePauser`; the simulator's :class:`rsg.bodies.sim.SimTickFreezer`)."""
+QUICK_VIEWS_EXTRA = "quick_views"
+"""Context-extras key of the run's quick-view port (installed by the runner for a PixelBody with
+practice-mod input and frames; absent otherwise). See :mod:`rsg.motor.sweep`."""
 
 SAFETY_WARNINGS_KEY = "motor.safety_warnings"
 HARD_STOPS: frozenset[str] = frozenset(
@@ -69,6 +92,13 @@ class MotorConfig(BaseModel):
     aim_stale_rereads: int = Field(4, ge=0, le=20)  # look_to: re-reads when the facing after a commanded turn still shows the facing before it (a lagging frame)
     aim_stale_wait_s: float = Field(0.05, ge=0.0, le=1.0)  # wall wait before each such re-read
     pause_stepping: bool = True  # move-pause-check in the pause tier (aim, eye alignment, sweeps)
+    # frozen reads (TRAINING tick freeze only; the Esc-menu pause and the realtime tier are unchanged; module docstring)
+    freeze_reads: bool = True  # act, freeze, read (move-pause-check) and freeze before every key-free capture of the dig primitives
+    freeze_turns: bool = True  # ... turning the camera while frozen (off, or after frozen turns failed to show: resume, turn, freeze)
+    reuse_frozen_reads: bool = True  # ... and use a frozen capture again while the freeze held and no turn was sent (no re-read)
+    probe_current_ray: bool = True  # ... and classify a probed cell from the read in hand when its crosshair ray already crosses the cell (no re-aim)
+    frozen_turn_misses: int = Field(2, ge=1)  # frozen turns that never showed in the frame before turns run unfrozen
+    break_poll_ticks: int = Field(2, ge=1)  # tick freeze: the attack hold is checked this often, with the fast motor read (break_chunk_ticks otherwise)
     eye_align_tol_deg: float = Field(0.05, gt=0)
     eye_align_max_steps: int = Field(30, ge=1)
     aim_detection_max_steps: int = Field(10, ge=1)
@@ -169,6 +199,18 @@ class MotorContext:
         self.own_pause = False
         self.f3_nudges = 0  # camera tilts made to read an F3 line over a bright background (_f3_nudge)
         self.hazard_memory: Any = None  # rsg.motor.hazards.HazardMemory, created on first use
+        # frozen reads (module docstring): scope depth, the freeze epoch (+1 on every freeze, resume and
+        # frozen turn: a capture tagged with the current epoch still shows the world), counters
+        self.freeze_scope = 0
+        self._scope_suspended = 0
+        self._scope_entry_frozen = False
+        self.freeze_epoch = 0
+        self.read_freezes = 0  # freezes taken for a read
+        self.frozen_captures = 0  # captures taken with the world frozen by this context
+        self.reused_reads = 0  # captures not repeated (frozen since, no turn)
+        self.frozen_turns = 0  # camera turns sent while frozen
+        self.frozen_turn_misses = 0  # frozen turns whose frame still showed the old facing after the re-reads
+        self.frozen_turns_off: str | None = None  # why turns stopped being made while frozen
 
     # -- safety --------------------------------------------------------------------------------------------
     @property
@@ -236,6 +278,165 @@ class MotorContext:
         """Move-pause-check is active (pause tier and enabled in the config)."""
         return self.pause_tier and self.config.pause_stepping
 
+    # -- frozen reads (TRAINING tick freeze) ----------------------------------------------------------------
+    @property
+    def tick_freeze(self) -> bool:
+        """Think pauses freeze ticks (the PauseController's actuator is the tick freeze) and
+        ``config.freeze_reads``: reads may be taken with the world frozen at no game-time cost."""
+        if not (self.pause_tier and self.config.freeze_reads):
+            return False
+        return getattr(getattr(self.ctx.pause, "actuator", None), "variant_label", None) == FREEZE_VARIANT
+
+    def _turn_port(self) -> Any | None:
+        port = self.ctx.extras.get(QUICK_VIEWS_EXTRA)
+        return port if port is not None and callable(getattr(port, "turn", None)) else None
+
+    @property
+    def turns_while_frozen(self) -> bool:
+        """Camera turns are made with the world frozen: the tick freeze, ``config.freeze_turns``, a
+        quick-view port that turns (the practice mod's input: its exact turn applies on the render
+        thread while ticks are frozen, as the instant sweep's frozen views show), and frozen turns have
+        not failed to show (here, or in the instant sweep: the port's ``freeze_ok``)."""
+        if not (self.tick_freeze and self.config.freeze_turns) or self.frozen_turns_off is not None:
+            return False
+        port = self._turn_port()
+        return port is not None and getattr(port, "freeze_ok", True) is not False
+
+    @property
+    def frozen_by_us(self) -> bool:
+        """The world is paused, by this motor context (its own move-pause-check or frozen read)."""
+        return bool(self.ctx.clock.paused and self.own_pause and self.pause_tier)
+
+    @property
+    def in_freeze_scope(self) -> bool:
+        """Inside :meth:`frozen_reads` and not suspended by :meth:`running_reads`."""
+        return self.freeze_scope > 0 and self._scope_suspended == 0
+
+    async def freeze(self) -> bool:
+        """Freeze the world for a read (the tick freeze only; a no-op otherwise). True when the world is
+        frozen by this context afterwards. Never with a key held (the freeze releases every key, and
+        holding attack or walking needs the ticks), never over a pause someone else holds."""
+        if not self.tick_freeze:
+            return False
+        if self.ctx.clock.paused:
+            return self.frozen_by_us
+        if self.keys.any_held or getattr(self.body, "lease_active", True) is False:
+            return False
+        self.check_cancel()
+        try:
+            await self.ctx.pause.pause(PauseReason.AIM_CHECK)
+        except Unavailable as exc:
+            raise fail("motor.pause_unconfirmed", str(exc)) from exc
+        except RulesetViolation:
+            return False
+        self.own_pause = True
+        self.keys = KeyState()  # the freeze released every key
+        self.freeze_epoch += 1
+        self.read_freezes += 1
+        return True
+
+    def current(self, *need: ObsChannel) -> Snapshot | None:
+        """The last capture when it still shows the world as it is (``config.reuse_frozen_reads``): it was
+        taken with the world frozen by this context, the freeze has held since and no turn was sent (the
+        freeze epoch is unchanged), and every channel in ``need`` is known in it. None otherwise."""
+        s = self.last
+        if s is None or not self.config.reuse_frozen_reads or not self.frozen_by_us or not self.tick_freeze:
+            return None
+        if getattr(s, "freeze_epoch", None) != self.freeze_epoch:
+            return None
+        if not all(s.reading(ch).known for ch in need):
+            return None
+        self.reused_reads += 1
+        return s
+
+    async def read(self, *need: ObsChannel) -> Snapshot:
+        """:meth:`current` when it holds, else a fresh :meth:`snap`."""
+        s = self.current(*need)
+        return s if s is not None else await self.snap(*need)
+
+    def note_turn(self) -> None:
+        """A camera turn was sent: frozen captures taken before it no longer show the view."""
+        self.freeze_epoch += 1
+        if self.frozen_by_us:
+            self.frozen_turns += 1
+
+    def note_frozen_turn_missed(self, detail: str) -> None:
+        """A turn made while frozen never showed in the frame (the client dropping look events while its
+        ticks are frozen, or frames lagging far behind): after ``config.frozen_turn_misses`` of them turns
+        run with the world going (here, and in later sweeps when the run has a quick-view port)."""
+        self.frozen_turn_misses += 1
+        if self.frozen_turn_misses >= self.config.frozen_turn_misses and self.frozen_turns_off is None:
+            self.frozen_turns_off = detail[:200]
+            port = self.ctx.extras.get(QUICK_VIEWS_EXTRA)
+            if port is not None:
+                try:
+                    port.freeze_ok = False
+                except AttributeError:  # pragma: no cover - a port without attributes
+                    pass
+
+    async def look(self, yaw_deg: float, pitch_deg: float, mode: LookMode = LookMode.REL) -> PrimitiveResult:
+        """A camera turn. With the world frozen by this context a relative turn keeps it frozen when turns
+        are made frozen (:attr:`turns_while_frozen`: the quick-view port's exact turn); otherwise the
+        world is resumed (our own pause only) and the body turns, as before."""
+        if mode is LookMode.REL and self.frozen_by_us and self.turns_while_frozen:
+            port = self._turn_port()
+            self.note_turn()
+            await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+            return PrimitiveResult.success(detail={"frozen": True})
+        await self.ensure_running()
+        self.note_turn()
+        return await self.body.look(yaw_deg, pitch_deg, mode)
+
+    @contextlib.asynccontextmanager
+    async def frozen_reads(self) -> AsyncIterator[None]:
+        """Under the tick freeze (:attr:`tick_freeze`), every capture inside with no key held is taken
+        with the world frozen (:meth:`freeze`), and move-pause-check steps leave the world frozen for the
+        next read; anything needing ticks resumes it (``set_keys``, ``move``, ``wait``: :meth:`ensure_running`).
+        Leaving the outermost scope resumes a freeze taken inside it, so the caller finds the world as it
+        left it. A no-op without the tick freeze. Nested scopes are free."""
+        outer = self.freeze_scope == 0
+        if outer:
+            self._scope_entry_frozen = self.frozen_by_us
+        self.freeze_scope += 1
+        try:
+            yield
+        except BaseException:
+            self.freeze_scope -= 1
+            if outer:
+                with contextlib.suppress(Exception):
+                    await self._leave_scope()
+            raise
+        self.freeze_scope -= 1
+        if outer:
+            await self._leave_scope()
+
+    async def _leave_scope(self) -> None:
+        """Resume a freeze taken inside the scope (never after losing the body lease: the preempting owner
+        decides; and also when cancelled, which :meth:`ensure_running` would refuse)."""
+        if not self._scope_entry_frozen and self.frozen_by_us and getattr(self.body, "lease_active", True):
+            try:
+                await self.ctx.pause.resume()
+            except Unavailable as exc:
+                raise fail("motor.pause_unconfirmed", str(exc)) from exc
+            self.own_pause = False
+            self.freeze_epoch += 1
+
+    @contextlib.asynccontextmanager
+    async def running_reads(self) -> AsyncIterator[None]:
+        """Suspend :meth:`frozen_reads` (input that needs client ticks between the reads: the walk gait,
+        a hotbar tap and its HUD check, an inventory screen): the world is resumed if this context froze
+        it, and reads run with the world going, exactly as outside the scope."""
+        if self.freeze_scope == 0:
+            yield
+            return
+        self._scope_suspended += 1
+        try:
+            if self.frozen_by_us:
+                await self.ensure_running()
+            yield
+        finally:
+            self._scope_suspended -= 1
+
     def check_cancel(self) -> None:
         if self.ctx.cancel.cancelled:
             reason = self.ctx.cancel.reason if self.ctx.cancel.reason in ("core.cancelled", "core.aborted", "core.preempted") else "core.cancelled"
@@ -264,6 +465,8 @@ class MotorContext:
 
     async def _snap(self, capture: Any, need: tuple[ObsChannel, ...]) -> Snapshot:
         self.check_cancel()
+        if self.in_freeze_scope:
+            await self.freeze()  # the tick freeze, no key held: this read costs no game time
         s = Snapshot(await capture(), self.risk.min_perception_confidence)
         for _ in range(self.config.capture_retries if need else 0):
             if all(s.reading(ch).known for ch in need):
@@ -273,6 +476,9 @@ class MotorContext:
             self.require_not_foreign_pause()
         if ObsChannel.F3 in need and s.reading(ObsChannel.F3).known and (s.facing is None or s.position is None):
             s = await self._f3_nudge(capture, s)
+        if self.frozen_by_us and self.tick_freeze:
+            s.freeze_epoch = self.freeze_epoch  # type: ignore[attr-defined]  # current while the freeze holds (current())
+            self.frozen_captures += 1
         self.last = s
         from .hazards import memory
 
@@ -283,14 +489,11 @@ class MotorContext:
         """The overlay is up but its facing / position line stays unread (low contrast over a bright
         background): tilt the camera a little (pitch only: a held walk keeps its heading) so other
         pixels lie behind the text, and capture again. Never while someone else paused the world."""
-        from rsg.core.body import LookMode
-
         for dp in self.config.f3_nudge_pitches:
             if self.ctx.clock.paused and not (self.own_pause and self.pause_tier):
                 break
-            await self.ensure_running()
             self.f3_nudges += 1
-            await self.body.look(0.0, float(dp), LookMode.REL)
+            await self.look(0.0, float(dp), LookMode.REL)
             s = Snapshot(await capture(), self.risk.min_perception_confidence)
             if s.facing is not None and s.position is not None:
                 break
@@ -322,6 +525,7 @@ class MotorContext:
         except Unavailable as exc:
             raise fail("motor.pause_unconfirmed", str(exc)) from exc
         self.own_pause = False
+        self.freeze_epoch += 1
 
     async def set_keys(self, keys: KeyState) -> PrimitiveResult:
         await self.ensure_running()
@@ -365,7 +569,7 @@ class MotorContext:
     async def settle(self, max_ticks: int | None = None) -> Snapshot:
         """Wait until two consecutive F3 positions agree (standing still), up to ``max_ticks``."""
         n = self.config.settle_max_ticks if max_ticks is None else max_ticks
-        s = await self.snap(F3)
+        s = await self.read(F3)
         prev = s.position
         for _ in range(n):
             await self.wait(1)
