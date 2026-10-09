@@ -26,6 +26,7 @@ tag, so the gate removes them whenever the world model sees an enderman.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import math
 from typing import Awaitable, Callable
 
@@ -109,6 +110,7 @@ async def look_off_enderman(mc: MotorContext, snap: Snapshot, d: Detection) -> N
     off = float(d.pitch_offset_deg or 0.0)
     target = _clamp_pitch(max(f.pitch + off + mc.config.enderman_look_cone_deg + 30.0, 60.0))
     await mc.ensure_running()
+    mc.note_turn()
     await mc.body.look(0.0, target - f.pitch, LookMode.REL)
 
 
@@ -130,13 +132,26 @@ async def look_to(mc: MotorContext, target: Facing, tol_deg: float | None = None
     0.1 degree). Pitch targets are clamped to [-90, 90]. With ``enderman_check`` (default) a
     converged facing that puts a detected enderman under the crosshair is pitched down and
     refused (``motor.refused_enderman_look``).
+
+    Under the TRAINING tick freeze every turn is made and read with the world frozen (the
+    :class:`~rsg.motor.stepping.Stepper`), and a read the world has not moved since (frozen, no
+    turn) is not repeated: an exact practice-mod turn lands within half a count (0.075 deg), so a
+    look is one read before and one after the turn, at no game time.
     """
+    stepped = mc.stepping if stepping is None else (stepping and mc.pause_tier)
+    # move-pause-check under the tick freeze: the first read is frozen too (inside a dig primitive's
+    # frozen_reads scope it is anyway, also with stepping off)
+    async with mc.frozen_reads() if stepped else contextlib.nullcontext():
+        return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+
+
+async def _look_to(mc: MotorContext, target: Facing, tol_deg: float | None, *, stepping: bool | None, max_steps: int | None, enderman_check: bool) -> MotorResult:
     cfg = mc.config
     tol = max(float(tol_deg if tol_deg is not None else cfg.aim_tol_deg), 0.5 * mc.facts.facing_precision)
     goal = Facing(target.yaw, _clamp_pitch(target.pitch))
     steps = max_steps or cfg.aim_max_steps
     lo, hi = cfg.aim_gain_bounds
-    s = await mc.snap(F3)
+    s = await mc.read(F3)
     f = s.facing
     if f is None:
         raise fail("motor.f3_unreadable", "facing unknown before turning")
@@ -144,7 +159,7 @@ async def look_to(mc: MotorContext, target: Facing, tol_deg: float | None = None
     gain = [1.0, 1.0]
     refused: list[str] = []
     stale_reads = 0
-    async with Stepper(mc, enabled=stepping) as st:
+    async with Stepper(mc, enabled=stepping, turns=True) as st:
         for i in range(steps + 1):
             ey, ep = angular_error(f, goal)
             if abs(ey) <= tol and abs(ep) <= tol:
@@ -161,18 +176,25 @@ async def look_to(mc: MotorContext, target: Facing, tol_deg: float | None = None
             # frame source lags the look event: live background mode 2026-10-07, N2-N5). Acting on it
             # re-commands the same correction, and a proportional loop with a one-step-late read
             # oscillates without converging (pitch +-28 deg for 14 steps). After the turn, probe
-            # (world still running, before the step's pause hides nothing) until the turn shows.
+            # (before the Esc menu's pause hides nothing; under the tick freeze after the freeze, at
+            # no game time) until the turn shows.
             expect = max(abs(cy) * gain[0], 0.0 if abs(prev.pitch) >= 89.9 and cp * prev.pitch > 0 else abs(cp) * gain[1])
             probe_stale = expect >= max(1.0, 4 * mc.facts.facing_precision)
+            turned = [False, False]  # the turn was sent; it was sent with the world frozen
 
-            async def turn(cy: float = cy, cp: float = cp, prev: Facing = prev, probe_stale: bool = probe_stale) -> None:
-                nonlocal stale_reads
-                r = await mc.body.look(cy, cp, LookMode.REL)
+            async def turn(cy: float = cy, cp: float = cp) -> None:
+                r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
                 if r is not None and getattr(r, "ok", True) is False:
                     # the body refused the turn (e.g. the screen reading was not in-game): counted
                     # and named in the failure detail (live S1 2026-10-07: pitch stuck 15 deg off
                     # for 14 steps with no trace of why)
                     refused.append(str(getattr(r, "reason", None) or "refused"))
+                    return
+                turned[0], turned[1] = True, bool((getattr(r, "detail", None) or {}).get("frozen"))
+
+            async def stale_check(prev: Facing = prev, probe_stale: bool = probe_stale) -> None:
+                nonlocal stale_reads
+                if not turned[0]:
                     return
                 for _ in range(cfg.aim_stale_rereads if probe_stale else 0):
                     # a raw capture, not mc.snap: the probe only reads the facing and must not replace
@@ -182,8 +204,11 @@ async def look_to(mc: MotorContext, target: Facing, tol_deg: float | None = None
                         return
                     stale_reads += 1
                     await asyncio.sleep(cfg.aim_stale_wait_s)
+                if probe_stale and cfg.aim_stale_rereads and turned[1] and mc.tick_freeze:
+                    # every re-read of the frozen world still shows the facing from before the turn
+                    mc.note_frozen_turn_missed(f"a {expect:.1f} deg turn made while frozen did not show after {cfg.aim_stale_rereads} re-reads")
 
-            s = await st.step(turn)
+            s = await st.step(turn, verify=stale_check)
             f = s.facing
             if f is None:
                 raise fail("motor.f3_unreadable", "facing unknown after a turn")
@@ -200,7 +225,7 @@ async def look_to(mc: MotorContext, target: Facing, tol_deg: float | None = None
 
 async def look_at_point(mc: MotorContext, point: Vec3, tol_deg: float | None = None, *, stepping: bool | None = None) -> MotorResult:
     """Aim the crosshair at a world point from the current eye position (F3 feet + eye height)."""
-    s = await mc.snap(F3)
+    s = await mc.read(F3)
     feet = s.position
     if feet is None:
         raise fail("motor.f3_unreadable", "position unknown")
