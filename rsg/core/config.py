@@ -161,7 +161,7 @@ backgrounds. Aim gain (counts per degree: mouse sensitivity, OS) and the overlay
 records do not depend on them, so :func:`rsg.runner.calibration_gate.derive_render_variant` copies
 a render sibling's records instead of measuring again."""
 
-PRACTICE_LEAN_RENDER: dict[str, Any] = {"render_distance": 8, "max_fps": 30, "entity_distance_scaling": 1.0, "particles": "minimal"}
+PRACTICE_LEAN_RENDER: dict[str, Any] = {"render_distance": 8, "max_fps": 60, "entity_distance_scaling": 1.0, "particles": "minimal"}
 """``practice_lean`` (2026-10-07, two practice instances on a 16 GB Mac): what it changes against
 ``practice`` and why (docs/DECISIONS.md 2026-10-07 16:30 [instances]). Same look otherwise."""
 

@@ -249,6 +249,28 @@ async def scan_turn(run: FieldRun, goal: Facing) -> Snapshot | None:
     return s
 
 
+async def frozen_grid(run: FieldRun, facings: list[Facing]) -> list[Snapshot] | None:
+    """Every crosshair-scan view in ONE instant sweep (:func:`rsg.motor.sweep.quick_sweep`: world
+    frozen in TRAINING, one exact turn and one frame per view, F3 read on the stored frames
+    afterwards), the facing restored inside the freeze. None without a quick-view port (the
+    closed-loop ``scan_turn`` path runs). Live 2026-10-08: the 72-view grid turned view by view with
+    the world running, ~15-20 s of visible spinning and game time per scan."""
+    from rsg.motor.sweep import quick_port, quick_sweep
+
+    if not facings or quick_port(run.mc) is None:
+        return None
+    s0 = await run.snap(F3)
+    start = s0.facing
+    if start is None:
+        return None
+    sw = await quick_sweep(run.mc, [*facings, start], channels=(F3,), start=start)
+    if sw is None:
+        return None
+    run.last_facing = None
+    run.trace(f"crosshair grid: {len(facings)} views in {sw.turn_s * 1000:.0f} ms ({'frozen' if sw.frozen else 'running'}), read in {sw.analyse_s * 1000:.0f} ms")
+    return [v.snap for v in sw.views[: len(facings)] if v.snap is not None]
+
+
 LEAF_CLEAR_REACH = 4.2
 LEAF_CLEAR_MAX = 3
 
@@ -300,32 +322,41 @@ async def crosshair_scan(
     canopies: list[BlockPos] = []
     near_leaves: list[tuple[BlockPos, str]] = []
 
+    def take(s: Snapshot) -> bool:
+        """Fold one grid view in; True once ``enough`` wanted blocks are found."""
+        tb, tid = s.targeted_block, s.targeted_block_id
+        if tb is None or tid is None:
+            return False
+        if near is not None and Vec3(tb.x + 0.5, tb.y, tb.z + 0.5).horizontal_distance(near) > radius:
+            return False
+        if tid in want and tb not in found:
+            found.append(tb)
+            run.add_evidence([s.f3_evidence(f"crosshair: {tid} at {tb.x},{tb.y},{tb.z}")])
+            if len(found) >= enough:
+                return True
+        elif tid in canopy_ids and tb not in canopies:
+            canopies.append(tb)
+        if tid.endswith(CANOPY_SUFFIX) and s.position is not None and (tb, tid) not in near_leaves:
+            if Vec3(tb.x + 0.5, tb.y + 0.5, tb.z + 0.5).distance(run.mc.eye(s.position)) <= LEAF_CLEAR_REACH:
+                near_leaves.append((tb, tid))
+        return False
+
     async def grid(center_yaw: float, span: float, step: float, rows: tuple[float, ...]) -> None:
         n = max(1, int(round(span / step)))
         run.last_facing = None  # the first look of a grid reads the facing afresh (walks happen between grids)
-        for pitch in rows:
-            for k in range(n):
-                yaw = wrap_degrees(center_yaw + (k * step if span >= 360.0 else -span / 2.0 + (k + 0.5) * span / n))
-                # no move-pause-check here: a standing scan is safe with the world running, and
-                # pausing around every turn cost ~2.5 s of IGT per look live (2026-10-06)
-                s = await scan_turn(run, Facing(yaw, pitch))
-                if s is None:
-                    continue
-                tb, tid = s.targeted_block, s.targeted_block_id
-                if tb is None or tid is None:
-                    continue
-                if near is not None and Vec3(tb.x + 0.5, tb.y, tb.z + 0.5).horizontal_distance(near) > radius:
-                    continue
-                if tid in want and tb not in found:
-                    found.append(tb)
-                    run.add_evidence([s.f3_evidence(f"crosshair: {tid} at {tb.x},{tb.y},{tb.z}")])
-                    if len(found) >= enough:
-                        return
-                elif tid in canopy_ids and tb not in canopies:
-                    canopies.append(tb)
-                if tid.endswith(CANOPY_SUFFIX) and s.position is not None and (tb, tid) not in near_leaves:
-                    if Vec3(tb.x + 0.5, tb.y + 0.5, tb.z + 0.5).distance(run.mc.eye(s.position)) <= LEAF_CLEAR_REACH:
-                        near_leaves.append((tb, tid))
+        facings = [Facing(wrap_degrees(center_yaw + (k * step if span >= 360.0 else -span / 2.0 + (k + 0.5) * span / n)), pitch) for pitch in rows for k in range(n)]
+        frozen = await frozen_grid(run, facings)
+        if frozen is not None:
+            for s in frozen:
+                if take(s):
+                    return
+            return
+        for f in facings:
+            # no move-pause-check here: a standing scan is safe with the world running, and
+            # pausing around every turn cost ~2.5 s of IGT per look live (2026-10-06)
+            s = await scan_turn(run, f)
+            if s is not None and take(s):
+                return
 
     await grid(base, 360.0, yaw_step, pitches)
     run.trace(f"crosshair scan for {sorted(want)} from {feet.x:.1f},{feet.y:.1f},{feet.z:.1f}: found {[(c.x, c.y, c.z) for c in found]}, canopies {[(c.x, c.y, c.z) for c in canopies[:6]]}")

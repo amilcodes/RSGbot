@@ -71,7 +71,7 @@ def test_slot_command_and_env(tmp_path, monkeypatch):
     assert "--background" in argv and json.loads(argv[argv.index("--commander-config") + 1]) == {"provider": "claude_code"}
     inst = PracticeInstance(2, tmp_path / "minecraft-rsg-practice-2")
     env = par.slot_env(inst, "practice_lean", [2992, 1800], base={"RSG__CLIENT__RENDER_DISTANCE": "12", "PATH": "/bin"})
-    assert env["RSG__CLIENT__RENDER_DISTANCE"] == "8" and env["RSG__CLIENT__MAX_FPS"] == "30"
+    assert env["RSG__CLIENT__RENDER_DISTANCE"] == "8" and env["RSG__CLIENT__MAX_FPS"] == "60"
     assert env["RSG_PRACTICE_GAME_DIR"] == str(inst.game_dir) and (env["RSG__CLIENT__WINDOW_WIDTH"], env["RSG__CLIENT__WINDOW_HEIGHT"]) == ("2992", "1800")
 
 

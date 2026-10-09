@@ -246,9 +246,22 @@ class PixelActuator:
         """A screen (pause menu, inventory, chat ...) took the cursor: the next turn re-primes it."""
         self.relock_pending = True
 
+    def _exact_counts(self, dyaw: float, dpitch: float) -> tuple[float, float] | None:
+        """Counts from the practice mod's exact degrees per count (``input.engage``: its look events
+        go through the vanilla sensitivity formula, so one relative turn lands within half a count,
+        0.075 deg at sensitivity 0.5). None on OS input, where the calibrated gain is the only model.
+        Live 2026-10-08: turning through the calibrated gain (copied from a render sibling) landed a
+        little off, and every look_to then crawled through move-pause-check corrections for 1-2 s."""
+        info = getattr(getattr(self.controller, "backend", None), "engage_info", None) or {}
+        dpc = info.get("deg_per_count")
+        if not isinstance(dpc, (int, float)) or dpc <= 0:
+            return None
+        fy = dpitch / dpc
+        return dyaw / dpc, (-fy if info.get("invert_y") else fy)
+
     async def _turn_degrees(self, dyaw: float, dpitch: float, name: str) -> tuple[int, int]:
-        gain = require_gain(self.gain)
-        fx, fy = gain.counts(dyaw, dpitch)
+        exact = self._exact_counts(dyaw, dpitch)
+        fx, fy = exact if exact is not None else require_gain(self.gain).counts(dyaw, dpitch)
         dx, dy = self._acc.take(fx, fy)
         if dx or dy:
             await self.turn_counts(dx, dy, name=name)

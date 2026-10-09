@@ -43,6 +43,8 @@ POLICY_ARMS = ("commander", "direct", "direct2")
 ARM_VARIANTS: dict[str, dict[str, Any]] = {
     "advisory": {"control": "advisory"},
     "advisory-pure": {"control": "advisory", "advisory": {"interlocks": False}},
+    "capture": {"incident_capture": True},
+    "early": {"progress_stop": True, "collect_loop": True, "pending_drops": True, "layered_stuck": True, "incident_capture": True},
 }
 """``<policy>@<variant>`` arms (e.g. ``direct2@advisory``): the same ``--arbiter`` with these CommanderConfig overrides
 merged over the run's ``commander_config`` (docs/ADVISORY_CONTROL.md section 6). A plain arm name is unchanged."""
