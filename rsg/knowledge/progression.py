@@ -142,6 +142,7 @@ class Milestone(BaseModel):
     title: str = Field(max_length=60)
     requires: tuple[str, ...] = ()
     implies: tuple[str, ...] | None = None  # done here proves these done too (None: the requires)
+    optional: bool = False  # never the current step of NEXT / TREE (still listed with its tactics; the model may pick it up)
     held: bool = False  # a tool the route keeps using: done only while held (the hook drops it after repeated misses)
     done: tuple[When, ...] = Field(min_length=1)
     target_s: int = Field(ge=0)
@@ -458,7 +459,7 @@ class Ladder:
         phase the supervisor has already left are skipped, unless none of the rest is ready: then the
         missing kit of an earlier phase comes first (:meth:`rebuild_root`)."""
         floor = PHASE_ORDER.index(sit.phase) if sit.phase in PHASE_ORDER else 0
-        todo = [m for m in self.data.milestones if m.id not in done and PHASE_ORDER.index(m.phase.value) >= floor]
+        todo = [m for m in self.data.milestones if m.id not in done and not m.optional and PHASE_ORDER.index(m.phase.value) >= floor]
         if not todo:
             return []
         first = next((m for m in todo if all(r in done for r in m.requires)), None)

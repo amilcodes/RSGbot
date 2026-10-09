@@ -379,6 +379,7 @@ milestones:
 
   - id: shield
     phase: overworld_kit
+    optional: true  # 2026-10-09: not needed to reach the Nether (live FULL 014042 went for boat, bed and shield before any lava)
     title: "shield"
     requires: [iron_ingots]
     implies: []
@@ -394,6 +395,7 @@ milestones:
 
   - id: boat
     phase: overworld_kit
+    optional: true  # 2026-10-09: not needed to reach the Nether (live FULL 014042 went for boat, bed and shield before any lava)
     title: "boat"
     requires: [crafting_table]
     done:
@@ -425,6 +427,7 @@ milestones:
 
   - id: bed
     phase: overworld_kit
+    optional: true  # 2026-10-09: not needed to reach the Nether (live FULL 014042 went for boat, bed and shield before any lava)
     title: "bed"
     requires: [crafting_table]
     implies: []

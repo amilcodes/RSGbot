@@ -263,3 +263,17 @@ def test_fresh_world_assumption_only_in_the_first_phase():
 def test_held_tools_are_marked():
     assert {m.id for m in PF.milestones if m.held} == {"stone_pickaxe", "iron_pickaxe"}
     assert not any("stone_pickaxe" in (m.implied or ()) for m in PF.milestones)  # nothing re-implies a lost pickaxe
+
+
+
+def test_optional_milestones_are_never_the_current_step():
+    """Shield, boat and bed are optional: NEXT / TREE go from flint and steel to lava and the portal (live FULL
+    2026-10-09 attempt 014042 went for boat, bed and shield before any lava)."""
+    lad = Ladder(default_progression())
+    order = [m.id for m in lad.data.milestones]
+    opt = {m.id for m in lad.data.milestones if m.optional}
+    assert {"shield", "boat", "bed"} <= opt
+    done = set(order[: order.index("flint_and_steel") + 1])
+    sit = Situation(igt_s=700.0, phase="overworld_kit", inventory={"minecraft:flint_and_steel": 1, "minecraft:bucket": 1, "minecraft:iron_pickaxe": 1}, dim="overworld")
+    ups = lad.upcoming(sit, done, n=6)
+    assert ups and not (opt & {m.id for m in ups}), [m.id for m in ups]
