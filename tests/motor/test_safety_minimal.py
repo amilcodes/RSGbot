@@ -198,3 +198,33 @@ async def test_hard_stops_hold_in_minimal(rig):
     res = await r.m.items.throw("minecraft:ender_pearl")
     assert not res.ok and res.reason == "motor.refused_pearl_in_end", res
     assert w.player.inventory.count("minecraft:ender_pearl") == 3
+
+
+async def test_water_ahead_is_refused_in_standard_and_walked_into_in_minimal(rig):
+    """Water is not lethal: in minimal the walk goes on with a warning (live FULL 2026-10-09 attempt 014042: four
+    walks toward gravel stopped at a river). Same pond as tests/motor/test_gait_holes.py."""
+    from rsg.motor.hazards import memory
+    from tests.motor.test_gait_holes import FLOOR_Y, view_limited
+
+    async def pond(config=None):
+        w = flat_world(seed=13, half=30, walk_inertia=True)
+        fill(w, -6, FLOOR_Y, 6, 6, FLOOR_Y, 12, "minecraft:water")
+        w.player.yaw = 0.0
+        r = await (rig(w) if config is None else rig(w, config=config))
+        view_limited(r)
+        mem = memory(r.mc)
+        s = await r.mc.snap()
+        now = float(s.stamp.tick) if s.stamp.tick is not None else float(s.stamp.wall) * 20.0
+        for x in range(-6, 7):
+            for z in range(6, 13):
+                mem.water[(x, z)] = (FLOOR_Y, now)
+        return w, r
+
+    w, r = await pond()
+    res = await r.m.move.walk_to((0.5, 10.5), 0.5)
+    assert not res.ok and res.reason == "motor.water_ahead", res
+    w, r = await pond(MINIMAL)
+    res = await r.m.move.walk_to((0.5, 10.5), 0.5)
+    assert res.reason != "motor.water_ahead", res
+    assert w.player.z > 6.0, res  # into the pond: the model chose the target
+    assert _warned(r, "motor.water_ahead"), r.mc.safety_warnings

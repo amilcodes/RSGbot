@@ -512,8 +512,12 @@ async def walk_to(
                     raise fail("motor.drop_ahead", f"drop of {d.depth_blocks} blocks ahead", partial=progressed, data={"depth": d.depth_blocks, **done(False, "motor.drop_ahead")})
             swim = _swimming(mc, s)
             if hz.water_ahead is not None and not allow_water and not swim:
-                await stop()
-                raise fail("motor.water_ahead", "water ahead", partial=progressed, data=done(False, "motor.water_ahead"))
+                if mc.minimal:  # MotorConfig.safety minimal: water is not lethal; warned once, the walk goes on
+                    mc.soft_refusal("motor.water_ahead", "water ahead; walking on")
+                    allow_water = True
+                else:
+                    await stop()
+                    raise fail("motor.water_ahead", "water ahead", partial=progressed, data=done(False, "motor.water_ahead"))
             # floor under the next move: F3-confirmed columns (cached), unless the reading checks drops itself
             trusts_drops = s.hazards_known or (s.hazard_coverage is not None and s.hazard_coverage.checks(HazardKind.DROP))
             floor_unverified = False
@@ -521,8 +525,12 @@ async def walk_to(
                 sup = supported_distance(mc, s, pos, heading, path, drop_limit=drop_limit, deep_limit=deep_limit)
                 stop_d = v_now * lat + glide(v_now) + 0.25
                 if sup.blocker == "water" and not allow_water and sup.distance <= stop_d + 1.0:
-                    await stop()
-                    raise fail("motor.water_ahead", f"water at {sup.column} ahead", partial=progressed, data={"column": sup.column, **done(False, "motor.water_ahead")})
+                    if mc.minimal:  # live FULL 2026-10-09 attempt 014042: four walks to gravel stopped at a river
+                        mc.soft_refusal("motor.water_ahead", f"water at {sup.column} ahead; walking on")
+                        allow_water = True
+                    else:
+                        await stop()
+                        raise fail("motor.water_ahead", f"water at {sup.column} ahead", partial=progressed, data={"column": sup.column, **done(False, "motor.water_ahead")})
                 if sup.blocker == "drop" and not allow_drop and sup.distance <= stop_d + 1.0:
                     if mc.minimal:  # MotorConfig.safety minimal: warned once, the walk goes on
                         mc.soft_refusal("motor.drop_ahead", f"floor deeper than {drop_limit} blocks at {sup.column} ahead; walking on")
