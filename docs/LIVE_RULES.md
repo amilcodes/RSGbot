@@ -126,3 +126,6 @@ were on), next to `mode`, `input_path` and `capture_path`.
 One place: docs/ARCHITECTURE.md section 0.3 (what is on by default, every flag's switch and status, where each kind of
 switch lives) and 0.2 (the policies; `--arbiter commander` is the CLI default since 2026-10-08). The top-level model is
 Opus 5.5 (DECISIONS 22:35 [models]); pass `--arbiter` and any `--commander-config` explicitly in every live attempt.
+Early-game study flags (all OFF; R1-R6 + `incident_capture`): the recommended live A/B arms are in
+docs/research/STUDY_EARLY_GAME_REPORT.md (control `{}` vs `progress_stop` + `collect_loop` + `pending_drops` +
+`layered_stuck`, guarded control, `incident_capture` on in both arms; not `resumable_skills`, not in advisory).

@@ -1784,3 +1784,19 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Judged by:** 20 seeds per arm at skill level; 10 seeds × {Commander, Direct v2} × {guarded, advisory} × {off, on}
   at stack level, plus a Direct v2 R3-only ablation; F1's four fixtures 20 times per arm; and the gate (6092 passed,
   0 failed after `6e8801c`). Rollback: the flags.
+
+
+## 2026-10-08 21:02 [study-early] The early-game study track lands in main (all flags OFF)
+- **What:** study/early-game (R1-R6, F1, the Review A fixes, the eval and its gate fix) merged into main with
+  --no-ff as `c5cd404`. Seven flags, all OFF: `coded_results`, `resumable_skills`, `progress_stop`, `collect_loop`,
+  `pending_drops`, `layered_stuck`, `incident_capture`. Listed in ARCHITECTURE 0.3; LIVE_RULES "Flags and defaults"
+  points at the arms.
+- **Why merge now:** the branch's gate was clean (6092 passed, 0 failed at `f6b2b94`), flags-off outputs are pinned
+  byte-identical by the goldens, so main's default behaviour does not change, and the live A/B needs the flags in main.
+- **Next live A/B (guarded control, same arbiter and seeds):** A = `{}`; B = `progress_stop` + `collect_loop` +
+  `pending_drops` + `layered_stuck` (R6 report-only). `incident_capture` ON in both arms (judge-only; gives the four
+  fixtures their real terrain). Optional Direct v2 arm: `progress_stop` alone. Not `coded_results` until its wrong
+  numbers are fixed, not `resumable_skills`, and no all-flags bundle in advisory control (DECISIONS 20:45).
+- **Judged by:** in main after the merge, the touched folders (tests/body_sim, commander, live, skills_overworld,
+  skills_survival): 1399 passed, 2 skipped (jar not set), 0 failed (live/checks/study_early/merge/main_targeted.log).
+  Report for the user: docs/research/STUDY_EARLY_GAME_REPORT.md. Rollback: the flags (or revert the merge commit).
