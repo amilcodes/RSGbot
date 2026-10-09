@@ -206,14 +206,27 @@ def ray_aabb(ox: float, oy: float, oz: float, dx: float, dy: float, dz: float, b
 BlockTest = Callable[[int, int], bool]  # (block id, meta) -> counts as a hit
 
 
+def fluid_surface_height(store: DimStore, x: int, y: int, z: int, b: int, m: int) -> float:
+    """The 1.16 fluid shape's top (``FluidState.getHeight``): a full block under the same fluid, else its amount / 9 (a
+    source or a falling column 8/9, flowing level L (8 - L) / 9)."""
+    if store.get(x, y + 1, z) == b:
+        return 1.0
+    level = 0 if (m == 0 or m & 8) else m
+    return max(1, 8 - level) / 9.0
+
+
 def raycast_blocks(
     store: DimStore,
     origin: tuple[float, float, float],
     direction: tuple[float, float, float],
     max_dist: float,
     test: BlockTest,
+    *,
+    fluid_shapes: bool = False,
 ) -> BlockHit | None:
-    """First block along the ray for which ``test(block, meta)`` is true (partial heights respected)."""
+    """First block along the ray for which ``test(block, meta)`` is true (partial heights respected). ``fluid_shapes``:
+    a fluid is hit at its surface (:func:`fluid_surface_height`), not as a full cube (the client's F3 fluid ray: a ray
+    grazing a near pool cell's top meets the far cell it was aimed at)."""
     ox, oy, oz = origin
     dx, dy, dz = direction
     n = math.sqrt(dx * dx + dy * dy + dz * dz)
@@ -233,10 +246,11 @@ def raycast_blocks(
     face = (0, 0, 0)
     t = 0.0
     height = store.reg.HEIGHT
+    fluid = store.reg.FLUID
     while t <= max_dist:
         b, m = store.get_full(x, y, z)
         if b and test(b, m):
-            h = height[b]
+            h = fluid_surface_height(store, x, y, z, b, m) if fluid_shapes and fluid[b] is not None else height[b]
             if 0.0 < h < 1.0:
                 tt = ray_aabb(ox, oy, oz, dx, dy, dz, AABB(x, y, z, x + 1, y + h, z + 1))
                 if tt is not None and tt <= max_dist:

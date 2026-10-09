@@ -246,6 +246,8 @@ class HazardMemory:
         # block: no water or lava on it): a landing a healthy player may drop onto (walk_drop_healthy_blocks)
         self.deep_clear: dict[Column, tuple[int, float]] = {}  # (x, z) -> (floor block y, t)
         self._last_source: Any = None  # the last fast-path slow observation folded in (each is folded once)
+        # lava cells the F3 fluid line read (exact, unlike a pixel reading's raised-plane estimates): (x, y, z) -> t
+        self.lava_read: dict[tuple[int, int, int], float] = {}
 
     def observe(self, mc: "MotorContext", snap: Snapshot) -> None:
         """Fold one snapshot in (idempotent per snapshot)."""
@@ -276,6 +278,11 @@ class HazardMemory:
             # the column under the centre normally holds the floor the feet stand on; a sneak on an
             # edge holds the centre over the next, lower column: never overwrite what the probe saw there
             self.floor[feet_col] = (level - 1, now)
+        if f3 is not None and f3.targeted_block is not None:
+            # a block read on F3 fills its cell: no lava there any more (a cast frame cell, a filled pit). Remembered
+            # lava was never corrected by a later verified reading (DEBT P1-7): a scooped reservoir or a cast cell
+            # kept refusing walks as motor.lava_ahead (a hard stop) for the memory's whole TTL
+            self.lava.pop((f3.targeted_block.x, f3.targeted_block.y, f3.targeted_block.z), None)
         if f3 is not None and f3.facing is not None and f3.facing.pitch >= 10.0 and f3.targeted_block is not None:
             tb = f3.targeted_block
             fy = supported_floor_y(tb.y, f3.targeted_block_id)
@@ -288,6 +295,7 @@ class HazardMemory:
                     # at the walking level. Live W1 2026-10-06: at 854x480 pt and GUI 3 the overlays
                     # leave ~4 % of a frame to the hazard detector and 77 % of walk cycles sneaked
                     # for "lava unverified" columns the walking probe had already reached.
+                    self.lava.pop((tb.x, tb.y + 1, tb.z), None)  # the cell the ray came down through
                     key = (tb.x, level, tb.z)
                     old = self.clear.get(key)
                     kinds = frozenset(LAVA_KINDS) | (old[1] if old is not None and self._fresh(old[0], now, getattr(mc.config, "hazard_memory_ticks", 200)) else frozenset())
@@ -300,6 +308,14 @@ class HazardMemory:
                 else:
                     self.deep_clear.pop((tb.x, tb.z), None)
         tf = getattr(snap, "targeted_fluid", None)
+        c = getattr(f3, "targeted_fluid", None)
+        if f3 is not None and f3.facing is not None and c is not None:
+            # the F3 fluid ray proves no fluid along its path before the cell it names (lava, water or a block)
+            self._forget_ray_phantoms(mc, pos, f3.facing, c)
+            if tf is not None and "lava" in tf[1]:
+                self.lava_read[(c.x, c.y, c.z)] = now
+            else:
+                self.lava_read.pop((c.x, c.y, c.z), None)
         if f3 is not None and f3.facing is not None and f3.facing.pitch >= 10.0 and tf is not None and "water" in tf[1] and tf[0].y <= level:
             self.water[(tf[0].x, tf[0].z)] = (tf[0].y, now)
             self.floor.pop((tf[0].x, tf[0].z), None)  # a pond floor under the water is not walking ground
@@ -330,6 +346,58 @@ class HazardMemory:
         for col, ok in zip(cols, seen):
             if ok and col not in lava_cols:
                 self.clear[(col[0], level, col[1])] = (now, kinds)
+                if HazardKind.LAVA in kinds:
+                    # the levels a clear column covers (LEVEL_SLACK): a pool one block down, the feet level, and the
+                    # pixel detector's raised plane one block up, where its lava positions land
+                    for y in (level - 1, level, level + 1):
+                        self.lava.pop((col[0], y, col[1]), None)
+
+    def _forget_ray_phantoms(self, mc: "MotorContext", feet: Vec3, facing: Any, cell: Any) -> None:
+        """The F3 fluid ray (fluids included) stops at ``cell`` (lava, water or a block): no lava lies on it before
+        that. Remembered lava there is a pixel estimate on the raised plane, far nearer than a pool below the feet
+        (live S2 2026-10-09), and is forgotten."""
+        try:
+            eye = mc.eye(feet)
+        except Exception:  # noqa: BLE001 - no eye model: nothing is forgotten
+            return
+        yaw, pitch = math.radians(facing.yaw), math.radians(facing.pitch)
+        d = (-math.sin(yaw) * math.cos(pitch), -math.sin(pitch), math.cos(yaw) * math.cos(pitch))
+        hit = math.dist((eye.x, eye.y, eye.z), (cell.x + 0.5, cell.y + 0.5, cell.z + 0.5))
+        for key, (p, _t) in list(self.lava.items()):
+            if key == (cell.x, cell.y, cell.z):
+                continue
+            v = (p.x - eye.x, p.y - eye.y, p.z - eye.z)
+            along = v[0] * d[0] + v[1] * d[1] + v[2] * d[2]
+            if 0.0 < along < hit - 0.75:
+                off = math.sqrt(max(0.0, v[0] ** 2 + v[1] ** 2 + v[2] ** 2 - along * along))
+                if off <= 1.0:
+                    self.lava.pop(key, None)
+
+    def phantom(self, eye: Vec3, p: Vec3, now: float, ttl: float, *, cone_deg: float = 15.0) -> bool:
+        """``p`` (a pixel reading's lava position) is a raised-plane estimate of lava the F3 line read farther along
+        the same bearing and lower: the estimate is a lower bound of that lava's distance, not lava at ``p``."""
+        dp = math.hypot(p.x - eye.x, p.z - eye.z)
+        bp = math.degrees(math.atan2(-(p.x - eye.x), p.z - eye.z))
+        for (x, y, z), t in self.lava_read.items():
+            if not self._fresh(t, now, ttl) or y + 0.9 > p.y + 1e-6:
+                continue
+            cx, cz = x + 0.5, z + 0.5
+            if math.hypot(cx - eye.x, cz - eye.z) <= dp + 0.5:
+                continue
+            bv = math.degrees(math.atan2(-(cx - eye.x), cz - eye.z))
+            if abs(wrap_degrees(bv - bp)) <= cone_deg:
+                return True
+        return False
+
+    def lava_read_near(self, feet: Vec3, margin: float, now: float, ttl: float) -> list[Vec3]:
+        """Lava cells the F3 line read whose horizontal gap to the feet is within ``margin`` (a few blocks up or down)."""
+        out = []
+        for (x, y, z), t in self.lava_read.items():
+            if not self._fresh(t, now, ttl) or not (feet.y - 4.0 <= y <= feet.y + 3.0):
+                continue
+            if math.hypot(max(x - feet.x, 0.0, feet.x - (x + 1)), max(z - feet.z, 0.0, feet.z - (z + 1))) <= margin:
+                out.append(Vec3(x + 0.5, y + 0.9, z + 0.5))
+        return out
 
     def _fresh(self, t: float, now: float, ttl: float) -> bool:
         return now - t <= ttl
