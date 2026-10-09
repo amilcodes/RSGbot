@@ -291,10 +291,7 @@ async def build_scaffold(run: FieldRun, b: Builder, plan: FramePlan) -> None:
     """Trench and reservoir dug, low wall, pillar, high wall, pillar removed."""
     for c in plan.trench() + plan.pits():
         if b.solid(c) is not False:
-            stand = _nearest_stand(run, plan, c)
-            if stand is not None:
-                await b.goto(stand)
-            await b.clear(c)
+            await _dig_cell(run, b, plan, c)
         checks = plan.solid_after_dig(c)
         if checks:
             await b.goto(plan.dig_stand(c))
@@ -333,11 +330,37 @@ async def build_scaffold(run: FieldRun, b: Builder, plan: FramePlan) -> None:
                 await b.clear(c)
 
 
-def _nearest_stand(run: FieldRun, plan: FramePlan, cell: BlockPos) -> BlockPos | None:
+async def _dig_cell(run: FieldRun, b: Builder, plan: FramePlan, c: BlockPos) -> None:
+    """Dig a trench cell or pit ``c``. One F3 shows empty already is left as it is (live S2 054222: the trench cell
+    was a hole in the floor, and a break aimed into the air read the stand's own block as hiding it, twice). From each
+    stand, nearest first, the cell is probed again and broken; a stand from which a nearer block hides it gives way to
+    the next, and the outcome notes which stand dug it."""
+    hidden: list[str] = []
     stands = plan.stands()
-    c = Vec3(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5)
-    stands.sort(key=lambda s: Vec3(s.x + 0.5, s.y + 1.6, s.z + 0.5).distance(c))
-    return stands[0] if stands else None
+    stands.sort(key=lambda s: Vec3(s.x + 0.5, s.y + 1.6, s.z + 0.5).distance(Vec3(c.x + 0.5, c.y + 0.5, c.z + 0.5)))
+    for stand in stands[:4]:
+        try:
+            await b.goto(stand)
+        except SkillFailure as f:
+            if f.reason in DEADLY_OR_BLIND:
+                raise
+            hidden.append(f"stand {_triple(stand)}: {f.reason}")
+            continue
+        if await b.probe(c, refresh=True) is False and c not in b.lava:
+            if hidden:
+                run.note(f"{_triple(c)} read empty from stand {_triple(stand)}")
+            return  # already open (air, or a fluid other than lava): nothing to dig
+        try:
+            await b.clear(c)
+        except SkillFailure as f:
+            if f.reason != "motor.target_occluded":
+                raise
+            hidden.append(f"stand {_triple(stand)}: {f.detail}")
+            continue
+        if hidden:
+            run.note(f"dug {_triple(c)} from stand {_triple(stand)} after {len(hidden)} other stand(s): {hidden[-1]}")
+        return
+    raise SkillFailure("motor.target_occluded", f"{_triple(c)} could not be dug from {len(hidden)} stands ({'; '.join(hidden[-3:])}): dig it by hand (mine_at), then build_portal resumes", partial=bool(run.evidence))
 
 
 async def stage_first_water(run: FieldRun, st: CastState) -> tuple[BlockPos, BlockPos] | None:
