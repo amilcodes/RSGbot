@@ -513,7 +513,7 @@ def refuse_unsafe_place(mc: MotorContext, snap: Snapshot, item: str, *, allow_be
     if is_sword(item):
         mc.soft_refusal("motor.refused_sword", "gate.weapon.no_sword")
     if item == LAVA_BUCKET and not allow_lava:
-        raise fail("motor.refused_lava_bucket", "lava is emptied only by the portal skill (gate.portal.water_before_lava)")
+        mc.soft_refusal("motor.refused_lava_bucket", "lava is emptied only by the portal skill (gate.portal.water_before_lava)")
     if is_bed(item) and not allow_bed and snap.dimension is not Dimension.OVERWORLD:
         raise fail("motor.refused_bed_dimension", f"bed in {snap.dimension.value if snap.dimension else 'an unknown dimension'} (gate.bed.outside_overworld)")
     if mc.facts.is_flammable(item) and not allow_flammable_near_lava:

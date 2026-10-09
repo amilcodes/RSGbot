@@ -63,8 +63,9 @@ async def test_minimal_still_stops_on_lava_a_break_exposes(rig):
 
 
 def test_hard_stops_are_never_soft():
-    for reason in ("motor.lava_ahead", "motor.void_ahead", "motor.lava_exposed", "motor.refused_pumpkin", "motor.refused_bed_dimension", "motor.refused_pearl_in_end", "motor.refused_lava_bucket"):
+    for reason in ("motor.lava_ahead", "motor.void_ahead", "motor.lava_exposed", "motor.refused_pumpkin", "motor.refused_bed_dimension", "motor.refused_pearl_in_end"):
         assert reason in HARD_STOPS
+    assert "motor.refused_lava_bucket" not in HARD_STOPS  # a hand bucket cast is the model's call in minimal (2026-10-09)
 
 
 # --- the other soft refusals: refused in standard (their own tests elsewhere), warnings in minimal ----------------------
@@ -184,7 +185,8 @@ async def test_hard_stops_hold_in_minimal(rig):
     give(w, ("minecraft:lava_bucket", 1), ("minecraft:ender_pearl", 2))
     r = await rig(w, config=MINIMAL)
     res = await r.m.blocks.place_on(BlockFace(BlockPos(0, 69, 2), Face.UP), "minecraft:lava_bucket")
-    assert not res.ok and res.reason == "motor.refused_lava_bucket"
+    assert res.reason != "motor.refused_lava_bucket", res  # soft since 2026-10-09: warned, the pour goes ahead
+    assert _warned(r, "motor.refused_lava_bucket"), r.mc.safety_warnings
     w = flat_world(seed=7, **NETHER)
     give(w, ("minecraft:red_bed", 1))
     r = await rig(w, config=MINIMAL)
@@ -228,3 +230,11 @@ async def test_water_ahead_is_refused_in_standard_and_walked_into_in_minimal(rig
     assert res.reason != "motor.water_ahead", res
     assert w.player.z > 6.0, res  # into the pond: the model chose the target
     assert _warned(r, "motor.water_ahead"), r.mc.safety_warnings
+
+
+async def test_the_lava_bucket_rule_stops_in_standard(rig):
+    w = flat_world(seed=10)
+    give(w, ("minecraft:lava_bucket", 1))
+    r = await rig(w)
+    res = await r.m.blocks.place_on(BlockFace(BlockPos(0, 69, 2), Face.UP), "minecraft:lava_bucket")
+    assert not res.ok and res.reason == "motor.refused_lava_bucket"
