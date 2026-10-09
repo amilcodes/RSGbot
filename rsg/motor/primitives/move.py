@@ -926,7 +926,8 @@ async def ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None = N
     if exposed:
         raise fail("motor.lava_exposed", f"breaking {cell} exposed lava", evidence=r.evidence, data={"lava": r.data.get("lava")})
     if exposed is None:
-        raise fail("motor.hazards_unreadable", f"broke {cell} but the hazard channel is unknown: exposed lava cannot be ruled out", evidence=r.evidence)
+        # standard: stop. minimal: a warning (lava seen or located near the opened cell stopped above: lava_exposed)
+        mc.soft_refusal("motor.hazards_unreadable", f"broke {cell} but the hazard channel is unknown: exposed lava cannot be ruled out", evidence=r.evidence)
     fluid = r.data.get("fluid")
     if stop_on_water and fluid and "water" in str(fluid):
         raise fail("motor.water_ahead", f"breaking {cell} let {fluid} in", evidence=r.evidence, data={"water": [(cell.x, cell.y, cell.z)]})

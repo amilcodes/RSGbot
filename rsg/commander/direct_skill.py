@@ -233,7 +233,8 @@ class DirectPrims:
                     out = Outcome.failed(ctx.call, "direct.primitive_error", f"{a.do}: {type(exc).__name__}: {exc}"[:300])
                 if out is not None:
                     detail = f"{a.label()} -> {out.reason}" + (f" ({out.detail})" if out.detail else "") + (f"; done before: {', '.join(done)}" if done else "")
-                    return out.model_copy(update={"skill": ctx.call.skill, "call_id": ctx.call.call_id, "detail": detail[:400]})
+                    warn = mc.warnings_text()
+                    return out.model_copy(update={"skill": ctx.call.skill, "call_id": ctx.call.call_id, "detail": ((f"{warn}; " if warn else "") + detail)[:400]})
                 held = hp.pop("held", None)
                 done.append(a.label() + (f" (held {held:.0f}t)" if held is not None else ""))
         finally:
@@ -243,7 +244,11 @@ class DirectPrims:
                 pass
         s = await mc.snap_motor()
         ev = s.f3_evidence(f"ran {', '.join(done)}") or s.hud_evidence(f"ran {', '.join(done)}")
-        return Outcome.succeeded(ctx.call, [ev]) if ev is not None else Outcome.unverified(ctx.call, f"ran {', '.join(done)}; no F3 / HUD reading after")
+        warn = mc.warnings_text()  # MotorConfig.safety "minimal": refusals that went ahead as warnings
+        if ev is None:
+            return Outcome.unverified(ctx.call, ((f"{warn}; " if warn else "") + f"ran {', '.join(done)}; no F3 / HUD reading after")[:400])
+        out = Outcome.succeeded(ctx.call, [ev])
+        return out.model_copy(update={"detail": warn[:400]}) if warn else out
 
     # -- one primitive (None: done; an Outcome: stop the call with it) ----------------------------------------------
     async def _one(self, ctx: SkillContext, mc: Any, a: PrimAction, p: PrimsParams, hp: dict[str, float | None]) -> Outcome | None:

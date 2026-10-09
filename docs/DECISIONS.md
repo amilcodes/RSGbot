@@ -1839,3 +1839,29 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   the planner; `supervisor.cancel_withheld`). Alarms, deaths, deadlines, invariants still interrupt at once. `0` = the
   old rule.
 - **Tests:** `tests/commander/test_safety_cuts_stall.py` (10, fail on main).
+
+## 2026-10-09 01:12 [safety-cuts] One motor safety switch (`MotorConfig.safety`); first cut: unknown hazards after a break
+- **Ask (user via the coordinator, 00:50):** the model runs with essentially no safeguards, only assistance context.
+  **Live blocker (01:00, FULL_to_nether 20261009-005111, direct2 advisory-pure):** mine_down / staircase / tunnel
+  stopped after every broken block with `motor.hazards_unreadable` ("broke ... but the hazard channel is unknown"),
+  3 times; the model gave up and mined by hand.
+- **Why the hazard channel is "unknown" on the live pixel body:** it is produced (`perception.detector.hazards`,
+  status ok in 685 of 785 views of that attempt; reading confidence 0.5 = `classical_only_coverage`; in-view coverage
+  confidence 0.85 >= the 0.8 floor, no FOV-assumed or uncalibrated cut), but its coverage verifies only 2-5 % of the
+  frame. `overlay_exclusion_rects` with F3 up masks the whole left half of the frame down to 88 % of its height and
+  the whole right half down to 66 % (offline, 2880x1744 at GUI 7: 13 % of pixels usable, 1.2 % verified after the
+  hand rects and the 1-cell erosion; 1440x872: 2.6 %). The cell a break opens sits at the crosshair, inside the F3
+  mask, so `cell_in_view` is False and `lava_exposed` is None after nearly every break. Pixel readings are never
+  `hazards_known` by design (they carry coverage). So every coverage-gated check (post-break lava, flammable near
+  lava, bridging, walk columns) fails closed on the live body unless a survey look happens to verify the area.
+  The perception fix (mask the F3 glyphs, not half-frame rectangles) is DEBT, not done here.
+- **Decision:** one switch, `MotorConfig.safety: standard | minimal` (default standard), set to `minimal` by the
+  Commander wiring for advisory-pure only (`control: advisory` and `advisory.interlocks: false`; `motor_safety(cfg)`).
+  Under minimal a soft refusal (`MotorContext.soft_refusal`) goes ahead as a warning: carried in the skill's outcome
+  detail ("safety warnings (n): ..."; Direct / Direct v2 show such a detail even on an OK result) and a
+  `motor.safety_warning` event. `HARD_STOPS` never soften (lava / void ahead, lava exposed by a break, open bridging
+  next to visible lava, pumpkin, bed outside the Overworld, respawn anchor, pearl in the End, lava bucket).
+  First soft site: `ensure_clear`'s unknown hazards after a break (lava seen or located near the opened cell still
+  stops as `motor.lava_exposed`). The other listed refusals follow in the next commit.
+- **Tests:** `tests/motor/test_safety_minimal.py` (both modes on the staircase that live stopped; lava still stops),
+  `tests/commander/test_safety_minimal_wiring.py`.

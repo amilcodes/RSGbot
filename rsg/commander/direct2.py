@@ -824,7 +824,7 @@ class Direct2Planner(DirectPlanner):
             return
         after = self._state(view)
         eff = self.effects(before, after) if before else "no reading"
-        show = bool(detail) and (result != "OK" or it.kind == "v2")
+        show = bool(detail) and (result != "OK" or it.kind == "v2" or "safety warnings" in detail)
         if it.receipt is not None and "coded_results" in self.study:
             self.effects_buf.append(f"{it.label[:140]} -> {self._result_text(it, result, reason, detail, 220)} | {eff}")  # R1
         else:

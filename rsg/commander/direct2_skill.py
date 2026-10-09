@@ -192,6 +192,9 @@ class DirectBlock:
                 pass
         done = run.text()
         detail = (out.detail or "") + (f" ({done})" if done else "")
+        warn = mc.warnings_text()  # MotorConfig.safety "minimal": refusals that went ahead as warnings
+        if warn:
+            detail = f"{warn}; {detail}" if detail else warn
         return out.model_copy(update={"skill": ctx.call.skill, "call_id": ctx.call.call_id, "detail": detail[:400]})
 
     # -- pieces ---------------------------------------------------------------------------------------------

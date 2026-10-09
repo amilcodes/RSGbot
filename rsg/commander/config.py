@@ -305,6 +305,13 @@ class CommanderConfig(BaseModel):
         return self.budget.usd_per_hour * self.scale()
 
 
+def motor_safety(cfg: "CommanderConfig") -> str:
+    """The motor safety level a run gets (``MotorConfig.safety``): ``minimal`` for the advisory-pure arm
+    (``control: advisory`` with ``advisory.interlocks: false``: the model is the only safeguard, motor refusals become
+    warnings except the hard stops), ``standard`` otherwise. Set on the skills' ``motor_config`` by the wiring."""
+    return "minimal" if cfg.control == "advisory" and not cfg.advisory.interlocks else "standard"
+
+
 def _env_bool(v: str) -> bool:
     return v.strip().lower() in ("1", "true", "yes", "on")
 
@@ -389,6 +396,7 @@ __all__ = [
     "FABLE",
     "HAIKU",
     "ON_BY_DEFAULT",
+    "motor_safety",
     "OPUS",
     "SONNET",
     "AdvisoryConfig",

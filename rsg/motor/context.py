@@ -9,7 +9,8 @@ for the current stance, and :class:`MotorAbort` for early exits with a typed res
 Injected services are read from ``SkillContext.extras``:
 
     "risk_policy"   rsg.core.directive.RiskPolicy in force (default: the playbook defaults)
-    "motor_config"  MotorConfig overrides
+    "motor_config"  MotorConfig overrides (``safety: minimal`` is set by the Commander wiring for advisory-pure)
+    "motor.safety_warnings"  list[str] the call's soft refusals land in (created on first use; one list per call)
     "latency"       rsg.core.latency.LatencyMonitor (Track B runtime)
     "frame_source"  rsg.core.body.FrameSource for policies that need pixels
 """
@@ -18,7 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-from typing import Any, AsyncIterator
+from typing import Any, AsyncIterator, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -40,10 +41,27 @@ HUD = ObsChannel.HUD
 SCREEN = ObsChannel.SCREEN
 
 
+SAFETY_WARNINGS_KEY = "motor.safety_warnings"
+HARD_STOPS: frozenset[str] = frozenset(
+    {
+        "motor.lava_ahead", "motor.void_ahead", "motor.lava_exposed", "motor.refused_over_lava", "motor.refused_pumpkin",
+        "motor.refused_bed_dimension", "motor.refused_respawn_anchor", "motor.refused_pearl_in_end", "motor.refused_lava_bucket",
+    }
+)
+"""Refusals that stop a primitive under every ``MotorConfig.safety`` (documentation and tests: these sites never call
+:meth:`MotorContext.soft_refusal`): stepping into lava or the void, lava exposed by a break, the pumpkin, a bed
+outside the Overworld, a pearl in the End, the lava-bucket rule."""
+
+
 class MotorConfig(BaseModel):
     """Controller tuning for the primitives. These are control parameters, not game facts."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+    # "standard": every motor refusal stops the primitive. "minimal" (the advisory-pure arm: the model is the only
+    # safeguard): the soft refusals (MotorContext.soft_refusal) go ahead and are carried as warnings in the result /
+    # outcome detail and a motor.safety_warning event; HARD_STOPS still stop (safety cuts 2026-10-09)
+    safety: Literal["standard", "minimal"] = "standard"
 
     aim_tol_deg: float = Field(0.5, gt=0)
     aim_max_steps: int = Field(14, ge=1)
@@ -151,6 +169,46 @@ class MotorContext:
         self.own_pause = False
         self.f3_nudges = 0  # camera tilts made to read an F3 line over a bright background (_f3_nudge)
         self.hazard_memory: Any = None  # rsg.motor.hazards.HazardMemory, created on first use
+
+    # -- safety --------------------------------------------------------------------------------------------
+    @property
+    def minimal(self) -> bool:
+        """``MotorConfig.safety == "minimal"``: soft refusals are warnings, not stops."""
+        return self.config.safety == "minimal"
+
+    @property
+    def safety_warnings(self) -> list[str]:
+        """The call's soft refusals that went ahead (shared by every MotorContext of the call)."""
+        w = self.ctx.extras.get(SAFETY_WARNINGS_KEY)
+        if not isinstance(w, list):
+            w = []
+            try:
+                self.ctx.extras[SAFETY_WARNINGS_KEY] = w
+            except TypeError:  # a read-only extras mapping: this context keeps its own list
+                pass
+        return w
+
+    def soft_refusal(self, reason: str, detail: str = "", **kw: Any) -> None:
+        """A refusal the safety level decides: under ``standard`` it stops the primitive (``raise fail``); under
+        ``minimal`` the primitive goes ahead and the warning is recorded (outcome detail, ``motor.safety_warning``).
+        Never used for :data:`HARD_STOPS`."""
+        if not self.minimal or reason in HARD_STOPS:
+            raise fail(reason, detail, **kw)
+        text = f"{reason}: {detail}"[:240]
+        self.safety_warnings.append(text)
+        bus = getattr(self.ctx, "bus", None)
+        if bus is not None:
+            from .events import MotorSafetyWarning
+
+            try:
+                bus.publish(MotorSafetyWarning(reason=reason, detail=detail[:300], skill=getattr(self.ctx.call, "skill", None)))
+            except Exception:  # noqa: BLE001 - a warning never breaks a primitive
+                pass
+
+    def warnings_text(self) -> str:
+        """``safety warnings: ...`` for an outcome detail, or ''."""
+        w = self.safety_warnings
+        return f"safety warnings ({len(w)}): " + " | ".join(w[-3:]) if w else ""
 
     @property
     def sneak_held(self) -> bool:
