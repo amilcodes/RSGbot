@@ -1893,3 +1893,19 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   shelter. The hungry rule (`survival.eat`) is unchanged. `()` / `False` restore the old rule.
 - **Tests:** `tests/supervisor/test_safety_cuts_retreat.py` (5, fail on main); `tests/arbiter/test_coded.py` urgent-rule
   test now has a zombie in view (its subject is the cool-down, which needs the back-away offered).
+
+## 2026-10-09 01:26 [safety-cuts] Sneak only near real lava or a real deep drop (gate.edge.sneak_near_edge)
+- **Evidence:** gait reports of the S1 evidence: 4691 walking cycles against 1954 "sneak:lava_unverified", 1049
+  latched, 451 "sneak:floor_unverified", 168 "sneak:edge_seen", 17 "sneak:lava_seen". The unverified-lava crouch is the
+  live coverage (2-5 % of the frame verified, DECISIONS 01:12) saying "not seen", not lava.
+- **Decision (walker, standard safety):** forced sneaking stays for lava SEEN within the margin, a drop deeper than
+  the voluntary-drop limit seen or F3-confirmed within the margin (`edge_seen`, the hazard memory; 3 blocks, a healthy
+  walk's confirmed landing down to 5 is no edge), a floor the F3 probe has not confirmed yet (kept: the pixel body
+  cannot see drops; without it `tests/motor/test_gait_holes.py` walks into holes on the path and loses 6-8 HP), and a
+  hazard channel with no reading at all. Lava columns nobody saw no longer force a crouch: the camera looks toward
+  them (as it already did when they were far), lava seen there sneaks the walk or stops it (`motor.lava_ahead`).
+  Thresholds verified: the gate predicate and the walker use `max_voluntary_drop_blocks` 3, a 1-2 block step down is
+  walked upright (`_step_down_ahead`), 4-5 only onto a probed landing at >= 16 HP (`drop_limits`).
+- **Tests:** `tests/motor/test_safety_cuts_sneak.py` (a live-mask coverage walk has no "sneak:lava_unverified", fails on
+  main; lava ahead still stops; a 2-block step has no edge sneak); motor walking suites pass (move, gait_course,
+  gait_holes, ledge_drops, hazard_coverage, safety_rules, scenarios).

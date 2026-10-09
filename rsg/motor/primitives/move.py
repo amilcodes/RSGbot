@@ -594,26 +594,28 @@ async def walk_to(
                 reason = "sneak:caller" if sneak else None
             elif hz.lava_near:
                 reason = "sneak:lava_seen"
-            elif hz.lava_unverified and not (moving and pitch is None and hz.lava_unverified_dist is not None and hz.lava_unverified_dist > v_now * lat + glide(v_now) + mc.risk.lava_avoid_margin_blocks):
-                reason = "sneak:lava_unverified"
-            elif hz.lava_unverified:
-                # the unverified columns are farther than the stop distance plus the lava margin: keep
-                # walking and raise the camera toward them (the next views verify them before they matter)
-                reason = None
-                lava_pitch = max(cfg.walk_path_survey_pitch_deg, math.degrees(math.atan2(mc.facts.eye_height_for(mc.sneak_held), hz.lava_unverified_dist + 0.5)))
-                want_pitch = min(want_pitch, lava_pitch)
-                track_pitch = None
-                trace.lava_looks += 1
             elif hz.edge_seen or _edges_near(mc, pos, now, deep_limit):
                 reason = "sneak:edge_seen"
             elif not s.hazards_known and s.hazard_coverage is None:
-                reason = "sneak:hazards_unknown"
+                reason = "sneak:hazards_unknown"  # no hazard reading at all (perception down): fail closed
             elif floor_unverified:
+                # kept: the pixel body cannot see drops, and the F3 probe had no time to confirm this floor (a hole on the
+                # path is walked into without it: tests/motor/test_gait_holes.py); confirmed 1-3 block steps down are
+                # walked upright (_step_down_ahead below)
                 reason = "sneak:floor_unverified"
             elif tol < cfg.fine_approach_tol and dist < cfg.fine_approach_blocks:
                 reason = "sneak:final_approach"
             else:
                 reason = None
+            if reason is None and sneak is None and hz.lava_unverified and pitch is None and hz.lava_unverified_dist is not None:
+                # no sneak for lava nobody saw (gate.edge.sneak_near_edge: sneak within the margin of real lava or a real
+                # drop deeper than the voluntary-drop limit; safety cuts 2026-10-09: 1954 cycles of "sneak:lava_unverified"
+                # in 24 S1 attempts, the pixel coverage verifying 2-5 % of the frame). The camera looks toward the
+                # unverified columns instead; lava seen there stops the walk (lava_ahead) or sneaks it (lava_seen)
+                lava_pitch = max(cfg.walk_path_survey_pitch_deg, math.degrees(math.atan2(mc.facts.eye_height_for(mc.sneak_held), hz.lava_unverified_dist + 0.5)))
+                want_pitch = min(want_pitch, lava_pitch)
+                track_pitch = None
+                trace.lava_looks += 1
             if sneak is None and reason in UNVERIFIED_SNEAK_REASONS + (None,) and _step_down_ahead(mc, pos, heading, now, drop_limit, deep_limit):
                 # sneaking keeps the player on the edge of a confirmed step down (sim gait course
                 # 2026-10-06: a sneak latched for an unverified lava column left the walk stuck on a
