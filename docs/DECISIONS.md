@@ -2265,3 +2265,22 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   tests/motor/test_safety_warnings_text.py, tests/body_sim/test_f3_fluid_surface.py: 21 of 27 fail on main (the 6
   others are guards). Suites: motor, commander, supervisor, worldmodel, skills_overworld, gates, skills_survival,
   body_sim pass (logs in live/checks/portal_pure/).
+
+## 2026-10-09 06:02 [portal-pure] prepare_pool reads a trench cell before digging it; a hidden cell is dug from the next stand
+- **Evidence (live S2_portal 20261009-054222, main 8471f0b):** build_portal failed `motor.target_occluded`
+  "(-75, 68, -8) hides (-75, 68, -7)" twice (the second after the model backed off 0.6 b). The attempt's block dump
+  (incident_blocks.jsonl) shows (-75, 68, -7), a trench cell of the frame site (origin -77 68 -7, along east), was a
+  hole in the floor (air over dirt). `build_scaffold` called `Builder.clear` on every trench cell not known open;
+  the break aimed into the air and the F3 line named the stand's own block (-75, 68, -8), the "occluder". The sim's
+  flat arenas never had a hole there. Reproduced exactly on that dump (live/checks/portal_pure/tools/chain.py
+  `--scenario s2live`, debug_s2live.py).
+- **Decision:** `_dig_cell`: from each stand of the plan, nearest first (up to 4), the cell is probed again
+  (`Builder.probe(refresh=True)`); one already open (air, a fluid other than lava) is left as it is; a solid one is
+  broken; a break a nearer block hides gives way to the next stand. The outcome notes the stand that dug it or read it
+  empty; all hidden: `motor.target_occluded` naming the stands and "dig it by hand (mine_at), then build_portal
+  resumes". Cast pours already choose stands by ray checks (`stand_for`); the failing cell was a dig, not a pour.
+- **Results (live layout, live `pure` arm, live-like reading):** prepare_pool -> cast -> light from where the model
+  stood: main FAILED at the trench, now 10 obsidian, lit, 52 s IGT. Direct v2 chain: the model's order (goto, then
+  build_portal) 2/2 (76 s), find_lava first 2/2 (110 s).
+- **Tests:** tests/skills_overworld/test_portal_live_s2_layout.py (the dump as data/s2_portal_054222_blocks.json;
+  fails on 8471f0b with the live error); portal skill, pixel-hazard, chain and step tests: 67 passed.
