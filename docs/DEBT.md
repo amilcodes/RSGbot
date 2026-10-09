@@ -653,3 +653,20 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   `direct.prims wait_ticks` takeover). Now reported to the model; whether that takeover should pick something else
   is a separate decision.
 - **`cover_margin` 2, `cover_max_tick_budget` 2400 and `pickaxe_floor_uses` 8 are judgements**, not measured live.
+
+## 2026-10-08 23:20 [early-fixes] FIX-4 leftovers (R2 resume re-check)
+- **R4 hides the lower cell behind the upper one (the dominant advisory cost, both R2 arms).** collect.py
+  `_lowest_in_reach` swaps a target for the lowest wanted cell of its column in reach without checking the eye can
+  see it; for a block at the feet level behind one at head level `clear_sightline` fails and `take_stance` walks up
+  to `collect_stance_tries` stances (`motor.blocked`, ~3 s each), often up a staircase step. Direct v2 @ advisory,
+  pre-FIX-4: all flags off reaches the stone pickaxe 24 s sooner (median, 9 of 9 seeds) than R1 + R3-R6. Repro: the
+  staircase case of tests/skills_overworld/test_fix4_r2_revalidate.py (25 s IGT for 2 adjacent cobblestone; its
+  climb bound is 73, not 71, for this). Exit (R4 owner): break the occluding wanted block first, or swap only when
+  the lower cell is on the line of sight.
+- **R3 counters on a resumed receipt are the request's, not the attempt's** ("broke 4 target; routes 3" on a slice that
+  gained nothing). The model may read them as this slice's work.
+- **The rules are judgements:** `target_max_age_s` 45 s (two 20 s slices), `descent_b` 2 b and the stone ring (the
+  first ring of `_sources_near`) are not tuned; ores and logs have no distance rule (a camera sweep is the expensive
+  scan R2 saves). Live has no measurement of a resume at all.
+- **Sim noise is the size of the effect.** Re-running identical code moved one seed by 56 s; a single A/B of 9 tree
+  seeds cannot resolve a few seconds either way.

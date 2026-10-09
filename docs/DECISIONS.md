@@ -1890,3 +1890,29 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   safety picks, a spare pickaxe, a craftable replacement). tests/arbiter + skills_overworld + commander + live +
   related: all pass (logs in live/checks/early_fixes/fix3/). Rollback: revert the commit (`pickaxe_floor_uses: 0`
   turns the floor off alone).
+
+## 2026-10-08 23:20 [early-fixes] FIX-4: a resumed gather re-checks its saved targets before it trusts them (R2 rework; flag stays OFF)
+- **Problem (R2 `resumable_skills` only; STUDY_EARLY_GAME_EVAL 3):** advisory control hands a gather back every 20 s
+  and R2 resumes it. The resumed attempt trusted what the request had saved: the R4 collect loop kept a saved cell its
+  probe could not see ("unknown is not gone") and walked back up the staircase to stone seen from the surface; a
+  saved stone cell 2 b away behind another block took a whole slice (seed 5); and the carried leg count made the first
+  scan of an attempt resumed at the end of an explore leg the cheaper after-a-leg scan (seed 5, R2 alone: the trunk a
+  restart found 1.4 b away was missed, the run ended on the call budget).
+- **Fix (rsg/skills/request.py `RequestState.revalidate`, rsg/skills/overworld/kit.py `resume_check`):** saved
+  targets and scan cells carry where they were seen (`marks`: IGT and feet level; `remember_scan(at=...)`). Before a
+  resumed attempt probes or walks to anything it drops a cell that is stale (> `resume.target_max_age_s`, 45 s),
+  above a committed descent (seen from >= `resume.descent_b`, 2 b, higher, above the head now and out of reach), or,
+  for stone, outside the 8 columns round the feet that the cheap probe ring searches first. Nothing kept: it re-scans.
+  An attempt whose last scan was taken elsewhere (> `reverify_move_b`) makes its first scan the full one. The receipt
+  carries `resumed` and renders `attempt 2 of request r2, resumed (0 targets kept, 2 dropped: 2 above the descent;
+  re-scanned)`. Flags off: no request, nothing runs (flags-off goldens unchanged).
+- **Judged by:** tests/skills_overworld/test_fix4_r2_revalidate.py (9 tests; all 9 fail on a4984e5:
+  live/checks/early_fixes/fix4/old_code_tests.log); R2-R5 study tests, flags-off goldens: pass. Sim A/B (seeds 0-9,
+  the eval's scripted S1 policy, harness live/checks/early_fixes/fix4/ab_stack.py), median s to the stone pickaxe:
+  Direct v2 @ advisory, R2 on minus R2 off with R1 R3-R6 on: before +12.0 (mean +10.8; 2 faster, 5 slower), after
+  +0.5 (mean +4.0; 2 faster, 4 slower); the same code re-run gives mean +6.6 / median 0.0, so the rest is noise level.
+  Resumed stone slices that gained no cobblestone: 7 of 25 -> 3 of 21. R2 alone vs all off: before 8/10 S1 (seed 5
+  failed, seed 3 +97 s), after 9/10, median 0.0 (mean +0.8). Commander @ guarded and @ advisory: identical times with
+  R2 on or off, before and after.
+- **Verdict:** R2 no longer costs time, and it still does not pay in the sim. Keep `resumable_skills` OFF in the live
+  A/B; the advisory stone-phase cost is R4's (DEBT 23:20). Rollback: revert e779d29 and f41300d.
