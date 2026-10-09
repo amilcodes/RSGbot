@@ -104,7 +104,8 @@ def _short_item(item: str) -> str:
 
 @dataclass(frozen=True)
 class Measure:
-    name: str  # dotted: gained.oak_log, broken.target, broken.soft, routes, routes.fruitless, blacklisted, drops.*, legs
+    name: str  # dotted: gained.oak_log, broken.target, broken.soft, routes, routes.fruitless, blacklisted, drops.*, legs,
+    # crafted.<item>, smelted.<item>, staircase.steps, staircase.depth, staircase.feet_y, broken.staircase
     value: float
     unit: str = ""
     confirmed: bool = True  # False: our perception has not confirmed it yet
@@ -153,20 +154,31 @@ class Receipt:
     def _measure_bits(self) -> list[str]:
         bits: list[str] = []
         used: set[str] = set()
-        gained = [m for m in self.measures if m.name.startswith("gained.")]
-        if gained:
-            parts = [f"{_short_item(m.name[7:])} {_num(m.value)}" + ("" if m.confirmed else " (unconfirmed)") for m in gained]
-            bits.append("gained " + ", ".join(parts))
-            used |= {m.name for m in gained}
+        for prefix, word in (("crafted.", "crafted"), ("smelted.", "smelted"), ("gained.", "gained")):
+            group = [m for m in self.measures if m.name.startswith(prefix)]
+            if group:
+                parts = [f"{_short_item(m.name[len(prefix):])} {_num(m.value)}" + ("" if m.confirmed else " (unconfirmed)") for m in group]
+                bits.append(f"{word} " + ", ".join(parts))
+                used |= {m.name for m in group}
+        st = self._staircase_bit()
+        if st:
+            bits.append(st)
+            used |= {m.name for m in self.measures if m.name.startswith("staircase.")} | {"broken.staircase"}
         bt, bs = self.measure("broken.target"), self.measure("broken.soft")
-        if bt is not None or bs is not None:
+        rt, rf = self.measure("routes"), self.measure("routes.fruitless")
+        # a gathering loop's counters, all zero, beside work another way explains (a staircase dug, items crafted):
+        # "broke 0 target; routes 0" would read as nothing done (eval 2026-10-08: 6-8 items gained that way)
+        idle = all(m is None or not m.value for m in (bt, bs, rt, rf))
+        other = any(m.name.startswith(("staircase.", "crafted.", "smelted.")) and m.value for m in self.measures)
+        if idle and other:
+            used |= {"broken.target", "broken.soft", "routes", "routes.fruitless"}
+        if (bt is not None or bs is not None) and "broken.target" not in used:
             s = f"broke {_num(bt.value if bt else 0)} target"
             if bs is not None and bs.value:
                 s += f" + {_num(bs.value)} soft"
             bits.append(s)
             used |= {"broken.target", "broken.soft"}
-        rt, rf = self.measure("routes"), self.measure("routes.fruitless")
-        if rt is not None:
+        if rt is not None and "routes" not in used:
             bits.append(f"routes {_num(rt.value)}" + (f" ({_num(rf.value)} fruitless)" if rf is not None and rf.value else ""))
             used |= {"routes", "routes.fruitless"}
         drops = [m for m in self.measures if m.name.startswith("drops.")]
@@ -178,6 +190,18 @@ class Receipt:
                 continue
             bits.append(f"{m.name.replace('.', ' ')} {_num(m.value)}{(' ' + m.unit) if m.unit and m.unit not in ('items', 'blocks', 'routes') else ''}" + ("" if m.confirmed else " (unconfirmed)"))
         return bits
+
+    def _staircase_bit(self) -> str:
+        """``staircase 4 steps, 4b down to y 65, broke 9``: a dug staircase (the stone gather's dig, overworld.staircase_down)."""
+        steps, depth, feet, broke = (self.measure(n) for n in ("staircase.steps", "staircase.depth", "staircase.feet_y", "broken.staircase"))
+        if steps is None and depth is None and broke is None:
+            return ""
+        s = f"staircase {_num(steps.value if steps else 0)} steps"
+        if depth is not None:
+            s += f", {_num(depth.value)}b down" + (f" to y {_num(feet.value)}" if feet is not None else "")
+        if broke is not None:
+            s += f", broke {_num(broke.value)}"
+        return s
 
     def text(self, width: int = 320) -> str:
         """The one rendering the model sees: ``[CODE] status: numbers; fix: ...; owes ...`` (cut to ``width``)."""
@@ -305,6 +329,21 @@ class ReceiptBuilder:
     attempt: int = 1
     interruptions: tuple[str, ...] = ()
     resume: str = ""
+    scope_: tuple[str, ...] = ()
+    gain_base: dict[str, float] = field(default_factory=dict)
+
+    def scope(self, *prefixes: str) -> None:
+        """Keep only the measures named by ``prefixes`` (``"gained."``, ``"crafted."``, ``"broken.staircase"``) in the
+        built receipt: a skill that runs another skill's loop (craft_kit's gathers) reports its own measures, not that
+        loop's counters (eval 2026-10-08: craft_kit said "broke 0 target; routes 0"). Empty: keep everything."""
+        self.scope_ = tuple(prefixes)
+
+    def carry_gains(self) -> None:
+        """A gathering loop ended inside a longer skill: its gains so far become the base the next loop's
+        :meth:`gained` adds to (each loop reports its own gain since its start; the skill's receipt sums them)."""
+        for name, m in self.measures.items():
+            if name.startswith("gained."):
+                self.gain_base[name] = m.value
 
     def count(self, name: str, delta: float = 1, unit: str = "") -> None:
         m = self.measures.get(name)
@@ -318,7 +357,8 @@ class ReceiptBuilder:
             self.unconfirmed_.append(name)
 
     def gained(self, item: str, n: int, *, confirmed: bool) -> None:
-        self.set(f"gained.{_short_item(item)}", n, "items", confirmed=confirmed)
+        name = f"gained.{_short_item(item)}"
+        self.set(name, self.gain_base.get(name, 0.0) + n, "items", confirmed=confirmed)
 
     def route(self, goal: Iterable[float], start_d: float, end_d: float, ok: bool, why: str = "") -> None:
         g = tuple(float(v) for v in goal)
@@ -358,10 +398,13 @@ class ReceiptBuilder:
             if k not in self.measures:
                 self.set(k, float(v))
 
+    def _in_scope(self, name: str) -> bool:
+        return not self.scope_ or name.startswith(self.scope_)
+
     def build(self, outcome: Outcome | None = None, *, reason: str | None = None, status: ReceiptStatus | None = None) -> Receipt:
         """The receipt of this call (the run base calls it; skills do not). Without an outcome (the cancellation path)
         ``reason`` / ``status`` say how the call is being ended; the planner reconciles with the real outcome."""
-        gained = any(m.name.startswith("gained.") and m.confirmed and m.value > 0 for m in self.measures.values())
+        gained = any(m.name.startswith("gained.") and m.confirmed and m.value > 0 for m in self.measures.values() if self._in_scope(m.name))
         if outcome is not None:
             st = status or status_of(outcome, gained=gained)
             r = outcome.reason
@@ -373,7 +416,7 @@ class ReceiptBuilder:
         own = outcome is not None and self.exit_code is not None  # the cancellation path ends the call, not the skill
         code = self.exit_code if own and self.exit_code is not None else code_for(r)
         fix = (self.exit_fix if own else "") or default_fix(code)
-        unconf = list(self.unconfirmed_)
+        unconf = [u for u in self.unconfirmed_ if self._in_scope(u) or u not in self.measures]
         if outcome is not None and outcome.status is OutcomeStatus.UNVERIFIED and "result" not in unconf:
             unconf.append("result")
         return Receipt(
@@ -382,7 +425,7 @@ class ReceiptBuilder:
             status=st,
             code=code,
             reason=r,
-            measures=tuple(self.measures.values()),
+            measures=tuple(m for m in self.measures.values() if self._in_scope(m.name)),
             fix=fix,
             evidence=tuple(self.evidence_),
             unconfirmed=tuple(unconf),

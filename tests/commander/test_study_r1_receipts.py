@@ -139,6 +139,52 @@ def test_reconcile_takes_status_and_reason_from_the_outcome() -> None:
     assert y.status == "yielded" and y.fix == "re-issue the same action to continue"
 
 
+def test_crafted_and_staircase_render_and_idle_loop_counters_are_dropped_beside_them() -> None:
+    """early-fixes FIX-1: craft_kit / a stone staircase read "broke 0 target; routes 0" after gaining 6-8 items."""
+    m = (Measure("crafted.stone_pickaxe", 1, "items"), Measure("crafted.stick", 4, "items"), Measure("gained.cobblestone", 7, "items"))
+    stair = (Measure("staircase.steps", 6), Measure("staircase.depth", 6, "b"), Measure("staircase.feet_y", 59), Measure("broken.staircase", 16, "blocks"))
+    idle = (Measure("broken.target", 0, "blocks"), Measure("routes", 0, "routes"))
+    kit = Receipt(call_id="c", skill="overworld.craft_kit", status="succeeded", code="OK", reason="core.ok", measures=m)
+    assert kit.text() == "[OK] succeeded: crafted stone_pickaxe 1, stick 4; gained cobblestone 7"
+    gather = Receipt(call_id="c", skill="overworld.gather", status="succeeded", code="COUNT_MET", reason="core.ok", measures=(m[2], *idle, *stair))
+    assert gather.text() == "[COUNT_MET] succeeded: gained cobblestone 7; staircase 6 steps, 6b down to y 59, broke 16"
+    # without other work the zero counters stay: they say nothing was broken
+    nothing = Receipt(call_id="c", skill="overworld.gather", status="partial", code="NO_TARGET_IN_VIEW", reason="core.partial_progress", measures=(Measure("gained.oak_log", 0, "items"), *idle))
+    assert nothing.text() == "[NO_TARGET_IN_VIEW] partial: gained oak_log 0; broke 0 target; routes 0"
+    # a loop that did break beside a staircase keeps its counters
+    both = Receipt(call_id="c", skill="overworld.gather", status="succeeded", code="COUNT_MET", reason="core.ok", measures=(Measure("broken.target", 2, "blocks"), Measure("routes", 2), *stair))
+    assert "broke 2 target; routes 2" in both.text() and "staircase 6 steps" in both.text()
+    assert Receipt.from_row(json.loads(json.dumps(gather.row()))) == gather
+
+
+def test_builder_scope_keeps_the_skills_own_measures() -> None:
+    call = _call()
+    b = ReceiptBuilder(call.call_id, "overworld.craft_kit")
+    b.scope("crafted.", "gained.", "staircase.", "broken.staircase")
+    b.count("crafted.stick", 4, "items")
+    b.gained("minecraft:oak_log", 3, confirmed=True)
+    b.set("routes", 3)
+    b.set("broken.target", 3)
+    b.set("drops.unconfirmed", 1, confirmed=False)
+    b.count("broken.staircase", 9)
+    b.unconfirmed("result of the table pick-up")
+    r = b.build(Outcome.failed(call, "core.timeout"))
+    assert {x.name for x in r.measures} == {"crafted.stick", "gained.oak_log", "broken.staircase"}
+    assert r.unconfirmed == ("result of the table pick-up",)  # a free claim stays; an out-of-scope measure's mark goes
+
+
+def test_builder_carried_gains_add_up_over_loops() -> None:
+    call = _call()
+    b = ReceiptBuilder(call.call_id, "overworld.craft_kit")
+    b.gained("minecraft:oak_log", 1, confirmed=True)
+    b.gained("minecraft:oak_log", 2, confirmed=True)  # the same loop: its gain so far
+    b.carry_gains()
+    b.gained("minecraft:oak_log", 1, confirmed=True)  # the next loop: its own gain since its start
+    b.gained("minecraft:cobblestone", 3, confirmed=False)
+    r = b.build(None, reason="core.timeout")
+    assert r.value("gained.oak_log") == 3 and r.value("gained.cobblestone") == 3 and not r.measure("gained.cobblestone").confirmed
+
+
 def test_sink_is_keyed_by_call_and_bounded() -> None:
     s = ReceiptSink(keep=3)
     for i in range(5):

@@ -1826,3 +1826,32 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   `test_budget_escalation_keeps_the_anti_loop_protection`) and tests/commander/test_direct2.py
   (`test_a_gather_cut_by_its_budget_can_be_reasked_with_more_budget`, the sim end to end: two 1 s gathers time out,
   the 2 s re-ask runs). All three fail on the old code. tests/commander: 271 passed. Rollback: revert the commit.
+
+## 2026-10-08 21:35 [early-fixes] FIX-1: a made kit is not cut by its station pick-up (flags-off fix); receipts report what the skill produced
+- **Problem 1 (pre-existing, all flags off):** 56 of 88 Direct v2 crafts in the eval ended `FAILED core.timeout`, 42 of
+  them with the asked item in the inventory (STUDY_EARLY_GAME_EVAL 6). Sim repro (live/checks/early_fixes/fix1/):
+  craft_kit makes the item ~1.5 s IGT into the call, then the station pick-up ran the survival item sweep
+  (`collect`: a camera scan for item detections, then a grid walk; never count-verified), 18-40 s every time, and
+  Direct v2's 40 s craft budget cut the call. `run_skill_call` then reports `core.timeout` whatever is held.
+- **Fix (the skill, where the time went):** `kit.pick_up` uses the count-verified quick collection `collect_drop`
+  (what `carry_stations` already used): ~1.3 s instead of 18-40 s; a station is dropped from the plan's memory only
+  when it was actually broken. And a station is picked up only while at least `station_pickup_reserve_s` (8 s, new
+  OverworldConfig field) of the call's budget is left; otherwise it stays standing (noted "(budget)", kept in the
+  station memory for the next call). Wooden pickaxe from 3 logs: 23.8 s -> 6.9 s IGT; stone tools 21.0 -> 4.1 s.
+  Direct v2 @ guarded seeds 0 and 3, off and on: every craft OK (was `[TIMEOUT] failed`).
+- **Problem 2 (R1, `coded_results`):** craft_kit's receipt carried the last inner gather's loop counters ("broke 0
+  target; routes 0"), its gains were the last gather's only (each loop overwrote `gained.<item>`), and nothing it
+  crafted; a stone gather by staircase also read "broke 0 target; routes 0" after 6-8 cobblestone.
+- **Fix:** `ReceiptBuilder.scope(...)` keeps only a skill's own measures (craft_kit: `crafted.*`, `smelted.*`,
+  `gained.*`, the staircase's; staircase_down: `staircase.*`, `broken.*`, `gained.*`, `tunnel.*`, not run.data's
+  start_y / feet_y / turns); `carry_gains()` makes the gains of several loops in one call add up; craft_kit counts
+  `crafted.<item>` / `smelted.<item>`; the stone dig and `overworld.staircase_down` record `staircase.steps`,
+  `staircase.depth`, `staircase.feet_y` and `broken.staircase` (the motor's `staircase_down` now returns
+  `data["broken"]`, counted by `ensure_clear`; additive). Rendering: `crafted ...`, `staircase 6 steps, 6b down to
+  y 59, broke 16`; a gathering loop's counters that are all zero are left out only beside such other work (a gather
+  that found nothing still reads "broke 0 target; routes 0"). R6 L1 sums `broken.*`, so staircase breaks now count
+  as breaks there (they are).
+- **Judged by:** tests/skills_overworld/test_craft_kit_outcome_receipts.py (6 sim tests) and 3 unit tests in
+  tests/commander/test_study_r1_receipts.py; all 9 fail on the old code (live/checks/early_fixes/fix1/
+  old_code_tests.log). HEAD + only these changes: skills_overworld, motor/test_move, the study tests, sim e2e and
+  smoke: 311 passed (targeted_mine_only.log); the flags-off goldens are unchanged. Rollback: revert the commit.

@@ -621,3 +621,15 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   escalation gets one real retry. Intended as the outer anti-loop; revisit only if live shows a third, larger retry
   would have paid.
 - **1.5x is a judgement call** (`BUDGET_RETRY_FACTOR`), not measured: no live evidence of a retry between 1x and 1.5x.
+
+## 2026-10-08 21:35 [early-fixes] FIX-1 leftovers (craft_kit timeout, receipts)
+- **A cut call still reads `core.timeout` whatever it made.** The core's override path cannot know a skill's
+  postcondition, and nothing above it reconciles: Direct's planner reports a craft that timed out as failed without
+  reading the inventory for the asked items. FIX-1 removes the cause seen (the slow pick-up), not the reporting gap.
+  Exit: on `core.timeout` of a craft (or any skill with a has_item expectation), Direct / Commander run the step's
+  verify (one inventory read) and report the item as made.
+- **`station_pickup_reserve_s` = 8 s is a judgement** from the sim (break by hand ~3.9 s + count-verified pickup
+  ~1.3 s); live may break slower. A table left standing is used by the next craft call (station memory), but a
+  later walk away from it leaves it behind for good.
+- **`broken.staircase` counts every block the staircase broke**, dirt included, and one broken just before a
+  hazard stop; it is not a stone count (`gained.cobblestone` is).

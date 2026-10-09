@@ -898,12 +898,14 @@ async def center(mc: MotorContext, cell: BlockPos | None = None, tol: float | No
 # --- digging helpers ----------------------------------------------------------------------------------------------------
 
 
-async def ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None = None, evidence: list | None = None, stop_on_water: bool = False) -> None:
+async def ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None = None, evidence: list | None = None, stop_on_water: bool = False, broken: list[int] | None = None) -> None:
     """Make ``cell`` passable: break it if solid, refuse lava, stop on exposed lava.
 
     ``stop_on_water``: water in the cell (F3 targets a fluid in it, a source or flowing), or water read
     in it once broken, stops with ``motor.water_ahead`` instead of counting as passable (a staircase
-    must not dig into a flooded channel: live S1b 2026-10-07, the descent got trapped in flowing water)."""
+    must not dig into a flooded channel: live S1b 2026-10-07, the descent got trapped in flowing water).
+    ``broken`` (a one-element counter) is raised by one when the cell was broken, also when a hazard check after the
+    break then stops the caller (the block is gone either way)."""
     probe = await probe_cell(mc, cell)
     if probe.state is CellState.UNKNOWN:
         raise fail("motor.f3_unreadable", f"cannot probe {cell}")
@@ -920,6 +922,8 @@ async def ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None = N
     r = await break_target(mc, cell, tool=tool, stepping=False)
     if not r.ok:
         raise MotorAbort(r)
+    if broken is not None:
+        broken[0] += 1
     if evidence is not None:
         evidence.extend(r.evidence)
     exposed = r.data.get("lava_exposed")
@@ -1000,6 +1004,7 @@ async def staircase_down(mc: MotorContext, target_y: int, heading: Heading | str
     start_y = here.y
     evidence: list = []
     steps = 0
+    broken = [0]  # blocks broken clearing the front columns (the result's data: "broken")
     try:
         while here.y > target_y and steps < max_steps:
             mc.check_cancel()
@@ -1009,7 +1014,7 @@ async def staircase_down(mc: MotorContext, target_y: int, heading: Heading | str
             front = h.step(here)
             refuse_outside_ring(mc, s, (here.x + 0.5, here.z + 0.5), (front.x + 0.5, front.z + 0.5), allow=allow_outside_ring)
             for dy in (1, 0, -1):
-                await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence, stop_on_water=True)
+                await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence, stop_on_water=True, broken=broken)
             floor = await _floor_probe(mc, front.offset(0, -2, 0))
             tf = floor.snapshot.targeted_fluid if floor.snapshot is not None else None
             if tf is not None and "water" in tf[1] and tf[0] in {front.offset(0, dy, 0) for dy in (1, 0, -1, -2)}:
@@ -1027,10 +1032,10 @@ async def staircase_down(mc: MotorContext, target_y: int, heading: Heading | str
             steps += 1
     except MotorAbort as abort:
         res = abort.result
-        return res.model_copy(update={"evidence": tuple(keep(evidence)) + res.evidence, "partial": steps > 0 or res.partial, "data": {**res.data, "steps": steps, "feet_y": here.y}})
+        return res.model_copy(update={"evidence": tuple(keep(evidence)) + res.evidence, "partial": steps > 0 or res.partial, "data": {**res.data, "steps": steps, "feet_y": here.y, "broken": broken[0]}})
     if here.y > target_y:
-        return MotorResult.failure("motor.target_reached_partial", f"stopped at y {here.y}", evidence=keep(evidence), partial=steps > 0, data={"steps": steps, "feet_y": here.y})
-    return MotorResult.success(keep(evidence), detail=f"descended {start_y - here.y} blocks", data={"steps": steps, "feet_y": here.y})
+        return MotorResult.failure("motor.target_reached_partial", f"stopped at y {here.y}", evidence=keep(evidence), partial=steps > 0, data={"steps": steps, "feet_y": here.y, "broken": broken[0]})
+    return MotorResult.success(keep(evidence), detail=f"descended {start_y - here.y} blocks", data={"steps": steps, "feet_y": here.y, "broken": broken[0]})
 
 
 async def staircase_up(mc: MotorContext, target_y: int, heading: Heading | str | float | None = None, *, tool: str | None = None, max_steps: int = 64, allow_outside_ring: bool = False) -> MotorResult:

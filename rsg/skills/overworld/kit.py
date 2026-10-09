@@ -39,7 +39,7 @@ from rsg.skills.survival.common import read_inventory
 from rsg.skills.survival.items import ItemKey
 
 from .base import FieldRun, FieldSkill, field_spec
-from .common import approach, best_tool, break_block, can_target, collect, count_of, look_for_block, reach_cell, reach_trunk
+from .common import approach, best_tool, break_block, can_target, count_of, look_for_block, reach_cell, reach_trunk
 from .events import KitCrafted
 
 OVERWORLD_PHASE = "overworld_kit"
@@ -221,10 +221,25 @@ async def carry_stations(run: FieldRun, placed: list[tuple[BlockPos, str]]) -> N
                 raise
 
 
-async def pick_up(run: FieldRun, cell: BlockPos, block: str) -> None:
+async def pick_up(run: FieldRun, cell: BlockPos, block: str) -> bool:
+    """Break a placed station and pick it up, verified by the held count rising (:func:`collect_drop`, as
+    :func:`carry_stations` does). True when the block was broken (it no longer stands there, picked up or not).
+
+    It used the survival item sweep (``collect``: a camera scan for item detections, then a grid walk; never
+    count-verified), which took 18-40 s of game time after the item was already crafted, so a 40 s craft budget cut
+    the call and a made kit read ``core.timeout`` (eval 2026-10-08)."""
+    before = await count_of(run, block) or 0
     r = await break_block(run, cell, block)
-    if r.ok:
-        await collect(run, Vec3(cell.x + 0.5, float(cell.y), cell.z + 0.5), wanted=[block], radius=3.0)
+    if not r.ok:
+        return False
+    if not await collect_drop(run, cell, [block], before):
+        run.note(f"{block} broken at {cell.x},{cell.y},{cell.z} but not picked up")
+    return True
+
+
+def _ticks_left(run: FieldRun, t0: int) -> int:
+    """Game ticks left of this call's budget (``run_skill_call`` times the call out after it), from the body's start."""
+    return run.ctx.call.tick_budget - (run.now_tick() - t0)
 
 
 # --- crafting and smelting ------------------------------------------------------------------------------------------------
@@ -752,6 +767,7 @@ async def dig_for_stone(run: FieldRun, item: str, need: int, tool: str | None, c
         here_y = feet_block(feet).y
         r = await run.m.move.staircase_down(here_y - 1, h, tool=tool, max_steps=1)
         run.keep(r)
+        staircase_receipt(run, r, here_y)
         if not r.ok:
             if r.reason in DEADLY_OR_BLIND or r.reason == "motor.lava_exposed":
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
@@ -774,6 +790,24 @@ async def dig_for_stone(run: FieldRun, item: str, need: int, tool: str | None, c
         if await count_items(run, counted) - start >= need:
             break
     return dug > 0
+
+
+def staircase_receipt(run: FieldRun, r: Any, from_y: int) -> None:
+    """R1: one ``motor.staircase_down`` call's work on the receipt (steps, blocks broken, levels down, the feet level
+    reached), added up over the call: what a stone gather by staircase or ``overworld.staircase_down`` produced (the
+    eval of 2026-10-08 read "broke 0 target; routes 0" there after 6-8 cobblestone came out of the staircase)."""
+    b = run.receipt
+    if b is None:
+        return
+    data = r.data or {}
+    b.count("staircase.steps", int(data.get("steps", 0) or 0), "steps")
+    b.count("broken.staircase", int(data.get("broken", 0) or 0), "blocks")
+    feet_y = data.get("feet_y")
+    if isinstance(feet_y, (int, float)) and not isinstance(feet_y, bool):
+        b.count("staircase.depth", max(0, from_y - int(feet_y)), "b")
+        b.set("staircase.feet_y", int(feet_y))
+    else:
+        b.count("staircase.depth", 0, "b")
 
 
 async def _sources_near(run: FieldRun, sources: list[str], *, explored: bool = False) -> list[BlockPos]:
@@ -814,6 +848,11 @@ class CraftKitParams(BaseModel):
 
 
 async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
+    t0 = run.now_tick()
+    if run.receipt is not None:
+        # R1: the kit's own measures (crafted, smelted, gathered in total, a staircase dug for stone); the inner
+        # gathering loops' counters (routes, target breaks, drops) are theirs, not the kit's (eval 2026-10-08)
+        run.receipt.scope("crafted.", "smelted.", "gained.", "staircase.", "broken.staircase")
     await run.require_overworld()
     goal_graph(run)  # NotConfigured without recipe facts: UNAVAILABLE, nothing touched
     counts = _plain(await read_inventory(run))
@@ -839,6 +878,9 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
                         raise
                     run.note(f"gather {step.item}: {f.reason}")
                     got = 0
+                finally:
+                    if run.receipt is not None:
+                        run.receipt.carry_gains()  # the next gather of the same item adds to this one's gain
                 if got > 0:
                     made[step.item] = made.get(step.item, 0) + got
                     progressed = True
@@ -871,6 +913,8 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
                     continue
             if got > 0:
                 made[step.item] = made.get(step.item, 0) + got
+                if run.receipt is not None:
+                    run.receipt.count(f"{'smelted' if step.kind == 'smelt' else 'crafted'}.{step.item.split(':', 1)[-1]}", got, "items")
                 progressed = True
                 counts = _plain(await read_inventory(run))
                 break
@@ -878,13 +922,18 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
             break
     pick = run.ocfg.pick_up_stations if p.pick_up_stations is None else p.pick_up_stations
     if pick:
+        reserve = int(round(run.ocfg.station_pickup_reserve_s * 20))
         for cell, block in list(placed):
+            if _ticks_left(run, t0) < reserve:
+                # the kit is made: leaving the station beats a pick-up the budget cuts (core.timeout on a made kit)
+                run.note(f"{block} left at {cell.x},{cell.y},{cell.z} (budget)")
+                continue
             probe = await run.m.blocks.probe(cell)
             if probe.state is CellState.SOLID and probe.block_id == block:
                 try:
                     await reach_cell(run, cell, tries=3)
-                    await pick_up(run, cell, block)
-                    placed.remove((cell, block))
+                    if await pick_up(run, cell, block):
+                        placed.remove((cell, block))
                 except SkillFailure as f:
                     if f.reason in DEADLY:
                         raise

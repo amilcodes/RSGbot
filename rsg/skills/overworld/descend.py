@@ -31,6 +31,7 @@ from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 from .base import FieldRun, FieldSkill, field_spec
 from .common import best_tool, break_block, collect, count_of, look_for_block
 from .events import DescentDone
+from .kit import staircase_receipt
 
 FALLBACK_ID = "ow.staircase_y40_50"
 
@@ -149,6 +150,9 @@ async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
     pick = await best_tool(run, "minecraft:stone")
     if pick is None:
         raise SkillFailure("overworld.no_tool", "no pickaxe for the staircase")
+    if run.receipt is not None:
+        # R1: what the descent produced (steps, blocks broken, levels down, ore), not run.data's bookkeeping numbers
+        run.receipt.scope("staircase.", "broken.", "gained.", "tunnel.")
     ores: dict[str, int] = {}
     turns = 0
     stopped: str | None = None
@@ -158,11 +162,13 @@ async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
     while here_y > target:
         r = await run.m.move.staircase_down(target, heading, tool=pick, max_steps=min(16, here_y - target))
         run.keep(r)
+        staircase_receipt(run, r, here_y)
         s, feet = await run.feet()
         here_y = feet_block(feet).y
         if p.mine_ores and here_y <= run.ff.iron_y_max + 2:
             for k, v in (await mine_ores_in_view(run)).items():
                 ores[k] = ores.get(k, 0) + v
+            _ore_receipt(run, ores)
         if r.ok:
             continue
         if r.reason in DEADLY_OR_BLIND:
@@ -184,10 +190,13 @@ async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
             n = min(6, left)
             r = await run.m.move.tunnel(heading, n, tool=pick)
             run.keep(r)
+            if run.receipt is not None:
+                run.receipt.count("tunnel.cells", int((r.data or {}).get("cells", 0) or 0), "cells")
             left -= n
             if p.mine_ores:
                 for k, v in (await mine_ores_in_view(run)).items():
                     ores[k] = ores.get(k, 0) + v
+                _ore_receipt(run, ores)
             if not r.ok:
                 if r.reason in DEADLY_OR_BLIND:
                     raise SkillFailure.from_motor(r, partial=bool(run.evidence))
@@ -203,6 +212,13 @@ async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
         why = f"{stopped}: {stop_detail}" if stop_detail else str(stopped)
         raise SkillFailure("overworld.descend_stopped", f"stopped at y {here_y} ({why}); band {y_min}-{y_max}", partial=bool(run.evidence), data={"stop_reason": stopped, **diag})
     return run.succeeded(f"down to y {here_y} (band {y_min}-{y_max}); ores {ores}")
+
+
+def _ore_receipt(run: FieldRun, ores: dict[str, int]) -> None:
+    """R1: the ore mined so far on the way down (inventory-counted gains)."""
+    if run.receipt is not None:
+        for item, n in ores.items():
+            run.receipt.gained(item, n, confirmed=True)
 
 
 STAIRCASE_DOWN = FieldSkill(

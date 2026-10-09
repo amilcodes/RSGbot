@@ -186,6 +186,11 @@ class OverworldConfig(BaseModel):
     clears three blocks of the front column; stone there drops cobblestone)."""
     pick_up_stations: bool = True
     """Break and pick up the crafting table and furnace after use (they are kit items)."""
+    station_pickup_reserve_s: float = Field(8.0, ge=0.0, le=120.0)
+    """A station is picked up only while at least this much game time of the call's budget is left (a break by hand
+    and the count-verified pickup take about 4-5 s). The kit is already made then: a pick-up the budget cut turned a
+    made kit into ``core.timeout`` (eval 2026-10-08: 42 of 56 timed-out crafts held the item). One left standing
+    stays in the station memory and is used or carried by the next call."""
 
     # -- early-game study: R4 the any-stance collect loop (commander.collect_loop; rsg/skills/overworld/collect.py) ---
     collect_reach_margin: float = Field(0.5, ge=0.0, le=1.5)
