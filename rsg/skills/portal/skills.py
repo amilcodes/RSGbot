@@ -527,6 +527,22 @@ async def _repair_site(run: FieldRun, b: Builder, plan: FramePlan) -> str | None
 SAME_WAY_DEG = 45.0
 """Bearing tolerance within which a site's walk is taken to go the way an earlier unmoving walk from the same spot went."""
 
+async def ground_level(run: FieldRun, feet: Vec3) -> int:
+    """The feet level of the ground around the player: lower than the feet when they stand on a 1-2 block pillar
+    (find_lava's climb for a view: the four cells beside the block under the feet read open)."""
+    fb = feet_block(feet)
+    b = Builder(run, materials=run.pcfg.scaffold_blocks)
+    level = fb.y
+    for dy in (1, 2):
+        sides = [fb.offset(dx, -dy, dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        states = [await b.probe(c) for c in sides]
+        if all(st is False for st in states):
+            level = fb.y - dy
+        else:
+            break
+    return level
+
+
 RAISED_POOL_MAX_DROP = 3
 """Levels below the pool's own feet level a frame is planned at around a raised pool (the ground there)."""
 
@@ -1048,7 +1064,7 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
             run.note(f"the frame recorded at {_triple(plan.site.origin)} is spoiled ({f.detail}): planning a new site")
     pool = known_pool(run)
     s, feet = await run.feet()
-    ground = feet_block(feet).y  # the ground the player came on (before any climb for a view)
+    ground = await ground_level(run, feet)  # the ground the player came on (not the top of find_lava's view pillar)
     sweep = await sweep_for_lava(run, pitches=(25.0, 45.0), step_deg=30.0)
     run.add_evidence(sweep.evidence)
     pool.add(sweep.cells)

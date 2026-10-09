@@ -80,6 +80,9 @@ class Builder:
         self.placed: list[BlockPos] = []
         self.broken: list[BlockPos] = []
         self._exhausted: set[str] = set()
+        self.unreachable: set[BlockPos] = set()
+        """Stands a placement's walk could not move toward (kept for the whole call: a pad's cells each chose the same
+        unreachable stand, 26 walks in the live-like v5 sim)."""
         self.lava_ok: Callable[[list, BlockPos, Vec3], bool] | None = None
         """Lava a break exposed that the caller expects (exposed positions, the cell, the eye -> True): a portal
         frame's own pool beside the work, or a pixel estimate of it; any other exposure stays motor.lava_exposed."""
@@ -514,7 +517,7 @@ class Builder:
                 if moves >= self.cfg.max_stand_moves:
                     break
                 tried.add(here)
-                stand = self.choose_stand(cell, stands, here, tried)
+                stand = self.choose_stand(cell, stands, here, tried | self.unreachable)
                 if stand is None:
                     break
                 moves += 1
@@ -524,6 +527,9 @@ class Builder:
                     if f.reason in DEADLY_OR_BLIND:
                         raise
                     tried.add(stand)
+                    _, f2, h2 = await self.feet()
+                    if h2 == here:
+                        self.unreachable.add(stand)  # the walk did not move: no later placement walks there again
                 continue
         below = cell.offset(0, -1, 0)
         if _depth < 2 and self.cells.solid(below) is False and below not in self.lava:

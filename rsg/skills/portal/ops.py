@@ -441,6 +441,12 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
     if run.mc.minimal and NEAR_POOL_STAND_GAP < margin:
         gaps = [(FRONT_STAND_GAP, FRONT_STAND_WALK), (margin, math.inf), (NEAR_POOL_STAND_GAP, math.inf)]
     got = False
+    if surface_above_eye(st.pool, level, run.ff.eye_height(False)):
+        # a raised pool: no stand at the frame's level sees a source; straight to the steps (the tiers below would
+        # each come up empty and sweep the pool again on every trip: live-like v5 sim, 137 s for 10 trips)
+        got = await raised_scoop(run, st, level, min(g for g, _ in gaps), home, blocked, bad_stands, extra)
+        if got:
+            gaps = []
     for gi, (gap, max_walk) in enumerate(gaps):
         if gi and gap < margin and max_walk == math.inf:
             run.note(f"no stand {margin:.1f} b from the lava reaches a source: stands {gap:.1f} b from it (minimal safety)")
@@ -520,7 +526,7 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
             s, feet = await run.feet()
         if got:
             break
-    if not got and surface_above_eye(st.pool, level, run.ff.eye_height(False)):
+    if not got and gaps and surface_above_eye(st.pool, level, run.ff.eye_height(False)):
         got = await raised_scoop(run, st, level, min(g for g, _ in gaps), home, blocked, bad_stands, extra)
     counts = await bucket_counts(run)
     if not counts.lava:
