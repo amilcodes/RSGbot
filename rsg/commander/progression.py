@@ -80,6 +80,7 @@ class ProgressionHook:
         self.prev_counts: dict[str, int] = {}
         self.added = 0
         self.retired = 0
+        self.last_sit: Situation | None = None  # the last packet's situation (objective_landmark reads it)
 
     # -- the situation ------------------------------------------------------------------------------------------
     def situation(self, view: Any, f3: Any, memory: CommanderMemory) -> Situation:
@@ -258,6 +259,7 @@ class ProgressionHook:
                     self.achieved.discard(mid)
                     self.misses.pop(mid, None)
             self.achieved = self.ladder.done_set(sit, self.achieved)
+        self.last_sit = sit
         return sit
 
     def next_text(self, view: Any, f3: Any, memory: CommanderMemory) -> str:
@@ -274,6 +276,44 @@ class ProgressionHook:
 
     def summary(self) -> dict[str, Any]:
         return {"achieved": sorted(self.achieved), "auto_landmarks": self.added, "retired_landmarks": self.retired, "last_death_igt_s": self.death_igt_s}
+
+    # -- the objective's target ------------------------------------------------------------------------------------------
+    def active_milestone(self) -> Any:
+        """The milestone the NEXT block is about (None: not known yet)."""
+        m = None
+        if self.last_sit is not None:
+            try:
+                m = self.ladder.current(self.last_sit, self.achieved)
+            except Exception:  # noqa: BLE001
+                m = None
+        return m or self._card_m
+
+    def objective_landmark(self, memory: CommanderMemory, here: tuple[float, float] | None, within: float) -> Any:
+        """The verified landmark the current how-to line works at, when it lies within ``within`` blocks of ``here``
+        (x, z); else None. It is the nearest landmark of the kinds named by the first tactic of the active milestone whose
+        condition holds (portal_frame: the lava pool build_portal casts at; water_bucket: the water to fill at). Advice
+        that would send the agent away from it is worded for it (``CommanderPlanner.advise``; live S2_portal 2026-10-09
+        105710: "stuck ... options: go somewhere new (MAP frontier)" 6 b from the only known pool, and the model left)."""
+        m, sit = self.active_milestone(), self.last_sit
+        if m is None or sit is None or here is None:
+            return None
+        for t in m.tactics:
+            try:
+                if not self.ladder.holds(t.when, sit):
+                    continue
+            except Exception:  # noqa: BLE001
+                return None
+            if not t.when.landmark:
+                return None
+            kinds = set(t.when.landmark)
+            near = [
+                (math.hypot(l.x - here[0], l.z - here[1]), l)
+                for l in memory.landmarks.values()
+                if l.verified and l.kind in kinds and (l.dimension is None or sit.dim is None or str(l.dimension).removeprefix("minecraft:") == sit.dim)
+            ]
+            near = [(d, l) for d, l in near if d <= within]
+            return min(near, key=lambda x: x[0])[1] if near else None
+        return None
 
 
 def note_actions(memory: CommanderMemory, names: Iterable[str], result: str, reason: str = "", detail: str = "") -> None:

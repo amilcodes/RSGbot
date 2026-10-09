@@ -34,6 +34,7 @@ from .dsl import item_members
 from .memory import CommanderMemory, fingerprint, reason_class
 from .progression import ProgressionHook
 
+LOOK_ACTIONS = frozenset({"scan"})  # Direct v2 actions that only look (an OK one spends no attempt of the tree step)
 DEATH_DEDUPE_S = 10.0  # the bus's Death event and the death screen in the next packet are one death
 
 
@@ -139,7 +140,12 @@ class TreeHook(ProgressionHook):
         self.tree.tick(self.verified_only(sit, memory), fp=fp)
         self.achieved = self.tree.done_milestones()
         self.flush()
+        self.last_sit = sit
         return sit
+
+    def active_milestone(self) -> Any:
+        """The tree's active milestone (the TREE block's path)."""
+        return self.ladder.by_id.get(self.tree.active_ms or "") or self._card_m
 
     # -- packet text ------------------------------------------------------------------------------------------------
     def next_text(self, view: Any, f3: Any, memory: CommanderMemory) -> str:
@@ -221,10 +227,13 @@ class TreeHook(ProgressionHook):
 
     # -- results, ops and events --------------------------------------------------------------------------------------
     def charge_actions(self, names: Sequence[str], kind: str, result: str, reason: str = "") -> str | None:
-        """A Direct item's result: an OK aiming / walking primitive batch counts as a success without spending
-        the attempt budget; a failed one counts like a failed skill."""
+        """A Direct item's result: an OK aiming / walking primitive batch, or an OK scan (looking costs no game time and
+        changes nothing), counts as a success without spending the attempt budget; a failed one counts like a failed
+        skill. (Live S2_portal 2026-10-09 105710: goto, build_portal, a scan and find_lava made portal_frame 'STUCK
+        after 4 tries' one build_portal after the pool was found.)"""
         cls = reason if reason.startswith("interrupted") else reason_class(reason) if reason else ""
-        nid = self.tree.charge(result, cls, attempt=not (kind == "prims" and result in ("OK", "UNVERIFIED", "ALREADY")))
+        looked = kind == "prims" or (bool(names) and all(n in LOOK_ACTIONS for n in names))
+        nid = self.tree.charge(result, cls, attempt=not (looked and result in ("OK", "UNVERIFIED", "ALREADY")))
         self.flush()
         return nid
 
