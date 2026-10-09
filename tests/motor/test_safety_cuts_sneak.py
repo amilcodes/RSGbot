@@ -91,3 +91,14 @@ async def test_a_two_block_step_down_is_walked_without_an_edge_sneak(rig):
     assert res.ok, res
     assert res.data["gait"].get("sneak:edge_seen", 0) == 0, res.data["gait"]
     assert math.isclose(w.player.y, 70.0) and w.player.health == 20
+
+
+async def test_the_nether_keeps_its_unverified_lava_sneak(rig):
+    from rsg.core.units import Dimension
+
+    w = flat_world(seed=31, half=30, dim=Dimension.NETHER, floor="minecraft:netherrack")
+    r = await rig(w, config=MotorConfig(hazard_survey=False))
+    live_view_limited(r)
+    await r.m.aim.look_to(Facing(0.0, 30.0), tol_deg=2.0)
+    res = await r.m.move.walk_to((0.5, 12.5))
+    assert res.data["gait"].get("sneak:lava_unverified", 0) >= 1, res.data["gait"]  # Nether / End gates untouched

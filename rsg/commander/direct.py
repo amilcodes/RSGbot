@@ -630,6 +630,14 @@ class DirectPlanner(CommanderPlanner):
             self._finish("YIELDED", y, (outcome.detail or "")[:200], view)
             return
         ok = st in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) or (it.kind == "prims" and st is OutcomeStatus.UNVERIFIED)
+        if not ok and it.kind == "skill" and st is OutcomeStatus.FAILED and reason == "core.timeout" and plan.expects and plan.step.op not in NO_VERIFY_OPS:
+            # the clock ran out, but the work may be done (live S1: craft_kit timed out at 800 ticks after making the
+            # pickaxe, commander.place at 100 ticks with the table placed): a step whose postconditions hold is a
+            # success, judged by the result, never by the budget (safety cuts 2026-10-09)
+            vs = self._verify_all(plan.expects, view, plan)
+            if vs and all(v.status == "VERIFIED" for v in vs):
+                ok, reason = True, "core.ok"
+                self.line("VERIFY", f"{plan.step.op}: timed out, postconditions hold: {'; '.join(v.short() for v in vs)}"[:300])
         if it.kind == "skill" and ok and self.call_idx + 1 < len(plan.calls):
             self.call_idx += 1
             self._submit()

@@ -594,6 +594,8 @@ async def walk_to(
                 reason = "sneak:caller" if sneak else None
             elif hz.lava_near:
                 reason = "sneak:lava_seen"
+            elif hz.lava_unverified and s.dimension is not Dimension.OVERWORLD and not (moving and pitch is None and hz.lava_unverified_dist is not None and hz.lava_unverified_dist > v_now * lat + glide(v_now) + mc.risk.lava_avoid_margin_blocks):
+                reason = "sneak:lava_unverified"  # the Nether / End rules are unchanged (lava is common there)
             elif hz.edge_seen or _edges_near(mc, pos, now, deep_limit):
                 reason = "sneak:edge_seen"
             elif not s.hazards_known and s.hazard_coverage is None:
@@ -608,10 +610,10 @@ async def walk_to(
             else:
                 reason = None
             if reason is None and sneak is None and hz.lava_unverified and pitch is None and hz.lava_unverified_dist is not None:
-                # no sneak for lava nobody saw (gate.edge.sneak_near_edge: sneak within the margin of real lava or a real
-                # drop deeper than the voluntary-drop limit; safety cuts 2026-10-09: 1954 cycles of "sneak:lava_unverified"
-                # in 24 S1 attempts, the pixel coverage verifying 2-5 % of the frame). The camera looks toward the
-                # unverified columns instead; lava seen there stops the walk (lava_ahead) or sneaks it (lava_seen)
+                # the Overworld: no sneak for lava nobody saw (gate.edge.sneak_near_edge: sneak within the margin of real
+                # lava or a real drop deeper than the voluntary-drop limit; safety cuts 2026-10-09: 1954 cycles of
+                # "sneak:lava_unverified" in 24 S1 attempts, the pixel coverage verifying 2-5 % of the frame). The camera
+                # looks toward the unverified columns instead; lava seen there stops the walk (lava_ahead) or sneaks it
                 lava_pitch = max(cfg.walk_path_survey_pitch_deg, math.degrees(math.atan2(mc.facts.eye_height_for(mc.sneak_held), hz.lava_unverified_dist + 0.5)))
                 want_pitch = min(want_pitch, lava_pitch)
                 track_pitch = None
