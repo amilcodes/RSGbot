@@ -270,3 +270,25 @@ def test_a_turn_is_not_a_block_broken(registry):
     trip = _first_trip(reg, mon, specs, np_spec, views)
     assert mon.steps[plan.uid].last_break_s is None
     assert trip is not None and trip <= 400 + 200 + 40, trip
+
+
+def test_position_guard_counts_blocks_broken_while_tunnelling(registry):
+    """A tunnel through stone moves under 2 b in 8 s but breaks a block every few seconds: that is progress
+    (live FULL_to_nether 2026-10-09, attempt 014042: five tunnels cut by no_progress(8s,2b) while digging)."""
+    from rsg.core.units import BlockPos
+
+    reg, mon, plan, _ = setup(registry, op="tunnel", args="heading=90 n=20", guards=())
+    specs = mon.specs_for(plan)
+    np_spec = next(s for s in specs if s.name == "commander.no_progress")
+    mon.begin_step(plan, _cv(0))
+    stone = [(BlockPos(x, 64, 0), "minecraft:stone") for x in range(1, 40)]
+    # every 3 s (60 ticks): stand and break the stone ahead (the crosshair falls to the next one), then step
+    # 0.5 b: never 2 b in an 8 s window
+    def tunnel_view(t: int):
+        k, ph = divmod(t, 60)
+        return _cv(t, x=0.5 * k + (0.25 if ph >= 40 else 0.0), target=stone[k + (1 if ph >= 20 else 0)])
+
+    views = [tunnel_view(t) for t in range(0, 1600, 20)]
+    assert _first_trip(reg, mon, specs, np_spec, views) is None
+    stuck = [_cv(t, x=0.5 * 26 + 0.25, target=stone[27]) for t in range(1600, 2800, 20)]
+    assert _first_trip(reg, mon, specs, np_spec, stuck) is not None  # nothing broken and no travel: trips

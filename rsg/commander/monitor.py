@@ -509,7 +509,13 @@ class CommanderMonitor:
             return None
         moved = math.hypot(pos[0] - past[1][0], pos[2] - past[1][2])
         tripped = moved < float(a.get("blocks", 2.0))
-        return self._confirm(sw, "no_progress", view, tripped, suspect(_reading(view, "position")), {"moved": round(moved, 2), "window_s": secs})
+        broke = None
+        if tripped and sw.last_break_s is not None:
+            # a block broken in the window is progress for a digging move (tunnel through stone: live FULL
+            # 2026-10-09 attempt 014042, five tunnels cut at under 2 b in 8 s while breaking stone)
+            broke = round(now - sw.last_break_s, 1)
+            tripped = broke >= secs
+        return self._confirm(sw, "no_progress", view, tripped, suspect(_reading(view, "position")), {"moved": round(moved, 2), "window_s": secs, "broke_s_ago": broke})
 
     def p_outside_radius(self, view: Any, a: Mapping[str, Any]) -> bool | None:
         pos = _pos(view)
