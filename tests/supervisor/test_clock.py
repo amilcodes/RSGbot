@@ -16,6 +16,7 @@ from rsg.supervisor.testing import coord, inventory, make_directive, make_superv
 from .test_predicates import KIT
 
 M = TICKS_PER_MINUTE
+PICK = inventory({"minecraft:stone_pickaxe": 1})  # past the early-game hold (ClockConfig.early_game_deadlines)
 
 
 class Sink:
@@ -104,7 +105,7 @@ def test_missing_knowledge_fails_closed():
 
 def test_igt_deadline_fires_once_at_minute_8():
     sup, _bus, sink = make_supervisor()
-    no_iron = inventory({"minecraft:oak_log": 3})
+    no_iron = inventory({"minecraft:oak_log": 3, "minecraft:stone_pickaxe": 1})  # past the early-game hold
     sup.tick(sup_view(8 * M - 20, inventory_snapshot=no_iron))
     assert not of(sink, DeadlineExpired)
     r = sup.tick(sup_view(8 * M, inventory_snapshot=no_iron))
@@ -136,9 +137,10 @@ def test_kit_deadline_forces_a_replan_at_minute_12():
 
 def test_phase_minutes_deadline_switches_the_route():
     sup, _bus, sink = make_supervisor(phase_routes={"overworld_kit": ["overworld.structure_start", "overworld.structureless"]})
-    sup.tick(sup_view(0, inventory_snapshot=inventory({"minecraft:dirt": 1})))
+    kit = inventory({"minecraft:dirt": 1, "minecraft:stone_pickaxe": 1})  # past the early-game hold
+    sup.tick(sup_view(0, inventory_snapshot=kit))
     assert sup.clock.active_routes() == ("overworld.structure_start",)
-    sup.tick(sup_view(2 * M, inventory_snapshot=inventory({"minecraft:dirt": 1})))
+    sup.tick(sup_view(2 * M, inventory_snapshot=kit))
     assert sup.clock.active_routes() == ("overworld.structureless",)
     changes = of(sink, RouteChanged)
     assert changes[-1].old == "overworld.structure_start" and changes[-1].source == "fallback"
@@ -185,7 +187,7 @@ def test_directive_cannot_revive_an_abandoned_route():
 
 def test_dusk_deadline_on_day_time_and_rearms_next_day():
     sup, _bus, sink = make_supervisor()
-    surface = dict(dimension=Dimension.OVERWORLD)
+    surface = dict(dimension=Dimension.OVERWORLD, inventory_snapshot=PICK)
     sup.tick(sup_view(100, day_time=12_522, **surface))
     assert not of(sink, DeadlineExpired)
     r = sup.tick(sup_view(140, day_time=12_523, **surface))
@@ -202,9 +204,9 @@ def test_dusk_deadline_on_day_time_and_rearms_next_day():
 def test_dusk_is_watched_all_night():
     sup, _bus, sink = make_supervisor()
     sealed = {"survival.enclosure": {"walled_in": True, "roofed": True, "wall_thickness_blocks": 2}}
-    sup.tick(sup_view(100, day_time=12_600, dimension=Dimension.OVERWORLD, extras=sealed))
+    sup.tick(sup_view(100, day_time=12_600, dimension=Dimension.OVERWORLD, extras=sealed, inventory_snapshot=PICK))
     assert not of(sink, DeadlineExpired)
-    sup.tick(sup_view(140, day_time=14_000, dimension=Dimension.OVERWORLD))
+    sup.tick(sup_view(140, day_time=14_000, dimension=Dimension.OVERWORLD, inventory_snapshot=PICK))
     assert [e.deadline_id for e in of(sink, DeadlineExpired)] == ["ow.dusk"]
 
 
@@ -257,7 +259,7 @@ def test_adjustments_only_inside_bounds():
 def test_adjusted_threshold_moves_the_timer():
     sup, _bus, sink = make_supervisor()
     sup.clock.adjust("ow.iron_deadline", 6.0, source="test")
-    sup.tick(sup_view(6 * M, inventory_snapshot=inventory({"minecraft:dirt": 1})))
+    sup.tick(sup_view(6 * M, inventory_snapshot=inventory({"minecraft:dirt": 1, "minecraft:stone_pickaxe": 1})))
     exp = [e for e in of(sink, DeadlineExpired) if e.deadline_id == "ow.iron_deadline"]
     assert exp and exp[0].threshold == 6.0
 
@@ -305,7 +307,7 @@ def test_exit_gate_checker_reports_goal_graph():
 
 def test_dusk_refires_the_same_night_after_leaving_the_shelter():
     sup, _bus, sink = make_supervisor()
-    surface = dict(dimension=Dimension.OVERWORLD)
+    surface = dict(dimension=Dimension.OVERWORLD, inventory_snapshot=PICK)
     sealed = {"survival.enclosure": {"walled_in": True, "roofed": True, "wall_thickness_blocks": 2}}
     r = sup.tick(sup_view(100, day_time=12_523, **surface))
     assert [e.deadline_id for e in of(sink, DeadlineExpired)] == ["ow.dusk"]
@@ -323,7 +325,7 @@ def test_dusk_refires_the_same_night_after_leaving_the_shelter():
 
 def test_dusk_does_not_refire_while_still_exposed_inside_the_refire_interval():
     sup, _bus, sink = make_supervisor()
-    surface = dict(dimension=Dimension.OVERWORLD)
+    surface = dict(dimension=Dimension.OVERWORLD, inventory_snapshot=PICK)
     sup.tick(sup_view(100, day_time=12_523, **surface))
     sup.tick(sup_view(140, day_time=12_563, **surface))
     sup.tick(sup_view(1_000, day_time=13_423, **surface))  # never re-armed: still exposed
@@ -383,7 +385,7 @@ def test_exit_gate_fault_never_disables_the_dusk_deadline():
 
     facts = default_facts()
     sup, bus, sink = make_supervisor(exit_gates=Broken(facts))
-    r = sup.tick(sup_view(100, day_time=12_600, dimension=Dimension.OVERWORLD, inventory_snapshot=inventory({"minecraft:dirt": 1})))
+    r = sup.tick(sup_view(100, day_time=12_600, dimension=Dimension.OVERWORLD, inventory_snapshot=inventory({"minecraft:dirt": 1, "minecraft:stone_pickaxe": 1})))
     assert [e.deadline_id for e in of(sink, DeadlineExpired)] == ["ow.dusk"]
     assert any(a.skill == "survival.sleep_or_seal_in" for a in r.actions)
     from rsg.supervisor.events import ExecutiveError
@@ -401,5 +403,5 @@ def test_raising_deadline_condition_takes_its_unknown_branch():
     from rsg.core.predicates import OnUnknown
 
     sup.predicates.register("supervisor.exposed_on_surface", boom, "broken", OnUnknown.TRUE, replace=True)
-    sup.tick(sup_view(100, day_time=12_600))
+    sup.tick(sup_view(100, day_time=12_600, inventory_snapshot=PICK))
     assert [e.deadline_id for e in of(sink, DeadlineExpired)] == ["ow.dusk"]

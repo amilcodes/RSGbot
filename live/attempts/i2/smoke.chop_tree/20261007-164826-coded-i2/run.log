@@ -1,2 +1,0 @@
-2026-10-07 16:48:28,675 WARNING rsg.vision: vision spotter unavailable (vision.enabled is false): skills use their scripted finders
-2026-10-07 16:49:07,701 INFO rsg.skills.overworld: overworld.gather: crosshair scan for ['minecraft:acacia_log', 'minecraft:birch_log', 'minecraft:dark_oak_log', 'minecraft:jungle_log', 'minecraft:oak_log', 'minecraft:spruce_log'] from -663.5,120.0,729.5: found [], canopies []

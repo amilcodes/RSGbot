@@ -39,6 +39,11 @@
   ``supervisor.executive_error``; a deadline is never skipped because the exit gate broke.
 * **Adjustments** are accepted only inside ``DeadlineSpec.bounds`` (fixed deadlines have
   none). There is no API to delete or disable a deadline.
+* **Early-game hold.** A deadline in ``ClockConfig.early_game_deadlines`` (the structure box,
+  the iron deadline, dusk) does not fire while no stone-or-better pickaxe is verified (the
+  inventory, or the ``ow.stone_pickaxe`` milestone): it stays armed, forces nothing (no route
+  switch, no skill) and is reported once as ``supervisor.deadline_not_forced`` (``early_game``).
+  It fires on the first tick after the pickaxe is verified if its condition still holds.
 """
 
 from dataclasses import dataclass, field
@@ -63,8 +68,8 @@ from rsg.gates.signals import EXTRA_ARMOR_WORN, ArmorWorn
 
 from .config import ClockConfig
 from .context import RouteState, SupervisorContext
-from .events import DeadlineAdjusted, DeadlineSatisfied, ExecutiveError, ExitGateStatusChanged, RouteChanged, RunCompleted
-from .readings import extra_payload
+from .events import DeadlineAdjusted, DeadlineNotForced, DeadlineSatisfied, ExecutiveError, ExitGateStatusChanged, RouteChanged, RunCompleted
+from .readings import count_matching, extra_payload
 
 __all__ = [
     "TICKS_PER_MINUTE",
@@ -79,6 +84,7 @@ __all__ = [
 
 TICKS_PER_MINUTE = TICKS_PER_SECOND * 60
 GOLD_BOOTS_MILESTONE = "nether.gold_boots_on"
+STONE_PICKAXE_MILESTONE = "ow.stone_pickaxe"
 
 
 class DeadlineAdjustmentRejected(ValueError):
@@ -103,6 +109,7 @@ class DeadlineTracker:
     fired_tick: int | None = None
     fire_count: int = 0
     false_since_tick: int | None = None
+    held_reported: bool = False  # the early-game hold was reported (once per tracker)
 
 
 class FallbackRequest(BaseModel):
@@ -510,6 +517,29 @@ class MilestoneClock:
             unk = None if d is None else d.default_on_unknown
         return (unk or OnUnknown.FALSE) is OnUnknown.TRUE
 
+    def early_game(self, view: WorldView) -> bool:
+        """True while no stone-or-better pickaxe is verified (unknown inventory counts as not verified)."""
+        if self._reached(STONE_PICKAXE_MILESTONE) or view.milestones.reached(STONE_PICKAXE_MILESTONE):
+            return False
+        return not count_matching(view, self.config.early_game_ends_with)
+
+    def _held(self, t: DeadlineTracker, view: WorldView) -> bool:
+        """The early-game hold: this deadline would fire now but forces nothing yet (it stays armed)."""
+        if t.spec.id not in self.config.early_game_deadlines or not self.early_game(view):
+            return False
+        if not t.held_reported:
+            t.held_reported = True
+            self.bus.publish(
+                DeadlineNotForced(
+                    stamp=view.stamp,
+                    deadline_id=t.spec.id,
+                    fallback_id=t.spec.fallback,
+                    reason="early_game",
+                    detail=f"held until one of {', '.join(i.removeprefix('minecraft:') for i in self.config.early_game_ends_with)} is verified: {t.spec.text}"[:300],
+                )
+            )
+        return True
+
     def _fire(self, t: DeadlineTracker, view: WorldView, tick: int) -> FallbackRequest:
         spec = t.spec
         t.state = DeadlineState.FIRED
@@ -550,7 +580,7 @@ class MilestoneClock:
             if spec.kind is DeadlineKind.CONDITION:
                 cond = self._condition(spec.condition, view)
                 if t.state is DeadlineState.ARMED:
-                    if cond and (t.fired_tick is None or tick - t.fired_tick >= refire):
+                    if cond and (t.fired_tick is None or tick - t.fired_tick >= refire) and not self._held(t, view):
                         out.append(self._fire(t, view, tick))
                 elif not cond:
                     if t.false_since_tick is None:
@@ -574,7 +604,7 @@ class MilestoneClock:
                     continue
                 cond = self._condition(spec.condition, view)
                 if t.state is DeadlineState.ARMED:
-                    if cond and (t.fired_tick is None or tick - t.fired_tick >= refire):
+                    if cond and (t.fired_tick is None or tick - t.fired_tick >= refire) and not self._held(t, view):
                         out.append(self._fire(t, view, tick))
                 elif not cond:
                     # fired earlier tonight: re-arm once the player stayed safe for condition_rearm_s,
@@ -590,7 +620,8 @@ class MilestoneClock:
             if p < thr or t.state is not DeadlineState.ARMED:
                 continue
             if self._condition(spec.condition, view):
-                out.append(self._fire(t, view, tick))
+                if not self._held(t, view):
+                    out.append(self._fire(t, view, tick))
             else:
                 t.state = DeadlineState.SATISFIED
                 self.bus.publish(DeadlineSatisfied(deadline_id=spec.id, phase=spec.phase.value, threshold=thr))

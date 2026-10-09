@@ -17,6 +17,7 @@ from rsg.core.outcome import register_reason_codes
 __all__ = [
     "SUPERVISOR_REASONS",
     "DeadlineAdjusted",
+    "DeadlineNotForced",
     "DeadlineSatisfied",
     "DeathAttributed",
     "DirectivePartDropped",
@@ -86,6 +87,19 @@ class DeadlineSatisfied(Event):
     deadline_id: str
     phase: str
     threshold: float | None
+
+
+class DeadlineNotForced(Event):
+    """A deadline (or stall) fallback that forced nothing: held in the early game (``early_game``: no
+    stone-or-better pickaxe yet, the deadline stays armed) or a fallback skill whose needs do not hold
+    (``infeasible``: reported, never queued). ``ClockConfig.early_game_deadlines`` / ``fallback_needs``."""
+
+    kind: ClassVar[str] = "supervisor.deadline_not_forced"
+    deadline_id: str | None
+    fallback_id: str | None
+    reason: str  # "early_game" | "infeasible"
+    skill: str | None = None
+    detail: str = ""
 
 
 class ForcedActionQueued(Event):

@@ -1805,3 +1805,19 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Evidence:** live S1 2026-10-08 23:14-00:10, instance 1, Direct v2 (Opus 5.5), 4 attempts: every attempt had logs, planks, sticks and a crafting table, and none got a wooden pickaxe. `gate.portal.scaffold_not_wood` refused place / use / look / hotbar with `motor.hazards_unreadable` ("38 columns within reach not seen") 9-14 times per attempt on open plains with no lava anywhere. Columns behind trees or terrain can never be verified, so the gate could not be satisfied.
 - **Decision:** `refuse_flammable_near_lava` still refuses near lava seen within reach (located or not) and when the hazard reading is unusable, everywhere. Columns nobody has looked at refuse only where `lava_gate_strict` holds (the Nether or an unknown dimension). The caller's look-around still runs in the Overworld, so lava right behind the player is found and refuses.
 - **Tests:** `tests/motor/test_hazard_coverage.py::test_unseen_columns_refuse_a_flammable_only_where_strict` (replaces the test that encoded the old rule); motor + gates + safety regressions 397 passed.
+
+## 2026-10-09 00:52 [safety-cuts] Deadlines force nothing in the early game, and never a skill that cannot run
+- **Evidence:** 24 live S1 attempts (2026-10-07..09): `ow.iron_deadline` forced `overworld.staircase_down` 8 times with
+  no pickaxe (25 `overworld.no_tool` failures, 8 loop replans), `ow.structure_box` switched the route 13 times and
+  `ow.dusk` forced `survival.sleep_or_seal_in` twice, all before a stone pickaxe existed.
+- **Decision (supervisor, two explicit rules in `ClockConfig`):** (1) `early_game_deadlines` (structure box, iron,
+  dusk) stay armed and do not fire while no stone-or-better pickaxe is verified (inventory or the `ow.stone_pickaxe`
+  milestone; an unknown inventory does not count): no route switch, no forced skill, one
+  `supervisor.deadline_not_forced` (`early_game`) per deadline. They fire on the first tick after the pickaxe if their
+  condition still holds. This is S1 / S1b and the same stretch of a full run (S1b starts with a stone pickaxe).
+  (2) `fallback_needs` (staircase needs a pickaxe): a deadline or stall fallback skill whose needs fail is reported
+  (`deadline_not_forced`, `infeasible`), never queued. Advisory control already never forces fallbacks; guarded control
+  forces one only when it can run. `()` / `{}` restore the old behaviour.
+- **Not changed:** the kit deadline (a replan), route budgets and all other phases' deadlines; the phase table (core).
+- **Tests:** `tests/supervisor/test_safety_cuts_deadlines.py` (7, fail on main); clock / sim-acceptance / directive
+  tests that encoded firing with no pickaxe now give the player a stone pickaxe (their post-early-game meaning).

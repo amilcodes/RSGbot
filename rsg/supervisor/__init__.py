@@ -47,6 +47,7 @@ from .directives import DirectiveGate, DirectiveVerdict
 from .events import (
     SUPERVISOR_REASONS,
     DeadlineAdjusted,
+    DeadlineNotForced,
     DeadlineSatisfied,
     DeathAttributed,
     DirectivePartDropped,
@@ -92,6 +93,7 @@ __all__ = [
     "ClockReport",
     "DeadlineAdjusted",
     "DeadlineAdjustmentRejected",
+    "DeadlineNotForced",
     "DeadlineSatisfied",
     "DeadlineState",
     "DeathAttributed",

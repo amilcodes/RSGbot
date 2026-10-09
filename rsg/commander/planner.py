@@ -458,7 +458,7 @@ class CommanderPlanner:
     def _on_fallback_event(self, ev: Event) -> None:
         try:
             fid = str(getattr(ev, "fallback_id", ""))
-            self.advise(Advisory("supervisor.clock", f"fallback:{fid}", "warn", f"{fid}: {str(getattr(ev, 'reason', ''))[:220]}", why="a milestone deadline of the phase table expired (in guarded control its fallback is forced)", options=("its skill is offered as an option; take it, or keep your plan if it is on pace",)))
+            self.advise(Advisory("supervisor.clock", f"fallback:{fid}", "warn", f"{fid}: {str(getattr(ev, 'reason', ''))[:220]}", why="a milestone deadline of the phase table expired (in guarded control its skill is forced only when it can run)", options=("its skill is offered as an option; take it, or keep your plan if it is on pace",)))
         except Exception:  # noqa: BLE001 - an event handler never breaks the bus
             log.exception("advisory fallback handler failed")
 

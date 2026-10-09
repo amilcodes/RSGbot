@@ -24,8 +24,12 @@ from rsg.core.knowledge import PhaseId
 from .sentinel.config import SentinelConfig
 
 __all__ = [
+    "DEFAULT_FALLBACK_NEEDS",
     "DEFAULT_MOVEMENT_SKILL_GLOBS",
     "DEFAULT_STALL_FALLBACKS",
+    "EARLY_GAME_DEADLINES",
+    "PICKAXES",
+    "STONE_OR_BETTER_PICKAXES",
     "AlarmConfig",
     "ClockConfig",
     "DeathConfig",
@@ -67,6 +71,25 @@ DEFAULT_MOVEMENT_SKILL_GLOBS: tuple[str, ...] = (
 )
 """Skills whose run should displace the player (the position-variance loop check applies)."""
 
+STONE_OR_BETTER_PICKAXES: tuple[str, ...] = (
+    "minecraft:stone_pickaxe",
+    "minecraft:iron_pickaxe",
+    "minecraft:diamond_pickaxe",
+    "minecraft:netherite_pickaxe",
+)
+PICKAXES: tuple[str, ...] = ("minecraft:wooden_pickaxe", "minecraft:golden_pickaxe", *STONE_OR_BETTER_PICKAXES)
+
+EARLY_GAME_DEADLINES: tuple[str, ...] = ("ow.structure_box", "ow.iron_deadline", "ow.dusk")
+"""Deadlines that force nothing in the early game (S1 / S1b, and the same stretch of a full run): while no
+stone-or-better pickaxe is verified (inventory or the ``ow.stone_pickaxe`` milestone) they stay armed and do not
+fire, so no route switch, staircase or seal-in is pushed over the model's choice (safety cuts 2026-10-09: 8 forced
+``staircase_down`` with no pickaxe, 13 structure-box route switches and 2 dusk seal-ins in 24 S1 attempts)."""
+
+DEFAULT_FALLBACK_NEEDS: dict[str, tuple[str, ...]] = {"overworld.staircase_down": PICKAXES}
+"""Fallback skill -> items (any one) the verified inventory must hold before the supervisor forces it. A fallback
+whose skill is missing them is reported (``supervisor.deadline_not_forced``), never queued: the staircase without a
+pickaxe ended ``overworld.no_tool`` every time (25 of 25 in the S1 evidence)."""
+
 
 class _Cfg(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -78,6 +101,11 @@ class ClockConfig(_Cfg):
     condition_refire_min_s: float = Field(30.0, ge=0.0)  # and never fires again sooner than this after the last fire
     max_phase_advances_per_tick: int = Field(9, ge=1)  # several gates may hold at once (mid-run start)
     following_eyes: bool = False  # exit gates use min_if_following_eyes (16 pearls, 8 rods)
+    # early game: these deadlines stay armed (never fire) until one of `early_game_ends_with` is verified; () = off
+    early_game_deadlines: tuple[str, ...] = EARLY_GAME_DEADLINES
+    early_game_ends_with: tuple[str, ...] = STONE_OR_BETTER_PICKAXES
+    # a deadline / stall fallback skill is forced only when its needs hold (else reported, not queued); {} = off
+    fallback_needs: dict[str, tuple[str, ...]] = Field(default_factory=lambda: dict(DEFAULT_FALLBACK_NEEDS))
 
 
 class StallConfig(_Cfg):
