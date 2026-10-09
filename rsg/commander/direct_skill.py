@@ -25,7 +25,13 @@ or a KNOWN drop deeper than ``drop_limit`` blocks, is refused before the keys go
 re-checked every chunk (the corridor covers the next chunk at the fastest speed the keys allow
 plus a stopping margin); any health loss (against the previous reading, so regeneration cannot
 mask a hit) releases every key and ends the call (``direct.damaged``), checked between chunks and
-after every primitive; ``drop`` is refused unless the held slot is read and not irreplaceable.
+after every primitive, unless the call was decided while the player was already being hurt
+(``damage_stop`` False: burning, standing in lava; the call is the response, and stopping it at the
+next hit made every remedy impossible: live S2 v5 114939, "hotbar 2; look dpitch=65; use" to pour
+water at the feet ended after the look, health 7 -> 3, then death); the health it lost is then
+reported in the outcome; ``drop`` is refused unless the held slot is read and not irreplaceable.
+A ``mine_target`` whose break let lava out (the motor seals the opening again) says so in the
+outcome detail.
 Unverified columns do NOT block a move (that over-caution is what made walk_to sneak at 1.3 b/s).
 
 Exactness: timed primitives count the game clock's ticks, not the requested chunk sizes, so the
@@ -108,6 +114,8 @@ class PrimsParams(BaseModel):
     hazard_gate: bool = True
     drop_limit: int = Field(3, ge=1, le=10)
     chunk_ticks: int = Field(5, ge=1, le=20)
+    damage_stop: bool = True
+    """A health loss ends the call (``direct.damaged``). False: decided while already being hurt (see the module doc)."""
 
 
 def heading_of(facing_yaw: float, keys: tuple[str, ...]) -> float | None:
@@ -145,14 +153,18 @@ def corridor_length(keys: tuple[str, ...], ticks: int) -> float:
     return speed * ticks / 20.0 + STOP_MARGIN_BLOCKS
 
 
-async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, float | None], during: str) -> Outcome | None:
-    """``direct.damaged`` (keys released) when health fell below the previous reading; else note the reading."""
+async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: str, *, stop: bool = True) -> Outcome | None:
+    """``direct.damaged`` (keys released) when health fell below the previous reading; else note the reading. With
+    ``stop`` False the loss is only counted (``hp["lost"]``) and the call goes on."""
     h = s.health
     if h is None:
         return None
     ref = hp.get("ref")
     hp["ref"] = h
     if ref is not None and h < ref - 0.25:
+        if not stop:
+            hp["lost"] = (hp.get("lost") or 0.0) + (ref - h)
+            return None
         await mc.release()
         return Outcome.failed(ctx.call, "direct.damaged", f"health {ref:g} -> {h:g} during {during}")
     return None
@@ -216,14 +228,15 @@ class DirectPrims:
         p = PrimsParams(**ctx.call.params)
         mc = MotorContext(ctx)
         done: list[str] = []
+        notes: list[str] = []
         try:
             s0 = await mc.snap_motor()
-            hp: dict[str, float | None] = {"ref": s0.health}
+            hp: dict[str, Any] = {"ref": s0.health, "notes": notes, "start": s0.health}
             for a in p.actions:
                 try:
                     out = await self._one(ctx, mc, a, p, hp)
                     if out is None and a.do not in TIMED:  # timed primitives check between chunks
-                        out = await hurt(ctx, mc, await mc.snap_motor(), hp, a.do)
+                        out = await hurt(ctx, mc, await mc.snap_motor(), hp, a.do, stop=p.damage_stop)
                 except MotorAbort as abort:
                     r = abort.result
                     if r.reason in ("core.cancelled", "core.aborted", "core.preempted"):
@@ -245,13 +258,16 @@ class DirectPrims:
         s = await mc.snap_motor()
         ev = s.f3_evidence(f"ran {', '.join(done)}") or s.hud_evidence(f"ran {', '.join(done)}")
         warn = mc.warnings_text()  # MotorConfig.safety "minimal": refusals that went ahead as warnings
+        if hp.get("lost"):
+            notes.append(f"health {hp['start']:g} -> {s.health if s.health is not None else hp['ref']:g} during the call (already being hurt when it was decided: not stopped)")
+        extra = "; ".join([x for x in (warn, *notes) if x])
         if ev is None:
-            return Outcome.unverified(ctx.call, ((f"{warn}; " if warn else "") + f"ran {', '.join(done)}; no F3 / HUD reading after")[:400])
+            return Outcome.unverified(ctx.call, ((f"{extra}; " if extra else "") + f"ran {', '.join(done)}; no F3 / HUD reading after")[:400])
         out = Outcome.succeeded(ctx.call, [ev])
-        return out.model_copy(update={"detail": warn[:400]}) if warn else out
+        return out.model_copy(update={"detail": extra[:400]}) if extra else out
 
     # -- one primitive (None: done; an Outcome: stop the call with it) ----------------------------------------------
-    async def _one(self, ctx: SkillContext, mc: Any, a: PrimAction, p: PrimsParams, hp: dict[str, float | None]) -> Outcome | None:
+    async def _one(self, ctx: SkillContext, mc: Any, a: PrimAction, p: PrimsParams, hp: dict[str, Any]) -> Outcome | None:
         body = ctx.body
         if a.do in ("look", "look_abs"):
             s = await mc.snap_motor()
@@ -290,7 +306,7 @@ class DirectPrims:
                     if stop is not None:
                         return stop
                     s = await mc.snap_motor()
-                    out = await hurt(ctx, mc, s, hp, a.do)
+                    out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop)
                     if out is not None:
                         return out
                     if a.do == "move" and p.hazard_gate and held < want:
@@ -310,7 +326,11 @@ class DirectPrims:
                 if bid not in set(item_members(a.expect)):
                     return Outcome.failed(ctx.call, "direct.target_mismatch", f"targeting {bid}, expected {a.expect}")
             out = await delegate(ctx, self.registry, "motor.break_block", {"x": tb.x, "y": tb.y, "z": tb.z, "expect_id": bid})
-            return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else out
+            if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                if "lava" in (out.detail or "") and isinstance(hp.get("notes"), list):
+                    hp["notes"].append(f"mine_target: {out.detail}")  # the break let lava out (sealed or not): the model must know
+                return None
+            return out
         if a.do == "use":
             out = await delegate(ctx, self.registry, "motor.use_item", {"hold_ticks": int(a.ticks or 1)})
             return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL, OutcomeStatus.UNVERIFIED) else out

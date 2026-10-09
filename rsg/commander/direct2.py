@@ -825,7 +825,7 @@ class Direct2Planner(DirectPlanner):
         after = self._state(view)
         eff = self.effects(before, after) if before else "no reading"
         # a skill's OK detail is what it did, with its numbers ("frame cast: 10 obsidian ...", "portal lit at (x, y, z)")
-        show = bool(detail) and (result != "OK" or it.kind in ("v2", "skill") or "safety warnings" in detail)
+        show = bool(detail) and (result != "OK" or it.kind in ("v2", "skill") or "safety warnings" in detail or "lava" in detail)
         if it.receipt is not None and "coded_results" in self.study:
             self.effects_buf.append(f"{it.label[:140]} -> {self._result_text(it, result, reason, detail, 220)} | {eff}")  # R1
         else:
