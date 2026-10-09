@@ -1,11 +1,13 @@
 """StepCompiler against the real skill registry: every op compiles, guards, feasibility ([R2], [R8])."""
 
+import math
+
 import pytest
 
 from rsg.commander.compile import FrameGeometry, StepCompiler
 from rsg.commander.dsl import OPS, Step, parse_args, parse_guard
 from rsg.commander.macros import install_commander_skills
-from rsg.commander.memory import CommanderMemory, fingerprint
+from rsg.commander.memory import CommanderMemory, escalated_budget, fingerprint
 from rsg.core.predicates import default_registry
 from rsg.core.units import Dimension, Facing, Vec3
 from rsg.gates.testing import inventory
@@ -161,6 +163,33 @@ def test_a_larger_budget_after_a_timeout_is_a_different_attempt(registry):
     for _ in range(2):
         mem2.note_failure(p20.failure_key("budget"), "budget step budget spent before call 2/2", fp, 10.0, budget_ticks=p20.budget_ticks)
     assert _avoid(c2, _gather(c2, v, 20), v) and not _avoid(c2, _gather(c2, v, 60), v)
+
+
+def test_budget_escalation_unlocks_one_retry_per_key(registry):
+    """Review 2026-10-08 [early-fixes]: the smallest passing escalation each time (1.5x, within gather's 300 s cap)
+    allowed 8 attempts / 663 s IGT of the same gather at the same target, and the outer anti-loop (the coded takeover,
+    the supervisor's loop cool-down) is advisory-only in advisory control. Now two budget failures plus one real retry
+    with more budget, then refused until the state changes."""
+    mem = CommanderMemory()
+    c = compiler(registry, mem)
+    v = view()
+    fp = fingerprint(v)
+    ran: list[int] = []
+    budget_s = 20
+    for _ in range(12):
+        plan = _gather(c, v, budget_s)
+        if _avoid(c, plan, v):  # refused: the model asks again with the smallest larger budget that passes
+            budget_s = math.ceil(escalated_budget(mem.failures[plan.failure_key("timeout")].budget_ticks) / 20)
+            if budget_s > 300 or _avoid(c, _gather(c, v, budget_s), v):
+                break
+            continue
+        ran.append(budget_s)
+        mem.note_failure(plan.failure_key("timeout"), "core.timeout", fp, float(len(ran)), budget_ticks=plan.budget_ticks)
+    assert ran == [20, 20, 30]
+    refused = _avoid(c, _gather(c, v, 300), v)
+    assert refused and "a retry with more budget failed too" in refused[0] and "retry with budget_s" not in refused[0]
+    # a state change still opens the key (the old rule)
+    assert not _avoid(c, _gather(c, v, 20), view(inventory_snapshot=inventory({"minecraft:iron_pickaxe": 1})))
 
 
 def test_budget_escalation_keeps_the_anti_loop_protection(registry):

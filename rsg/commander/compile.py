@@ -26,7 +26,7 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 from rsg.core.version import TICKS_PER_SECOND
 
 from .dsl import OPS, DslError, Expect, Guard, OpSpec, Step, TargetRef, format_args, item_members, parse_guard
-from .memory import BUDGET_CLASSES, CommanderMemory, FailureKey, escalated_budget, fingerprint
+from .memory import BUDGET_CLASSES, CommanderMemory, FailureKey, budget_retry_left, escalated_budget, fingerprint
 
 MOTOR_LIKE = ("motor.", "reflex.")
 DEFAULT_LEG_BLOCKS = 8.0
@@ -664,6 +664,8 @@ def _budget_hint(plan: StepPlan, key: FailureKey, e: Any) -> str:
     cap_s = spec.budget[1] if spec is not None else None
     if cap_s is not None and need_s > cap_s:
         return f" (it already had {e.budget_ticks / TICKS_PER_SECOND:g}s; {plan.step.op}'s maximum is {cap_s:g}s)"
+    if not budget_retry_left(key, e):  # one escalation per key (BUDGET_RETRIES): no budget_s offer after it failed
+        return f" (a retry with more budget failed too: {e.budget_ticks / TICKS_PER_SECOND:g}s)"
     return f", or retry with budget_s >= {math.ceil(need_s):g} (it ran out at {e.budget_ticks / TICKS_PER_SECOND:g}s)"
 
 
