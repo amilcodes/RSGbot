@@ -423,3 +423,26 @@ async def test_a_fast_snapshot_uses_its_hazard_source_pose_and_folds_it_once(rig
     # the columns verified are the ones in FRONT of the full read's view (+z), none behind it
     pos = s_full.position
     assert all(z >= math.floor(pos.z) - 1 for (_, _, z) in keys)
+
+
+async def test_the_flammable_look_around_returns_to_the_aim(rig):
+    """The lava survey before using / placing a flammable block turns the camera; the use must still act where
+    the caller aimed (live FULL 2026-10-09: "the facing jumped during use" and the crafting table went
+    elsewhere). Minimal safety skips the survey altogether."""
+    from rsg.motor.context import F3, MotorConfig
+    from rsg.motor.geometry import angular_error
+    from rsg.motor.primitives.blocks import HAZARDS, check_flammable_place
+
+    for safety, surveyed in (("standard", True), ("minimal", False)):
+        w = flat_world(seed=21)
+        give(w, ("minecraft:crafting_table", 1))
+        r = await rig(w, config=MotorConfig(safety=safety))
+        view_limited(r)
+        aim = Facing(37.0, 41.0)
+        await r.m.aim.look_to(aim, tol_deg=0.5)
+        turns_before = len(getattr(r.h, "look_log", []) or [])
+        snap = await r.mc.snap(F3, HAZARDS)
+        out = await check_flammable_place(r.mc, snap, "minecraft:crafting_table")
+        assert out.facing is not None and max(map(abs, angular_error(out.facing, aim))) <= 0.6, (safety, out.facing)
+        if not surveyed:
+            assert len(getattr(r.h, "look_log", []) or []) == turns_before

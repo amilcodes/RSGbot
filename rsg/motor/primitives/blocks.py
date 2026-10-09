@@ -45,7 +45,7 @@ from rsg.core.units import BlockPos, Dimension, Facing, Vec3
 
 from ..context import F3, MotorAbort, MotorContext, fail
 from ..hazards import cell_in_view, lava_check, survey_lava
-from ..geometry import BlockFace, Face, aim_candidates, block_box, body_cells, distance_to_block, facing_toward, hit_face, overhead_cells, ray_box, underfoot_cells, visible_faces
+from ..geometry import angular_error, BlockFace, Face, aim_candidates, block_box, body_cells, distance_to_block, facing_toward, hit_face, overhead_cells, ray_box, underfoot_cells, visible_faces
 from ..result import MotorResult
 from ..sense import Snapshot, keep
 from .aim import look_at_point, look_to
@@ -438,8 +438,17 @@ async def check_flammable_place(mc: MotorContext, snap: Snapshot, item: str, *, 
     columns within reach that no recent view covered. Returns the latest snapshot."""
     feet = _require_feet(snap)
     chk = lava_check(mc, snap, feet, mc.facts.block_reach)
-    if chk.readable and not chk.complete and chk.unverified and not chk.lava and not chk.lava_unlocated:
+    minimal = getattr(mc.config, "safety", "standard") == "minimal"
+    if not minimal and chk.readable and not chk.complete and chk.unverified and not chk.lava and not chk.lava_unlocated:
+        aimed = snap.facing
         snap = await survey_lava(mc, snap, feet, mc.facts.block_reach, stepping=stepping)
+        if aimed is not None and snap.facing is not None and max(map(abs, angular_error(snap.facing, aimed))) > 0.5:
+            # the survey turned the camera; the caller's use / place acts where it aimed (live FULL 2026-10-09
+            # attempt 014042: "the facing jumped during use" and the crafting table went elsewhere)
+            from .aim import look_to
+
+            await look_to(mc, aimed, tol_deg=0.5, stepping=False, enderman_check=False)
+            snap = await mc.snap(F3, HAZARDS)
     refuse_flammable_near_lava(mc, snap, item)
     return snap
 
