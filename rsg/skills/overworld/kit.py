@@ -41,6 +41,7 @@ from rsg.skills.survival.items import ItemKey
 from .base import FieldRun, FieldSkill, field_spec
 from .common import approach, best_tool, break_block, can_target, count_of, look_for_block, reach_cell, reach_trunk
 from .events import KitCrafted
+from .wear import STAIRCASE_STEP_COST, wear_stop
 
 OVERWORLD_PHASE = "overworld_kit"
 CRAFTING_TABLE = "minecraft:crafting_table"
@@ -392,8 +393,12 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
     column: list[BlockPos] = req.state.setdefault("gather.column", []) if req is not None else []  # the rest of a trunk above a log just broken: probed before any new scan
     resumed_scan = [BlockPos(*c) for c in req.scan_cells()] if req is not None and req.resumed else []
     stop: str | None = None
+    run.wear_stop = None  # the pickaxe wear floor (:mod:`.wear`) stops this loop with TOOL_WORN
     for _ in range(run.ocfg.mine_max_blocks_per_call if pol is None else 4 * run.ocfg.mine_max_blocks_per_call):
         if got >= n:
+            break
+        if run.wear_stop:
+            stop = "TOOL_WORN"
             break
         if pol is not None:
             stop = pol.stop(got, now_s=run.now_tick() / 20.0)
@@ -424,6 +429,9 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
                 dug = await dig_for_stone(run, item, n - got, tool_needed, counted)
                 got = await count_items(run, counted) - start
                 _gained(run, item, got)
+                if run.wear_stop:
+                    stop = "TOOL_WORN"  # never an explore leg after it: walking a leg clears blocks with the same pickaxe
+                    break
                 if dug and got < n:
                     continue
                 if got < n and legs < run.ocfg.explore_legs:
@@ -468,6 +476,9 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
             cell, bid = await trunk_base(run, cell, bid, blocks)
         if drops is not None:
             await drops.resolve_all()  # R5: never break while a drop is pending (this loop resolves each one at once)
+        if await wear_stop(run, tool_needed, item):
+            stop = "TOOL_WORN"
+            break
         r = await break_block(run, cell, bid)
         if not r.ok and r.reason in ("motor.refused_overhead", "motor.refused_underfoot") and await step_off(run, cell):
             # standing in the trunk's column (the drop pickup walks there): step aside and retry
@@ -765,6 +776,8 @@ async def dig_for_stone(run: FieldRun, item: str, need: int, tool: str | None, c
     rechecks = 0
     while dug < run.ocfg.stone_dig_max_steps:
         here_y = feet_block(feet).y
+        if await wear_stop(run, tool, item, cost=STAIRCASE_STEP_COST):
+            break  # the only pickaxe is at its wear floor (:mod:`.wear`); gather_item ends with TOOL_WORN
         r = await run.m.move.staircase_down(here_y - 1, h, tool=tool, max_steps=1)
         run.keep(r)
         staircase_receipt(run, r, here_y)
@@ -943,6 +956,9 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
     run.publish(KitCrafted(skill=run.name, made=made, missing=missing))
     run.data.update({"made": made, "missing": missing})
     if missing:
+        worn = getattr(run, "wear_stop", None)
+        if worn:  # a gather of the kit stopped at the pickaxe wear floor (:mod:`.wear`): say so, not just "missing"
+            raise SkillFailure("overworld.tool_worn", f"missing {missing}; {worn}", partial=bool(made) and bool(run.evidence))
         raise SkillFailure("overworld.kit_incomplete", f"missing {missing}", partial=bool(made) and bool(run.evidence))
     return run.succeeded(f"kit complete (made {made})")
 
@@ -970,6 +986,9 @@ async def _gather(run: FieldRun, p: GatherParams) -> Outcome:
     got = await gather_item(run, p.item, p.count, req=req, at=BlockPos(*p.at) if p.at is not None else None)
     run.data.update({"item": p.item, "gained": got})
     _exit_code(run, p.item, p.count, got)
+    worn = getattr(run, "wear_stop", None)
+    if worn and got < p.count:
+        raise SkillFailure("overworld.tool_worn", f"{got} of {p.count} {p.item}; {worn}", partial=got > 0 and bool(run.evidence))
     if got <= 0:
         raise SkillFailure("overworld.no_source", f"no {p.item} gathered", partial=bool(run.evidence))
     if got < p.count:

@@ -166,6 +166,11 @@ class OverworldConfig(BaseModel):
     ore_scan_pitches: tuple[float, ...] = (0.0, 35.0, -25.0)
     ore_reach_margin_blocks: float = Field(0.2, ge=0.0)
     mine_max_blocks_per_call: int = Field(24, ge=1)
+    pickaxe_floor_uses: int = Field(8, ge=0, le=64)
+    """The only pickaxe held is never mined below this many uses left (fact ``tool.durability`` minus its damage)
+    unless a replacement pickaxe can be crafted from what is held plus the block being mined
+    (:mod:`rsg.skills.overworld.wear`). 8 keeps enough for the 3 cobblestone of a stone pickaxe, with margin, once
+    the sticks are found. 0 turns the floor off."""
 
     # -- crafting -------------------------------------------------------------------------------------------------
     craft_max_steps: int = Field(40, ge=1)

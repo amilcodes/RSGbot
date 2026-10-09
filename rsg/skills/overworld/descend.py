@@ -31,9 +31,11 @@ from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 from .base import FieldRun, FieldSkill, field_spec
 from .common import best_tool, break_block, collect, count_of, look_for_block
 from .events import DescentDone
+from .wear import STAIRCASE_STEP_COST, STRIP_BLOCK_COST, wear_steps
 from .kit import staircase_receipt
 
 FALLBACK_ID = "ow.staircase_y40_50"
+COBBLESTONE = "minecraft:cobblestone"  # what the stone of the staircase and the trench drops
 
 
 def ore_drops(run: FieldRun) -> dict[str, str]:
@@ -160,7 +162,11 @@ async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
     turn_log: list[dict[str, Any]] = []
     here_y = start_y
     while here_y > target:
-        r = await run.m.move.staircase_down(target, heading, tool=pick, max_steps=min(16, here_y - target))
+        # the only pickaxe is never dug below its wear floor without a replacement path (:mod:`.wear`)
+        steps, worn = await wear_steps(run, pick, COBBLESTONE, min(16, here_y - target), step_cost=STAIRCASE_STEP_COST)
+        if worn:
+            raise SkillFailure("overworld.tool_worn", f"stopped at y {here_y}: {worn}", partial=bool(run.evidence), data={"feet_y": here_y, "ores": dict(ores)})
+        r = await run.m.move.staircase_down(target, heading, tool=pick, max_steps=steps)
         run.keep(r)
         staircase_receipt(run, r, here_y)
         s, feet = await run.feet()
@@ -187,7 +193,9 @@ async def _staircase_down(run: FieldRun, p: StaircaseParams) -> Outcome:
     if reached and p.strip_mine and not p.cave_lava and run.ocfg.strip_mine_blocks > 0:
         left = run.ocfg.strip_mine_blocks
         while left > 0:
-            n = min(6, left)
+            n, worn = await wear_steps(run, pick, COBBLESTONE, min(6, left), step_cost=STRIP_BLOCK_COST)
+            if worn:
+                break  # the wear floor (:mod:`.wear`) ends the strip mine; the descent itself reached the band
             r = await run.m.move.tunnel(heading, n, tool=pick)
             run.keep(r)
             if run.receipt is not None:

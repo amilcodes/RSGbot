@@ -633,3 +633,23 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   later walk away from it leaves it behind for good.
 - **`broken.staircase` counts every block the staircase broke**, dirt included, and one broken just before a
   hazard stop; it is not a stone count (`gained.cobblestone` is).
+
+## 2026-10-08 21:49 [early-fixes] FIX-3 leftovers (coded fallback, pickaxe wear)
+- **Live has no tool damage reading, so the pickaxe floor is inert live.** The pixel HUD reader detects the
+  durability bar (`rsg/perception/hud/slots.py`, `Durability.remaining`) but `SlotReading.of` drops it, so
+  `ItemStack.damage` is always None live; the sim fills it. Exit (perception owner): pass the bar through as damage
+  (remaining fraction x fact `tool.durability`, about 1/13 resolution: 4-5 uses on a wooden pickaxe, under the floor
+  of 8). A wear ledger counted by the skills was rejected: Direct's primitives break blocks outside the skills, so
+  it is wrong both ways and a false stop cannot be overridden.
+- **Unguarded wear.** Walking (an explore leg, `approach`) clears blocks with whatever tool the motor picks, ore mined
+  by `mine_ores_in_view` (at most 6 a call) and Direct v2's own `mine_at` primitives are not checked against the
+  floor. The model sees `tool_worn` only from the gather / staircase / kit skills.
+- **The covering goal is the directive's.** Without a fresh directive (coded_rest after the planner stopped
+  submitting, a stale epoch) the bound falls back to the next tool of the ladder, and past the stone pickaxe a kit
+  call stays the exit-gate kit (budget capped). The legacy LLM picker's coded fallback (`rsg/arbiter/llm_arbiter.py`)
+  does not use `decide_covering`.
+- **A no-effect takeover re-runs the model's own action.** Direct's "N decisions changed nothing" takeover hands the
+  coded scheduler a directive whose objective is the last action, so it re-issues it (the flags-off golden: a
+  `direct.prims wait_ticks` takeover). Now reported to the model; whether that takeover should pick something else
+  is a separate decision.
+- **`cover_margin` 2, `cover_max_tick_budget` 2400 and `pickaxe_floor_uses` 8 are judgements**, not measured live.

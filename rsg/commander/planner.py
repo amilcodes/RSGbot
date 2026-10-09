@@ -69,6 +69,24 @@ class Trigger:
         return f"{self.kind}" + (f"{{{self.detail}}}" if self.detail else "")
 
 
+def format_args_short(params: dict[str, Any], width: int = 120) -> str:
+    """``k=v`` text of a skill call's params (item ids without the namespace; None values left out; a list of actions
+    as their ``do`` names), at most ``width`` characters."""
+    out = []
+    for k, v in params.items():
+        if v is None:
+            continue
+        if isinstance(v, dict):
+            v = ",".join(f"{str(i).split(':', 1)[-1]}:{n}" for i, n in v.items())
+        elif isinstance(v, (list, tuple)):
+            v = "+".join(str(x.get("do", "?")) for x in v) if v and all(isinstance(x, dict) for x in v) else ",".join(map(str, v))
+        elif isinstance(v, str):
+            v = v.split(":", 1)[-1] if v.startswith("minecraft:") else v
+        out.append(f"{k}={v}")
+    text = " ".join(out)
+    return text if len(text) <= width else text[: width - 3] + "..."
+
+
 @dataclass
 class Ticket:
     """What the arbiter issues now."""
@@ -187,6 +205,7 @@ class CommanderPlanner:
         self.consecutive_failures = 0
         self.infra: str | None = None
         self.fallback: str | None = None
+        self.coded_calls: dict[str, dict[str, Any]] = {}  # call_id -> what a coded pick in the model's place ran (reported with its result)
         self.suspended_at: tuple[float, float, float, float | None, str | None] | None = None
         self.firsts: dict[str, bool] = {}
         self.progress_mark: tuple[Any, ...] | None = None
@@ -395,6 +414,63 @@ class CommanderPlanner:
             self.line("FALLBACK", f"coded takes {self.coded_left} decisions: {why}")
             return
         self.advise(Advisory(source, key or f"{source}:{why[:40]}", "warn", why, why="in guarded control the coded scheduler would take over here", options=("change the approach: another target, tool, place or skill", "do not repeat the same call unchanged")))
+
+    # -- coded picks in the model's place: reported with their result (2026-10-08 [early-fixes] FIX-3) ----------------
+    def note_coded_issued(self, call: Any, want: str, rationale: str, view: Any) -> None:
+        """The arbiter issued ``call`` from the coded scheduler in the model's place (``want``: why)."""
+        self.coded_calls[call.call_id] = {"skill": call.skill, "params": dict(call.params), "why": want, "rationale": rationale, "before": self._coded_state(view)}
+        for k in list(self.coded_calls)[:-8]:
+            del self.coded_calls[k]
+
+    def note_coded_outcome(self, outcome: Outcome, view: Any) -> None:
+        """A coded pick's outcome: one line the model reads in its next packet (pre-existing gap: in guarded control the
+        model never heard what the coded scheduler ran for it, e.g. a 500 s exit-gate kit that wore out the pickaxe)."""
+        rec = self.coded_calls.pop(outcome.call_id, None)
+        if rec is None:
+            return
+        args = format_args_short(rec["params"])
+        res = outcome.status.name + (f" ({outcome.reason})" if outcome.reason and outcome.reason != "core.ok" else "")
+        detail = str(getattr(outcome, "detail", "") or "")
+        eff = self._coded_effects(rec["before"], self._coded_state(view))
+        why = str(rec["why"]).split(":", 1)[0]
+        line = f"CODED in your place ({why}): {rec['skill']} {args} -> {res}" + (f" [{quote(detail, 160)}]" if detail and outcome.status is not OutcomeStatus.SUCCEEDED else "") + f" | {eff}"
+        bound = rec["rationale"].split("covering for the model", 1)
+        if len(bound) == 2 and ":" in bound[1]:
+            line += f" | bounded: {bound[1].split(':', 1)[1].strip()[:160]}"
+        self.stats["coded_reports"] = self.stats.get("coded_reports", 0) + 1
+        self.line("CODED", line[:600])
+        self._report_coded(line[:500], rec, outcome, view)
+
+    def _report_coded(self, line: str, rec: dict[str, Any], outcome: Outcome, view: Any) -> None:
+        """Commander: a step record in the MEMORY block's step log (the Direct policies override)."""
+        st = rec["before"]
+        used = max(0.0, igt_s(view) - float(st.get("igt", igt_s(view))))
+        self.memory.log_step(StepRecord(self.program_no, self.idx, "CODED", f"{rec['skill']} {format_args_short(rec['params'])}"[:80], outcome.status.name, outcome.reason[:60] if outcome.reason != "core.ok" else "", used, "", line.split(" | ", 1)[-1][:200]))
+
+    def _coded_state(self, view: Any) -> dict[str, Any]:
+        """IGT and held counts (the verified inventory, else the hotbar) for a coded call's effects."""
+        st: dict[str, Any] = {"igt": igt_s(view)}
+        inv: dict[str, int] = {}
+        try:
+            if view.inventory.known:
+                for (item, _v), n in view.inventory.counts().items():
+                    inv[item] = inv.get(item, 0) + n
+            else:
+                hud = view.hud.value_or_none() if view.hud.known else None
+                for s in getattr(hud, "hotbar", ()) or ():
+                    if s.stack is not None:
+                        inv[s.stack.item] = inv.get(s.stack.item, 0) + s.stack.count
+        except Exception:  # noqa: BLE001 - a report must never break the cycle
+            pass
+        st["inv"] = inv
+        return st
+
+    @staticmethod
+    def _coded_effects(a: dict[str, Any], b: dict[str, Any]) -> str:
+        ia, ib = a.get("inv") or {}, b.get("inv") or {}
+        d = {k.split(":", 1)[-1]: ib.get(k, 0) - ia.get(k, 0) for k in sorted(set(ia) | set(ib)) if ib.get(k, 0) != ia.get(k, 0)}
+        inv = ("inventory " + ", ".join(f"{k} {v:+d}" for k, v in d.items())) if d else "inventory unchanged"
+        return f"{inv}; {max(0.0, float(b.get('igt', 0.0)) - float(a.get('igt', 0.0))):.1f}s IGT"
 
     def advisories_block(self, view: Any) -> ContextBlock | None:
         if self.advisor is None:

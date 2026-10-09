@@ -1855,3 +1855,38 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   tests/commander/test_study_r1_receipts.py; all 9 fail on the old code (live/checks/early_fixes/fix1/
   old_code_tests.log). HEAD + only these changes: skills_overworld, motor/test_move, the study tests, sim e2e and
   smoke: 311 passed (targeted_mine_only.log); the flags-off goldens are unchanged. Rollback: revert the commit.
+
+## 2026-10-08 21:49 [early-fixes] FIX-3: the coded fallback covers the model's goal, keeps the last pickaxe, and reports what it ran (flags-off fix)
+- **Problem (pre-existing, all flags off; STUDY_EARLY_GAME_EVAL 3 and 6):** in the capped Direct v2 @ guarded runs one
+  coded pick in the model's place ("invalid answer after repair") had the directive's `gather cobblestone 6` objective
+  on failure cool-down, so it fell to the phase default `overworld.craft_kit {items: null}`: the whole exit-gate kit
+  (64 cobblestone) on a 12000-tick budget. It ran ~500 s IGT, mined 80-99 cobblestone, wore out the only (wooden)
+  pickaxe, and the model never heard of it (guarded control reports nothing; advisory only the pick). Repro and
+  logs: live/checks/early_fixes/fix3/ (before_seed0.log: 99 cobblestone, no pickaxe, capped at 905 s).
+- **Fix 1, the coded scheduler (rsg/arbiter/coded.py):** `CodedScheduler.decide_covering` = `decide_sync` +
+  `bound_to_goal`, used by the CommanderArbiter's coded branch (Commander, Direct v1, Direct v2; every coded tier:
+  coded_once, backoff, takeover, coded_rest). The goal is the fresh directive's item objectives (`covering_goal`: a
+  gather objective's held + count, a kit objective's items, an item_target). A gather's count is capped at the goal +
+  `cover_margin` (2); a kit call with no targets gets the goal as its targets, or with no goal the next tool of
+  `cover_tool_ladder` (wooden, then stone pickaxe) instead of the exit-gate kit; every covering call's budget is capped
+  at `cover_max_tick_budget` (2400 ticks, 120 s). Forced / safety / pre-fight picks are never changed. The plain coded
+  arbiter (`--arbiter coded`) still plays for the whole kit (`decide_sync` unchanged).
+- **Fix 2, the mining skills (rsg/skills/overworld/wear.py):** before every mining action with a pickaxe (a gather
+  break, a stone-dig staircase step, an `overworld.staircase_down` segment, a strip-mine leg; R4's collect loop too)
+  the only pickaxe is not taken below `OverworldConfig.pickaxe_floor_uses` (8) uses left unless the goal graph can
+  plan a stone or wooden pickaxe from what is held, gathering nothing but the block being mined (so the 3 cobblestone
+  of a stone pickaxe are still mined when the sticks are held). The stop is `overworld.tool_worn` (new reason; receipt
+  code `TOOL_WORN`) with the uses left and what to get; no explore leg after it (walking a leg clears blocks with the
+  same pickaxe). Uses left = new module fact `tool.durability` (field_facts.yaml) minus the HUD's damage reading; no
+  reading = no stop (fail open; see DEBT).
+- **Fix 3, the report (planner.py / direct.py / direct2.py / arbiter.py):** each coded call's outcome becomes one line
+  for the model, `CODED in your place (<why>): <skill> <args> -> <result> [detail] | <effects> | bounded: ...`: in
+  Direct v2's EFFECTS, Direct v1's action history, the Commander's MEMORY step log (and a `CODED` log line, a
+  `coded_action` row, `coded_reports` in the summary). The flags-off golden `direct_history` gained the one CODED line
+  its scripted no-effect takeover now produces (tests/commander/data/study_flags_off/goldens.json; nothing else moved).
+- **Judged by:** tests/arbiter/test_coded_covering.py (7), tests/commander/test_coded_cover_report.py (2, one a Direct
+  v2 sim run), tests/skills_overworld/test_pickaxe_wear_floor.py (6 sim tests); 9 of the 15 fail with the fix
+  switched off (live/checks/early_fixes/fix3/old_behaviour.py), the rest pin what must not change (pure coded pick,
+  safety picks, a spare pickaxe, a craftable replacement). tests/arbiter + skills_overworld + commander + live +
+  related: all pass (logs in live/checks/early_fixes/fix3/). Rollback: revert the commit (`pickaxe_floor_uses: 0`
+  turns the floor off alone).

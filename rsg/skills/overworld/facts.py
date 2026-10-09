@@ -58,6 +58,7 @@ PEARL_CHANCE = "enderman.pearl_drop_chance"
 FIRST_SPAWN = "daycycle.first_outdoor_spawn_tick"
 SPAWN_END = "daycycle.monster_spawn_end_tick"  # module table
 PREFERRED_TOOL = "block.preferred_tool"  # module table
+TOOL_DURABILITY = "tool.durability"  # module table
 BED_TAG = "tag.items.beds"
 
 
@@ -282,6 +283,13 @@ class FieldFacts:
             if any(fnmatch.fnmatchcase(block_id, p) for p in patterns):
                 return str(kind)
         return None
+
+    def tool_durability(self, item: str) -> int | None:
+        """Uses ``item`` survives (fact ``tool.durability`` by tier: ``minecraft:stone_pickaxe`` -> stone), None
+        for an item of no listed tier."""
+        tier = item.split(":", 1)[-1].split("_", 1)[0]
+        v = self.mapping(TOOL_DURABILITY).get(tier)
+        return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
     # -- player -----------------------------------------------------------------------------------------------------
     @property

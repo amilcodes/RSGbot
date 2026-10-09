@@ -772,6 +772,17 @@ class DirectPlanner(CommanderPlanner):
             row["receipt"] = it.receipt.text(400)  # study flags only
         self.caller.jsonl(row)
 
+    # -- coded picks in the model's place (2026-10-08 [early-fixes] FIX-3): the line goes into the action history ------
+    def _coded_state(self, view: Any) -> dict[str, Any]:
+        return self._state(view)
+
+    def _coded_effects(self, a: dict[str, Any], b: dict[str, Any]) -> str:  # type: ignore[override]
+        return self.effects(a, b)
+
+    def _report_coded(self, line: str, rec: dict[str, Any], outcome: Outcome, view: Any) -> None:
+        self.history.append(line)
+        self.caller.jsonl({"kind": "coded_action", "skill": rec["skill"], "params": rec["params"], "why": rec["why"], "result": outcome.status.name, "reason": outcome.reason, "line": line})
+
     # -- the attempt record ---------------------------------------------------------------------------------------
     def summary(self) -> dict[str, Any]:
         out = super().summary()

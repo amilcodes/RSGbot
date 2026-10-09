@@ -38,6 +38,7 @@ from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 
 from .base import FieldRun
 from .common import break_block, clear_sightline, in_reach_here, take_stance
+from .wear import wear_stop
 
 Cell = tuple[int, int, int]
 
@@ -158,9 +159,13 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
     last: Cell | None = st.get("collect.last")
     stance_fails = 0
     stop: str | None = None
+    run.wear_stop = None  # the pickaxe wear floor (rsg.skills.overworld.wear) stops this loop with TOOL_WORN
     for _ in range(4 * run.ocfg.mine_max_blocks_per_call):
         stop = pol.stop(got, now_s=run.now_tick() / 20.0)
         if stop is not None:
+            break
+        if run.wear_stop:
+            stop = "TOOL_WORN"
             break
         nxt = await targets.next(last)
         if nxt is None:
@@ -182,6 +187,9 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
                 dug = await K.dig_for_stone(run, item, n - got, tool, counted)
                 got = _gain(drops, await K.count_items(run, counted), start)
                 K._gained(run, item, got, drops)
+                if run.wear_stop:
+                    stop = "TOOL_WORN"  # never an explore leg after it: walking a leg clears blocks with the same pickaxe
+                    break
                 if dug or got >= n:
                     continue  # dug some (more to dig) or met the count: the stop rule decides next, never an explore leg
             if legs >= run.ocfg.explore_legs:
@@ -229,6 +237,9 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
             await drops.before_break()
         await _not_straddling(run, cell)
         before = start + got - (drops.unconfirmed if drops is not None else 0)
+        if await wear_stop(run, tool, item):
+            stop = "TOOL_WORN"
+            break
         r = await break_block(run, cell, bid)
         if not r.ok and r.reason in ("motor.refused_overhead", "motor.refused_underfoot") and await K.step_off(run, cell):
             # the walk's momentum left the hitbox straddling the target's column: step aside and break again (a

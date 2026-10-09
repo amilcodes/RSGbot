@@ -42,6 +42,7 @@ OVERWORLD_REASONS: dict[str, str] = {
     "iron_above_range": "iron is only mined at or below the iron ore height range (fact ore.iron_y_range)",
     "descend_stopped": "the staircase stopped (cave opening, lava, unbreakable block)",
     "no_tool": "the tool the block needs is not held",
+    "tool_worn": "the only pickaxe is at its wear floor (OverworldConfig.pickaxe_floor_uses) and no replacement can be crafted from what is held",
     # crafting
     "kit_incomplete": "some kit items remain missing (raw materials still to gather)",
     "craft_failed": "a craft or smelt step failed",
@@ -89,6 +90,7 @@ register_receipt_codes(
         "NO_STANCE_IN_REACH": ("no stand within reach of the remaining targets (all within 4.5 b of a block were tried or unsafe)", "pillar or dig a step up yourself, or take another target"),
         "DROP_ABANDONED": ("broken blocks' drops were not picked up within the window (on leaves, a ledge out of reach)", "walk onto where the block was broken, or break the leaves under the drop"),
         "DROP_UNCONFIRMED": ("drops were picked up out of the hotbar's sight and no inventory read confirmed them", "read the inventory before relying on the count"),
+        "TOOL_WORN": ("the only pickaxe is at its wear floor and no replacement pickaxe can be crafted from what is held", "get the replacement's other materials (sticks / planks from logs) or a spare pickaxe, then re-issue"),
     },
 )
 
