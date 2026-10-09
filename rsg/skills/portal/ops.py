@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Iterable
 
-from rsg.core.units import BlockPos, Vec3
+from rsg.core.units import BlockPos, Vec3, yaw_to
 from rsg.motor import MotorAbort
 from rsg.core.observation import ObsChannel
 from rsg.motor.context import F3, HUD
@@ -53,7 +53,7 @@ from ..overworld.base import FieldRun
 from ..overworld.route import Box, cell_box, route_around
 from .events import CellCast, FrameCellChecked
 from .frame import CastStep, FramePlan, contact_touches, plan_cells, water_contact
-from .pool import LavaPool, scoop_options
+from .pool import EYE_OVER_SURFACE, LavaPool, scoop_options, surface_above_eye
 from .scan import lava_reading, sweep_for_lava, verify_lava
 
 WATER_BUCKET = "minecraft:water_bucket"
@@ -102,6 +102,8 @@ class CastState:
     cast: dict[str, str] = field(default_factory=dict)  # label -> block id read after the pour
     recasts: dict[str, int] = field(default_factory=dict)
     water_ticks: list[int] = field(default_factory=list)
+    raised_noted: bool = False  # the outcome already says the pool is scooped from a step (a raised pool)
+    raised_read: bool = False  # the pool was read again from a step above its rim
 
     def is_solid(self, b: BlockPos) -> bool | None:
         return self.solid.get(b)
@@ -502,6 +504,8 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
             s, feet = await run.feet()
         if got:
             break
+    if not got and surface_above_eye(st.pool, level, run.ff.eye_height(False)):
+        got = await raised_scoop(run, st, level, gaps[-1], home, blocked, bad_stands, extra)
     counts = await bucket_counts(run)
     if not counts.lava:
         raise SkillFailure("portal.pool_too_small", f"no lava scooped: {st.pool.remaining} candidate sources left of {len(st.pool.cells)} cells read ({len(st.pool.scooped)} scooped, {len(st.pool.dry)} dry): find_lava beside the pool to read more cells, then build_portal resumes the frame", partial=bool(run.evidence))
@@ -520,6 +524,90 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
             if got is None:
                 raise SkillFailure("portal.pour_failed", "the reservoir shows no lava after the pour", partial=bool(run.evidence))
         st.reservoir_full = True
+
+
+RAISED_STEPS = (1, 2)
+"""Step heights (blocks above the frame's feet level) a raised-pool scoop stand is built to, lowest first."""
+
+
+async def raised_scoop(run: FieldRun, st: CastState, level: int, gap: float, home: Vec3, blocked: set[BlockPos], bad_stands: set[BlockPos], extra: list[BlockPos]) -> bool:
+    """Scoop a pool whose surface lies above the eye at the frame's feet level (a raised pool behind its rim: live S2
+    v5 114939, the mod's pool stood 2 blocks proud of the valley floor; no stand at the valley floor sees a source):
+    from a step. A stand at ``level + k`` (k = 1, then 2) that keeps the lava gap and sees a source over the rim is
+    walked to at the frame's level and pillared up to (scaffold blocks); a step already standing there from an earlier
+    trip is walked onto. The steps stay for the next trips. True when a lava bucket was filled."""
+    from rsg.skills.survival.builder import Builder
+
+    eye_h = run.ff.eye_height(False)
+    for k in RAISED_STEPS:
+        opts = scoop_options(st.pool, feet_y=level + k, eye_height=eye_h, reach=run.ff.block_reach - REACH_MARGIN, stand_gap=gap, here=home, blocked=blocked, unsafe_stands=bad_stands, extra_lava=extra)
+        tried = 0
+        for opt in opts:
+            if tried >= run.pcfg.pool_stand_max_tries:
+                break
+            col = opt.stand_cell
+            if col in bad_stands:
+                continue
+            if await _ground_above(run, col):
+                bad_stands.add(col)  # the ground (or a block) stands in the stand's feet or head cell there
+                continue
+            tried += 1
+            s, feet = await run.feet()
+            try:
+                fb = feet_block(feet)
+                if (fb.x, fb.z) != (col.x, col.z):
+                    await walk_legs(run, legs_to(run, st, feet, Vec3(col.x + 0.5, float(level), col.z + 0.5)), tol=0.3)
+                    s, feet = await run.feet()
+                    fb = feet_block(feet)
+                    if (fb.x, fb.z) != (col.x, col.z):
+                        raise SkillFailure("motor.no_progress", f"ended at {feet.x:.1f},{feet.z:.1f}, not on the step column {col.x},{col.z}")
+                if fb.y != level + k:
+                    up = level + k - fb.y
+                    if up > 0:
+                        item = await Builder(run, materials=run.pcfg.scaffold_blocks).material()
+                        r = await run.m.move.pillar_up(up, item)
+                        run.keep(r)
+                        if not r.ok:
+                            raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+            except SkillFailure as f:
+                if f.reason in DEADLY_OR_BLIND:
+                    raise
+                bad_stands.add(col)
+                run.note(f"raised pool stand {col.x},{level + k},{col.z}: {f.reason}")
+                continue
+            if not st.raised_read:
+                # the pool as seen from above the rim: from the ground only the cells find_lava read from its pillar
+                # were known (live-like v5 sim: 10 of 20, the cast ran out with sources left unread)
+                st.raised_read = True
+                c0 = st.pool.center()
+                sweep = await sweep_for_lava(run, pitches=(30.0, 50.0), step_deg=30.0, center_yaw=yaw_to(feet, c0) if c0 is not None else None, span_deg=180.0)
+                st.pool.add(sweep.cells)
+                await verify_lava(run, st.pool, sweep.seeds, need=len(st.pool.cells) + 10, max_looks=run.pcfg.pool_verify_max_looks)
+            s, feet = await run.feet()
+            eye = run.mc.eye(feet)
+            near = sorted((c for c in st.pool.candidates() if eye.distance(st.pool.surface_point(c)) <= run.ff.block_reach and st.pool.surface_point(c).y < eye.y - EYE_OVER_SURFACE), key=lambda c: eye.distance(st.pool.surface_point(c)))
+            cell = None
+            for c in ([opt.cell] if opt.cell in near else []) + [c for c in near if c != opt.cell][:3]:
+                if await fluid_at(run, c, "lava") is not None:
+                    cell = c  # the F3 fluid line reaches it from here (the rim hides some cells: never "dry" for that)
+                    break
+            if cell is None:
+                bad_stands.add(col)
+                run.note(f"raised pool stand {col.x},{level + k},{col.z}: feet at Y {feet.y:.0f}, no source in sight above the rim")
+                continue
+            ok = await scoop(run, cell, "lava")
+            s = await run.snap(F3, HAZARDS)
+            st.pool.add(lava_reading(s)[0])
+            if ok:
+                st.pool.mark_scooped(cell)
+                st.trips += 1
+                if not st.raised_noted:
+                    st.raised_noted = True
+                    run.note(f"the pool's surface lies above the eye at the frame's level (a raised pool): scooping from a {k}-block step at {col.x},{level + k},{col.z}")
+                return True
+            run.note(f"no lava from {cell.x},{cell.y},{cell.z} (raised stand)")
+            st.pool.mark_dry(cell)
+    return False
 
 
 async def _ground_above(run: FieldRun, cell: BlockPos) -> bool:

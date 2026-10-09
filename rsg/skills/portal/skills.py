@@ -34,8 +34,8 @@ from rsg.core.units import BlockPos, Dimension, Facing, Vec3, yaw_to
 from rsg.core.version import TICKS_PER_SECOND
 from rsg.motor import MotorAbort
 from rsg.motor.context import F3, HUD
-from rsg.motor.geometry import column_fit_tol, feet_block
-from rsg.motor.primitives.blocks import CellState, aim_at_block
+from rsg.motor.geometry import Heading, column_fit_tol, feet_block
+from rsg.motor.primitives.blocks import CellState, aim_at_block, lava_near
 from rsg.skills.survival import get_skill as survival_skill
 from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 from rsg.skills.survival.builder import Builder
@@ -126,6 +126,103 @@ def record_growth(run: FieldRun, s: Any, pool: LavaPool) -> None:
         propose_pool(run, s, pool, cave=bool(recs[0].attrs.get("cave")) if recs else False)
 
 
+async def clear_of_loose_lava(run: FieldRun) -> None:
+    """Before a portal step does anything: lava above the floor beside the player (at the feet's level or higher,
+    within the lava margin: it flows or falls onto them) or the fire / lava overlay: step away from it first. A pool's
+    surface lies below the feet beside it and is left alone. Live S2 v5 114939: the rim of a raised pool was mined
+    open at eye level; build_portal started there with the lava 1.3 b away, looked around for 33 ticks while it
+    flowed onto the feet, and the player burned to death."""
+    s = await run.snap(F3, HAZARDS, HUD)
+    feet = s.position
+    if feet is None:
+        return
+    fb = feet_block(feet)
+    margin = run.risk.lava_avoid_margin_blocks
+    loose = [p for p in lava_near(run.mc, s, feet, margin=margin) if math.floor(p.y) >= fb.y]
+    hud = s.hud
+    burning = hud is not None and bool(hud.on_fire or hud.in_lava_overlay)
+    if not loose and not (burning and lava_near(run.mc, s, feet, margin=margin)):
+        return
+    pts = loose or lava_near(run.mc, s, feet, margin=margin)
+    from rsg.motor.reflexes.skills import retreat_from
+
+    try:
+        s2, moved = await retreat_from(run.mc, pts, margin + 1.0, run.mc.config.reflex_retreat_ticks * 2)
+    except MotorAbort as abort:
+        run.keep(abort.result)
+        run.note(f"lava above the floor beside the player ({', '.join(f'{p.x:.0f},{p.y:.0f},{p.z:.0f}' for p in pts[:2])}): could not step away ({abort.result.reason})")
+        return
+    run.note(f"stepped {moved:.1f} b away from lava above the floor beside the player ({', '.join(f'{p.x:.0f},{p.y:.0f},{p.z:.0f}' for p in pts[:2])}) before starting")
+
+
+LAVA_SOUNDS = ("subtitles.block.lava.pop", "subtitles.block.lava.ambient")
+
+
+def hidden_lava_cue(s: Any) -> str | None:
+    """Why lava is likely close though none is in view: F3 block light above 0 (a light source within 15 - L blocks
+    through the air; lava emits 15, open ground none) or a lava sound heard now. None without either."""
+    lb = getattr(s.f3, "light_block", None) if s.f3 is not None else None
+    if isinstance(lb, int) and not isinstance(lb, bool) and lb >= 1:
+        return f"F3 block light {lb}"
+    for key in LAVA_SOUNDS:
+        if s.subtitle(key) is not None:
+            return "lava sounds"
+    return None
+
+
+async def look_from_above(run: FieldRun, pool: LavaPool, need: int, *, pitches: tuple[float, ...], step_deg: float) -> tuple[int, int, int, bool, str]:
+    """No lava in any view from the ground: pillar up one block at a time (``PortalConfig.view_climb_blocks``) and look
+    all round again until lava shows. A pool whose surface lies above the eye behind its rim is seen only from above
+    (live S2 v5 114939: the mod's pool stood 2 blocks proud of the valley floor, lava at 65.9, the eye at 65.6;
+    find_lava "no lava in 36 views" 6 blocks from it, the model mined the rim open at eye level and died); so is lava
+    behind a low hill or tall grass. Under leaves or a roof the climb starts a step or two aside. Returns (blocks
+    climbed, views, F3 looks, pool read open, the cue that lava is close: F3 block light, lava sounds, or "")."""
+    s = await run.snap(F3, ObsChannel.SUBTITLES)
+    cue = hidden_lava_cue(s) or ""
+    if run.pcfg.view_climb_blocks <= 0:
+        return 0, 0, 0, False, cue
+    b = Builder(run, materials=run.pcfg.scaffold_blocks)
+    try:
+        item = await b.material()
+    except SkillFailure:
+        return 0, 0, 0, False, cue
+    climbed = views = looks = 0
+    read_open = False
+    moved_aside = 0
+    while climbed < run.pcfg.view_climb_blocks:
+        r = await run.m.move.pillar_up(1, item)
+        run.keep(r)
+        if not r.ok:
+            if r.reason in DEADLY_OR_BLIND:
+                raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+            if r.reason == "motor.overhead_blocked" and climbed == 0 and moved_aside < 2:
+                # leaves or a roof overhead: a step or two aside, then up
+                _, feet = await run.feet()
+                fac = (await run.snap(F3)).facing
+                yaw = (fac.yaw if fac is not None else 0.0) + 90.0 * moved_aside
+                step = Vec3(feet.x - 2.0 * math.sin(math.radians(yaw)), feet.y, feet.z + 2.0 * math.cos(math.radians(yaw)))
+                moved_aside += 1
+                wr = await run.m.move.walk_to(step, 0.6)
+                run.keep(wr)
+                if not wr.ok and wr.reason in DEADLY_OR_BLIND:
+                    raise SkillFailure.from_motor(wr, partial=bool(run.evidence))
+                continue
+            break
+        climbed += 1
+        sweep = await sweep_for_lava(run, pitches=pitches, step_deg=step_deg)
+        run.add_evidence(sweep.evidence)
+        pool.add(sweep.cells)
+        views += sweep.captures
+        if len(pool.cells) < need and (pool.cells or sweep.seeds):
+            rd = await verify_lava(run, pool, sweep.seeds, need=need, max_looks=run.pcfg.pool_verify_max_looks)
+            looks += rd.looks
+            read_open = rd.open
+        if pool.cells:
+            break
+    run.note(f"no lava in view from the ground{f' ({cue})' if cue else ''}: pillared up {climbed} block(s) for a view, {len(pool.cells)} lava cell(s) seen")
+    return climbed, views, looks, read_open, cue
+
+
 # --- portal.find_lava ---------------------------------------------------------------------------------------------------
 
 
@@ -142,6 +239,7 @@ class FindLavaParams(BaseModel):
 
 async def _find_lava(run: FieldRun, p: FindLavaParams) -> Outcome:
     await run.require_overworld("portal.wrong_dimension", "portal.perception_unknown")
+    await clear_of_loose_lava(run)
     s, feet = await run.feet()
     need = needed_sources(run)
     if p.cave:
@@ -217,8 +315,12 @@ async def _find_lava(run: FieldRun, p: FindLavaParams) -> Outcome:
         run.keep(r)
         if not r.ok and r.reason in DEADLY_OR_BLIND:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+    climbed = 0
+    if not pool.cells and not p.cave:
+        climbed, v2, l2, open2, _cue = await look_from_above(run, pool, need, pitches=cfg.lava_scan_pitches, step_deg=cfg.lava_scan_step_deg)
+        views, looks, read_open = views + v2, looks + l2, read_open or open2
     s, feet = await run.feet()
-    run.data.update({"views": views, "f3_looks": looks, "pixel_sightings": sightings})
+    run.data.update({"views": views, "f3_looks": looks, "pixel_sightings": sightings, "climbed": climbed})
     if not pool.cells:
         where = f"{feet.x:.0f},{feet.y:.0f},{feet.z:.0f}"
         seen_far = f"; {sightings} pixel sighting(s) never read on F3" if sightings else ""
@@ -271,13 +373,15 @@ def sealed(b: Builder, plan: FramePlan, c: BlockPos) -> bool:
     return b.solid(c.offset(0, 1, 0)) is True and not any(n in trench for n in (c.offset(1, 0, 0), c.offset(-1, 0, 0), c.offset(0, 0, 1), c.offset(0, 0, -1)))
 
 
-async def _validate_site(run: FieldRun, b: Builder, plan: FramePlan, *, sealed_ok: bool = False) -> str | None:
+async def _validate_site(run: FieldRun, b: Builder, plan: FramePlan, *, sealed_ok: bool = False, unknown_floor_ok: bool = False) -> str | None:
     """None when every probe agrees with the plan, else what failed. Water in the frame plane, its access or the
     trench rejects the site (live S2 055517: an earlier attempt's water stood in the floor where the frame went).
-    ``sealed_ok`` (a repaired site): an unreadable floor cell under a block, beside no trench cell, passes."""
+    ``sealed_ok`` (a repaired site): an unreadable floor cell under a block, beside no trench cell, passes.
+    ``unknown_floor_ok`` (a built site, its pad placed): any floor cell no look reaches passes (natural ground under
+    the pad; a hole under the trench is filled when the trench is dug, ``build_scaffold(fill_floor=True)``)."""
     for c in plan.must_be_solid():
         st = await b.probe(c)
-        if st is None and sealed_ok and sealed(b, plan, c):
+        if st is None and (unknown_floor_ok or (sealed_ok and sealed(b, plan, c))):
             continue
         if st is not True:
             return f"{_triple(c)} is {'unknown' if st is None else ('water' if _water(b, c) else 'not solid')}"
@@ -411,6 +515,24 @@ async def _repair_site(run: FieldRun, b: Builder, plan: FramePlan) -> str | None
     return bad
 
 
+SAME_WAY_DEG = 45.0
+"""Bearing tolerance within which a site's walk is taken to go the way an earlier unmoving walk from the same spot went."""
+
+RAISED_POOL_MAX_DROP = 3
+"""Levels below the pool's own feet level a frame is planned at around a raised pool (the ground there)."""
+
+
+def site_levels(floor_y: int, ground: int) -> list[int]:
+    """Feet levels to plan frames at: the pool's own (one above its surface: a pool flush with the ground) and, when the
+    player came on lower ground (a raised pool, at most :data:`RAISED_POOL_MAX_DROP` lower), that ground's. A surface
+    above the eye from that ground (2+ levels lower: live S2 v5, the mod's pool 2 blocks proud of the valley) puts the
+    ground's frames first (they are cast with lava scooped from a step: ``ops.raised_scoop``); one level lower puts
+    them second."""
+    if ground >= floor_y or floor_y - ground > RAISED_POOL_MAX_DROP:
+        return [floor_y]
+    return [ground, floor_y] if floor_y - ground >= 2 else [floor_y, ground]
+
+
 async def _supply_mode(run: FieldRun, forced: LavaSupply | None) -> LavaSupply:
     counts = await bucket_counts(run)
     total = counts.total
@@ -456,8 +578,9 @@ async def clear_plane(run: FieldRun, b: Builder, plan: FramePlan) -> None:
         run.note(f"dug {len(solid)} block(s) the site checks could not see out of the frame plane ({', '.join(str(_triple(c)) for c in solid[:4])})")
 
 
-async def build_scaffold(run: FieldRun, b: Builder, plan: FramePlan) -> None:
-    """Trench and reservoir dug, low wall, pillar, high wall, pillar removed."""
+async def build_scaffold(run: FieldRun, b: Builder, plan: FramePlan, *, fill_floor: bool = False) -> None:
+    """Trench and reservoir dug, low wall, pillar, high wall, pillar removed. ``fill_floor`` (a built site): a floor cell
+    under a dug trench cell or pit that is not solid is filled instead of rejecting the site."""
     await clear_plane(run, b, plan)
     for c in plan.trench() + plan.pits():
         if b.solid(c) is not False:
@@ -467,6 +590,9 @@ async def build_scaffold(run: FieldRun, b: Builder, plan: FramePlan) -> None:
             await b.goto(plan.dig_stand(c))
         for under in checks:
             if await b.probe(under) is not True:
+                if fill_floor and under not in b.lava:
+                    await b.place(under, stands=plan.stands())
+                    continue
                 raise SkillFailure("portal.no_site", f"{under} under/beside the dug {c} is not solid", partial=bool(run.evidence))
     await b.place_all(plan.low_wall(), stands=plan.stands())
     pending = [c for c in plan.high_wall() if b.solid(c) is not True]
@@ -501,17 +627,141 @@ async def build_scaffold(run: FieldRun, b: Builder, plan: FramePlan) -> None:
                 await b.clear(c)
 
 
-def pool_lava_only(pool: set[BlockPos], exposed: list[Any], cell: BlockPos) -> bool:
+# --- the built site (PortalConfig.site_mode "build") -------------------------------------------------------------------
+
+
+def pool_sides(pool: LavaPool, feet: Vec3) -> list[Heading]:
+    """The pool's four sides, the one the player stands out beyond the furthest first (the player's side)."""
+    bb = pool.bbox()
+    assert bb is not None
+    x0, z0, x1, z1 = bb
+    out = {Heading.EAST: feet.x - (x1 + 1), Heading.WEST: x0 - feet.x, Heading.SOUTH: feet.z - (z1 + 1), Heading.NORTH: z0 - feet.z}
+    return sorted(out, key=lambda h: -out[h])
+
+
+def built_level(floor_y: int, ground: int) -> int:
+    """The feet level of a built site: the pool's own (one above its surface), unless the player came on ground 2+
+    levels lower (a raised pool: its surface above the eye there; the frame goes on that ground and the lava is
+    scooped from a step, ``ops.raised_scoop``)."""
+    return ground if floor_y - RAISED_POOL_MAX_DROP <= ground <= floor_y - 2 else floor_y
+
+
+def built_candidates(run: FieldRun, pool: LavaPool, level: int, feet: Vec3, supply: LavaSupply, gap: float, extra_lava: set[BlockPos]) -> list[FramePlan]:
+    """Frame plans for a built site, best first: on the player's side of the pool (then the next sides), the frame
+    plane ``built_site_rings`` blocks from the pool's edge, facing the pool (the stands between frame and pool), centred
+    as near the player's position along that side as the lava keep-off allows. Never searched against the terrain:
+    the site is made (``make_site``)."""
+    plans = candidate_sites(
+        set(pool.cells) | extra_lava,
+        level,
+        rings=run.pcfg.built_site_rings,
+        interior=run.ff.portal_interior,
+        reservoir=supply is LavaSupply.RESERVOIR,
+        stand_front=run.pcfg.stand_front_blocks,
+        reservoir_front=run.pcfg.reservoir_front_blocks,
+        pillar_u=run.pcfg.pillar_cell_u,
+        stand_gap=gap,
+        near=feet,
+        limit=100_000,
+    )
+    out: list[FramePlan] = []
+    for side in pool_sides(pool, feet):
+        mine = [p for p in plans if p.site.front is side.opposite]
+
+        def key(p: FramePlan) -> tuple[float, float]:
+            mid = p.at(p.pillar_u, 1, -p.stand_front)
+            to_pool = min(math.hypot(mid.x + 0.5 - (c.x + 0.5), mid.z + 0.5 - (c.z + 0.5)) for c in pool.cells)
+            lateral = abs(mid.x + 0.5 - feet.x) if side in (Heading.NORTH, Heading.SOUTH) else abs(mid.z + 0.5 - feet.z)
+            return (round(to_pool), lateral)
+
+        out += sorted(mine, key=key)[:2]
+    return out[: run.pcfg.built_site_tries]
+
+
+BUILT_MAX_DIGS = 14
+"""Blocks a built site may need dug out of its frame plane, interior and access (read before acting): more is a hillside,
+the next site is tried (a site dug into a hill took 150 s in the v5 sim and failed)."""
+BUILT_MAX_FILLS = 40
+"""Floor cells (with their foundations) a built site's pad may need."""
+
+
+async def make_site(run: FieldRun, b: Builder, plan: FramePlan, pool: LavaPool) -> None:
+    """Make a built site usable, whatever the terrain: read its cells (a hillside or lava in them gives it up before any
+    work), walk beside it, place a block into any water in its frame plane or access, dig everything solid in the frame
+    plane, the interior, the access and the stands' head room (clear_plane), fill the floor pad under the frame and the
+    stands (holes, water, plants; foundations under deep ones), then validate it (floor cells no look reaches pass:
+    natural ground). ``portal.no_site`` when it cannot be made."""
+    cells = plan.must_be_solid() + plan.must_be_clear() + plan.trench()
+    for c in cells:
+        if b.solid(c) is None and c not in b.lava:
+            await b.probe(c)
+    lava = [c for c in cells if c in b.lava]
+    if lava:
+        raise SkillFailure("portal.no_site", f"lava at {_triple(lava[0])} in the built site at {_triple(plan.site.origin)}", partial=bool(run.evidence))
+    digs = [c for c in plan.must_be_clear() if b.solid(c) is True or _leaves(b, c)]
+    holes = [c for c in plan.must_be_solid() if b.solid(c) is False]
+    if len(digs) > BUILT_MAX_DIGS or len(holes) > BUILT_MAX_FILLS:
+        raise SkillFailure("portal.no_site", f"built site at {_triple(plan.site.origin)}: {len(digs)} blocks to dig, {len(holes)} floor holes (a hillside or a drop)", partial=bool(run.evidence))
+    s, feet = await run.feet()
+    ps = plan.pillar_stand()
+    box = cell_box(pool.cells, run.risk.lava_avoid_margin_blocks + 0.2)
+    try:
+        await walk_legs(run, route_around(feet, Vec3(ps.x + 0.5, float(ps.y), ps.z + 0.5), [bx for bx in [box] if bx is not None]), tol=0.8)
+    except SkillFailure as f:
+        if f.reason in DEADLY_OR_BLIND:
+            raise
+        run.trace(f"built site {_triple(plan.site.origin)}: walk beside it {f.reason}; building from here")
+    for c in cells:
+        if b.solid(c) is None and c not in b.lava:
+            await b.probe(c, refresh=True)
+    # water standing in the frame plane or its access: a block placed into each source removes it (dug again below)
+    wet = [c for c in plan.must_be_clear() + plan.trench() if _water(b, c)]
+    if wet:
+        await b.place_all(sorted(wet, key=lambda c: c.y), stands=plan.stands())
+    await clear_plane(run, b, plan)
+    filled = 0
+    for _ in range(2):
+        pad = [c for c in plan.must_be_solid() if b.solid(c) is False or _water(b, c) or _leaves(b, c)]
+        pad += [c.offset(0, -1, 0) for c in plan.trench() if b.solid(c.offset(0, -1, 0)) is False and c.offset(0, -1, 0) not in b.lava]
+        if not pad:
+            break
+        filled += await b.place_all(sorted(set(pad), key=lambda c: (c.y, c.x, c.z)), stands=plan.stands())
+    bad = await _validate_site(run, b, plan, sealed_ok=True, unknown_floor_ok=True)
+    if bad is not None:
+        raise SkillFailure("portal.no_site", f"built site at {_triple(plan.site.origin)}: {bad}", partial=bool(run.evidence))
+    run.note(f"built the frame site at {_triple(plan.site.origin)} facing the pool ({plan.site.front.name.lower()}): {filled} pad block(s) placed, {len(digs)} block(s) to dig")
+
+
+def pool_lava_only(pool: set[BlockPos], exposed: list[Any], cell: BlockPos, eye: Vec3 | None = None, *, cone_deg: float = 15.0) -> bool:
     """The lava a break exposed (positions the motor reported) is the recorded pool's own, not lava nobody knew (an
-    earlier attempt's spill, a cave): only the pool's lava beside a cell dug next to it is expected."""
+    earlier attempt's spill, a cave): only the pool's lava beside a cell dug next to it is expected. With ``eye``, a
+    position a pool cell explains also counts: a pixel reading's raised-plane estimate of pool lava lying farther along
+    the same bearing and lower (live S2 v2 105710: the pool 7 b away, read about 1 b in front of the feet, stopped a
+    repair dig "exposed lava at (715, 65, 46)"; the broken block was grass)."""
     lava = [BlockPos(int(math.floor(p[0])), int(math.floor(p[1])), int(math.floor(p[2]))) for p in exposed if len(p) == 3]
     if lava:
-        return all(q in pool for q in lava)
+        return all(q in pool or (eye is not None and _explained_by_pool(pool, eye, p, cone_deg)) for q, p in zip(lava, [p for p in exposed if len(p) == 3]))
     return any(cell.offset(dx, 0, dz) in pool or cell.offset(dx, -1, dz) in pool for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
 
 
-def _pool_lava_only(run: FieldRun, f: SkillFailure, cell: BlockPos) -> bool:
-    return pool_lava_only(known_pool(run).cells, list(f.data.get("lava", ())), cell)
+def _explained_by_pool(pool: set[BlockPos], eye: Vec3, p: Any, cone_deg: float) -> bool:
+    px, py, pz = float(p[0]), float(p[1]), float(p[2])
+    dp = math.hypot(px - eye.x, pz - eye.z)
+    bp = math.degrees(math.atan2(-(px - eye.x), pz - eye.z))
+    for c in pool:
+        if c.y + 0.9 > py + 1e-6:
+            continue
+        cx, cz = c.x + 0.5, c.z + 0.5
+        if math.hypot(cx - eye.x, cz - eye.z) <= dp + 0.5:
+            continue
+        if abs(((math.degrees(math.atan2(-(cx - eye.x), cz - eye.z)) - bp + 180.0) % 360.0) - 180.0) <= cone_deg:
+            return True
+    return False
+
+
+async def _pool_lava_only(run: FieldRun, f: SkillFailure, cell: BlockPos) -> bool:
+    _, feet = await run.feet()
+    return pool_lava_only(known_pool(run).cells, list(f.data.get("lava", ())), cell, run.mc.eye(feet))
 
 
 async def _dig_cell(run: FieldRun, b: Builder, plan: FramePlan, c: BlockPos) -> None:
@@ -537,7 +787,7 @@ async def _dig_cell(run: FieldRun, b: Builder, plan: FramePlan, c: BlockPos) -> 
         try:
             await b.clear(c)
         except SkillFailure as f:
-            if f.reason == "motor.lava_exposed" and _pool_lava_only(run, f, c):
+            if f.reason == "motor.lava_exposed" and await _pool_lava_only(run, f, c):
                 run.note(f"digging {_triple(c)} opened onto the pool's own lava (expected beside the pool)")
                 return
             if f.reason != "motor.target_occluded":
@@ -636,6 +886,7 @@ async def _resume(run: FieldRun, plan: FramePlan, supply: LavaSupply) -> Outcome
 
 async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
     await run.require_overworld("portal.wrong_dimension", "portal.perception_unknown")
+    await clear_of_loose_lava(run)
     supply = await _supply_mode(run, p.supply)
     if p.resume and frame_records(run.view):
         plan, _ = load_plan(run)
@@ -647,6 +898,7 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
             run.note(f"the frame recorded at {_triple(plan.site.origin)} is spoiled ({f.detail}): planning a new site")
     pool = known_pool(run)
     s, feet = await run.feet()
+    ground = feet_block(feet).y  # the ground the player came on (before any climb for a view)
     sweep = await sweep_for_lava(run, pitches=(25.0, 45.0), step_deg=30.0)
     run.add_evidence(sweep.evidence)
     pool.add(sweep.cells)
@@ -659,6 +911,11 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
         rd = await verify_lava(run, pool, sweep.seeds, need=None if sweep.view_limited else need, max_looks=2 * run.pcfg.pool_verify_max_looks)
         read_open = rd.open
     if not pool.cells:
+        # a pool hidden behind its rim (the model opened it, saw lava, sealed or not): look from above first
+        _, _, _, open2, _ = await look_from_above(run, pool, need, pitches=(25.0, 45.0, 10.0), step_deg=30.0)
+        read_open = read_open or open2
+        s, feet = await run.feet()
+    if not pool.cells:
         raise SkillFailure("portal.no_lava", f"no lava recorded and none in {sweep.captures} views from {feet.x:.0f},{feet.y:.0f},{feet.z:.0f}: find_lava first (it records the pool), or goto the lava landmark", partial=bool(run.evidence))
     if len(pool.cells) < need and not read_open:
         # every neighbour of the pool read as no lava: it holds fewer sources than the frame needs
@@ -670,31 +927,60 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
     floor_y = pool.floor_y()
     assert floor_y is not None
     gap = run.risk.lava_avoid_margin_blocks + run.pcfg.site_front_gap_blocks
-    cands = candidate_sites(
-        pool.cells,
-        floor_y,
-        rings=run.pcfg.site_search_rings,
-        interior=run.ff.portal_interior,
-        reservoir=supply is LavaSupply.RESERVOIR,
-        stand_front=run.pcfg.stand_front_blocks,
-        reservoir_front=run.pcfg.reservoir_front_blocks,
-        pillar_u=run.pcfg.pillar_cell_u,
-        stand_gap=gap,
-        near=feet,
-        limit=run.pcfg.site_max_candidates,
-    )
-    if not cands:
-        raise SkillFailure("portal.no_site", f"no frame site keeps clear of the {len(pool.cells)} lava cells at {run.pcfg.site_search_rings} b from the pool's edge: goto flat ground 8-12 b from the pool on another side, then build_portal", partial=bool(run.evidence))
     b = Builder(run, materials=run.pcfg.scaffold_blocks)
-    plan: FramePlan | None = None
+    built: FramePlan | None = None
+    built_why: list[str] = []
+    if run.pcfg.site_mode == "build":
+        level = built_level(floor_y, ground)
+        for cand in built_candidates(run, pool, level, feet, supply, gap, set(b.lava)):
+            try:
+                await make_site(run, b, cand, pool)
+            except SkillFailure as f:
+                if f.reason in DEADLY_OR_BLIND:
+                    raise
+                built_why.append(f"{_triple(cand.site.origin)}: {f.reason} {f.detail[:120]}")
+                continue
+            built = cand
+            break
+        if built is None:
+            run.note(f"no built site worked ({'; '.join(built_why[-2:]) or 'none planned'}): searching the terrain")
+    cands = []
+    for level in site_levels(floor_y, ground):
+        cands += candidate_sites(
+            pool.cells,
+            level,
+            rings=run.pcfg.site_search_rings,
+            interior=run.ff.portal_interior,
+            reservoir=supply is LavaSupply.RESERVOIR,
+            stand_front=run.pcfg.stand_front_blocks,
+            reservoir_front=run.pcfg.reservoir_front_blocks,
+            pillar_u=run.pcfg.pillar_cell_u,
+            stand_gap=gap,
+            near=feet,
+            limit=run.pcfg.site_max_candidates,
+        )
+    if not cands and built is None:
+        raise SkillFailure("portal.no_site", f"no frame site keeps clear of the {len(pool.cells)} lava cells at {run.pcfg.site_search_rings} b from the pool's edge: goto flat ground 8-12 b from the pool on another side, then build_portal", partial=bool(run.evidence))
+    plan: FramePlan | None = built
     why: list[str] = []
     stuck: list[str] = []  # walks to a site that failed without the feet moving (the player, not the site, is the problem)
+    dead_ends: list[tuple[Vec3, float]] = []  # (where the feet stood, bearing) of walks that did not move from there
     repairable: list[tuple[int, int, FramePlan]] = []  # (repairs the cells read so far need, order, site)
+
+    def same_way(here: Vec3, ps: BlockPos) -> bool:
+        """A walk from ``here`` toward ``ps`` goes the way an earlier walk from the same spot could not move (a hillside,
+        a wall): it would fail the same way (live S2 v5 sim: three sites up the hill east of the pool in a row ended the
+        search "stuck" though the valley sites west were free)."""
+        b = yaw_to(here, Vec3(ps.x + 0.5, here.y, ps.z + 0.5))
+        return any(here.distance(p) < 0.5 and abs(((b - y + 180.0) % 360.0) - 180.0) <= SAME_WAY_DEG for p, y in dead_ends)
 
     async def approach(cand: FramePlan, ps: BlockPos) -> bool:
         """Walk to ``ps`` beside a site; False (with the reason in ``why``) when the walk failed."""
         nonlocal stuck
         s, feet = await run.feet()
+        if same_way(feet, ps):
+            why.append(f"{_triple(cand.site.origin)}: the way there is blocked (an earlier walk that way did not move)")
+            return False
         try:
             if feet_block(feet).y < ps.y:
                 await b.climb_out(feet_block(feet), ps)  # a one-deep hole or pool: the walks below cannot jump out
@@ -721,8 +1007,12 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
                 raise
             why.append(f"{_triple(cand.site.origin)}: {f.reason}")
             _, here = await run.feet()
-            # only a walk that cannot move at all says the player is stuck (lava ahead says the route, not the player)
-            stuck = stuck + [f.reason] if here.distance(feet) < 0.5 and f.reason in ("motor.blocked", "motor.no_progress") else []
+            # only a walk that cannot move at all says the player is stuck (lava ahead says the route, not the player),
+            # and only when it cannot move whichever way it turns: the next sites that way are skipped instead
+            unmoved = here.distance(feet) < 0.5 and f.reason in ("motor.blocked", "motor.no_progress")
+            if unmoved:
+                dead_ends.append((here, yaw_to(here, Vec3(ps.x + 0.5, here.y, ps.z + 0.5))))
+            stuck = stuck + [f.reason] if unmoved else []
             if len(stuck) >= 3:
                 raise SkillFailure("portal.no_site", f"stuck at {here.x:.1f},{here.y:.1f},{here.z:.1f}: the walk to {len(stuck)} sites in a row did not move ({stuck[-1]}); get out (move keys=forward,jump toward open floor) and build_portal again", partial=bool(run.evidence))
             return False
@@ -733,7 +1023,7 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
         if unfixable is None and len(fill) + len(dig) <= run.pcfg.site_max_repairs:
             repairable.append((len(fill) + len(dig), i, cand))
 
-    for i, cand in enumerate(cands):
+    for i, cand in enumerate(cands if plan is None else []):
         if cand.obsidian_needed != run.ff.frame_obsidian:
             raise SkillFailure("portal.no_site", "frame geometry disagrees with fact portal.frame")
         bad = await _precheck_site(run, b, cand)
@@ -779,8 +1069,8 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
                 break
             why.append(f"{_triple(cand.site.origin)} (repair): {bad}")
     if plan is None:
-        raise SkillFailure("portal.no_site", f"{len(why)} frame sites tried, none usable ({'; '.join(why[-3:]) or 'no site'}): goto flat ground 8-12 b from the pool on another side, then build_portal", partial=bool(run.evidence))
-    await build_scaffold(run, b, plan)
+        raise SkillFailure("portal.no_site", f"{len(why) + len(built_why)} frame sites tried, none usable ({'; '.join((built_why + why)[-3:]) or 'no site'}): goto flat ground 8-12 b from the pool on another side, then build_portal", partial=bool(run.evidence))
+    await build_scaffold(run, b, plan, fill_floor=plan is built)
     st = CastState(plan=plan, pool=pool, supply=supply, solid={c: v for c, v in b.cells.states.items() if v is not None})
     # the frame is recorded as soon as its scaffold stands: a retry after a failed staging resumes it
     s, feet = await run.feet()
@@ -859,6 +1149,7 @@ async def init_cast_state(run: FieldRun, plan: FramePlan, pool: LavaPool, supply
 
 async def _cast(run: FieldRun, p: CastParams) -> Outcome:
     await run.require_overworld("portal.wrong_dimension", "portal.perception_unknown")
+    await clear_of_loose_lava(run)
     plan, attrs = load_plan(run)
     supply = await _supply_mode(run, p.supply)
     if supply is LavaSupply.RESERVOIR and not plan.reservoir:
