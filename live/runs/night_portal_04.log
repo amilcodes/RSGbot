@@ -1,0 +1,4 @@
+attempt 1/2: direct2@pure on i1 variant 0
+{"rc": 1, "outcome": "failed", "reason": ""}
+attempt 2/2: direct2@pure on i1 variant 0
+{"rc": 1, "outcome": "failed", "reason": ""}
