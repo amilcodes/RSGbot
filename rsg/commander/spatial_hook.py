@@ -39,6 +39,7 @@ ASCII_TRIGGERS = frozenset({"loop_detected", "no_progress_global", "map_request"
 """Trigger kinds whose packet carries the detail + ASCII map (plus supervisor stall / loop interrupts)."""
 SUPERVISOR_ASCII = ("stall_detected", "loop_detected")  # ``supervisor_interrupt{stall_detected: ...}``
 MOVE_OPS = frozenset({"goto", "walk_bearing", "approach", "tunnel"})
+LOOP_ADVICE = "; change target/area"  # the tail of SpatialMemory's LOOP line
 
 
 def _igt_s(view: Any) -> float | None:
@@ -63,6 +64,9 @@ class SpatialHook:
         self.ascii_shown = 0
         self._map_requested = False
         self.search_enabled = False  # set by the wiring when commander.search_policy registers search.target
+        # (landmark id, kind, blocks away) of the objective's target when it is right here (set by the planner): the LOOP
+        # line then says to change the approach there, not the area (live S2_portal 2026-10-09 105710)
+        self.objective_near: Callable[[], tuple[str, str, float] | None] | None = None
 
     # -- feeding ---------------------------------------------------------------------------------------------
     def observe(self, view: Any) -> None:
@@ -184,6 +188,10 @@ class SpatialHook:
                 self.ascii_shown += 1
             phase = getattr(view, "phase", None)
             text = self.mem.map_text(ascii_map=show, now=_igt_s(view), phase=str(getattr(phase, "value", phase) or "") or None)
+            if LOOP_ADVICE in text and self.objective_near is not None:
+                at = self.objective_near()
+                if at is not None:
+                    text = text.replace(LOOP_ADVICE, f"; the objective's target {at[0]} {at[1]} is {at[2]:.0f} b away: change the approach there, not the area")
             if self.search_enabled:
                 from .search_skill import search_note
 
@@ -268,4 +276,4 @@ class SpatialHook:
         return out
 
 
-__all__ = ["ASCII_TRIGGERS", "MOVE_OPS", "SUPERVISOR_ASCII", "SpatialHook"]
+__all__ = ["ASCII_TRIGGERS", "LOOP_ADVICE", "MOVE_OPS", "SUPERVISOR_ASCII", "SpatialHook"]

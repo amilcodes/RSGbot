@@ -1,6 +1,0 @@
-attempt 1/3: direct2@pure on i1 variant 0
-{"rc": 1, "outcome": "timeout", "reason": ""}
-attempt 2/3: direct2@pure on i1 variant 0
-{"rc": 1, "outcome": "timeout", "reason": ""}
-attempt 3/3: direct2@pure on i1 variant 0
-{"rc": 1, "outcome": "timeout", "reason": ""}

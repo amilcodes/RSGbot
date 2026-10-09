@@ -49,7 +49,7 @@ from .direct_actions import DIRECT_SYSTEM, PRIMS, DirectAction, DirectAnswer, di
 from .direct_skill import SKILL as PRIMS_SKILL
 from .advisory import Advisory
 from .dsl import OPS, Step
-from .memory import fingerprint, quote, reason_class
+from .memory import clip, fingerprint, quote, reason_class
 from .monitor import igt_s
 from .packet import ObservationPacket, PacketBuilder
 from .planner import NO_VERIFY_OPS, CommanderPlanner, PlannerDeps, Ticket, Trigger
@@ -646,7 +646,7 @@ class DirectPlanner(CommanderPlanner):
             return
         y = self._yield_why(outcome, interrupt) if self.advisor is not None else None
         if y is not None:
-            self._finish("YIELDED", y, (outcome.detail or "")[:200], view)
+            self._finish("YIELDED", y, clip(outcome.detail or "", 200), view)
             return
         ok = st in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) or (it.kind == "prims" and st is OutcomeStatus.UNVERIFIED)
         if not ok and it.kind == "skill" and st is OutcomeStatus.FAILED and reason == "core.timeout" and plan.expects and plan.step.op not in NO_VERIFY_OPS:
@@ -662,7 +662,7 @@ class DirectPlanner(CommanderPlanner):
             if stopped_short and plan.step.op in CHAINED_OPS:
                 # the next call needs what this one did not finish (build_portal: a prepare_pool that stopped at
                 # portal.no_water ran the cast into the water gate): the step ends with the call's own reason
-                self._finish("FAILED", reason, f"{(outcome.detail or '')[:200]} ({plan.calls[self.call_idx + 1].skill} not run)", view)
+                self._finish("FAILED", reason, f"{clip(outcome.detail or '', 200)} ({plan.calls[self.call_idx + 1].skill} not run)", view)
                 return
             self.call_idx += 1
             self._submit()
@@ -679,7 +679,7 @@ class DirectPlanner(CommanderPlanner):
                 result = "UNVERIFIED"
         if interrupt and not ok:
             reason = f"interrupted ({interrupt})"
-        self._finish(result, reason, (outcome.detail or "")[:200] + (f" verify: {verify}" if verify else ""), view)
+        self._finish(result, reason, clip(outcome.detail or "", 200) + (f" verify: {verify}" if verify else ""), view)
 
     def _yield_why(self, outcome: Outcome, interrupt: str | None) -> str | None:
         """Advisory control: why the running item handed control back (not a failure), or None."""
@@ -731,7 +731,8 @@ class DirectPlanner(CommanderPlanner):
         if it.kind == "skill":
             key = it.plan.failure_key(reason_class(reason) if not reason.startswith("verify:") else reason)
             trust = self.builder.check.check(view, f3=None)
-            e = self.memory.note_failure(key, f"{reason} {detail}".strip(), fingerprint(view, trust.suspects.keys()), igt_s(view), budget_ticks=it.plan.budget_ticks)
+            start = (it.before or {}).get("pos")  # where the call started (skills that plan from there: memory.REPLAN_SKILLS)
+            e = self.memory.note_failure(key, f"{reason} {detail}".strip(), fingerprint(view, trust.suspects.keys()), igt_s(view), budget_ticks=it.plan.budget_ticks, pos=None if start is None else (start[0], start[2]))
             if e.count >= 3 and key[1] != "perception":
                 self._takeover(self.cfg.coded_takeover_decisions, f"{key[0]} failed {e.count}x", key=f"failure:{key[0]}")
         dropped = len(self.queue)
@@ -761,7 +762,7 @@ class DirectPlanner(CommanderPlanner):
         (plus the planner's word when it disagrees: a failed postcondition, a refusal)."""
         r = it.receipt
         if r is None or "coded_results" not in self.study or result in ("ALREADY", "DROPPED"):
-            return result + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, width)}]" if detail and result not in ("OK",) else "")
+            return result + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(clip(detail, width), width + 10)}]" if detail and result not in ("OK",) else "")
         out = r.text(width + 100)
         if r.status not in self._AGREES.get(result, ()):
             out += f"; planner {result}" + (f" ({reason})" if reason and reason != "core.ok" else "")
@@ -782,7 +783,7 @@ class DirectPlanner(CommanderPlanner):
         if it.receipt is not None and "coded_results" in self.study:
             line = f"#{it.decision} {it.label[:140]} -> {self._result_text(it, result, reason, detail, 140)} | {eff}"
         else:
-            line = f"#{it.decision} {it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 140)}]" if detail and (result not in ("OK",) or "safety warnings" in detail) else "") + f" | {eff}"
+            line = f"#{it.decision} {it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(clip(detail, 140), 150)}]" if detail and (result not in ("OK",) or "safety warnings" in detail) else "") + f" | {eff}"
         self.history.append(line)
         self.last_ops += [a.do for a in it.actions]
         del self.last_ops[:-10]

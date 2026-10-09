@@ -500,7 +500,8 @@ milestones:
     tactics:
       - when: {seen: ["lava"]}
         do:
-          - "Lava in view: record it (landmarks) and walk to a safe edge; code refuses steps into visible lava."
+          - "Lava in view: find_lava records it (build_portal casts from that record); walk to a safe edge, code refuses steps into lava it reads."
+          - "A block you break beside lava at or below its level lets it flow onto you in 1-3 s: step back, then place cobblestone in the gap."
       - when: {y_below: 15}
         do:
           - "Y {y}: cave air at Y 10 and below is lava; follow the cave down a staircase and look along the floor."
@@ -508,15 +509,23 @@ milestones:
         skill: find_lava
         do:
           - "Dark: lava glows. Look from high ground (look_around), or find_lava. The 'Lava pops' subtitle means within about 16 blocks."
+      # 2026-10-09 live S2_portal 114939: the pool was a raised tank behind a 2-high rim (block light 10, lava pops, none in
+      # view); the model broke the rim at eye level "to open a window", the lava poured onto it and it died
+      - when: {heard: ["lava"]}
+        do:
+          - "Lava pops heard, none in view: it is within 16 b behind a rim or bank, often at or above your eyes (F3 block light 8+: a few blocks). Look from above: pillar n=2 or climb, then find_lava."
+          - "Never break a block toward hidden lava at or below its level beside you: it pours through onto you."
       - skill: find_lava
         do:
           - "find_lava (surface pools are rare; lava lakes also sit under or near surface water lakes). After about 3 minutes: cave lava at Y 10 or below."
+          - "F3 block light 8+ with no torch in view: lava a few blocks away, hidden by a rim: pillar n=2 or climb to look over it; never dig toward it at its level."
         alt:
-          - "find_lava keeps failing: mine_down target_y_min=11 target_y_max=14 and look along cave floors (lava is at Y 10 and below)."
+          - "find_lava keeps failing: with F3 block light 8+ or Lava pops heard it is hidden close by: pillar n=2 or climb to look over the rim, then find_lava."
+          - "Else mine_down target_y_min=11 target_y_max=14 and look along cave floors (lava is at Y 10 and below)."
     behind:
       - "No surface lava within 3 minutes: cast at cave lava at Y 10 or below (supervisor route portal.cave_lava)."
     routes:
-      - {id: surface_lava, title: "surface lava pool", tactics: [0, 2, 3], default: true, splits: []}
+      - {id: surface_lava, title: "surface lava pool", tactics: [0, 2, 3, 4], default: true, splits: []}
       - {id: cave_lava, title: "cave lava at Y 10 or below", tactics: [0, 1], fallback: portal.cave_lava_y10, deadline: portal.surface_lava, splits: [hand_staircase]}
     splits: [hand_staircase]
 
@@ -529,13 +538,18 @@ milestones:
     target_s: 1020
     skills: [goto, build_portal]
     card_steps: [2, 3]
+    # build_portal is one long call that tries up to 19 frame sites; 4 charged results (a goto, two casts, a find_lava)
+    # made the node STUCK and then code-blocked while the pool was the only way forward (live S2_portal 2026-10-09)
+    budget: {attempts: 6, late_s: 60}
     tactics:
       - when: {landmark: [lava, lava_pool, cave_lava]}
         skill: build_portal
         do:
-          - "goto the lava {lm:lava|lava_pool|cave_lava} (tol=3), then build_portal: only lava SOURCE blocks touched by water on top or sides become obsidian (10 needed)."
+          - "goto the lava {lm:lava|lava_pool|cave_lava} until you stand 5-8 b from it on open-ish ground (a lava_ahead stop near it will do), then build_portal: it builds its own site and casts the 10 obsidian."
+          - "A failed build_portal here: do what its reason says and run it again (it resumes a recorded frame). Never go find another pool while this one (10+ sources) is known."
         alt:
-          - "build_portal keeps failing: act on its last reason. no_lava: find_lava first (it records the pool). gate_blocked / cooldown: goto the lava {lm:lava|lava_pool|cave_lava} (tol=3), wait seconds=10, then one build_portal."
+          - "build_portal keeps failing: act on its last reason, at this pool {lm:lava|lava_pool|cave_lava}. no_site: stand 5-8 b from it on another side, on open ground away from water, then build_portal."
+          - "timeout: run it again (it resumes). no_lava: find_lava first (it records the pool). gate_blocked / cooldown: wait seconds=10, then one build_portal."
       - do:
           - "build_portal at the lava pool; flowing lava makes cobblestone, lava falling into water makes stone, so recast those cells."
 
@@ -861,5 +875,6 @@ skill_hints:
   approach: "look_at the target and move in short chunks"
   place: "aim at a solid block face within reach first (F3 targeted block)"
   find_lava: "look from high ground at dusk, or staircase to Y 11-14 and look along cave floors"
+  build_portal: "it plans again from where you stand: do what its last reason names, then run it again at this pool"
   mine_target: "check the F3 targeted block names what you want and that it is within 4.5 blocks"
   bucket: "hotbar the bucket, look_at the fluid surface within reach, use"

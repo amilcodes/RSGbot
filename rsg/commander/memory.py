@@ -38,6 +38,71 @@ def quote(text: str, limit: int = 200) -> str:
     return json.dumps(t, ensure_ascii=False)
 
 
+CUT = " ...: "  # where clip() cut the middle of a text out (kept by a later clip)
+
+
+def _head(t: str, n: int) -> str:
+    """The first ``n`` characters of ``t``, ending at a word boundary when one is near."""
+    c = t[:n]
+    i = c.rfind(" ")
+    return (c[:i] if i >= n // 2 else c).rstrip()
+
+
+def _tail(t: str, n: int) -> str:
+    """The last ``n`` characters of ``t``, starting at a word boundary when one is near."""
+    c = t[len(t) - n :] if n < len(t) else t
+    j = c.find(" ")
+    return (c[j + 1 :] if 0 <= j <= n // 2 and n < len(t) else c).lstrip()
+
+
+def _advice_at(t: str) -> int:
+    """The index of the ':' that starts the advice: a text clipped before keeps its ' ...: ', else the first ': '
+    outside brackets; -1 when there is none."""
+    k = t.find(CUT)
+    if k >= 0:
+        return k + len(CUT) - 2
+    depth = 0
+    for i, ch in enumerate(t):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+        elif ch == ":" and depth == 0 and t[i + 1 : i + 2] == " ":
+            return i
+    return -1
+
+
+def _clip_advice(t: str, limit: int) -> str:
+    if len(t) <= limit:
+        return t
+    i = _advice_at(t)
+    if i >= 0:
+        tail = t[i + 2 :]
+        if len(tail) <= limit - 24:
+            return _head(t[:i], limit - len(tail) - len(CUT)) + CUT + tail
+    keep = limit - 5
+    a = keep * 2 // 5
+    return _head(t, a) + " ... " + _tail(t, keep - a)
+
+
+def clip(text: str, limit: int) -> str:
+    """``text`` (whitespace folded) cut to ``limit`` characters keeping what to do next.
+
+    Skill outcomes say what happened, then what to do after the first ': ' outside brackets ("19 frame sites tried, none
+    usable (<three reasons>): goto flat ground 8-12 b from the pool on another side, then build_portal"); a safety
+    note follows after ' | '. A plain cut at the end dropped exactly that advice (live S2_portal 2026-10-09 105710 and
+    111915: the model never saw where to go after build_portal's no_site): the middle is cut instead."""
+    t = " ".join(str(text).split())
+    if len(t) <= limit:
+        return t
+    main, sep, extra = t.partition(" | ")
+    if sep:
+        room = max(limit * 2 // 3, limit - len(sep) - len(extra))
+        t = _clip_advice(main, room) + sep + extra
+        return t if len(t) <= limit else t[: limit - 3] + "..."
+    return _clip_advice(t, limit)
+
+
 @dataclass
 class Landmark:
     lid: str
@@ -108,6 +173,7 @@ class FailureEntry:
     fingerprint: tuple[Any, ...] = ()
     last_igt_s: float = 0.0
     budget_ticks: int = 0  # the largest step budget that failed under this key (0: not recorded)
+    pos: tuple[float, float] | None = None  # (x, z) where the last failed call started (REPLAN_SKILLS: a move is a change)
 
 
 def reason_class(reason: str | None, *, guard: str | None = None, verify: str | None = None) -> str:
@@ -139,6 +205,27 @@ attempts / 663 s IGT at the same target (20, 20, 30, 45, 67.5, 101, 152, 228 s),
 planners' ``count >= 3`` coded takeover, the supervisor's same-call loop cool-down) are enforced in guarded control
 only: in advisory control they are advisories. So after two budget failures the model gets one real retry with more
 budget, in either control mode; then the key is refused until the state changes."""
+
+REPLAN_SKILLS: dict[str, tuple[str, str]] = {
+    "portal.prepare_pool": ("build_portal", "it plans again from where you stand and resumes a recorded frame: do what its last reason names (stand on another side of the pool, clear the blocks or water it names), then build_portal again at the same pool; never leave a known 10+ source pool for another"),
+    "portal.cast": ("build_portal", "build_portal again resumes the recorded frame (do first what its last reason names)"),
+    "portal.find_lava": ("find_lava", "it reads again from where you stand: re-issue it from a new spot (10+ blocks on, or higher up) or follow the cue its last reason names"),
+}
+"""Skills that plan again from what they read where they start (the pool, its banks, the frame sites) and resume what
+they recorded (a frame): skill -> (the action the model issues, what to do next). Their next try is not the failed one
+repeated, so a failure is listed as a RETRY line saying how to go on, not as an AVOID line (live S2_portal 2026-10-09
+105710: 'AVOID portal.prepare_pool at -: no_site x1' after one build_portal at the only known pool; the model left
+the pool "because build_portal is on the AVOID list"), and a retry started :data:`MOVED_B` blocks from where the
+failed one started is a change of state for the 'nothing relevant changed' check (111915: build_portal from the
+pool's other side, 11 b away, was flagged 'nothing relevant changed')."""
+
+MOVED_B = 4.0
+"""Blocks between the start of a failed :data:`REPLAN_SKILLS` call and the start of its retry that make the retry a
+different attempt (it reads the pool and ranks the frame sites from where it starts)."""
+
+MOVED_RETRIES = 2
+"""How many retries past the failure limit a start :data:`MOVED_B` blocks away may unlock on one failure key (two more
+sides of the pool); then the key is flagged again until the state changes, as for :data:`BUDGET_RETRIES`."""
 
 OK_RESULTS = frozenset({"OK", "VERIFIED", "ALREADY", "UNVERIFIED"})
 NEUTRAL_RESULTS = frozenset({"DROPPED", "SKIPPED", "CANCELLED", "YIELDED"})  # YIELDED: advisory control handed back (docs/ADVISORY_CONTROL.md)
@@ -274,34 +361,48 @@ class CommanderMemory:
     def log_step(self, rec: StepRecord) -> None:
         self.steps.append(rec)
 
-    def note_failure(self, key: FailureKey, reason: str, fingerprint: tuple[Any, ...], igt_s: float, *, budget_ticks: int | None = None) -> FailureEntry:
-        """Count one failure of ``key``; ``budget_ticks`` is the failed step's budget (kept as the largest tried)."""
+    def note_failure(self, key: FailureKey, reason: str, fingerprint: tuple[Any, ...], igt_s: float, *, budget_ticks: int | None = None, pos: tuple[float, float] | None = None) -> FailureEntry:
+        """Count one failure of ``key``; ``budget_ticks`` is the failed step's budget (kept as the largest tried); ``pos``
+        the (x, z) where the failed call started."""
         e = self.failures.setdefault(key, FailureEntry())
         if key[1] == "perception":
             e.perception += 1
         else:
             e.count += 1
-        e.last_reason, e.fingerprint, e.last_igt_s = reason[:160], fingerprint, igt_s
+        e.last_reason, e.fingerprint, e.last_igt_s = clip(reason, 160), fingerprint, igt_s
         if budget_ticks:
             e.budget_ticks = max(e.budget_ticks, int(budget_ticks))
+        if pos is not None:
+            e.pos = (float(pos[0]), float(pos[1]))
         return e
 
-    def blocked(self, key: FailureKey, fingerprint: tuple[Any, ...], limit: int = 2, *, budget_ticks: int | None = None) -> tuple[FailureKey, FailureEntry] | None:
+    def blocked(self, key: FailureKey, fingerprint: tuple[Any, ...], limit: int = 2, *, budget_ticks: int | None = None, pos: tuple[float, float] | None = None) -> tuple[FailureKey, FailureEntry] | None:
         """The ``(key, entry)`` of a failure that blocks a retry: ``key`` failed ``limit`` times and the cause has not
         changed. The cause changed when the state fingerprint differs, or, for a budget failure
         (:data:`BUDGET_CLASSES`), when the retry's ``budget_ticks`` is at least :data:`BUDGET_RETRY_FACTOR` x the
         largest budget that failed and fewer than ``limit`` + :data:`BUDGET_RETRIES` attempts failed. More budget does
-        not unblock any other failure class."""
+        not unblock any other failure class. For :data:`REPLAN_SKILLS` a retry starting at ``pos`` (x, z) at least
+        :data:`MOVED_B` blocks from where the failed call started is a change too (:data:`MOVED_RETRIES` times)."""
         for k, e in self.failures.items():
             if k[0] == key[0] and k[2] == key[2] and k[1] != "perception" and e.count >= limit and e.fingerprint == fingerprint:
                 if budget_retry_left(k, e, limit) and budget_ticks and budget_ticks >= escalated_budget(e.budget_ticks):
+                    continue
+                if moved_retry_left(k, e, limit) and pos is not None and e.pos is not None and math.hypot(pos[0] - e.pos[0], pos[1] - e.pos[1]) >= MOVED_B:
                     continue
                 return k, e
         return None
 
     def avoid_lines(self, limit: int = 6) -> list[str]:
+        """AVOID lines for the failure index; a :data:`REPLAN_SKILLS` failure is a RETRY line that says how to go on."""
         rows = sorted(((k, e) for k, e in self.failures.items() if e.count > 0), key=lambda t: -t[1].last_igt_s)[:limit]
-        return [f"AVOID {k[0]} at {k[2]}: {k[1]} x{e.count} (last: {quote(e.last_reason, 80)})" for k, e in rows]
+        out = []
+        for k, e in rows:
+            rp = REPLAN_SKILLS.get(k[0])
+            if rp is None:
+                out.append(f"AVOID {k[0]} at {k[2]}: {k[1]} x{e.count} (last: {quote(e.last_reason, 80)})")
+            else:
+                out.append(f"RETRY {rp[0]} after {k[1]} x{e.count}: {rp[1]} (last: {quote(clip(e.last_reason, 150), 160)})")
+        return out
 
     # -- intents -------------------------------------------------------------------------------------------
     def note_intent(self, program: int, intent: str) -> None:
@@ -320,6 +421,12 @@ def budget_retry_left(key: FailureKey, e: FailureEntry, limit: int = 2) -> bool:
     """A larger budget may still unlock ``key``: a budget failure with its budget recorded and fewer than ``limit`` +
     :data:`BUDGET_RETRIES` failures."""
     return key[1] in BUDGET_CLASSES and bool(e.budget_ticks) and e.count < limit + BUDGET_RETRIES
+
+
+def moved_retry_left(key: FailureKey, e: FailureEntry, limit: int = 2) -> bool:
+    """A start elsewhere may still unlock ``key``: a :data:`REPLAN_SKILLS` failure with fewer than ``limit`` +
+    :data:`MOVED_RETRIES` failures."""
+    return key[0] in REPLAN_SKILLS and e.count < limit + MOVED_RETRIES
 
 
 def escalated_budget(ticks: int) -> int:
@@ -355,4 +462,4 @@ def fingerprint(view: Any, trust_suspects: Iterable[str] = ()) -> tuple[Any, ...
     return (tuple(sorted(tools)), dim, tod, tuple(sorted(trust_suspects)))
 
 
-__all__ = ["BUDGET_CLASSES", "BUDGET_RETRIES", "BUDGET_RETRY_FACTOR", "budget_retry_left", "CommanderMemory", "FailureEntry", "FailureKey", "Landmark", "SkillRecord", "Spot", "StepRecord", "escalated_budget", "fingerprint", "quote", "reason_class"]
+__all__ = ["BUDGET_CLASSES", "BUDGET_RETRIES", "BUDGET_RETRY_FACTOR", "MOVED_B", "MOVED_RETRIES", "REPLAN_SKILLS", "budget_retry_left", "moved_retry_left", "CommanderMemory", "FailureEntry", "FailureKey", "Landmark", "SkillRecord", "Spot", "StepRecord", "clip", "escalated_budget", "fingerprint", "quote", "reason_class"]
