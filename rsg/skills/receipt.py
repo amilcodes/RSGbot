@@ -139,6 +139,7 @@ class Receipt:
     stuck: tuple[str, ...] = ()
     igt_s: float | None = None
     resume: str = ""  # R2: what a re-issue resumes ("3 known targets, 1 blacklisted"); set by the run base / planner
+    resumed: str = ""  # R2: how this resumed attempt started ("2 targets kept, 3 dropped: 3 above the descent")
 
     def measure(self, name: str) -> Measure | None:
         for m in self.measures:
@@ -211,6 +212,8 @@ class Receipt:
             bits.append("unconfirmed: " + ", ".join(extra[:3]))
         if self.request_id is not None and (self.attempt > 1 or self.resume):
             s = f"attempt {self.attempt} of request {self.request_id}"
+            if self.resumed:
+                s += f", resumed ({self.resumed})"
             if self.resume:
                 s += f" (resumes: {self.resume})"
             bits.append(s)
@@ -261,6 +264,7 @@ class Receipt:
             stuck=tuple(row.get("stuck", ())),
             igt_s=row.get("igt_s"),
             resume=str(row.get("resume", "")),
+            resumed=str(row.get("resumed", "")),
         )
 
     # -- from / against an Outcome ----------------------------------------------------------------------------------
@@ -329,6 +333,7 @@ class ReceiptBuilder:
     attempt: int = 1
     interruptions: tuple[str, ...] = ()
     resume: str = ""
+    resumed: str = ""
     scope_: tuple[str, ...] = ()
     gain_base: dict[str, float] = field(default_factory=dict)
 
@@ -437,6 +442,7 @@ class ReceiptBuilder:
             stuck=tuple(self.stuck_),
             igt_s=igt,
             resume=self.resume,
+            resumed=self.resumed,
         )
 
 

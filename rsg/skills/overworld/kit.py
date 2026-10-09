@@ -371,6 +371,8 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
         else:
             tool_needed = tool
     blocks, counted = source_ids(run, item, source)
+    if req is not None:
+        resume_check(run, req, source)  # R2: a resumed attempt drops the saved targets that no longer fit, first
     if "collect_loop" in run.flags:
         from .collect import collect_loop
 
@@ -413,7 +415,7 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
         if not cells:
             cells = [c for c in await _sources_near(run, blocks, explored=legs > 0) if c not in skip and dead_cols.get((c.x, c.z), 0) < TRUNK_APPROACH_MAX]
             if req is not None:
-                req.remember_scan([(c.x, c.y, c.z) for c in cells], run.now_tick() / 20.0)
+                req.remember_scan([(c.x, c.y, c.z) for c in cells], run.now_tick() / 20.0, feet_y=_feet_y(run))
         if pol is not None:
             cells = [c for c in cells if not pol.blacklisted((c.x, c.y, c.z))]
         if source == IRON_ORE:
@@ -570,6 +572,44 @@ def _route_end(run: FieldRun, pol: Any, req: Any, cell: BlockPos, start_d: float
 def _save_legs(req: Any, legs: int) -> None:
     if req is not None:
         req.state["gather.legs"] = legs
+
+
+def stone_ring_near(feet: Any) -> Any:
+    """The cells :func:`_sources_near`'s probe ring for plain stone finds first from ``feet``: the 8 columns round the
+    feet cell, one level up to one down (it looks 2 b out only when these hold fewer than 2 stone). A resumed stone
+    gather keeps only saved cells among them (R2): a farther one costs a walk the cheap ring does not need."""
+    fb = feet_block(feet)
+    return lambda t: max(abs(t[0] - fb.x), abs(t[2] - fb.z)) <= 1 and abs(t[1] - fb.y) <= 1
+
+
+def _feet_y(run: FieldRun) -> float | None:
+    """The feet level of the last F3 read (no capture), where a target was seen from (R2 marks)."""
+    last = run.mc.last
+    pos = last.position if last is not None else None
+    return None if pos is None else float(pos.y)
+
+
+def resume_check(run: FieldRun, req: Any, source: str) -> Any:
+    """R2 (FIX-4): before a resumed gather probes or walks to anything it saved, the saved targets are judged against
+    where the player stands now (:meth:`rsg.skills.request.RequestState.revalidate`): stale ones, ones above a committed
+    descent and out of reach, and (stone) ones the fresh probe ring would not find first are dropped. The receipt says
+    ``resumed (n targets kept, m dropped: why)``. Attempt 1: nothing to check."""
+    from rsg.skills.request import ResumeSettings
+
+    from .common import in_reach_here
+
+    if not req.resumed:
+        return None
+    last = run.mc.last
+    pos = last.position if last is not None else None  # open_request's F3 read: no second capture
+    reach = (lambda t: in_reach_here(run, pos, BlockPos(*t), margin=0.0)) if pos is not None else None
+    near = stone_ring_near(pos) if source == STONE and pos is not None else None
+    done = req.state.get("collect.opened", ())  # R4: cells this request already broke are not saved targets
+    chk = req.revalidate(pos, run.now_tick() / 20.0, reach=reach, near=near, done=done, settings=ResumeSettings.from_extras(run.ctx.extras))
+    run.trace(f"resumed {req.request_id} attempt {req.attempt}: {chk.text()}")
+    if run.receipt is not None:
+        run.receipt.resumed = chk.text()
+    return chk
 
 
 def _resume_counts(req: Any, item: str, now: int) -> None:

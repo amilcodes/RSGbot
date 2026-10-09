@@ -178,7 +178,7 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
                     raise SkillFailure("overworld.iron_above_range", f"iron ore seen only above y {run.ff.iron_y_max} (e.g. {high[0].x},{high[0].y},{high[0].z})", partial=bool(run.evidence))
             fresh = [c for c in found if _t(c) not in opened and not pol.blacklisted(_t(c))]
             if req is not None:
-                req.remember_scan([_t(c) for c in fresh], run.now_tick() / 20.0)
+                req.remember_scan([_t(c) for c in fresh], run.now_tick() / 20.0, feet_y=K._feet_y(run))
             for c in fresh:
                 targets.add(c, seen_id=source)  # just seen on F3 by this scan: no second probe (the break re-reads the id)
             if fresh:
@@ -261,6 +261,8 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
         if cell.y - 1 >= math.floor(feet.y + 1e-3):
             targets.add(cell.offset(0, -1, 0))
         targets.add(cell.offset(0, 1, 0))
+        if req is not None:
+            req.mark([_t(cell.offset(0, -1, 0)), _t(cell.offset(0, 1, 0))], run.now_tick() / 20.0, feet.y)  # R2: seen from here, now
         if drops is not None:
             d = await drops.note_break(cell, before)
             if not drops.can_defer(d, feet):
