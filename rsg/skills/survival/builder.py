@@ -263,7 +263,12 @@ class Builder:
         sides = sorted(((1, 0), (-1, 0), (0, 1), (0, -1)), key=lambda d: -(d[0] * dx + d[1] * dz))
         for sx, sz in sides:
             up = here.offset(sx, 1, sz)
-            if self.solid(here.offset(sx, 0, sz)) is False or self.solid(up) is True or self.solid(up.offset(0, 1, 0)) is True:
+            step = here.offset(sx, 0, sz)
+            # the jump lands on the block beside the feet: only one read as a block (live S2 v2 sim: from a pool's rim
+            # the jump toward a frame site one level up went over the pool's open edge, never read, into the lava)
+            if self.solid(step) is None:
+                await self.probe(step)
+            if self.solid(step) is not True or step in self.lava or up in self.lava or self.solid(up) is True or self.solid(up.offset(0, 1, 0)) is True:
                 continue
             try:
                 await move_primitives.climb_into(self.mc, up)
