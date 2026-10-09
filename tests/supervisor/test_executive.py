@@ -412,3 +412,24 @@ async def test_fight_is_preceded_by_a_top_up_when_hungry():
     rig.set_view(sup_view(20, seq=2, hud=HudState(health=20, hunger=20), **clear))
     rep = await rig.executive.step()
     assert rep.call.skill == "nether.fortress_fight"
+
+
+async def test_pure_arm_alarm_never_pauses_or_cancels_and_offers_its_reflex():
+    """Advisory control without interlocks (the "pure" arm): an alarm is advice. No pause, no cancel of the running
+    call; the reflex is offered at the next decision (live S2_portal 2026-10-09: the lava-proximity alarm cancelled
+    every portal skill at the pool it must cast from)."""
+    from rsg.supervisor.alarms import AlarmHit
+
+    reflex = skill("reflex.extinguish")
+    other = skill("overworld.craft_kit")
+    rig = build_executive(reflex, other, arbiter=StubArbiter("overworld.craft_kit"))
+    ex = rig.executive
+    ex.advisory_control = True
+    ex.alarms_advise_only = True
+    cancelled = []
+    ex._cancel_running = lambda why: cancelled.append(why)
+    spec = next(a for a in rig.supervisor.watchdog.table.alarms if a.id == "alarm.on_fire")
+    await ex._alarm(AlarmHit(alarm=spec, action="pause", detail="on fire", tick=0), sup_view(0), inline=True)
+    assert not rig.events(PauseStarted) and cancelled == [] and not rig.harness.clock.paused
+    assert [a.skill for a in rig.supervisor.actions.pending()] == ["reflex.extinguish"]
+    assert all(a.advisory for a in rig.supervisor.actions.pending())

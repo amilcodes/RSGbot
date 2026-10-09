@@ -2131,6 +2131,64 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   boxes; skipped without them), `tests/body_pixel/test_view.py`; the gizmo-only hitbox test now draws the F3 text it
   implies (an "open" overlay with no text is unmeasured).
 
+## 2026-10-09 04:43 [dig-speed] Frozen reads under the TRAINING tick freeze: the staircase digs ~3.3x more blocks per IGT slice
+- **Evidence (live, Direct v2 / Opus 5.5, TRAINING, tick-freeze think pauses, mod input + frames; attempts
+  20261009-005111, -014042, -024230; `../live/checks/dig_speed/live_breakdown.txt`):** 29 `overworld.staircase_down`
+  slices of 400 ticks, every one `core.timeout`, 1.74 blocks each (229 ticks of IGT per block descended). Per slice
+  ~235 captures over the 50 ms budget, mean 102 ms (~24 s of capture time per 20 s slice), and almost no pause
+  inside the skill (9 in 29 slices): every read ran with the world going. The centring walk cost ~27 ticks per step.
+  The hypothesis held: `Stepper` acted, captured with the world running and only then paused (the Esc-menu order:
+  the menu covers F3), and the dig primitives (stepping off) never paused at all.
+- **Where a step's IGT goes** (`scripts/bench_dig_speed.py`: the motor staircase in the sim with live costs charged
+  while the world runs: 120 ms per full capture, 35 ms per fast motor read, 80 ms turn settle, 100 ms input settle,
+  15 + 10 ms per freeze / unfreeze; vanilla walking inertia; iron pickaxe; 6 seeds varying heading, dirt cap, ore
+  and start offset). Before (main): 187.8 ticks per block, 74 % of it captures with the world going (probes before
+  a break 22 %, the attack hold 20 %, verify probes 10 %, the rest of a break 10 %, step-down walk 9 %, centring 9 %,
+  floor probe 7 %, settle 7 %); ~58 captures per block. The model gives 2.1 blocks per 20 s slice; live 1.74.
+- **Decision (all of it only when the PauseController's actuator is the tick freeze, `MotorContext.tick_freeze`;
+  Esc menu, F3+Esc and the realtime tier unchanged; flags in `MotorConfig`, default on):**
+  1. `freeze_reads`: the `Stepper` acts, freezes, then reads (stale-frame re-reads after the freeze). Inside
+     `MotorContext.frozen_reads()` (`staircase_down`, `staircase_up`, `tunnel`, `ensure_clear`, `break_target`,
+     `probe_cell`, and `look_to` when stepping) every capture with no key held freezes first; holding attack and
+     walking still read with the world going. The scope resumes its own freeze on the way out (also on
+     cancellation; never after a lost lease). `running_reads()` suspends it for what needs client ticks: the walk
+     gait (`walk_to` always), a hotbar tap and its HUD check, the inventory swap.
+  2. `freeze_turns`: turns are made with the world kept frozen through the run's quick-view port (the practice
+     mod's exact `deg_per_count` turn, as the instant sweep's frozen views do live; the core body's `look` refuses a
+     paused world). Without a port the turn runs and the freeze follows. Two frozen turns whose frame never shows
+     them (all stale re-reads) switch frozen turns off for the context and clear the port's `freeze_ok`.
+  3. `reuse_frozen_reads`: a capture taken frozen is the current state while the freeze holds and no turn was sent
+     (a freeze epoch on the context); `look_to`, `probe_cell`, `aim_at_block`, `break_target`, `select`, `center`,
+     `settle` use it (`MotorContext.read`) instead of capturing again: ~211 of ~455 reads per 8 blocks.
+  4. `probe_current_ray`: a probe without an explicit point classifies the cell from the read in hand when F3
+     already targets the cell or a fluid in it, or the crosshair ray crosses the cell 0.1 inside its faces before
+     any targeted block; after a break the crosshair still looks through the opened cell, so its check needs no re-aim.
+  5. Centring inside the dig scope: sneaked nudges sized for the gap with frozen reads (the walk takes over if they
+     do not get there or leave the cell). After a step down the feet rest against the front wall (+0.2), so every
+     step centres.
+  6. `break_poll_ticks` (2): the attack hold is checked with the body's fast motor read (`capture_motor`: F3 is all
+     it needs) every 2 ticks instead of a full capture every 4.
+- **Results (same bench; `../live/checks/dig_speed/`):** 187.8 -> 56.3 ticks of IGT per block descended (9.4 s ->
+  2.8 s), 2.1 -> 7.1 blocks per 20 s slice; the same steps, cells broken and end cell on all 6 seeds; running
+  captures ~463 -> ~81 per 8 blocks (~116 freezes, ~47 frozen turns). After: the attack hold 48 % (20 ticks of it is breaking itself), centring 16 %,
+  step-down walk 13 %, settle 11 %, the 2-tick wait after a break 10 %; freeze overhead 13 %. The flags-off arm equals
+  main's motor row for row (`before_main_snapshot.md`). Sensitivity: freeze + unfreeze at 100 ms per cycle 69.9;
+  captures at 90 / 160 ms 56.3 / 58.9 (off: 156.8 / 222.1); stone pickaxe 70.1 (off 190.2); wooden 123.5 (off 246.7).
+- **Seen on the way (sim, not changed):** with the 4-tick hold chunk a block that breaks in ~2 ticks (netherrack,
+  iron pickaxe) takes the block behind it too: the Esc-menu trench tunnel digs a third column and one cell past the
+  end; the 2-tick fast checks stop at the target cell. The sim may lack vanilla's 5-tick cooldown between breaks.
+- **Not verified offline:** the IGT cost of a live freeze / unfreeze round trip (modelled 25 ms; still 70 ticks per
+  block at 100 ms) and frame freshness right after a freeze (a post-break probe's EMPTY read proves its own frame is
+  post-break; position reads are taken after a settle). To judge live: a TRAINING A/B on `mine_down` blocks per slice
+  with `MotorConfig(freeze_reads=False)` as the control; `pauses.by_reason.aim_check` and the motor trace show the freezes.
+- **Tests:** `tests/motor/test_frozen_reads.py` (20: act-freeze-read order, the menu order unchanged, flags off,
+  frozen look with the port and without, frozen-turn misses, break reads frozen except while attack is held, probe
+  from the view, reuse and its invalidation, the hotbar tap runs, foreign pause, cancellation, lost lease, staircase
+  down / up and trench tunnel against the menu arm); the sim gains `SimTickFreezer`, `SimQuickViews` and
+  `SimHarness.create(think_pause="tick_freeze")`. tests/motor 332 passed; skills_overworld (13 files) 112 passed;
+  body_pixel (7 files), body_sim, commander/test_survey_instant, live/test_tick_think_pause, live/test_motor_smoke 469
+  passed, 1 skipped (no jar).
+
 ## 2026-10-09 05:13 [portal-pure] The Nether-portal path works end to end in the sim under the pure arm (Direct v2)
 - **How it was measured (offline, `live/checks/portal_pure/`):** a scripted Direct v2 conversation on the SimBody
   (`tools/chain.py`, no model, no CLI) plays find_lava -> build_portal -> light_portal -> enter_portal, reading each

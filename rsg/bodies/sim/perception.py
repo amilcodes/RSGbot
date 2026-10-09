@@ -409,7 +409,7 @@ def _rect(i: int, cols: int = 9, x0: int = 400, y0: int = 200) -> ScreenRect:
 
 def screen_state(world: "SimWorld") -> ScreenState:
     p = world.player
-    if world.paused:
+    if world.paused and world.pause_variant != "tick_freeze":  # the TRAINING tick freeze opens no screen
         stype = ScreenType.PAUSE_F3ESC if world.pause_variant == "f3_esc" else ScreenType.PAUSE_MENU
         widgets = {} if stype is ScreenType.PAUSE_F3ESC else {"pause_menu.back_to_game": _rect(0, 1, 540, 200), "pause_menu.options": _rect(1, 1, 540, 200), "pause_menu.save_and_quit": _rect(3, 1, 540, 200)}
         return ScreenState(screen=stype, widgets=widgets)

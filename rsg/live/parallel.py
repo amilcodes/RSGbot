@@ -48,7 +48,7 @@ ARM_VARIANTS: dict[str, dict[str, Any]] = {
     # the user's "pure harness" (2026-10-09): the model decides everything (advisory control, no interlocks) with every
     # assistance-context block on (progression NEXT, objective TREE, spatial MAP) and the early-game skill fixes
     "pure": {
-        "control": "advisory", "advisory": {"interlocks": False},
+        "control": "advisory", "advisory": {"interlocks": False, "slice_s": 60.0},  # 20 s slices: 24 hand-backs while digging (live 024230)
         "progression_context": True, "objective_tree": True, "spatial_memory": True,
         "progress_stop": True, "collect_loop": True, "pending_drops": True, "layered_stuck": True, "incident_capture": True,
     },

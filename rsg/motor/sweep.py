@@ -34,7 +34,7 @@ from rsg.core.clock import PauseReason
 from rsg.core.observation import ObsChannel
 from rsg.core.units import Facing, wrap_degrees
 
-from .context import F3, MotorContext, fail
+from .context import F3, FREEZE_VARIANT, QUICK_VIEWS_EXTRA, MotorContext, fail
 from .sense import Snapshot
 
 log = logging.getLogger(__name__)
@@ -49,11 +49,6 @@ did not get its turn before the grab. Should a frozen sweep show that (the clien
 events while its ticks are frozen: never seen offline, to confirm live), the port's ``freeze_ok`` is
 cleared and later sweeps run with the world going."""
 
-QUICK_VIEWS_EXTRA = "quick_views"
-"""Context-extras key of the run's quick-view port (installed by the runner for a PixelBody with
-practice-mod input and frames; absent otherwise)."""
-
-FREEZE_VARIANT = "tick_freeze"
 
 
 @dataclass
@@ -147,6 +142,7 @@ async def quick_sweep(
             if getattr(mc.body, "lease_active", True) is False:
                 raise fail("core.preempted", "the body lease was taken during the sweep")
             pitch = max(-90.0, min(90.0, float(f.pitch)))
+            mc.note_turn()  # a frozen read taken before this view no longer shows the camera
             frame = await port.view(wrap_degrees(f.yaw - cur.yaw), pitch - cur.pitch)
             out.views.append(SweepView(frame, Facing(wrap_degrees(f.yaw), pitch)))
             cur = Facing(f.yaw, pitch)

@@ -65,19 +65,24 @@ def _held_or_fail(s: Snapshot) -> str | None:
 
 
 async def select(mc: MotorContext, item: str, *, variant: str | None = None, any_variant: bool = False, prefer_slot: int | None = None) -> MotorResult:
-    """Hold ``item`` in the main hand; verified by the HUD selected slot and its stack."""
+    """Hold ``item`` in the main hand; verified by the HUD selected slot and its stack.
+
+    A frozen read is used as it is (the TRAINING tick freeze); the hotbar tap, the inventory swap and
+    their HUD checks need client ticks, so they run with the world going (:meth:`MotorContext.running_reads`)."""
     refuse_item(item, mc=mc)
-    s = await mc.snap(HUD)
+    s = await mc.read(HUD)
     if s.hotbar is None or s.selected_slot is None:
         raise fail("motor.hud_unreadable", "hotbar not readable")
     idx = s.hotbar_index_of(item, variant, any_variant=any_variant)
-    if idx is None:
-        idx = await _bring_to_hotbar(mc, item, variant, any_variant, prefer_slot)
-        s = await mc.snap(HUD)
-    if s.selected_slot != idx:
-        await mc.ensure_running()
-        await mc.body.select_slot(idx)
-        s = await mc.snap(HUD)
+    if idx is None or s.selected_slot != idx:
+        async with mc.running_reads():
+            if idx is None:
+                idx = await _bring_to_hotbar(mc, item, variant, any_variant, prefer_slot)
+                s = await mc.snap(HUD)
+            if s.selected_slot != idx:
+                await mc.ensure_running()
+                await mc.body.select_slot(idx)
+                s = await mc.snap(HUD)
     held = s.held()
     if s.selected_slot != idx or held is None or held.stack is None or held.stack.item != item or (not any_variant and held.stack.variant != variant):
         raise fail("motor.select_failed", f"hotbar slot {idx} does not show {item}")

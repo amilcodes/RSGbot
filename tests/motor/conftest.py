@@ -45,8 +45,8 @@ def full_facts():
 
 @pytest.fixture
 def rig(full_facts):
-    async def make(world: SimWorld, *, tier: TimingTier = TimingTier.PAUSE, knowledge: bool = True, config: MotorConfig | None = None, inventory_mode: str = "truth", **extras: Any) -> MotorRig:
-        h = await SimHarness.create(world, tier=tier, inventory_mode=inventory_mode)
+    async def make(world: SimWorld, *, tier: TimingTier = TimingTier.PAUSE, knowledge: bool = True, config: MotorConfig | None = None, inventory_mode: str = "truth", think_pause: str = "menu", **extras: Any) -> MotorRig:
+        h = await SimHarness.create(world, tier=tier, inventory_mode=inventory_mode, think_pause=think_pause)
         if knowledge:
             h.facts = full_facts
         call = SkillCall(skill="test.motor", tick_budget=200_000, issued_by=Issuer.TEST, stage_epoch=0)
