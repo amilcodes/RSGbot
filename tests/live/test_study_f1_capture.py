@@ -115,3 +115,14 @@ async def test_director_flag_on_captures_once_and_from_attempt_uses_it(tmp_path)
     assert len(rows) == 1 and rows[0]["event"]["kind"] in ("death", "skill_finished", "alarm_raised", "stall_detected", "loop_detected")
     fx = from_attempt(d, at_wall=0.0, fixture_id="captured_death")
     assert fx.terrain.source == "capture" and fx.fidelity["terrain"] == "recorded"
+
+
+def test_a_director_built_without_init_has_a_disabled_capture_hook():
+    """Evaluate gate 2026-10-08 [study-early]: the F1 hook made SegmentDirector._watch read ``self.incident``, which a
+    director built with ``__new__`` (test_fov_verify, test_keep_goal, test_frozen_watchdog) did not have
+    (AttributeError). The class default is a disabled hook: flags off, no capture state and no block read."""
+    from rsg.live.director import SegmentDirector
+
+    d = SegmentDirector.__new__(SegmentDirector)
+    d.incident.note_death()
+    assert d.incident.enabled is False and d.incident.due is False and d.incident.pending is None and d.incident.reads == 0
