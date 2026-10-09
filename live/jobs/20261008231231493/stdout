@@ -1,0 +1,15 @@
+{
+ "clicked_screen_pt": [
+  773.5,
+  607.5
+ ],
+ "window_px": [
+  1347.0,
+  1139.0
+ ],
+ "capture": {
+  "ok": false,
+  "error": "the launcher has no window"
+ },
+ "ok": true
+}
