@@ -1,0 +1,5 @@
+2026-10-08 22:24:39,023 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-08 22:24:42,285 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:24:45,489 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:24:46,030 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (ok)
+2026-10-08 22:24:46,483 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
