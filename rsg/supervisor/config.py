@@ -185,6 +185,10 @@ class ExecutiveConfig(_Cfg):
         "endgame.*",
     )
     realtime_follow_up: bool = True  # realtime tier: after the reflex, offer the advisory skill for the next decision
+    # reflexes an alarm offers (pause tier) or runs (realtime tier) only with a perceived threat (a hostile alarm,
+    # detection or fresh subtitle, or damage no fall / fire / poison explains: threats.threat_perceived); low health or a
+    # fall alone never backs the player away (safety cuts 2026-10-09). () = the old rule
+    threat_only_reflexes: tuple[str, ...] = ("reflex.retreat_and_eat",)
     # Realtime tier: run the threat skill itself as the reflex of hostile and damage alarms (REFLEX lease,
     # mode "realtime") instead of the alarm's scripted reflex (reflex.retreat_and_eat backs away, which in a
     # 1-wide tunnel only gives the mob free hits). False: the alarm's reflex, then the advisory.

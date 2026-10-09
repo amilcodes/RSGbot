@@ -31,6 +31,7 @@ __all__ = [
     "MilestoneRefused",
     "OptionsRestricted",
     "ReflexUnavailable",
+    "ReflexWithheld",
     "AlarmSuppressed",
     "ThreatAdvisoryQueued",
     "RespawnClicked",
@@ -214,6 +215,16 @@ class TerminalReached(Event):
     kind: ClassVar[str] = "supervisor.terminal"
     outcome: str  # rsg.core.records.AttemptOutcome value
     detail: str = ""
+
+
+class ReflexWithheld(Event):
+    """An alarm's reflex was not offered (pause tier) or run (realtime tier): it needs a perceived threat and there
+    was none (``ExecutiveConfig.threat_only_reflexes``). The alarm still paused / re-planned as usual."""
+
+    kind: ClassVar[str] = "supervisor.reflex_withheld"
+    alarm_id: str
+    reflex: str
+    reason: str = ""
 
 
 class ThreatAdvisoryQueued(Event):

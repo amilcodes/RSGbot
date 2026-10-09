@@ -66,7 +66,7 @@ from .base import (
     matches_any,
     option_index,
 )
-from .catalog import THREAT_RESPONSE_SKILLS, alarm_response_skills, attack_subtitle_keys, healing_or_shelter_skills, reflex_actions
+from .catalog import NEUTRAL_MOB_CLASSES, THREAT_RESPONSE_SKILLS, alarm_response_skills, attack_subtitle_keys, healing_or_shelter_skills, hostile_mob_classes, hostile_subtitle_keys, reflex_actions
 
 COMBAT_TAGS: frozenset[str] = frozenset(
     {
@@ -169,6 +169,7 @@ class CodedSchedulerConfig(BaseModel):
     use_objectives: bool = True
     use_preferred: bool = True
     use_bias: bool = True
+    generic_reflex_needs_threat: bool = True  # safety rules pick reflex.retreat_and_eat only with a threat in view (threat_in_view)
 
 
 @dataclass(frozen=True)
@@ -217,6 +218,32 @@ def _hostile_attack(view: WorldView, ctx: SafetyContext) -> bool | None:
     for s in subs:
         k = s.key[len("subtitles.") :] if s.key is not None and s.key.startswith("subtitles.") else s.key
         if k in keys and (s.age_s is None or s.age_s <= HOSTILE_ATTACK_FRESH_S):
+            return True
+    return False
+
+
+THREAT_SUBTITLE_FRESH_S = 3.0
+"""A hostile subtitle line at most this old is a mob that is here now (:func:`threat_in_view`)."""
+
+
+def threat_in_view(view: WorldView) -> bool:
+    """A hostile mob detected in view (a neutral class only when tagged ``aggro``) or a fresh hostile subtitle.
+
+    The generic back-away (``reflex.retreat_and_eat``) needs one: low health from a fall with nothing around it
+    ended ``reflex.no_threat`` every time (safety cuts 2026-10-09, 12 of 12 in 24 S1 attempts)."""
+    dets = view.detections.value_or_none()
+    for d in dets or ():
+        cls = str(d.cls)
+        if not cls.startswith("entity.minecraft."):
+            continue
+        name = cls.removeprefix("entity.minecraft.").split(".", 1)[0]
+        if name in hostile_mob_classes() and (name not in NEUTRAL_MOB_CLASSES or "aggro" in (d.tags or ())):
+            return True
+    subs = view.subtitles.value_or_none()
+    keys = hostile_subtitle_keys()
+    for sub in subs or ():
+        k = (sub.key or "").removeprefix("subtitles.")
+        if k in keys and (sub.age_s is None or sub.age_s <= THREAT_SUBTITLE_FRESH_S):
             return True
     return False
 
@@ -403,6 +430,8 @@ class CodedScheduler(BaseArbiter):
             if not SAFETY_TRIGGERS[rule.trigger](view, sctx):
                 continue
             listed = [sc.by_name[n] for n in rule.skills if n in sc.by_name]
+            if self.config.generic_reflex_needs_threat and any(o.skill in GENERIC_REFLEXES for o in listed) and not threat_in_view(view):
+                listed = [o for o in listed if o.skill not in GENERIC_REFLEXES]  # nothing to back away from: eat / shelter only
             extra: list[OfferedOption] = []
             if rule.any_protective:
                 extra = _by_score([o for o in resolvable if o.skill in self._protective and o.skill not in rule.skills], order)

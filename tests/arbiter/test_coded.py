@@ -482,17 +482,20 @@ async def test_failing_eat_does_not_livelock_the_hungry_rule():
     assert (await s.choose(arbiter_view(hunger=17, igt_ticks=later + 1), goal, option_set(offer("survival.eat")))).chosen == "survival.eat"
 
 
+ZOMBIE = (Detection(cls="entity.minecraft.zombie", yaw_offset_deg=5.0, distance_est=4.0, confidence=0.95),)  # a threat in view
+
+
 async def test_urgent_rules_prefer_a_fresh_skill_but_never_give_up():
     s = sched()
-    v = arbiter_view(health=4.0, igt_ticks=10)
+    v = arbiter_view(health=4.0, igt_ticks=10, detections=ZOMBIE)
     os_ = option_set(offer("overworld.mine_iron", 3.0), offer("reflex.retreat_and_eat", 0.5), offer("survival.seal_and_eat", 0.5))
     d = await s.choose(v, None, os_)
     assert d.chosen == "reflex.retreat_and_eat"
     s.record_outcome(Outcome.failed(d.call, "core.timeout"), v)
-    d = await s.choose(arbiter_view(health=4.0, igt_ticks=11), None, os_)
+    d = await s.choose(arbiter_view(health=4.0, igt_ticks=11, detections=ZOMBIE), None, os_)
     assert d.chosen == "survival.seal_and_eat" and tier_of(d) == CodedTier.SAFETY
     s.record_outcome(Outcome.failed(d.call, "core.timeout"), v)
-    d = await s.choose(arbiter_view(health=4.0, igt_ticks=12), None, os_)
+    d = await s.choose(arbiter_view(health=4.0, igt_ticks=12, detections=ZOMBIE), None, os_)
     assert d.chosen == "reflex.retreat_and_eat" and "cool-down" in d.rationale  # an emergency is never skipped
     fire = sched()
     fv = arbiter_view(on_fire=True, igt_ticks=10)

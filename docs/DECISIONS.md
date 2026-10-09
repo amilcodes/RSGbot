@@ -1878,3 +1878,18 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Tests:** `tests/motor/test_safety_minimal.py` (each refusal in both modes, the hard stops in minimal); the
   standard-mode motor suites that pin each refusal pass unchanged (blocks, items_gui, aim, ledge_drops,
   safety_rules, move, reflex_safety, policy_shield, hazard_coverage, gait_course, fail_closed).
+
+## 2026-10-09 01:20 [safety-cuts] The back-away reflex needs a perceived threat; eating when hungry stays
+- **Evidence:** live S1, `reflex.retreat_and_eat` ran 12 times and every run ended `reflex.no_threat`; e.g. 155613-direct:
+  `alarm.health_drop` "health 14 -> 10 within 1 s" after a fall queued it as the alarm's reflex, the coded screen's
+  forced tier ran it 3 times (one loop replan). Low health alone (the coded `safety.low_health` rule) picks it first too.
+- **Decision (two places that turn a non-threat into the back-away):** (1) the executive offers (pause tier) or runs
+  (realtime tier) a reflex in `ExecutiveConfig.threat_only_reflexes` (`reflex.retreat_and_eat`) only when
+  `threats.threat_perceived` holds: a hostile-mob alarm in the frame, a hostile detection in view (a neutral class
+  only when tagged aggro), a hostile subtitle at most 3 s old, or a health drop that no fall, fire, lava, poison or
+  starvation explains (`explained_damage`); otherwise `supervisor.reflex_withheld` (the alarm still pauses and asks for
+  a decision). (2) the coded safety rules pick it only with a threat in view (`threat_in_view`,
+  `CodedSchedulerConfig.generic_reflex_needs_threat`); without one the low-health rule falls to eat / seal-and-eat /
+  shelter. The hungry rule (`survival.eat`) is unchanged. `()` / `False` restore the old rule.
+- **Tests:** `tests/supervisor/test_safety_cuts_retreat.py` (5, fail on main); `tests/arbiter/test_coded.py` urgent-rule
+  test now has a zombie in view (its subject is the cool-down, which needs the back-away offered).

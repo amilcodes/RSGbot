@@ -22,9 +22,11 @@
 from __future__ import annotations
 
 import fnmatch
+from functools import lru_cache
 from typing import Any, Callable, Iterable, Mapping
 
 from rsg.core.bodylock import Priority
+from rsg.core.catalogs import load_alarms
 from rsg.core.events import Event, EventBus
 from rsg.core.version import TICKS_PER_SECOND
 from rsg.core.worldview import WorldView
@@ -46,7 +48,10 @@ __all__ = [
     "covered_classes",
     "cue_from_hit",
     "explained_damage",
+    "hostile_classes",
+    "hostile_subtitle_keys",
     "matches",
+    "threat_perceived",
 ]
 
 THREAT_ASSESSED_KIND = "survival.threat_assessed"
@@ -197,6 +202,59 @@ def explained_damage(view: WorldView, watchdog: AlarmWatchdog, *, landing_s: flo
     drop = falling() if callable(falling) else 0.0
     if drop > 3.0:
         return f"landing after {drop:.1f} blocks"
+    return None
+
+
+NEUTRAL_CLASSES = frozenset({"piglin", "zombified_piglin", "enderman"})
+"""Mob classes that are a threat only when provoked (a detection tagged ``aggro``)."""
+FRESH_SUBTITLE_S = 3.0  # a hostile subtitle line at most this old is a mob that is here now
+
+
+@lru_cache(maxsize=1)
+def hostile_classes() -> frozenset[str]:
+    """Mob classes the alarm table watches (its subtitle alarms' ``mob_class``)."""
+    return frozenset(str(a.trigger.params["mob_class"]) for a in load_alarms().alarms if a.trigger.kind == "subtitle" and a.trigger.params.get("mob_class"))
+
+
+@lru_cache(maxsize=1)
+def hostile_subtitle_keys() -> frozenset[str]:
+    """Subtitle keys (stem form) and sound events of the hostile-mob alarms (any severity)."""
+    out: set[str] = set()
+    for a in load_alarms().alarms:
+        p = a.trigger.params
+        if a.trigger.kind == "subtitle" and p.get("mob_class"):
+            key = str(p["key"])
+            out.add(key.removeprefix("subtitles."))
+            out.update(str(e) for e in p.get("events") or ())
+    return frozenset(out)
+
+
+def threat_perceived(view: WorldView, hits: Iterable[AlarmHit], watchdog: AlarmWatchdog, *, landing_s: float) -> str | None:
+    """What says a mob threatens the player now, or None: a hostile-mob alarm in ``hits``, a hostile detection in
+    view (a neutral class only when tagged ``aggro``), a fresh hostile subtitle line, or a health drop that no fall,
+    fire, lava, poison or starvation explains. Low health alone is not a threat (safety cuts 2026-10-09: the forced
+    back-away ran 12 times in 24 S1 attempts and each ended ``reflex.no_threat``)."""
+    hits = list(hits)
+    for h in hits:
+        if h.mob_class:
+            return f"hostile {h.mob_class} ({h.alarm_id})"
+    dets = view.detections.value_or_none() if view.detections.known else None
+    for d in dets or ():
+        cls = str(d.cls)
+        if not cls.startswith("entity.minecraft."):
+            continue
+        name = cls.removeprefix("entity.minecraft.").split(".", 1)[0]
+        if name in hostile_classes() and (name not in NEUTRAL_CLASSES or "aggro" in (d.tags or ())):
+            return f"{name} in view"
+    subs = view.subtitles.value_or_none() if view.subtitles.known else None
+    keys = hostile_subtitle_keys()
+    for sub in subs or ():
+        k = (sub.key or "").removeprefix("subtitles.")
+        if k in keys and (sub.age_s is None or sub.age_s <= FRESH_SUBTITLE_S):
+            return f"heard {k}"
+    for h in hits:
+        if h.alarm.trigger.kind == "health_drop" and explained_damage(view, watchdog, landing_s=landing_s) is None:
+            return f"unexplained damage ({h.detail})"
     return None
 
 

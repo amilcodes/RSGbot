@@ -83,10 +83,10 @@ from rsg.gates.signals import COMBAT_TAGS
 from .actions import ActionSource, ForcedAction
 from .alarms import QUIET_SEVERITIES, AlarmHit
 from .config import ExecutiveConfig
-from .events import CancelWithheld, ExecutiveError, ForcedOverride, OptionsRestricted, ReflexUnavailable, RespawnClicked, ThreatAdvisoryQueued
+from .events import CancelWithheld, ExecutiveError, ForcedOverride, OptionsRestricted, ReflexUnavailable, ReflexWithheld, RespawnClicked, ThreatAdvisoryQueued
 from .stall import params_key
 from .supervisor import Supervisor, SupervisorReport
-from .threats import THREAT_SOURCE_ID, ThreatFollowUps, absorbed_by_running, absorbing_follow_up, advisory_skill, cue_from_hit, explained_damage, matches, merge_cues
+from .threats import THREAT_SOURCE_ID, ThreatFollowUps, absorbed_by_running, absorbing_follow_up, advisory_skill, cue_from_hit, explained_damage, matches, merge_cues, threat_perceived
 
 __all__ = ["Executive", "ExecutiveResult", "StepReport"]
 
@@ -491,12 +491,21 @@ class Executive:
             await self._await_quietly(prev)
         return await coro
 
+    def _reflex_withheld(self, reflex: str, hit: AlarmHit, view: WorldView) -> bool:
+        """A threat-only reflex (``threat_only_reflexes``) with no perceived threat: not offered, not run (reported)."""
+        if reflex not in self.config.threat_only_reflexes:
+            return False
+        if threat_perceived(view, [hit], self.supervisor.watchdog, landing_s=self.supervisor.config.alarms.explained_damage_s):
+            return False
+        self.bus.publish(ReflexWithheld(alarm_id=hit.alarm_id, reflex=reflex, reason=f"no threat perceived ({hit.detail})"[:200]))
+        return True
+
     async def _alarm(self, hit: AlarmHit, view: WorldView, *, inline: bool) -> None:
         if hit.is_pause:
             await self._pause_for_alarm(view)
             self._cancel_running("supervisor.alarm")
             reflex = hit.alarm.realtime_tier_action
-            if reflex and reflex not in self.config.pause_tier_reflex_denylist:
+            if reflex and reflex not in self.config.pause_tier_reflex_denylist and not self._reflex_withheld(reflex, hit, view):
                 # offered to the planner, never forced: the decision is made with the world frozen
                 self.supervisor.actions.push(
                     ForcedAction(
@@ -534,6 +543,8 @@ class Executive:
     async def _run_reflex(self, hit: AlarmHit, view: WorldView) -> Outcome | None:
         """Realtime tier: the reflex under a REFLEX lease (preempts the running skill)."""
         name = hit.action
+        if self._reflex_withheld(name, hit, view):
+            return None
         if not await self._ensure_running("reflex"):
             return None
         if name not in self.skills:
