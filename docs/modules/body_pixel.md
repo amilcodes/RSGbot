@@ -214,7 +214,7 @@ There are two phases: `title` before world load, `world` after.
 * `perception.debug_screen`, from F3 visibility.
 * `perception.scene_visible`: in game or F3+Esc.
 * `perception.hitboxes_on`, toggled with F3+B when its initial state is known.
-* `perception.exclude_rects`: the F3 columns and the HUD strip.
+* `perception.exclude_rects`: the HUD strip, plus both F3 columns only while the F3 state is unknown (the detectors measure the F3 line boxes in each frame; `PixelView.hint_exclusion_rects`). The freeze test still ignores both F3 columns (`PixelView.exclusion_rects`).
 
 Detector colour calibration loads from `<calibration_dir>/<machine>/pixel/colours.json` when present (`ColourBook.from_mapping` format).
 

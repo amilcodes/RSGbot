@@ -15,7 +15,12 @@ world bearing would be off by the whole turn). The position hint is left out whi
 keys are held (``moving``). Unknown stays None.
 
 :func:`overlay_exclusion_rects` gives the animated overlay rectangles (F3 columns, HUD) that
-the freeze test and the scene detectors ignore.
+the freeze test ignores. The scene detectors get only the HUD strip in
+``perception.exclude_rects`` (:meth:`PixelView.hint_exclusion_rects`) plus
+``perception.debug_screen``: they measure the F3 line boxes in each frame
+(:func:`rsg.perception.vision.gui_mask.f3_line_rects`), so only the text is excluded, not the
+half-frame columns (live 2026-10-09: the columns left 1-5 % of the view verified and masked
+the crosshair). While the F3 state is still unknown the columns are sent as before.
 """
 
 from __future__ import annotations
@@ -236,10 +241,22 @@ class PixelView:
         return None
 
     def exclusion_rects(self) -> list[Rect]:
+        """Every animated overlay region (F3 columns, HUD): the freeze test ignores them."""
         if self.frame_size is None:
             return []
         scale = self.effective_gui_scale() or 1
         return overlay_exclusion_rects(self.frame_size, scale, f3_visible=self.f3_visible, f3_lines=self.f3_lines)
+
+    def hint_exclusion_rects(self) -> list[Rect]:
+        """The ``perception.exclude_rects`` hint: the HUD strip, plus the F3 columns only while the F3
+        state is unknown. With it known, the detectors measure the F3 line boxes in each frame
+        (``perception.debug_screen`` says whether the overlay is open), so the scene between and
+        below the lines and the crosshair stay usable."""
+        if self.frame_size is None:
+            return []
+        scale = self.effective_gui_scale() or 1
+        f3 = None if self.f3_visible is None else False
+        return overlay_exclusion_rects(self.frame_size, scale, f3_visible=f3, f3_lines=self.f3_lines)
 
     def frame_meta(self) -> dict[str, Any]:
         """``Frame.meta`` entries: the GUI cursor and the ``perception.*`` view hints (None omitted)."""
@@ -257,7 +274,7 @@ class PixelView:
             META_LAVA_CELLS: tuple(self.lava_cells) if self.lava_cells and self.facing_valid() and not self.moving() else None,
         }
         meta.update({k: v for k, v in optional.items() if v is not None})
-        rects = self.exclusion_rects()
+        rects = self.hint_exclusion_rects()
         if rects:
             meta[META_EXCLUDE] = rects
         return meta

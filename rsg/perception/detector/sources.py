@@ -10,9 +10,11 @@ All three carry provenance ``PIXEL_DETECTOR`` and honour ``CHANNEL_PAYLOAD``:
   does not know the F3+B state, :attr:`DetectionSource.hitboxes_on` reports what the
   pixels show (False without the F3+B line pattern).
 
-Every frame's GUI (HUD, F3 / chat / subtitle text boxes, toasts, container panels) is
-excluded by :mod:`..vision.gui_mask` from the GUI scale and the pixels, on top of any
-``perception.exclude_rects`` the body passes (``DetectorSourceConfig.auto_gui_mask``).
+Every frame's GUI (HUD, F3 line boxes, chat / subtitle text boxes, toasts, container
+panels) is excluded by :mod:`..vision.gui_mask` from the GUI scale and the pixels, on top of
+any ``perception.exclude_rects`` the body passes (``DetectorSourceConfig.auto_gui_mask``).
+The F3 overlay is masked line box by line box (``perception.debug_screen`` only decides the
+fallback when it is open but cannot be measured), never as half-frame columns.
 * :class:`HazardSource` -> ``tuple[HazardObservation, ...]``: lava / fire / magma by colour
   (lower-bound distances), lava particles (no distance), void edges in the End
   (calibrated model only), and learned ``hazard.*`` classes. The payload is a
@@ -270,7 +272,7 @@ class SharedPerception:
         camera = CameraModel(w, h, hints.fov_deg) if hints.fov_deg is not None else None
         quality = frame_quality(frame.pixels)
         cfg = self.config
-        gui = gui_exclusion(frame.pixels, hints.gui_scale, cfg.gui) if cfg.auto_gui_mask and quality.informative else None
+        gui = gui_exclusion(frame.pixels, hints.gui_scale, cfg.gui, debug_screen=hints.debug_screen) if cfg.auto_gui_mask and quality.informative else None
         keep = exclusion_mask((h, w), [*hints.exclude_rects, *(gui.rects if gui is not None else ())])
         xh = CrosshairGeometry.for_frame(
             w,
@@ -618,6 +620,8 @@ class HazardSource:
             coverage = min(coverage, cfg.void_unchecked_coverage)
         if eye_h is None:
             notes.append("player eye height unknown (facts / sneaking state): no ground distances")
+        if ctx.gui is not None and ctx.gui.f3_fallback:
+            notes.append("F3 open but its lines not found at any GUI scale: both F3 column bands unverified")
         if ctx.camera is None:
             notes.append("FOV unknown: no bearings")
         elif hints.fov_assumed:
