@@ -1,0 +1,303 @@
+# S2_portal attempt 20261009-105710-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: S2: cast and light a nether portal at a surface lava pool, then enter it; IGT budget 600s; variant 2
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   14.0s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   14.0s` **MILESTONE** ow.bucket (overworld_kit)
+- `   14.0s` **MILESTONE** ow.flint_and_steel (overworld_kit)
+- `   14.0s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   14.0s` **MILESTONE** ow.shield (overworld_kit)
+- `   14.0s` **MILESTONE** ow.bed (overworld_kit)
+- `   14.0s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   14.0s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   14.0s` ALARM alarm.lava_in_view -> pause: lava at 1.5 blocks (margin 2)
+- `   14.0s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 1.5 blocks (margin 2)
+- `   14.0s` ADVISE [high] alarm: alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 1.5 blocks (margin 2)
+- `   14.0s` PICK [commander] - (no_option, 23 ms)
+- `   15.2s` SESSION chapter 1 opened in 0.6s
+- `   23.0s` COMMANDER.DIRECT2 [start] claude-opus-5-5 7.6s in 12.6k out 718, 1 img -> ok: Goto the lava pool, build_portal, then light_portal, set_base and enter. | goto target=L1 tol=3 ; build_portal 
+- `   23.0s` DECIDE #1 claude-opus-5-5 7.6s ~$0.046 ch1.1 saw "Lava pool visible ahead (west, ~9-10b) at L1 (717,62,53) set in stone, water nearby. Full kit: bucket, water bucket, flint&steel, iron pickaxe, 64 cobble, 32..." why "The alarm reports lava at 1.5b to the south, but the frame shows only sand nearby and the pool to the west. The distance probably comes from the targeted-flu..." -> goto target=L1 tol=3 | build_portal
+- `   23.0s` STEP #1 skill: goto target=L1 tol=3
+- `   23.0s` DIRECTIVE d-e1e5fb020814 from commander:direct2: accepted (ok)
+- `   23.1s` PICK [commander] overworld.walk_to (ok, 1 ms)
+- `   23.1s` RUN overworld.walk_to {"x":717.0,"z":53.0,"tol":3.0} (by arbiter)
+- `   27.3s` ALARM alarm.lava_in_view -> pause: lava at 0.9 blocks (margin 2)
+- `   27.4s` END overworld.walk_to: failed motor.lava_ahead (75 ticks)
+- `   27.4s` MAP lava noted near (723, 54) from motor.lava_ahead
+- `   27.4s` ACT #1 goto target=L1 tol=3 -> FAILED (motor.lava_ahead) ["lava at 722,65,54 within 2.0 blocks ahead (feet 722.5,64,54.0, 5.6 b short of the goal) | safety warnings (1): gate.edge.sneak_near_edge:..."] | moved 3.0b (dy +0.0) to 723.5 64.0 54.2; facing 96/16 -> 100/21; 3.8s IGT
+- `   33.6s` COMMANDER.DIRECT2 [action_failed{goto target=L1 tol=3 -> FAILED (motor.lava_ahead); 1 queued action(s) dropped}] claude-opus-5-5 6.2s in 16.6k out 531, 2 img -> ok: build_portal at L1, then light_portal, set_base, enter_portal. | build_portal 
+- `   33.6s` DECIDE #2 claude-opus-5-5 6.2s ~$0.045 ch1.2 saw "The pool (about 3x3 lava, stone rim, water channel beside it) is ~6-7b west. The ground right in front is sand, with no lava within 1-2b visible. The goto st..." why "I'm dismissing the close-lava alarm because the frame shows sand at that spot. I'm not retrying goto because it is on the AVOID list. build_portal does its o..." -> build_portal
+- `   33.6s` STEP #2 skill: build_portal
+- `   33.6s` DIRECTIVE d-f66b4a89c181 from commander:direct2: accepted (ok)
+- `   33.7s` PICK [commander] portal.prepare_pool (ok, 1 ms)
+- `   33.7s` RUN portal.prepare_pool {"supply":null,"resume":true} (by arbiter)
+- `   43.2s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `   60.7s` ALARM alarm.lava_in_view -> pause: lava at 1.8 blocks (margin 2)
+- `   69.6s` ALARM alarm.lava_in_view -> pause: lava at 1.9 blocks (margin 2)
+- `   76.9s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `   86.7s` ALARM alarm.lava_in_view -> pause: lava at 1.9 blocks (margin 2)
+- `   94.5s` ALARM alarm.lava_in_view -> pause: lava at 1.9 blocks (margin 2)
+- `  131.7s` STUCK [L1 STEP_STALLED] build_portal: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  131.7s` ADVISE [warn] stuck:L1: STEP_STALLED: build_portal: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  152.0s` ALARM alarm.lava_in_view -> pause: lava at 1.7 blocks (margin 2)
+- `  194.1s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  246.2s` ALARM alarm.lava_in_view -> pause: lava at 1.3 blocks (margin 2)
+- `  251.1s` ALARM alarm.lava_in_view -> pause: lava at 1.4 blocks (margin 2)
+- `  254.1s` ALARM alarm.lava_in_view -> pause: lava at 1.5 blocks (margin 2)
+- `  264.9s` ALARM alarm.lava_in_view -> pause: lava at 0.9 blocks (margin 2)
+- `  270.0s` ALARM alarm.lava_in_view -> pause: lava at 1.0 blocks (margin 2)
+- `  285.9s` ALARM alarm.lava_in_view -> pause: lava at 1.4 blocks (margin 2)
+- `  314.1s` ALARM alarm.lava_in_view -> pause: lava at 1.7 blocks (margin 2)
+- `  321.1s` END portal.prepare_pool: partial portal.no_site (2223 ticks)
+- `  321.1s` ACT #2 build_portal -> FAILED (portal.no_site) ["19 frame sites tried, none usable ((718, 62, 46) (repair): motor.lava_exposed breaking BlockPos(x=715, y=65, z=46) exposed lava; (716, 62..."] | moved 4.8b (dy +0.1) to 721.7 64.0 58.7; facing 100/30 -> -90/52; target stone -> grass_block; 111.2s IGT
+- `  321.1s` LOOP stuck: no progress for 115s; 57 blocks walked within 9 blocks of (720, 55), 14 cells
+- `  321.1s` ADVISE [warn] stuck:L2 spatial: stuck: no progress for 115s; 57 blocks walked within 9 blocks of (720, 55), 14 cells
+- `  328.1s` COMMANDER.DIRECT2 [action_failed{build_portal -> FAILED (portal.no_site)}] claude-opus-5-5 7.0s in 21.0k out 602, 2 img -> ok: Scan, then either cast manually beside the pool or use find_lava to find a cleaner pool. | scan views=4 pitch=20
+- `  328.1s` DECIDE #3 claude-opus-5-5 7.0s ~$0.051 ch1.3 saw "build_portal tried 19 frame sites and none worked: lava got exposed, water was in the way, or the cast failed. I'm now at 721.7,64,58.7 facing a dirt wall to..." why "This pool's surroundings (water channel, lava in the walls) defeated the automatic site picker. Before choosing between a manual cast here and finding anothe..." -> scan views=4 pitch=20
+- `  328.1s` STEP #3 v2: scan views=4 pitch=20
+- `  328.1s` DIRECTIVE d-511b9cf0edb2 from commander:direct2: accepted (ok)
+- `  328.2s` PICK [commander] direct.scan (ok, 2 ms)
+- `  328.2s` RUN direct.scan {"views":4,"pitch":20.0} (by arbiter)
+- `  329.0s` END direct.scan: succeeded core.ok (6 ticks)
+- `  329.0s` ACT #3 scan views=4 pitch=20 -> OK | did not move; 0.3s IGT
+- `  337.3s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-opus-5-5 8.2s in 25.6k out 787, 5 img -> ok: find_lava for another pool, then build_portal, light_portal, set_base, enter_portal. | find_lava cave=false
+- `  337.3s` TREE note portal_frame ok
+- `  337.3s` DECIDE #4 claude-opus-5-5 8.2s ~$0.056 ch1.4 saw "The scan shows the lava pool W/NW (views 3 and 4) set among a river with lots of water and sand; there's a dirt wall east and grass/water south. The automati..." why "The pool sits in a river, with water channels and hidden lava nearby, so the caster can't find a frame site. Both build_portal and prepare_pool are on the AV..." -> find_lava cave=false
+- `  337.3s` STEP #4 skill: find_lava cave=false
+- `  337.3s` DIRECTIVE d-3d070166a48d from commander:direct2: accepted (ok)
+- `  337.4s` PICK [commander] portal.find_lava (ok, 26 ms)
+- `  337.4s` RUN portal.find_lava {"cave":false,"max_travel_blocks":96.0} (by arbiter)
+- `  349.0s` LOOK [spot: Find lava: a lava pool or lava lake on the surface or in a cave or ravine (bright orange-yellow liquid). Point at the la] claude-sonnet-5-5 10.5s in 4.3k out 254, 4 img -> ok: lava/pool@v2(1312,567) 0.95 ~6b; lava/pool@v3(556,552) 0.90 ~7b
+  > Riverside area with sand and grass; a lava pool is visible to the west and north-west, next to a stone rim.
+- `  350.7s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 91s in portal
+- `  351.6s` END portal.find_lava: succeeded core.ok (67 ticks)
+- `  351.6s` **MILESTONE** portal.lava_found (portal)
+- `  351.6s` ACT #4 find_lava cave=false -> OK | did not move; facing -90/52 -> 135/24; target grass_block -> stone; 3.4s IGT
+- `  368.8s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-opus-5-5 17.2s in 30.4k out 1.5k, 2 img -> ok: Walk east to new ground, find_lava there, then build_portal. If nothing turns up, try find_lava cave | walk_bearing yaw_deg=-90 blocks=35 ; find_lava cave=false
+- `  368.8s` TREE note portal_frame ok
+- `  368.8s` DECIDE #5 claude-opus-5-5 17.2s ~$0.075 ch1.5 saw "find_lava only re-recorded the same river pool (718,62,54): about 20 lava cells set in a stone rim, with water channels on both sides. build_portal already r..." why "Reflecting on the last steps: goto failed on a lava_ahead reading, build_portal found no site, and find_lava returned the same pool, so nothing has moved for..." -> walk_bearing yaw_deg=-90 blocks=35 | find_lava cave=false
+- `  368.8s` STEP #5 skill: walk_bearing yaw_deg=-90 blocks=35
+- `  368.8s` DIRECTIVE d-f9d16d82266b from commander:direct2: accepted (ok)
+- `  368.9s` PICK [commander] overworld.walk_to (ok, 1 ms)
+- `  368.9s` RUN overworld.walk_to {"x":756.7,"z":58.712,"tol":2.0} (by arbiter)
+- `  378.1s` END overworld.walk_to: cancelled core.aborted (162 ticks)
+- `  378.1s` ACT #5 walk_bearing yaw_deg=-90 blocks=35 -> YIELDED (guard commander.no_progress) ["abort condition commander.no_progress {'step': 'd9897b4dc0', 'seconds': 8.0, 'blocks': 2.0, 'mode': 'position'}"] | did not move; facing 135/24 -> -90/70; target stone -> dirt; 8.1s IGT
+- `  385.7s` COMMANDER.DIRECT2 [yielded{walk_bearing yaw_deg=-90 blocks=35 yielded after 8s (guard commander.no_progress); it is not a failure: re-issue it to continue, or change course; 1 queued action(s) dropped}] claude-opus-5-5 7.6s in 35.9k out 712, 2 img -> ok: Tunnel through the wall, walk east ~30b, find_lava, build_portal. | tunnel heading=-90 n=4 ; walk_bearing yaw_deg=-90 blocks=30
+- `  385.7s` TREE note portal_frame ok
+- `  385.7s` DECIDE #6 claude-opus-5-5 7.6s ~$0.064 ch1.6 saw "The walk east never got going: a dirt/grass wall at least 2 blocks high (722,64-65,58) stands right in front, so position is unchanged at 721.7,64,58.7." why "The wall blocks plain walking. A short 1x2 tunnel east gets through it onto the plateau, then I continue east to new ground. Dirt is safe to dig, and this is..." -> tunnel heading=-90 n=4 | walk_bearing yaw_deg=-90 blocks=30
+- `  385.7s` STEP #6 skill: tunnel heading=-90 n=4
+- `  385.7s` DIRECTIVE d-0a9af64ae61f from commander:direct2: accepted (ok)
+- `  385.8s` PICK [commander] commander.tunnel_1x2 (ok, 1 ms)
+- `  385.8s` RUN commander.tunnel_1x2 {"heading":"east","n":4,"tool":null} (by arbiter)
+- `  386.4s` ALARM alarm.lava_in_view -> pause: lava at 0.3 blocks (margin 2)
+- `  405.5s` ALARM alarm.lava_in_view -> pause: lava at 0.8 blocks (margin 2)
+- `  408.8s` END commander.tunnel_1x2: partial motor.lava_exposed (186 ticks)
+- `  408.8s` MAP lava noted near (724, 58) from motor.lava_exposed
+- `  408.8s` ACT #6 tunnel heading=-90 n=4 -> OK (motor.lava_exposed) | moved 1.9b (dy +0.0) to 723.6 64.0 58.5; facing -90/70 -> -90/30; target dirt -> sandstone; inventory dirt +2; 9.3s IGT
+- `  408.8s` STEP #6 skill: walk_bearing yaw_deg=-90 blocks=30
+- `  408.8s` DIRECTIVE d-6d3dc2af7c51 from commander:direct2: accepted (ok)
+- `  408.8s` PICK [commander] overworld.walk_to (ok, 0 ms)
+- `  408.8s` RUN overworld.walk_to {"x":751.7,"z":58.712,"tol":2.0} (by arbiter)
+- `  417.4s` END overworld.walk_to: cancelled core.aborted (161 ticks)
+- `  417.4s` ACT #6 walk_bearing yaw_deg=-90 blocks=30 -> YIELDED (guard commander.no_progress) ["abort condition commander.no_progress {'step': '2097503eda', 'seconds': 8.0, 'blocks': 2.0, 'mode': 'position'}"] | did not move; facing -90/30 -> 0/55; target sandstone -> sand; 8.0s IGT
+- `  425.5s` COMMANDER.DIRECT2 [yielded{walk_bearing yaw_deg=-90 blocks=30 yielded after 8s (guard commander.no_progress); it is not a failure: re-issue it to continue, or change course}] claude-opus-5-5 8.0s in 40.7k out 688, 2 img -> ok: Check the exposed lava east; plug it, then head south/southeast (open frontier) and find_lava, or us | look_at target=bearing:-90 ; look dpitch=-30
+- `  425.5s` DECIDE #7 claude-opus-5-5 8.0s ~$0.059 ch1.7 saw "The tunnel stopped after 1.9b: breaking 724,65,58 exposed lava at head height just east of me. The alarm reports lava at 0.8b. I'm at 723.7,64,58.7 facing so..." why "Lava right next to the tunnel is a direct threat. I'll look east to see whether it is flowing into my cell, and plug it with cobblestone if needed. It may al..." -> look_at target=bearing:-90; look dpitch=-30 dyaw=0
+- `  425.5s` STEP #7 prims: look_at target=bearing:-90; look dpitch=-30 dyaw=0
+- `  425.5s` DIRECTIVE d-27842c12dc52 from commander:direct2: accepted (ok)
+- `  425.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  425.5s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.0},{"do":"look","dyaw":0.0,"dpitch":-30.0}],"hazard_gate":true,"drop_limit":3,... (by arbiter)
+- `  426.7s` END direct.prims: succeeded core.ok (6 ticks)
+- `  426.7s` ACT #7 look_at target=bearing:-90; look dpitch=-30 dyaw=0 -> OK | did not move; facing 0/70 -> -90/40; 0.2s IGT
+- `  435.6s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-opus-5-5 8.8s in 45.2k out 783, 2 img -> ok: Walk SSE ~30b, find_lava, then build_portal. The river pool can be retried after its block expires ( | walk_bearing yaw_deg=-22 blocks=30 ; find_lava cave=false
+- `  435.6s` DECIDE #8 claude-opus-5-5 8.8s ~$0.060 ch1.8 saw "No lava is visible east: the tunnel end is filled with sand (724,65,58 is sand again, the targeted fluid is empty). The 'exposed lava' report was probably sp..." why "Tunnelling through falling sand is slow and the east route keeps stalling. The frontier lists yaw -22 (SSE, 87% new) as open, so I'll walk that way to new gr..." -> walk_bearing yaw_deg=-22 blocks=30 | find_lava cave=false
+- `  435.6s` STEP #8 skill: walk_bearing yaw_deg=-22 blocks=30
+- `  435.6s` DIRECTIVE d-239e8aa3f947 from commander:direct2: accepted (ok)
+- `  435.7s` PICK [commander] overworld.walk_to (ok, 1 ms)
+- `  435.7s` RUN overworld.walk_to {"x":734.9311978024773,"z":86.51551563700363,"tol":2.0} (by arbiter)
+- `  436.1s` END overworld.walk_to: failed core.exception (6 ticks)
+- `  436.1s` ACT #8 walk_bearing yaw_deg=-22 blocks=30 -> FAILED (core.exception) ["FocusLost('remote input: remote input heartbeat_timeout')"] | did not move; 0.3s IGT
+- `  441.7s` COMMANDER.DIRECT2 [action_failed{walk_bearing yaw_deg=-22 blocks=30 -> FAILED (core.exception); 1 queued action(s) dropped}] claude-opus-5-5 5.6s in 49.6k out 510, 1 img -> ok: Confirm input works, walk SSE ~30b, find_lava, build_portal. | look_at target=bearing:-22 ; walk_bearing yaw_deg=-22 blocks=30
+- `  441.7s` DECIDE #9 claude-opus-5-5 5.6s ~$0.055 ch1.9 saw "The walk failed on an input fault (FocusLost, heartbeat timeout), not a game obstacle. The F3 overlay shows input=SUSPENDED. Position and view are unchanged ..." why "This is an infrastructure fault, not a route problem. A cheap look checks whether input has resumed, then I retry the SSE walk. If it works, the next frame s..." -> look_at target=bearing:-22 | walk_bearing yaw_deg=-22 blocks=30
+- `  441.7s` STEP #9 prims: look_at target=bearing:-22
+- `  441.7s` DIRECTIVE d-8eb08c8ed48e from commander:direct2: accepted (ok)
+- `  441.7s` PICK [commander] direct.prims (ok, 0 ms)
+- `  441.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-22.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5} (by arbiter)
+- `  442.3s` END direct.prims: succeeded core.ok (3 ticks)
+- `  442.3s` ACT #9 look_at target=bearing:-22 -> OK | did not move; facing -90/40 -> -22/40; 0.2s IGT
+- `  442.3s` STEP #9 skill: walk_bearing yaw_deg=-22 blocks=30
+- `  442.3s` DIRECTIVE d-65144881b5f7 from commander:direct2: accepted (ok)
+- `  442.3s` PICK [commander] overworld.walk_to (ok, 0 ms)
+- `  442.3s` RUN overworld.walk_to {"x":734.9311978024773,"z":86.51551563700363,"tol":2.0} (by arbiter)
+- `  450.7s` ALARM alarm.lava_in_view -> pause: lava at 1.5 blocks (margin 2)
+- `  468.3s` STUCK [L1 STEP_STALLED] walk_bearing yaw_deg=-22 blocks=30: ran 25.1s IGT, past its expected 20.0s
+- `  468.3s` ADVISE [warn] stuck:L1: STEP_STALLED: walk_bearing yaw_deg=-22 blocks=30: ran 25.1s IGT, past its expected 20.0s
+- `  472.7s` END overworld.walk_to: succeeded core.ok (589 ticks)
+- `  472.8s` ACT #9 walk_bearing yaw_deg=-22 blocks=30 -> OK ["within 2 of (734.9, 86.5): 32.11 blocks at 1.59 b/s IGT, sneak toggles 0, jumps 4 (5 onto confirmed steps), stops 6, detours 1 | safety w..."] | moved 28.8b (dy +0.0) to 733.7 64.0 85.7; facing -22/40 -> -70/72; target sand -> dirt; 29.4s IGT
+- `  478.2s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] claude-opus-5-5 5.4s in 54.2k out 505, 2 img -> ok: find_lava to verify L4, then build_portal there. If it's too small, keep exploring south/east. | find_lava cave=false
+- `  478.2s` DECIDE #10 claude-opus-5-5 5.4s ~$0.057 ch1.10 saw "The walk worked: I'm at 733.7,64,85.7 (river biome), facing a dirt block. A new unverified lava landmark L4 sits at (729,63,81), about 6b NW, and the lava al..." why "There is new lava nearby. find_lava will verify it and record how many cells it has (10 needed). If it's a real pool, build_portal runs there next. EFFECTS s..." -> find_lava cave=false
+- `  478.2s` STEP #10 skill: find_lava cave=false
+- `  478.2s` DIRECTIVE d-8781254d7193 from commander:direct2: accepted (ok)
+- `  478.2s` PICK [commander] portal.find_lava (ok, 0 ms)
+- `  478.2s` RUN portal.find_lava {"cave":false,"max_travel_blocks":96.0} (by arbiter)
+- `  482.3s` LOOK [spot: Find lava: a lava pool or lava lake on the surface or in a cave or ravine (bright orange-yellow liquid). Point at the la] claude-sonnet-5-5 3.3s in 4.3k out 217, 4 img -> ok: cliff_edge/terrace@v1(1045,556) 0.35 ~4b
+  > Riverside terrain with grass/dirt bank and sandy hills, water to the south and west. No lava visible. Terraced dirt/grass drops along the river bank.
+- `  507.7s` END portal.find_lava: unverified core.evidence_missing (126 ticks)
+- `  507.7s` VERIFY find_lava: unverified (core.evidence_missing), postconditions hold: landmark_recorded(lava_pool): VERIFIED (1 new entries)
+- `  507.7s` ACT #10 find_lava cave=false -> OK | did not move; facing -70/72 -> 170/5; target dirt -> grass_block; 6.4s IGT
+- `  513.3s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] claude-opus-5-5 5.6s in 58.8k out 523, 2 img -> ok: Scan; approach any lava seen (L4); otherwise walk east/south 40b and find_lava. | scan views=4 pitch=15
+- `  513.3s` DECIDE #11 claude-opus-5-5 5.6s ~$0.058 ch1.11 saw "find_lava only re-reported the old river pool (36b away); the L4 sighting (729,63,81) stays unverified. I'm at 733.7,64,85.7 by a river, with a sandstone/gra..." why "Before walking further I need to know whether L4 is real. A scan costs no game time and covers all sides. If lava shows in a thumbnail I'll approach it; if n..." -> scan views=4 pitch=15
+- `  513.3s` STEP #11 v2: scan views=4 pitch=15
+- `  513.3s` DIRECTIVE d-42da415e1a16 from commander:direct2: accepted (ok)
+- `  513.4s` PICK [commander] direct.scan (ok, 1 ms)
+- `  513.4s` RUN direct.scan {"views":4,"pitch":15.0} (by arbiter)
+- `  514.0s` END direct.scan: succeeded core.ok (5 ticks)
+- `  514.0s` ACT #11 scan views=4 pitch=15 -> OK | did not move; facing 170/5 -> -10/15; target grass_block -> dirt; 0.1s IGT
+- `  523.1s` COMMANDER.DIRECT2 [next{actions of decision #11 done}] claude-opus-5-5 9.0s in 63.4k out 867, 5 img -> ok: find_lava cave=true, then build_portal at that lava, then light, set_base and enter. | find_lava cave=true
+- `  523.1s` TREE note portal_frame ok
+- `  523.1s` DECIDE #12 claude-opus-5-5 9.0s ~$0.066 ch1.12 saw "The scan shows a river to the north and west, dirt banks to the east and south, and no lava in any view, so L4 looks spurious. The only verified pool is the ..." why "Two surface searches found only the unusable river pool, and exploring blindly costs time (408s left in the segment). Lava is common in caves at low Y, so I'..." -> find_lava cave=true
+- `  523.1s` STEP #12 skill: find_lava cave=true
+- `  523.1s` DIRECTIVE d-18851ee1f5ee from commander:direct2: accepted (ok)
+- `  523.1s` PICK [commander] portal.find_lava (ok, 2 ms)
+- `  523.1s` RUN portal.find_lava {"cave":true,"max_travel_blocks":96.0} (by arbiter)
+- `  523.4s` END portal.find_lava: failed portal.no_lava (6 ticks)
+- `  523.4s` ACT #12 find_lava cave=true -> FAILED (portal.no_lava) ["cave lava is searched from feet at Y <= 12 (just above the flooded layer, Y <= 10); feet at 64 (run overworld.staircase_down with cave_la..."] | did not move; 0.3s IGT
+- `  530.2s` COMMANDER.DIRECT2 [action_failed{find_lava cave=true -> FAILED (portal.no_lava)}] claude-opus-5-5 6.7s in 68.4k out 666, 2 img -> ok: Staircase to Y 11-12, find_lava cave=true, build_portal there, light, set_base, enter. | mine_down target_y_min=11 target_y_max=12 heading=
+- `  530.2s` TREE note portal_frame ok
+- `  530.2s` DECIDE #13 claude-opus-5-5 6.7s ~$0.066 ch1.13 saw "find_lava cave=true needs my feet at Y ≤ 12; I'm at Y 64 by the river. No surface lava besides the rejected river pool." why "Cave lava lakes at Y ≈ 10 are reliable and give clean frame sites. mine_down stairs down safely (never straight down) to the band the cave search needs. Next..." -> mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false
+- `  530.2s` STEP #13 skill: mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false
+- `  530.2s` DIRECTIVE d-2ebcac80afe5 from commander:direct2: accepted (ok)
+- `  530.2s` PICK [commander] overworld.staircase_down (ok, 0 ms)
+- `  530.2s` RUN overworld.staircase_down {"target_y_min":11,"target_y_max":12,"heading":"east","mine_ores":false,"strip_mine":true,"cave_lava":false} (by arbiter)
+- `  599.5s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 91s in portal
+- `  679.8s` END overworld.staircase_down: failed core.timeout (1201 ticks)
+- `  679.8s` ACT #13 mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false -> FAILED (core.timeout) ["tick budget 1200 exceeded"] | moved 12.9b (dy -13.0) to 746.6 51.0 85.5; facing 170/5 -> -90/62; target grass_block -> stone; inventory dirt +2; 60.0s IGT
+- `  685.4s` COMMANDER.DIRECT2 [action_failed{mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false -> FAILED (core.timeout)}] claude-opus-5-5 5.6s in 73.6k out 507, 2 img -> ok: Finish the staircase to Y 11-12, then find_lava cave=true and build_portal there. | mine_down target_y_min=11 target_y_max=12 heading=
+- `  685.4s` DECIDE #14 claude-opus-5-5 5.6s ~$0.065 ch1.14 saw "The staircase works but hit its 60s default budget: I'm at 746.6,51,85.5, 13 blocks lower, in stone with health 20. No hazards seen." why "The timeout was only the default tick budget; the staircase was progressing (~13 blocks a minute). I'll re-issue it with a larger budget to cover the remaini..." -> mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false
+- `  685.4s` STEP #14 skill: mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false
+- `  685.4s` DIRECTIVE d-3ee30412e929 from commander:direct2: accepted (ok)
+- `  685.5s` PICK [commander] overworld.staircase_down (ok, 1 ms)
+- `  685.5s` RUN overworld.staircase_down {"target_y_min":11,"target_y_max":12,"heading":"east","mine_ores":false,"strip_mine":true,"cave_lava":false} (by arbiter)
+- `  828.7s` ADVISE [warn] stuck:L4 supervisor.stall: level 2: no ledger progress for 181s in portal
+- `  828.7s` ADVISE [warn] supervisor.clock: portal.cave_lava_y10: stall level 2: no ledger progress for 181 s in portal
+- `  828.9s` ALARM alarm.hostile.spider_hisses -> pause: subtitle subtitles.entity.spider.ambient (left)
+- `  828.9s` ADVISE [warn] alarm: alarm.hostile.spider_hisses: subtitle subtitles.entity.spider.ambient (left)
+- `  828.9s` END overworld.staircase_down: cancelled core.cancelled (1171 ticks)
+- `  828.9s` STEP mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false: core.cancelled; reissued
+- `  828.9s` DIRECTIVE d-e4818bf0ed42 from commander:direct2: accepted (ok)
+- `  828.9s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: subtitle subtitles.entity.spider.ambient (left)
+- `  828.9s` PICK [commander] overworld.staircase_down (ok, 1 ms)
+- `  828.9s` RUN overworld.staircase_down {"target_y_min":11,"target_y_max":12,"heading":"east","mine_ores":false,"strip_mine":true,"cave_lava":false} (by arbiter)
+- `  852.9s` END overworld.staircase_down: partial overworld.descend_stopped (219 ticks)
+- `  852.9s` ACT #14 mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false -> FAILED (overworld.descend_stopped) ["stopped at y 35 (motor.opening_found: air below BlockPos(x=761, y=34, z=85)); band 11-12 (turned south at y 36 (motor.opening_found); tur..."] | moved 14.9b (dy -16.0) to 761.5 35.0 86.4; facing -90/62 -> -180/71; target stone -> diorite; 69.6s IGT
+- `  861.3s` COMMANDER.DIRECT2 [action_failed{mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false -> FAILED (overworld.descend_stopped)}] claude-opus-5-5 8.3s in 78.6k out 656, 2 img -> ok: Staircase west to Y 11-12, find_lava cave=true, build_portal. Handle the spider if it attacks. | mine_down target_y_min=11 target_y_max=12 heading=
+- `  861.3s` DECIDE #15 claude-opus-5-5 8.3s ~$0.068 ch1.15 saw "I'm at 761.5,35,86.4, 16 blocks lower. The staircase stopped on cave openings (air below 761,34,85) after turning south and then north. A spider hissed to my..." why "The opening means a cave is close, which could hold lava, but entering an unlit cave with a spider nearby is risky. I'll change the staircase heading to west..." -> mine_down target_y_min=11 target_y_max=12 heading=90 mine_ores=false
+- `  861.3s` STEP #15 skill: mine_down target_y_min=11 target_y_max=12 heading=90 mine_ores=false
+- `  861.3s` DIRECTIVE d-04e22dd96e8b from commander:direct2: accepted (ok)
+- `  861.3s` PICK [commander] overworld.staircase_down (ok, 1 ms)
+- `  861.3s` RUN overworld.staircase_down {"target_y_min":11,"target_y_max":12,"heading":"west","mine_ores":false,"strip_mine":true,"cave_lava":false} (by arbiter)
+- `  873.8s` ALARM alarm.hostile.spider_hisses -> pause: subtitle subtitles.entity.spider.ambient (right)
+- `  873.8s` END overworld.staircase_down: cancelled core.preempted (124 ticks)
+- `  873.8s` STEP mine_down target_y_min=11 target_y_max=12 heading=90 mine_ores=false: core.preempted; reissued
+- `  873.8s` DIRECTIVE d-cfd7e042489b from commander:direct2: accepted (ok)
+- `  873.8s` PICK [commander] overworld.staircase_down (ok, 0 ms)
+- `  873.8s` RUN overworld.staircase_down {"target_y_min":11,"target_y_max":12,"heading":"west","mine_ores":false,"strip_mine":true,"cave_lava":false} (by arbiter)
+- `  912.0s` END overworld.staircase_down: partial overworld.descend_stopped (358 ticks)
+- `  912.0s` STUCK [L3 REPEATED_FAILURE] mine_down failed the same way 2x ([DESCEND_STOPPED])
+- `  912.0s` ADVISE [warn] stuck:L3: REPEATED_FAILURE: mine_down failed the same way 2x ([DESCEND_STOPPED])
+- `  912.0s` ACT #15 mine_down target_y_min=11 target_y_max=12 heading=90 mine_ores=false -> FAILED (overworld.descend_stopped) ["stopped at y 31 (motor.opening_found: air below BlockPos(x=757, y=30, z=87)); band 11-12 (turned north at y 31 (motor.opening_found); tur..."] | moved 4.1b (dy -4.0) to 757.4 31.0 86.5; facing -180/71 -> -8/69; target diorite -> stone; 24.1s IGT
+- `  922.2s` COMMANDER.DIRECT2 [action_failed{mine_down target_y_min=11 target_y_max=12 heading=90 mine_ores=false -> FAILED (overworld.descend_stopped)}] claude-opus-5-5 10.1s in 83.7k out 912, 2 img -> ok: Staircase east to Y 11-12, avoiding the mineshaft; then find_lava cave=true and build_portal. | mine_down target_y_min=11 target_y_max=12 heading=
+- `  922.2s` REPAIR CHECK actions[0] mine_down: avoid: overworld.staircase_down at - failed 2x (overworld.descend_stopped stopped at y 31 (motor.opening_found: air below BlockPos(x=757, y=30, z=87)); band 11-12 (turned north at y 31 (motor.opening_found); ) and nothing relevant changed; choose a different step or target
+- `  928.2s` COMMANDER.DIRECT2 [action_failed{mine_down target_y_min=11 target_y_max=12 heading=90 mine_ores=false -> FAILED (overworld.descend_stopped)}] claude-opus-5-5 6.1s in 84.8k out 537 -> ok: Scan the openings; if lava is visible, approach it. Otherwise hand-staircase down, plugging openings | scan views=4 pitch=35
+- `  928.3s` DECIDE #16 claude-opus-5-5 6.1s ~$0.036 ch1.16 saw "Code flagged mine_down: it has stopped on openings twice here. I'm at 757.4,31,86.5 in a stair shaft next to what looks like a mineshaft or cave (air below 7..." why "The checker treats another mine_down as unchanged, so I'll use a different step. The openings mean caves are right here, and lava might be visible from them...." -> scan views=4 pitch=35
+- `  928.3s` STEP #16 v2: scan views=4 pitch=35
+- `  928.3s` DIRECTIVE d-a29a8a96cffb from commander:direct2: accepted (ok)
+- `  928.3s` PICK [commander] direct.scan (ok, 1 ms)
+- `  928.3s` RUN direct.scan {"views":4,"pitch":35.0} (by arbiter)
+- `  929.0s` END direct.scan: succeeded core.ok (6 ticks)
+- `  929.0s` ACT #16 scan views=4 pitch=35 -> OK | did not move; facing -8/69 -> 172/35; 0.2s IGT
+- `  939.3s` COMMANDER.DIRECT2 [next{actions of decision #16 done}] claude-opus-5-5 10.3s in 89.6k out 943, 5 img -> ok: Staircase east to Y 11-12, then find_lava cave=true and build_portal. | mine_down target_y_min=11 target_y_max=12 heading=
+- `  939.3s` REPAIR CHECK actions[0] mine_down: avoid: overworld.staircase_down at - failed 2x (overworld.descend_stopped stopped at y 31 (motor.opening_found: air below BlockPos(x=757, y=30, z=87)); band 11-12 (turned north at y 31 (motor.opening_found); ) and nothing relevant changed; choose a different step or target
+- `  944.0s` COMMANDER.DIRECT2 [next{actions of decision #16 done}] claude-opus-5-5 4.7s in 90.7k out 450 -> ok: Staircase east to Y 11-12, then find_lava cave=true and build_portal. | mine_down target_y_min=11 target_y_max=12 heading=
+- `  944.0s` ADVISE [info] check: ran despite: actions[0] mine_down: avoid: overworld.staircase_down at - failed 2x (overworld.descend_stopped stopped at y 31 (motor.opening_found: air below BlockPos(x=757, y=30, z=87)); band 11-12 (turned north at y 31 (motor.opening_found); ) and nothing relevant changed
+- `  944.0s` DECIDE #17 claude-opus-5-5 4.7s ~$0.036 ch1.17 saw "Same CHECK as before. I'm in a dark stair shaft at Y31 with nothing visible to approach, and openings to the north, south and west at this level." why "I'm running it anyway, on purpose. The east heading was not tried at Y31, and every alternative costs far more: a hand staircase takes ~40 decisions, and the..." -> mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false
+- `  944.0s` STEP #17 skill: mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false
+- `  944.0s` DIRECTIVE d-c7c9386d9d41 from commander:direct2: accepted (ok)
+- `  944.1s` PICK [commander] overworld.staircase_down (ok, 1 ms)
+- `  944.1s` RUN overworld.staircase_down {"target_y_min":11,"target_y_max":12,"heading":"east","mine_ores":false,"strip_mine":true,"cave_lava":false} (by arbiter)
+- `  950.6s` END overworld.staircase_down: partial overworld.descend_stopped (35 ticks)
+- `  950.6s` ACT #17 mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false -> FAILED (overworld.descend_stopped) ["stopped at y 31 (motor.opening_found: air below BlockPos(x=757, y=30, z=85)); band 11-12 (turned south at y 31 (motor.opening_found); tur..."] | did not move; facing -8/69 -> -172/69; 1.8s IGT
+- `  957.8s` COMMANDER.DIRECT2 [action_failed{mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false -> FAILED (overworld.descend_stopped)}] claude-opus-5-5 7.2s in 95.5k out 741, 2 img -> ok: Tunnel east 8, mine_down to Y 11-12 from there, find_lava cave=true, build_portal. | tunnel heading=-90 n=8 ; mine_down target_y_min=11 target_y_max=12 heading=
+- `  957.8s` TREE note portal_frame ok
+- `  957.8s` DECIDE #18 claude-opus-5-5 7.2s ~$0.072 ch1.18 saw "mine_down stopped a third time at Y31 without moving, with air below at 757,30,85 and 757,30,87. This spot is honeycombed with cave or mineshaft openings, an..." why "The staircase can't start from this spot whatever heading I give, because the openings surround it. I'm changing the place: tunnel 8 blocks east through soli..." -> tunnel heading=-90 n=8 | mine_down target_y_min=11 target_y_max=12 heading=-90 mine_ores=false
+- `  957.8s` STEP #18 skill: tunnel heading=-90 n=8
+- `  957.8s` DIRECTIVE d-a3c5ff31d392 from commander:direct2: accepted (ok)
+- `  957.8s` PICK [commander] commander.tunnel_1x2 (ok, 3 ms)
+- `  957.8s` RUN commander.tunnel_1x2 {"heading":"east","n":8,"tool":null} (by arbiter)
+- `  958.9s` END commander.tunnel_1x2: failed motor.no_support (0 ticks)
+- `  958.9s` MAP blocked noted near (757, 86) from motor.no_support
+- `  958.9s` ACT #18 tunnel heading=-90 n=8 -> FAILED (motor.no_support) ["no floor under BlockPos(x=758, y=31, z=86)"] | did not move; facing -172/69 -> -90/55; 0.0s IGT
+- `  971.0s` COMMANDER.DIRECT2 [action_failed{tunnel heading=-90 n=8 -> FAILED (motor.no_support); 1 queued action(s) dropped}] claude-opus-5-5 12.0s in 100.6k out 1.0k, 2 img -> ok: Plug the openings with cobblestone (east first), then tunnel east / staircase down from solid rock;  | look dpitch=30 ; place block=cobblestone target=crosshair
+- `  971.0s` REPAIR actions[1] place: bad target 'crosshair' (L3, spot:t0, mark:C, cell:e2, xyz:X/Y/Z, bearing:YAW/DIST)
+- `  976.0s` COMMANDER.DIRECT2 [action_failed{tunnel heading=-90 n=8 -> FAILED (motor.no_support); 1 queued action(s) dropped}] claude-opus-5-5 5.0s in 101.8k out 530 -> ok: Plug the east hole, tunnel east 8, staircase down to Y 11-12, find cave lava, build_portal. | place block=cobblestone target=xyz:758/30/86 ; tunnel heading=-90 n=8
+- `  976.0s` TREE note portal_frame ok
+- `  976.0s` DECIDE #19 claude-opus-5-5 5.0s ~$0.040 ch1.19 saw "The tunnel east was refused: there's no floor under 758,31,86, so 758,30,86 is air. Air also sits below 757,30,85 and 757,30,87, so a cave void lies right un..." why "This time I'll place cobblestone by exact coordinates into the void at 758,30,86 so the floor east is solid, then tunnel east. If the placement works, EFFECT..." -> place block=cobblestone target=xyz:758/30/86 | tunnel heading=-90 n=8
+- `  976.0s` STEP #19 skill: place block=cobblestone target=xyz:758/30/86
+- `  976.0s` DIRECTIVE d-16d502d90a64 from commander:direct2: accepted (ok)
+- `  976.1s` PICK [commander] commander.place (ok, 1 ms)
+- `  976.1s` RUN commander.place {"x":758,"y":30,"z":86,"face":"up","item":"minecraft:cobblestone","expect_block":null} (by arbiter)
+- `  980.4s` END commander.place: failed motor.face_not_hit (38 ticks)
+- `  980.4s` ACT #19 place block=cobblestone target=xyz:758/30/86 -> FAILED (motor.face_not_hit) ["could not put the crosshair on the up face of BlockPos(x=758, y=30, z=86)"] | did not move; facing -90/55 -> -105/54; 1.8s IGT
+- `  994.0s` COMMANDER.DIRECT2 [action_failed{place block=cobblestone target=xyz:758/30/86 -> FAILED (motor.face_not_hit); 1 queued action(s) dropped}] claude-opus-5-5 13.6s in 106.7k out 1.1k, 1 img -> ok: Steep scan, then either walk down into the cave toward lava, or plug a visible hole by its cell and  | scan views=4 pitch=75
+- `  994.0s` REPAIR actions[0] scan: scan.pitch=75 out of range [-60, 60]
+- `  998.2s` COMMANDER.DIRECT2 [action_failed{place block=cobblestone target=xyz:758/30/86 -> FAILED (motor.face_not_hit); 1 queued action(s) dropped}] claude-opus-5-5 4.2s in 107.9k out 375 -> ok: Steep scan, then either use the cave toward lava or plug a visible hole by its cell and staircase fr | scan views=4 pitch=60
+- `  998.3s` DECIDE #20 claude-opus-5-5 4.2s ~$0.038 ch1.20 saw "place failed: it couldn't aim at the up face of 758,30,86. Openings at Y30 are on three sides of 757,31,86. Health 20, 250s left in the segment." why "Seven steps with no progress, so I need to see the voids before I plug a hole or decide to use the cave. A scan at the maximum downward pitch (60) costs no g..." -> scan views=4 pitch=60
+- `  998.3s` STEP #20 v2: scan views=4 pitch=60
+- `  998.3s` DIRECTIVE d-79d07884bac2 from commander:direct2: accepted (ok)
+- `  998.4s` PICK [commander] direct.scan (ok, 1 ms)
+- `  998.4s` RUN direct.scan {"views":4,"pitch":60.0} (by arbiter)
+- `  999.2s` END direct.scan: succeeded core.ok (8 ticks)
+- `  999.2s` ACT #20 scan views=4 pitch=60 -> OK | did not move; facing -105/54 -> 75/60; 0.4s IGT
+- ` 1010.9s` COMMANDER.DIRECT2 [next{actions of decision #20 done}] claude-opus-5-5 11.6s in 112.9k out 1.1k, 5 img -> ok: Step down west, then staircase (skill or by hand) to Y 11-12, find_lava cave=true, build_portal. | look_at target=bearing:90 ; hotbar slot=4 ; move keys=forward ticks=8
+- ` 1010.9s` DECIDE #21 claude-opus-5-5 11.6s ~$0.083 ch1.21 saw "Looking west and down (yaw 75, pitch 60), the crosshair reaches stone at 755,30,86, so 756,30-31,86 is open. A narrow passage descends west toward wooden min..." why "There's already an open way down to the west. I'll turn exactly west and walk forward briefly, one block down. Code refuses known drops, so a short move is a..." -> look_at target=bearing:90; hotbar slot=4; move keys=forward ticks=8
+- ` 1010.9s` STEP #21 prims: look_at target=bearing:90; hotbar slot=4; move keys=forward ticks=8
+- ` 1010.9s` DIRECTIVE d-436f8aae1373 from commander:direct2: accepted (ok)
+- ` 1010.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1010.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"hotbar","slot":4},{"do":"move","keys":["forward"],"ticks":8}],"hazard... (by arbiter)
+- ` 1013.2s` END direct.prims: failed direct.damaged (33 ticks)
+- ` 1013.2s` ACT #21 look_at target=bearing:90; hotbar slot=4; move keys=forward ticks=8 -> FAILED (direct.damaged) ["move ticks=8 keys=forward -> direct.damaged (health 20 -> 19 during move); done before: look_abs yaw=90, hotbar slot=4"] | moved 1.2b (dy -4.0) to 756.1 27.0 86.5; facing -105/54 -> 90/54; 1.6s IGT
+- ` 1020.3s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:90; hotbar slot=4; move keys=forward ticks=8 -> FAILED (direct.damaged)}] claude-opus-5-5 7.1s in 118.9k out 658, 2 img -> ok: mine_down from the mineshaft floor to Y 11-12, find_lava cave=true, build_portal. Watch for cave spi | mine_down target_y_min=11 target_y_max=12 heading=
+- ` 1020.4s` REPAIR CHECK actions[0] mine_down: avoid: overworld.staircase_down at - failed 3x (overworld.descend_stopped stopped at y 31 (motor.opening_found: air below BlockPos(x=757, y=30, z=85)); band 11-12 (turned south at y 31 (motor.opening_found); ) and nothing relevant changed; choose a different step or target
+- ` 1024.5s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:90; hotbar slot=4; move keys=forward ticks=8 -> FAILED (direct.damaged)}] claude-opus-5-5 4.2s in 119.7k out 386 -> ok: mine_down to Y 11-12, find_lava cave=true, build_portal. | mine_down target_y_min=11 target_y_max=12 heading=
+- ` 1024.5s` DECIDE #22 claude-opus-5-5 4.2s ~$0.038 ch1.22 saw "Same CHECK. My position has changed, though: I'm now at Y27 in a mineshaft corridor, not at the Y31 spot where it failed three times." why "The place really did change (4 blocks lower, different floor), so I'm running it anyway. If it stops again, I'll staircase by hand." -> mine_down target_y_min=11 target_y_max=12 heading=90 mine_ores=false
+- ` 1024.5s` STEP #22 skill: mine_down target_y_min=11 target_y_max=12 heading=90 mine_ores=false
+- ` 1024.6s` DIRECTIVE d-7f42d9199946 from commander:direct2: accepted (ok)
+- ` 1024.6s` PICK [commander] overworld.staircase_down (ok, 1 ms)
+- ` 1024.6s` RUN overworld.staircase_down {"target_y_min":11,"target_y_max":12,"heading":"west","mine_ores":false,"strip_mine":true,"cave_lava":false} (by arbiter)
+- ` 1072.6s` STUCK [L5 NO_MILESTONE] no milestone / exit-gate progress for 120s IGT
+- ` 1072.6s` ADVISE [warn] stuck:L5: NO_MILESTONE: no milestone / exit-gate progress for 120s IGT
+- ` 1137.4s` ADVISE [warn] stuck:L4 supervisor.stall: level 3: no ledger progress for 271s in portal
+- ` 1137.4s` ADVISE [warn] supervisor.clock: core.route_change: stall level 3: no ledger progress for 271 s in portal
+- ` 1160.9s` END overworld.staircase_down: failed core.timeout (1201 ticks)
+- ` 1160.9s` ACT #22 mine_down target_y_min=11 target_y_max=12 heading=90 mine_ores=false -> YIELDED (time slice of 60s) ["tick budget 1200 exceeded"] | moved 16.0b (dy -15.0) to 738.4 12.0 86.5; facing 90/54 -> 90/17; 60.1s IGT
+- ` 1166.5s` COMMANDER.DIRECT2 [yielded{mine_down target_y_min=11 target_y_max=12 heading=90 mine_ores=false yielded after 60s (time slice of 60s); it is not a failure: re-issue it to continue, or change course}] claude-opus-5-5 5.6s in 124.5k out 548, 2 img -> ok: find_lava cave=true, then build_portal, light_portal, set_base, enter_portal. | find_lava cave=true ; build_portal 
+- ` 1166.5s` TREE note portal_frame ok
+- ` 1166.6s` DECIDE #23 claude-opus-5-5 5.6s ~$0.073 ch1.23 saw "The staircase reached Y12 at 738.4,12,86.5, in dark stone. Health 20, no hazards seen, 187s left in the segment." why "I'm now in the band find_lava cave=true needs (feet Y ≤ 12), so its precondition holds. It should find and record a cave lava pool. Then build_portal runs at..." -> find_lava cave=true | build_portal
+- ` 1166.6s` STEP #23 skill: find_lava cave=true
+- ` 1166.6s` DIRECTIVE d-9c4b9b1358ba from commander:direct2: accepted (ok)
+- ` 1166.6s` PICK [commander] portal.find_lava (ok, 1 ms)
+- ` 1166.6s` RUN portal.find_lava {"cave":true,"max_travel_blocks":96.0} (by arbiter)
+- ` 1170.0s` LOOK [spot: Find lava: a lava pool or lava lake on the surface or in a cave or ravine (bright orange-yellow liquid). Point at the la] claude-sonnet-5-5 2.6s in 4.3k out 118, 4 img -> ok: none seen (Player in a dark stone tunnel/shaft underground at y=12; no lava visible in any view. Only stone walls and dark floor.)
+  > Player in a dark stone tunnel/shaft underground at y=12; no lava visible in any view. Only stone walls and dark floor.
+- ` 1203.4s` END portal.find_lava: unverified core.evidence_missing (165 ticks)
+- ` 1203.4s` VERIFY find_lava: unverified (core.evidence_missing), postconditions hold: landmark_recorded(cave_lava): VERIFIED (1 new entries)
+- ` 1203.4s` ACT #23 find_lava cave=true -> OK | did not move; facing 90/17 -> -30/25; 8.2s IGT
+- ` 1203.4s` STEP #23 skill: build_portal
+- ` 1203.4s` DIRECTIVE d-9aab3493097c from commander:direct2: accepted (ok)
+- ` 1203.4s` PICK [commander] portal.prepare_pool (ok, 1 ms)
+- ` 1203.4s` RUN portal.prepare_pool {"supply":null,"resume":true} (by arbiter)
+- ` 1322.3s` END portal.prepare_pool: cancelled core.preempted (1536 ticks)
+- ` 1322.3s` STEP build_portal: core.preempted; reissued
+- ` 1322.3s` DIRECTIVE d-1430bcc62744 from commander:direct2: accepted (ok)
