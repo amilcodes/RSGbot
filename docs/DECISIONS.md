@@ -1818,7 +1818,9 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   20s)") or that the op's maximum was already used.
 - **Anti-loop kept:** escalations are finite (each >= 1.5x, capped by the op table: 20 s reaches 300 s in 7 steps);
   failures with more budget still count on the same key, so the planners' `count >= 3` coded takeover and the
-  supervisor's same-call LoopDetector (3 failures, cooldown) still end a loop. A failure recorded without its budget
+  supervisor's same-call LoopDetector (3 failures, cooldown) still end a loop. *(Corrected 23:24 [early-fixes]
+  review: wrong on both counts. The 1.5x chain from 20 s stops at 227.85 s (8 attempts, 663 s), and the takeover and
+  LoopDetector are enforced in guarded control only. Now one escalated retry per key: `BUDGET_RETRIES`.)* A failure recorded without its budget
   (offline replay) keeps the old rule.
 - **Why 1.5x and not "any larger":** a model nudging 60 -> 61 -> 62 s would otherwise get unbounded retries; 1.5x is
   below every increase the prompts and the evidence use (20 -> 120, 60 -> 120, R1's "a larger budget_s").
@@ -1916,3 +1918,32 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   R2 on or off, before and after.
 - **Verdict:** R2 no longer costs time, and it still does not pay in the sim. Keep `resumable_skills` OFF in the live
   A/B; the advisory stone-phase cost is R4's (DEBT 23:20). Rollback: revert e779d29 and f41300d.
+
+## 2026-10-08 23:24 [early-fixes] Review fixes: far remembered stations, the cover budget cap, budget escalations (flags-off fixes)
+- **A far remembered station is not a held one** (FIX-1 x its budget reserve; 7d54ea9). `plan_counts` counted every
+  remembered station as held. With FIX-1's reserve leaving the table at the surface, a craft from a staircase pit 12 b
+  below planned no new table, walked 52 s towards the old one and failed `overworld.no_station`, logs and planks held
+  (review repro: live/checks/early_fixes/review/test_rv_fix1_table_left.py). Now craft_kit's plan (`kit_plan_near`)
+  counts a remembered station only within `station_walk_back_b` (16) blocks horizontally and `station_walk_back_dy`
+  (2) up or down (`kit.station_near`; new OverworldConfig fields), unless discounting it would need more gathering
+  than the walk-back plan (no wood held: the walk back stays, live S1 2026-10-06). The end-of-call pick-up skips a far
+  station (it stays remembered; no walk back after the kit is made). Same sim case: 52.3 s FAILED -> 6.75 s OK.
+- **The wear floor counts only a near remembered table** (FIX-3 x FIX-1; 002ed64). `wear.replacement_path` planned
+  with every remembered station, so a table 40 b away sealed in stone lifted the floor and the only pickaxe was mined
+  until it broke. It now uses the same `station_near` rule (feet unknown: no remembered station counts).
+- **The covering budget cap covers only the gather and kit skills** (FIX-3; 86fa0df). `bound_to_goal` capped every
+  non-safety covering pick at 2400 ticks: endgame.triangulate 24000, nether.booth_barter 12000,
+  endgame.dig_to_stronghold 6000. Triangulate needs ~390 s IGT on the sim's stronghold_dig_site and timed out in three
+  120 s slices, the supervisor's same-call loop threshold. Now only `cover_gather_skills` / `cover_kit_skills` calls
+  are capped (the skills the FIX-3 bug was about); others keep their default budget.
+- **One escalated retry per failure key** (FIX-2; 5f95319). The 1.5x rule alone allowed 8 attempts / 663 s IGT of the
+  same gather at the same target, and the outer anti-loop is advisory-only in advisory control
+  (`CommanderPlanner._takeover`, `SupervisorExecutive._restrict`). `BUDGET_RETRIES = 1`: two budget failures, then one
+  retry with >= 1.5x the budget, then refused until the state changes, in both control modes (the evidence case
+  20 -> 20 -> 120 s still runs). The avoid line then says "a retry with more budget failed too" (no budget_s offer).
+  The BUDGET_RETRY_FACTOR docstring and the 21:11 entry are corrected.
+- **Judged by:** tests/skills_overworld/test_far_remembered_station.py (3), test_pickaxe_wear_floor.py (+2),
+  tests/arbiter/test_coded_covering.py (+1), tests/commander/test_compile.py (+1). 5 of the 7 fail on the code before
+  each fix (the other 2 pin what must not change: the walk back without wood, a near table lifting the floor);
+  logs live/checks/early_fixes/review_apply/. Suites: skills_overworld 243, arbiter 232, commander 277, eval +
+  supervisor 523: all pass. Rollback: revert the commit of each fix.

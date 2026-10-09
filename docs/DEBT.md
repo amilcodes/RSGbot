@@ -619,7 +619,8 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
 - **The supervisor's LoopDetector keys on (skill, params) without the budget.** A third failure of the same call
   with an escalated budget is a "loop" (replan + cooldown of that call), so after two budget failures the budget
   escalation gets one real retry. Intended as the outer anti-loop; revisit only if live shows a third, larger retry
-  would have paid.
+  would have paid. (Review 23:24: guarded only; the failure index itself now allows one escalated retry per key,
+  `BUDGET_RETRIES`, in both control modes.)
 - **1.5x is a judgement call** (`BUDGET_RETRY_FACTOR`), not measured: no live evidence of a retry between 1x and 1.5x.
 
 ## 2026-10-08 21:35 [early-fixes] FIX-1 leftovers (craft_kit timeout, receipts)
@@ -630,7 +631,8 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   verify (one inventory read) and report the item as made.
 - **`station_pickup_reserve_s` = 8 s is a judgement** from the sim (break by hand ~3.9 s + count-verified pickup
   ~1.3 s); live may break slower. A table left standing is used by the next craft call (station memory), but a
-  later walk away from it leaves it behind for good.
+  later walk away from it leaves it behind for good. (Review 23:24: from farther than `station_walk_back_b` /
+  `_dy` the next craft makes a new table from held wood instead of failing `no_station`; see below.)
 - **`broken.staircase` counts every block the staircase broke**, dirt included, and one broken just before a
   hazard stop; it is not a stone count (`gained.cobblestone` is).
 
@@ -670,3 +672,19 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   scan R2 saves). Live has no measurement of a resume at all.
 - **Sim noise is the size of the effect.** Re-running identical code moved one seed by 56 s; a single A/B of 9 tree
   seeds cannot resolve a few seconds either way.
+
+## 2026-10-08 23:24 [early-fixes] Review-fix leftovers (far stations, cover cap, escalations)
+- **"Near" is geometric, not a reach test.** `station_near` is 16 b horizontally and 2 b up or down of the feet; a
+  table on the level behind a wall or across a ravine still counts (craft_kit then walks or fails as before), and one
+  3 b up a cliff does not. A camera `can_target` per wear check would cost a look before every mining action.
+  Exit: use the motor's path cost when one exists.
+- **A far table is left behind for good.** Nothing goes back for it; the station memory keeps it (a hint, probed
+  before use), and a later craft away from it makes a new one when wood is held. One extra table costs 4 planks.
+- **Discounting is judged on extra gathering only.** A far table with wood held is replaced even when the walk back
+  would be quicker than the 4 planks are worth later (wood is cheap early; not measured).
+- **`BUDGET_RETRIES` = 1 is a judgement**, matching the guarded LoopDetector's third-failure threshold. Each failure
+  class counts on its own key, so a step that alternates `timeout` and `budget` failures at one target gets one
+  escalation per class.
+- **Endgame and Nether covering picks run at their full default budget** (triangulate 1200 s, booth_barter 600 s).
+  Bounded by their own skill logic only; the covering report tells the model what ran.
+
