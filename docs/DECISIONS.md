@@ -2130,3 +2130,80 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   `tests/perception_detector/test_f3_mask_live_frames.py` (7 saved live frames outside the repo with the reader's
   boxes; skipped without them), `tests/body_pixel/test_view.py`; the gizmo-only hitbox test now draws the F3 text it
   implies (an "open" overlay with no text is unmeasured).
+
+## 2026-10-09 05:13 [portal-pure] The Nether-portal path works end to end in the sim under the pure arm (Direct v2)
+- **How it was measured (offline, `live/checks/portal_pure/`):** a scripted Direct v2 conversation on the SimBody
+  (`tools/chain.py`, no model, no CLI) plays find_lava -> build_portal -> light_portal -> enter_portal, reading each
+  result from the next turn's EFFECTS and reacting like the model: a FAILED step is retried (twice), a YIELDED one
+  re-issued. Worlds: the `lava_pool_portal_site` set piece; the same with an empty bucket (fill at the pond first); a
+  cave room over a 5x3 lava lake at Y 10 (`find_lava cave=true`); a pool 16-20 b out; the live S2_portal shape
+  (5x4 two-deep pool flush with the ground, the player 3 blocks up a stepped bank 7.5 b from it, two buckets). Arms:
+  the pure arm (control advisory, no interlocks: MotorConfig minimal; also the full live `pure` ARM_VARIANT) and
+  guarded (standard). Hazard reading: the SimBody's (every visible lava block, exact) or a live-like pixel reading
+  (`--view-limited f3r`: ~30 % of the frame verified, confidence 0.5 below every floor, positions on the raised plane
+  until an F3-verified cell lies near; tests/skills_overworld/test_portal_pixel_hazards.py).
+- **Existing sims:** the 29 portal skill tests (scenario, failures, step-off, descend_cave) pass on main at both
+  safety levels (the 10-07 audit's `refused_underfoot` was fixed 10-07 10:05).
+- **Before (main eee7357), reaching the Nether:** SimBody reading, pure: surface 0/5, empty bucket 0/3, cave 0/4,
+  guarded 0/3; a reader that ignores verify verdicts and targets the portal: surface 5/5 (86 s median), cave 4/4
+  (80 s), enter_portal still ending YIELDED / FAILED in 4 of 5. Live-like reading: 0/18 (surface 0/5, guarded 0/3,
+  cave 0/4, empty bucket 0/3, far 0/3: `find_lava` `portal.perception_unknown`); S2 shape: see Results.
+- **Causes, each fixed at its root (smallest change, a test that fails on main):**
+  1. Verification read the outcome's view, taken before the supervisor credited the call's milestones and before the
+     skill's coordinate proposals reached a view: a cast frame verified `milestone(portal.frame_cast): FAILED`, a
+     recorded pool `landmark_recorded: FAILED (0 new entries)`. `WorldModel.current_ledgers` (coords, milestones as
+     they stand; nothing published); `CommanderPlanner._verify_all` and the step's `step_coords` read it.
+  2. Live FULL_to_nether never leaves phase `overworld_kit` (its exit gate wants shield, axe, boat, bed, 64 cobble,
+     245 food; attempts 005111, 014042), and outcomes credited only milestones of the current phase or earlier: no
+     portal milestone could be credited. A skill's own milestones now credit in any phase; `portal.entered_nether`
+     credits from the F3 dimension line in any phase (`ANY_PHASE_STATE_CHECKS`; the enter call itself ends cut by the
+     dimension change). Count / inventory state checks keep the phase order (pearls in the kit phase).
+  3. `find_lava cave=true` expected `lava_pool`; the skill records `cave_lava`.
+  4. A retried `find_lava` read ALREADY off the record it had just written (step_coords came from the previous step);
+     now every step counts the entries new to itself.
+  5. `enter_portal` with no target (the ladder's wording) held 10 s outside the frame: it now walks into the nearest
+     lit portal recorded in the dimension (OW_PORTAL from light_portal) and says so; with nothing recorded it fails
+     with what to send. A step cut by the dimension change it caused was re-issued in the Nether: Direct now judges a
+     preempted / cancelled / guard-cut or UNVERIFIED skill step by its postconditions (OK when they hold); the same
+     makes `bucket action=fill` OK when the water bucket is in the inventory.
+  6. A `build_portal` whose prepare_pool stopped short (PARTIAL, e.g. `portal.no_water`) ran the cast into the water
+     gate (`CHAINED_OPS`), and a partial failure's reason was replaced by `verify:milestone`: both keep the skill's
+     reason now.
+  7. Live pixel reading (DEBT P1-7 "find_lava cell count"): pool cells came only from a hazard reading above the
+     floor, so find_lava / prepare_pool saw no lava. A pixel reading's lava is a seed: `verify_lava` looks along its
+     ray (the F3 fluid line names the real cell) and grows the pool through same-level neighbours, the inside first;
+     sweeps also take the crosshair's F3 lava. prepare_pool reads the pool's visible surface and re-records the pool
+     (the cast reads the record); a lava trip refused by unread lava reads it. `pool_too_small` only when every
+     neighbour read as no lava (the coordinator's live note: the 10-cell bar was too strict for a pool partly hidden);
+     otherwise find_lava records the pool and says the rest is read by build_portal.
+  8. Motor lava memory (P1-7 "never corrected by a later verified reading"): remembered lava is forgotten when F3
+     reads a block in its cell, a fluid ray passes through it, or a view verifies its column (feet level -1..+1).
+     The SimBody's F3 fluid ray hit fluids as full cubes (no far pool cell could be read from its level); it now uses
+     the 1.16 fluid shape (8/9 for a source) for the F3 line only.
+  9. Minimal safety, live S2 (attempt 044242; coordinator 05:0x): goto / walk_bearing toward a pool below stopped at
+     once `motor.lava_ahead`: the raised plane puts that pool 1-2 b ahead. Under minimal the walk stops for lava only
+     within its stopping distance (next cycle + glide + hitbox, never past the goal + 0.4 b); pixel lava that lava
+     the F3 line read farther along the same bearing and lower explains is no lava; with nothing read yet the walk
+     looks along the pixel ray once (up to 3 per walk) and goes on unless F3 finds lava within that distance. Lava
+     the F3 line read within it always stops. `motor.lava_ahead` stays a hard stop; standard keeps its 2 b margin.
+  10. Outcome text: an OK skill's detail is shown in Direct v2 EFFECTS ("frame cast: 10 obsidian ...", "portal lit at
+     (x, y, z)"); the skill's own detail comes before the safety warnings, repeats counted (three identical warnings
+     had filled the 200 characters the model sees); every portal failure says what to do next with its numbers.
+- **Results (after, same harness):** SimBody reading: surface 5/5 (82 s median IGT: find_lava 2 s, build_portal 74 s,
+  light 1.4 s, enter 4.5 s), empty bucket 3/3 (85 s), cave 4/4 (83 s), guarded 3/3 (82 s). Live-like reading: surface
+  5/5 pure (85 s) and 5/5 with the live `pure` ARM_VARIANT, guarded 3/3, cave 4/4, empty bucket 3/3 (92 s), far pool
+  1/3 (the 2 misses: the pool lies past the 20 b F3 reach and the raised-plane cue does not walk far enough; DEBT).
+  S2 shape (live `pure` arm, live-like reading): before 0/8 (the model's order, goto the lava then build_portal:
+  0/4, goto `motor.lava_ahead` at once as live; find_lava first: 0/4, `portal.perception_unknown`); after 4/4 in the
+  model's order (70 s median) and 4/4 find_lava first (197 s median: two seeds lost 78 s to a `portal.no_site` on
+  the bank before the retry, DEBT). No soft refusal changed behaviour in the sim (`safety_warnings` are the walker's
+  sneak notes); no damage, no death.
+- **Kept:** `gate.portal.water_before_lava`, every HARD_STOP (`motor.lava_ahead` included), the risk policy's margin
+  under standard safety, the phase clock (DEBT [portal-pure]).
+- **Tests:** tests/supervisor/test_portal_pure_milestones.py, tests/commander/test_portal_pure_steps.py,
+  tests/commander/test_portal_pure_chain.py (Direct v2 surface, cave with the pixel reading, a repeated build_portal,
+  live S2 in the model's order), tests/skills_overworld/test_portal_pixel_hazards.py (both safety levels),
+  tests/motor/test_lava_memory_correction.py, tests/motor/test_walk_toward_pool_below.py,
+  tests/motor/test_safety_warnings_text.py, tests/body_sim/test_f3_fluid_surface.py: 21 of 27 fail on main (the 6
+  others are guards). Suites: motor, commander, supervisor, worldmodel, skills_overworld, gates, skills_survival,
+  body_sim pass (logs in live/checks/portal_pure/).

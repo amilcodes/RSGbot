@@ -16,7 +16,7 @@ controller, 2 code owns facts and structure, 3 exact fast execution, 4 one clean
 |---|---|---|---|---|---|
 | A-1 | No live A/B has been counted: Commander vs Direct vs Direct v2 (DECISIONS 16:20 [ab], 19:20 [direct2]) and advisory vs guarded (19:40 [advisory]) are built and replayed offline only; live runs paused by the user since 19:23 | 5, 1 | live | 16:20 [ab], 19:40 [advisory] | the A/B commands in docs/ADVISORY_CONTROL.md section 6 on both instances; then decide D-7 (default `direct2`) and D-3 (act-path deletion) |
 | P1-5 | The packet does not say a screen is open when skills fail `perception_unknown`; GUI primitives other than `read_full_inventory` unaudited for cancellation | 4, 3 | commander packet, motor | 04:25 [live] | SCREEN line in the packet; audit the GUI primitives' `finally` paths |
-| P1-7 | S2 portal blockers: `find_lava` budget inside short steps; motor lava memory never corrected by a later verified reading; `find_lava` cell count | 3, 2 | commander compile, motor, portal skills | 05:43 [live] | time-sliced `find_lava` (advisory slices); verified-reading correction in `rsg/motor/hazards.py` |
+| P1-7 | S2 portal blockers: `find_lava` budget inside short steps (open: a sliced find_lava restarts its search); ~~motor lava memory never corrected by a later verified reading~~ and ~~`find_lava` cell count~~ fixed 2026-10-09 [portal-pure] (sim only: F3-verified pool cells, memory forgotten on a verified reading) | 3, 2 | commander compile, motor, portal skills | 05:43 [live]; 2026-10-09 [portal-pure] | time-sliced `find_lava` (advisory slices); live check of the F3 verification |
 | P1-8 | S1b descent throughput (~15 s IGT per stair step), cave openings stop the staircase (partly fixed 14:00) | 3 | motor, overworld skills | 14:00 [bugs] | live check of the aim-freeze bench; cave-opening handling |
 | P1-9 | The first blind `survival.threat_response` (no mob class) still runs to its 120 s timeout (partly fixed 14:00) | 3, 1 | survival | 14:00 [bugs] | D-5 (time-sliced skills returning status) |
 | P1-10 | `commander.survey` frames reach no model (`contact_sheet` has no caller) | 4 | commander | 07:45 [steward] | wire it into the packet or delete the store |
@@ -687,4 +687,41 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   escalation per class.
 - **Endgame and Nether covering picks run at their full default budget** (triangulate 1200 s, booth_barter 600 s).
   Bounded by their own skill logic only; the covering report tells the model what ran.
+
+## 2026-10-09 04:50 [portal-pure] Portal path leftovers (phase clock, perception model, Commander re-issue)
+- **The phase clock never leaves `overworld_kit` in a model-led run.** Its exit gate wants a shield, a stone axe, a
+  boat, a bed, 64 cobblestone and 245 food points; the ladder made shield / boat / bed optional (fc56a50) and live
+  FULL_to_nether attempts 005111 and 014042 ended in that phase. Skill outcomes now credit their milestones in any
+  phase and `portal.entered_nether` credits from the F3 line in any phase, but the portal phase's deadline
+  (`portal.surface_lava` -> the cave fallback) never arms, and every later phase's state checks (nether.*, pearls.*,
+  fortress.*) still wait for a phase the run never reaches. Exit (phase-clock owner): a model-led arm advances the
+  phase when a later phase's milestone is credited, or the exit gate drops what the ladder calls optional.
+- **The sim's live-like hazard reading is an approximation.** `tests/skills_overworld/test_portal_pixel_hazards.py`
+  (and `live/checks/portal_pure/tools/chain.py --view-limited f3r`) reports each visible lava cell with a coverage of
+  about 30 % of the frame, confidence 0.5 and its position on the raised plane until an F3-verified cell lies within
+  6 blocks. The live detector reports one observation per region (its nearest point) and matches verified cells by a
+  1-block margin (P2-7). A first live run with the vision spotter off would show whether the seeds suffice.
+- **`verify_lava` spends looks on the rim.** It grows the pool through neighbours of verified cells, interior first,
+  but each non-lava rim cell costs one look (24 per sweep in find_lava, 48 in prepare_pool). A pool larger than that
+  is read in part; the cast learns more cells as it scoops and re-records them. Looks are cheap in the pause tier
+  (move-pause-check), unmeasured live.
+- **The pool size rule counts surface cells.** A pool two blocks deep with fewer than 10 surface cells is
+  `portal.pool_too_small` although it holds enough sources (pre-existing; the cast never scoops a lower layer).
+- **Only Direct judges a cut step by its postconditions.** `CommanderPlanner.on_outcome` (the Commander arm) still
+  re-issues a preempted `enter_portal` after the dimension change; its milestone / landmark verdicts are fixed by the
+  same `_ledgers_now`.
+- **Untargeted `enter_portal` trusts the record.** It walks to the nearest OW_PORTAL / NETHER_PORTAL record of the
+  dimension (`attrs.lit` not false); a portal broken since is walked into and reported `portal_not_entered` with its
+  coordinates.
+- **A pool past the F3 line's reach.** find_lava walks toward a pixel sighting it could not read on F3 (a cue at the
+  20 b reach along its bearing), but a raised-plane estimate a few blocks out does not move the walk far enough when
+  the pool is 20+ b away: the far-pool sim reached the Nether 1/3 with the live-like reading (2/2 with the SimBody
+  reading). Exit: walk the bearing until the F3 line reads lava, or the vision spotter's distance.
+- **Frame sites on a slope cost walks.** prepare_pool walks to each candidate's pillar stand before probing it; on the
+  S2 bank shape candidates on the bank side fail `motor.blocked` / "not solid" one by one (one canonical-order seed
+  spent 78 s on a `portal.no_site` before its retry worked). Exit: probe a site's cells from where the player stands
+  before walking, and order candidates by the floor height the pool sits at.
+- **The walker's F3 glance is capped at 3 per walk.** Under minimal safety, pixel lava the F3 line has not read yet
+  gets one look along its ray; a walk past several unread pools could still stop `motor.lava_ahead` on a raised-plane
+  estimate after the third.
 
