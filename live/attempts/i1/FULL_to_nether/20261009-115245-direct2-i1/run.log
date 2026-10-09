@@ -1,0 +1,485 @@
+2026-10-09 11:52:48,283 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-09 11:56:38,890 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:birch_log': 2}; plan [('craft', 'minecraft:birch_planks', 8), ('craft', 'minecraft:crafting_table', 1), ('gather', 'minecraft:oak_log', 1), ('craft', 'minecraft:oak_planks', 4), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 11:56:41,779 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:birch_planks': 8}; plan [('craft', 'minecraft:crafting_table', 1), ('gather', 'minecraft:oak_log', 1), ('craft', 'minecraft:oak_planks', 4), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 11:56:44,171 INFO rsg.skills.overworld: overworld.craft_kit: pass 2: counts {'minecraft:crafting_table': 1, 'minecraft:birch_planks': 4}; plan [('gather', 'minecraft:oak_log', 1), ('craft', 'minecraft:oak_planks', 4), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 11:59:22,069 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:dirt': 1, 'minecraft:birch_log': 1, 'minecraft:crafting_table': 1, 'minecraft:birch_planks': 4}; plan [('craft', 'minecraft:birch_planks', 4), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 11:59:25,079 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:dirt': 1, 'minecraft:crafting_table': 1, 'minecraft:birch_planks': 8}; plan [('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 11:59:28,198 INFO rsg.skills.overworld: overworld.craft_kit: pass 2: counts {'minecraft:dirt': 1, 'minecraft:stick': 4, 'minecraft:crafting_table': 1, 'minecraft:birch_planks': 6}; plan [('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 11:59:34,934 INFO rsg.skills.overworld: overworld.craft_kit: pass 3: counts {'minecraft:dirt': 1, 'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3}; plan []
+2026-10-09 12:00:51,452 INFO rsg.skills.overworld: overworld.staircase_down: strip mine stopped (motor.no_support)
+2026-10-09 12:01:51,834 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:dirt': 14, 'minecraft:crafting_table': 1, 'minecraft:andesite': 1, 'minecraft:coal': 2, 'minecraft:cobblestone': 3, 'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3}; plan [('craft', 'minecraft:stone_pickaxe', 1)]
+2026-10-09 12:01:59,561 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:dirt': 14, 'minecraft:andesite': 1, 'minecraft:coal': 2, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3}; plan []
+2026-10-09 12:02:43,905 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 340 ms (frozen), read in 32 ms
+2026-10-09 12:02:46,595 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.67s cli=1952ms api=1932ms turns=2 rounds=1 tools=0 in=4371 (cache_read=0 cache_write=4369) out=123 images=4 (267123 B) cost=$0 api_equiv=$0.0187 key_source=none rate_limit=allowed
+2026-10-09 12:02:46,595 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> none seen (Player is in a stone staircase tunnel underground; no ore visible. Tunnel stairs descend south, with a dirt patch at the north opening above.) (rejected 0, 2670 ms)
+2026-10-09 12:02:46,655 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (none seen (Player is in a stone staircase tunnel underground; no ore visible. Tunnel stairs descend south, with a dirt patch at the north opening above.))
+2026-10-09 12:02:46,750 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 12:02:46,750 INFO rsg.skills.overworld: overworld.staircase_down: turned west at y 62 (motor.opening_found)
+2026-10-09 12:03:44,146 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 353 ms (frozen), read in 28 ms
+2026-10-09 12:03:46,722 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.56s cli=1927ms api=1900ms turns=2 rounds=1 tools=0 in=4370 (cache_read=1280 cache_write=3088) out=116 images=4 (256998 B) cost=$0 api_equiv=$0.0138 key_source=none rate_limit=allowed
+2026-10-09 12:03:46,723 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> none seen (Underground in a dark stone staircase tunnel; only plain stone visible in all four directions, no ores, pits or edges seen.) (rejected 0, 2561 ms)
+2026-10-09 12:03:46,857 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (none seen (Underground in a dark stone staircase tunnel; only plain stone visible in all four directions, no ores, pits or edges seen.))
+2026-10-09 12:03:46,960 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 12:04:31,045 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:dirt': 14, 'minecraft:crafting_table': 1, 'minecraft:andesite': 1, 'minecraft:coal': 2, 'minecraft:cobblestone': 45, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3}; plan [('craft', 'minecraft:stick', 4), ('craft', 'minecraft:stone_axe', 1)]
+2026-10-09 12:04:33,450 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:dirt': 14, 'minecraft:crafting_table': 1, 'minecraft:andesite': 1, 'minecraft:coal': 2, 'minecraft:cobblestone': 45, 'minecraft:stick': 4, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 1}; plan [('craft', 'minecraft:stone_axe', 1)]
+2026-10-09 12:04:38,670 INFO rsg.skills.overworld: overworld.craft_kit: pass 2: counts {'minecraft:dirt': 14, 'minecraft:stone_axe': 1, 'minecraft:andesite': 1, 'minecraft:coal': 2, 'minecraft:cobblestone': 42, 'minecraft:stick': 2, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 1}; plan []
+2026-10-09 12:05:01,278 INFO rsg.skills.overworld: overworld.craft_kit: drop of -2004,55,83 not picked up by the quick collection
+2026-10-09 12:05:01,279 INFO rsg.skills.overworld: overworld.craft_kit: minecraft:crafting_table broken at -2004,55,83 but not picked up
+2026-10-09 12:05:03,030 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:dirt': 14, 'minecraft:stone_axe': 1, 'minecraft:andesite': 1, 'minecraft:coal': 2, 'minecraft:cobblestone': 44, 'minecraft:stick': 2, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 1, 'minecraft:crafting_table': 1}; plan [('craft', 'minecraft:torch', 4)]
+2026-10-09 12:05:05,454 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:dirt': 14, 'minecraft:stone_axe': 1, 'minecraft:andesite': 1, 'minecraft:coal': 1, 'minecraft:cobblestone': 44, 'minecraft:stick': 1, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 1, 'minecraft:crafting_table': 1, 'minecraft:torch': 4}; plan []
+2026-10-09 12:09:21,628 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 375 ms (frozen), read in 112 ms
+2026-10-09 12:09:24,406 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.76s cli=2161ms api=2134ms turns=2 rounds=1 tools=0 in=4373 (cache_read=1280 cache_write=3091) out=125 images=4 (256665 B) cost=$0 api_equiv=$0.0139 key_source=none rate_limit=allowed
+2026-10-09 12:09:24,407 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> none seen (Player is in a dark underground staircase shaft in stone; no ores visible in any direction. Image 2 (west) shows a stepped drop of the staircase.) (rejected 0, 2762 ms)
+2026-10-09 12:09:24,627 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (none seen (Player is in a dark underground staircase shaft in stone; no ores visible in any direction. Image 2 (west) shows a stepped drop of the staircase.))
+2026-10-09 12:09:24,719 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 12:10:00,351 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 347 ms (frozen), read in 52 ms
+2026-10-09 12:10:02,983 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.61s cli=1982ms api=1961ms turns=2 rounds=1 tools=0 in=4372 (cache_read=1280 cache_write=3090) out=123 images=4 (259632 B) cost=$0 api_equiv=$0.0138 key_source=none rate_limit=allowed
+2026-10-09 12:10:02,983 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> none seen (Inside a dark stone staircase tunnel underground; no clear ore visible, only a possible gravel/ore-like block at the bottom of image 0.) (rejected 0, 2612 ms)
+2026-10-09 12:10:03,040 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (none seen (Inside a dark stone staircase tunnel underground; no clear ore visible, only a possible gravel/ore-like block at the bottom of image 0.))
+2026-10-09 12:10:03,154 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 12:10:03,154 INFO rsg.skills.overworld: overworld.staircase_down: strip mine stopped (motor.item_missing)
+2026-10-09 12:10:27,494 INFO rsg.skills.overworld: overworld.walk_to: blocked at -2009.3,78.3: side-step left to -2008.6,81.2
+2026-10-09 12:11:00,306 INFO rsg.skills.overworld: overworld.walk_to: blocked at -2009.3,78.7: side-step left to -2011.2,81.0
+2026-10-09 12:11:36,081 INFO rsg.skills.overworld: overworld.walk_to: blocked at -2018.7,78.7: side-step left to -2021.7,78.5
+2026-10-09 12:11:59,744 INFO rsg.skills.overworld: overworld.walk_to: blocked at -2019.3,79.1: side-step left to -2019.2,82.1
+2026-10-09 12:12:09,888 INFO rsg.skills.overworld: overworld.walk_to: blocked at -2019.3,78.9: side-step right to -2019.4,75.9
+2026-10-09 12:12:53,114 INFO rsg.skills.overworld: overworld.walk_to: blocked at -2019.3,78.7: side-step left to -2022.3,78.7
+2026-10-09 12:14:06,059 INFO rsg.skills.overworld: overworld.walk_to: blocked at -2000.3,83.3: side-step left to -1997.9,85.1
+2026-10-09 12:21:42,515 INFO rsg.skills.overworld: overworld.gather: vision ring: 4 views in 337 ms (frozen), read in 30 ms
+2026-10-09 12:21:46,646 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=4.12s cli=3592ms api=3571ms turns=2 rounds=1 tools=0 in=4410 (cache_read=0 cache_write=4408) out=456 images=4 (379107 B) cost=$0 api_equiv=$0.0222 key_source=none rate_limit=allowed
+2026-10-09 12:21:46,647 INFO rsg.vision: vision spot ok: Find tree trunks (log blocks) the player can walk to and chop. Nearest and most  -> tree_trunk@v2(709,367) 0.80 ~4b; tree_trunk@v0(981,256) 0.70 ~3b; tree_trunk@v3(1090,411) 0.65 ~4b; tree_trunk@v1(727,529) 0.50 ~10b; waypoint@v1(934,612) 0.40 ~8b (rejected 0, 4115 ms)
+2026-10-09 12:21:46,750 INFO rsg.skills.overworld: overworld.gather: vision: 4 candidate(s) for ['minecraft:acacia_log', 'minecraft:birch_log', 'minecraft:dark_oak_log', 'minecraft:jungle_log', 'minecraft:oak_log', 'minecraft:spruce_log'] in 4 views (tree_trunk@v2(709,367) 0.80 ~4b; tree_trunk@v0(981,256) 0.70 ~3b; tree_trunk@v3(1090,411) 0.65 ~4b; tree_trunk@v1(727,529) 0.50 ~10b)
+2026-10-09 12:21:51,574 INFO rsg.skills.overworld: overworld.gather: -2004,73,82: the lowest wanted cell of its column in reach, -2004,72,82, first
+2026-10-09 12:22:51,455 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:dirt': 40, 'minecraft:stone_axe': 1, 'minecraft:andesite': 6, 'minecraft:coal': 2, 'minecraft:cobblestone': 88, 'minecraft:stick': 1, 'minecraft:birch_log': 5, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 1, 'minecraft:crafting_table': 1, 'minecraft:diorite': 5, 'minecraft:torch': 4}; plan [('craft', 'minecraft:birch_planks', 4), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:stone_pickaxe', 2)]
+2026-10-09 12:22:54,189 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:dirt': 40, 'minecraft:stone_axe': 1, 'minecraft:andesite': 6, 'minecraft:coal': 2, 'minecraft:cobblestone': 88, 'minecraft:stick': 1, 'minecraft:birch_log': 4, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 5, 'minecraft:crafting_table': 1, 'minecraft:diorite': 5, 'minecraft:torch': 4}; plan [('craft', 'minecraft:stick', 4), ('craft', 'minecraft:stone_pickaxe', 2)]
+2026-10-09 12:22:56,893 INFO rsg.skills.overworld: overworld.craft_kit: pass 2: counts {'minecraft:dirt': 40, 'minecraft:stone_axe': 1, 'minecraft:andesite': 6, 'minecraft:coal': 2, 'minecraft:cobblestone': 88, 'minecraft:stick': 5, 'minecraft:birch_log': 4, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3, 'minecraft:crafting_table': 1, 'minecraft:diorite': 5, 'minecraft:torch': 4}; plan [('craft', 'minecraft:stone_pickaxe', 2)]
+2026-10-09 12:23:12,570 INFO rsg.skills.overworld: overworld.craft_kit: craft minecraft:stone_pickaxe: overworld.no_station
+2026-10-09 12:26:21,929 INFO rsg.skills.overworld: overworld.staircase_down: turned east at y 66 (motor.opening_found)
+2026-10-09 12:37:11,745 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:dirt': 50, 'minecraft:stone_axe': 1, 'minecraft:andesite': 6, 'minecraft:coal': 2, 'minecraft:cobblestone': 135, 'minecraft:stick': 1, 'minecraft:birch_log': 4, 'minecraft:wooden_pickaxe': 1, 'minecraft:torch': 3, 'minecraft:crafting_table': 1, 'minecraft:diorite': 5, 'minecraft:birch_planks': 3, 'minecraft:wheat_seeds': 1, 'minecraft:granite': 5, 'minecraft:iron_ore': 3, 'minecraft:furnace': 1, 'minecraft:stone_pickaxe': 2}; plan [('smelt', 'minecraft:iron_ingot', 3)]
+2026-10-09 12:37:26,128 INFO rsg.skills.overworld: overworld.craft_kit: smelt minecraft:iron_ingot: overworld.no_station
+2026-10-09 12:38:17,137 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:dirt': 50, 'minecraft:stone_axe': 1, 'minecraft:andesite': 6, 'minecraft:coal': 2, 'minecraft:cobblestone': 135, 'minecraft:stick': 1, 'minecraft:birch_log': 4, 'minecraft:wooden_pickaxe': 1, 'minecraft:furnace': 1, 'minecraft:crafting_table': 1, 'minecraft:diorite': 5, 'minecraft:birch_planks': 3, 'minecraft:wheat_seeds': 1, 'minecraft:granite': 5, 'minecraft:iron_ore': 3, 'minecraft:torch': 3, 'minecraft:stone_pickaxe': 2}; plan [('smelt', 'minecraft:iron_ingot', 3)]
+2026-10-09 12:39:14,859 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:dirt': 50, 'minecraft:stone_axe': 1, 'minecraft:andesite': 6, 'minecraft:coal': 1, 'minecraft:cobblestone': 135, 'minecraft:stick': 1, 'minecraft:birch_log': 4, 'minecraft:wooden_pickaxe': 1, 'minecraft:iron_ingot': 3, 'minecraft:crafting_table': 1, 'minecraft:diorite': 5, 'minecraft:birch_planks': 3, 'minecraft:wheat_seeds': 1, 'minecraft:granite': 5, 'minecraft:torch': 3, 'minecraft:stone_pickaxe': 2}; plan []
+2026-10-09 12:53:37,516 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 12:53:59,598 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 12:56:26,322 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 12:56:26,786 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 12:56:35,486 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 12:56:41,772 ERROR rsg.core.skill: skill direct.scan raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct2_skill.py", line 423, in run
+    for row in await fn(mc, yaws, p.pitch):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/sweep.py", line 194, in instant_sweep
+    sw = await quick_sweep(mc, plan, channels=(F3,), start=start) if start is not None else None
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/sweep.py", line 153, in quick_sweep
+    await turns()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/sweep.py", line 146, in turns
+    frame = await port.view(wrap_degrees(f.yaw - cur.yaw), pitch - cur.pitch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 111, in view
+    ack_ms = await self.turn(dyaw, dpitch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-09 12:56:41,904 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 12:59:52,472 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 12:59:54,956 ERROR rsg.core.skill: skill direct.scan raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct2_skill.py", line 423, in run
+    for row in await fn(mc, yaws, p.pitch):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/sweep.py", line 194, in instant_sweep
+    sw = await quick_sweep(mc, plan, channels=(F3,), start=start) if start is not None else None
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/sweep.py", line 153, in quick_sweep
+    await turns()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/sweep.py", line 146, in turns
+    frame = await port.view(wrap_degrees(f.yaw - cur.yaw), pitch - cur.pitch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 111, in view
+    ack_ms = await self.turn(dyaw, dpitch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-09 12:59:55,080 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 13:01:01,211 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 13:01:10,540 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 13:02:18,733 INFO rsg.skills.overworld: overworld.gather: vision ring: 4 views in 692 ms (frozen), read in 1834 ms
+2026-10-09 13:02:25,031 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=6.21s cli=3387ms api=3197ms turns=2 rounds=1 tools=0 in=4367 (cache_read=1280 cache_write=3085) out=188 images=4 (257121 B) cost=$0 api_equiv=$0.0145 key_source=none rate_limit=allowed
+2026-10-09 13:02:25,036 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: iron. Report the ore type as subtype. Also mark  -> waypoint@v2(856,534) 0.40 ~6b (rejected 0, 6213 ms)
+2026-10-09 13:02:25,844 INFO rsg.skills.overworld: overworld.gather: vision: 0 candidate(s) for ['minecraft:iron_ore'] in 4 views (waypoint@v2(856,534) 0.40 ~6b)
+2026-10-09 13:02:27,035 INFO rsg.skills.overworld: overworld.gather: vision: no ['minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 13:02:27,915 INFO rsg.skills.overworld: overworld.gather: vision: exploring toward yaw 2 (south)
+2026-10-09 13:03:10,708 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 13:03:14,510 ERROR rsg.core.skill: skill overworld.gather raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/base.py", line 106, in run
+    return await drive(run, self._body, params)  # the survival exits, plus the study's receipt / request close
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/survival/base.py", line 337, in drive
+    out = await body(run, params)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/kit.py", line 1083, in _gather
+    got = await gather_item(run, p.item, p.count, req=req, at=BlockPos(*p.at) if p.at is not None else None)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/kit.py", line 423, in gather_item
+    return await collect_loop(run, item, n, source=source, blocks=blocks, counted=counted, tool=tool_needed, req=req, at=at)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/collect.py", line 200, in collect_loop
+    if not await K.explore_leg(run, legs, purpose=f"exposed {source.split(':')[-1]}" if source == K.STONE else source.split(":")[-1].replace("_", " ")):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/kit.py", line 819, in explore_leg
+    await approach(run, goal, tol=2.0)
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/common.py", line 487, in approach
+    await travel_to(run, target, tol=tol)
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/survival/common.py", line 213, in travel_to
+    r = await run.m.move.walk_to(goal, seg_tol)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/__init__.py", line 125, in walk_to
+    return await self._run(_move.walk_to, target, tol, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/__init__.py", line 65, in _run
+    return await run_primitive(fn(self._mc, *args, **kw))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 599, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/move.py", line 384, in walk_to
+    return await _walk_to(mc, target, tol, sneak=sneak, allow_jump=allow_jump, allow_drop=allow_drop, allow_water=allow_water, allow_outside_ring=allow_outside_ring, pitch=pitch, max_ticks=max_ticks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/move.py", line 418, in _walk_to
+    s = await survey_lava(mc, s, pos, mc.risk.lava_avoid_margin_blocks, columns=cols)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/hazards.py", line 706, in survey_lava
+    await look_to(mc, best[1], tol_deg=cfg.hazard_survey_tol_deg, stepping=stepping, max_steps=cfg.hazard_survey_look_steps)
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 392, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-09 13:03:15,854 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 13:03:39,483 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 13:04:01,306 ERROR rsg.core.skill: skill overworld.gather raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/base.py", line 106, in run
+    return await drive(run, self._body, params)  # the survival exits, plus the study's receipt / request close
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/survival/base.py", line 337, in drive
+    out = await body(run, params)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/kit.py", line 1083, in _gather
+    got = await gather_item(run, p.item, p.count, req=req, at=BlockPos(*p.at) if p.at is not None else None)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/kit.py", line 423, in gather_item
+    return await collect_loop(run, item, n, source=source, blocks=blocks, counted=counted, tool=tool_needed, req=req, at=at)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/collect.py", line 173, in collect_loop
+    found = await K._sources_near(run, blocks, explored=K._explored(run, legs))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/kit.py", line 935, in _sources_near
+    return await look_for_block(run, sources, pitches=(10.0, 40.0), scan_pitches=tuple(run.ocfg.explore_scan_pitches) if explored else None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/common.py", line 408, in look_for_block
+    vs = await vision_find_blocks(run, want, near=near, radius=radius)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/vision.py", line 370, in vision_find_blocks
+    ring = await capture_ring(run, adv, pitch=bg.pitch, views=views)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/vision.py", line 194, in capture_ring
+    quick = await quick_ring(run, adv, s0, base, pitch, views)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/vision.py", line 175, in quick_ring
+    sw = await quick_sweep(run.mc, ring(base, pitch, views), channels=(F3,), start=s0.facing)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/sweep.py", line 153, in quick_sweep
+    await turns()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/sweep.py", line 146, in turns
+    frame = await port.view(wrap_degrees(f.yaw - cur.yaw), pitch - cur.pitch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 111, in view
+    ack_ms = await self.turn(dyaw, dpitch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-09 13:04:03,165 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 13:04:49,979 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 13:04:53,580 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 13:05:34,059 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 13:05:46,191 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 13:07:46,647 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 13:08:35,028 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 13:12:29,967 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 13:12:30,880 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 224, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 270, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/macros.py", line 99, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 599, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 392, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-09 13:12:30,979 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 13:37:57,278 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:dirt': 58, 'minecraft:stone_axe': 1, 'minecraft:andesite': 10, 'minecraft:coal': 7, 'minecraft:cobblestone': 237, 'minecraft:stone_pickaxe': 3, 'minecraft:birch_log': 3, 'minecraft:wooden_pickaxe': 1, 'minecraft:stick': 1, 'minecraft:diorite': 11, 'minecraft:birch_planks': 1, 'minecraft:wheat_seeds': 1, 'minecraft:granite': 7, 'minecraft:furnace': 1, 'minecraft:torch': 3, 'minecraft:bucket': 1, 'minecraft:iron_ore': 11, 'minecraft:crafting_table': 1}; plan [('smelt', 'minecraft:iron_ingot', 8)]
+2026-10-09 13:37:59,644 INFO rsg.skills.overworld: overworld.craft_kit: minecraft:furnace held: not walking back to the one at -2006,50,78
+2026-10-09 13:38:52,002 INFO rsg.skills.overworld: overworld.craft_kit: smelt minecraft:iron_ingot: overworld.no_station
+2026-10-09 13:38:52,206 INFO rsg.skills.overworld: overworld.craft_kit: minecraft:furnace at -2006,50,78 is far: not picked up
+2026-10-09 13:53:59,472 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 13:54:01,855 ERROR rsg.core.skill: skill overworld.staircase_down raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/base.py", line 106, in run
+    return await drive(run, self._body, params)  # the survival exits, plus the study's receipt / request close
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/survival/base.py", line 337, in drive
+    out = await body(run, params)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/descend.py", line 169, in _staircase_down
+    r = await run.m.move.staircase_down(target, heading, tool=pick, max_steps=steps)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/__init__.py", line 131, in staircase_down
+    return await self._run(_move.staircase_down, target_y, heading, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/__init__.py", line 65, in _run
+    return await run_primitive(fn(self._mc, *args, **kw))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 599, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/move.py", line 1167, in staircase_down
+    return await _staircase_down(mc, target_y, heading, tool=tool, max_steps=max_steps, allow_outside_ring=allow_outside_ring)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/move.py", line 1188, in _staircase_down
+    await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence, stop_on_water=True, broken=broken)
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/move.py", line 1059, in ensure_clear
+    await _ensure_clear(mc, cell, tool=tool, evidence=evidence, stop_on_water=stop_on_water, broken=broken)
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/move.py", line 1063, in _ensure_clear
+    probe = await probe_cell(mc, cell)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/blocks.py", line 272, in probe_cell
+    return await _probe_cell(mc, cell, point, stepping=stepping)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/blocks.py", line 294, in _probe_cell
+    r = await look_to(mc, facing_toward(eye, p, s.facing.yaw if s.facing else 0.0), tol_deg=0.3, stepping=stepping)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 392, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-09 13:54:02,130 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 13:57:48,375 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 13:57:50,165 ERROR rsg.core.skill: skill overworld.staircase_down raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/base.py", line 106, in run
+    return await drive(run, self._body, params)  # the survival exits, plus the study's receipt / request close
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/survival/base.py", line 337, in drive
+    out = await body(run, params)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/descend.py", line 169, in _staircase_down
+    r = await run.m.move.staircase_down(target, heading, tool=pick, max_steps=steps)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/__init__.py", line 131, in staircase_down
+    return await self._run(_move.staircase_down, target_y, heading, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/__init__.py", line 65, in _run
+    return await run_primitive(fn(self._mc, *args, **kw))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 599, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/move.py", line 1167, in staircase_down
+    when the next floor is air (a cave or structure), ``motor.lava_exposed`` / ``lava_ahead``
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/move.py", line 1182, in _staircase_down
+    h = Heading.parse(heading if heading is not None else (s.facing.yaw if s.facing else 0.0))
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/move.py", line 1010, in center
+    done = await _nudge_to_centre(mc, s, c, goal, t)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/move.py", line 1037, in _nudge_to_centre
+    # never turn to centre: split the gap into the facing's forward and right axes and press those keys (a centre
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/move.py", line 299, in _face_heading
+    await mc.look(dy, dp, LookMode.REL)  # kept frozen under the tick freeze (MotorContext.look)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 392, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-09 13:57:50,462 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 13:59:04,819 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 362 ms (frozen), read in 123 ms
+2026-10-09 13:59:07,951 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=3.09s cli=2020ms api=1967ms turns=2 rounds=1 tools=0 in=4373 (cache_read=1280 cache_write=3091) out=106 images=4 (259608 B) cost=$0 api_equiv=$0.0137 key_source=none rate_limit=allowed
+2026-10-09 13:59:07,953 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> none seen (Player is underground in a stone and granite staircase tunnel; no ore visible in any of the four views.) (rejected 0, 3095 ms)
+2026-10-09 13:59:08,192 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (none seen (Player is underground in a stone and granite staircase tunnel; no ore visible in any of the four views.))
+2026-10-09 13:59:08,429 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 14:00:42,166 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 464 ms (frozen), read in 373 ms
+2026-10-09 14:00:46,662 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=4.46s cli=3426ms api=3353ms turns=2 rounds=1 tools=0 in=4374 (cache_read=1280 cache_write=3092) out=215 images=4 (268047 B) cost=$0 api_equiv=$0.0148 key_source=none rate_limit=allowed
+2026-10-09 14:00:46,664 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> waypoint@v2(856,523) 0.40 ~6b (rejected 0, 4465 ms)
+2026-10-09 14:00:46,836 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (waypoint@v2(856,523) 0.40 ~6b)
+2026-10-09 14:00:47,051 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 14:01:58,160 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 387 ms (frozen), read in 431 ms
+2026-10-09 14:02:00,670 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.47s cli=1646ms api=1590ms turns=2 rounds=1 tools=0 in=4372 (cache_read=1280 cache_write=3090) out=118 images=4 (255255 B) cost=$0 api_equiv=$0.0138 key_source=none rate_limit=allowed
+2026-10-09 14:02:00,684 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> none seen (Player is in a dark stone staircase tunnel underground at y=11; only stone walls visible, no ores, no pits or cliffs.) (rejected 0, 2477 ms)
+2026-10-09 14:02:01,282 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (none seen (Player is in a dark stone staircase tunnel underground at y=11; only stone walls visible, no ores, no pits or cliffs.))
+2026-10-09 14:02:01,532 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 14:04:21,600 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 577 ms (frozen), read in 650 ms
+2026-10-09 14:04:27,345 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=5.71s cli=2991ms api=2804ms turns=2 rounds=1 tools=0 in=4373 (cache_read=1280 cache_write=3091) out=185 images=4 (253593 B) cost=$0 api_equiv=$0.0145 key_source=none rate_limit=allowed
+2026-10-09 14:04:27,349 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> waypoint@v2(890,578) 0.40 ~6b (rejected 0, 5708 ms)
+2026-10-09 14:04:27,626 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (waypoint@v2(890,578) 0.40 ~6b)
+2026-10-09 14:04:28,628 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 14:04:53,200 WARNING rsg.shell.mod_input: mod input fault: remote input operator_focus
+2026-10-09 14:04:53,274 INFO rsg.bodies.pixel.operator: operator pause: operator pause (user_input) world: tick_freeze; released []
