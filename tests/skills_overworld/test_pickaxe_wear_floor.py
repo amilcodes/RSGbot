@@ -9,13 +9,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from rsg.bodies.sim.testkit import fill, flat_world, give
+from rsg.bodies.sim.testkit import fill, flat_world, give, set_block
 from rsg.core.outcome import OutcomeStatus
+from rsg.core.units import BlockPos
 from rsg.skills.overworld import CRAFT_KIT, GATHER, STAIRCASE_DOWN
+from rsg.skills.overworld.kit import OVERWORLD_MEMORY_KEY, OverworldMemory
 
 WOOD_PICK = "minecraft:wooden_pickaxe"
 STONE_PICK = "minecraft:stone_pickaxe"
 COBBLE = "minecraft:cobblestone"
+TABLE = "minecraft:crafting_table"
 FLOOR = 8  # OverworldConfig.pickaxe_floor_uses
 
 
@@ -109,3 +112,37 @@ async def test_the_r4_collect_loop_stops_at_the_floor_too(make_harness, run_skil
     out = await run_skill(h, GATHER, {"item": COBBLE, "count": 6})
     assert out.reason == "overworld.tool_worn", (out.reason, out.detail)
     assert _left(w, WOOD_PICK) == FLOOR
+
+
+async def test_the_wear_floor_ignores_a_far_remembered_table(make_harness, run_skill) -> None:
+    """Review 2026-10-08 [early-fixes]: a wooden pickaxe with 9 uses left, sticks but no table or wood held, and a
+    remembered table 40 blocks away sealed in stone (one FIX-1's budget reserve left). Old: the floor counted that table
+    as held, the gather mined the pickaxe until it broke, and the stone pickaxe craft then timed out reaching it."""
+    w = flat_world(seed=3)
+    give(w, (WOOD_PICK, 1), ("minecraft:stick", 2))
+    _wear(w, WOOD_PICK, 9)
+    fill(w, 39, 69, 39, 41, 73, 41, "minecraft:stone")
+    set_block(w, 40, 71, 40, TABLE)
+    mem = OverworldMemory()
+    mem.stations.append((BlockPos(40, 71, 40), TABLE))
+    h = await make_harness(w)
+    out = await run_skill(h, GATHER, {"item": COBBLE, "count": 12}, **{OVERWORLD_MEMORY_KEY: mem})
+    assert out.reason == "overworld.tool_worn", (out.reason, out.detail)
+    assert _left(w, WOOD_PICK) == FLOOR  # kept at the floor, not broken
+
+
+async def test_the_wear_floor_counts_a_table_a_short_walk_away(make_harness, run_skill) -> None:
+    """The same with the remembered table a few blocks away on the level: a stone pickaxe can be crafted there from
+    the cobblestone mined, so the floor lets the gather go on below 8 uses."""
+    w = flat_world(seed=3)
+    give(w, (WOOD_PICK, 1), ("minecraft:stick", 2))
+    _wear(w, WOOD_PICK, 9)
+    p = w.player
+    tx, ty, tz = int(p.x) + 3, int(p.y), int(p.z)
+    set_block(w, tx, ty, tz, TABLE)
+    mem = OverworldMemory()
+    mem.stations.append((BlockPos(tx, ty, tz), TABLE))
+    h = await make_harness(w)
+    out = await run_skill(h, GATHER, {"item": COBBLE, "count": 3}, **{OVERWORLD_MEMORY_KEY: mem})
+    assert out.reason != "overworld.tool_worn", (out.reason, out.detail)
+    assert _count(w, COBBLE) >= 3

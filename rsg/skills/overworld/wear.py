@@ -11,7 +11,7 @@ leg). It answers a reason to stop when all of these hold:
 * its uses left (fact ``tool.durability`` of its tier minus the damage the HUD read from its durability bar) would
   fall below ``OverworldConfig.pickaxe_floor_uses`` after the action's cost;
 * no replacement path: the goal graph cannot plan a stone or wooden pickaxe from what is held (stations this run
-  placed count as held) with nothing gathered but the block being mined, and at most as many of those as the uses
+  placed count as held while a short walk back: ``OverworldConfig.station_walk_back_b`` / ``_dy``) with nothing gathered but the block being mined, and at most as many of those as the uses
   left. So gathering the 3 cobblestone of a stone pickaxe with a nearly spent wooden one goes on when the sticks are
   held, and stops when they are not (the floor keeps the uses for later).
 
@@ -22,8 +22,12 @@ floor applies only once it does; the sim reports it.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from rsg.core.items import SlotState
+from rsg.core.units import BlockPos
 from rsg.motor.context import HUD
+from rsg.skills.survival.base import DEADLY, SkillFailure
 
 from .base import FieldRun
 
@@ -59,6 +63,10 @@ async def _held(run: FieldRun) -> tuple[dict[str, int], list[tuple[str, int | No
     return counts, picks
 
 
+def _none(cell: BlockPos) -> bool:
+    return False
+
+
 def uses_left(run: FieldRun, tool: str, picks: list[tuple[str, int | None]]) -> int | None:
     """Uses ``tool`` has left from the HUD's damage reading (None: not read, or no durability fact)."""
     dur = run.ff.tool_durability(tool)
@@ -70,14 +78,15 @@ def uses_left(run: FieldRun, tool: str, picks: list[tuple[str, int | None]]) -> 
     return max(0, dur - int(dmg[0]))
 
 
-def replacement_path(run: FieldRun, counts: dict[str, int], mining_item: str | None, minable: int) -> str | None:
-    """A pickaxe the goal graph can plan from ``counts`` (placed stations count as held) gathering nothing but up to
-    ``minable`` of ``mining_item``; None when there is none (or the plan cannot be made)."""
+def replacement_path(run: FieldRun, counts: dict[str, int], mining_item: str | None, minable: int, near: Callable[[BlockPos], bool] | None = None) -> str | None:
+    """A pickaxe the goal graph can plan from ``counts`` (placed stations count as held, only those ``near`` accepts
+    when given) gathering nothing but up to ``minable`` of ``mining_item``; None when there is none (or the plan cannot
+    be made)."""
     from .kit import goal_graph, plan_counts, station_memory
 
     try:
         g = goal_graph(run)
-        have = plan_counts(counts, station_memory(run))
+        have = plan_counts(counts, station_memory(run), near)
         for cand in REPLACEMENTS:
             plan = g.plan({cand: have.get(cand, 0) + 1}, have)
             if plan.unresolved:
@@ -127,12 +136,26 @@ async def wear_stop(run: FieldRun, tool: str | None, mining_item: str | None, *,
 
 async def wear_steps(run: FieldRun, tool: str | None, mining_item: str | None, want: int, *, step_cost: int) -> tuple[int, str | None]:
     """(steps of ``step_cost`` uses that may run, at most ``want``; the stop reason when none may)."""
+    from .kit import near_stations, station_memory
+
     lim = await _limit(run, tool)
     if lim is None:
         return want, None
     spare, counts, left = lim
     n = min(want, max(0, spare // step_cost))
-    if n >= want or replacement_path(run, counts, mining_item, left) is not None:
+    if n >= want:
+        return want, None
+    near = None
+    if station_memory(run):
+        # a remembered table counts only a short walk back (review 2026-10-08 [early-fixes]: one left 40 blocks away
+        # lifted the floor and the only pickaxe was mined until it broke); feet unknown: none counts
+        try:
+            near = near_stations(run, (await run.feet())[1])
+        except SkillFailure as f:
+            if f.reason in DEADLY:
+                raise
+            near = _none
+    if replacement_path(run, counts, mining_item, left, near) is not None:
         return want, None
     if n > 0:
         return n, None
