@@ -24,6 +24,7 @@ def main() -> int:
     ap.add_argument("--instance", type=int, default=1)
     ap.add_argument("--n", type=int, default=4)
     ap.add_argument("--escalation", default="opus")
+    ap.add_argument("--wall-budget", type=float, default=None, help="real-time cap per attempt (s); game time is what counts")
     ap.add_argument("--variants", default="", help="comma list of scenario variants (default: the segment pool)")
     a = ap.parse_args()
     from rsg.commander import segments as _segs  # noqa: F401 - registers the segments
@@ -35,6 +36,8 @@ def main() -> int:
     for k in range(a.n):
         slot = par.Slot(round=k, arm=a.arm, instance=a.instance, variant=pool[k % len(pool)])
         argv = par.slot_argv(slot, a.segment, commander_config=ov, operator_log=lp.operator_log, results=lp.results)
+        if a.wall_budget:
+            argv += ["--wall-budget", str(a.wall_budget)]
         env = par.slot_env(inst, "practice_lean", par._fb_of(inst), base=os.environ)
         print(f"attempt {k + 1}/{a.n}: {a.arm} on i{a.instance} variant {slot.variant}", flush=True)
         r = subprocess.run(argv, env=env, capture_output=True, text=True)
