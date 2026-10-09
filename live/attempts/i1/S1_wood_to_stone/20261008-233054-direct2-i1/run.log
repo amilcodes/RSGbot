@@ -1,0 +1,13 @@
+2026-10-08 23:30:56,317 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-08 23:35:29,671 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:oak_log': 1, 'minecraft:birch_log': 3}; plan [('craft', 'minecraft:birch_planks', 12), ('craft', 'minecraft:crafting_table', 1), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-08 23:35:32,866 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:oak_log': 1, 'minecraft:birch_planks': 12}; plan [('craft', 'minecraft:crafting_table', 1), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-08 23:35:34,936 INFO rsg.skills.overworld: overworld.craft_kit: pass 2: counts {'minecraft:oak_log': 1, 'minecraft:crafting_table': 1, 'minecraft:birch_planks': 8}; plan [('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-08 23:35:37,077 INFO rsg.skills.overworld: overworld.craft_kit: pass 3: counts {'minecraft:oak_log': 1, 'minecraft:stick': 4, 'minecraft:crafting_table': 1, 'minecraft:birch_planks': 6}; plan [('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-08 23:35:52,184 INFO rsg.skills.overworld: overworld.craft_kit: craft minecraft:wooden_pickaxe: overworld.no_station
+2026-10-08 23:37:25,974 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:oak_log': 1, 'minecraft:stick': 4, 'minecraft:crafting_table': 1, 'minecraft:birch_planks': 6}; plan [('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-08 23:37:50,009 INFO rsg.skills.overworld: overworld.craft_kit: craft minecraft:wooden_pickaxe: overworld.no_station
+2026-10-08 23:38:43,318 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1588.7,-3512.3: side-step left to -1590.9,-3514.4
+2026-10-08 23:40:06,469 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1588.4,-3512.3: side-step left to -1591.4,-3511.8
+2026-10-08 23:40:36,964 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1588.7,-3512.3: side-step left to -1591.7,-3512.3
+2026-10-08 23:46:12,503 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1576.7,-3493.3: side-step left to -1579.6,-3494.2
+2026-10-08 23:53:42,659 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:oak_log': 1, 'minecraft:dirt': 1, 'minecraft:gravel': 2, 'minecraft:stick': 4, 'minecraft:crafting_table': 1, 'minecraft:birch_planks': 6}; plan [('craft', 'minecraft:wooden_pickaxe', 1)]

@@ -1,0 +1,511 @@
+{
+ "attempt_id": "20261008-233054-direct2-i1",
+ "segment": "S1_wood_to_stone",
+ "started": "2026-10-08T23:30:54",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 86,
+    "outcomes": {
+     "ok": 86
+    },
+    "latency_s": 781.6,
+    "tokens_in": 5553452,
+    "tokens_out": 62210
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/S1_wood_to_stone/20261008-233054-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/S1_wood_to_stone/20261008-233054-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "spawn.structureless",
+  "variant": 1,
+  "run_id": "sc-20261008-233057-spawn.structureless-v2",
+  "anchor_set": "s1_clean",
+  "anchor": "oak_forest"
+ },
+ "outcome": "timeout",
+ "failure_cause": "IGT budget 600s used (600.0s)",
+ "detail": "IGT budget 600s used (600.0s)",
+ "exit_gate": {
+  "spec": ">= 1 of minecraft:stone_pickaxe AND >= 1 of minecraft:stone_axe",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1790499,
+   "predicates": [
+    {
+     "predicate": ">= 1 of minecraft:stone_pickaxe",
+     "ok": false,
+     "observed": 0
+    },
+    {
+     "predicate": ">= 1 of minecraft:stone_axe",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1790500,
+   "predicates": [
+    {
+     "predicate": ">= 1 of minecraft:stone_pickaxe",
+     "ok": false,
+     "observed": 0
+    },
+    {
+     "predicate": ">= 1 of minecraft:stone_axe",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  }
+ },
+ "igt_s": 600.1,
+ "igt_budget_s": 600.0,
+ "rta_s": 1387.28,
+ "pauses": {
+  "count": 482,
+  "paused_s": 800.75,
+  "by_reason": {
+   "think_arbiter": 790.25,
+   "aim_check": 10.5
+  }
+ },
+ "agent_igt_estimate_s": 584.1,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.logs"
+  ]
+ },
+ "executive_steps": 140,
+ "decisions": 140,
+ "skills": {
+  "direct.block": 27,
+  "direct.prims": 66,
+  "commander.reread": 6,
+  "direct.scan": 14,
+  "overworld.craft_kit": 3,
+  "commander.place": 4,
+  "overworld.walk_to": 7,
+  "commander.look_verify": 1,
+  "commander.survey": 1,
+  "commander.pillar": 6,
+  "overworld.loot_village": 1,
+  "overworld.staircase_down": 3
+ },
+ "skill_results": {
+  "direct.block:succeeded:core.ok": 24,
+  "direct.prims:succeeded:core.ok": 45,
+  "direct.prims:failed:core.timeout": 1,
+  "direct.block:failed:motor.break_timeout": 1,
+  "commander.reread:succeeded:core.ok": 5,
+  "direct.prims:cancelled:core.aborted": 3,
+  "direct.prims:unverified:core.evidence_missing": 2,
+  "commander.reread:unverified:core.evidence_missing": 1,
+  "direct.scan:failed:direct.primitive_error": 1,
+  "direct.block:failed:direct.too_many_blocks": 1,
+  "overworld.craft_kit:partial:overworld.kit_incomplete": 1,
+  "commander.place:failed:motor.hazards_unreadable": 4,
+  "direct.scan:succeeded:core.ok": 13,
+  "direct.prims:failed:motor.hazards_unreadable": 15,
+  "overworld.walk_to:succeeded:core.ok": 2,
+  "commander.look_verify:succeeded:core.ok": 1,
+  "commander.survey:succeeded:core.ok": 1,
+  "overworld.craft_kit:failed:overworld.kit_incomplete": 1,
+  "overworld.walk_to:failed:motor.water_ahead": 1,
+  "overworld.walk_to:cancelled:core.aborted": 4,
+  "commander.pillar:succeeded:core.ok": 2,
+  "overworld.loot_village:failed:overworld.perception_unknown": 1,
+  "overworld.staircase_down:failed:overworld.no_tool": 3,
+  "commander.pillar:failed:motor.place_unverified": 2,
+  "commander.pillar:partial:motor.overhead_blocked": 1,
+  "direct.block:failed:motor.refused_overhead": 1,
+  "commander.pillar:partial:motor.place_unverified": 1,
+  "overworld.craft_kit:cancelled:core.preempted": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 14057,
+  "violations": [],
+  "declared": [
+   "inventory: 0 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 117272.186,
+  "igt_ticks": 1790500,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -1622.699999988079,
+   81.0,
+   -3489.300000011921
+  ],
+  "yaw": 96.4013671875,
+  "pitch": 19.500015258789062,
+  "health": 20.0,
+  "food": 20,
+  "screen": null,
+  "inventory": {
+   "minecraft:oak_log": 1,
+   "minecraft:dirt": 1,
+   "minecraft:gravel": 2,
+   "minecraft:stick": 4,
+   "minecraft:crafting_table": 1,
+   "minecraft:birch_planks": 6
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": 0,
+  "error": null
+ },
+ "oracle_samples": 1359,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/S1_wood_to_stone/20261008-233054-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 482,
+  "frozen_s": 800.74,
+  "oracle_calls": 964
+ },
+ "flags": {
+  "commander": {
+   "progression_context": false,
+   "objective_tree": false,
+   "spatial_memory": false,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "77c4a5bac0d18d4d"
+ },
+ "commander": {
+  "programs": 80,
+  "steps": 135,
+  "verified": 14,
+  "failed": 14,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 40,
+   "action_failed": 33,
+   "supervisor_interrupt": 5,
+   "no_progress_global": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 6,
+  "invalid_programs": 0,
+  "coded_decisions": 1,
+  "commander_decisions": 135,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "verified_already": 3,
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 86,
+    "outcomes": {
+     "ok": 86
+    },
+    "tokens_in": 336,
+    "cache_read": 5194772,
+    "cache_write": 358344,
+    "tokens_out": 62210,
+    "usd_billed": 0.0,
+    "usd_shadow": 5.1513,
+    "shadow_estimated": true,
+    "latency_p50_s": 7.81,
+    "latency_p90_s": 14.89
+   }
+  },
+  "calls_by_role": {
+   "direct2": 86
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 5.1513,
+  "think_wall_s": 789.6,
+  "budget_usd": 60.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 80,
+  "prefix_sha": "b7cf6ee46725d850",
+  "mode": "commander",
+  "landmarks": 4,
+  "avoid": [
+   "AVOID commander.pillar at -: place_unverified x2 (last: \"motor.place_unverified feet at Vec3(x=-1617.468, y=75.0, z=-3489.438), expect...\")",
+   "AVOID commander.place at -100,-218: hazards_unreadable x1 (last: \"motor.hazards_unreadable cannot rule out lava near a flammable minecraft:craf...\")",
+   "AVOID overworld.walk_to at -100,-217: aborted x1 (last: \"core.aborted abort condition commander.no_progress {'step': '5b505fc01f', 'se...\")",
+   "AVOID commander.place at -100,-219: hazards_unreadable x1 (last: \"motor.hazards_unreadable cannot rule out lava near a flammable minecraft:craf...\")",
+   "AVOID overworld.walk_to at -100,-220: aborted x2 (last: \"core.aborted abort condition commander.no_progress {'step': 'd3fbc1c622', 'se...\")",
+   "AVOID overworld.walk_to at -100,-220: interrupted (replan:supervisor_interrupt) x1 (last: \"interrupted (replan:supervisor_interrupt) abort condition commander.interrupt...\")"
+  ],
+  "progression": {
+   "achieved": [
+    "crafting_table",
+    "logs"
+   ],
+   "auto_landmarks": 3,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 80,
+   "opus_reasons": {},
+   "actions": {
+    "clear_path_to": 2,
+    "mine_at": 25,
+    "look": 32,
+    "mine_target": 1,
+    "attack": 4,
+    "move": 41,
+    "reread": 6,
+    "inventory": 2,
+    "scan": 14,
+    "craft": 3,
+    "place": 4,
+    "hotbar": 3,
+    "use": 15,
+    "craft_item": 5,
+    "walk_bearing": 3,
+    "approach": 4,
+    "look_at": 24,
+    "look_around": 1,
+    "pillar": 6,
+    "loot": 1
+   },
+   "results": {
+    "OK": 95,
+    "FAILED": 30,
+    "CANCELLED": 7,
+    "UNVERIFIED": 1,
+    "ALREADY": 3,
+    "DROPPED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 46,
+     "FAILED": 16,
+     "CANCELLED": 3,
+     "DROPPED": 1
+    },
+    "skill": {
+     "OK": 12,
+     "UNVERIFIED": 1,
+     "FAILED": 10,
+     "CANCELLED": 4,
+     "ALREADY": 3
+    },
+    "v2": {
+     "OK": 37,
+     "FAILED": 4
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 17,
+   "loop_takeovers": 0,
+   "notes_chars": 570,
+   "notes": "Spawn (-1612,70,-3536) is in a forest. Crafting-table placement is blocked by the lava gate (motor.hazards_unreadable, 34-43 unseen columns), refused 18 times in forest, river, sand and pocket spots. At step 80 I'm testing it on the bare stone mountain at (-1623,82,-3489). The detection channel is unreadable, so loot village fails. Fallback: find a village's table by eye and use craft_item there. ",
+   "last_actions": [
+    "#78 mine_at target=crosshair expect=minecraft:gravel max_blocks=2 -> OK | did not move; facing 90/0 -> 94/-19; inventory gravel +1; 6.2s IGT",
+    "#78 move keys=forward,jump ticks=30 -> OK | moved 1.4b (dy +1.4) to -1622.7 81.4 -3490.4; 4.8s IGT",
+    "#79 mine_at target=crosshair expect=minecraft:gravel max_blocks=2 -> OK | did not move; facing 94/-19 -> 69/-18; target gravel -> stone; inventory gravel +1; 7.9s IGT",
+    "#79 move keys=forward,jump ticks=30 -> CANCELLED (interrupted (replan:supervisor_interrupt)) [\"abort condition commander.interrupt {'step': 'fcef2800ce'}\"] | moved 1.5b (dy +1.2) to -1622.7 82.2 -3489.3; target stone -> gravel; 1.9s IGT",
+    "#80 scan views=8 pitch=45 -> OK | moved 0.0b (dy -1.0) to -1622.7 81.0 -3489.3; 2.8s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 5.151,
+    "igt_s": 575.0,
+    "think_wall_s": 789.6,
+    "think_wall_s_per_decision": 9.87,
+    "usd_per_igt_min": 0.538,
+    "decisions_per_igt_min": 8.3,
+    "think_wall_s_per_igt_min": 82.4
+   }
+  },
+  "direct2": {
+   "turns": 86,
+   "step_turns": 80,
+   "summary_turns": 3,
+   "repair_turns": 6,
+   "seed_turns": 3,
+   "chapters": 4,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 126920,
+   "tokens": {
+    "input": 336,
+    "cache_read": 5194772,
+    "cache_write": 358344,
+    "output": 62210
+   },
+   "images": 208,
+   "reflects": {
+    "start": 1,
+    "periodic review": 3,
+    "stuck": 6,
+    "no_progress_global": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 12
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 7.84,
+   "latency_p90_s": 14.89,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 60404,
+    "cache_write": 4167,
+    "output": 723
+   },
+   "chapter_summaries": [
+    "Sub-goal: logs -> crafting table -> wooden pickaxe -> 3 cobblestone -> stone pickaxe and stone axe (segment gate). Progress: I got 4 logs (oak at about -1603,70..75,-3533; birch at -1594,67..69,-3523). The craft skill turned them into crafting_table 1, birch_planks 6 and stick 4; oak_log 1 is left. ",
+    "Sub-goal: wooden pickaxe, then 3 cobblestone, then stone pickaxe and stone axe (segment gate). Inventory: crafting_table 1, birch_planks 6, stick 4, oak_log 1, dirt 1. The run is blocked at crafting-table placement. Every placement (use 15x, place 3x, craft skill 2x) is refused by the lava gate: mot",
+    "Sub-goal: wooden pickaxe, then 3 cobblestone, then stone pickaxe and stone axe (segment gate). Inventory: crafting_table 1, birch_planks 6, stick 4, oak_log 1, dirt 1. I'm blocked on crafting-table placement: the lava gate (motor.hazards_unreadable, 'cannot rule out lava near a flammable crafting_ta"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 8.3,
+   "think_wall_s_per_igt_min": 82.4
+  },
+  "arbiter_tiers": {
+   "commander": 135,
+   "screen": 3,
+   "coded:no_program": 1
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/S1_wood_to_stone/20261008-233054-direct2-i1/video.mp4",
+  "bytes": 47980039,
+  "fps_out": 4.0,
+  "frames": 3735,
+  "duplicates": 31,
+  "skipped_late": 0,
+  "skipped_load": 26,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 16,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.2,
+    2.886
+   ],
+   [
+    143.2,
+    4.0
+   ],
+   [
+    263.4,
+    3.471
+   ],
+   [
+    332.5,
+    2.684
+   ],
+   [
+    421.8,
+    2.304
+   ],
+   [
+    838.3,
+    2.434
+   ],
+   [
+    1134.2,
+    2.571
+   ],
+   [
+    1321.6,
+    2.892
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}
