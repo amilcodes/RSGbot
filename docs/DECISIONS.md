@@ -2101,3 +2101,32 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Decision:** the walker keeps "sneak:lava_unverified" in the Nether, the End and an unknown dimension (lava is common
   there; the brief says not to touch Nether / End gates); in the Overworld lava nobody saw gets a look, not a crouch.
 - **Tests:** `tests/motor/test_safety_cuts_sneak.py::test_the_nether_keeps_its_unverified_lava_sneak`.
+
+## 2026-10-09 02:33 [f3-mask] The detectors mask the F3 line boxes, not half-frame columns (perception root cause)
+- **Evidence (safety-cuts 01:12, FULL_to_nether 20261009-005111):** the hazard coverage verified 1-5 % of the view;
+  the pixel body sent `overlay_exclusion_rects` with F3 up as `perception.exclude_rects`: the left half of the frame
+  down to 68 % of its height and the right half down to 52 % (1708 x 960, GUI 3). The crosshair sat inside them, so
+  the cell a break opens was never verified (post-break lava check failed closed), lava straight ahead was invisible
+  to the colour cues, and the walk crouched for unverified lava. Offline over the 95 F3-open 1708 x 960 frames of the
+  live runs (main a6f45c8, the body's meta, jar colours, FOV 110): 4.4 % of the frame verified, crosshair cell 0/95.
+- **Decision:** `gui_mask.f3_line_rects` measures each F3 line box at the DebugHud layout (line i at y = 2 + 9 i GUI
+  px; a `0x90505050` box whose non-glyph pixels are <= ~156 whatever the scene): anchored at the box padding column
+  (x = 1 / sw - 2), grown glyph column by glyph column (a glyph column needs a box-dark cell: snow / sky never extend
+  a line), the glyphs at the anchored end filling whole gs x gs blocks (a wrong GUI scale finds nothing). Only the
+  boxes plus one GUI px are excluded. `gui_exclusion(..., debug_screen=)`: open with no line at the hinted scale ->
+  the other scales are tried; none at any -> both F3 column bands are excluded (`f3_column_rects`, `f3_fallback`,
+  noted in the hazard reading). `PixelView.frame_meta` sends only the HUD strip (both columns only while the F3
+  state is unknown); the freeze test keeps the columns. The generic text rows stay (chat, subtitles); they had
+  dropped two live F3 lines next to birch bark, which the layout finder keeps.
+- **Results (same frames, `live/checks/f3_mask/`):** 1708 x 960: verified 4.4 % -> 28.9 % of the frame, crosshair
+  cell 0/95 -> 95/95, central 15 % window 11.5 % -> 82.3 %; all 132 frames 12.4 % -> 35.4 %. Every F3 line the
+  body's F3 reader decodes is masked (4438 of 4439 fully, one 98.9 %: a misread leading '.'); masked F3 area 1.12 x
+  the reader's boxes. F3 found in exactly the 127 frames the reader reads as open, none in the 5 closed. No lava /
+  fire / magma / particle region from the F3 boxes alone (1890 red / green value glyph cells), unmasked over them, or
+  in the gizmo window. Real lava (i2 20261007-164637 frames 0004 / 0011 / 0012) found identically before and after;
+  a real lava patch pasted with the gizmo on top: just above the crosshair 0/95 -> 95/95, beside the left lines
+  0/95 -> 95/95. Remaining limit: the coverage hand rects (both bottom corners) and the HUD.
+- **Tests:** `tests/perception_detector/test_f3_line_mask.py` (synthetic F3 at the real layout; fails on main),
+  `tests/perception_detector/test_f3_mask_live_frames.py` (7 saved live frames outside the repo with the reader's
+  boxes; skipped without them), `tests/body_pixel/test_view.py`; the gizmo-only hitbox test now draws the F3 text it
+  implies (an "open" overlay with no text is unmeasured).

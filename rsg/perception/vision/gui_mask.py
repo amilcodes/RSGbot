@@ -15,6 +15,14 @@ stay silent on GUI even without those hints:
   either side and the 24 x 24 selection frame), the XP bar and level, and the status rows
   (hearts, armour, hunger, air, mount health) up to ``status_rows_gui`` above the hotbar.
   Present whenever the HUD is shown, so always excluded.
+* F3 line boxes (:func:`f3_line_rects`): the debug screen measured at its fixed layout.
+  Line ``i`` of either column sits at ``y = 2 + 9 i`` GUI px on its own translucent box
+  (``#505050``, alpha ``0x90``), so each box is found from the glyphs inside it and only the
+  boxes are excluded: the scene between the line ends, below the last line and the whole
+  centre of the view stays usable. When the body says the overlay is open
+  (``debug_screen=True``) but no line is found at the hinted GUI scale, the other scales are
+  tried (a wrong hint); with no line at any scale (the overlay closing, an unreadable frame)
+  both F3 column bands are excluded instead (:func:`f3_column_rects`).
 * Overlay text lines (:func:`text_line_rects`): GUI-scale-aligned glyph cells in the text
   colours (F3 grey ``#E0E0E0``, white, the formatting colours) grouped into rows 5-9 GUI px
   tall, then grown to the translucent background box behind them (F3: one line box per
@@ -59,6 +67,7 @@ class GuiMaskConfig:
     """Vanilla 1.16.1 HUD layout (GUI px) and detection thresholds (tuning values)."""
 
     hud: bool = True
+    f3: bool = True
     text: bool = True
     toasts: bool = True
     panels: bool = True
@@ -66,6 +75,21 @@ class GuiMaskConfig:
     offhand_width: int = 29  # off-hand slot drawn 29 GUI px beside the hotbar (either side)
     status_rows_gui: int = 52  # hearts / armour / hunger / air rows: from sh - 52 to the bottom
     status_margin_gui: int = 1
+    # F3 debug screen (DebugHud; the same numbers as calibration.layout.F3Layout)
+    f3_top_y: int = 2  # line i's text at y = 2 + 9 i; its box covers rows [y - 1, y + 8)
+    f3_line_pitch: int = 9
+    f3_left_x: int = 2  # left text origin; its box spans [1, 3 + width)
+    f3_right_margin: int = 2  # right text ends 2 before the scaled width; its box spans [sw - 3 - width, sw - 1)
+    f3_max_lines: int = 48
+    f3_box_max_v: int = 162  # brightest box pixel: 0x50 * 0x90/255 + 255 * (1 - 0x90/255) = 156, plus capture margin
+    f3_max_gap: int = 12  # empty columns inside one line (a double space is 9; the two columns are >= 13 apart)
+    f3_start_slack: int = 4  # the first left / last right glyph lies this close to the text origin / end
+    f3_pad_gui: int = 1  # margin around each measured box
+    f3_anchor_cols: int = 12  # GUI columns at a line's anchored end whose glyphs must be GUI-pixel blocks ...
+    f3_max_mixed: float = 0.15  # ... at most this share of glyph blocks partly text (a wrong GUI scale mixes them)
+    f3_search_scales: tuple[int, ...] = (2, 3, 4, 5, 6, 7, 8)  # tried when the overlay is open but absent at the hinted scale (1: no blocks to verify)
+    f3_fallback_lines: tuple[int, int] = (30, 20)  # band heights (lines) when the overlay is open but unmeasured
+    f3_fallback_width: float = 0.6  # band widths (fraction of the frame): the widest live left line reached 0.54
     # text
     text_min_v: int = 196  # neutral glyph pixels at least this bright (F3 grey 224, white 255)
     text_max_spread: int = 14  # max - min channel for "neutral"
@@ -111,10 +135,12 @@ class GuiExclusion:
     toasts: tuple[Rect, ...] = ()
     panels: tuple[Rect, ...] = ()
     notes: tuple[str, ...] = field(default_factory=tuple)
+    f3: tuple[Rect, ...] = ()  # F3 line boxes measured at the layout (or the two column bands: f3_fallback)
+    f3_fallback: bool = False  # the overlay is open but no line was found at the layout: the column bands are excluded
 
     @property
     def rects(self) -> tuple[Rect, ...]:
-        return (*self.hud, *self.text, *self.toasts, *self.panels)
+        return (*self.hud, *self.f3, *self.text, *self.toasts, *self.panels)
 
     @property
     def gui_screen(self) -> bool:
@@ -151,6 +177,104 @@ def hud_rects(width: int, height: int, gui_scale: int, cfg: GuiMaskConfig | None
     right = cx + cfg.hotbar_half_width + cfg.offhand_width + m
     r = _to_px((left, sh - cfg.status_rows_gui - m, right, sh), gs, width, height)
     return [r] if r is not None else []
+
+
+# --- F3 debug screen --------------------------------------------------------------------------------------
+
+
+def f3_line_rects(bgr: np.ndarray, gui_scale: int, cfg: GuiMaskConfig | None = None, *, cells: np.ndarray | None = None) -> list[Rect]:
+    """The F3 line boxes, measured at the 1.16.1 DebugHud layout (frame px, padded by ``f3_pad_gui``).
+
+    Line ``i`` of a column is drawn at ``y = 2 + 9 i`` GUI px: a box ``fill(x0, y - 1, x1, y + 8)``
+    in ``0x90505050``, then the text (``#E0E0E0``, no shadow; block-state values green / red).
+    Left: text at ``x = 2``, box ``[1, 3 + width)``. Right: text ending 2 before the scaled width
+    ``sw``, box ``[sw - 3 - width, sw - 1)``. Inside a box a non-glyph pixel is the blend
+    ``0x50 * 0.565 + scene * 0.435``, at most ~156 per channel whatever the scene ("box-dark",
+    ``<= f3_box_max_v``). A GLYPH column of a line has a text-coloured cell in the glyph rows,
+    every one of its nine box rows glyph or box-dark, and at least one box-dark cell (a bright
+    solid surface such as snow, sky or quartz has none). A line is present when its padding
+    column (``x = 1``; ``sw - 2``: box only, never text) is box-dark in all nine rows and a glyph
+    column starts within ``f3_start_slack`` of the text origin (end); it grows glyph column by
+    glyph column across gaps of at most ``f3_max_gap`` columns, and its box ends two columns past
+    the last glyph (the advance spacing and the box padding). Scene columns beside a box extend a
+    line only when they look like glyphs over a box-dark column (birch bark: over-masking, never
+    a missed box). Blank lines have no box and are skipped; the scan stops at the frame bottom.
+    A line must also be drawn at THIS GUI scale: the glyphs in its first (left) / last (right)
+    ``f3_anchor_cols`` columns fill whole ``gs x gs`` pixel blocks (:func:`_gui_aligned`); at a
+    wrong scale nothing is found, and the caller's fallback applies.
+    """
+    cfg = cfg or GuiMaskConfig()
+    gs = max(1, int(gui_scale))
+    h, w = bgr.shape[:2]
+    img = cells if cells is not None else cell_image(bgr, gs)
+    text, _, _, _ = text_cells(bgr, gs, cfg, cells=img)
+    ch, cw = text.shape
+    dark = (img.max(axis=2) <= cfg.f3_box_max_v) & ~text
+    fit = text | dark
+    sw = -(-w // gs)  # the client's scaled width (ceil): the right column is aligned to it
+    lx = cfg.f3_left_x
+    rx = sw - cfg.f3_right_margin  # right text end (exclusive, incl. the last advance's spacing column)
+    step = cfg.f3_max_gap + 1  # consecutive glyph columns at most this far apart belong to one line
+    p = cfg.f3_pad_gui
+    out: list[Rect] = []
+    for i in range(cfg.f3_max_lines):
+        top = cfg.f3_top_y + cfg.f3_line_pitch * i
+        r0, r1 = top - 1, top + cfg.f3_line_pitch - 1  # box rows; glyph rows are [top, r1)
+        if r0 < 0:
+            continue
+        if r1 > ch:
+            break
+        boxdark = dark[r0:r1]
+        cols = np.flatnonzero(text[top:r1].any(axis=0) & fit[r0:r1].all(axis=0) & boxdark.any(axis=0))
+        if cols.size == 0:
+            continue
+        left = cols[cols >= lx]
+        if 0 < lx <= cw and boxdark[:, lx - 1].all() and left.size and left[0] <= lx + cfg.f3_start_slack:
+            brk = np.flatnonzero(np.diff(left) > step)
+            last = int(left[brk[0]]) if brk.size else int(left[-1])
+            if _gui_aligned(bgr, gs, cfg, lx, min(last + 1, lx + cfg.f3_anchor_cols), top, r1):
+                r = _to_px((lx - 1 - p, r0 - p, last + 3 + p, r1 + p), gs, w, h)
+                if r is not None:
+                    out.append(r)
+        right = cols[cols <= rx - 2]
+        if 0 <= rx < cw and boxdark[:, rx].all() and right.size and right[-1] >= rx - 2 - cfg.f3_start_slack:
+            brk = np.flatnonzero(np.diff(right) > step)
+            first = int(right[brk[-1] + 1]) if brk.size else int(right[0])
+            if _gui_aligned(bgr, gs, cfg, max(first, rx - 1 - cfg.f3_anchor_cols), rx - 1, top, r1):
+                r = _to_px((first - 1 - p, r0 - p, sw - 1 + p, r1 + p), gs, w, h)
+                if r is not None:
+                    out.append(r)
+    return out
+
+
+def _gui_aligned(bgr: np.ndarray, gs: int, cfg: GuiMaskConfig, x0: int, x1: int, y0: int, y1: int) -> bool:
+    """The text pixels of GUI cells ``[x0, x1) x [y0, y1)`` fill whole ``gs x gs`` blocks: the glyphs
+    are drawn at this GUI scale. A frame drawn at another scale (or a scene texture) leaves blocks
+    partly text; more than ``f3_max_mixed`` of them rejects the line. Scale 1 is trivially aligned."""
+    if gs <= 1:
+        return True
+    reg = bgr[y0 * gs : y1 * gs, x0 * gs : x1 * gs]
+    hh, ww = (reg.shape[0] // gs) * gs, (reg.shape[1] // gs) * gs
+    if hh == 0 or ww == 0:
+        return False
+    t = text_cells(reg, 1, cfg, cells=reg[:hh, :ww])[0].reshape(hh // gs, gs, ww // gs, gs)
+    some, full = t.any(axis=(1, 3)), t.all(axis=(1, 3))
+    n = int(some.sum())
+    return n > 0 and int((some & ~full).sum()) <= cfg.f3_max_mixed * n
+
+
+def f3_column_rects(width: int, height: int, gui_scale: int, cfg: GuiMaskConfig | None = None) -> list[Rect]:
+    """Both F3 column bands (frame px): where the overlay may be when its lines cannot be measured."""
+    cfg = cfg or GuiMaskConfig()
+    gs = max(1, int(gui_scale))
+    bw = int(np.ceil(width * cfg.f3_fallback_width))
+    nl, nr = cfg.f3_fallback_lines
+    out: list[Rect] = []
+    for n, x0 in ((nl, 0), (nr, width - bw)):
+        hh = min(height, (cfg.f3_top_y + n * cfg.f3_line_pitch) * gs)
+        if hh > 0 and bw > 0:
+            out.append((x0, 0, bw, hh))
+    return out
 
 
 # --- overlay text --------------------------------------------------------------------------------------
@@ -333,8 +457,14 @@ def panel_rects(bgr: np.ndarray, gui_scale: int, cfg: GuiMaskConfig | None = Non
     return out
 
 
-def gui_exclusion(bgr: np.ndarray, gui_scale: int | None = None, cfg: GuiMaskConfig | None = None) -> GuiExclusion:
-    """All GUI regions of a game frame (content area only, no window title bar)."""
+def gui_exclusion(bgr: np.ndarray, gui_scale: int | None = None, cfg: GuiMaskConfig | None = None, *, debug_screen: bool | None = None) -> GuiExclusion:
+    """All GUI regions of a game frame (content area only, no window title bar).
+
+    ``debug_screen``: the body's word on the F3 overlay. The F3 line boxes are measured in every
+    frame whatever it says. True with no line at the hinted scale: the other GUI scales are tried
+    (``f3_search_scales``); with none at any, both F3 column bands are excluded instead
+    (``GuiExclusion.f3_fallback``), so an open overlay that cannot be measured is never read as
+    scene."""
     cfg = cfg or GuiMaskConfig()
     h, w = bgr.shape[:2]
     notes: list[str] = []
@@ -344,10 +474,23 @@ def gui_exclusion(bgr: np.ndarray, gui_scale: int | None = None, cfg: GuiMaskCon
         notes.append(f"GUI scale unknown: Auto rule gives {gs}")
     hud = hud_rects(w, h, gs, cfg) if cfg.hud else []
     cells = cell_image(bgr, gs)
+    f3 = f3_line_rects(bgr, gs, cfg, cells=cells) if cfg.f3 else []
+    f3_fallback = False
+    if cfg.f3 and not f3 and debug_screen is True:
+        for s in cfg.f3_search_scales:  # the hinted GUI scale may be wrong: the overlay says which it is drawn at
+            if s != gs and (found := f3_line_rects(bgr, s, cfg)):
+                f3 = found
+                notes.append(f"F3 lines found at GUI scale {s}, not the hinted {gs}")
+                break
+        else:
+            f3, f3_fallback = f3_column_rects(w, h, gs, cfg), True
+            notes.append("F3 overlay open but no line box at any GUI scale: both F3 column bands excluded")
     text = text_line_rects(bgr, gs, cfg, cells=cells) if cfg.text else []
     toasts = toast_rects(bgr, gs, cfg, cells=cells) if cfg.toasts else []
     panels = panel_rects(bgr, gs, cfg, cells=cells) if cfg.panels else []
-    return GuiExclusion(gui_scale=gs, hud=tuple(hud), text=tuple(text), toasts=tuple(toasts), panels=tuple(panels), notes=tuple(notes))
+    return GuiExclusion(
+        gui_scale=gs, hud=tuple(hud), text=tuple(text), toasts=tuple(toasts), panels=tuple(panels), notes=tuple(notes), f3=tuple(f3), f3_fallback=f3_fallback
+    )
 
 
 __all__ = [
@@ -355,6 +498,8 @@ __all__ = [
     "GuiMaskConfig",
     "auto_gui_scale",
     "cell_image",
+    "f3_column_rects",
+    "f3_line_rects",
     "gui_exclusion",
     "hud_rects",
     "panel_rects",

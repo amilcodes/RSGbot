@@ -67,7 +67,24 @@ def test_frame_meta_feeds_the_detector_hints():
     assert CURSOR_META_KEY not in meta  # in game the cursor is captured
     hints = hints_from_frame(Frame(frame_id=2, pixels=np.zeros((4, 4, 3), np.uint8), wall=0.0, meta=meta))
     assert hints.fov_deg == 30.0 and not hints.fov_assumed and hints.facing == Facing(-45.0, 12.0) and hints.sneaking
-    assert len(hints.exclude_rects) == len(meta[META_EXCLUDE]) >= 2
+    # F3 read open: the detectors measure its line boxes themselves; the hint is the HUD strip only
+    assert hints.debug_screen is True
+    assert list(hints.exclude_rects) == overlay_exclusion_rects((1280, 720), 2, f3_visible=False) == meta[META_EXCLUDE]
+
+
+def test_f3_columns_go_to_the_freeze_test_not_to_the_detectors():
+    """Live 2026-10-09: the half-frame F3 columns in ``perception.exclude_rects`` left 4 % of the
+    view verified and masked the crosshair. They stay for the freeze test (animated text) and
+    for the detectors only while the F3 state is unknown."""
+    v = PixelView(fov_deg=110.0, gui_scale=3)
+    v.update_frame(Frame(frame_id=1, pixels=np.zeros((960, 1708, 3), np.uint8), wall=0.0, gui_scale=3))
+    columns = overlay_exclusion_rects((1708, 960), 3, f3_visible=True)
+    hud_only = overlay_exclusion_rects((1708, 960), 3, f3_visible=False)
+    assert v.f3_visible is None and v.frame_meta()[META_EXCLUDE] == columns  # unknown: masked conservatively
+    for state in (True, False):
+        v.f3_visible = state
+        assert v.frame_meta()[META_EXCLUDE] == hud_only
+        assert v.exclusion_rects() == (columns if state else hud_only)  # the freeze test keeps the columns
 
 
 def test_overlay_rects_cover_the_f3_columns_and_the_hud():

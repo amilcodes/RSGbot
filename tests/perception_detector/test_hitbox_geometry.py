@@ -75,6 +75,9 @@ async def test_enderman_on_the_crosshair_is_one_named_detection(dist: float, deb
     feet = Vec3(EYE.x, EYE.y - 1.45, dist)  # box centre exactly on the crosshair
     _enderman(img, cam70, facing, feet)
     if debug_screen:
+        # the gizmo replaces the crosshair only while the F3 text is up (an "open" overlay with no
+        # text in the frame is unmeasured: both F3 bands would be excluded, gui_mask.f3_column_rects)
+        syn.draw_f3_columns(img, 2, right_lines=0)
         syn.draw_axis_gizmo(img)
     else:
         syn.draw_crosshair(img)
