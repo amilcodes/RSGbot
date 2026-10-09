@@ -44,7 +44,7 @@ SURFACE = [(-2, 73, 0), (-2, 73, 1)]  # stone the first attempt saw from the sur
 
 def _resumed(feet_then: float = 74.0, igt_then: float = 100.0) -> RequestState:
     r = RequestState("r1", "overworld.gather", "overworld.gather item=minecraft:cobblestone", attempt=2)
-    r.remember_scan(SURFACE, igt_then, feet_y=feet_then)
+    r.remember_scan(SURFACE, igt_then, at=(0.5, feet_then, 0.5))
     return r
 
 
@@ -77,21 +77,21 @@ def test_saved_targets_have_a_short_life_and_a_stone_cell_beyond_the_first_probe
     # FIX-4 A/B seed 5: a saved stone cell 2 b away at the feet level, behind another block, cost a whole slice; the
     # fresh ring finds the stone round the feet first (and that cell again only when there is none)
     r = RequestState("r1", "overworld.gather", "k", attempt=2)
-    r.remember_scan([(-13, 63, 8), (-12, 64, 9), (-11, 62, 8), (-11, 61, 8)], 100.0, feet_y=63.0)
+    r.remember_scan([(-13, 63, 8), (-12, 64, 9), (-11, 62, 8), (-11, 61, 8)], 100.0, at=(0.5, 63.0, 0.5))
     chk = r.revalidate((-10.5, 63.0, 8.7), 110.0, reach=lambda t: True, near=K.stone_ring_near(Vec3(-10.5, 63.0, 8.7)))
     assert chk.dropped == {"beyond a fresh scan": 2} and r.scan_cells() == [(-12, 64, 9), (-11, 62, 8)]
     # logs (a camera sweep): no distance limit
     r = RequestState("r1", "overworld.gather", "k", attempt=2)
-    r.remember_scan([(19, 70, 0)], 100.0, feet_y=70.0)
+    r.remember_scan([(19, 70, 0)], 100.0, at=(0.5, 70.0, 0.5))
     assert r.revalidate((0.5, 70.0, 0.5), 110.0, reach=lambda t: False).kept == 1
     # a cell the request already broke is not a saved target; nothing saved at all says so
-    r.remember_scan([(19, 70, 0)], 105.0, feet_y=70.0)
+    r.remember_scan([(19, 70, 0)], 105.0, at=(0.5, 70.0, 0.5))
     assert r.revalidate((0.5, 70.0, 0.5), 110.0, done={(19, 70, 0)}).text() == "no saved targets"
 
 
 def test_attempt_one_checks_nothing_and_a_fresh_sighting_resets_the_age() -> None:
     r = RequestState("r1", "overworld.gather", "k")
-    r.remember_scan(SURFACE, 0.0, feet_y=74.0)
+    r.remember_scan(SURFACE, 0.0, at=(0.5, 74.0, 0.5))
     assert r.revalidate((4.5, 60.0, 0.5), 500.0).kept == 0 and r.scan_cells() == SURFACE  # attempt 1: untouched
     r.attempt = 2
     r.mark(SURFACE[:1], 490.0, 60.0)  # seen again, from down here
@@ -182,3 +182,45 @@ async def test_a_resumed_stone_gather_never_climbs_back_to_targets_seen_before_t
     # may still try a stance on a step of the staircase (y 72) for a target at the feet: DEBT 2026-10-08 [early-fixes]
     assert max(ys) < 73.0, f"the resumed attempt climbed back up the staircase (feet y up to {max(ys):.1f})"
     assert "resumed (0 targets kept, 2 dropped: 2 above the descent; re-scanned)" in r2.text(), r2.text()
+
+
+# --- the first scan of a resumed attempt that stands elsewhere is a full one --------------------------------------
+
+
+@pytest.mark.parametrize("flags", [R2, R2_R4], ids=["r2_gather_loop", "r2_collect_loop"])
+async def test_a_resumed_gather_at_the_end_of_an_explore_leg_scans_in_full_first(facts: Any, monkeypatch: Any, flags: frozenset[str]) -> None:
+    """FIX-4 A/B seed 5 (Direct v2 @ advisory, R2 alone): the slice ended at the end of an explore leg; the resumed
+    attempt carried the leg count, so its first scan there was the cheaper after-a-leg one and missed the trunk that the
+    restart's full scan found 1.4 b away. Now a resumed attempt whose last scan was taken elsewhere scans in full."""
+    from rsg.bodies.sim.testkit import set_block
+
+    w = flat_world(seed=7)
+    for y in range(70, 74):
+        set_block(w, 12, y, 2, "minecraft:oak_log")
+    h = await SimHarness.create(w, inventory_mode="observed")
+    h.facts = facts
+    sink, store = ReceiptSink(), RequestStore()
+    h.extras.update({STUDY_FLAGS_EXTRAS_KEY: flags, RECEIPTS_EXTRAS_KEY: sink, REQUESTS_EXTRAS_KEY: store})
+    await h.views.refresh()
+    scans: list[tuple[int, bool]] = []
+    attempt = {"n": 1}
+
+    async def sources(run: Any, blocks: Any, explored: bool = False) -> list[BlockPos]:
+        scans.append((attempt["n"], explored))
+        return [] if attempt["n"] == 1 else [BlockPos(12, 70, 2)]
+
+    async def leg(run: Any, n: int, *, purpose: Any = None) -> bool:
+        w.player.x = 10.5  # walked 10 b east
+        run.ctx.cancel.cancel("core.cancelled")  # the slice ends at the end of the leg
+        await run.mc.wait(2)  # the next motor step sees it
+        return True
+
+    monkeypatch.setattr(K, "_sources_near", sources)
+    monkeypatch.setattr(K, "explore_leg", leg)
+    o1 = await h.run_skill(GATHER, {"item": "minecraft:oak_log", "count": 1}, tick_budget=GATHER.spec.max_tick_budget)
+    assert o1.status is OutcomeStatus.CANCELLED and len(store) == 1, o1
+    attempt["n"] = 2
+    o2 = await h.run_skill(GATHER, {"item": "minecraft:oak_log", "count": 1}, tick_budget=GATHER.spec.max_tick_budget)
+    assert o2.status is OutcomeStatus.SUCCEEDED, o2.detail
+    assert sink.take(o2.call_id).attempt == 2
+    assert [e for n, e in scans if n == 2][:1] == [False], f"the resumed attempt's first scan was the after-a-leg one: {scans}"

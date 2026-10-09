@@ -170,7 +170,7 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
         nxt = await targets.next(last)
         if nxt is None:
             last = None
-            found = await K._sources_near(run, blocks, explored=legs > 0)
+            found = await K._sources_near(run, blocks, explored=K._explored(run, legs))
             if source == K.IRON_ORE:
                 high = [c for c in found if c.y > run.ff.iron_y_max]
                 found = [c for c in found if c.y <= run.ff.iron_y_max]
@@ -178,7 +178,7 @@ async def collect_loop(run: FieldRun, item: str, n: int, *, source: str, blocks:
                     raise SkillFailure("overworld.iron_above_range", f"iron ore seen only above y {run.ff.iron_y_max} (e.g. {high[0].x},{high[0].y},{high[0].z})", partial=bool(run.evidence))
             fresh = [c for c in found if _t(c) not in opened and not pol.blacklisted(_t(c))]
             if req is not None:
-                req.remember_scan([_t(c) for c in fresh], run.now_tick() / 20.0, feet_y=K._feet_y(run))
+                req.remember_scan([_t(c) for c in fresh], run.now_tick() / 20.0, at=K._feet_at(run))
             for c in fresh:
                 targets.add(c, seen_id=source)  # just seen on F3 by this scan: no second probe (the break re-reads the id)
             if fresh:

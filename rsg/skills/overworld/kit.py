@@ -371,8 +371,8 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
         else:
             tool_needed = tool
     blocks, counted = source_ids(run, item, source)
-    if req is not None:
-        resume_check(run, req, source)  # R2: a resumed attempt drops the saved targets that no longer fit, first
+    chk = resume_check(run, req, source) if req is not None else None  # R2: drop the saved targets that no longer fit, first
+    run.full_scan_due = bool(chk is not None and chk.full_scan)  # R2: the first scan of a resumed attempt elsewhere is full
     if "collect_loop" in run.flags:
         from .collect import collect_loop
 
@@ -413,9 +413,9 @@ async def gather_item(run: FieldRun, item: str, n: int, *, req: Any = None, at: 
             cells = await _still_there(run, resumed_scan, blocks)
             resumed_scan = []
         if not cells:
-            cells = [c for c in await _sources_near(run, blocks, explored=legs > 0) if c not in skip and dead_cols.get((c.x, c.z), 0) < TRUNK_APPROACH_MAX]
+            cells = [c for c in await _sources_near(run, blocks, explored=_explored(run, legs)) if c not in skip and dead_cols.get((c.x, c.z), 0) < TRUNK_APPROACH_MAX]
             if req is not None:
-                req.remember_scan([(c.x, c.y, c.z) for c in cells], run.now_tick() / 20.0, feet_y=_feet_y(run))
+                req.remember_scan([(c.x, c.y, c.z) for c in cells], run.now_tick() / 20.0, at=_feet_at(run))
         if pol is not None:
             cells = [c for c in cells if not pol.blacklisted((c.x, c.y, c.z))]
         if source == IRON_ORE:
@@ -582,11 +582,19 @@ def stone_ring_near(feet: Any) -> Any:
     return lambda t: max(abs(t[0] - fb.x), abs(t[2] - fb.z)) <= 1 and abs(t[1] - fb.y) <= 1
 
 
-def _feet_y(run: FieldRun) -> float | None:
-    """The feet level of the last F3 read (no capture), where a target was seen from (R2 marks)."""
+def _feet_at(run: FieldRun) -> Any:
+    """The feet of the last F3 read (no capture): where a scan was taken from (R2 marks)."""
     last = run.mc.last
-    pos = last.position if last is not None else None
-    return None if pos is None else float(pos.y)
+    return last.position if last is not None else None
+
+
+def _explored(run: FieldRun, legs: int) -> bool:
+    """The cheaper after-a-leg scan rows once a leg was walked, except for the first scan of a resumed attempt whose last
+    scan was taken elsewhere (R2, ``run.full_scan_due``: that one is the full scan a new request would make)."""
+    if getattr(run, "full_scan_due", False):
+        run.full_scan_due = False
+        return False
+    return legs > 0
 
 
 def resume_check(run: FieldRun, req: Any, source: str) -> Any:

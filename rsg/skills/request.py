@@ -48,7 +48,10 @@ the IGT and the feet level). Before the first probe a resumed attempt drops a ce
   sweep (logs).
 
 The kept cells are still probed once before use. When nothing is kept the attempt re-scans as a new request would
-(``rescan``). The receipt says ``resumed (n targets kept, m dropped: why)`` (:attr:`ResumeCheck.text`).
+(``rescan``). When the last scan was taken elsewhere (more than ``reverify_move_b`` away, e.g. the slice ended at the end
+of an explore leg), the resumed attempt's first scan is the full one a new request would make, not the cheaper
+after-a-leg scan its carried leg count would give (``full_scan``: FIX-4 A/B seed 5, R2 alone, missed the trunk a
+restart found 1.4 b away). The receipt says ``resumed (n targets kept, m dropped: why)`` (:attr:`ResumeCheck.text`).
 
 **How the model is told.** The receipt carries ``request_id``, ``attempt``, ``interruptions`` and ``resume`` (what a
 re-issue resumes: "3 known targets, 1 blacklisted, 2 legs walked"); a YIELDED trigger says "re-issue the same action
@@ -172,9 +175,12 @@ class RequestState:
         self.counts = {k: int(v) for k, v in counts.items()}
         return self.gained(counts)
 
-    def remember_scan(self, cells: list[Cell], igt: float, facing: tuple[float, float] | None = None, *, feet_y: float | None = None) -> None:
-        self.state["scan"] = {"igt_s": float(igt), "facing": facing, "cells": [tuple(c) for c in cells]}
-        self.mark(cells, igt, feet_y)
+    def remember_scan(self, cells: list[Cell], igt: float, facing: tuple[float, float] | None = None, *, at: Any = None) -> None:
+        """The last scan: when, the facing, the cells it found and where the feet were (``at``, FIX-4: its cells are
+        marked as seen from there, and a resumed attempt that stands elsewhere scans in full first)."""
+        a = _vec(at)
+        self.state["scan"] = {"igt_s": float(igt), "facing": facing, "cells": [tuple(c) for c in cells], "at": a}
+        self.mark(cells, igt, a[1] if a is not None else None)
 
     def mark(self, cells: Any, igt: float, feet_y: float | None = None) -> None:
         """Where ``cells`` were seen (IGT, feet level): what :meth:`revalidate` judges them by. A cell seen again is
@@ -234,7 +240,9 @@ class RequestState:
         for w in dropped.values():
             why[w] = why.get(w, 0) + 1
         kept = len(cells) - len(dropped)
-        self.check = ResumeCheck(kept=kept, dropped=why, rescan=kept == 0 and bool(dropped))
+        at = sc.get("at") if sc else None
+        elsewhere = p is None or at is None or math.dist(p, tuple(at)) > s.reverify_move_b
+        self.check = ResumeCheck(kept=kept, dropped=why, rescan=kept == 0 and bool(dropped), full_scan=elsewhere)
         return self.check
 
     def scan_cells(self) -> list[Cell]:
@@ -273,7 +281,7 @@ class ResumeCheck:
     kept: int = 0
     dropped: dict[str, int] = field(default_factory=dict)
     rescan: bool = False  # nothing kept: the attempt scans as a new request would
-
+    full_scan: bool = False  # the last scan was taken elsewhere (or never): this attempt's first scan is a full one
     @property
     def n_dropped(self) -> int:
         return sum(self.dropped.values())
