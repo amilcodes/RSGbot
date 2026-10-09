@@ -1,0 +1,8 @@
+attempt 1/4: direct2@early on i1 variant 0
+{"rc": 1, "outcome": "timeout", "reason": ""}
+attempt 2/4: direct2@early on i1 variant 1
+{"rc": 1, "outcome": "timeout", "reason": ""}
+attempt 3/4: direct2@early on i1 variant 2
+{"rc": 2, "outcome": "refused", "reason": ""}
+attempt 4/4: direct2@early on i1 variant 3
+{"rc": 1, "outcome": "timeout", "reason": ""}
