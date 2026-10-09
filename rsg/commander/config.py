@@ -184,6 +184,8 @@ class ResumeConfig(BaseModel):
     max_age_s: float = Field(120.0, ge=5.0, le=3600.0)  # IGT since the last checkpoint above this: restart
     max_attempts: int = Field(8, ge=1, le=100)  # attempts of one request; the next one starts fresh
     reverify_move_b: float = Field(2.0, ge=0.0, le=64.0)  # moved more than this since the checkpoint: known targets are re-probed (always one F3 probe before use)
+    target_max_age_s: float = Field(45.0, ge=1.0, le=3600.0)  # a saved target seen longer ago than this is dropped on resume (FIX-4)
+    descent_b: float = Field(2.0, ge=1.0, le=64.0)  # seen from this much higher than the feet now, above the head and out of reach: dropped on resume (FIX-4)
 
 
 class StuckConfig(BaseModel):

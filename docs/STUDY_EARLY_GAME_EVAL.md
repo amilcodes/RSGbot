@@ -20,15 +20,15 @@ The harness scripts, raw rows and logs are in `../live/checks/study_early/eval/`
 
 | Item | Flag | Verdict | One-line reason |
 | --- | --- | --- | --- |
-| R1 coded receipts | `coded_results` | **needs work** | Renders on every exit and never crashed, but some numbers the model reads are wrong. craft_kit and the stone staircase report "broke 0 target; routes 0" after gaining 6-8 items. A craft that made the item reads `[TIMEOUT] failed`. The sim cannot measure what a model does with receipts. |
-| R2 resumable skills | `resumable_skills` | **needs work (do not put in the live A/B yet)** | Its only real exercise is advisory control's 20 s time slices, and there it costs time. Direct v2 @ advisory with everything on is +31.5 s (median, paired) to the stone pickaxe, slower on 8 of 9 seeds. Resumed stone slices walk back up to targets recorded before the staircase descent, and 7 of 23 resumed stone slices broke nothing. |
+| R1 coded receipts | `coded_results` | **adopt for the live A/B** (re-checked 2026-10-09, section 8; was "needs work") | Both wrong-number cases are fixed on `study/early-fixes` (FIX-1). Re-run: 0 of 17 S1 kit receipts and 0 of 222 Direct v2 receipts read "broke 0 target" beside a gain. The kit receipt now lists what it crafted and the staircase ("staircase 6 steps, 6b down to y 59, broke 16"). 0 of 144 Direct v2 crafts end `FAILED core.timeout` (was 56 of 88). Timing is identical with R1 on or off. The sim still cannot measure what a model does with receipts. |
+| R2 resumable skills | `resumable_skills` | **keep OFF: no longer harmful, still no gain** (re-checked 2026-10-09, section 8; was "needs work") | FIX-4 makes a resumed attempt re-check its saved targets. Direct v2 @ advisory, R2 on minus off with R1 and R3-R6 on: median +12.0 s before, +0.5 s after (re-run: +0.5 s median, +3.3 s mean, 2 faster and 4 slower). An identical re-run moves the median by 0.0 s and the mean by 6.6 s, so this is noise. Resumed stone slices that gained nothing: 7 of 25 before, 3 of 21 after. The advisory stone-phase cost that remains is R4's (DEBT 2026-10-08 23:20 [early-fixes]). |
 | R3 progress stop | `progress_stop` | **adopt for the live A/B** | Direct v2 @ guarded goes from 6/10 to 9/10 S1 successes with R3 alone, and no run hits the 900 s cap (3 did with flags off). It is never slower on the stone pickaxe on a paired seed. It has no effect in advisory control, because `advisory.slice_s` (20 s) still cuts the gather. |
 | R4 collect loop | `collect_loop` | **adopt for the live A/B** | Leaf-blocked tree fixture: 19/20 passed vs 1/20. Fresh spawn: first log −8.4 s mean (19-42 s faster on 5-6 of 17 seeds, at most 4.5 s slower on 4). No change in success rate. |
 | R5 pending drops | `pending_drops` | **adopt for the live A/B, bundled with R4; value unmeasured** | No harm seen. Its failure branches (`DROP_UNCONFIRMED`, `DROP_ABANDONED`) never fired in any run. The sim's drops are entities with scatter and a pickup delay, not vanilla physics, and its HUD is not pixels. Only live can judge it. |
 | R6 layered stuck | `layered_stuck` | **adopt for the live A/B as report-only** | No false reports in 36 runs with all flags on at seeds that have trees. It fired only on the treeless seed, beside the old detectors. It never acts, and its value (fewer wasted decisions) needs a model. DEBT 19:18 still stands: a fifth detector beside the four it should replace. |
 | F1 incident fixtures | `incident_capture` | **keep (tooling)** | The gate found one flags-off regression in the director, now fixed (`6e8801c`). The fixtures' verdicts below behave as designed. |
 
-**Recommended live arm:** R3 + R4 + R5, with R6 report-only. Add R1 after the two wrong-number cases are fixed. Leave R2 off until a resumed attempt re-scans after it has moved, or advisory's slice is raised for count skills. Do not run all flags on as one bundle in advisory control. In the sim it is slower there than all flags off.
+**Recommended live arm (updated 2026-10-09, section 8):** guarded control, R1 + R3 + R4 + R5 with R6 report-only, against all flags off. Both arms now include the flags-off fixes from early-fixes (crafts no longer time out, a larger-budget retry is allowed, the fallback stays on the goal), and those alone lift Direct v2 @ guarded with all flags off from 6/10 to 9/10. Leave R2 off: it does no harm now, but it gains nothing. Do not run R4 in advisory control until its hidden-lower-cell bug is fixed. There R1 + R3-R6 is 30 s slower to the stone pickaxe than all flags off (median, 9 of 9 seeds). The live `pure` arm (advisory with R3-R6) has exactly this combination.
 
 ## 1. What was run
 
@@ -238,3 +238,78 @@ The gate ran with the jar set, `skills_nether` in its own lane plus one lane for
 * **Tick-freeze and think-pause cost.** The sim pauses with zero model latency, so the design's "per-attempt re-scan time under tick freeze" cannot be measured. Only the slice-level cost above is measured (20 s slices with no breaks).
 * **Live terrain.** The fixtures' terrain is still synthetic (DEBT 17:35). The `fresh_spawn` worlds have far fewer leaf-hidden trunks and hillsides than the live v1 / v2 spawns.
 * **Non-determinism.** Repeat runs of the same seed and arm can differ by a few seconds, and in one case by about 60 s (Direct v2 @ guarded off, seed 0, before the policy fix). Report medians and paired means together, as above.
+
+## 8. Re-check after the early-fixes track (2026-10-09 [early-fixes])
+
+This section re-runs sections 2 and 3 on `study/early-fixes` at `60b6b48`: FIX-1 to FIX-4, the review fixes, and main
+up to `92ac401`. The harness is the same, except that `ab_stack.py` gains the arms `early` (R3-R6), `early_r1`
+(R1 + R3-R6) and `noR2` (R1 + R3-R6). Simulator only. The rows, tables and harness copies are in
+`../live/checks/early_fixes/final/`: `skill_rows.jsonl`, `stack_rows.jsonl`, `stack_tables.md` and `analyze_final.py`.
+
+**R1 receipt numbers** (skill level, S1 kit, arm `on`, seeds 0-19):
+
+* 17 runs end OK and 3 end KIT_INCOMPLETE. The 3 are the treeless seeds 9, 11 and 12, which read
+  "gained oak_log 0".
+* No receipt reads "broke 0 target" beside a gain.
+* Every OK receipt lists what was crafted, what was gained and the staircase. For example: `crafted oak_planks 12,
+  crafting_table 1, stick 8, wooden_pickaxe 1, stone_axe 1, stone_pickaxe 1; gained oak_log 3, cobblestone 7;
+  staircase 6 steps, 6b down to y 59, broke 16`.
+
+**R1 receipt numbers** (stack level):
+
+* The Direct v2 arms with R1 produced 222 receipts (gather, craft, cobblestone by staircase). None reads "broke 0
+  target" beside a gain.
+* The Commander's craft_kit receipt measures have no `broken.target = 0, routes = 0` beside a gain.
+* A cobblestone gather reads, for example, `[COUNT_MET] succeeded: gained cobblestone 7; staircase 6 steps, 6b down
+  to y 59, broke 16; drops 0 confirmed`.
+
+**Craft timeouts:** 0 of 144 Direct v2 craft actions end `FAILED core.timeout`, across every arm and both controls.
+The original evaluation had 56 of 88. All 72 Commander crafts end VERIFIED or OK.
+
+**Stack level, seeds 0-9.** Every S1 failure is the treeless seed 9. "Median s" is the median time to the stone
+pickaxe.
+
+| Stack @ control | Arm | S1 success | Hit the 900 s cap | Median s | Wooden -> stone (median s) | Was (section 3) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Direct v2 @ guarded | off | 9/10 | 0 | 68.2 | 43.2 | 6/10, 3 capped, 90.0 |
+| Direct v2 @ guarded | r3 | 9/10 | 0 | 65.0 | 36.0 | 9/10, 92.5 |
+| Direct v2 @ guarded | early (R3-R6) | 9/10 | 0 | 67.0 | 35.0 | – |
+| Direct v2 @ guarded | early_r1 (R1, R3-R6) | 9/10 | 0 | 67.0 | 35.0 | – |
+| Direct v2 @ guarded | on (R1-R6) | 9/10 | 0 | 67.0 | 35.0 | 9/10, 94.7 |
+| Direct v2 @ advisory | off | 9/10 | 0 | 70.2 | 43.2 | 9/10, 106.7 |
+| Direct v2 @ advisory | noR2 (R1, R3-R6) | 9/10 | 0 | 110.0 | 64.5 | – |
+| Direct v2 @ advisory | on (R1-R6) | 9/10 | 0 | 88.7 | 68.5 | 9/10, 123.5 |
+| Commander @ guarded | off | 9/10 | 0 | 65.5 | 35.8 | 9/10, 93.0 |
+| Commander @ guarded | early_r1 | 9/10 | 0 | 67.5 | 35.0 | – |
+| Commander @ advisory | off | 9/10 | 0 | 65.5 | 35.8 | 9/10, 93.0 |
+| Commander @ advisory | on | 9/10 | 0 | 67.5 | 35.0 | 9/10, 100.2 |
+
+Paired by seed (seconds to the stone pickaxe, 9 tree seeds):
+
+| Comparison | Mean | Median | Faster / slower (by more than 1 s) | Range |
+| --- | --- | --- | --- | --- |
+| Direct v2 @ guarded, r3 - off | -16.3 | -1.2 | 5 / 1 | -124.7 to +13.2 |
+| Direct v2 @ guarded, early - off | -23.2 | -4.8 | 5 / 2 | -119.5 to +3.8 |
+| Direct v2 @ guarded, early_r1 - early | 0.0 | 0.0 | 0 / 0 | identical |
+| Direct v2 @ guarded, on - early_r1 (R2) | 0.0 | 0.0 | 0 / 0 | identical |
+| Direct v2 @ advisory, noR2 - off | +27.3 | +30.0 | 0 / 9 | +10.5 to +42.0 |
+| Direct v2 @ advisory, on - noR2 (R2) | +3.3 | +0.5 | 2 / 4 | -34.2 to +43.0 |
+| Commander @ guarded, early_r1 - off | -7.2 | +0.5 | 4 / 3 | -30.0 to +5.2 |
+| Commander @ advisory, on - off | -7.1 | +0.5 | 4 / 3 | -29.5 to +5.2 |
+
+* **The control arm got faster too.** With all flags off, the medians to the stone pickaxe are 22-37 s lower than in
+  section 3. That fits FIX-1: the two crafts now take about 34 s less, because a craft no longer spends 18-40 s picking
+  up its table. main's motor commits are also in this tree.
+* **The R3 gain in Direct v2 @ guarded is now in time, not in success.** Both arms succeed 9 of 10, because FIX-2 and
+  FIX-3 removed the capped runs from the flags-off arm.
+* **R2's cost in advisory is gone.** The FIX-4 A/B (`../live/checks/early_fixes/fix4/tables.md`) measured R2 on minus
+  off at +12.0 s median before the fix and +0.5 s after; this re-run gives +0.5 s.
+* **R1 + R3-R6 is still slower than all flags off in advisory** (+30 s median, all 9 seeds). This is R4's collect loop
+  in 20 s slices: `_lowest_in_reach` swaps to a cell the eye cannot see and climbs to stances (DEBT 2026-10-08 23:20
+  [early-fixes]). In guarded control the same flags are faster than off.
+* This re-run did not include main's later lava-gate commit `a890cc8`. After that merge, tests/motor,
+  tests/skills_overworld and tests/gates passed: 800 passed (`post_a890cc8_motor_overworld_gates.log`).
+
+**Gate** (`scripts/gate_lanes.py --lanes 1`, `../live/checks/early_fixes/final/gate/`): **6144 passed, 0 failed**.
+Skipped (11), xfailed (12), xpassed (1) and deselected (9) are unchanged from section 5.
+

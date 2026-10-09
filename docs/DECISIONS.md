@@ -1801,6 +1801,153 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   skills_survival): 1399 passed, 2 skipped (jar not set), 0 failed (live/checks/study_early/merge/main_targeted.log).
   Report for the user: docs/research/STUDY_EARLY_GAME_REPORT.md. Rollback: the flags (or revert the merge commit).
 
+
+## 2026-10-08 21:11 [early-fixes] FIX-2: a larger budget after a budget failure is a different attempt (flags-off fix)
+- **Problem (pre-existing, all flags off):** the failure index ([R2], `CommanderMemory.blocked`) refused any retry
+  of the same skill at the same cell after 2 failures with an unchanged state fingerprint (tools, dimension,
+  time of day, trust suspects). The step's budget was not part of the comparison, so a gather cut by its 20 s budget
+  twice and re-asked with `budget_s=120` (as the prompts teach) was refused "failed 2x ... and nothing relevant
+  changed". In Direct v2 @ guarded this handed the stone phase to the coded fallback (STUDY_EARLY_GAME_EVAL 4, 6).
+- **Rule:** the index now keeps, per failure key, the largest step budget that failed (`FailureEntry.budget_ticks`,
+  passed by the Commander's `_fail` / `_end_step_failed` and Direct's skill-failure path). For a budget failure
+  (reason class `timeout` = `core.timeout`, or `budget` = step budget spent before a later call) a retry is a
+  different attempt when its compiled budget is >= 1.5x that largest budget (`BUDGET_RETRY_FACTOR`). Everything else
+  is unchanged: the identical call, a token increase (20 -> 25 s), a retry at the op's maximum, and any other failure
+  class (no_target, guard:*, verify:*) with more budget are still refused until the state changes. The "avoid:"
+  error for a budget failure now says the budget_s a retry needs ("or retry with budget_s >= 30 (it ran out at
+  20s)") or that the op's maximum was already used.
+- **Anti-loop kept:** escalations are finite (each >= 1.5x, capped by the op table: 20 s reaches 300 s in 7 steps);
+  failures with more budget still count on the same key, so the planners' `count >= 3` coded takeover and the
+  supervisor's same-call LoopDetector (3 failures, cooldown) still end a loop. *(Corrected 23:24 [early-fixes]
+  review: wrong on both counts. The 1.5x chain from 20 s stops at 227.85 s (8 attempts, 663 s), and the takeover and
+  LoopDetector are enforced in guarded control only. Now one escalated retry per key: `BUDGET_RETRIES`.)* A failure recorded without its budget
+  (offline replay) keeps the old rule.
+- **Why 1.5x and not "any larger":** a model nudging 60 -> 61 -> 62 s would otherwise get unbounded retries; 1.5x is
+  below every increase the prompts and the evidence use (20 -> 120, 60 -> 120, R1's "a larger budget_s").
+- **Judged by:** tests/commander/test_compile.py (`test_a_larger_budget_after_a_timeout_is_a_different_attempt`,
+  `test_budget_escalation_keeps_the_anti_loop_protection`) and tests/commander/test_direct2.py
+  (`test_a_gather_cut_by_its_budget_can_be_reasked_with_more_budget`, the sim end to end: two 1 s gathers time out,
+  the 2 s re-ask runs). All three fail on the old code. tests/commander: 271 passed. Rollback: revert the commit.
+
+## 2026-10-08 21:35 [early-fixes] FIX-1: a made kit is not cut by its station pick-up (flags-off fix); receipts report what the skill produced
+- **Problem 1 (pre-existing, all flags off):** 56 of 88 Direct v2 crafts in the eval ended `FAILED core.timeout`, 42 of
+  them with the asked item in the inventory (STUDY_EARLY_GAME_EVAL 6). Sim repro (live/checks/early_fixes/fix1/):
+  craft_kit makes the item ~1.5 s IGT into the call, then the station pick-up ran the survival item sweep
+  (`collect`: a camera scan for item detections, then a grid walk; never count-verified), 18-40 s every time, and
+  Direct v2's 40 s craft budget cut the call. `run_skill_call` then reports `core.timeout` whatever is held.
+- **Fix (the skill, where the time went):** `kit.pick_up` uses the count-verified quick collection `collect_drop`
+  (what `carry_stations` already used): ~1.3 s instead of 18-40 s; a station is dropped from the plan's memory only
+  when it was actually broken. And a station is picked up only while at least `station_pickup_reserve_s` (8 s, new
+  OverworldConfig field) of the call's budget is left; otherwise it stays standing (noted "(budget)", kept in the
+  station memory for the next call). Wooden pickaxe from 3 logs: 23.8 s -> 6.9 s IGT; stone tools 21.0 -> 4.1 s.
+  Direct v2 @ guarded seeds 0 and 3, off and on: every craft OK (was `[TIMEOUT] failed`).
+- **Problem 2 (R1, `coded_results`):** craft_kit's receipt carried the last inner gather's loop counters ("broke 0
+  target; routes 0"), its gains were the last gather's only (each loop overwrote `gained.<item>`), and nothing it
+  crafted; a stone gather by staircase also read "broke 0 target; routes 0" after 6-8 cobblestone.
+- **Fix:** `ReceiptBuilder.scope(...)` keeps only a skill's own measures (craft_kit: `crafted.*`, `smelted.*`,
+  `gained.*`, the staircase's; staircase_down: `staircase.*`, `broken.*`, `gained.*`, `tunnel.*`, not run.data's
+  start_y / feet_y / turns); `carry_gains()` makes the gains of several loops in one call add up; craft_kit counts
+  `crafted.<item>` / `smelted.<item>`; the stone dig and `overworld.staircase_down` record `staircase.steps`,
+  `staircase.depth`, `staircase.feet_y` and `broken.staircase` (the motor's `staircase_down` now returns
+  `data["broken"]`, counted by `ensure_clear`; additive). Rendering: `crafted ...`, `staircase 6 steps, 6b down to
+  y 59, broke 16`; a gathering loop's counters that are all zero are left out only beside such other work (a gather
+  that found nothing still reads "broke 0 target; routes 0"). R6 L1 sums `broken.*`, so staircase breaks now count
+  as breaks there (they are).
+- **Judged by:** tests/skills_overworld/test_craft_kit_outcome_receipts.py (6 sim tests) and 3 unit tests in
+  tests/commander/test_study_r1_receipts.py; all 9 fail on the old code (live/checks/early_fixes/fix1/
+  old_code_tests.log). HEAD + only these changes: skills_overworld, motor/test_move, the study tests, sim e2e and
+  smoke: 311 passed (targeted_mine_only.log); the flags-off goldens are unchanged. Rollback: revert the commit.
+
+## 2026-10-08 21:49 [early-fixes] FIX-3: the coded fallback covers the model's goal, keeps the last pickaxe, and reports what it ran (flags-off fix)
+- **Problem (pre-existing, all flags off; STUDY_EARLY_GAME_EVAL 3 and 6):** in the capped Direct v2 @ guarded runs one
+  coded pick in the model's place ("invalid answer after repair") had the directive's `gather cobblestone 6` objective
+  on failure cool-down, so it fell to the phase default `overworld.craft_kit {items: null}`: the whole exit-gate kit
+  (64 cobblestone) on a 12000-tick budget. It ran ~500 s IGT, mined 80-99 cobblestone, wore out the only (wooden)
+  pickaxe, and the model never heard of it (guarded control reports nothing; advisory only the pick). Repro and
+  logs: live/checks/early_fixes/fix3/ (before_seed0.log: 99 cobblestone, no pickaxe, capped at 905 s).
+- **Fix 1, the coded scheduler (rsg/arbiter/coded.py):** `CodedScheduler.decide_covering` = `decide_sync` +
+  `bound_to_goal`, used by the CommanderArbiter's coded branch (Commander, Direct v1, Direct v2; every coded tier:
+  coded_once, backoff, takeover, coded_rest). The goal is the fresh directive's item objectives (`covering_goal`: a
+  gather objective's held + count, a kit objective's items, an item_target). A gather's count is capped at the goal +
+  `cover_margin` (2); a kit call with no targets gets the goal as its targets, or with no goal the next tool of
+  `cover_tool_ladder` (wooden, then stone pickaxe) instead of the exit-gate kit; every covering call's budget is capped
+  at `cover_max_tick_budget` (2400 ticks, 120 s). Forced / safety / pre-fight picks are never changed. The plain coded
+  arbiter (`--arbiter coded`) still plays for the whole kit (`decide_sync` unchanged).
+- **Fix 2, the mining skills (rsg/skills/overworld/wear.py):** before every mining action with a pickaxe (a gather
+  break, a stone-dig staircase step, an `overworld.staircase_down` segment, a strip-mine leg; R4's collect loop too)
+  the only pickaxe is not taken below `OverworldConfig.pickaxe_floor_uses` (8) uses left unless the goal graph can
+  plan a stone or wooden pickaxe from what is held, gathering nothing but the block being mined (so the 3 cobblestone
+  of a stone pickaxe are still mined when the sticks are held). The stop is `overworld.tool_worn` (new reason; receipt
+  code `TOOL_WORN`) with the uses left and what to get; no explore leg after it (walking a leg clears blocks with the
+  same pickaxe). Uses left = new module fact `tool.durability` (field_facts.yaml) minus the HUD's damage reading; no
+  reading = no stop (fail open; see DEBT).
+- **Fix 3, the report (planner.py / direct.py / direct2.py / arbiter.py):** each coded call's outcome becomes one line
+  for the model, `CODED in your place (<why>): <skill> <args> -> <result> [detail] | <effects> | bounded: ...`: in
+  Direct v2's EFFECTS, Direct v1's action history, the Commander's MEMORY step log (and a `CODED` log line, a
+  `coded_action` row, `coded_reports` in the summary). The flags-off golden `direct_history` gained the one CODED line
+  its scripted no-effect takeover now produces (tests/commander/data/study_flags_off/goldens.json; nothing else moved).
+- **Judged by:** tests/arbiter/test_coded_covering.py (7), tests/commander/test_coded_cover_report.py (2, one a Direct
+  v2 sim run), tests/skills_overworld/test_pickaxe_wear_floor.py (6 sim tests); 9 of the 15 fail with the fix
+  switched off (live/checks/early_fixes/fix3/old_behaviour.py), the rest pin what must not change (pure coded pick,
+  safety picks, a spare pickaxe, a craftable replacement). tests/arbiter + skills_overworld + commander + live +
+  related: all pass (logs in live/checks/early_fixes/fix3/). Rollback: revert the commit (`pickaxe_floor_uses: 0`
+  turns the floor off alone).
+
+## 2026-10-08 23:20 [early-fixes] FIX-4: a resumed gather re-checks its saved targets before it trusts them (R2 rework; flag stays OFF)
+- **Problem (R2 `resumable_skills` only; STUDY_EARLY_GAME_EVAL 3):** advisory control hands a gather back every 20 s
+  and R2 resumes it. The resumed attempt trusted what the request had saved: the R4 collect loop kept a saved cell its
+  probe could not see ("unknown is not gone") and walked back up the staircase to stone seen from the surface; a
+  saved stone cell 2 b away behind another block took a whole slice (seed 5); and the carried leg count made the first
+  scan of an attempt resumed at the end of an explore leg the cheaper after-a-leg scan (seed 5, R2 alone: the trunk a
+  restart found 1.4 b away was missed, the run ended on the call budget).
+- **Fix (rsg/skills/request.py `RequestState.revalidate`, rsg/skills/overworld/kit.py `resume_check`):** saved
+  targets and scan cells carry where they were seen (`marks`: IGT and feet level; `remember_scan(at=...)`). Before a
+  resumed attempt probes or walks to anything it drops a cell that is stale (> `resume.target_max_age_s`, 45 s),
+  above a committed descent (seen from >= `resume.descent_b`, 2 b, higher, above the head now and out of reach), or,
+  for stone, outside the 8 columns round the feet that the cheap probe ring searches first. Nothing kept: it re-scans.
+  An attempt whose last scan was taken elsewhere (> `reverify_move_b`) makes its first scan the full one. The receipt
+  carries `resumed` and renders `attempt 2 of request r2, resumed (0 targets kept, 2 dropped: 2 above the descent;
+  re-scanned)`. Flags off: no request, nothing runs (flags-off goldens unchanged).
+- **Judged by:** tests/skills_overworld/test_fix4_r2_revalidate.py (9 tests; all 9 fail on a4984e5:
+  live/checks/early_fixes/fix4/old_code_tests.log); R2-R5 study tests, flags-off goldens: pass. Sim A/B (seeds 0-9,
+  the eval's scripted S1 policy, harness live/checks/early_fixes/fix4/ab_stack.py), median s to the stone pickaxe:
+  Direct v2 @ advisory, R2 on minus R2 off with R1 R3-R6 on: before +12.0 (mean +10.8; 2 faster, 5 slower), after
+  +0.5 (mean +4.0; 2 faster, 4 slower); the same code re-run gives mean +6.6 / median 0.0, so the rest is noise level.
+  Resumed stone slices that gained no cobblestone: 7 of 25 -> 3 of 21. R2 alone vs all off: before 8/10 S1 (seed 5
+  failed, seed 3 +97 s), after 9/10, median 0.0 (mean +0.8). Commander @ guarded and @ advisory: identical times with
+  R2 on or off, before and after.
+- **Verdict:** R2 no longer costs time, and it still does not pay in the sim. Keep `resumable_skills` OFF in the live
+  A/B; the advisory stone-phase cost is R4's (DEBT 23:20). Rollback: revert e779d29 and f41300d.
+
+## 2026-10-08 23:24 [early-fixes] Review fixes: far remembered stations, the cover budget cap, budget escalations (flags-off fixes)
+- **A far remembered station is not a held one** (FIX-1 x its budget reserve; 7d54ea9). `plan_counts` counted every
+  remembered station as held. With FIX-1's reserve leaving the table at the surface, a craft from a staircase pit 12 b
+  below planned no new table, walked 52 s towards the old one and failed `overworld.no_station`, logs and planks held
+  (review repro: live/checks/early_fixes/review/test_rv_fix1_table_left.py). Now craft_kit's plan (`kit_plan_near`)
+  counts a remembered station only within `station_walk_back_b` (16) blocks horizontally and `station_walk_back_dy`
+  (2) up or down (`kit.station_near`; new OverworldConfig fields), unless discounting it would need more gathering
+  than the walk-back plan (no wood held: the walk back stays, live S1 2026-10-06). The end-of-call pick-up skips a far
+  station (it stays remembered; no walk back after the kit is made). Same sim case: 52.3 s FAILED -> 6.75 s OK.
+- **The wear floor counts only a near remembered table** (FIX-3 x FIX-1; 002ed64). `wear.replacement_path` planned
+  with every remembered station, so a table 40 b away sealed in stone lifted the floor and the only pickaxe was mined
+  until it broke. It now uses the same `station_near` rule (feet unknown: no remembered station counts).
+- **The covering budget cap covers only the gather and kit skills** (FIX-3; 86fa0df). `bound_to_goal` capped every
+  non-safety covering pick at 2400 ticks: endgame.triangulate 24000, nether.booth_barter 12000,
+  endgame.dig_to_stronghold 6000. Triangulate needs ~390 s IGT on the sim's stronghold_dig_site and timed out in three
+  120 s slices, the supervisor's same-call loop threshold. Now only `cover_gather_skills` / `cover_kit_skills` calls
+  are capped (the skills the FIX-3 bug was about); others keep their default budget.
+- **One escalated retry per failure key** (FIX-2; 5f95319). The 1.5x rule alone allowed 8 attempts / 663 s IGT of the
+  same gather at the same target, and the outer anti-loop is advisory-only in advisory control
+  (`CommanderPlanner._takeover`, `SupervisorExecutive._restrict`). `BUDGET_RETRIES = 1`: two budget failures, then one
+  retry with >= 1.5x the budget, then refused until the state changes, in both control modes (the evidence case
+  20 -> 20 -> 120 s still runs). The avoid line then says "a retry with more budget failed too" (no budget_s offer).
+  The BUDGET_RETRY_FACTOR docstring and the 21:11 entry are corrected.
+- **Judged by:** tests/skills_overworld/test_far_remembered_station.py (3), test_pickaxe_wear_floor.py (+2),
+  tests/arbiter/test_coded_covering.py (+1), tests/commander/test_compile.py (+1). 5 of the 7 fail on the code before
+  each fix (the other 2 pin what must not change: the walk back without wood, a near table lifting the floor);
+  logs live/checks/early_fixes/review_apply/. Suites: skills_overworld 243, arbiter 232, commander 277, eval +
+  supervisor 523: all pass. Rollback: revert the commit of each fix.
+
 ## 2026-10-09 00:25 [live-gates] The flammable-near-lava gate refuses on lava SEEN; unseen columns refuse only in the Nether
 - **Evidence:** live S1 2026-10-08 23:14-00:10, instance 1, Direct v2 (Opus 5.5), 4 attempts: every attempt had logs, planks, sticks and a crafting table, and none got a wooden pickaxe. `gate.portal.scaffold_not_wood` refused place / use / look / hotbar with `motor.hazards_unreadable` ("38 columns within reach not seen") 9-14 times per attempt on open plains with no lava anywhere. Columns behind trees or terrain can never be verified, so the gate could not be satisfied.
 - **Decision:** `refuse_flammable_near_lava` still refuses near lava seen within reach (located or not) and when the hazard reading is unusable, everywhere. Columns nobody has looked at refuse only where `lava_gate_strict` holds (the Nether or an unknown dimension). The caller's look-around still runs in the Overworld, so lava right behind the player is found and refuses.

@@ -20,14 +20,14 @@
   "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT"
  ],
  "direct_history": [
-  "#1 look dyaw=30 dpitch=10; move keys=forward ticks=10 -> OK | moved 1.1b (dy +0.0) to -34.6 64.0 37.7; facing 0/0 -> 30/10; 0.8s IGT",
   "#2 gather item=#logs count=1 -> UNVERIFIED [\"1 minecraft:oak_log verify: has_item(#logs,1): UNKNOWN (inventory unverified)\"] | moved 1.8b (dy +0.0) to -36.1 64.0 38.7; facing 30/10 -> 35/30; target grass_block -> dirt; 8.5s IGT",
   "#3 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
   "#4 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
   "#5 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
   "#6 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
   "#7 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
-  "#8 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT"
+  "#8 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
+  "CODED in your place (coded_takeover): direct.prims actions=wait_ticks hazard_gate=True drop_limit=3 chunk_ticks=5 -> SUCCEEDED | did not move; 0.2s IGT"
  ],
  "guards": {
   "approach": [

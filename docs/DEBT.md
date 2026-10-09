@@ -596,7 +596,8 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
 - **Not study items (same in both arms), for main:**
   - **craft_kit runs past its budget after the craft.** 56 of 88 Direct v2 crafts ended `FAILED core.timeout`; 42 of
     them had made the item.
-  - **The repeat-failure rule refuses a re-issue that only raises `budget_s`.**
+  - **The repeat-failure rule refuses a re-issue that only raises `budget_s`.** Fixed 2026-10-08 [early-fixes]
+    FIX-2 (DECISIONS 21:11).
   - **The coded fallback mines 80+ cobblestone and wears out the only pickaxe.** No detector, old or R6, called this
     stuck, because mining counted as progress.
 - **Never exercised offline:**
@@ -606,3 +607,84 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   - R6: L2 NO_NEARER.
 
   The live A/B is their first real test.
+
+## 2026-10-08 21:11 [early-fixes] FIX-2 leftovers (failure index, budget-only retries)
+- **The Commander's re-read path loses the timeout.** A step that ran out of budget with an UNKNOWN postcondition
+  goes through the one re-read ([R4]); if the re-read says FAILED, `_fail` records reason class `verify`, not
+  `timeout` (planner.py, the `verify_pending` branch). Seen on the sim: a 1 s gather with an unread inventory ->
+  "AVOID overworld.gather at -: verify x1". So two such failures block a retry with more budget (verify is not a
+  budget class), and they do not merge with the step's plain timeouts. Left as is: changing the class changes which
+  failures merge into one key, so it changes when the `count >= 3` coded takeover fires in the Commander baseline.
+  Exit: carry the step's own failure reason through `verify_pending` when the step itself failed.
+- **The supervisor's LoopDetector keys on (skill, params) without the budget.** A third failure of the same call
+  with an escalated budget is a "loop" (replan + cooldown of that call), so after two budget failures the budget
+  escalation gets one real retry. Intended as the outer anti-loop; revisit only if live shows a third, larger retry
+  would have paid. (Review 23:24: guarded only; the failure index itself now allows one escalated retry per key,
+  `BUDGET_RETRIES`, in both control modes.)
+- **1.5x is a judgement call** (`BUDGET_RETRY_FACTOR`), not measured: no live evidence of a retry between 1x and 1.5x.
+
+## 2026-10-08 21:35 [early-fixes] FIX-1 leftovers (craft_kit timeout, receipts)
+- **A cut call still reads `core.timeout` whatever it made.** The core's override path cannot know a skill's
+  postcondition, and nothing above it reconciles: Direct's planner reports a craft that timed out as failed without
+  reading the inventory for the asked items. FIX-1 removes the cause seen (the slow pick-up), not the reporting gap.
+  Exit: on `core.timeout` of a craft (or any skill with a has_item expectation), Direct / Commander run the step's
+  verify (one inventory read) and report the item as made.
+- **`station_pickup_reserve_s` = 8 s is a judgement** from the sim (break by hand ~3.9 s + count-verified pickup
+  ~1.3 s); live may break slower. A table left standing is used by the next craft call (station memory), but a
+  later walk away from it leaves it behind for good. (Review 23:24: from farther than `station_walk_back_b` /
+  `_dy` the next craft makes a new table from held wood instead of failing `no_station`; see below.)
+- **`broken.staircase` counts every block the staircase broke**, dirt included, and one broken just before a
+  hazard stop; it is not a stone count (`gained.cobblestone` is).
+
+## 2026-10-08 21:49 [early-fixes] FIX-3 leftovers (coded fallback, pickaxe wear)
+- **Live has no tool damage reading, so the pickaxe floor is inert live.** The pixel HUD reader detects the
+  durability bar (`rsg/perception/hud/slots.py`, `Durability.remaining`) but `SlotReading.of` drops it, so
+  `ItemStack.damage` is always None live; the sim fills it. Exit (perception owner): pass the bar through as damage
+  (remaining fraction x fact `tool.durability`, about 1/13 resolution: 4-5 uses on a wooden pickaxe, under the floor
+  of 8). A wear ledger counted by the skills was rejected: Direct's primitives break blocks outside the skills, so
+  it is wrong both ways and a false stop cannot be overridden.
+- **Unguarded wear.** Walking (an explore leg, `approach`) clears blocks with whatever tool the motor picks, ore mined
+  by `mine_ores_in_view` (at most 6 a call) and Direct v2's own `mine_at` primitives are not checked against the
+  floor. The model sees `tool_worn` only from the gather / staircase / kit skills.
+- **The covering goal is the directive's.** Without a fresh directive (coded_rest after the planner stopped
+  submitting, a stale epoch) the bound falls back to the next tool of the ladder, and past the stone pickaxe a kit
+  call stays the exit-gate kit (budget capped). The legacy LLM picker's coded fallback (`rsg/arbiter/llm_arbiter.py`)
+  does not use `decide_covering`.
+- **A no-effect takeover re-runs the model's own action.** Direct's "N decisions changed nothing" takeover hands the
+  coded scheduler a directive whose objective is the last action, so it re-issues it (the flags-off golden: a
+  `direct.prims wait_ticks` takeover). Now reported to the model; whether that takeover should pick something else
+  is a separate decision.
+- **`cover_margin` 2, `cover_max_tick_budget` 2400 and `pickaxe_floor_uses` 8 are judgements**, not measured live.
+
+## 2026-10-08 23:20 [early-fixes] FIX-4 leftovers (R2 resume re-check)
+- **R4 hides the lower cell behind the upper one (the dominant advisory cost, both R2 arms).** collect.py
+  `_lowest_in_reach` swaps a target for the lowest wanted cell of its column in reach without checking the eye can
+  see it; for a block at the feet level behind one at head level `clear_sightline` fails and `take_stance` walks up
+  to `collect_stance_tries` stances (`motor.blocked`, ~3 s each), often up a staircase step. Direct v2 @ advisory,
+  pre-FIX-4: all flags off reaches the stone pickaxe 24 s sooner (median, 9 of 9 seeds) than R1 + R3-R6. Repro: the
+  staircase case of tests/skills_overworld/test_fix4_r2_revalidate.py (25 s IGT for 2 adjacent cobblestone; its
+  climb bound is 73, not 71, for this). Exit (R4 owner): break the occluding wanted block first, or swap only when
+  the lower cell is on the line of sight.
+- **R3 counters on a resumed receipt are the request's, not the attempt's** ("broke 4 target; routes 3" on a slice that
+  gained nothing). The model may read them as this slice's work.
+- **The rules are judgements:** `target_max_age_s` 45 s (two 20 s slices), `descent_b` 2 b and the stone ring (the
+  first ring of `_sources_near`) are not tuned; ores and logs have no distance rule (a camera sweep is the expensive
+  scan R2 saves). Live has no measurement of a resume at all.
+- **Sim noise is the size of the effect.** Re-running identical code moved one seed by 56 s; a single A/B of 9 tree
+  seeds cannot resolve a few seconds either way.
+
+## 2026-10-08 23:24 [early-fixes] Review-fix leftovers (far stations, cover cap, escalations)
+- **"Near" is geometric, not a reach test.** `station_near` is 16 b horizontally and 2 b up or down of the feet; a
+  table on the level behind a wall or across a ravine still counts (craft_kit then walks or fails as before), and one
+  3 b up a cliff does not. A camera `can_target` per wear check would cost a look before every mining action.
+  Exit: use the motor's path cost when one exists.
+- **A far table is left behind for good.** Nothing goes back for it; the station memory keeps it (a hint, probed
+  before use), and a later craft away from it makes a new one when wood is held. One extra table costs 4 planks.
+- **Discounting is judged on extra gathering only.** A far table with wood held is replaced even when the walk back
+  would be quicker than the 4 planks are worth later (wood is cheap early; not measured).
+- **`BUDGET_RETRIES` = 1 is a judgement**, matching the guarded LoopDetector's third-failure threshold. Each failure
+  class counts on its own key, so a step that alternates `timeout` and `budget` failures at one target gets one
+  escalation per class.
+- **Endgame and Nether covering picks run at their full default budget** (triangulate 1200 s, booth_barter 600 s).
+  Bounded by their own skill logic only; the covering report tells the model what ran.
+

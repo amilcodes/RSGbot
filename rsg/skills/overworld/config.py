@@ -166,6 +166,11 @@ class OverworldConfig(BaseModel):
     ore_scan_pitches: tuple[float, ...] = (0.0, 35.0, -25.0)
     ore_reach_margin_blocks: float = Field(0.2, ge=0.0)
     mine_max_blocks_per_call: int = Field(24, ge=1)
+    pickaxe_floor_uses: int = Field(8, ge=0, le=64)
+    """The only pickaxe held is never mined below this many uses left (fact ``tool.durability`` minus its damage)
+    unless a replacement pickaxe can be crafted from what is held plus the block being mined
+    (:mod:`rsg.skills.overworld.wear`). 8 keeps enough for the 3 cobblestone of a stone pickaxe, with margin, once
+    the sticks are found. 0 turns the floor off."""
 
     # -- crafting -------------------------------------------------------------------------------------------------
     craft_max_steps: int = Field(40, ge=1)
@@ -186,6 +191,19 @@ class OverworldConfig(BaseModel):
     clears three blocks of the front column; stone there drops cobblestone)."""
     pick_up_stations: bool = True
     """Break and pick up the crafting table and furnace after use (they are kit items)."""
+    station_pickup_reserve_s: float = Field(8.0, ge=0.0, le=120.0)
+    """A station is picked up only while at least this much game time of the call's budget is left (a break by hand
+    and the count-verified pickup take about 4-5 s). The kit is already made then: a pick-up the budget cut turned a
+    made kit into ``core.timeout`` (eval 2026-10-08: 42 of 56 timed-out crafts held the item). One left standing
+    stays in the station memory and is used or carried by the next call."""
+    station_walk_back_b: float = Field(16.0, ge=0.0, le=64.0)
+    station_walk_back_dy: int = Field(2, ge=0, le=16)
+    """A remembered station (one an earlier call left standing) is a short walk back, and counts as held for planning,
+    only within ``station_walk_back_b`` blocks horizontally and ``station_walk_back_dy`` blocks up or down of the feet
+    (:func:`rsg.skills.overworld.kit.station_near`). A farther one (the surface table above a staircase pit) counts
+    only when a new one cannot be made from what is held (craft_kit), and never for the pickaxe wear floor's
+    replacement path (review 2026-10-08 [early-fixes]: a table FIX-1's budget reserve left at the surface made the
+    next craft walk 52 s and fail ``overworld.no_station`` with the logs and planks for a new one held)."""
 
     # -- early-game study: R4 the any-stance collect loop (commander.collect_loop; rsg/skills/overworld/collect.py) ---
     collect_reach_margin: float = Field(0.5, ge=0.0, le=1.5)
