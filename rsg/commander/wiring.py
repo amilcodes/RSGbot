@@ -154,6 +154,9 @@ def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] 
 
                         d[REQUESTS_EXTRAS_KEY] = planner.requests  # R2: open requests survive across skill calls
                         d[RESUME_EXTRAS_KEY] = cfg.resume.model_dump()
+        if ex is not None and hasattr(planner, "running_progress"):
+            # a supervisor loop cancel is withheld while the running call makes measured progress (stall_spare_progress_s)
+            ex.progress_probe = planner.running_progress
         if getattr(planner, "advisor", None) is not None and ex is not None:
             # advisory control (commander.control: advisory; docs/ADVISORY_CONTROL.md): the executive offers and reports
             # forced actions instead of running them over the policy, and the sentinel's first aid asks the interlocks

@@ -46,6 +46,7 @@ from .deaths import DeathDecision, DeathEpisode, DeathHandler
 from .directives import DirectiveGate, DirectiveVerdict
 from .events import (
     SUPERVISOR_REASONS,
+    CancelWithheld,
     DeadlineAdjusted,
     DeadlineNotForced,
     DeadlineSatisfied,
@@ -89,6 +90,7 @@ __all__ = [
     "SubtitleMatcher",
     "ThreatFollowUps",
     "AntiStall",
+    "CancelWithheld",
     "ClockConfig",
     "ClockReport",
     "DeadlineAdjusted",

@@ -54,6 +54,8 @@ from .prompts import COMMANDER_SYSTEM, RECEIPT_RULES, phase_card_block, prefix_h
 log = logging.getLogger(__name__)
 
 HAZARD_ABORTS = frozenset({"lava", "drop", "water"})
+STALL_REPLAN_PREFIXES = ("stall level", "core.route_change: stall", "loop:")
+"""Supervisor ``ReplanForced`` reasons from the anti-stall and the loop detector (``rsg/supervisor/supervisor.py``)."""
 FAILURE_TRIGGERS = frozenset({"step_failed", "gate_blocked", "critic_veto", "glance_abort", "not_offered", "repair_failed", "no_progress_global", "death", "respawn", "supervisor_interrupt"})
 NO_VERIFY_OPS = frozenset({"look_around", "reread", "wait", "enter_portal"})  # ops never skipped as "already holds"
 ADJUSTABLE = {"goto": ("target_offset_yaw", "target_offset_blocks", "budget_extend"), "walk_bearing": ("target_offset_yaw", "target_offset_blocks", "budget_extend"), "gather": ("count", "budget_extend")}
@@ -188,6 +190,9 @@ class CommanderPlanner:
         self.infra: str | None = None
         self.fallback: str | None = None
         self.suspended_at: tuple[float, float, float, float | None, str | None] | None = None
+        # guarded control: a stall / loop replan that arrived while the running call was making measured progress;
+        # applied when the call ends (``stall_spare_progress_s``). (trigger, stall?) -- a stall one only if it still stands
+        self.deferred_interrupt: tuple[Trigger, bool] | None = None
         self.firsts: dict[str, bool] = {}
         self.progress_mark: tuple[Any, ...] | None = None
         self.progress_igt = 0.0
@@ -612,18 +617,51 @@ class CommanderPlanner:
                     self.requests.close_all("respawn")
                 self.request_replan(Trigger("respawn", "", frozenset({"death"})))
             elif isinstance(ev, ReplanForced):
-                if not str(getattr(ev, "reason", "")).startswith("no option to run"):  # our own NO_OPTION cycles are handled here
+                reason = str(getattr(ev, "reason", ""))
+                if not reason.startswith("no option to run"):  # our own NO_OPTION cycles are handled here
                     if self.advisor is not None:
                         self._advise_event(ev)  # advisory control: reported; yields the running action only when severe enough
+                    elif reason.startswith(STALL_REPLAN_PREFIXES):
+                        self._stall_interrupt(Trigger("supervisor_interrupt", f"replan forced: {reason[:120]}"), stall=not reason.startswith("loop:"))
                     else:
-                        self.request_replan(Trigger("supervisor_interrupt", f"replan forced: {str(getattr(ev, 'reason', ''))[:120]}"))
+                        self.request_replan(Trigger("supervisor_interrupt", f"replan forced: {reason[:120]}"))
             elif isinstance(ev, (LoopDetected, StallDetected)):
                 if self.advisor is not None:
                     self._advise_event(ev)
                 else:
-                    self.request_replan(Trigger("supervisor_interrupt", f"{ev.kind}: {str(getattr(ev, 'skill', '') or getattr(ev, 'detail', ''))[:120]}"))
+                    self._stall_interrupt(Trigger("supervisor_interrupt", f"{ev.kind}: {str(getattr(ev, 'skill', '') or getattr(ev, 'detail', ''))[:120]}"), stall=isinstance(ev, StallDetected))
         except Exception:  # noqa: BLE001 - an event handler never breaks the bus
             log.exception("commander event handler failed")
+
+    def running_progress(self, call_id: str | None = None) -> str | None:
+        """Guarded control: what the running call (ours: ``call_id`` must be the issued one) measurably achieved in the
+        last ``stall_spare_progress_s`` IGT seconds, or None (also when the window is 0). The executive asks before a
+        supervisor loop cancel; :meth:`_stall_interrupt` before a stall / loop replan."""
+        w = float(getattr(self.cfg, "stall_spare_progress_s", 0.0) or 0.0)
+        if w <= 0 or self.issued_call_id is None or (call_id is not None and call_id != self.issued_call_id) or self.plan is None:
+            return None
+        v = self.view()
+        return None if v is None else self.monitor.recent_progress(v, w)
+
+    def _stall_interrupt(self, trigger: Trigger, *, stall: bool) -> None:
+        """Guarded control: a stall / loop replan interrupts the running call only when it made no measured progress
+        (a block broken, an item gained, >= 3 b moved) in the last ``stall_spare_progress_s``; otherwise it waits for the
+        call to end (:meth:`_cycle_view`), and a stall one is dropped if ledger progress cleared the stall meanwhile."""
+        why = self.running_progress()
+        if why is None:
+            self.request_replan(trigger)
+            return
+        self.deferred_interrupt = (trigger, stall and (self.deferred_interrupt is None or self.deferred_interrupt[1]))
+        spared = self.stats.setdefault("stall_spared", {})  # only present once something was spared (summaries unchanged otherwise)
+        k = "stall" if stall else "loop"
+        spared[k] = spared.get(k, 0) + 1
+        self.line("STALL", f"running call kept ({why} in the last {self.cfg.stall_spare_progress_s:g}s); after it: {trigger.detail[:160]}")
+
+    def _stall_stands(self) -> bool:
+        try:
+            return int(self.d.supervisor.stall.expiries) > 0
+        except Exception:  # noqa: BLE001 - no supervisor (replay, tests): keep the replan
+            return True
 
     # -- the think pause -----------------------------------------------------------------------------------------
     @contextlib.asynccontextmanager
@@ -803,6 +841,11 @@ class CommanderPlanner:
             return None
         if self.issued_call_id is not None:
             return None
+        if self.deferred_interrupt is not None:
+            trig, stall = self.deferred_interrupt
+            self.deferred_interrupt = None
+            if not stall or self._stall_stands():
+                self.request_replan(trig)
         return view
 
     async def process_due(self) -> None:

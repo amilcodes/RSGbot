@@ -83,7 +83,7 @@ from rsg.gates.signals import COMBAT_TAGS
 from .actions import ActionSource, ForcedAction
 from .alarms import QUIET_SEVERITIES, AlarmHit
 from .config import ExecutiveConfig
-from .events import ExecutiveError, ForcedOverride, OptionsRestricted, ReflexUnavailable, RespawnClicked, ThreatAdvisoryQueued
+from .events import CancelWithheld, ExecutiveError, ForcedOverride, OptionsRestricted, ReflexUnavailable, RespawnClicked, ThreatAdvisoryQueued
 from .stall import params_key
 from .supervisor import Supervisor, SupervisorReport
 from .threats import THREAT_SOURCE_ID, ThreatFollowUps, absorbed_by_running, absorbing_follow_up, advisory_skill, cue_from_hit, explained_damage, matches, merge_cues
@@ -195,6 +195,9 @@ class Executive:
         self.advisory_control = False
         # class C interlocks for the sentinel's first aid in advisory control: (threat, view) -> may it run?
         self.interlock_allows: Callable[[str, WorldView], bool] | None = None
+        # what the running call measurably achieved lately (call_id -> description or None; set by the Commander wiring):
+        # a supervisor loop cancel is withheld while it says the call is working (stall / loop never cut real progress)
+        self.progress_probe: Callable[[str], str | None] | None = None
         # the danger sentinel (flag, OFF by default): answers its alarms and its own tick-rate triggers
         # with release -> first aid -> freeze -> note (rsg.supervisor.sentinel; docs/DECISIONS.md)
         self.sentinel: Any = None
@@ -275,6 +278,16 @@ class Executive:
             return
         if self.advisory_control and sr.cancel_running in ("supervisor.preempted", "supervisor.loop"):
             return  # advisory control: reported to the policy (forced option / ReplanForced), which yields the call itself
+        if sr.cancel_running == "supervisor.loop" and self.progress_probe is not None:
+            run = self._running
+            try:
+                why = self.progress_probe(run.call.call_id)
+            except Exception as exc:  # noqa: BLE001 - a broken probe never blocks a cancel
+                self.bus.publish(ExecutiveError(step="progress_probe", error=repr(exc)))
+                why = None
+            if why:
+                self.bus.publish(CancelWithheld(reason=sr.cancel_running, skill=run.call.skill, detail=why[:200]))
+                return
         if sr.cancel_running == "supervisor.preempted":
             head = next((a for a in self.supervisor.actions.preempting() if not a.advisory), None)
             run = self._running

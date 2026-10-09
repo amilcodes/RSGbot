@@ -1821,3 +1821,21 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Not changed:** the kit deadline (a replan), route budgets and all other phases' deadlines; the phase table (core).
 - **Tests:** `tests/supervisor/test_safety_cuts_deadlines.py` (7, fail on main); clock / sim-acceptance / directive
   tests that encoded firing with no pickaxe now give the player a stone pickaxe (their post-early-game meaning).
+
+## 2026-10-09 00:59 [safety-cuts] A stall or loop never cuts a call that is measurably working (guarded); advisory verified
+- **Evidence:** 24 live S1 attempts: 85 forced replans (stall 23, no option 26, loop 13, fall 8), 31 stall detections;
+  each stall / loop replan interrupted the running gather, staircase or craft whatever it was doing.
+- **Advisory control (verified, no gap found):** `ReplanForced` (stall, loop), `StallDetected` and `LoopDetected` become
+  advisories (`_advise_event`); level-1 stalls are info (nothing yields), warn ones hand the call back (a YIELDED
+  result, the design of advisory control); the executive skips `supervisor.loop` / `supervisor.preempted` cancels and
+  loop cool-down narrowing; its own "no option to run" replans reach no planner in either mode; a NO_OPTION wait is
+  never a coded pick. The STALLED terminal (3+ level-3 expiries, beyond the S1 budget) stays class D.
+- **Guarded control:** a stall / loop replan (`StallDetected`, `LoopDetected`, `ReplanForced` "stall level" /
+  "core.route_change: stall" / "loop:") interrupts the running call only when it made no measured progress in the last
+  `CommanderConfig.stall_spare_progress_s` (20 s): a block broken, any inventory count risen, or >= 3 b net
+  displacement (3D), measured by `CommanderMonitor.recent_progress` (the step's ring now samples inventory and block
+  breaks for every step). Otherwise it is applied when the call ends (a stall one only while the supervisor's stall
+  still stands). The executive withholds the position-loop cancel the same way (`Executive.progress_probe`, wired to
+  the planner; `supervisor.cancel_withheld`). Alarms, deaths, deadlines, invariants still interrupt at once. `0` = the
+  old rule.
+- **Tests:** `tests/commander/test_safety_cuts_stall.py` (10, fail on main).

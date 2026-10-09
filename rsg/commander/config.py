@@ -231,6 +231,9 @@ class CommanderConfig(BaseModel):
     backoff_cycles: int = Field(5, ge=0)
     no_progress_programs: int = Field(3, ge=1)  # [R2] global watchdog
     no_progress_igt_s: float = Field(120.0, gt=0)
+    # guarded control: a supervisor stall / loop replan never cancels a running call that made measured progress (a block
+    # broken, an item gained, >= 3 b moved) in this many IGT seconds; it is applied when the call ends. 0: off (old rule)
+    stall_spare_progress_s: float = Field(20.0, ge=0.0)
     coded_takeover_decisions: int = Field(3, ge=1)
     end_on_usage_limit: bool = True  # [R11] scored segment: a usage limit ends the attempt infra:usage_limit
     escalate_on_phase_start: bool = True

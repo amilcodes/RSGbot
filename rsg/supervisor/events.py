@@ -16,6 +16,7 @@ from rsg.core.outcome import register_reason_codes
 
 __all__ = [
     "SUPERVISOR_REASONS",
+    "CancelWithheld",
     "DeadlineAdjusted",
     "DeadlineNotForced",
     "DeadlineSatisfied",
@@ -99,6 +100,16 @@ class DeadlineNotForced(Event):
     fallback_id: str | None
     reason: str  # "early_game" | "infeasible"
     skill: str | None = None
+    detail: str = ""
+
+
+class CancelWithheld(Event):
+    """A supervisor loop cancel was not applied: the running call made measured progress in the policy's window
+    (guarded control; ``Executive.progress_probe``). The loop's replan still reaches the policy."""
+
+    kind: ClassVar[str] = "supervisor.cancel_withheld"
+    reason: str  # the cancel reason code, e.g. "supervisor.loop"
+    skill: str
     detail: str = ""
 
 
