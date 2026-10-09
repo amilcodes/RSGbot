@@ -7,7 +7,9 @@ from pathlib import Path
 from rsg.commander.config import ON_BY_DEFAULT, CommanderConfig, env_overrides, load_config
 
 # The environment variables the hand-written env_overrides read before cleanup B-3: each must still parse the same way.
-LEGACY_BOOL = ("API_ENABLED", "SPATIAL_MEMORY", "SEARCH_POLICY", "PROGRESSION_CONTEXT", "OBJECTIVE_TREE", "SOUND_BLOCK", "CLEAN_INVENTORY")
+LEGACY_BOOL = ("API_ENABLED", "SPATIAL_MEMORY", "SEARCH_POLICY", "PROGRESSION_CONTEXT", "OBJECTIVE_TREE", "SOUND_BLOCK", "CLEAN_INVENTORY",
+               # the early-game study flags (docs/STUDY_EARLY_GAME.md, 2026-10-08 [study-early]): all OFF
+               "CODED_RESULTS", "RESUMABLE_SKILLS", "PROGRESS_STOP", "COLLECT_LOOP", "PENDING_DROPS", "LAYERED_STUCK", "INCIDENT_CAPTURE")
 LEGACY_STR = {"PROVIDER": "anthropic", "WIRE_FORM": "typed", "API_KEY_ENV": "MY_KEY", "GRANULARITY": "direct2", "CONTROL": "advisory"}
 
 
@@ -34,3 +36,14 @@ def test_every_bool_flag_is_off_by_default_except_the_documented_knobs() -> None
     on = {n for n, f in CommanderConfig.model_fields.items() if f.annotation is bool and getattr(c, n)}
     assert on == set(ON_BY_DEFAULT), on
     assert c.control == "guarded" and c.granularity == "program" and not c.api_enabled
+
+
+def test_study_flags_are_off_and_their_settings_are_nested() -> None:
+    from rsg.commander.config import STUDY_FLAGS
+
+    c = load_config(path=Path("/nonexistent"), env={})
+    assert len(STUDY_FLAGS) == 7 and not any(getattr(c, n) for n in STUDY_FLAGS) and c.study_flags() == frozenset()
+    assert {n.lower() for n in LEGACY_BOOL} >= set(STUDY_FLAGS)
+    on = load_config(path=Path("/nonexistent"), env={"RSG__COMMANDER__CODED_RESULTS": "1", "RSG__COMMANDER__JSON": '{"progress": {"fruitless_max": 3}}'})
+    assert on.study_flags() == {"coded_results"} and on.progress.fruitless_max == 3
+    assert (c.progress.fruitless_max, c.progress.break_slack, c.resume.max_move_b, c.resume.max_age_s, c.stuck.route_no_nearer) == (5, 4, 16.0, 120.0, 3)

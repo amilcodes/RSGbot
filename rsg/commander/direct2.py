@@ -49,7 +49,7 @@ from .config import CommanderConfig
 from .direct import DirectPlanner, Item, step_config
 from .direct2_actions import CROSSHAIR, DIRECT2_SYSTEM, SUMMARY_REQUEST, V2_ACTIONS, Direct2Answer, direct2_wire_schema, parse_direct2, skills_line
 from .direct2_skill import BLOCK_SKILL, SCAN_SKILL, ScanBuffer, ScanView
-from .dsl import Step
+from .dsl import OPS, Step
 from .memory import quote
 from .monitor import igt_s
 from .packet import ObservationPacket, PacketBuilder, encode_bgr, prepare_frame
@@ -158,6 +158,7 @@ class Direct2Planner(DirectPlanner):
         self.schema = direct2_wire_schema(tree=self.tree is not None)
         self.system = DIRECT2_SYSTEM if self.tree is None else with_tree_ops(DIRECT2_SYSTEM)
         self.prefix_sha = prefix_hash(self.system)
+        self._study_prompt()  # study flags only (docs/STUDY_EARLY_GAME.md)
         self._advisory_prompt()  # advisory control only (docs/ADVISORY_CONTROL.md): the ADVISORY CONTROL prompt section
         self.scan_buffer = ScanBuffer()
         self.episode = Episode(steps=deque(maxlen=max(1, self.d2.keep_steps)))
@@ -328,6 +329,7 @@ class Direct2Planner(DirectPlanner):
         self.schema = direct_wire_schema(tree=self.tree is not None)
         self.prefix_sha = prefix_hash(self.system)
         self.d2stats["infra"] = "session"
+        self._study_prompt()
         self._advisory_prompt()
         self.d2stats["v1_fallback_at"] = self.decisions
         self.line("FALLBACK", f"infra:session: v1 Direct (stateless) for the rest of the attempt: {why}"[:400])
@@ -482,7 +484,7 @@ class Direct2Planner(DirectPlanner):
         assert tr is not None and tr.ok
         text = json.dumps(tr.structured) if tr.structured is not None else (tr.text or "")
         res.text = text
-        ans = parse_direct2(tr.structured if tr.structured is not None else text, max_actions=self.d2.max_actions, notes_chars=self.d2.notes_chars, summary_chars=self.d2.summary_chars, tree=self.tree is not None, gather_budget_s=self.d2.gather_budget_s)
+        ans = parse_direct2(tr.structured if tr.structured is not None else text, max_actions=self.d2.max_actions, notes_chars=self.d2.notes_chars, summary_chars=self.d2.summary_chars, tree=self.tree is not None, gather_budget_s=self._gather_budget_s())
         for w in ans.warnings:
             self.line("COERCED", w)
         if not ans.ok:
@@ -495,6 +497,13 @@ class Direct2Planner(DirectPlanner):
         if errors:
             return res, ans, None, errors[:12]
         return res, ans, items, []
+
+    def _gather_budget_s(self) -> float:
+        """gather's default IGT budget: 20 s (``direct2.gather_budget_s``), or with ``commander.progress_stop`` the op's
+        maximum (the skill stops on progress; the budget is only the infrastructure cap)."""
+        if "progress_stop" in self.study:
+            return float(OPS["gather"].budget[1])
+        return self.d2.gather_budget_s
 
     # -- the turn ---------------------------------------------------------------------------------------------
     def _header(self, view: Any, trig: Trigger, reflect: str) -> str:
@@ -816,7 +825,10 @@ class Direct2Planner(DirectPlanner):
         after = self._state(view)
         eff = self.effects(before, after) if before else "no reading"
         show = bool(detail) and (result != "OK" or it.kind == "v2")
-        self.effects_buf.append(f"{it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 220)}]" if show else "") + f" | {eff}")
+        if it.receipt is not None and "coded_results" in self.study:
+            self.effects_buf.append(f"{it.label[:140]} -> {self._result_text(it, result, reason, detail, 220)} | {eff}")  # R1
+        else:
+            self.effects_buf.append(f"{it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 220)}]" if show else "") + f" | {eff}")
         del self.effects_buf[:-8]
 
     # -- the attempt record ------------------------------------------------------------------------------------

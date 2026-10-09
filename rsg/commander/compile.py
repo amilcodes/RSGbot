@@ -173,6 +173,18 @@ def inv_count(view: Any, item: str) -> int | None:
         return None
 
 
+PROGRESS_STOP_OPS = frozenset({"gather", "mine_down"})
+"""Ops whose skills stop on progress with ``commander.progress_stop``: their count guard is only a hang net."""
+
+
+def progress_default_guards(spec: OpSpec, progress_stop: bool, hang_net_s: float = 60.0) -> tuple[str, ...]:
+    """The op's default guards; with ``progress_stop`` gather / mine_down keep ``no_progress(<hang_net_s>s,1b)`` (with
+    the monitor's exemptions) instead of the 20 s count window that cut slow harvests (DEBT.md:112)."""
+    if not progress_stop or spec.name not in PROGRESS_STOP_OPS:
+        return spec.default_guards
+    return tuple(f"no_progress({hang_net_s:g}s,1b)" if g.startswith("no_progress(") else g for g in spec.default_guards)
+
+
 class StepCompiler:
     """Compiles steps against the real registry, the memory, and the current view."""
 
@@ -193,6 +205,10 @@ class StepCompiler:
         self._retreat_hp = retreat_hp or (lambda: 10.0)
         self._directive = directive or (lambda: None)
         self.allow_reflex = False  # advisory control (docs/ADVISORY_CONTROL.md): use_skill may run reflex.* (the model's option)
+        # R3 progress-based stopping (flag commander.progress_stop, docs/STUDY_EARLY_GAME.md section 5): gather and
+        # mine_down stop on progress inside the skill; their 20 s count guard becomes a hang net of hang_net_s
+        self.progress_stop = False
+        self.hang_net_s = 60.0
 
     # -- targets -------------------------------------------------------------------------------------------
     def resolve(self, t: TargetRef, view: Any, geom: FrameGeometry | None) -> Resolved:
@@ -245,7 +261,7 @@ class StepCompiler:
     def final_guards(self, spec: OpSpec, step: Step, errors: list[str]) -> tuple[Guard, ...]:
         """Op-accepted kinds only; defaults the model may only tighten (within 2x) ([R8])."""
         out: list[Guard] = []
-        defaults = {g.guard: g for g in (parse_guard(c) for c in spec.default_guards)}
+        defaults = {g.guard: g for g in (parse_guard(c) for c in progress_default_guards(spec, self.progress_stop, self.hang_net_s))}
         given: dict[str, Guard] = {}
         for g in step.guards:
             if g.guard not in spec.guards:

@@ -462,9 +462,12 @@ async def approach(run: FieldRun, target: Vec3, tol: float) -> None:
     await walk_through(run, target, tol=max(tol, 0.5), max_breaks=10)
 
 
-async def walk_through(run: FieldRun, goal: Vec3, *, tol: float = 0.35, max_breaks: int = 6) -> None:
+async def walk_through(run: FieldRun, goal: Vec3, *, tol: float = 0.35, max_breaks: int = 6, broke: list[tuple[BlockPos, str]] | None = None, keep: Iterable[str] = ()) -> None:
     """Walk to ``goal``, breaking soft blocks (fact block.preferred_tool: axe, shovel or hoe kinds)
-    at feet or head height straight ahead when the walk is blocked."""
+    at feet or head height straight ahead when the walk is blocked. ``broke`` (optional) collects
+    each block broken on the way (the study's R4 counts them as soft breaks); blocks in ``keep`` are
+    never broken (R4 / R5: the blocks being gathered are targets, not obstacles)."""
+    keep = frozenset(keep)
     breaks = 0
     while True:
         r = await run.m.move.walk_to(goal, tol)
@@ -478,7 +481,7 @@ async def walk_through(run: FieldRun, goal: Vec3, *, tol: float = 0.35, max_brea
         heading = yaw_to(feet, goal)
         hx, hz = -math.sin(math.radians(heading)), math.cos(math.radians(heading))
         ahead = BlockPos(math.floor(feet.x + hx * 0.9), here.y, math.floor(feet.z + hz * 0.9))
-        broke = False
+        any_broken = False
         cells = (ahead.offset(0, 1, 0), ahead)
         foot = await run.m.blocks.probe(ahead)
         if foot.state is CellState.SOLID and run.ff.tool_kind(foot.block_id) in SOFT_TOOL_KINDS and goal.y >= feet.y - 0.5:
@@ -492,14 +495,16 @@ async def walk_through(run: FieldRun, goal: Vec3, *, tol: float = 0.35, max_brea
             if p.state is not CellState.SOLID:
                 continue
             kind = run.ff.tool_kind(p.block_id)
-            if kind not in SOFT_TOOL_KINDS or never_cleared(p.block_id):
+            if kind not in SOFT_TOOL_KINDS or never_cleared(p.block_id) or p.block_id in keep:
                 raise SkillFailure.from_motor(r, partial=bool(run.evidence))
             br = await break_block(run, c, p.block_id)
             if not br.ok:
                 raise SkillFailure.from_motor(br, partial=bool(run.evidence))
-            broke = True
+            any_broken = True
             breaks += 1
-        if not broke:
+            if broke is not None:
+                broke.append((c, str(p.block_id)))
+        if not any_broken:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
 
 
@@ -519,6 +524,154 @@ def stand_candidates(cell: BlockPos, here: Vec3, *, min_d: float = 1.0, max_d: f
     return [c for _, c in out]
 
 
+@dataclass(frozen=True)
+class Stance:
+    """Where to stand for one target (the study's R4): the feet cell, blocks pillared up there, the price, and the eye
+    to the nearest point of the target's box from it (after the pillar)."""
+
+    feet: BlockPos
+    pillar: int
+    price: float
+    eye_d: float
+
+
+def _line_through_overhead(eye: Vec3, cell: BlockPos, stance: BlockPos, lift: int, open_cells: frozenset[tuple[int, int, int]]) -> bool:
+    """Does the line from ``eye`` to the centre of ``cell`` cross the cell right above the head at ``stance`` (one the
+    motor never breaks) while that cell is not known to be open?"""
+    from rsg.motor.geometry import block_box, ray_box
+
+    over = BlockPos(stance.x, stance.y + lift + 2, stance.z)
+    if (over.x, over.y, over.z) in open_cells or over == cell:
+        return False
+    tgt = Vec3(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5)
+    d = Vec3(tgt.x - eye.x, tgt.y - eye.y, tgt.z - eye.z)
+    lo, hi = block_box(over)
+    hit = ray_box(eye, d, lo, hi)
+    return hit is not None and hit[0] <= d.length()
+
+
+OVERHEAD_LINE_PRICE = 4.0
+"""Price of a stance whose line of sight to the target crosses the cell right above the head (never broken by the
+motor): it works only if that cell is air. Stances further out, or inside an opened column, come first."""
+
+
+def reach_stances(cell: BlockPos, here: Vec3, *, reach: float, eye_height: float, margin: float = 0.5, max_up: int = 1, max_down: int = 3, pillar: int = 1, open_cells: Iterable[tuple[int, int, int]] = ()) -> list[Stance]:
+    """Feet cells from which ``cell`` is within ``reach - margin`` of the eye (eye to the nearest point of its box, the
+    1.16 reach rule), in three tiers, cheapest first within each: stances at the feet level; then stances up to
+    ``max_up`` above or ``max_down`` below it (they need a probed floor); then pillar stances at the feet level (a
+    pillar is only for a target no ground stance reaches). Price: horizontal walk + 2 per block of climb or drop + 3
+    per pillar block.
+
+    In the target's own column only when the target is at least three blocks above the feet: the motor refuses only
+    the cell right above the head and the ones underfoot, so a block higher up the column is broken from inside it once
+    the cells between are open (a column dug from the bottom, under a canopy whose leaves block every slanted line). A
+    stance more than ``max_down`` blocks down (a harmful fall) is never offered. Pure geometry: whether a stance has a
+    floor and an open column is for the caller's probes, walk and line of sight."""
+    from rsg.motor.geometry import distance_to_block
+
+    opened = frozenset(open_cells)
+    g = math.floor(here.y + 1e-3)
+    r = int(math.ceil(reach)) + 1
+    tiers: tuple[list[Stance], list[Stance], list[Stance]] = ([], [], [])
+    for dx in range(-r, r + 1):
+        for dz in range(-r, r + 1):
+            x, z = cell.x + dx, cell.z + dz
+            walk = math.hypot(x + 0.5 - here.x, z + 0.5 - here.z)
+            for dy in range(-max_down, max_up + 1):
+                if dx == 0 and dz == 0 and cell.y - (g + dy) < 3:
+                    continue  # the target column: only for a target three or more blocks above these feet
+                for p in range(0, (pillar if dy == 0 and (dx or dz) else 0) + 1):
+                    eye = Vec3(x + 0.5, g + dy + p + eye_height, z + 0.5)
+                    d = distance_to_block(eye, cell)
+                    if d > reach - margin:
+                        continue
+                    tier = 2 if p else (0 if dy == 0 else 1)
+                    over = OVERHEAD_LINE_PRICE if _line_through_overhead(eye, cell, BlockPos(x, g + dy, z), p, opened) else 0.0
+                    tiers[tier].append(Stance(BlockPos(x, g + dy, z), p, walk + 2.0 * abs(dy) + 3.0 * p + over, d))
+                    break  # the lowest pillar that reaches
+    out: list[Stance] = []
+    for t in tiers:
+        out += sorted(t, key=lambda s: (s.price, s.eye_d))
+    return out
+
+
+def _footprint(run: FieldRun, feet: Vec3) -> list[BlockPos]:
+    from rsg.motor.geometry import footprint_columns
+
+    y = math.floor(feet.y + 1e-3)
+    return [BlockPos(x, y, z) for x, z in footprint_columns(feet, run.mc.facts.player_width)]
+
+
+def in_reach_here(run: FieldRun, feet: Vec3, cell: BlockPos, *, margin: float) -> bool:
+    """``cell`` can be broken from where the player stands: within reach of the eye (nearest point of its box, minus
+    ``margin``) and neither underfoot nor overhead."""
+    from rsg.motor.geometry import distance_to_block, overhead_cells, underfoot_cells
+
+    f = run.mc.facts
+    if cell in underfoot_cells(feet, f.player_width) or cell in overhead_cells(feet, f.player_width, f.player_height):
+        return False
+    return distance_to_block(run.mc.eye(feet), cell) <= run.ff.block_reach - margin
+
+
+async def take_stance(run: FieldRun, cell: BlockPos, *, broke: list[tuple[BlockPos, str]] | None = None, skip: set[BlockPos] | None = None, keep: Iterable[str] = (), open_cells: Iterable[tuple[int, int, int]] = ()) -> Stance | None:
+    """Stand where ``cell`` is within reach (the study's R4; no tree-specific code): here when it already is, else the
+    cheapest :func:`reach_stances` stance whose floor does not probe as air, walked to through soft blocks, with a
+    pillar only when no ground stance reaches. ``skip``: stances already tried for this target. None when
+    ``collect_stance_tries`` stances failed."""
+    from rsg.motor.geometry import distance_to_block
+
+    o = run.ocfg
+    skip = skip or set()
+    _, feet = await run.feet()
+    here = feet_block(feet)
+    opened = frozenset(open_cells)
+    if here not in skip and in_reach_here(run, feet, cell, margin=o.collect_reach_margin) and not any(
+        _line_through_overhead(run.mc.eye(feet), cell, c, 0, opened) for c in _footprint(run, feet)
+    ):
+        return Stance(here, 0, 0.0, distance_to_block(run.mc.eye(feet), cell))
+    cands = reach_stances(cell, feet, reach=run.ff.block_reach, eye_height=run.mc.facts.eye_height, margin=o.collect_reach_margin, max_up=o.collect_max_up, max_down=o.collect_max_down, pillar=o.collect_pillar_max, open_cells=opened)
+    probes = o.collect_stance_probes
+    tried = 0
+    pillar_item: str | None = None
+    for st in cands:
+        if tried >= o.collect_stance_tries:
+            break
+        if st.feet in skip:
+            continue
+        if st.pillar:
+            pillar_item = pillar_item or await held_any(run, o.collect_pillar_items)
+            if pillar_item is None:
+                break  # pillar stances come last: nothing to pillar with
+        level = st.feet.y == here.y
+        if st.feet != here:
+            if probes <= 0 and not level:
+                continue  # a stance above or below the feet is never walked to without a probed floor
+            if probes > 0:
+                probes -= 1
+                p = await run.m.blocks.probe(st.feet.offset(0, -1, 0))
+                if p.state in (CellState.EMPTY, CellState.FLUID) or (not level and p.state is not CellState.SOLID):
+                    continue  # no floor there at that level
+        tried += 1
+        try:
+            await walk_through(run, Vec3(st.feet.x + 0.5, float(st.feet.y), st.feet.z + 0.5), tol=0.3, max_breaks=o.collect_walk_breaks, broke=broke, keep=keep)
+        except SkillFailure as f:
+            if f.reason in DEADLY_OR_BLIND:
+                raise
+            run.trace(f"stance {st.feet.x},{st.feet.y},{st.feet.z} for {cell.x},{cell.y},{cell.z}: {f.reason}")
+            continue
+        if st.pillar and pillar_item is not None:
+            r = await run.m.move.pillar_up(st.pillar, pillar_item)
+            run.keep(r)
+            if not r.ok:
+                if r.reason in DEADLY_OR_BLIND:
+                    raise SkillFailure.from_motor(r, partial=bool(run.evidence))
+                continue
+        _, feet = await run.feet()
+        if in_reach_here(run, feet, cell, margin=0.0):
+            return Stance(feet_block(feet), st.pillar, st.price, distance_to_block(run.mc.eye(feet), cell))
+    return None
+
+
 async def can_target(run: FieldRun, cell: BlockPos) -> bool:
     """Aim at ``cell`` from here; True when the F3 targeted block is the cell."""
     try:
@@ -528,15 +681,24 @@ async def can_target(run: FieldRun, cell: BlockPos) -> bool:
         return False
 
 
-async def clear_sightline(run: FieldRun, cell: BlockPos, *, max_breaks: int = 3) -> bool:
+async def clear_sightline(run: FieldRun, cell: BlockPos, *, max_breaks: int = 3, reach: float | None = None, broke: list[tuple[BlockPos, str]] | None = None) -> bool:
     """Look at ``cell``; while the crosshair stops on a soft block in front of it (leaves, dirt,
     wood: fact block.preferred_tool axe / shovel / hoe, never containers) within reach, break
     that block. True when the cell itself is then targeted. Live S1 2026-10-06: logs behind
-    leaves and banks were reported unreachable from a stand two blocks away."""
+    leaves and banks were reported unreachable from a stand two blocks away.
+
+    ``reach`` (the study's R4): the cell counts as within reach when the eye is within ``reach`` of
+    the nearest point of its box (default: its centre within the block reach). ``broke`` collects
+    each soft block broken (R4 counts them as soft breaks)."""
     for _ in range(max_breaks + 1):
         _, feet = await run.feet()
         eye = run.mc.eye(feet)
-        if Vec3(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5).distance(eye) > run.ff.block_reach:
+        if reach is not None:
+            from rsg.motor.geometry import distance_to_block
+
+            if distance_to_block(eye, cell) > reach:
+                return False
+        elif Vec3(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5).distance(eye) > run.ff.block_reach:
             return False
         r = await run.m.aim.look_at_point(Vec3(cell.x + 0.5, cell.y + 0.5, cell.z + 0.5), tol_deg=1.0)
         if not r.ok:
@@ -561,6 +723,8 @@ async def clear_sightline(run: FieldRun, cell: BlockPos, *, max_breaks: int = 3)
                 raise SkillFailure.from_motor(br, partial=bool(run.evidence))
             return False
         run.trace(f"cleared {tid} at {tb.x},{tb.y},{tb.z} in front of {cell.x},{cell.y},{cell.z}")
+        if broke is not None:
+            broke.append((tb, tid))
     return await can_target(run, cell)
 
 
@@ -721,7 +885,11 @@ __all__ = [
     "ring_points",
     "search_blocks",
     "reach_trunk",
+    "Stance",
+    "in_reach_here",
+    "reach_stances",
     "stand_candidates",
+    "take_stance",
     "sweep",
     "sweep_checked",
     "walk_through",

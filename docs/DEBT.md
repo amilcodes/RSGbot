@@ -502,3 +502,107 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   record a loader still reads by glob; left for a quiet window with the calibration owner.
 - **Packet assembly across policies.** The packet is already one class (`PacketBuilder`) with one encoder; what differs
   is the planners' inheritance chain (P2-2 / D-1), deferred until the A/B picks the default policy.
+
+## 2026-10-08 17:35 [study-early] F1 incident fixtures (BUILD-F)
+- **Synthetic terrain in all four seed fixtures.** The v1 snowy peak (instance 1) has no golden and no capture. The
+  stand-ins are hand-built from the evidence and the user's words. Way out: one live attempt per site with
+  `commander.incident_capture` on, then `from-attempt` again.
+- **The rose-bush fixture cannot fail in the sim.** The lava false alarm is a pixel-detector reading; the sim renders
+  no flowers (`rose_bush` and `poppy` compile to grass). Way out: a frame-replay runner over the saved frames
+  (0067-0076), or a live run.
+- **Completion in run-sim comes from the skill Outcome**, not from R1 receipts: the runner installs no `ReceiptSink`
+  (F1 must not import `rsg.skills`). Required receipt codes (`completion.code`) can only be judged on live rows for
+  now. Way out (Evaluate step): install the sink through the planner wiring's extras key and read
+  `sink.take(call_id).row()` as JSON.
+- **Not built.** The optional incident table in `rsg/live/scoreboard.py` (`report` prints it instead), and the
+  design's seeds N4, T1, N2 / N3 and the v1 scan (their attempts are not in `../live/attempts`).
+- **The live trace has no broken-block list.** `broke` and `gain_within_broken` are *unknown* on live oracle rows.
+- **The crouch fixture judges one call, not the loop.** The model's repeated choice needs a Direct replay
+  (`live/checks/advisory_replay`).
+- **Overrides are read at mod init.** Using `compile-practice` output needs a game start after the files are copied.
+  `/tp @p` assumes a single-player world.
+
+## 2026-10-08 17:36 [study-early] BUILD-A (R1, R2, R3, R6) knowingly-added debt
+- **R6 thresholds are starting values.** The census has 11 attempts (5 with firings) and no spatial-memory run, so L2
+  and the L1 dig allowance (160 ticks) are not evidence-set; re-run `rsg.commander.stuck_census` after the S1 A/B and
+  re-set `commander.stuck.*`.
+- **R2: only overworld.walk_to adopts requests in BUILD-A.** The gather loop (kit.py `gather_item`) adopts it in
+  BUILD-C; until then a re-issued gather still rescans (its receipt says attempt 1).
+- **R1: gather reports its gain only at its end.** `run.data` (item, gained) is absorbed when the call returns; a cut
+  gather's receipt has no `gained.*` until BUILD-C writes `run.receipt.gained(...)` after each count in kit.py.
+  The model still sees the inventory diff in the EFFECTS / history effects.
+- **R1 receipts for non-SurvivalRun skills** (commander.*, direct.*, nether / endgame skills with their own bases) come
+  from `Receipt.from_outcome` (code + reason, no numbers).
+- **R3 IGT cap per request** (`progress.igt_cap_s` 600 s) is checked only by loops that call
+  `run.progress.stop(have, now_s)` (BUILD-C wiring).
+
+## 2026-10-08 18:31 [study-early] BUILD-C (R3 wiring, R4, R5) knowingly-added debt
+- **The gather `at` seed is skill-level only.** `GatherParams.at` reaches the collect loop, but the DSL / Direct v2
+  `gather ... at=` argument is not wired: adding it to `OPS["gather"]` changes the rendered system prompts (BUILD-A's
+  prompt goldens) and needs `compile.py` (BUILD-A's) to forward it. Way out (Merge / Evaluate): add `at` to the gather
+  OpSpec, render it only with `collect_loop` (as the planner already rewrites the gather budget line for R3), and
+  forward it in `StepCompiler` for `overworld.gather`.
+- **Soft breaks on the walk to a drop are not counted** (`walk_through` in drops.py passes no `broke` list); the
+  receipt's `broken.soft` undercounts leaves broken while collecting.
+- **Drop stand points still cost ~25 ticks per blocked walk** (motor `no_progress`) when the landing cell lies under
+  the rest of a column; R4+R5 is not faster than R4 alone on the leaf fixture (43.8 vs 44.7 s). The wins are the
+  confirmation, the fall line and the receipt numbers, not time. Measure on the live A/B before tuning.
+- **Stance floor probes are capped** (`collect_stance_probes` 8 per target): a non-level stance is never walked
+  unprobed, so on a hillside with many candidates the cheapest stances can be skipped for lack of probes.
+- **R3's break budget across R2 attempts** compares the request's cumulative wanted breaks with the *current* call's
+  count + slack (BUILD-A's policy); a re-issued gather asking for the remainder gets a smaller budget. (Closed
+  2026-10-08 19:18 [study-early], review fix 1: the budget counts this attempt's breaks.)
+- **The seed fixtures other than leaf_blocked_tree_loop are not gather tasks** (walk, sneak, lava alarm): R4 / R5 do not
+  apply to them. Their terrain is still a synthetic stand-in (DEBT 17:35 [study-early]).
+- **Pillar material** is the first held of `collect_pillar_items` (dirt, cobblestone, netherrack, stone...); the pillar
+  block stays in the world.
+
+## 2026-10-08 19:18 [study-early] Review A fixes: knowingly left
+- **R6 is a fifth stuck detector beside the four it is meant to replace.** The supervisor stall / loop, the Commander
+  IGT watchdog, the Direct no-effect streak + loop breaker (`DirectPlanner.noeffect_streak`), motor `no_progress` and
+  the spatial warnings all keep their own counters and still act in guarded control; `StuckLayers` is fed beside them
+  (monitor `begin_step` / `observe`, planner cycle and `_take_receipt`, Direct `on_decision`) and in advisory control
+  only re-keys their advisories to its layers (`layer_of_advisory`). The same evidence is counted twice (a no-effect
+  decision by `noeffect_streak` AND `StuckLayers.on_decision`; a failure by the failure index AND L3). Exit: when the
+  A/B adopts `commander.layered_stuck`, each old detector is either deleted or rerouted to emit through `StuckLayers`
+  (one counter per signal), detector by detector, under CLEANUP_PLAN D-3; until then the census
+  (`rsg.commander.stuck_census`) is the way to compare them.
+- **R1 codes and fixes exist only for the gathering loops.** Of the 292 registered reason codes, 283 map
+  (`receipt.code_for`) to a receipt code with no registered description or default fix; only gather emits `owes`. A
+  walk refused at a ledge gives `[DROP_AHEAD] failed: ...` with no remedy line (likewise craft, smelt and portal
+  skills). The review finding was truncated in the hand-off, so its proposed fix is unknown. Way out: register codes
+  with a one-line remedy for the early-game reasons the S1 attempts actually hit (start from `failure_events` over the
+  2026-10-07 attempts), and give count-shaped skills (`mine_down`, `craft`, `smelt`) an `owes` from their params;
+  measure what the model does with them on the A/B, not by inspection.
+- **The L1 step deadline covers movement ops only** (`goto`, `approach`, `walk_bearing`) at the measured live
+  1.5 b/s; `tunnel`, `find_lava` and the search ops have no estimate and no deadline.
+- **A carried unconfirmed drop whose start-of-attempt inventory read fails** stays out of that attempt's gain even
+  after a later read shows it (conservative: the request's earlier receipt reported it); the request total in the
+  receipt still counts it.
+
+
+## 2026-10-08 20:45 [study-early] Found by the offline evaluation (docs/STUDY_EARLY_GAME_EVAL.md)
+- **R2 resumes to stale targets after it has moved down.** A resumed stone gather probes and walks to cells from attempt
+  1's surface scan, recorded before the staircase went 5 b down. In 7 of 23 resumed 20 s slices it broke nothing.
+  Way out: when `reverify` has `moved`, drop or rank down targets more than 2 b above the feet and dig the stone round
+  the feet first. Or let `advisory.slice_s` not apply to count skills while `progress_stop` is on; R3 already bounds
+  them.
+- **R3 has no effect in advisory control.** `advisory.slice_s` (20 s) still hands every count skill back, whatever
+  budget R3 sets.
+- **R1 wrong numbers.**
+  - craft_kit's receipt does not carry its inner gathers' breaks, routes and drops ("broke 0 target; routes 0").
+  - The stone staircase (`dig_for_stone`) does not count its breaks.
+  - A craft that made the item but ran past its budget reads `[TIMEOUT] failed` with "re-issue with a larger budget_s".
+- **Not study items (same in both arms), for main:**
+  - **craft_kit runs past its budget after the craft.** 56 of 88 Direct v2 crafts ended `FAILED core.timeout`; 42 of
+    them had made the item.
+  - **The repeat-failure rule refuses a re-issue that only raises `budget_s`.**
+  - **The coded fallback mines 80+ cobblestone and wears out the only pickaxe.** No detector, old or R6, called this
+    stuck, because mining counted as progress.
+- **Never exercised offline:**
+  - R3: FRUITLESS_ROUTES, BREAK_BUDGET, IGT_CAP.
+  - R4: NO_STANCE_IN_REACH.
+  - R5: DROP_UNCONFIRMED, DROP_ABANDONED.
+  - R6: L2 NO_NEARER.
+
+  The live A/B is their first real test.

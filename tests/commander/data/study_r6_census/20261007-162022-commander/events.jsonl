@@ -1,0 +1,68 @@
+{"seq": 107, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/5 approach -> overworld.walk_to target=cell:a4 stop_within=3 expect_block=#logs"}
+{"seq": 153, "stamp": null, "kind": "skill_finished", "reason": "core.ok", "skill": "overworld.walk_to"}
+{"seq": 174, "stamp": null, "kind": "skill_finished", "reason": "commander.target_mismatch", "skill": "commander.look_verify"}
+{"seq": 267, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/5 approach -> overworld.walk_to target=cell:e3 stop_within=3"}
+{"seq": 298, "stamp": null, "kind": "skill_finished", "reason": "motor.drop_ahead", "skill": "overworld.walk_to"}
+{"seq": 395, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/4 gather -> overworld.gather item=#logs count=5"}
+{"seq": 587, "stamp": null, "kind": "skill_finished", "reason": "core.aborted", "skill": "overworld.gather"}
+{"seq": 589, "stamp": null, "kind": "commander.line", "tag": "ABORT", "text": "guard no_progress(20s,1b) step 1/4 gather"}
+{"seq": 829, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/1 look_around -> commander.survey views=8 pitch=25"}
+{"seq": 896, "stamp": null, "kind": "skill_finished", "reason": "core.timeout", "skill": "commander.survey"}
+{"seq": 1074, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/5 approach -> overworld.walk_to target=cell:b3 stop_within=3"}
+{"seq": 1109, "stamp": null, "kind": "skill_finished", "reason": "motor.drop_ahead", "skill": "overworld.walk_to"}
+{"seq": 1244, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/1 look_around -> commander.survey views=4 pitch=15"}
+{"seq": 1298, "stamp": null, "kind": "skill_finished", "reason": "core.ok", "skill": "commander.survey"}
+{"seq": 1458, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/5 walk_bearing -> overworld.walk_to yaw_deg=-165 blocks=24"}
+{"seq": 1506, "stamp": null, "kind": "skill_finished", "reason": "motor.drop_ahead", "skill": "overworld.walk_to"}
+{"seq": 1715, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/5 approach -> overworld.walk_to target=cell:f2 stop_within=4"}
+{"seq": 1732, "stamp": null, "kind": "skill_finished", "reason": "core.preempted", "skill": "overworld.walk_to"}
+{"seq": 1733, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "approach: core.preempted; reissued (1)"}
+{"seq": 1987, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/3 goto -> overworld.walk_to target=L9 tol=3"}
+{"seq": 2022, "stamp": null, "kind": "skill_finished", "reason": "motor.drop_ahead", "skill": "overworld.walk_to"}
+{"seq": 2051, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/2 look_around -> commander.survey views=4 pitch=20"}
+{"seq": 2071, "stamp": null, "kind": "skill_finished", "reason": "core.timeout", "skill": "commander.survey"}
+{"seq": 2074, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "2/2 walk_bearing -> overworld.walk_to yaw_deg=0 blocks=12"}
+{"seq": 2088, "stamp": null, "kind": "skill_finished", "reason": "core.aborted", "skill": "overworld.walk_to"}
+{"seq": 2090, "stamp": null, "kind": "commander.line", "tag": "ABORT", "text": "guard no_progress(6s,2b) step 2/2 walk_bearing"}
+{"seq": 2092, "stamp": null, "kind": "commander.line", "tag": "FALLBACK", "text": "coded takes 3 decisions: no objective progress twice"}
+{"seq": 2257, "stamp": {"tick": 2567, "wall": 11238.882311375, "frame_id": 2011}, "kind": "stall_detected", "level": 1, "seconds_without_progress": 120.4}
+{"seq": 2265, "stamp": null, "kind": "skill_finished", "reason": "motor.blocked", "skill": "overworld.walk_to"}
+{"seq": 2405, "stamp": null, "kind": "skill_finished", "reason": "motor.blocked", "skill": "overworld.walk_to"}
+{"seq": 2566, "stamp": null, "kind": "skill_finished", "reason": "motor.blocked", "skill": "overworld.walk_to"}
+{"seq": 2568, "stamp": null, "kind": "loop_detected", "skill": "overworld.walk_to"}
+{"seq": 2780, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/5 approach -> overworld.walk_to target=spot:t0 stop_within=3 expect_block=water"}
+{"seq": 2819, "stamp": null, "kind": "skill_finished", "reason": "core.preempted", "skill": "overworld.walk_to"}
+{"seq": 2820, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "approach: core.preempted; reissued (1)"}
+{"seq": 2964, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/5 approach -> overworld.walk_to target=spot:t0 stop_within=3"}
+{"seq": 3013, "stamp": null, "kind": "skill_finished", "reason": "motor.drop_ahead", "skill": "overworld.walk_to"}
+{"seq": 3215, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/5 approach -> overworld.walk_to target=cell:f3 stop_within=3 expect_block=#logs"}
+{"seq": 3229, "stamp": null, "kind": "skill_finished", "reason": "core.preempted", "skill": "overworld.walk_to"}
+{"seq": 3230, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "approach: core.preempted; reissued (1)"}
+{"seq": 3267, "stamp": null, "kind": "skill_finished", "reason": "core.timeout", "skill": "reflex.lava_ledge_guard"}
+{"seq": 3558, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/5 goto -> overworld.walk_to target=xyz:-622/83/738 tol=3"}
+{"seq": 3591, "stamp": null, "kind": "skill_finished", "reason": "motor.lava_ahead", "skill": "overworld.walk_to"}
+{"seq": 3727, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/4 gather -> overworld.gather item=#logs count=5"}
+{"seq": 4057, "stamp": {"tick": 4966, "wall": 11527.160016708, "frame_id": 4153}, "kind": "stall_detected", "level": 2, "seconds_without_progress": 240.4}
+{"seq": 4059, "stamp": null, "kind": "skill_finished", "reason": "core.aborted", "skill": "overworld.gather"}
+{"seq": 4061, "stamp": null, "kind": "commander.line", "tag": "ABORT", "text": "replan step 1/4 gather: supervisor_interrupt"}
+{"seq": 4154, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/5 approach -> overworld.walk_to target=spot:t0 stop_within=3 expect_block=#logs"}
+{"seq": 4165, "stamp": null, "kind": "skill_finished", "reason": "core.aborted", "skill": "overworld.walk_to"}
+{"seq": 4167, "stamp": null, "kind": "commander.line", "tag": "ABORT", "text": "guard no_progress(8s,2b) step 1/5 approach"}
+{"seq": 4401, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "1/4 gather -> overworld.gather item=#logs count=5"}
+{"seq": 4520, "stamp": null, "kind": "skill_finished", "reason": "core.preempted", "skill": "overworld.gather"}
+{"seq": 4521, "stamp": null, "kind": "commander.line", "tag": "ABORT", "text": "replan step 1/4 gather: supervisor_interrupt"}
+{"seq": 4664, "stamp": null, "kind": "commander.line", "tag": "STEP", "text": "2/5 gather -> overworld.gather item=#logs count=5"}
+{"seq": 4681, "stamp": null, "kind": "skill_finished", "reason": "core.ok", "skill": "reflex.breath_avoidance"}
+{"seq": 4775, "stamp": null, "kind": "skill_finished", "reason": "core.preempted", "skill": "overworld.gather"}
+{"seq": 4776, "stamp": null, "kind": "commander.line", "tag": "ABORT", "text": "replan step 2/5 gather: supervisor_interrupt"}
+{"seq": 4777, "stamp": null, "kind": "commander.line", "tag": "FALLBACK", "text": "coded takes 3 decisions: no objective progress twice"}
+{"seq": 4791, "stamp": null, "kind": "skill_finished", "reason": "core.ok", "skill": "reflex.breath_avoidance"}
+{"seq": 5122, "stamp": null, "kind": "skill_finished", "reason": "core.timeout", "skill": "overworld.gather"}
+{"seq": 5132, "stamp": {"tick": 7532, "wall": 11757.686712791, "frame_id": 5303}, "kind": "stall_detected", "level": 3, "seconds_without_progress": 368.55}
+{"seq": 6805, "stamp": {"tick": 12203, "wall": 11999.658010708, "frame_id": 7233}, "kind": "stall_detected", "level": 1, "seconds_without_progress": 120.55}
+{"seq": 7120, "stamp": null, "kind": "skill_finished", "reason": "core.preempted", "skill": "overworld.craft_kit"}
+{"seq": 7137, "stamp": null, "kind": "skill_finished", "reason": "overworld.no_tool", "skill": "overworld.staircase_down"}
+{"seq": 7152, "stamp": null, "kind": "skill_finished", "reason": "overworld.no_tool", "skill": "overworld.staircase_down"}
+{"seq": 7167, "stamp": null, "kind": "skill_finished", "reason": "overworld.no_tool", "skill": "overworld.staircase_down"}
+{"seq": 7169, "stamp": null, "kind": "loop_detected", "skill": "overworld.staircase_down"}
+{"seq": 7369, "stamp": null, "kind": "skill_finished", "reason": "core.preempted", "skill": "survival.sleep_or_seal_in"}

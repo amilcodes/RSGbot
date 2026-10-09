@@ -90,6 +90,7 @@ class Item:
     plan: StepPlan
     decision: int
     before: dict[str, Any] = field(default_factory=dict)
+    receipt: Any = None  # R1: the reconciled receipt of the item's last skill call (study flags only)
 
     @property
     def label(self) -> str:
@@ -106,6 +107,7 @@ class DirectPlanner(CommanderPlanner):
         self.schema = direct_wire_schema(tree=self.tree is not None)
         self.system = DIRECT_SYSTEM if self.tree is None else with_tree_ops(DIRECT_SYSTEM)
         self.prefix_sha = prefix_hash(self.system)
+        self._study_prompt()
         self.queue: list[Item] = []
         self.cur: Item | None = None
         self.next_trigger: Trigger | None = None
@@ -366,6 +368,8 @@ class DirectPlanner(CommanderPlanner):
         ``loop_decisions``-th to Opus); at twice that, the coded scheduler takes over for a few decisions."""
         if self.decisions == 0:
             return False
+        if self.stuck is not None:
+            self.stuck.on_decision(self.dec_changed, igt_s(self.view()))  # R6 L5 (reports only)
         self.noeffect_streak = 0 if self.dec_changed else self.noeffect_streak + 1
         self.dec_changed = True  # an invalid / failed decision installs nothing: it does not count
         if self.noeffect_streak < 2 * self.dc.loop_decisions:
@@ -610,6 +614,8 @@ class DirectPlanner(CommanderPlanner):
         if it is None:
             return
         plan = it.plan
+        if self.receipts is not None and it.kind == "skill":
+            it.receipt = self._take_receipt(outcome)  # R1 (study flags only)
         self.ticks_used += int(outcome.ticks_used or 0)
         sw = self.monitor.steps.get(plan.uid)
         interrupt = sw.interrupt if sw is not None else None
@@ -659,6 +665,8 @@ class DirectPlanner(CommanderPlanner):
         it = self.cur
         if it is None:
             return
+        if result == "YIELDED":
+            self._yield_receipt(it, reason)  # R1: relabelled before it is rendered
         self._record(it, result, reason, detail, view, before=it.before)
         self.monitor.end_step(it.plan.uid)
         self.cur = None
@@ -672,7 +680,10 @@ class DirectPlanner(CommanderPlanner):
             self.queue.clear()
             if self.replan is None and self.next_trigger is None:
                 used = f"{self.ticks_used / 20.0:.0f}s"
-                self.next_trigger = Trigger("yielded", f"{it.label[:120]} yielded after {used} ({reason}); it is not a failure: re-issue it to continue, or change course" + (f"; {dropped} queued action(s) dropped" if dropped else ""))
+                cont = "re-issue it to continue"
+                if self.requests is not None and it.receipt is not None and it.receipt.request_id:
+                    cont = f"re-issue the same action to continue: it resumes ({it.receipt.resume or 'its progress'})"  # R2
+                self.next_trigger = Trigger("yielded", f"{it.label[:120]} yielded after {used} ({reason}); it is not a failure: {cont}, or change course" + (f"; {dropped} queued action(s) dropped" if dropped else ""))
             return
         if result in ("OK", "ALREADY", "UNVERIFIED"):
             if not self.queue and self.next_trigger is None:  # keep a pending note (e.g. a risky action that was cut)
@@ -702,6 +713,28 @@ class DirectPlanner(CommanderPlanner):
         self.cur = None
         self.step_started = False
 
+    def _yield_receipt(self, it: Item, reason: str) -> None:
+        """R1: a hand-back is not the skill's failure: its receipt says yielded, with the code of why."""
+        if it.receipt is None:
+            return
+        code = "TIME_SLICE" if reason.startswith("time slice") else "GUARD_TRIPPED" if reason.startswith("guard") else "HANDED_BACK"
+        it.receipt = it.receipt.with_status("yielded", code=code)
+
+    _AGREES = {"OK": ("succeeded", "partial"), "FAILED": ("failed",), "CANCELLED": ("cancelled",), "YIELDED": ("yielded",), "UNVERIFIED": ("partial", "failed")}
+
+    def _result_text(self, it: Item, result: str, reason: str, detail: str, width: int) -> str:
+        """``RESULT (reason) [detail]``; with ``commander.coded_results`` and a skill receipt, the receipt's text instead
+        (plus the planner's word when it disagrees: a failed postcondition, a refusal)."""
+        r = it.receipt
+        if r is None or "coded_results" not in self.study or result in ("ALREADY", "DROPPED"):
+            return result + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, width)}]" if detail and result not in ("OK",) else "")
+        out = r.text(width + 100)
+        if r.status not in self._AGREES.get(result, ()):
+            out += f"; planner {result}" + (f" ({reason})" if reason and reason != "core.ok" else "")
+        if "verify:" in detail:
+            out += " verify: " + detail.split("verify:", 1)[-1].strip()[:120]
+        return out
+
     def _record(self, it: Item, result: str, reason: str, detail: str, view: Any, *, before: dict[str, Any]) -> None:
         after = self._state(view)
         eff = self.effects(before, after) if before else "no reading"
@@ -712,7 +745,10 @@ class DirectPlanner(CommanderPlanner):
         note_actions(self.memory, [a.do for a in it.actions], result, reason, detail)  # the skill record (NEXT block)
         if self.tree is not None:
             self.tree.charge_actions([a.do for a in it.actions], it.kind, result, reason)
-        line = f"#{it.decision} {it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 140)}]" if detail and result not in ("OK",) else "") + f" | {eff}"
+        if it.receipt is not None and "coded_results" in self.study:
+            line = f"#{it.decision} {it.label[:140]} -> {self._result_text(it, result, reason, detail, 140)} | {eff}"
+        else:
+            line = f"#{it.decision} {it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 140)}]" if detail and result not in ("OK",) else "") + f" | {eff}"
         self.history.append(line)
         self.last_ops += [a.do for a in it.actions]
         del self.last_ops[:-10]
@@ -731,7 +767,10 @@ class DirectPlanner(CommanderPlanner):
             elif result not in ("OK", "DROPPED", "UNVERIFIED", "YIELDED"):
                 self.stats["failed"] += 1
         self.line("ACT", line[:600])
-        self.caller.jsonl({"kind": "direct_action", "decision": it.decision, "item": it.kind, "label": it.label, "result": result, "reason": reason, "detail": detail[:300], "effects": eff, "igt_s": after.get("igt")})
+        row = {"kind": "direct_action", "decision": it.decision, "item": it.kind, "label": it.label, "result": result, "reason": reason, "detail": detail[:300], "effects": eff, "igt_s": after.get("igt")}
+        if it.receipt is not None:
+            row["receipt"] = it.receipt.text(400)  # study flags only
+        self.caller.jsonl(row)
 
     # -- the attempt record ---------------------------------------------------------------------------------------
     def summary(self) -> dict[str, Any]:

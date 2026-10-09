@@ -1,0 +1,119 @@
+{
+ "commander_steps": [
+  "P1.1 wait seconds=1 -> VERIFIED (core.ok) [1s]",
+  "P1.3 reread fields=inventory,f3 -> VERIFIED (core.ok) [0s]",
+  "P2.1 wait seconds=1 -> VERIFIED (core.ok) [1s]",
+  "P3.1 wait seconds=1 -> VERIFIED (core.ok) [1s]",
+  "P4.1 wait seconds=1 -> VERIFIED (core.ok) [1s]",
+  "P5.1 wait seconds=1 -> VERIFIED (core.ok) [1s]",
+  "P6.1 wait seconds=1 -> VERIFIED (core.ok) [1s]",
+  "P7.1 wait seconds=1 -> VERIFIED (core.ok) [1s]"
+ ],
+ "direct2_effects": [
+  "look dyaw=40 dpitch=0; move keys=forward ticks=20 -> OK | moved 2.8b (dy +0.0) to -36.3 64.0 37.7; facing 0/0 -> 40/0; target grass_block -> none; 1.3s IGT",
+  "gather item=oak_log count=1 -> UNVERIFIED [\"1 minecraft:oak_log verify: has_item(minecraft:oak_log,1): UNKNOWN (inventory unverified)\"] | did not move; facing 40/0 -> 10/5; target none -> grass_block; 5.0s IGT",
+  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",
+  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",
+  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",
+  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",
+  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",
+  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT"
+ ],
+ "direct_history": [
+  "#1 look dyaw=30 dpitch=10; move keys=forward ticks=10 -> OK | moved 1.1b (dy +0.0) to -34.6 64.0 37.7; facing 0/0 -> 30/10; 0.8s IGT",
+  "#2 gather item=#logs count=1 -> UNVERIFIED [\"1 minecraft:oak_log verify: has_item(#logs,1): UNKNOWN (inventory unverified)\"] | moved 1.8b (dy +0.0) to -36.1 64.0 38.7; facing 30/10 -> 35/30; target grass_block -> dirt; 8.5s IGT",
+  "#3 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
+  "#4 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
+  "#5 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
+  "#6 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
+  "#7 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
+  "#8 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT"
+ ],
+ "guards": {
+  "approach": [
+   "no_progress(8s,2b)"
+  ],
+  "bank": [],
+  "barter": [],
+  "bastion_gold": [],
+  "blaze_rods": [],
+  "bucket": [],
+  "build_portal": [],
+  "classify_bastion": [],
+  "craft": [],
+  "craft_eyes": [],
+  "crystals": [],
+  "dig_to_stronghold": [],
+  "dragon": [],
+  "eat": [],
+  "end_arrival": [],
+  "enter_portal": [
+   "no_progress(8s,2b)"
+  ],
+  "exit_end": [],
+  "exit_nether": [],
+  "fight": [],
+  "find_lava": [],
+  "find_structure": [],
+  "gather": [
+   "no_progress(20s,1b)"
+  ],
+  "gold_boots": [],
+  "golem": [],
+  "goto": [
+   "no_progress(8s,2b)"
+  ],
+  "light_portal": [],
+  "look_around": [],
+  "loot": [],
+  "mine_down": [
+   "no_progress(20s,1b)"
+  ],
+  "nether_arrival": [],
+  "pearls_endermen": [],
+  "pillar": [],
+  "place": [],
+  "portal_room": [],
+  "reread": [],
+  "retreat": [],
+  "set_base": [],
+  "shelter": [],
+  "smelt": [],
+  "spawn_survey": [],
+  "stronghold_search": [],
+  "triangulate": [],
+  "tunnel": [
+   "no_progress(8s,2b)"
+  ],
+  "use_skill": [],
+  "wait": [],
+  "walk_bearing": [
+   "no_progress(8s,2b)"
+  ]
+ },
+ "prompts": {
+  "commander": "4aaec0f76ef6002ecf962ce5a80eb0fa302f31f4020bb4b461f196897778f826",
+  "direct": "10bebce9242c620adbb50613692b2cd290a175675ff9ad3eea23fdf488a06a7d",
+  "direct2": "b7b98bf668dc413b98645c2d11ac9ed4095b75d61f6c8828719b76078425efe3"
+ },
+ "v2_parse": [
+  [
+   "gather|skill|20.0|{\"count\": 3, \"item\": \"minecraft:oak_log\"}"
+  ],
+  [
+   "gather|skill|90.0|{\"count\": 2, \"item\": \"#logs\"}"
+  ],
+  [
+   "mine_at|v2||{\"expect\": \"#logs\", \"max_blocks\": 3, \"target\": \"crosshair\"}",
+   "clear_path_to|v2||{\"expect\": \"#logs\", \"max_blocks\": 6, \"target\": \"kind='bearing' landmark=None xyz=None spot=None mark=None cell=None pixel=None image=None bearing_deg=30.0 distance=None\"}"
+  ],
+  [
+   "look|prim||{\"dpitch\": 0.0, \"dyaw\": 40.0}",
+   "move|prim||{\"keys\": [\"forward\"], \"ticks\": 20}",
+   "scan|v2||{\"pitch\": 0.0, \"views\": 4}"
+  ],
+  [
+   "mine_down|skill|60.0|{\"mine_ores\": false, \"target_y_max\": 50, \"target_y_min\": 40}"
+  ]
+ ]
+}

@@ -9,6 +9,7 @@ action or a portal step ended.
 from __future__ import annotations
 
 from rsg.core.outcome import register_reason_codes
+from rsg.skills.receipt import register_receipt_codes
 
 OVERWORLD_REASONS: dict[str, str] = {
     # perception and preconditions
@@ -78,6 +79,18 @@ PORTAL_REASONS: dict[str, str] = {
 
 register_reason_codes("overworld", OVERWORLD_REASONS)
 register_reason_codes("portal", PORTAL_REASONS)
+
+# Receipt codes of the gathering loops (early-game study R1 / R3 / R4 / R5; docs/STUDY_EARLY_GAME.md section 10.1).
+# COUNT_MET, FRUITLESS_ROUTES, BREAK_BUDGET and IGT_CAP are registered by rsg.skills.progress (namespace "progress").
+register_receipt_codes(
+    "overworld",
+    {
+        "NO_TARGET_IN_VIEW": ("no block of the wanted kind in view after the scans and explore legs", "walk to where it grows or is exposed (another clearing, a hillside), then re-issue"),
+        "NO_STANCE_IN_REACH": ("no stand within reach of the remaining targets (all within 4.5 b of a block were tried or unsafe)", "pillar or dig a step up yourself, or take another target"),
+        "DROP_ABANDONED": ("broken blocks' drops were not picked up within the window (on leaves, a ledge out of reach)", "walk onto where the block was broken, or break the leaves under the drop"),
+        "DROP_UNCONFIRMED": ("drops were picked up out of the hotbar's sight and no inventory read confirmed them", "read the inventory before relying on the count"),
+    },
+)
 
 
 def overworld_reason(name: str) -> str:

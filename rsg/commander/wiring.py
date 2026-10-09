@@ -137,6 +137,23 @@ def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] 
                 planner.spatial.search_enabled = True  # the MAP block names the skill and the searches in progress
         elif getattr(cfg, "search_policy", False):
             log.warning("commander.search_policy needs commander.spatial_memory: search.target not registered")
+        study = getattr(planner, "study", frozenset())
+        if study:
+            # the early-game study (docs/STUDY_EARLY_GAME.md): skills read the flags that are on and hand their receipts
+            # to the planner's sink; installed in both extras dicts (the executive copied context_extras when built)
+            from rsg.skills.progress import PROGRESS_EXTRAS_KEY
+            from rsg.skills.receipt import RECEIPTS_EXTRAS_KEY, STUDY_FLAGS_EXTRAS_KEY
+
+            for d in (extras, getattr(ex, "context_extras", None)):
+                if isinstance(d, dict):
+                    d[STUDY_FLAGS_EXTRAS_KEY] = study
+                    d[RECEIPTS_EXTRAS_KEY] = planner.receipts
+                    d[PROGRESS_EXTRAS_KEY] = cfg.progress.model_dump()  # R3 settings (skills never import rsg.commander)
+                    if getattr(planner, "requests", None) is not None:
+                        from rsg.skills.request import REQUESTS_EXTRAS_KEY, RESUME_EXTRAS_KEY
+
+                        d[REQUESTS_EXTRAS_KEY] = planner.requests  # R2: open requests survive across skill calls
+                        d[RESUME_EXTRAS_KEY] = cfg.resume.model_dump()
         if getattr(planner, "advisor", None) is not None and ex is not None:
             # advisory control (commander.control: advisory; docs/ADVISORY_CONTROL.md): the executive offers and reports
             # forced actions instead of running them over the policy, and the sentinel's first aid asks the interlocks

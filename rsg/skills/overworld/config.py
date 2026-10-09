@@ -187,6 +187,52 @@ class OverworldConfig(BaseModel):
     pick_up_stations: bool = True
     """Break and pick up the crafting table and furnace after use (they are kit items)."""
 
+    # -- early-game study: R4 the any-stance collect loop (commander.collect_loop; rsg/skills/overworld/collect.py) ---
+    collect_reach_margin: float = Field(0.5, ge=0.0, le=1.5)
+    """A stance is chosen when the eye is within the block reach (fact player.block_reach, 4.5 in 1.16.1) minus this
+    margin of the nearest point of the target's box: the aim lands on a face point, not on the nearest corner."""
+    collect_max_up: int = Field(1, ge=0, le=1)
+    """Stances at most this many blocks above the feet (a step the walk jumps onto)."""
+    collect_max_down: int = Field(3, ge=0, le=3)
+    """Stances at most this many blocks below the feet: the way down stays a harmless fall (3 blocks, rsg.motor.physics)."""
+    collect_pillar_max: int = Field(1, ge=0, le=2)
+    """Blocks pillared up at a stance when no ground stance reaches the target (a log above reach)."""
+    collect_pillar_items: tuple[str, ...] = ("minecraft:dirt", "minecraft:cobblestone", "minecraft:netherrack", "minecraft:stone", "minecraft:andesite", "minecraft:diorite", "minecraft:granite")
+    """Blocks a stance pillar is built from, first held first (never logs or planks: they are what is gathered)."""
+    collect_stance_tries: int = Field(5, ge=1, le=12)
+    """Stances walked to for one target before the route is given up (it is then fruitless and the target blacklisted)."""
+    collect_stance_probes: int = Field(8, ge=0, le=32)
+    """F3 floor probes spent per target on candidate stances before walking (a stance over air is skipped)."""
+    collect_soft_breaks: int = Field(6, ge=0, le=16)
+    """Soft blocks (leaves, dirt, wood) broken on the crosshair line before one target; never counted against the break budget."""
+    collect_walk_breaks: int = Field(6, ge=0, le=16)
+    """Soft blocks broken walking to one stance (leaves at head height under a low canopy)."""
+
+    # -- early-game study: R5 pending drops (commander.pending_drops; rsg/skills/overworld/drops.py) ------------------
+    drop_anticipate_ticks: int = Field(5, ge=0, le=40)
+    """After a break the item is in the air or settling this long before the first count read (their 250 ms)."""
+    drop_fall_ticks: int = Field(20, ge=0, le=80)
+    """Extra wait for a drop that falls two blocks or more down an opened column (a log high on a trunk)."""
+    drop_step_ticks: int = Field(8, ge=2, le=40)
+    """Wait at each stand point round the landing cell before the count is read again (pickup delay is 10 ticks)."""
+    drop_unseen_ticks: int = Field(30, ge=10, le=120)
+    """When the HUD cannot show the gain (no partial stack of the item and no empty slot on the hotbar), standing in
+    pickup range this long counts the drop as picked up, unconfirmed until one inventory read (their 1.5 s settle)."""
+    drop_abandon_ticks: int = Field(60, ge=10, le=400)
+    """Standing in pickup range of the landing cell this long without a gain abandons the drop; the cell is blacklisted for drops."""
+    drop_pending_max: int = Field(2, ge=1, le=4)
+    """Drops that may stay pending while the loop breaks on: only when every landing cell is within pickup range of the stance."""
+    drop_fall_probe_max: int = Field(6, ge=0, le=16)
+    """F3 probes down the opened column below a broken cell to infer where its drop lands."""
+    drop_roll_probe_max: int = Field(16, ge=0, le=48)
+    """F3 probes along the fall line from the landing cell (lower open neighbours the drop may have rolled or fallen into)."""
+    drop_pickup_h_b: float = Field(1.4, gt=0.5, le=2.0)
+    drop_pickup_up_b: float = Field(2.3, gt=1.0, le=3.0)
+    drop_pickup_down_b: float = Field(0.75, ge=0.0, le=1.5)
+    """The 1.16 item pickup box (the player's box inflated by 1, 0.5, 1; an item is 0.25 high) as reach from the feet to
+    the landing cell's floor: horizontal to its centre, up to the item's bottom (1.8 + 0.5), down to the feet (0.5 + 0.25).
+    A drop beyond it cannot be picked up by standing here."""
+
     # -- endermen ---------------------------------------------------------------------------------------------------
     enderman_kill_budget: int = Field(36, ge=1)
     """The playbook budgets about 24-36 kills; the supervisor's endermen deadline is the real stop."""

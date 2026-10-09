@@ -49,7 +49,7 @@ from .meter import CommanderMeter
 from .monitor import CommanderMonitor, PauseHealth, StepWatch, guard_holds, igt_s
 from .packet import ObservationPacket, PacketBuilder, prepare_frame, encode_bgr
 from .policy import EscalationPolicy
-from .prompts import COMMANDER_SYSTEM, phase_card_block, prefix_hash, with_tree_ops
+from .prompts import COMMANDER_SYSTEM, RECEIPT_RULES, phase_card_block, prefix_hash, with_tree_ops
 
 log = logging.getLogger(__name__)
 
@@ -255,6 +255,32 @@ class CommanderPlanner:
             if bus is not None:
                 bus.subscribe(self._on_fallback_event, FallbackTriggered)
             self._advisory_prompt()
+        # the early-game study (docs/STUDY_EARLY_GAME.md; every flag OFF by default: then all of this is inert)
+        self.study: frozenset[str] = cfg.study_flags()
+        self.receipts: Any = None  # R1 ReceiptSink (rsg/skills/receipt.py), installed in ctx.extras by the wiring
+        self.last_receipt: Any = None  # the reconciled receipt of the last outcome of the running step / item
+        self._verify_receipt: Any = None  # the receipt of a step waiting for its verify re-read
+        self.requests: Any = None  # R2 RequestStore (rsg/skills/request.py), installed in ctx.extras by the wiring
+        if self.study:
+            from rsg.skills.receipt import ReceiptSink
+
+            self.receipts = ReceiptSink()
+        if "resumable_skills" in self.study:
+            from rsg.skills.request import RequestStore, ResumeSettings
+
+            self.requests = RequestStore(ResumeSettings(**cfg.resume.model_dump()))
+        self.stuck: Any = None  # R6 StuckLayers (rsg/commander/stuck.py): reports named layers, never acts
+        self._stuck_codes: list[str] = []  # codes raised while the current call ran (into its receipt)
+        if "layered_stuck" in self.study:
+            from .stuck import StuckLayers
+
+            self.stuck = StuckLayers(cfg.stuck, emit=self._on_stuck)
+            self.monitor.stuck = self.stuck
+        if "progress_stop" in self.study:
+            # R3: gather / mine_down stop on progress inside the skill; their count guard is only a hang net
+            self.compiler.progress_stop = True
+            self.compiler.hang_net_s = cfg.progress.hang_net_s
+        self._study_prompt()
 
     # -- advisory control -----------------------------------------------------------------------------------------
     def _igt_now(self) -> float:
@@ -269,14 +295,89 @@ class CommanderPlanner:
         self.system = self.system + "\n\n" + ADVISORY_RULES
         self.prefix_sha = prefix_hash(self.system)
 
+    def _study_prompt(self) -> None:
+        """Append the study's prompt sections that are on (idempotent; the subclasses call it after they set their own
+        prompt). Nothing with the flags off."""
+        text = self.system
+        if "progress_stop" in self.study:
+            # R3: the ops reference names the hang net, and Direct v2's gather default budget is the op's maximum
+            text = text.replace("default guards no_progress(20s,1b)", f"default guards no_progress({self.cfg.progress.hang_net_s:g}s,1b) (a hang net only: it stops by itself on progress)")
+            text = text.replace("gather's default budget here is 20 s (budget_s= up to its max).", f"gather's default budget here is its maximum ({OPS['gather'].budget[1]:g} s): it stops on progress (count met, {self.cfg.progress.fruitless_max} fruitless routes in a row, a break budget), not on a clock.")
+        if "coded_results" in self.study and RECEIPT_RULES[:40] not in text:
+            text = text + "\n\n" + RECEIPT_RULES
+        if text != self.system:
+            self.system = text
+            self.prefix_sha = prefix_hash(self.system)
+
+    def _take_receipt(self, outcome: Outcome) -> Any:
+        """R1: the skill's receipt for this outcome (reconciled with it), or one made from the outcome; logged as a
+        ``{"kind": "receipt"}`` row of commander.jsonl. None with every study flag off."""
+        if self.receipts is None:
+            return None
+        from rsg.skills.receipt import Receipt
+
+        r = self.receipts.take(outcome.call_id)
+        r = r.reconcile(outcome) if r is not None else Receipt.from_outcome(outcome)
+        if self.stuck is not None:
+            import dataclasses
+
+            v = self.view()
+            plan = getattr(self, "plan", None)
+            op = getattr(getattr(plan, "step", None), "op", "") if not callable(plan) else ""
+            self.stuck.on_receipt(r, op=op or r.skill, igt_s=igt_s(v) if v is not None else None)
+            if self._stuck_codes:
+                r = dataclasses.replace(r, stuck=tuple(dict.fromkeys((*r.stuck, *self._stuck_codes))))
+                self._stuck_codes = []
+        self.last_receipt = r
+        self.caller.jsonl(r.row())
+        return r
+
+    def _on_stuck(self, rep: Any) -> None:
+        """R6: a layer fired. Logged always; in advisory control posted as the layer's one advisory; in guarded control
+        it only rides on the next receipt (nothing acts on it)."""
+        self.caller.jsonl(rep.row())
+        self.line("STUCK", rep.text()[:300])
+        self._stuck_codes.append(rep.code)
+        if self.advisor is not None:
+            sev = "warn" if rep.layer != "L5" or (self.stuck is not None and self.stuck.l5_count <= 1) else "info"
+            ev = ", ".join(f"{k} {v}" for k, v in list(rep.numbers.items())[:4])
+            self.advise(Advisory(f"stuck:{rep.layer}", f"stuck:{rep.layer}", sev, f"{rep.code}: {rep.what}"[:300], why=f"layered stuck detection, layer {rep.layer}", options=rep.options, evidence=ev[:200]))
+
+    def _receipt_text(self, width: int = 240) -> str:
+        r = self.last_receipt
+        if "coded_results" not in self.study or r is None or (r.code == "OK" and not r.measures):
+            return ""  # an OK without numbers says nothing the outcome word does not
+        return r.text(width)
+
     def advise(self, adv: Advisory) -> bool:
         """Post an advisory (advisory control only); True when it is new or escalated."""
         if self.advisor is None:
             return False
+        if self.stuck is not None and not adv.source.startswith("stuck:"):
+            from .stuck import layer_of_advisory
+
+            layer = layer_of_advisory(adv.source, adv.key, adv.what)
+            if layer is not None:
+                # R6: the old detectors' findings are keyed to their layer: one line per layer, not four overlapping
+                adv.source, adv.key = f"stuck:{layer} {adv.source}", f"stuck:{layer}"
         fresh = self.advisor.post(adv)
         if fresh:
             self.line("ADVISE", f"[{adv.severity}] {adv.source}: {adv.what}"[:300] + (f" (code did: {adv.acted})" if adv.acted else ""))
         return fresh
+
+    def resolve_advice(self, key: str) -> None:
+        """Resolve a detector's advisory by its own key. With ``layered_stuck`` the old detectors' advisories live under
+        their layer key (:meth:`advise`), so the layer's line is resolved too: the progress that clears the watchdog
+        clears ``stuck:L5``."""
+        if self.advisor is None:
+            return
+        self.advisor.resolve(key)
+        if self.stuck is not None:
+            from .stuck import layer_of_advisory
+
+            layer = layer_of_advisory(key, key)
+            if layer is not None:
+                self.advisor.resolve(f"stuck:{layer}")
 
     def _on_urgent(self, adv: Advisory) -> None:
         """An advisory at or above ``advisory.yield_severity``: the running action hands control back (YIELDED, not
@@ -494,6 +595,8 @@ class CommanderPlanner:
                 self.policy.opus_verified_in_phase = False
                 self.request_replan(Trigger("phase_change", f"{ev.old} -> {ev.new}", frozenset({"phase_change"})))
             elif isinstance(ev, Death):
+                if self.requests is not None:
+                    self.requests.close_all("death")  # R2: nothing an open request learned still holds
                 if self.spatial is not None:
                     self.spatial.on_death(str(getattr(ev, "cause", "") or ""))
                 if self.tree is not None:
@@ -505,6 +608,8 @@ class CommanderPlanner:
                 self._end_program("death")
                 self.request_replan(Trigger("death", str(getattr(ev, "cause", ""))[:80], frozenset({"death"})))
             elif isinstance(ev, Respawned):
+                if self.requests is not None:
+                    self.requests.close_all("respawn")
                 self.request_replan(Trigger("respawn", "", frozenset({"death"})))
             elif isinstance(ev, ReplanForced):
                 if not str(getattr(ev, "reason", "")).startswith("no option to run"):  # our own NO_OPTION cycles are handled here
@@ -594,12 +699,17 @@ class CommanderPlanner:
                 self.line("FALLBACK", f"coded for the rest of the attempt: {self.meter.line()}")
         # [R2] global no-progress watchdog: milestones + exit-gate have/need
         mark = self._progress_mark(view)
+        if self.stuck is not None:
+            from .stuck import sample_of
+
+            if mark != self.progress_mark:
+                self.stuck.on_progress(now)
+            self.stuck.observe(sample_of(view))  # L4 / L5 every cycle
         if mark != self.progress_mark:
             self.progress_mark = mark
             self.progress_igt = now
             self.programs_since_progress = 0
-            if self.advisor is not None:
-                self.advisor.resolve("watchdog")
+            self.resolve_advice("watchdog")
         elif self.program_no > 0 and self.mode == "commander" and (self.programs_since_progress >= self.cfg.no_progress_programs or now - self.progress_igt >= self.cfg.no_progress_igt_s):
             self.no_progress_fired += 1
             self.programs_since_progress = 0
@@ -1045,6 +1155,7 @@ class CommanderPlanner:
             self.call_idx = 0
             self.ticks_used = 0
             self.reissues = 0
+            self.last_receipt = None
             self.adjusts = 0
             self.not_offered = 0
             self.stats["steps"] += 1
@@ -1278,6 +1389,7 @@ class CommanderPlanner:
         plan = self.plan
         if plan is None:
             return
+        self._take_receipt(outcome)  # study flags only (R1)
         self.ticks_used += int(outcome.ticks_used or 0)
         sw = self.monitor.steps.get(plan.uid)
         interrupt = sw.interrupt if sw is not None else None
@@ -1317,6 +1429,8 @@ class CommanderPlanner:
             self.verify_pending = None
             vs = self._verify_all(expects, view, target_plan)
             vs = [v if v.status != "UNKNOWN" else Verdict(v.expect, "FAILED", "unknown after a re-read") for v in vs]
+            if self._verify_receipt is not None:
+                self.last_receipt, self._verify_receipt = self._verify_receipt, None  # the verified step's receipt, not the re-read's
             ok = all(v.status == "VERIFIED" for v in vs)
             self.line("VERIFY", f"after re-read: {'; '.join(v.short() for v in vs)}")
             self.monitor.end_step(plan.uid)
@@ -1357,6 +1471,7 @@ class CommanderPlanner:
             pp, _errs = self.compiler.compile_step(rr, view, firsts=self.firsts)
             if pp is not None:
                 self.verify_pending = (tuple(v.expect for v in vs if v.status != "VERIFIED"), plan)
+                self._verify_receipt = self.last_receipt
                 self.line("VERIFY", f"{plan.step.op}: {'; '.join(v.short() for v in vs)} -> one re-read")
                 self.monitor.end_step(plan.uid)
                 self.plans.insert(self.idx + 1, pp)
@@ -1412,7 +1527,9 @@ class CommanderPlanner:
         self.memory.note_skill(plan.step.op, outcome, reason)
         if self.tree is not None:
             self.tree.charge_step(plan.step.serves, outcome, reason)
-        self.memory.log_step(StepRecord(self.program_no, self.idx, plan.step.op, format_args(plan.step.op, plan.step.args)[:80], outcome, reason[:60], igt_used, "; ".join(v.short() for v in vs)[:160], note))
+        rtext = self._receipt_text()
+        self.last_receipt = None
+        self.memory.log_step(StepRecord(self.program_no, self.idx, plan.step.op, format_args(plan.step.op, plan.step.args)[:80], outcome, reason[:60], igt_used, "; ".join(v.short() for v in vs)[:160], note, rtext))
         self.caller.jsonl({"kind": "step", "program": self.program_no, "index": self.idx, "op": plan.step.op, "outcome": outcome, "reason": reason, "igt_used_s": round(igt_used, 1), "verify": [v.short() for v in vs]})
         if outcome == "VERIFIED":
             self.stats["verified"] += 1

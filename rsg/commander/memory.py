@@ -81,6 +81,7 @@ class StepRecord:
     igt_used_s: float = 0.0
     verify: str = ""
     note: str = ""
+    receipt: str = ""  # R1 coded result (commander.coded_results only; empty otherwise)
 
     def line(self) -> str:
         bits = [f"P{self.program}.{self.index + 1} {self.op} {self.args}".strip(), f"-> {self.outcome}"]
@@ -91,6 +92,8 @@ class StepRecord:
             bits.append(f"verify: {self.verify}")
         if self.note:
             bits.append(f"note: {quote(self.note, 120)}")
+        if self.receipt:
+            bits.append(f"receipt: {self.receipt[:240]}")
         return " ".join(bits)
 
 

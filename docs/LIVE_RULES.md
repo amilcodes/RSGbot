@@ -41,6 +41,7 @@ with the repo venv (`.venv/bin/python -m ...`), all tested (`tests/live/test_liv
 | Make an instance | `.venv/bin/python scripts/make_instance.py --n 2 --profile practice_lean` | Reads instance 1 only; writes `live/INSTANCE2_SETUP.md` (launcher steps for the user) |
 | Spawn anchors | `python -m rsg.live.anchors list\|audit\|locate\|survey\|scan\|verify\|prepare\|goldens --instance N` | S1 / S1b / the chop smoke start at the audited `s1_clean` anchors (variant = anchor index), restored from per-instance golden snapshots; `--anchor-set s1_stress\|none` on run / ab. `audit --offline` reads region files only (safe on an idle instance). docs/ANCHORS.md |
 | Motor smoke | `python -m rsg.live.motor_smoke run scan\|leaves\|descent\|walk\|snow --instance N [--variant K] [--operator-log FILE]`; `... plan walk\|descent --instance N` (offline) | One measured check per motor complaint on audited anchors (DECISIONS 19:25 [restart]); summary in `<attempt>/smoke.json` and `night/restart_smoke.jsonl`; refuses when no world is loaded |
+| Incident fixtures (F1) | `python -m rsg.live.incident events\|from-attempt\|show\|compile-sim\|compile-practice\|run-sim\|report` (alias `rsg.live.fixture`) | Offline only: a saved attempt moment -> `rsg/live/data/incidents/<id>.yaml`; sim verdicts `passed / failed / unexercised / unclaimed / false_claim` (oracle goal AND the agent's own completion), plan declared before results, HEAD + source-tree hash per run, in `../live/checks/study_early/incidents/`; `compile-practice` writes override JSON + validated commands, sends nothing. docs/INCIDENTS.md |
 
 Every attempt row in `results.json` now carries `flags` (the Commander A/B flags and the sentinel that
 were on), next to `mode`, `input_path` and `capture_path`.
@@ -115,6 +116,10 @@ were on), next to `mode`, `input_path` and `capture_path`.
   `docs/DEBT.md`.
 - **Fixes:** every fix is made at the root cause in the right layer and comes with a regression
   test. Do not commit unless the user asks.
+- **Physical failures first become incident fixtures** (docs/INCIDENTS.md): a live failure of movement, gathering or
+  hazard handling gets a fixture (`python -m rsg.live.incident from-attempt ...`, reviewed, `draft: false`) before
+  its fix, and the fix is judged by that fixture's verdicts (`passed` needs the oracle's goal and the agent's own
+  completion; `unexercised` is not a pass; failures are findings, never retried to green).
 
 ## Flags and defaults
 

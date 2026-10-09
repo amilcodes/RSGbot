@@ -163,6 +163,49 @@ class AdvisoryConfig(BaseModel):
     interlock_air: int = Field(1, ge=0, le=9)  # drowning interlock: air bubbles at or below this
 
 
+class ProgressConfig(BaseModel):
+    """R3 progress-based stopping (flag ``progress_stop``; docs/STUDY_EARLY_GAME.md section 5): a gathering loop stops on
+    progress, not on a clock. Settings, not flags; read by rsg/skills/progress.py and the Commander guards."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    fruitless_max: int = Field(5, ge=1, le=50)  # fruitless routes in a row -> FRUITLESS_ROUTES
+    break_slack: int = Field(4, ge=0, le=64)  # break budget = count + this many breaks of the wanted block -> BREAK_BUDGET
+    hang_net_s: float = Field(60.0, ge=10.0, le=600.0)  # gather / mine_down keep no_progress(<this>s,1b) as a hang net only
+    igt_cap_s: float = Field(600.0, ge=30.0, le=3600.0)  # absolute IGT per request: an infrastructure limit, never the stop rule
+
+
+class ResumeConfig(BaseModel):
+    """R2 resumable skills (flag ``resumable_skills``; section 4): when an open request is fresh enough to resume."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    max_move_b: float = Field(16.0, ge=1.0, le=256.0)  # moved further than this from the last checkpoint: restart
+    max_age_s: float = Field(120.0, ge=5.0, le=3600.0)  # IGT since the last checkpoint above this: restart
+    max_attempts: int = Field(8, ge=1, le=100)  # attempts of one request; the next one starts fresh
+    reverify_move_b: float = Field(2.0, ge=0.0, le=64.0)  # moved more than this since the checkpoint: known targets are re-probed (always one F3 probe before use)
+
+
+class StuckConfig(BaseModel):
+    """R6 layered stuck detection (flag ``layered_stuck``; section 8). Starting values, re-set from the census."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    step_still_ticks: int = Field(10, ge=2, le=400)  # L1: keys held this long with no change at all
+    step_overrun_ticks: int = Field(100, ge=0, le=6000)  # L1: past the expected ticks by this much
+    route_no_nearer: int = Field(3, ge=2, le=20)  # L2: routes in a row that ended no nearer their goal
+    route_slack_b: float = Field(1.0, ge=0.0, le=16.0)  # L2: "nearer" means by more than this
+    repeat_n: int = Field(2, ge=2, le=10)  # L3: the same failure / the same failed target this many times
+    anchor_s: float = Field(20.0, ge=5.0, le=600.0)  # L4: IGT without a move of anchor_b, a gain or a break
+    anchor_b: float = Field(1.0, ge=0.5, le=16.0)
+    goal_s: float = Field(120.0, ge=10.0, le=3600.0)  # L5: IGT without a milestone (the watchdog's window)
+    no_effect_decisions: int = Field(3, ge=2, le=50)  # L5: decisions in a row that changed nothing
+
+
+STUDY_FLAGS: tuple[str, ...] = ("coded_results", "resumable_skills", "progress_stop", "collect_loop", "pending_drops", "layered_stuck", "incident_capture")
+"""The early-game study flags (docs/STUDY_EARLY_GAME.md, branch study/early-game): all OFF until an A/B adopts them."""
+
+
 class CommanderConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -229,6 +272,22 @@ class CommanderConfig(BaseModel):
     # class C interlocks behind advisory.interlocks; class D unchanged). OFF until a live A/B adopts it.
     control: Literal["guarded", "advisory"] = "guarded"
     advisory: AdvisoryConfig = AdvisoryConfig()
+    # the early-game study (docs/STUDY_EARLY_GAME.md; 2026-10-08 [study-early]). Each OFF; off, every output is unchanged
+    # (tests/commander/test_study_flags_off.py). Skills see the ON ones as ctx.extras["commander.study_flags"].
+    coded_results: bool = False  # R1: one coded receipt per skill exit (rsg/skills/receipt.py), shown to the model
+    resumable_skills: bool = False  # R2: a skill handed back / preempted resumes its request (rsg/skills/request.py)
+    progress_stop: bool = False  # R3: gathering stops on progress (rsg/skills/progress.py); gather / mine_down lose the 20 s guard
+    collect_loop: bool = False  # R4: one any-stance collect loop within reach 4.5 (rsg/skills/overworld/collect.py)
+    pending_drops: bool = False  # R5: pending-drop lifecycle confirmed by the inventory delta (rsg/skills/overworld/drops.py)
+    layered_stuck: bool = False  # R6: layered stuck detection with named reasons (rsg/commander/stuck.py)
+    incident_capture: bool = False  # F1: the director reads the blocks round a live failure once (judge-only evidence)
+    progress: ProgressConfig = ProgressConfig()
+    resume: ResumeConfig = ResumeConfig()
+    stuck: StuckConfig = StuckConfig()
+
+    def study_flags(self) -> frozenset[str]:
+        """The study flags that are on (what skills see in ``ctx.extras["commander.study_flags"]``)."""
+        return frozenset(n for n in STUDY_FLAGS if getattr(self, n, False))
 
     def scale(self) -> float:
         if not self.budget.scale_by_igt or not self.igt_budget_s:
@@ -337,7 +396,11 @@ __all__ = [
     "Direct2Config",
     "DirectConfig",
     "PauseHealthConfig",
+    "ProgressConfig",
+    "ResumeConfig",
     "RoleModel",
+    "STUDY_FLAGS",
+    "StuckConfig",
     "env_overrides",
     "load_config",
 ]

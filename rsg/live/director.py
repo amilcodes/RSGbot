@@ -76,6 +76,7 @@ from .arena import GateVerdict, OracleSample, score_gate
 from .audit import PixelOnlyAudit
 from .evidence import AttemptEvidence, jsonable, operator_log, record_attempt
 from .flags import feature_flags
+from .incident import IncidentCapture
 from .reasoning import ReasoningLog
 from .spec import SegmentSpec, declared_inventory
 
@@ -207,6 +208,11 @@ def _running_wall_s(trail: list[tuple[float, int, bool, float | None]]) -> float
 
 
 class SegmentDirector:
+    # F1's capture hook, disabled (commander.incident_capture OFF). __init__ replaces it with the configured one; the
+    # class default keeps every flags-off path free of capture work for a director built without __init__ (the watch /
+    # keep-goal tests build one with __new__). A disabled hook never changes state, so sharing it is safe.
+    incident: Any = IncidentCapture(False)
+
     def __init__(
         self,
         spec: SegmentSpec,
@@ -251,6 +257,11 @@ class SegmentDirector:
         self._freezer: Any = None  # rsg.live.operator.OracleTickFreezer (shared: operator pause + think pauses)
         self._think: Any = None  # rsg.live.operator.TickFreezePauser when think pauses freeze ticks
         self._video: Any = None  # rsg.live.video.VideoRecorder while an attempt records
+        from .incident import incident_capture_on
+
+        # F1 (docs/STUDY_EARLY_GAME.md section 9; commander.incident_capture, OFF): one judge-only block read at the
+        # first failure-class event. Off: note() returns at once and no block read is made.
+        self.incident = IncidentCapture(incident_capture_on(options.commander))
 
     def tick_freezer(self) -> Any:
         """The attempt's one owner-counted oracle tick freezer (operator pause and think pauses share it)."""
@@ -288,6 +299,7 @@ class SegmentDirector:
     def _on_event(self, ev: Event) -> None:
         if not isinstance(ev, DECISION_EVENTS):
             return
+        self.incident.note(ev)
         row: dict[str, Any] = {"t": round(time.monotonic(), 3), "kind": ev.kind}
         if isinstance(ev, OptionSetOffered):
             row.update(offered=ev.offered, removed=ev.removed[:12], directive=ev.directive_id, epoch=ev.stage_epoch)
@@ -829,6 +841,7 @@ class SegmentDirector:
             alive = s.alive
             if self.w.last_alive is True and alive is False:
                 self.w.deaths += 1
+                self.incident.note_death()
             if alive is not None:
                 self.w.last_alive = alive
             sd = ((s.scenario or {}).get("stats") or {}).get("deaths")
@@ -891,6 +904,8 @@ class SegmentDirector:
             s = await self.arena.sample(gate=spec.exit_gate)
             self._note_sample(s)
             self._note_view(agent)
+            if self.incident.due and s.error is None:
+                await self.incident.capture(getattr(self.arena, "client", None), s, self.ev)
             if s.error is None:
                 v = score_gate(spec.exit_gate, s)
                 self.w.verdict = v

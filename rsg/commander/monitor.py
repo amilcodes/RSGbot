@@ -173,6 +173,23 @@ class StepWatch:
 GlanceCallback = Callable[[StepWatch, list[str], Any], None]
 
 
+def expected_step_ticks(plan: Any, pos: tuple[float, float, float] | None, speed_bps: float) -> int | None:
+    """R6 layer L1's step deadline (MINE_AI_MCP 3.3: a movement step fails past its expected ticks + 100): the ticks a
+    movement step should take at the measured live walking speed (``CheckinConfig.expected_speed_bps``) over the
+    distance it has to cover (``goto`` / ``approach``: to the resolved target minus its tolerance; ``walk_bearing``: its
+    blocks). None for every other step: gathering, mining and crafting end on progress (R3), never on a clock."""
+    step = plan.step
+    a = step.args or {}
+    if step.op == "walk_bearing" and isinstance(a.get("blocks"), (int, float)):
+        d = float(a["blocks"])
+    elif step.op in ("goto", "approach") and plan.target is not None and pos is not None:
+        stop = a.get("tol") if step.op == "goto" else a.get("stop_within")
+        d = max(0.0, math.hypot(plan.target.x - pos[0], plan.target.z - pos[2]) - float(stop or 0.0))
+    else:
+        return None
+    return int(math.ceil(d / max(1e-6, float(speed_bps)) * 20.0))
+
+
 class CommanderMonitor:
     def __init__(self, cfg: CheckinConfig, *, on_glance: GlanceCallback | None = None, clock: Callable[[], float] = time.monotonic) -> None:
         self.cfg = cfg
@@ -186,6 +203,7 @@ class CommanderMonitor:
         # uids of steps that ended (program ended by a phase change / death / glance while a call was
         # in flight): their interrupt stays raised, so the stale call is cancelled by its own poll
         self.ended: deque[str] = deque(maxlen=256)
+        self.stuck: Any = None  # R6 StuckLayers (commander.layered_stuck; rsg/commander/stuck.py): fed L1 / L4 here
 
     # -- step lifecycle -------------------------------------------------------------------------------------------
     def begin_step(self, plan: StepPlan, view: Any) -> StepWatch:
@@ -226,6 +244,14 @@ class CommanderMonitor:
             self.ended.remove(plan.uid)
         self.steps[plan.uid] = sw
         self.active = plan.uid
+        if self.stuck is not None:
+            from .stuck import sample_of
+
+            p0 = plan.calls[0].params if plan.calls else {}
+            tgt = (math.floor(p0["x"]), math.floor(p0["y"]), math.floor(p0["z"])) if all(isinstance(p0.get(k), (int, float)) for k in ("x", "y", "z")) else None
+            smp = sample_of(view)
+            exp = expected_step_ticks(plan, smp.pos, self.cfg.expected_speed_bps)
+            self.stuck.step_started(plan.step.short(), smp, target=tgt, op=plan.step.op, expected_ticks=exp)
         return sw
 
     def end_step(self, uid: str) -> StepWatch | None:
@@ -234,6 +260,8 @@ class CommanderMonitor:
             self.ended.append(uid)
         if self.active == uid:
             self.active = None
+            if self.stuck is not None:
+                self.stuck.step_ended()
         return sw
 
     def interrupt(self, uid: str, reason: str) -> bool:
@@ -250,6 +278,10 @@ class CommanderMonitor:
             return
         self._last_seq = seq
         self.views_seen += 1
+        if self.stuck is not None and self.active is not None:
+            from .stuck import sample_of
+
+            self.stuck.observe(sample_of(view))  # L1 at tick rate while a call runs
         uid = self.active
         sw = self.steps.get(uid) if uid else None
         if sw is None:

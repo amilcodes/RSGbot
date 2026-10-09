@@ -1,0 +1,9 @@
+{
+ "attempt_id": "20261007-162022-commander",
+ "segment": "S1_wood_to_stone",
+ "started": "2026-10-07T16:20:22",
+ "arbiter": "commander",
+ "outcome": "timeout",
+ "igt_s": 600.35,
+ "instance": null
+}

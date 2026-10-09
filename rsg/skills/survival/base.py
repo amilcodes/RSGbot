@@ -13,10 +13,15 @@ Skills stop early by raising :class:`SkillFailure` (or letting a ``MotorAbort`` 
 
 ``NotConfigured``, lease loss, pause errors and cancellation propagate to
 :func:`~rsg.core.skill.run_skill_call`, which maps them.
+
+Early-game study (docs/STUDY_EARLY_GAME.md; flags in ``ctx.extras["commander.study_flags"]``, absent = all off):
+``run.receipt`` (R1, :mod:`rsg.skills.receipt`) collects what the skill measured and :func:`drive` hands the receipt to
+the sink on every exit, the cancellation path included. With every flag off ``run.receipt`` is None and nothing changes.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any, Awaitable, Callable, Iterable
 
@@ -34,6 +39,7 @@ from rsg.core.worldview import WorldView
 from rsg.motor import Motor, MotorAbort, MotorResult
 from rsg.motor import safe_idle as motor_safe_idle
 from rsg.motor.sense import Snapshot
+from rsg.skills.receipt import RECEIPTS_EXTRAS_KEY, ReceiptBuilder, study_flags
 
 from . import reasons  # noqa: F401  (registers the survival.* reason codes)
 from .config import SurvivalConfig
@@ -83,6 +89,12 @@ class SurvivalRun:
         # mob classes that must never be hit (an angry piglin heard near): digging is refused while one
         # may stand on the crosshair line (Builder.clear); set by the threat response
         self.never_hit: tuple[str, ...] = ()
+        # the early-game study (all None / empty with every study flag off: nothing below runs)
+        self.flags: frozenset[str] = study_flags(ctx.extras)
+        self.receipt: ReceiptBuilder | None = ReceiptBuilder(ctx.call.call_id, ctx.call.skill) if self.flags else None
+        self.start_tick: int | None = ctx.clock.igt_ticks() if self.flags else None
+        self.progress: Any = None  # R3 ProgressPolicy of a gathering loop (start_progress)
+        self.request: Any = None  # R2 RequestState of a resumable skill (open_request)
 
     # -- shortcuts ---------------------------------------------------------------------------------------
     @property
@@ -178,7 +190,162 @@ class SurvivalRun:
         return Outcome(status=OutcomeStatus.FAILED, retryable=f.retryable, **common)
 
 
+    # -- the study (R3 progress) ------------------------------------------------------------------------------------
+    def start_progress(self, want: int) -> Any:
+        """R3: the stop policy of a gathering loop for ``want`` more items (``rsg.skills.progress``), or None unless
+        ``progress_stop`` or ``collect_loop`` is on. Its counters and blacklist live in the open request when R2 is on,
+        so a resumed attempt keeps them. Sets ``run.progress``."""
+        if not (self.flags & {"progress_stop", "collect_loop"}):
+            return None
+        from rsg.skills.progress import ProgressPolicy, ProgressSettings
+
+        req = getattr(self, "request", None)
+        state = req.state.setdefault("progress", {}) if req is not None else None
+        black = req.blacklist if req is not None else None
+        self.progress = ProgressPolicy(want, ProgressSettings.from_extras(self.ctx.extras), state, black, now_s=self.now_tick() / 20.0)
+        return self.progress
+
+    # -- the study (R2 requests) -------------------------------------------------------------------------------------
+    async def open_request(self, **identity: Any) -> Any:
+        """R2: open (or resume) this skill's request, keyed by the skill and ``identity`` (default: the call's params
+        minus amounts; ``rsg.skills.request.request_key``). None unless ``resumable_skills`` is on and the planner
+        installed the store. One F3 read gives the freshness position and dimension. Sets ``run.request`` and the
+        receipt's request fields; a dropped stale request is named in the receipt's evidence."""
+        if "resumable_skills" not in self.flags:
+            return None
+        from rsg.motor.context import F3
+        from rsg.skills.request import REQUESTS_EXTRAS_KEY, request_key
+
+        store = self.ctx.extras.get(REQUESTS_EXTRAS_KEY)
+        if store is None:
+            return None
+        key = request_key(self.name, identity or self.ctx.call.params)
+        s = await self.snap(F3)
+        dim = getattr(s.dimension, "value", None) if s.dimension is not None else None
+        r = store.open(self.name, key, pos=s.position, igt=self.now_tick() / 20.0, dim=dim)
+        self.request = r
+        if self.receipt is not None:
+            self.receipt.request_id, self.receipt.attempt, self.receipt.interruptions = r.request_id, r.attempt, tuple(r.interruptions)
+            why = store.last_restart.get(key)
+            if why:
+                self.receipt.evidence(f"earlier request not resumed ({why}): started fresh")
+            if r.resumed:
+                self.receipt.evidence(f"resumed {r.request_id} attempt {r.attempt}" + (f"; re-verify {', '.join(sorted(r.reverify))}" if r.reverify else ""))
+        return r
+
+    def _end_request(self, reason: str, handed: bool) -> None:
+        """R2: an attempt ended: a hand-back keeps the request open (checkpoint at the last F3 position), the skill's own
+        decision closes it. The receipt then says what a re-issue resumes."""
+        r = self.request
+        if r is None:
+            return
+        from rsg.skills.request import REQUESTS_EXTRAS_KEY
+
+        store = self.ctx.extras.get(REQUESTS_EXTRAS_KEY)
+        last = self.mc.last
+        pos = last.position if last is not None else None
+        if store is not None:
+            store.end(r, reason=reason, handed_back=handed, pos=pos, igt=self.now_tick() / 20.0)
+        if self.receipt is not None:
+            self.receipt.interruptions = tuple(r.interruptions[:-1] if handed and r.open else r.interruptions)
+            if handed and r.open:
+                self.receipt.resume = r.summary()
+
+    # -- the study's exits (R1 receipts, R2 requests) ---------------------------------------------------------------
+    def _sink(self) -> Any:
+        return self.ctx.extras.get(RECEIPTS_EXTRAS_KEY)
+
+    def interrupted_reason(self) -> str:
+        """Why the call is being ended from outside (the cancellation path): the same order ``run_skill_call`` checks."""
+        if not self.ctx.body.lease_active:
+            return "core.preempted"
+        if self.ctx.cancel.cancelled:
+            r = self.ctx.cancel.reason
+            return r if r and reason_registered(r) else "core.cancelled"
+        if self.start_tick is not None and self.ctx.clock.igt_ticks() - self.start_tick > self.ctx.call.tick_budget:
+            return "core.timeout"
+        return "core.aborted"
+
+    def close(self, outcome: Outcome) -> None:
+        """The skill decided how it ends: close (or, for its own cancel reasons, keep) the request and hand the receipt
+        over (study flags only)."""
+        if self.request is not None:
+            from rsg.skills.request import handed_back
+
+            self._end_request(outcome.reason, outcome.status is OutcomeStatus.CANCELLED and handed_back(outcome.reason))
+        if self.receipt is None:
+            return
+        self.receipt.absorb(self.data)
+        if self.progress is not None:
+            self.progress.report(self.receipt)
+        sink = self._sink()
+        if sink is not None:
+            sink.put(self.receipt.build(outcome))
+
+    def close_interrupted(self, reason: str | None = None) -> None:
+        """The call is being ended from outside (cancelled, preempted, timed out, a guard): report the progress so far.
+        Never raises (it runs inside the cancellation path)."""
+        if self.receipt is None and self.request is None:
+            return
+        try:
+            r = reason or self.interrupted_reason()
+            if self.request is not None:
+                from rsg.skills.request import handed_back
+
+                self._end_request(r, handed_back(r))
+            if self.receipt is None:
+                return
+            self.receipt.absorb(self.data)
+            if self.progress is not None:
+                self.progress.report(self.receipt)
+            sink = self._sink()
+            if sink is not None:
+                sink.put(self.receipt.build(None, reason=r))
+        except Exception:  # noqa: BLE001 - reporting must never mask the cancellation
+            log.exception("receipt on the cancellation path failed for %s", self.name)
+
+
 Body = Callable[[SurvivalRun, Any], Awaitable[Outcome]]
+
+
+def _exc_reason(exc: BaseException) -> str:
+    """The reason ``run_skill_call`` gives a propagating exception (the receipt says the same)."""
+    from rsg.core.errors import BodyLockLost, InputDenied, NotConfigured, WorldPausedError
+
+    if isinstance(exc, NotConfigured):
+        return "core.not_configured"
+    if isinstance(exc, BodyLockLost):
+        return "core.preempted"
+    if isinstance(exc, WorldPausedError):
+        return "core.world_paused"
+    if isinstance(exc, InputDenied):
+        return "core.input_denied"
+    return "core.exception"
+
+
+async def drive(run: SurvivalRun, body: Callable[[Any, Any], Awaitable[Outcome]], params: Any) -> Outcome:
+    """Run a skill body and map its exits (shared by :class:`SurvivalSkill` and the Overworld ``FieldSkill``).
+
+    A :class:`SkillFailure` or a ``MotorAbort`` becomes an outcome; ``NotConfigured``, lease loss, pause errors and
+    cancellation propagate to ``run_skill_call``. With a study flag on, every exit also closes the receipt: the skill's
+    own outcome, or (propagating exits) the progress so far under the interruption's reason."""
+    try:
+        try:
+            out = await body(run, params)
+        except SkillFailure as f:
+            if run.receipt is not None:
+                run.receipt.absorb(f.data)
+            out = run.failed(f)
+        except MotorAbort as abort:
+            run.keep(abort.result)
+            out = run.failed(SkillFailure.from_motor(abort.result, partial=bool(run.evidence)))
+    except BaseException as exc:
+        if run.flags:
+            run.close_interrupted(None if isinstance(exc, asyncio.CancelledError) else _exc_reason(exc))
+        raise
+    if run.flags:
+        run.close(out)
+    return out
 
 
 class SurvivalSkill:
@@ -191,13 +358,7 @@ class SurvivalSkill:
     async def run(self, ctx: SkillContext) -> Outcome:
         run = SurvivalRun(ctx)
         params = self.spec.params_model.model_validate(ctx.call.params) if self.spec.params_model is not None else None
-        try:
-            return await self._body(run, params)
-        except SkillFailure as f:
-            return run.failed(f)
-        except MotorAbort as abort:
-            run.keep(abort.result)
-            return run.failed(SkillFailure.from_motor(abort.result, partial=bool(run.evidence)))
+        return await drive(run, self._body, params)
 
     async def safe_idle(self, ctx: SkillContext) -> None:
         """Release everything and stand still, sneaking (keeps the player on any edge)."""

@@ -189,3 +189,8 @@ def lint_prefixes() -> dict[str, list[str]]:
 
 
 __all__ = ["COMMANDER_SYSTEM", "CONTRACT", "CRITIC_SYSTEM", "EXAMPLES", "GLANCE_SYSTEM", "ROUTE", "RULES", "dsl_reference", "lint_prefixes", "phase_card_block", "prefix_hash", "with_tree_ops"]
+
+
+RECEIPT_RULES = """\
+RECEIPTS (coded results): a skill action's result reads `[CODE] status: measured numbers; fix: ...; owes ...`. Code counted the numbers from your own perception (HUD, F3); "(unconfirmed)" means the HUD has not confirmed that count yet. Prefer the fix it names unless you see a better one; "owes" is what the request still needs."""
+"""Appended to the system prompt only with ``commander.coded_results`` (docs/STUDY_EARLY_GAME.md section 3)."""

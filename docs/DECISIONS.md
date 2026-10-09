@@ -1597,3 +1597,190 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Judged by.** `tests/gates/test_terrain_gates.py` (2 new tests: refuted / real light / unknown light / UNKNOWN kind /
   non-pixel / unknown distance / beyond range; both fail on the old code). Live: no gate-removed fight or scaffold
   option on a pixel-only lava reading in the dark (`gate_blocked` rows in run.log). Rollback: revert the commit.
+
+## 2026-10-08 17:05 [study-early] Design of the early-game study track (docs/STUDY_EARLY_GAME.md; all flags OFF)
+- **Context.** Best stone pickaxe 915 s IGT vs about 155 s in the Mine AI MCP run (docs/research/MINE_AI_MCP.md). The
+  non-hidden-information part of that gap: skills restart instead of resuming (`run_skill_call`'s override outcome
+  carries no progress, `rsg/core/skill.py:230-232`), gathering stops on a 20 s clock (`dsl.py:469`,
+  `direct2_actions.py:97-100`), stances use a 3.2 b horizontal limit instead of the 4.5 reach (`common.py:505-518`),
+  drops have no pending state (`kit.py:465-497`), the model gets no coded numbers (skill `data` is dropped at the
+  frozen `Outcome`), and six stuck detectors overlap.
+- **Choice.** Seven items, one `CommanderConfig` bool flag each (`coded_results`, `resumable_skills`, `progress_stop`,
+  `collect_loop`, `pending_drops`, `layered_stuck`, `incident_capture`), OFF by default, reaching skills through
+  `ctx.extras` like the spatial memory. The frozen core is not edited: receipts travel in a sink keyed by `call_id`,
+  written also from the skill's cancellation path. Three builders with disjoint files (doc §12).
+- **Judged by.** Flags-off goldens per builder (byte-identical), offline sim fixtures with oracle + completion verdicts
+  (F1, including `unexercised`), then the live S1 A/B (ARCHITECTURE 0.6). Rollback: the flags.
+
+## 2026-10-08 17:16 [study-early] R1 coded receipts (flag `commander.coded_results`, OFF)
+- **Context.** Skill measurements (`run.data`, `SkillFailure.data`) never reached the model, and a cut call's override
+  outcome carried no progress (docs/STUDY_EARLY_GAME.md §1.2, §1.5).
+- **Choice.** New `rsg/skills/receipt.py` (Receipt, ReceiptBuilder, ReceiptSink, codes). One shared `drive()` in
+  `rsg/skills/survival/base.py` (used by SurvivalSkill and FieldSkill) closes the receipt on every exit, the
+  propagating ones (cancel, preempt, timeout, NotConfigured ...) included, with the reason `run_skill_call` will give;
+  `run.data` / `SkillFailure.data` numbers are absorbed (`item` + `gained` -> `gained.<item>`). The planner
+  takes the receipt by `call_id`, reconciles status / reason with the authoritative Outcome, logs a
+  `{"kind": "receipt", "v": 1}` row, and with `coded_results` renders it in Direct v1 history, Direct v2 EFFECTS
+  (`label -> [CODE] status: numbers; fix; owes | effects`, plus `planner WORD` when its verdict differs) and the
+  Commander StepRecord (`receipt:`; an OK without numbers is omitted; carried over the verify re-read). A hand-back
+  is relabelled `yielded` (TIME_SLICE / GUARD_TRIPPED / HANDED_BACK). Prompt: RECEIPTS lines with the flag only.
+  `run.receipt` is a builder whenever ANY study flag is on (R4/R5 write to it), None with all off.
+- **Judged by.** tests/commander/test_study_r1_receipts.py, tests/skills_survival/test_study_r1_receipt_sim.py;
+  flags off: tests/commander/test_study_flags_off.py goldens unchanged. Rollback: the flag.
+
+## 2026-10-08 17:20 [study-early] R3 progress-based stopping, policy + Commander side (flag `commander.progress_stop`, OFF)
+- **Context.** Gathering stopped on clocks: the Commander's `no_progress(20s,1b)` on gather / mine_down
+  (`dsl.py:469,471`; it still cut slow harvests, DEBT.md:112) and Direct v2's 20 s gather budget.
+- **Choice.** New `rsg/skills/progress.py` `ProgressPolicy`: COUNT_MET, FRUITLESS_ROUTES (5 in a row; a fruitless
+  route blacklists the failing target), BREAK_BUDGET (count + 4 wanted breaks; soft breaks never count), and IGT_CAP
+  (`progress.igt_cap_s` 600 s per request) as the only clock, an infrastructure limit checked last. Counters are a
+  plain dict so R2 keeps them in `request.state["progress"]`. `run.start_progress(want)` builds it (only with
+  `progress_stop` or `collect_loop`); the run base reports its counters to the receipt. Skills read the settings
+  from `ctx.extras["commander.progress"]` (never import rsg.commander). Commander side with the flag: gather /
+  mine_down default guard -> `no_progress(60s,1b)` (`progress.hang_net_s`, exemptions unchanged, tighten at most
+  2x), the ops reference says so; Direct v2's gather default budget -> the op max (300 s) and its prompt line says it
+  stops on progress. The advisory time slice is unchanged (a hand-back; R2 resumes). Wiring the policy into
+  `gather_item` / R4's loop is BUILD-C's (kit.py).
+- **Judged by.** tests/skills_survival/test_study_r3_policy.py (truth table), tests/commander/test_study_r3_guards.py
+  (guards, a 40 s slow harvest not cut before 60 s, parse, prompts); flags-off goldens unchanged. Rollback: the flag.
+
+## 2026-10-08 17:26 [study-early] R2 resumable skills (flag `commander.resumable_skills`, OFF)
+- **Context.** A sliced / preempted / guarded skill restarted from scratch: a re-issued gather kept only the count
+  (`compile.py:379-383`) and redid its scan, trunk choice and legs (DEBT "A sliced skill restarts, it does not resume").
+- **Choice.** New `rsg/skills/request.py` (RequestStore in `ctx.extras["skills.requests"]`, owned by the planner).
+  A skill opens its request with `await run.open_request(**identity)` (key = skill + params minus amounts). Resume
+  only when the last attempt was a **hand-back** (core.timeout / preempted / cancelled / aborted, supervisor.alarm /
+  preempted; never supervisor.loop, never the skill's own outcome) and it is fresh: same dimension, <= 16 b from the
+  checkpoint, <= 120 s IGT, < 8 attempts, position known. Survives: count baseline, blacklist, known targets, the
+  last scan, `interruptions`, namespaced `state` (progress, collect.*, drops.*, gather.*, walk.*). Re-verified:
+  every known target gets one F3 probe before use (always); `reverify` marks `moved` (> 2 b: stance / route
+  recomputed), `scan` (old or moved: scan cells are candidates), `inventory` (`rebase` moves the baseline so the
+  gain so far is kept). Death / respawn close all requests. The model is told through the receipt (request id,
+  attempt, interruptions, `resume` summary; a restart names why in its evidence) and the YIELDED trigger ("re-issue
+  the same action to continue: it resumes (...)"). `overworld.walk_to` adopts it (detours tried carry over and the
+  side alternates; route + left_b in the receipt). The gather loop adopts it in BUILD-C's kit.py.
+- **Judged by.** tests/skills_survival/test_study_r2_resume.py (store rules, sliced resume without a second scan,
+  preempt reissue, stale restarts, coded failure closes, walk golden flags-off), tests/commander/test_study_r2_yield.py.
+  Rollback: the flag.
+
+## 2026-10-08 17:35 [study-early] F1 incident fixtures: verdicts need the oracle AND the agent's claim; drafts until reviewed
+- **Context.** Live failures were fixed from memory and judged by the next live attempt. A fix "passed" when the
+  agent said it succeeded, and a trial whose hazard never came up counted as a pass. Mine AI MCP turns every failure
+  into a scenario fixture first, and its runner reports `unexercised` (docs/research/MINE_AI_MCP.md).
+- **Choice.**
+  * `rsg/live/incident.py`: the fixture model, from-attempt, run-sim, the results store and the capture hook.
+  * `rsg/live/verdict.py`: pure verdicts and 12 predicate kinds.
+  * `rsg/bodies/sim/incident.py`: compile-sim.
+  * `rsg/practice/incident_setup.py`: compile-practice.
+  * `passed` needs the oracle goal and guards *and* the agent's own completion. A claim without the goal is a
+    `false_claim`. A trial whose hazard never happened is `unexercised`, which is not a pass.
+  * Unknown predicates never pass.
+  * Each run's plan (n, pass_min, seeds, fixture sha, flags, git HEAD and source-tree hash) is appended before its
+    first result. Later results cannot exceed n, and nothing is retried.
+  * `from-attempt` output is a draft that `run-sim` refuses until a reviewer declares the hazard.
+  * The live capture is `commander.incident_capture` (OFF). It makes one `state.blocks` read plus the oracle's
+    slots at the first failure-class event, as judge-only evidence.
+- **Alternatives.**
+  * Grading by the agent's outcome alone: this hides the crouch no-op, which returned `succeeded` while the player
+    stayed on the ledge.
+  * Pass when the oracle goal holds: this credits luck the agent did not claim.
+  * Auto-filling hazards: a hazard that is too narrow turned a real refusal into `unexercised` on the first snowy run
+    (fixed by review; kept as the reason drafts exist).
+- **Judged by.** `tests/live/test_study_f1_{verdict,incident,practice,capture,seed,flags}.py` and
+  `tests/body_sim/test_study_f1_world.py`. Flag off, the director makes no block read: the fake oracle server sees no
+  `state.blocks`, and `tests/live/test_segment_harness.py` stays green. Sim smoke results are in
+  `../live/checks/study_early/incidents/`. Rollback: the flag; the tools are offline.
+
+## 2026-10-08 17:36 [study-early] R6 layered stuck detection (flag `commander.layered_stuck`, OFF)
+- **Context.** Six overlapping detectors with their own thresholds and wording (study doc §1.6). Census
+  (`python -m rsg.commander.stuck_census ../live/attempts`, 11 attempts, 5 with firings; output
+  `live/checks/study_early/stuck_census.json`): first fired = step guard 2, supervisor loop 2, supervisor stall 1;
+  firings = motor no-progress (motor.blocked) 17, supervisor stall 14, supervisor loop 9, step guard 4, watchdog 4
+  (by layer L1 21, L3 9, L4 14, L5 4, L2 0: the spatial memory was off); the stall repeats every ~121 s (its window),
+  motor.blocked every ~25 s; after a firing the next step changed op in every case seen (no "repeated").
+- **Choice.** New `rsg/commander/stuck.py` `StuckLayers`: L1 STEP_STALLED (nothing changed for 10 ticks, plus a
+  160-tick dig allowance while the crosshair is on a block; or past expected + 100), L2 NO_NEARER (3 routes from
+  receipts no nearer than 1 b), L3 REPEATED_FAILURE / REPEATED_TARGET (2x), L4 ANCHOR_STALL (20 s within 1 b with no
+  gain and no break), L5 NO_MILESTONE (120 s) / NO_EFFECT_DECISIONS (3). One report per layer per episode, re-armed by
+  that layer's progress; pixel-legal signals only (F3, HUD counts, receipts, IGT). Fed by the monitor (tick rate while
+  a call runs), the planner's cycle (L4 / L5), receipts and Direct decisions. It never acts: every report goes to
+  commander.jsonl (`{"kind": "stuck"}`) and the next receipt's `stuck`; in advisory control it is posted as
+  `stuck:<layer>` (warn; L5 repeats info) and the old detectors' advisories (watchdog, loop_breaker, supervisor
+  stall / loop, failure index, spatial) are re-keyed to their layer, so the model sees one line per layer. Guarded
+  act-paths are unchanged (removing them is the advisory A/B's call, CLEANUP_PLAN D-3).
+- **Judged by.** tests/commander/test_study_r6_stuck.py (each layer once, productive gather trips nothing, one line per
+  layer, guarded goldens with the flag, census on a copied fixture, all BUILD-A flags together on the sim). Rollback:
+  the flag.
+
+## 2026-10-08 18:31 [study-early] BUILD-C: R3 wiring, R4 collect loop, R5 pending drops (all flags OFF)
+- **Context.** docs/STUDY_EARLY_GAME.md sections 5-7. BUILD-A left the policy (`rsg/skills/progress.py`), the request
+  store and the receipt; BUILD-C wires them into the gathering loops. Flags-off proof first:
+  `tests/skills_overworld/test_study_flags_off_gather.py` pins the outcome, motor call trace and world trace of four
+  sim gathers recorded from the unchanged code (`ebc8e27`).
+- **R3 in today's loop (`progress_stop`).** `gather_item` is bounded by `run.progress` instead of
+  `mine_max_blocks_per_call`; every route ends in `note_route` (a fruitless one blacklists the failing target) and a
+  receipt `Route`; the gain goes to the receipt after each count. The loop's own codes (COUNT_MET, FRUITLESS_ROUTES,
+  BREAK_BUDGET, IGT_CAP, NO_TARGET_IN_VIEW) appear only under R3: with `coded_results` alone the receipt stays `[OK]`
+  (BUILD-A's receipt test pins that).
+- **R2 in overworld.gather (`resumable_skills`).** The request carries the blacklist, dead trunks, the trunk column,
+  legs and the last scan; a resumed attempt probes the scan's cells once each instead of a new camera scan.
+- **R5 (`pending_drops`).** `rsg/skills/overworld/drops.py`. Departures from the design text: (1) a drop no stand can
+  bring into pickup range (resting on leaves or a log higher than feet + 3.3) is abandoned at once, not after 60 ticks
+  of standing (it cannot be picked up by standing anywhere); (2) the landing-cell blacklist is its own set
+  (`drops.blacklist`), so the receipt's `blacklisted` keeps counting targets; (3) the baseline of a drop is a HUD read
+  inside the 10-tick pickup delay (a hotbar gain is seen even when the ledger's larger count hides it in
+  `count_items`); (4) a drop not found round its landing cell is followed down the fall line (lower open neighbours,
+  three steps, 16 probes); (5) the inventory read at the end reconciles: unconfirmed drops the read does not show count
+  as abandoned.
+- **R4 (`collect_loop`).** `rsg/skills/overworld/collect.py` + `common.reach_stances` / `take_stance`. Departures:
+  (1) a stance may be in the target's own column when the target is 3+ blocks above the feet (the motor refuses only
+  feet + 2 and underfoot; under a canopy every slanted line crosses the leaf right above the head, found on F1's
+  leaf_blocked_tree_loop); (2) "+1 per expected soft break" is not priced (we do not know the leaves on a line before
+  looking); instead a stance whose line crosses an unknown cell overhead costs `OVERHEAD_LINE_PRICE` (4); (3) stances
+  come in tiers: feet level, then one up / up to three down with a probed floor, then a one-block pillar; (4) a column
+  is dug from its lowest wanted cell in reach (generic, any block), which replaces trunk_base; (5) the crosshair id is
+  checked before every break (an occluded probe keeps a target as unknown, never breaks a non-wanted block).
+- **Judged by.** tests/skills_overworld/test_study_r3_gather.py, test_study_r4_collect.py, test_study_r5_drops.py (all
+  `inventory_mode="observed"`), the flags-off goldens, and F1's leaf_blocked_tree_loop in the sim (n = 10 per arm):
+  off 1/10 passed, R3 1/10, R5 1/10, R4 10/10 (median 44.7 s IGT), R4+R5 10/10 (43.8 s), R1-R5 10/10 (43.8 s).
+  Rollback: the flags.
+
+## 2026-10-08 19:18 [study-early] Review A of study/early-game: what each finding changed
+- **Per attempt, not per request.** A re-issued gather asks for `count - gained` and measures `have` from its own start,
+  so everything compared with them is per attempt too: R3's break budget (`ProgressPolicy.breaks_this_attempt`; the
+  request keeps the totals for the receipt, the fruitless streak, blacklist and IGT-cap start) and R5's unconfirmed
+  drops (`DropTracker.unconfirmed`; `drops.counts` stay request totals). Drops an earlier attempt left unconfirmed get
+  the one inventory read before the next attempt's start count (`DropTracker.open_attempt`).
+- **No SUCCEEDED on unconfirmed drops.** When the count is met only with drops no inventory read confirmed, the gather
+  ends UNVERIFIED with `[DROP_UNCONFIRMED]` (`kit.loop_end_code`), not SUCCEEDED / COUNT_MET.
+- **Collect loop:** after digging down meets the stone count the stop rule decides (COUNT_MET); no exploration leg.
+- **Verdicts:** an empty `goal.oracle` is never a pass (and a non-draft fixture must declare one). A hazard already
+  true at the start never counts unless the fixture declares `hazard_at_start: true` (refused at load otherwise); a
+  substituted `hazard_blocks` block makes a trial `unexercised`. crouch_noop_loop and snowy_peak_descent_falls declare
+  `hazard_at_start` (their notes already said so); the rose-bush fixture lists rose_bush / poppy (so it is unexercised
+  in the sim, as it must be: the hazard is a pixel false alarm) and its "walked past" radius is 1.0 (start 1.4 b away).
+  Fixture shas change; earlier results stay under their own sha.
+- **R6:** the progress that resolves the watchdog resolves its `stuck:L5` line (`CommanderPlanner.resolve_advice`);
+  L3 does not count hand-backs (time slices, preemptions) or gaining partials as failures; the L1 step deadline gets
+  its expected ticks from the monitor for movement steps (distance / `checkin.expected_speed_bps`), gathering has no
+  clock; `StuckLayers.note_failure` (no caller) is removed rather than wired, because receipts already feed L3 and
+  wiring the planner's failure index too would count each failure twice.
+- **Deferred:** R6's parallel detectors and R1's codes for non-gather skills (DEBT 19:18).
+- **Judged by.** Each fix's regression test (fails on the parent commit), the flags-off goldens, and the targeted
+  neighbour suites listed in live/notes.md 19:18 [study-early].
+
+
+## 2026-10-08 20:45 [study-early] Offline evaluation of R1-R6: verdicts (docs/STUDY_EARLY_GAME_EVAL.md)
+- **Live A/B arm:** R3 + R4 + R5, with R6 report-only. R1 joins once its two wrong-number cases are fixed: craft_kit and
+  the stone staircase report "broke 0 target; routes 0" after a gain, and a craft that made the item reads `[TIMEOUT]
+  failed`. R2 stays off for now.
+- **Why R3:** Direct v2 @ guarded goes from 6/10 to 9/10 S1 successes in the sim with R3 alone; 0 runs at the 900 s cap
+  vs 3. It is never slower to the stone pickaxe on a paired seed.
+- **Why R4 (+R5):** the leaf fixture goes from 1/20 to 19/20 passed. Fresh-spawn first log is 8.4 s sooner (mean;
+  19-42 s on 5-6 of 17 seeds).
+- **Why not R2:** with advisory's 20 s slices, all flags on is +31.5 s (median) to the stone pickaxe for Direct v2.
+  Resumed stone attempts walk back to targets recorded before the staircase descent.
+- **Why not all flags as one bundle in advisory control:** for the same reason it is slower than all flags off there.
+- **Judged by:** 20 seeds per arm at skill level; 10 seeds × {Commander, Direct v2} × {guarded, advisory} × {off, on}
+  at stack level, plus a Direct v2 R3-only ablation; F1's four fixtures 20 times per arm; and the gate (6092 passed,
+  0 failed after `6e8801c`). Rollback: the flags.

@@ -1,0 +1,252 @@
+{
+ "open_tree_2": {
+  "outcome": [
+   "succeeded",
+   "core.ok",
+   "2 minecraft:oak_log",
+   214,
+   4
+  ],
+  "end": [
+   4.487,
+   70.0,
+   2.494,
+   {
+    "minecraft:oak_log": 2
+   }
+  ],
+  "world": [
+   "87 block_removed (4, 70, 2) minecraft:oak_log",
+   "111 item_picked_up  minecraft:oak_log 1",
+   "188 block_removed (4, 71, 2) minecraft:oak_log",
+   "200 item_picked_up  minecraft:oak_log 1"
+  ],
+  "motor": [
+   "look_to(<0.0,10.0>, 3.00) -> ok",
+   "look_to(<45.0,10.0>, 3.00) -> ok",
+   "look_to(<90.0,10.0>, 3.00) -> ok",
+   "look_to(<135.0,10.0>, 3.00) -> ok",
+   "look_to(<180.0,10.0>, 3.00) -> ok",
+   "look_to(<-135.0,10.0>, 3.00) -> ok",
+   "look_to(<-90.0,10.0>, 3.00) -> ok",
+   "look_to(<-45.0,10.0>, 3.00) -> ok",
+   "look_to(<0.0,40.0>, 3.00) -> ok",
+   "look_to(<45.0,40.0>, 3.00) -> ok",
+   "look_to(<90.0,40.0>, 3.00) -> ok",
+   "look_to(<135.0,40.0>, 3.00) -> ok",
+   "look_to(<180.0,40.0>, 3.00) -> ok",
+   "look_to(<-135.0,40.0>, 3.00) -> ok",
+   "look_to(<-90.0,40.0>, 3.00) -> ok",
+   "look_to(<-45.0,40.0>, 3.00) -> ok",
+   "look_to(<-63.4,14.1>, 0.50) -> ok",
+   "look_to(<-63.4,1.5>, 0.50) -> ok",
+   "look_to(<-63.4,-11.1>, 0.50) -> ok",
+   "look_to(<-63.4,-22.8>, 0.50) -> ok",
+   "look_to(<-109.8,2.4>, 0.50) -> ok",
+   "look_to(<-109.8,-1.9>, 0.50) -> ok",
+   "look_to(<119.2,-1.8>, 0.50) -> ok",
+   "look_to(<119.2,-3.8>, 0.50) -> ok",
+   "look_to(<-109.8,0.3>, 0.50) -> ok",
+   "look_to(<119.2,2.2>, 0.50) -> ok",
+   "look_to(<119.2,0.2>, 0.50) -> ok",
+   "break_target([4,70,2]) -> ok",
+   "walk_to((4.5,70.0,2.5), 0.90) -> ok",
+   "probe([4,69,2]) -> SOLID minecraft:stone",
+   "probe([4,71,2]) -> SOLID minecraft:oak_log",
+   "break_target([4,71,2]) -> ok",
+   "walk_to((4.5,70.0,2.5), 0.35) -> ok"
+  ]
+ },
+ "low_canopy_3": {
+  "outcome": [
+   "succeeded",
+   "core.ok",
+   "3 minecraft:oak_log",
+   887,
+   17
+  ],
+  "end": [
+   5.643,
+   70.0,
+   0.503,
+   {
+    "minecraft:oak_log": 3,
+    "minecraft:oak_leaves": 0
+   }
+  ],
+  "world": [
+   "624 block_removed (4, 71, 0) minecraft:oak_leaves",
+   "651 block_removed (5, 71, 0) minecraft:oak_leaves",
+   "716 block_removed (6, 70, 0) minecraft:oak_log",
+   "728 item_picked_up  minecraft:oak_log 1",
+   "804 block_removed (6, 71, 0) minecraft:oak_log",
+   "814 item_picked_up  minecraft:oak_log 1",
+   "876 block_removed (6, 72, 0) minecraft:oak_log",
+   "886 item_picked_up  minecraft:oak_log 1"
+  ],
+  "motor": [
+   "look_to(<0.0,10.0>, 3.00) -> ok",
+   "look_to(<45.0,10.0>, 3.00) -> ok",
+   "look_to(<90.0,10.0>, 3.00) -> ok",
+   "look_to(<135.0,10.0>, 3.00) -> ok",
+   "look_to(<180.0,10.0>, 3.00) -> ok",
+   "look_to(<-135.0,10.0>, 3.00) -> ok",
+   "look_to(<-90.0,10.0>, 3.00) -> ok",
+   "look_to(<-45.0,10.0>, 3.00) -> ok",
+   "look_to(<0.0,40.0>, 3.00) -> ok",
+   "look_to(<45.0,40.0>, 3.00) -> ok",
+   "look_to(<90.0,40.0>, 3.00) -> ok",
+   "look_to(<135.0,40.0>, 3.00) -> ok",
+   "look_to(<180.0,40.0>, 3.00) -> ok",
+   "look_to(<-135.0,40.0>, 3.00) -> ok",
+   "look_to(<-90.0,40.0>, 3.00) -> ok",
+   "look_to(<-45.0,40.0>, 3.00) -> ok",
+   "look_to(<-90.0,10.6>, 0.50) -> ok",
+   "look_to(<-90.0,10.6>, 0.50) -> ok",
+   "look_to(<-90.0,10.6>, 0.50) -> ok",
+   "walk_to((6.5,70.0,0.5), 2.50) -> motor.blocked",
+   "walk_to((3.7,70.0,6.5), 1.00) -> ok",
+   "walk_to((6.5,70.0,0.5), 2.50) -> motor.blocked",
+   "walk_to((0.6,70.0,3.4), 1.00) -> ok",
+   "walk_to((6.5,70.0,0.5), 2.50) -> motor.blocked",
+   "walk_to((3.5,70.0,12.5), 1.00) -> ok",
+   "walk_to((6.5,70.0,0.5), 2.50) -> motor.blocked",
+   "walk_to((-5.4,70.0,3.5), 1.00) -> ok",
+   "walk_to((6.5,70.0,0.5), 2.50) -> motor.blocked",
+   "walk_to((6.5,70.0,0.5), 2.50) -> motor.blocked",
+   "probe([4,70,0]) -> EMPTY",
+   "probe([4,71,0]) -> SOLID minecraft:oak_leaves",
+   "break_target([4,71,0]) -> ok",
+   "probe([4,70,0]) -> EMPTY",
+   "walk_to((6.5,70.0,0.5), 2.50) -> ok",
+   "look_at_point((6.5,70.5,0.5), 1.00) -> ok",
+   "break_target([5,71,0]) -> ok",
+   "look_at_point((6.5,70.5,0.5), 1.00) -> ok",
+   "break_target([6,70,0]) -> ok",
+   "walk_to((6.5,70.0,0.5), 0.90) -> ok",
+   "probe([6,69,0]) -> SOLID minecraft:stone",
+   "probe([6,71,0]) -> SOLID minecraft:oak_log",
+   "break_target([6,71,0]) -> ok",
+   "probe([6,70,0]) -> EMPTY",
+   "probe([6,72,0]) -> SOLID minecraft:oak_log",
+   "break_target([6,72,0]) -> ok"
+  ]
+ },
+ "stone_2": {
+  "outcome": [
+   "succeeded",
+   "core.ok",
+   "2 minecraft:cobblestone",
+   129,
+   5
+  ],
+  "end": [
+   2.011,
+   69.0,
+   0.5,
+   {
+    "minecraft:cobblestone": 2
+   }
+  ],
+  "world": [
+   "29 block_removed (1, 69, 0) minecraft:stone",
+   "57 item_picked_up  minecraft:cobblestone 1",
+   "104 block_removed (2, 69, 0) minecraft:stone",
+   "117 item_picked_up  minecraft:cobblestone 1"
+  ],
+  "motor": [
+   "probe([1,71,0]) -> EMPTY",
+   "probe([1,70,0]) -> EMPTY",
+   "probe([1,69,0]) -> SOLID minecraft:stone",
+   "probe([-1,71,0]) -> EMPTY",
+   "probe([-1,70,0]) -> EMPTY",
+   "probe([-1,69,0]) -> SOLID minecraft:stone",
+   "break_target([1,69,0], tool=minecraft:wooden_pickaxe) -> ok",
+   "walk_to((1.5,70.0,0.5), 0.90) -> ok",
+   "walk_to((1.5,70.0,0.5), 0.35) -> ok",
+   "probe([2,70,0]) -> EMPTY",
+   "probe([2,69,0]) -> SOLID minecraft:stone",
+   "probe([2,68,0]) -> OCCLUDED minecraft:stone",
+   "probe([0,70,0]) -> EMPTY",
+   "probe([0,69,0]) -> SOLID minecraft:stone",
+   "probe([0,68,0]) -> OCCLUDED minecraft:stone",
+   "break_target([2,69,0], tool=minecraft:wooden_pickaxe) -> ok",
+   "walk_to((2.5,69.0,0.5), 0.90) -> ok"
+  ]
+ },
+ "bank_tree_3": {
+  "outcome": [
+   "succeeded",
+   "core.ok",
+   "3 minecraft:oak_log",
+   354,
+   7
+  ],
+  "end": [
+   5.7,
+   70.0,
+   0.506,
+   {
+    "minecraft:oak_log": 3
+   }
+  ],
+  "world": [
+   "69 block_removed (5, 70, 0) minecraft:dirt",
+   "134 block_removed (6, 71, 0) minecraft:oak_log",
+   "151 item_picked_up  minecraft:oak_log 1",
+   "157 item_picked_up  minecraft:dirt 1",
+   "230 block_removed (6, 72, 0) minecraft:oak_log",
+   "240 item_picked_up  minecraft:oak_log 1",
+   "302 block_removed (6, 73, 0) minecraft:oak_log",
+   "314 item_picked_up  minecraft:oak_log 1"
+  ],
+  "motor": [
+   "look_to(<0.0,10.0>, 3.00) -> ok",
+   "look_to(<45.0,10.0>, 3.00) -> ok",
+   "look_to(<90.0,10.0>, 3.00) -> ok",
+   "look_to(<135.0,10.0>, 3.00) -> ok",
+   "look_to(<180.0,10.0>, 3.00) -> ok",
+   "look_to(<-135.0,10.0>, 3.00) -> ok",
+   "look_to(<-90.0,10.0>, 3.00) -> ok",
+   "look_to(<-45.0,10.0>, 3.00) -> ok",
+   "look_to(<0.0,40.0>, 3.00) -> ok",
+   "look_to(<45.0,40.0>, 3.00) -> ok",
+   "look_to(<90.0,40.0>, 3.00) -> ok",
+   "look_to(<135.0,40.0>, 3.00) -> ok",
+   "look_to(<180.0,40.0>, 3.00) -> ok",
+   "look_to(<-135.0,40.0>, 3.00) -> ok",
+   "look_to(<-90.0,40.0>, 3.00) -> ok",
+   "look_to(<-45.0,40.0>, 3.00) -> ok",
+   "look_to(<-90.0,1.1>, 0.50) -> ok",
+   "look_to(<-90.0,-8.3>, 0.50) -> ok",
+   "look_to(<-90.0,-17.4>, 0.50) -> ok",
+   "look_to(<-90.0,-8.3>, 0.50) -> ok",
+   "look_to(<-90.0,-17.4>, 0.50) -> ok",
+   "look_to(<-144.2,-1.6>, 0.50) -> ok",
+   "look_to(<-144.2,-7.2>, 0.50) -> ok",
+   "look_to(<-144.2,2.1>, 0.50) -> ok",
+   "look_to(<-144.2,-3.5>, 0.50) -> ok",
+   "look_to(<-144.2,-1.6>, 0.50) -> ok",
+   "look_to(<-144.2,2.1>, 0.50) -> ok",
+   "look_to(<-144.2,-3.5>, 0.50) -> ok",
+   "look_to(<-144.2,-7.2>, 0.50) -> ok",
+   "look_to(<-144.2,0.2>, 0.50) -> ok",
+   "look_to(<-144.2,-5.3>, 0.50) -> ok",
+   "look_to(<-144.2,0.2>, 0.50) -> ok",
+   "look_to(<-144.2,-5.3>, 0.50) -> ok",
+   "walk_to((6.5,70.0,0.5), 3.00) -> ok",
+   "look_at_point((6.5,70.5,0.5), 1.00) -> ok",
+   "break_target([5,70,0]) -> ok",
+   "look_at_point((6.5,70.5,0.5), 1.00) -> ok",
+   "break_target([6,71,0]) -> ok",
+   "walk_to((6.5,71.0,0.5), 0.90) -> ok",
+   "probe([6,70,0]) -> SOLID minecraft:dirt",
+   "probe([6,72,0]) -> SOLID minecraft:oak_log",
+   "break_target([6,72,0]) -> ok",
+   "probe([6,71,0]) -> EMPTY",
+   "probe([6,73,0]) -> SOLID minecraft:oak_log",
+   "break_target([6,73,0]) -> ok",
+   "walk_to((6.5,70.0,0.5), 0.35) -> motor.blocked"
+  ]
+ }
+}
