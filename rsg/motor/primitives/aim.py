@@ -113,6 +113,9 @@ async def look_off_enderman(mc: MotorContext, snap: Snapshot, d: Detection) -> N
 
 
 async def _refuse_enderman(mc: MotorContext, snap: Snapshot, d: Detection, where: str, **data: object) -> None:
+    if mc.minimal:  # MotorConfig.safety minimal: a warning; the camera stays where the caller put it
+        mc.soft_refusal("motor.refused_enderman_look", f"an enderman is under the crosshair {where} (gate.enderman.never_look_at_head)")
+        return
     await look_off_enderman(mc, snap, d)
     raise fail("motor.refused_enderman_look", f"an enderman is under the crosshair {where} (gate.enderman.never_look_at_head); looked down", evidence=keep([snap.detection_evidence("enderman near the crosshair")]), data=dict(data))
 
@@ -245,7 +248,7 @@ def match_detection(snap: Snapshot, ref: Detection) -> Detection | None:
 async def aim_at_detection(mc: MotorContext, det: Detection, tol_px: float = 4.0, *, allow_enderman: bool = False) -> MotorResult:
     """Centre the crosshair on ``det`` to within ``tol_px`` pixels (angular equivalent without pixels)."""
     if det.cls.startswith(ENDERMAN_CLS) and not allow_enderman:
-        raise fail("motor.refused_enderman_look", "gate.enderman.never_look_at_head")
+        mc.soft_refusal("motor.refused_enderman_look", "gate.enderman.never_look_at_head")
     s = await mc.snap(F3, ObsChannel.DETECTIONS)
     cur = match_detection(s, det) or det
     caps = mc.body.capabilities

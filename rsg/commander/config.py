@@ -152,7 +152,10 @@ class AdvisoryConfig(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    yield_severity: Literal["warn", "high", "critical"] = "warn"  # an advisory this severe makes the running action yield (hand back)
+    # an advisory this severe makes the running action yield (hand back). "never" (default since 2026-10-09, the user via
+    # the coordinator: live 005111 cut a smelting wait after 8.5 s and a mine for advisories): advisories never stop a
+    # running call, they are shown at the next decision; time slices and guards still hand back
+    yield_severity: Literal["never", "warn", "high", "critical"] = "never"
     slice_s: float = Field(20.0, ge=2.0, le=600.0)  # Direct: a movement / count skill hands back after this much IGT with its progress
     max_lines: int = Field(6, ge=1, le=20)  # ADVISORIES block: advisories shown ...
     max_chars: int = Field(1500, ge=200, le=4000)  # ... within about 350 tokens (900 fit only 2 advisories: lines run ~260 chars)
@@ -233,6 +236,9 @@ class CommanderConfig(BaseModel):
     backoff_cycles: int = Field(5, ge=0)
     no_progress_programs: int = Field(3, ge=1)  # [R2] global watchdog
     no_progress_igt_s: float = Field(120.0, gt=0)
+    # guarded control: a supervisor stall / loop replan never cancels a running call that made measured progress (a block
+    # broken, an item gained, >= 3 b moved) in this many IGT seconds; it is applied when the call ends. 0: off (old rule)
+    stall_spare_progress_s: float = Field(20.0, ge=0.0)
     coded_takeover_decisions: int = Field(3, ge=1)
     end_on_usage_limit: bool = True  # [R11] scored segment: a usage limit ends the attempt infra:usage_limit
     escalate_on_phase_start: bool = True
@@ -302,6 +308,13 @@ class CommanderConfig(BaseModel):
 
     def budget_usd(self) -> float:
         return self.budget.usd_per_hour * self.scale()
+
+
+def motor_safety(cfg: "CommanderConfig") -> str:
+    """The motor safety level a run gets (``MotorConfig.safety``): ``minimal`` for the advisory-pure arm
+    (``control: advisory`` with ``advisory.interlocks: false``: the model is the only safeguard, motor refusals become
+    warnings except the hard stops), ``standard`` otherwise. Set on the skills' ``motor_config`` by the wiring."""
+    return "minimal" if cfg.control == "advisory" and not cfg.advisory.interlocks else "standard"
 
 
 def _env_bool(v: str) -> bool:
@@ -388,6 +401,7 @@ __all__ = [
     "FABLE",
     "HAIKU",
     "ON_BY_DEFAULT",
+    "motor_safety",
     "OPUS",
     "SONNET",
     "AdvisoryConfig",

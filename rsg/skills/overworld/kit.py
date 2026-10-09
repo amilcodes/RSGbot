@@ -960,7 +960,7 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
         run.receipt.scope("crafted.", "smelted.", "gained.", "staircase.", "broken.staircase")
     await run.require_overworld()
     goal_graph(run)  # NotConfigured without recipe facts: UNAVAILABLE, nothing touched
-    counts = _plain(await read_inventory(run))
+    counts = _plain(await read_inventory(run, partial_ok=True))
     targets = dict(p.items) if p.items else None
     made: dict[str, int] = {}
     placed = station_memory(run)  # shared with earlier calls of this run (a fresh list without the runner's memory)
@@ -991,7 +991,7 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
                     progressed = True
                     # re-read and re-plan: the plan's later steps name the planned wood (oak), the
                     # held logs may be another wood (live 2026-10-06; sim: stale counts re-gathered)
-                    counts = _plain(await read_inventory(run))
+                    counts = _plain(await read_inventory(run, partial_ok=True))
                     break
                 continue
             short = {k: v for k, v in step.inputs.items() if counts.get(k, 0) < v}
@@ -1021,7 +1021,7 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
                 if run.receipt is not None:
                     run.receipt.count(f"{'smelted' if step.kind == 'smelt' else 'crafted'}.{step.item.split(':', 1)[-1]}", got, "items")
                 progressed = True
-                counts = _plain(await read_inventory(run))
+                counts = _plain(await read_inventory(run, partial_ok=True))
                 break
         if not progressed:
             break
@@ -1048,7 +1048,7 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
                     if f.reason in DEADLY:
                         raise
                     run.note(f"{block} left at {cell.x},{cell.y},{cell.z} ({f.reason})")
-    counts = _plain(await read_inventory(run))
+    counts = _plain(await read_inventory(run, partial_ok=True))
     missing = kit_missing(run, counts, targets)
     run.publish(KitCrafted(skill=run.name, made=made, missing=missing))
     run.data.update({"made": made, "missing": missing})

@@ -80,7 +80,7 @@ def test_out_of_bounds_adjustments_are_stripped_not_applied():
 
 def test_adjusting_a_deadline_that_already_fired_is_inactive():
     sup, _bus, sink = make_supervisor()
-    sup.tick(sup_view(8 * TICKS_PER_MINUTE, inventory_snapshot=inventory({"minecraft:dirt": 1})))
+    sup.tick(sup_view(8 * TICKS_PER_MINUTE, inventory_snapshot=inventory({"minecraft:dirt": 1, "minecraft:stone_pickaxe": 1})))  # past the early-game hold
     v = sup.directives.submit(make_directive(sup, deadline_adjustments=(DeadlineAdjustment(deadline_id="ow.iron_deadline", threshold=9.0),)))
     assert ("deadline_adjustments", "ow.iron_deadline", "inactive") in v.dropped_parts
 

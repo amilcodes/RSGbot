@@ -97,7 +97,8 @@ def seal_in_skill(h):
 
 
 async def test_dusk_deadline_fires_at_12523_and_sleep_or_seal_runs():
-    h = await SimHarness.create("dusk_on_surface", seed=2, monster_near=False)
+    # the scenario kit holds a stone pickaxe; inventory_mode "truth" verifies it (past the early-game hold)
+    h = await SimHarness.create("dusk_on_surface", seed=2, monster_near=False, inventory_mode="truth")
     sup, ex = await sim_stack(
         h,
         wait_skill("overworld.look_around", 40),
@@ -124,7 +125,7 @@ async def test_dusk_deadline_fires_at_12523_and_sleep_or_seal_runs():
 
 
 async def test_dusk_deadline_timing_is_exact_to_the_supervisor_tick():
-    h = await SimHarness.create("dusk_on_surface", seed=5, monster_near=False, day_time=12_400)
+    h = await SimHarness.create("dusk_on_surface", seed=5, monster_near=False, day_time=12_400, inventory_mode="truth")
     sup, ex = await sim_stack(h, wait_skill("overworld.look_around", 10), seal_in_skill(h), phases={"overworld_kit": ["overworld.look_around"]})
     fired_at = None
     for _ in range(100):
@@ -155,6 +156,7 @@ def staircase_skill():
 
 async def test_iron_deadline_at_minute_8_and_kit_deadline_at_minute_12_force_replans():
     h = await SimHarness.create("fresh_spawn", seed=3, inventory_mode="truth")
+    tk.give(h.world, ("minecraft:stone_pickaxe", 1))  # past the early-game hold, and the staircase can run
     replans: list[tuple[StrategistTrigger, str]] = []
     n = {"logs": 0}
 

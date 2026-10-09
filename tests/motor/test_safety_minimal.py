@@ -1,0 +1,200 @@
+"""MotorConfig.safety: "standard" (every refusal stops) vs "minimal" (the advisory-pure arm: soft refusals go ahead as
+warnings carried in the outcome detail and a ``motor.safety_warning`` event; the hard stops still stop).
+
+Live blocker 2026-10-09 (FULL_to_nether 20261009-005111, direct2 advisory-pure): mine_down / staircase / tunnel
+stopped after every broken block with ``motor.hazards_unreadable`` ("broke ... but the hazard channel is unknown").
+The pixel hazard reading verifies 2-5 % of the frame (the F3 exclusion rects cover the left half and most of the right
+half), so the opened cell is almost never in the verified view.
+"""
+
+from rsg.bodies.sim.testkit import fill, flat_world, give, set_block
+from rsg.commander.config import CommanderConfig, motor_safety
+from rsg.motor import MotorConfig
+from rsg.motor.context import HARD_STOPS
+from rsg.motor.events import MotorSafetyWarning
+
+PICK = "minecraft:stone_pickaxe"
+MINIMAL = MotorConfig(safety="minimal")
+
+
+def test_the_switch_is_derived_from_the_commander_config():
+    assert MotorConfig().safety == "standard"
+    assert motor_safety(CommanderConfig()) == "standard"
+    assert motor_safety(CommanderConfig(control="advisory")) == "standard"  # advisory with its interlocks
+    assert motor_safety(CommanderConfig(control="advisory", advisory={"interlocks": False})) == "minimal"  # advisory-pure
+    assert motor_safety(CommanderConfig(advisory={"interlocks": False})) == "standard"  # guarded is never minimal
+
+
+async def test_minimal_unknown_hazards_after_a_break_are_a_warning_and_the_staircase_goes_on(rig):
+    # the twin of tests/motor/test_safety_rules.py::test_unknown_hazards_after_a_break_stop_a_staircase (standard)
+    w = flat_world(seed=2, perception_dropout={"hazards": 1.0})
+    give(w, (PICK, 1))
+    fill(w, -6, 60, -6, 6, 69, 6, "minecraft:stone")
+    r = await rig(w, config=MINIMAL)
+    res = await r.m.move.staircase_down(64, "south", tool=PICK)
+    assert res.ok, res
+    assert r.player.y < 66.0
+    warns = r.mc.safety_warnings
+    assert warns and all(x.startswith("motor.hazards_unreadable") for x in warns)
+    assert "safety warnings" in r.mc.warnings_text()
+    ev = [e for e in r.h.sink.events if isinstance(e, MotorSafetyWarning)]
+    assert ev and ev[0].reason == "motor.hazards_unreadable"
+
+
+async def test_standard_still_stops_on_unknown_hazards_after_a_break(rig):
+    w = flat_world(seed=2, perception_dropout={"hazards": 1.0})
+    give(w, (PICK, 1))
+    fill(w, -6, 60, -6, 6, 69, 6, "minecraft:stone")
+    r = await rig(w)
+    res = await r.m.move.staircase_down(64, "south", tool=PICK)
+    assert not res.ok and res.reason == "motor.hazards_unreadable", res
+    assert r.mc.safety_warnings == []
+
+
+async def test_minimal_still_stops_on_lava_a_break_exposes(rig):
+    w = flat_world(seed=8)
+    fill(w, -6, 45, -6, 6, 69, 14, "minecraft:stone")
+    set_block(w, 0, 66, 4, "minecraft:lava")
+    give(w, (PICK, 1))
+    r = await rig(w, config=MINIMAL)
+    res = await r.m.move.staircase_down(55, "south", tool=PICK)
+    assert not res.ok and res.reason in ("motor.lava_exposed", "motor.lava_ahead")
+    assert r.player.health == 20 and r.player.fire_ticks == 0
+
+
+def test_hard_stops_are_never_soft():
+    for reason in ("motor.lava_ahead", "motor.void_ahead", "motor.lava_exposed", "motor.refused_pumpkin", "motor.refused_bed_dimension", "motor.refused_pearl_in_end", "motor.refused_lava_bucket"):
+        assert reason in HARD_STOPS
+
+
+# --- the other soft refusals: refused in standard (their own tests elsewhere), warnings in minimal ----------------------
+
+from rsg.bodies.sim.inventory import SimStack  # noqa: E402
+from rsg.bodies.sim.testkit import chest, place_player  # noqa: E402
+from rsg.core.observation import Detection, ScreenType  # noqa: E402
+from rsg.core.units import BlockPos, Dimension, Facing  # noqa: E402
+from rsg.motor import BlockFace, Face  # noqa: E402
+
+NETHER = dict(dim=Dimension.NETHER, floor="minecraft:netherrack")
+
+
+def _name(w, x, y, z):
+    return w.block_name(w.player.dim, x, y, z)
+
+
+def _warned(r, reason):
+    return any(x.startswith(reason) for x in r.mc.safety_warnings)
+
+
+async def test_dig_gates_underfoot_and_overhead(rig):
+    for cfg, ok in ((None, False), (MINIMAL, True)):
+        w = flat_world(seed=1)
+        set_block(w, 0, 72, 0, "minecraft:stone")
+        r = await rig(w, config=cfg)
+        res = await r.m.blocks.break_target(BlockPos(0, 72, 0))
+        assert res.ok is ok, res
+        if ok:
+            assert _warned(r, "motor.refused_overhead") and _name(w, 0, 72, 0) == "minecraft:air"
+        else:
+            assert res.reason == "motor.refused_overhead" and _name(w, 0, 72, 0) == "minecraft:stone"
+
+
+async def test_guarded_blocks_and_chests_in_the_nether(rig):
+    for cfg, ok in ((None, False), (MINIMAL, True)):
+        w = flat_world(seed=1, **NETHER)
+        give(w, (PICK, 1))
+        set_block(w, 0, 70, 2, "minecraft:gold_block")
+        chest(w, 1, 70, 2, [SimStack("minecraft:gold_ingot", 3)])
+        r = await rig(w, config=cfg)
+        res = await r.m.blocks.break_target(BlockPos(0, 70, 2), tool=PICK)
+        assert res.ok is ok, res
+        res = await r.m.gui.open_block(BlockPos(1, 70, 2), (ScreenType.CHEST_SMALL,))
+        assert (res.reason != "motor.refused_guarded_block") is ok, res
+        assert _warned(r, "motor.refused_guarded_block") is ok
+
+
+async def test_flammable_near_lava_and_sword(rig):
+    for cfg, ok in ((None, False), (MINIMAL, True)):
+        w = flat_world(seed=1, **NETHER)
+        give(w, ("minecraft:oak_planks", 4), ("minecraft:diamond_sword", 1))
+        set_block(w, 1, 69, 4, "minecraft:lava")
+        r = await rig(w, config=cfg)
+        await r.m.aim.look_to(Facing(0.0, 40.0))  # lava in view
+        res = await r.m.blocks.place_on(BlockFace(BlockPos(0, 69, 2), Face.UP), "minecraft:oak_planks")
+        assert res.ok is ok, res
+        assert (_name(w, 0, 70, 2) == "minecraft:oak_planks") is ok
+        res = await r.m.items.select("minecraft:diamond_sword")
+        assert (res.reason != "motor.refused_sword") is ok, res
+        assert _warned(r, "motor.refused_sword") is ok
+
+
+async def test_an_enderman_under_the_crosshair(rig):
+    det = Detection(cls="entity.minecraft.enderman", yaw_offset_deg=10.0, pitch_offset_deg=-5.0, confidence=1.0, track_id=7)
+    r = await rig(flat_world(seed=2))
+    res = await r.m.aim.aim_at_detection(det)
+    assert not res.ok and res.reason == "motor.refused_enderman_look"
+    r = await rig(flat_world(seed=2), config=MINIMAL)
+    res = await r.m.aim.aim_at_detection(det)
+    assert res.reason != "motor.refused_enderman_look" and _warned(r, "motor.refused_enderman_look")
+
+
+async def test_a_six_block_drop_is_refused_in_standard_and_walked_in_minimal(rig):
+    def plateau():
+        w = flat_world(seed=21, half=30, walk_inertia=True)
+        fill(w, -3, 70, -3, 3, 75, 3, "minecraft:stone")
+        place_player(w, 0.5, 76.0, 0.5, yaw=0.0, pitch=30.0)
+        w.player.health = 20.0
+        return w
+
+    w = plateau()
+    r = await rig(w)
+    res = await r.m.move.walk_to((0.5, 7.5), 0.6)
+    assert not res.ok and res.reason in ("motor.drop_ahead", "motor.blocked"), res
+    assert w.player.y == 76.0
+    w = plateau()
+    r = await rig(w, config=MINIMAL)
+    res = await r.m.move.walk_to((0.5, 7.5), 0.6)
+    assert w.player.y < 76.0, res  # walked off: the model chose the target
+    assert _warned(r, "motor.drop_ahead") or _warned(r, "gate.edge.sneak_near_edge"), r.mc.safety_warnings
+
+
+async def test_unknown_hazards_walk_upright_and_bridge_in_minimal(rig):
+    w = flat_world(seed=3, perception_dropout={"hazards": 1.0})
+    give(w, ("minecraft:cobblestone", 16))
+    r = await rig(w, config=MINIMAL)
+    seen = []
+    original_set = r.mc.set_keys
+
+    async def record_set(keys):
+        if keys.forward:
+            seen.append(keys.sneak)
+        return await original_set(keys)
+
+    r.mc.set_keys = record_set
+    res = await r.m.move.walk_to((0.5, 4.5))
+    assert res.ok, res
+    assert seen and not any(seen)  # no forced crouch
+    assert _warned(r, "gate.edge.sneak_near_edge")
+    res = await r.m.move.sneak_bridge("south", 3, "minecraft:cobblestone")
+    assert res.reason != "motor.hazards_unreadable", res
+
+
+async def test_hard_stops_hold_in_minimal(rig):
+    w = flat_world(seed=10)
+    give(w, ("minecraft:lava_bucket", 1), ("minecraft:ender_pearl", 2))
+    r = await rig(w, config=MINIMAL)
+    res = await r.m.blocks.place_on(BlockFace(BlockPos(0, 69, 2), Face.UP), "minecraft:lava_bucket")
+    assert not res.ok and res.reason == "motor.refused_lava_bucket"
+    w = flat_world(seed=7, **NETHER)
+    give(w, ("minecraft:red_bed", 1))
+    r = await rig(w, config=MINIMAL)
+    await r.m.items.select("minecraft:red_bed")
+    await r.m.aim.look_to(Facing(0.0, 60.0))
+    res = await r.m.items.use(1)
+    assert not res.ok and res.reason == "motor.refused_bed_dimension"
+    w = flat_world(seed=4, dim=Dimension.END, floor="minecraft:end_stone")
+    give(w, ("minecraft:ender_pearl", 3))
+    r = await rig(w, config=MINIMAL)
+    res = await r.m.items.throw("minecraft:ender_pearl")
+    assert not res.ok and res.reason == "motor.refused_pearl_in_end", res
+    assert w.player.inventory.count("minecraft:ender_pearl") == 3

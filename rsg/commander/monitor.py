@@ -100,6 +100,10 @@ def _facing(view: Any) -> tuple[float, float] | None:
     return None if v is None else (float(v.yaw), float(v.pitch))
 
 
+PROGRESS_MOVE_BLOCKS = 3.0
+"""Net displacement (blocks, 3D) in the progress window that counts as a call working (:meth:`CommanderMonitor.recent_progress`):
+walking covers ~4 b/s and a staircase step ~1.4 b, so a call that moves less than this in 20 s is not travelling."""
+
 BREAK_STEADY_BLOCKS = 0.3
 BREAK_STEADY_DEG = 3.0
 
@@ -168,6 +172,7 @@ class StepWatch:
     last_food: int | None = None
     seen_hazards: set[str] = field(default_factory=set)
     dimension: str | None = None
+    start_inv: dict[str, int] | None = None  # every item count when the step began (recent_progress)
 
 
 GlanceCallback = Callable[[StepWatch, list[str], Any], None]
@@ -236,6 +241,7 @@ class CommanderMonitor:
             last_health=getattr(hud, "health", None),
             last_food=getattr(hud, "hunger", None),
             dimension=dim,
+            start_inv=_inv_counts(view),
         )
         dets = _reading(view, "detections")
         for d in (dets.value_or_none() or ()) if dets is not None else ():
@@ -289,14 +295,15 @@ class CommanderMonitor:
         now = igt_s(view)
         pos = _pos(view)
         cnt = inv_count(view, sw.count_item) if sw.count_item else None
-        sw.ring.append((now, pos, cnt, _inv_counts(view) if sw.progress == "count" else None))
-        if sw.progress == "count":
-            known, tgt = _target(view)
-            if known:
-                fac = _facing(view)
-                if _broke_block(sw.last_target, tgt, pos, fac):
-                    sw.last_break_s = now
-                sw.last_target = (tgt, pos, fac)
+        # inventory counts and block breaks are sampled for every step: the count guard reads them, and so does
+        # recent_progress (a stall / loop replan never cuts a call that is measurably working)
+        sw.ring.append((now, pos, cnt, _inv_counts(view)))
+        known, tgt = _target(view)
+        if known:
+            fac = _facing(view)
+            if _broke_block(sw.last_target, tgt, pos, fac):
+                sw.last_break_s = now
+            sw.last_target = (tgt, pos, fac)
         try:
             reasons = self.salience(sw, view, now, pos)
         except Exception:  # noqa: BLE001 - salience is advisory; never break a poll
@@ -369,6 +376,36 @@ class CommanderMonitor:
                     sw.slow_checks = 0
                     out.append(f"slow progress {moved / max(window, 1e-6):.1f} b/s")
         return out
+
+    def recent_progress(self, view: Any, window_s: float) -> str | None:
+        """What the running step measurably achieved in the last ``window_s`` IGT seconds, or None.
+
+        Progress is a block broken, any inventory count risen (the ledger), or a net displacement of at least
+        :data:`PROGRESS_MOVE_BLOCKS` (3D: a staircase going down counts). Used by guarded control so that a stall
+        or loop replan never cancels a call that is working (live S1 2026-10-07..09: 31 stall detections, 85
+        forced replans cut running gathers and staircases)."""
+        sw = self.steps.get(self.active) if self.active else None
+        if sw is None or window_s <= 0:
+            return None
+        now = igt_s(view)
+        if sw.last_break_s is not None and now - sw.last_break_s <= window_s:
+            return f"broke a block {now - sw.last_break_s:.0f}s ago"
+        past = self._at(sw, now - window_s)
+        if (past is None or past[0] > now - window_s) and sw.start_s >= now - window_s:
+            past = (sw.start_s, sw.start_pos, None, sw.start_inv)  # the step began inside the window: from its start
+        if past is None:
+            return None
+        inv = _inv_counts(view)
+        if inv is not None and past[3] is not None:
+            gained = sorted(k.removeprefix("minecraft:") for k, n in inv.items() if n > past[3].get(k, 0))
+            if gained:
+                return "gained " + ", ".join(gained[:3])
+        pos = _pos(view)
+        if pos is not None and past[1] is not None:
+            d = math.dist(pos, past[1])
+            if d >= PROGRESS_MOVE_BLOCKS:
+                return f"moved {d:.1f} b"
+        return None
 
     @staticmethod
     def _at(sw: StepWatch, t: float) -> tuple[float, tuple[float, float, float] | None, int | None, dict[str, int] | None] | None:

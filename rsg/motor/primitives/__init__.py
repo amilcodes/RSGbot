@@ -158,8 +158,8 @@ class ItemPrimitives(_Group):
 
 
 class GuiPrimitives(_Group):
-    async def read_full_inventory(self, *, close: bool = True) -> MotorResult:
-        return await self._run(_gui.read_full_inventory, close=close)
+    async def read_full_inventory(self, *, close: bool = True, partial_ok: bool = False) -> MotorResult:
+        return await self._run(_gui.read_full_inventory, close=close, partial_ok=partial_ok)
 
     async def open_block(self, block: BlockPos, expect: tuple[ScreenType, ...], *, allow_guarded: bool = False) -> MotorResult:
         return await self._run(_gui.open_block, block, expect, allow_guarded=allow_guarded)

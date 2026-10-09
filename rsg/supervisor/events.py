@@ -16,7 +16,9 @@ from rsg.core.outcome import register_reason_codes
 
 __all__ = [
     "SUPERVISOR_REASONS",
+    "CancelWithheld",
     "DeadlineAdjusted",
+    "DeadlineNotForced",
     "DeadlineSatisfied",
     "DeathAttributed",
     "DirectivePartDropped",
@@ -29,6 +31,7 @@ __all__ = [
     "MilestoneRefused",
     "OptionsRestricted",
     "ReflexUnavailable",
+    "ReflexWithheld",
     "AlarmSuppressed",
     "ThreatAdvisoryQueued",
     "RespawnClicked",
@@ -86,6 +89,29 @@ class DeadlineSatisfied(Event):
     deadline_id: str
     phase: str
     threshold: float | None
+
+
+class DeadlineNotForced(Event):
+    """A deadline (or stall) fallback that forced nothing: held in the early game (``early_game``: no
+    stone-or-better pickaxe yet, the deadline stays armed) or a fallback skill whose needs do not hold
+    (``infeasible``: reported, never queued). ``ClockConfig.early_game_deadlines`` / ``fallback_needs``."""
+
+    kind: ClassVar[str] = "supervisor.deadline_not_forced"
+    deadline_id: str | None
+    fallback_id: str | None
+    reason: str  # "early_game" | "infeasible"
+    skill: str | None = None
+    detail: str = ""
+
+
+class CancelWithheld(Event):
+    """A supervisor loop cancel was not applied: the running call made measured progress in the policy's window
+    (guarded control; ``Executive.progress_probe``). The loop's replan still reaches the policy."""
+
+    kind: ClassVar[str] = "supervisor.cancel_withheld"
+    reason: str  # the cancel reason code, e.g. "supervisor.loop"
+    skill: str
+    detail: str = ""
 
 
 class ForcedActionQueued(Event):
@@ -189,6 +215,16 @@ class TerminalReached(Event):
     kind: ClassVar[str] = "supervisor.terminal"
     outcome: str  # rsg.core.records.AttemptOutcome value
     detail: str = ""
+
+
+class ReflexWithheld(Event):
+    """An alarm's reflex was not offered (pause tier) or run (realtime tier): it needs a perceived threat and there
+    was none (``ExecutiveConfig.threat_only_reflexes``). The alarm still paused / re-planned as usual."""
+
+    kind: ClassVar[str] = "supervisor.reflex_withheld"
+    alarm_id: str
+    reflex: str
+    reason: str = ""
 
 
 class ThreatAdvisoryQueued(Event):

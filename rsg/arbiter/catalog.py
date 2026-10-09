@@ -51,6 +51,28 @@ def attack_subtitle_keys() -> frozenset[str]:
     return frozenset(out)
 
 
+NEUTRAL_MOB_CLASSES: frozenset[str] = frozenset({"piglin", "zombified_piglin", "enderman"})
+"""Mob classes that threaten only when provoked (a detection tagged ``aggro``)."""
+
+
+@lru_cache(maxsize=1)
+def hostile_mob_classes() -> frozenset[str]:
+    """Mob classes the alarm table watches (its subtitle alarms' ``mob_class``)."""
+    return frozenset(str(a.trigger.params["mob_class"]) for a in load_alarms().alarms if a.trigger.kind == "subtitle" and a.trigger.params.get("mob_class"))
+
+
+@lru_cache(maxsize=1)
+def hostile_subtitle_keys() -> frozenset[str]:
+    """Subtitle keys (stem form) and sound events of every hostile-mob alarm (attack and presence)."""
+    out: set[str] = set()
+    for a in load_alarms().alarms:
+        p = a.trigger.params
+        if a.trigger.kind == "subtitle" and p.get("mob_class"):
+            out.add(str(p["key"]).removeprefix("subtitles."))
+            out.update(str(e) for e in p.get("events") or ())
+    return frozenset(out)
+
+
 @lru_cache(maxsize=1)
 def invariant_actions() -> frozenset[str]:
     """Skills named in the invariants' ``on_violation`` actions."""

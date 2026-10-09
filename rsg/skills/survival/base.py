@@ -163,6 +163,9 @@ class SurvivalRun:
     def _detail(self, detail: str) -> str:
         extra = "; ".join(self.notes[-4:])
         text = f"{detail} ({extra})" if extra and detail else (detail or extra)
+        warn = self.mc.warnings_text()  # MotorConfig.safety "minimal": refusals that went ahead as warnings
+        if warn:
+            text = f"{warn}; {text}" if text else warn
         return text[:500]
 
     def succeeded(self, detail: str = "") -> Outcome:

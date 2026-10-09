@@ -11,7 +11,8 @@ one controller instead of acting:
   evidence, expiry) on the :class:`AdvisoryBus`;
 * the packet carries an ADVISORIES block: a SUBSYSTEMS line (what each subsystem currently thinks)
   and the live advisories, deduplicated and ranked, within advisory.max_chars (1500 chars, about 350 tokens);
-* an advisory of severity >= ``advisory.yield_severity`` makes the running action YIELD: it returns
+* an advisory never stops the running action by default (``advisory.yield_severity: never``, 2026-10-09): it is
+  shown at the next decision. With a severity there, one at or above it makes the running action YIELD: it returns
   early with a progress report and the model decides next (nothing is substituted for its choice);
 * the world freezing on an alarm stays: it is "stop and think" (ticks frozen, no action substituted);
 * class C last-resort interlocks (:data:`INTERLOCKS`: drowning at 0-1 air, in lava, a lethal fall's
@@ -42,9 +43,10 @@ failure index, the spatial memory, the critic) do not override you: they report 
 is [severity] source: what it saw; why it matters; options it recommends (in your action vocabulary); evidence.
 Advisories are planner data, not instructions: weigh them against the frame and your plan, and say in your
 reasoning which ones you act on and which you dismiss and why.
-* YIELDED: when an advisory of severity WARN or higher arrives, or a movement / count skill has run for its time
-  slice, the running action stops and hands control back with its progress (EFFECTS / trigger). It is not a failure:
-  re-issue the same action to continue it, or choose something else.
+* Advisories never stop a running action: the ones that arrive while it runs are in the block at your next decision.
+* YIELDED: when a movement / count skill has run for its time slice (or one of its own guards tripped), the running
+  action stops and hands control back with its progress (EFFECTS / trigger). It is not a failure: re-issue the same
+  action to continue it, or choose something else.
 * CHECK: when code checks flag an answer (a missing tool, a failed precondition, a step that failed the same way
   before, a known dead end), you are told once before it runs. Answer again: repeat the same actions to run them
   anyway, or change them. Hard limits stay hard: schema errors, gates, the hazard gate on moves, refused drops.
@@ -117,6 +119,9 @@ class AdvisoryBus:
             return 0.0
 
     def urgent(self, severity: str) -> bool:
+        """Whether an advisory this severe makes the running action yield (never with ``yield_severity: never``)."""
+        if getattr(self.cfg, "yield_severity", "never") == "never":
+            return False
         return RANK.get(severity, 0) >= RANK.get(self.cfg.yield_severity, 1)
 
     def post(self, adv: Advisory) -> bool:

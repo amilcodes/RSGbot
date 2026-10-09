@@ -748,7 +748,7 @@ class DirectPlanner(CommanderPlanner):
         if it.receipt is not None and "coded_results" in self.study:
             line = f"#{it.decision} {it.label[:140]} -> {self._result_text(it, result, reason, detail, 140)} | {eff}"
         else:
-            line = f"#{it.decision} {it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 140)}]" if detail and result not in ("OK",) else "") + f" | {eff}"
+            line = f"#{it.decision} {it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 140)}]" if detail and (result not in ("OK",) or "safety warnings" in detail) else "") + f" | {eff}"
         self.history.append(line)
         self.last_ops += [a.do for a in it.actions]
         del self.last_ops[:-10]

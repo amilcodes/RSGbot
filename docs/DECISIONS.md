@@ -1952,3 +1952,135 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Evidence:** live S1 2026-10-08 23:14-00:10, instance 1, Direct v2 (Opus 5.5), 4 attempts: every attempt had logs, planks, sticks and a crafting table, and none got a wooden pickaxe. `gate.portal.scaffold_not_wood` refused place / use / look / hotbar with `motor.hazards_unreadable` ("38 columns within reach not seen") 9-14 times per attempt on open plains with no lava anywhere. Columns behind trees or terrain can never be verified, so the gate could not be satisfied.
 - **Decision:** `refuse_flammable_near_lava` still refuses near lava seen within reach (located or not) and when the hazard reading is unusable, everywhere. Columns nobody has looked at refuse only where `lava_gate_strict` holds (the Nether or an unknown dimension). The caller's look-around still runs in the Overworld, so lava right behind the player is found and refuses.
 - **Tests:** `tests/motor/test_hazard_coverage.py::test_unseen_columns_refuse_a_flammable_only_where_strict` (replaces the test that encoded the old rule); motor + gates + safety regressions 397 passed.
+
+## 2026-10-09 00:52 [safety-cuts] Deadlines force nothing in the early game, and never a skill that cannot run
+- **Evidence:** 24 live S1 attempts (2026-10-07..09): `ow.iron_deadline` forced `overworld.staircase_down` 8 times with
+  no pickaxe (25 `overworld.no_tool` failures, 8 loop replans), `ow.structure_box` switched the route 13 times and
+  `ow.dusk` forced `survival.sleep_or_seal_in` twice, all before a stone pickaxe existed.
+- **Decision (supervisor, two explicit rules in `ClockConfig`):** (1) `early_game_deadlines` (structure box, iron,
+  dusk) stay armed and do not fire while no stone-or-better pickaxe is verified (inventory or the `ow.stone_pickaxe`
+  milestone; an unknown inventory does not count): no route switch, no forced skill, one
+  `supervisor.deadline_not_forced` (`early_game`) per deadline. They fire on the first tick after the pickaxe if their
+  condition still holds. This is S1 / S1b and the same stretch of a full run (S1b starts with a stone pickaxe).
+  (2) `fallback_needs` (staircase needs a pickaxe): a deadline or stall fallback skill whose needs fail is reported
+  (`deadline_not_forced`, `infeasible`), never queued. Advisory control already never forces fallbacks; guarded control
+  forces one only when it can run. `()` / `{}` restore the old behaviour.
+- **Not changed:** the kit deadline (a replan), route budgets and all other phases' deadlines; the phase table (core).
+- **Tests:** `tests/supervisor/test_safety_cuts_deadlines.py` (7, fail on main); clock / sim-acceptance / directive
+  tests that encoded firing with no pickaxe now give the player a stone pickaxe (their post-early-game meaning).
+
+## 2026-10-09 00:59 [safety-cuts] A stall or loop never cuts a call that is measurably working (guarded); advisory verified
+- **Evidence:** 24 live S1 attempts: 85 forced replans (stall 23, no option 26, loop 13, fall 8), 31 stall detections;
+  each stall / loop replan interrupted the running gather, staircase or craft whatever it was doing.
+- **Advisory control (verified, no gap found):** `ReplanForced` (stall, loop), `StallDetected` and `LoopDetected` become
+  advisories (`_advise_event`); level-1 stalls are info (nothing yields), warn ones hand the call back (a YIELDED
+  result, the design of advisory control); the executive skips `supervisor.loop` / `supervisor.preempted` cancels and
+  loop cool-down narrowing; its own "no option to run" replans reach no planner in either mode; a NO_OPTION wait is
+  never a coded pick. The STALLED terminal (3+ level-3 expiries, beyond the S1 budget) stays class D.
+- **Guarded control:** a stall / loop replan (`StallDetected`, `LoopDetected`, `ReplanForced` "stall level" /
+  "core.route_change: stall" / "loop:") interrupts the running call only when it made no measured progress in the last
+  `CommanderConfig.stall_spare_progress_s` (20 s): a block broken, any inventory count risen, or >= 3 b net
+  displacement (3D), measured by `CommanderMonitor.recent_progress` (the step's ring now samples inventory and block
+  breaks for every step). Otherwise it is applied when the call ends (a stall one only while the supervisor's stall
+  still stands). The executive withholds the position-loop cancel the same way (`Executive.progress_probe`, wired to
+  the planner; `supervisor.cancel_withheld`). Alarms, deaths, deadlines, invariants still interrupt at once. `0` = the
+  old rule.
+- **Tests:** `tests/commander/test_safety_cuts_stall.py` (10, fail on main).
+
+## 2026-10-09 01:12 [safety-cuts] One motor safety switch (`MotorConfig.safety`); first cut: unknown hazards after a break
+- **Ask (user via the coordinator, 00:50):** the model runs with essentially no safeguards, only assistance context.
+  **Live blocker (01:00, FULL_to_nether 20261009-005111, direct2 advisory-pure):** mine_down / staircase / tunnel
+  stopped after every broken block with `motor.hazards_unreadable` ("broke ... but the hazard channel is unknown"),
+  3 times; the model gave up and mined by hand.
+- **Why the hazard channel is "unknown" on the live pixel body:** it is produced (`perception.detector.hazards`,
+  status ok in 685 of 785 views of that attempt; reading confidence 0.5 = `classical_only_coverage`; in-view coverage
+  confidence 0.85 >= the 0.8 floor, no FOV-assumed or uncalibrated cut), but its coverage verifies only 2-5 % of the
+  frame. `overlay_exclusion_rects` with F3 up masks the whole left half of the frame down to 88 % of its height and
+  the whole right half down to 66 % (offline, 2880x1744 at GUI 7: 13 % of pixels usable, 1.2 % verified after the
+  hand rects and the 1-cell erosion; 1440x872: 2.6 %). The cell a break opens sits at the crosshair, inside the F3
+  mask, so `cell_in_view` is False and `lava_exposed` is None after nearly every break. Pixel readings are never
+  `hazards_known` by design (they carry coverage). So every coverage-gated check (post-break lava, flammable near
+  lava, bridging, walk columns) fails closed on the live body unless a survey look happens to verify the area.
+  The perception fix (mask the F3 glyphs, not half-frame rectangles) is DEBT, not done here.
+- **Decision:** one switch, `MotorConfig.safety: standard | minimal` (default standard), set to `minimal` by the
+  Commander wiring for advisory-pure only (`control: advisory` and `advisory.interlocks: false`; `motor_safety(cfg)`).
+  Under minimal a soft refusal (`MotorContext.soft_refusal`) goes ahead as a warning: carried in the skill's outcome
+  detail ("safety warnings (n): ..."; Direct / Direct v2 show such a detail even on an OK result) and a
+  `motor.safety_warning` event. `HARD_STOPS` never soften (lava / void ahead, lava exposed by a break, open bridging
+  next to visible lava, pumpkin, bed outside the Overworld, respawn anchor, pearl in the End, lava bucket).
+  First soft site: `ensure_clear`'s unknown hazards after a break (lava seen or located near the opened cell still
+  stops as `motor.lava_exposed`). The other listed refusals follow in the next commit.
+- **Tests:** `tests/motor/test_safety_minimal.py` (both modes on the staircase that live stopped; lava still stops),
+  `tests/commander/test_safety_minimal_wiring.py`.
+
+## 2026-10-09 01:18 [safety-cuts] Minimal safety: the listed motor refusals become warnings; the hard stops stay
+- **Decision:** under `MotorConfig.safety == "minimal"` (advisory-pure only) these go ahead as warnings (outcome detail,
+  `motor.safety_warning`): `refused_underfoot` / `refused_overhead` (dig gates), `drop_ahead` (the walk warns once and
+  goes on; a fall is still reported as `motor.fell`), forced sneaking near edges (`gate.edge.sneak_near_edge`: no
+  forced crouch; the final-approach and caller sneaks stay), `refused_flammable_near_lava`, every remaining
+  `hazards_unreadable` (flammable place / use, bridging), `refused_enderman_look` (no forced look-down),
+  `refused_guarded_block` (break, use, open) and `refused_sword` (place, select, craft). Hard at every level:
+  lava / void ahead, lava exposed by a break, open bridging next to visible lava, pumpkin, bed outside the Overworld,
+  respawn anchor, pearls in the End (and generic-use pearls), the lava-bucket rule.
+- **Tests:** `tests/motor/test_safety_minimal.py` (each refusal in both modes, the hard stops in minimal); the
+  standard-mode motor suites that pin each refusal pass unchanged (blocks, items_gui, aim, ledge_drops,
+  safety_rules, move, reflex_safety, policy_shield, hazard_coverage, gait_course, fail_closed).
+
+## 2026-10-09 01:20 [safety-cuts] The back-away reflex needs a perceived threat; eating when hungry stays
+- **Evidence:** live S1, `reflex.retreat_and_eat` ran 12 times and every run ended `reflex.no_threat`; e.g. 155613-direct:
+  `alarm.health_drop` "health 14 -> 10 within 1 s" after a fall queued it as the alarm's reflex, the coded screen's
+  forced tier ran it 3 times (one loop replan). Low health alone (the coded `safety.low_health` rule) picks it first too.
+- **Decision (two places that turn a non-threat into the back-away):** (1) the executive offers (pause tier) or runs
+  (realtime tier) a reflex in `ExecutiveConfig.threat_only_reflexes` (`reflex.retreat_and_eat`) only when
+  `threats.threat_perceived` holds: a hostile-mob alarm in the frame, a hostile detection in view (a neutral class
+  only when tagged aggro), a hostile subtitle at most 3 s old, or a health drop that no fall, fire, lava, poison or
+  starvation explains (`explained_damage`); otherwise `supervisor.reflex_withheld` (the alarm still pauses and asks for
+  a decision). (2) the coded safety rules pick it only with a threat in view (`threat_in_view`,
+  `CodedSchedulerConfig.generic_reflex_needs_threat`); without one the low-health rule falls to eat / seal-and-eat /
+  shelter. The hungry rule (`survival.eat`) is unchanged. `()` / `False` restore the old rule.
+- **Tests:** `tests/supervisor/test_safety_cuts_retreat.py` (5, fail on main); `tests/arbiter/test_coded.py` urgent-rule
+  test now has a zombie in view (its subject is the cool-down, which needs the back-away offered).
+
+## 2026-10-09 01:26 [safety-cuts] Sneak only near real lava or a real deep drop (gate.edge.sneak_near_edge)
+- **Evidence:** gait reports of the S1 evidence: 4691 walking cycles against 1954 "sneak:lava_unverified", 1049
+  latched, 451 "sneak:floor_unverified", 168 "sneak:edge_seen", 17 "sneak:lava_seen". The unverified-lava crouch is the
+  live coverage (2-5 % of the frame verified, DECISIONS 01:12) saying "not seen", not lava.
+- **Decision (walker, standard safety):** forced sneaking stays for lava SEEN within the margin, a drop deeper than
+  the voluntary-drop limit seen or F3-confirmed within the margin (`edge_seen`, the hazard memory; 3 blocks, a healthy
+  walk's confirmed landing down to 5 is no edge), a floor the F3 probe has not confirmed yet (kept: the pixel body
+  cannot see drops; without it `tests/motor/test_gait_holes.py` walks into holes on the path and loses 6-8 HP), and a
+  hazard channel with no reading at all. Lava columns nobody saw no longer force a crouch: the camera looks toward
+  them (as it already did when they were far), lava seen there sneaks the walk or stops it (`motor.lava_ahead`).
+  Thresholds verified: the gate predicate and the walker use `max_voluntary_drop_blocks` 3, a 1-2 block step down is
+  walked upright (`_step_down_ahead`), 4-5 only onto a probed landing at >= 16 HP (`drop_limits`).
+- **Tests:** `tests/motor/test_safety_cuts_sneak.py` (a live-mask coverage walk has no "sneak:lava_unverified", fails on
+  main; lava ahead still stops; a 2-block step has no edge sneak); motor walking suites pass (move, gait_course,
+  gait_holes, ledge_drops, hazard_coverage, safety_rules, scenarios).
+
+## 2026-10-09 01:40 [safety-cuts] Crafting never fails on an unrelated UNKNOWN slot: crafted when the inputs are readable, verified by the result
+- **Evidence:** overnight F1/F2 (24+ crafts failed while one slot read UNKNOWN: granite, a worn pickaxe). The motor
+  craft already sets an unreadable slot aside (DEBT P0-1, 10-07 11:40). Two fail-closed paths were left: (1)
+  `overworld.craft_kit` read the whole inventory first with `read_full_inventory`, which fails on any unreadable
+  slot, so the skill stopped before planning; (2) after the click the craft counted the result with `count_known`,
+  which raised `motor.screen_unreadable` when a slot turned unreadable (the result's own icon: bed, chest and shield
+  have no template and always read UNKNOWN, DEBT; a hover highlight), so a craft that happened was reported failed.
+- **Decision:** `read_full_inventory(partial_ok=True)` returns the readable slots' counts as lower bounds
+  (`complete: False`, the slot ids); `craft_kit` plans on them (`read_inventory(run, partial_ok=True)`). The craft
+  re-reads after the click, sets aside a slot that turned unreadable, and is verified by the result: the readable count
+  rose by n, or (with a slot turned unreadable) every recipe input fell by what n results take. The craft still goes
+  ahead only when its inputs are confirmed in readable slots (inputs hidden in an unknown slot fail by name, unchanged).
+  Chest transfers and the survival / nether skills' strict reads are unchanged (DEBT).
+- **Tests:** `tests/motor/test_safety_cuts_craft.py`, `tests/skills_overworld/test_safety_cuts_kit_unknown.py` (fail on
+  main); unreadable_slots, items_gui, kit_from_scratch, overworld_scenarios pass.
+
+## 2026-10-09 01:47 [safety-cuts] Advisory control: no advisory ever stops a running call (item 2, follow-up)
+- **Evidence (coordinator, live 005111, direct2 pure):** "the wait skill was cut off by the stall detector after 8.5 s;
+  about 50 s of smelting remain" and "the mine was interrupted by the advisory": 8 actions came back YIELDED
+  (advisory), from `stuck:L1 STEP_STALLED` and other warn advisories through `AdvisoryBus.on_urgent`.
+- **Decision:** `AdvisoryConfig.yield_severity` gains `never` and defaults to it: under advisory control a stall, loop,
+  stuck-layer, watchdog or any other advisory is posted and shown at the next decision, never interrupting the running
+  call. Hand-backs left: the movement / count time slices (`advisory.slice_s`) and a skill's own guards; the alarm's
+  stop-and-think pause (a real-time hazard alarm still freezes and stops the action) is unchanged. The prompt's
+  ADVISORY CONTROL section says so. `warn` restores the old behaviour.
+- **Tests:** `tests/commander/test_safety_cuts_stall.py::test_advisory_stall_loop_and_no_option_are_advisories_not_supervisor_interrupts`
+  (warn and critical advisories, no interrupt, 0 yields; fails on main); the bus test pins `yield_severity: warn`.

@@ -11,7 +11,10 @@ Each :meth:`Supervisor.tick` runs, in order:
    the exit gate so a block reflects this tick's state. A forced skill that no registered
    skill can run is never queued (and never preempts); an action dropped because it could
    not run is held off for ``loop_cooldown_s`` before the invariant may queue it again;
-4. the milestone clock: exit gates (phase changes, stage epoch) and deadlines (fallbacks);
+4. the milestone clock: exit gates (phase changes, stage epoch) and deadlines (fallbacks). A
+   fallback skill is queued only when its needs hold (``ClockConfig.fallback_needs``: the
+   staircase needs a pickaxe); otherwise it is reported as ``supervisor.deadline_not_forced``;
+   the early-game deadlines are held in the clock until a stone pickaxe is verified;
 5. the anti-stall levels and the position loop check;
 6. the IGT cap and completion.
 
@@ -46,10 +49,11 @@ from .config import SupervisorConfig
 from .context import ExitGateChecker, SupervisorContext
 from .deaths import DeathDecision, DeathHandler
 from .directives import DirectiveGate
-from .events import ExecutiveError, TerminalReached
+from .events import DeadlineNotForced, ExecutiveError, TerminalReached
 from .invariants import InvariantMonitor, InvariantVerdict
 from .milestones import MilestoneCrediter
 from .predicates import register_supervisor_predicates
+from .readings import count_matching
 from .stall import AntiStall, LoopDetector, LoopVerdict, StallVerdict
 
 __all__ = ["PhaseSink", "Supervisor", "SupervisorReport"]
@@ -282,10 +286,29 @@ class Supervisor:
         self._replan(reason, source, SupervisorReport())
 
     # -- fallbacks -> actions ------------------------------------------------------------------------------------------
-    def _carry_out(self, req: FallbackRequest, source: ActionSource, report: SupervisorReport, *, phase_bound: bool = True) -> None:
+    def fallback_unmet(self, skill: str, view: WorldView | None) -> str | None:
+        """Why a deadline / stall fallback skill cannot run now (``ClockConfig.fallback_needs``), or None.
+
+        Such a fallback is reported (``supervisor.deadline_not_forced``), never queued: forcing it only
+        fails (``overworld.staircase_down`` with no pickaxe ended ``overworld.no_tool`` 25 times in 24 S1
+        attempts) and cuts the model's own plan. An unknown inventory does not prove the need."""
+        needs = self.config.clock.fallback_needs.get(skill)
+        if not needs:
+            return None
+        n = None if view is None else count_matching(view, needs)
+        if n:
+            return None
+        what = ", ".join(i.removeprefix("minecraft:") for i in needs)
+        return f"{skill} needs one of {what}; " + ("the verified inventory has none" if n == 0 else "the inventory is not verified")
+
+    def _carry_out(self, req: FallbackRequest, source: ActionSource, report: SupervisorReport, *, phase_bound: bool = True, view: WorldView | None = None) -> None:
         fb = req.fallback
         report.fallbacks.append(req)
         if fb.kind is FallbackKind.SKILL:
+            unmet = self.fallback_unmet(fb.target, view) if source in (ActionSource.FALLBACK, ActionSource.STALL) else None
+            if unmet is not None:
+                self.bus.publish(DeadlineNotForced(stamp=view.stamp if view is not None else None, deadline_id=req.deadline_id, fallback_id=fb.id, reason="infeasible", skill=fb.target, detail=unmet[:300]))
+                return
             a = self.actions.push(
                 ForcedAction(
                     source=source,
@@ -387,7 +410,7 @@ class Supervisor:
         if cr.phase_changes:
             view = view.evolve(phase=self.ctx.phase.value, stage_epoch=self.ctx.stage_epoch)
         for req in cr.fallbacks:
-            self._carry_out(req, ActionSource.FALLBACK, report)
+            self._carry_out(req, ActionSource.FALLBACK, report, view=view)
         return view
 
     def _step_stall(self, view: WorldView, report: SupervisorReport) -> None:
@@ -400,7 +423,7 @@ class Supervisor:
             why = f"stall level {verdict.level}: no ledger progress for {verdict.seconds_without_progress:.0f} s in {verdict.phase}"
             if verdict.level >= 2 and verdict.fallback_id is not None:
                 req = self.clock.trigger_fallback(verdict.fallback_id, source="stall", reason=why, tick=tick, view=view)
-                self._carry_out(req, ActionSource.STALL, report)
+                self._carry_out(req, ActionSource.STALL, report, view=view)
             else:
                 self._replan(why, "stall", report)
             if verdict.terminal:

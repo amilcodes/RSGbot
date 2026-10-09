@@ -39,11 +39,14 @@ ENDER_EYE = "minecraft:ender_eye"
 THROWABLES = frozenset({ENDER_PEARL, ENDER_EYE, "minecraft:snowball", "minecraft:egg", "minecraft:splash_potion"})
 
 
-def refuse_item(item: str, snap: Snapshot | None = None) -> None:
-    """Swords are never held. With ``snap``, a pearl is refused unless the dimension is known
-    and not the End (fail closed: an unreadable F3 dimension refuses the throw)."""
+def refuse_item(item: str, snap: Snapshot | None = None, mc: MotorContext | None = None) -> None:
+    """Swords are never held (with ``mc``: a soft refusal, a warning under ``MotorConfig.safety`` minimal). With
+    ``snap``, a pearl is refused unless the dimension is known and not the End (fail closed: an unreadable F3
+    dimension refuses the throw; a hard stop at every safety level)."""
     if is_sword(item):
-        raise fail("motor.refused_sword", "gate.weapon.no_sword")
+        if mc is None:
+            raise fail("motor.refused_sword", "gate.weapon.no_sword")
+        mc.soft_refusal("motor.refused_sword", "gate.weapon.no_sword")
     if item == ENDER_PEARL and snap is not None and (snap.dimension is None or snap.dimension is Dimension.END):
         where = "the End" if snap.dimension is Dimension.END else "an unknown dimension"
         raise fail("motor.refused_pearl_in_end", f"pearl in {where} (gate.end.never_pearl_over_void)")
@@ -63,7 +66,7 @@ def _held_or_fail(s: Snapshot) -> str | None:
 
 async def select(mc: MotorContext, item: str, *, variant: str | None = None, any_variant: bool = False, prefer_slot: int | None = None) -> MotorResult:
     """Hold ``item`` in the main hand; verified by the HUD selected slot and its stack."""
-    refuse_item(item)
+    refuse_item(item, mc=mc)
     s = await mc.snap(HUD)
     if s.hotbar is None or s.selected_slot is None:
         raise fail("motor.hud_unreadable", "hotbar not readable")
@@ -136,7 +139,7 @@ async def use(
     s = await mc.snap(HUD, F3)
     held = _held_or_fail(s)
     if held is not None:
-        refuse_item(held, s)
+        refuse_item(held, s, mc)
         if held == ENDER_PEARL:
             raise fail("motor.refused_pearl", "pearls are thrown by motor.throw (tagged pearl_throw), never by a generic use")
         if is_bed(held) and not (allow_bed and s.dimension is Dimension.OVERWORLD):
@@ -148,8 +151,9 @@ async def use(
         if mc.facts.is_flammable(held) and not allow_flammable_near_lava:
             s = await mc.snap(HUD, F3, HAZARDS)
             if s.position is None:
-                raise fail("motor.hazards_unreadable", f"cannot rule out lava near a flammable {held} (position unknown)")
-            s = await check_flammable_place(mc, s, held)
+                mc.soft_refusal("motor.hazards_unreadable", f"cannot rule out lava near a flammable {held} (position unknown)")
+            else:
+                s = await check_flammable_place(mc, s, held)
             if s.hud is None:
                 s = await mc.snap(HUD, F3)
     guard_use_target(mc, s, allow_bed=allow_bed, allow_guarded=allow_guarded)
@@ -176,7 +180,7 @@ async def throw(mc: MotorContext, item: str | None = None) -> MotorResult:
     held = _held_or_fail(s)
     if held is None:
         raise fail("motor.item_missing", "nothing in hand to throw")
-    refuse_item(held, s)
+    refuse_item(held, s, mc)
     if held not in THROWABLES:
         raise fail("motor.throw_failed", f"{held} is not throwable")
     before = s.hotbar_count(held)
