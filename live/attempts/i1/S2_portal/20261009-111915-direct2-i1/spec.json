@@ -1,0 +1,88 @@
+{
+ "id": "S2_portal",
+ "title": "S2: cast and light a nether portal at a surface lava pool, then enter it",
+ "setup": {
+  "scenario": "portal.lava_pool_cast",
+  "variant": 3,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 6.0,
+  "residue_anchor": "pool",
+  "residue_blocks": [
+   "minecraft:nether_portal",
+   "minecraft:fire",
+   "minecraft:obsidian"
+  ],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "portal",
+ "declared_kit": "scenario",
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "portal.lava_found",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.frame_cast",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.entered_nether",
+    "priority": 6
+   },
+   {
+    "kind": "skill",
+    "target": "portal.prepare_pool",
+    "priority": 3
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Segment goal: a lava pool is about 6 blocks ahead. Bucket-cast the portal frame, light it with flint and steel, then step into the portal."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dimension",
+    "items": [],
+    "count": 1,
+    "dimension": "minecraft:the_nether",
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 600.0,
+ "wall_budget_s": 3720.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Kit portal_cast (bucket, water bucket, dirt, pickaxe, flint and steel, cobble, bed, chest, food, shield). No registered skill walks into a lit overworld portal (milestone portal.entered_nether has no skill)."
+}
