@@ -20,6 +20,7 @@ faces); ore seen only above it ends the gather with ``overworld.iron_above_range
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -194,13 +195,56 @@ async def ensure_station(run: FieldRun, block: str, placed: list[tuple[BlockPos,
     raise SkillFailure("overworld.no_station", f"could not place a {block} ({last})", partial=bool(run.evidence))
 
 
-def plan_counts(counts: dict[str, int], placed: list[tuple[BlockPos, str]]) -> dict[str, int]:
+def station_near(cell: BlockPos, feet: Vec3, walk_b: float, walk_dy: int) -> bool:
+    """A remembered station is a short walk back from ``feet``: within ``walk_b`` blocks horizontally and ``walk_dy``
+    blocks up or down (``OverworldConfig.station_walk_back_b`` / ``station_walk_back_dy``)."""
+    here = feet_block(feet)
+    return abs(cell.y - here.y) <= walk_dy and math.hypot(cell.x + 0.5 - feet.x, cell.z + 0.5 - feet.z) <= walk_b
+
+
+def near_stations(run: FieldRun, feet: Vec3) -> Callable[[BlockPos], bool]:
+    """:func:`station_near` with the run's overworld config, for :func:`plan_counts`."""
+    walk_b, walk_dy = run.ocfg.station_walk_back_b, run.ocfg.station_walk_back_dy
+    return lambda cell: station_near(cell, feet, walk_b, walk_dy)
+
+
+def plan_counts(counts: dict[str, int], placed: list[tuple[BlockPos, str]], near: Callable[[BlockPos], bool] | None = None) -> dict[str, int]:
     """Inventory counts for planning: a station this call placed (and can walk back to) counts as
-    held, so the plan does not craft a second one (sim 2026-10-06: a second crafting table)."""
+    held, so the plan does not craft a second one (sim 2026-10-06: a second crafting table).
+
+    ``near``: when given, only the stations it accepts count (a short walk back, :func:`near_stations`); a table left
+    at the surface above a staircase pit is not one (review 2026-10-08 [early-fixes])."""
     out = dict(counts)
-    for _, block in placed:
-        out[block] = max(out.get(block, 0), 1)
+    for cell, block in placed:
+        if near is None or near(cell):
+            out[block] = max(out.get(block, 0), 1)
     return out
+
+
+async def kit_plan_near(run: FieldRun, counts: dict[str, int], placed: list[tuple[BlockPos, str]], targets: dict[str, int] | None) -> Any:
+    """The kit plan, with a remembered station counted as held only when it is a short walk back, or when a new one
+    would cost more gathering than the plan that walks back to it (a new table from held logs or planks costs no
+    gathering; one from a log still to gather does, so the walk back stays: live S1 2026-10-06).
+
+    Review 2026-10-08 [early-fixes]: FIX-1's budget reserve leaves the table at the surface; from a staircase pit 12
+    blocks down the next craft counted it as held, planned no table, walked 52 s towards it and failed
+    ``overworld.no_station`` with 2 logs and 3 planks held."""
+    plan_all = kit_plan(run, plan_counts(counts, placed), targets)
+    if not placed:
+        return plan_all
+    _, feet = await run.feet()
+    near = near_stations(run, feet)
+    far = [(c, b) for c, b in placed if not near(c) and counts.get(b, 0) < 1]
+    if not far:
+        return plan_all
+    plan_near = kit_plan(run, plan_counts(counts, placed, near), targets)
+    if plan_near.unresolved or any(n > plan_all.raw_materials.get(k, 0) for k, n in plan_near.raw_materials.items()):
+        return plan_all
+    for c, b in far:
+        why = f"{b} at {c.x},{c.y},{c.z} is far: a new one from what is held"
+        if why not in run.notes:  # re-planned every pass
+            run.note(why)
+    return plan_near
 
 
 async def carry_stations(run: FieldRun, placed: list[tuple[BlockPos, str]]) -> None:
@@ -921,7 +965,7 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
     made: dict[str, int] = {}
     placed = station_memory(run)  # shared with earlier calls of this run (a fresh list without the runner's memory)
     for _pass in range(run.ocfg.craft_max_passes):
-        plan = kit_plan(run, plan_counts(counts, placed), targets)
+        plan = await kit_plan_near(run, counts, placed, targets)
         progressed = False
         run.trace(f"pass {_pass}: counts {counts}; plan {[(st.kind, st.item, st.count) for st in plan.steps]}")
         for step in plan.steps[: run.ocfg.craft_max_steps]:
@@ -984,7 +1028,12 @@ async def _craft_kit(run: FieldRun, p: CraftKitParams) -> Outcome:
     pick = run.ocfg.pick_up_stations if p.pick_up_stations is None else p.pick_up_stations
     if pick:
         reserve = int(round(run.ocfg.station_pickup_reserve_s * 20))
+        near = near_stations(run, (await run.feet())[1]) if placed else None
         for cell, block in list(placed):
+            if near is not None and not near(cell):
+                # a station an earlier call left far away stays remembered: no walk back for it after the kit is made
+                run.trace(f"{block} at {cell.x},{cell.y},{cell.z} is far: not picked up")
+                continue
             if _ticks_left(run, t0) < reserve:
                 # the kit is made: leaving the station beats a pick-up the budget cuts (core.timeout on a made kit)
                 run.note(f"{block} left at {cell.x},{cell.y},{cell.z} (budget)")

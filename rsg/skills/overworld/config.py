@@ -196,6 +196,14 @@ class OverworldConfig(BaseModel):
     and the count-verified pickup take about 4-5 s). The kit is already made then: a pick-up the budget cut turned a
     made kit into ``core.timeout`` (eval 2026-10-08: 42 of 56 timed-out crafts held the item). One left standing
     stays in the station memory and is used or carried by the next call."""
+    station_walk_back_b: float = Field(16.0, ge=0.0, le=64.0)
+    station_walk_back_dy: int = Field(2, ge=0, le=16)
+    """A remembered station (one an earlier call left standing) is a short walk back, and counts as held for planning,
+    only within ``station_walk_back_b`` blocks horizontally and ``station_walk_back_dy`` blocks up or down of the feet
+    (:func:`rsg.skills.overworld.kit.station_near`). A farther one (the surface table above a staircase pit) counts
+    only when a new one cannot be made from what is held (craft_kit), and never for the pickaxe wear floor's
+    replacement path (review 2026-10-08 [early-fixes]: a table FIX-1's budget reserve left at the surface made the
+    next craft walk 52 s and fail ``overworld.no_station`` with the logs and planks for a new one held)."""
 
     # -- early-game study: R4 the any-stance collect loop (commander.collect_loop; rsg/skills/overworld/collect.py) ---
     collect_reach_margin: float = Field(0.5, ge=0.0, le=1.5)
