@@ -1,0 +1,65 @@
+2026-10-08 22:28:52,358 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-08 22:28:53,873 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:28:54,189 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:28:54,536 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (ok)
+2026-10-08 22:29:19,580 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:29:38,804 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:30:29,867 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:30:42,188 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:30:58,331 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:30:58,338 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:31:20,148 INFO rsg.skills.overworld: overworld.gather: vision ring: 4 views in 524 ms (frozen), read in 119 ms
+2026-10-08 22:31:24,576 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=4.40s cli=3643ms api=4434ms turns=2 rounds=1 tools=0 in=4423 (cache_read=1284 cache_write=3137) out=437 images=4 (350457 B) cost=$0 api_equiv=$0.0187 key_source=none rate_limit=allowed
+2026-10-08 22:31:24,578 INFO rsg.vision: vision spot ok: Find tree trunks (log blocks) the player can walk to and chop. Nearest and most  -> tree_trunk@v0(1312,512) 0.85 ~4b; tree_trunk@v1(600,500) 0.60 ~6b; tree_trunk@v3(1119,578) 0.50 ~5b; tree_trunk@v3(1063,440) 0.50 ~8b; cliff_edge@v3(1245,667) 0.40 ~3b (rejected 0, 4404 ms)
+2026-10-08 22:31:24,759 INFO rsg.skills.overworld: overworld.gather: vision: 4 candidate(s) for ['minecraft:acacia_log', 'minecraft:birch_log', 'minecraft:dark_oak_log', 'minecraft:jungle_log', 'minecraft:oak_log', 'minecraft:spruce_log'] in 4 views (tree_trunk@v0(1312,512) 0.85 ~4b; tree_trunk@v1(600,500) 0.60 ~6b; tree_trunk@v3(1119,578) 0.50 ~5b; tree_trunk@v3(1063,440) 0.50 ~8b)
+2026-10-08 22:31:26,973 INFO rsg.skills.overworld: overworld.gather: vision target tree_trunk@v0(1312,512) 0.85 ~4b not verified (hit minecraft:tall_grass)
+2026-10-08 22:31:28,925 INFO rsg.skills.overworld: overworld.gather: vision target tree_trunk@v1(600,500) 0.60 ~6b not verified (hit minecraft:tall_grass)
+2026-10-08 22:31:30,608 INFO rsg.skills.overworld: overworld.gather: vision target tree_trunk@v3(1119,578) 0.50 ~5b not verified (hit minecraft:tall_grass)
+2026-10-08 22:31:32,495 INFO rsg.skills.overworld: overworld.gather: vision target tree_trunk@v3(1063,440) 0.50 ~8b not verified (hit minecraft:tall_grass)
+2026-10-08 22:31:36,512 INFO rsg.skills.overworld: overworld.gather: vision ring: 4 views in 555 ms (frozen), read in 97 ms
+2026-10-08 22:31:40,973 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=4.43s cli=3807ms api=4630ms turns=2 rounds=1 tools=0 in=4419 (cache_read=1284 cache_write=3133) out=486 images=4 (376509 B) cost=$0 api_equiv=$0.0191 key_source=none rate_limit=allowed
+2026-10-08 22:31:40,975 INFO rsg.vision: vision spot ok: Find tree trunks (log blocks) the player can walk to and chop. Nearest and most  -> tree_trunk/oak@v1(823,556) 0.90 ~3b; tree_trunk/oak@v0(854,507) 0.80 ~5b; tree_trunk/birch@v0(1345,623) 0.60 ~3b; tree_trunk/oak@v2(1279,445) 0.60 ~6b; cliff_edge@v3(890,612) 0.40 ~4b (rejected 0, 4434 ms)
+2026-10-08 22:31:41,121 INFO rsg.skills.overworld: overworld.gather: vision: 4 candidate(s) for ['minecraft:acacia_log', 'minecraft:birch_log', 'minecraft:dark_oak_log', 'minecraft:jungle_log', 'minecraft:oak_log', 'minecraft:spruce_log'] in 4 views (tree_trunk/oak@v1(823,556) 0.90 ~3b; tree_trunk/oak@v0(854,507) 0.80 ~5b; tree_trunk/birch@v0(1345,623) 0.60 ~3b; tree_trunk/oak@v2(1279,445) 0.60 ~6b)
+2026-10-08 22:31:42,397 INFO rsg.skills.overworld: overworld.gather: -1903,66,-3027: the lowest wanted cell of its column in reach, -1903,65,-3027, first
+2026-10-08 22:32:17,904 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:32:18,695 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:32:19,516 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:32:19,721 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:32:20,466 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:32:20,800 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:32:25,520 INFO rsg.skills.overworld: overworld.gather: stance -1903,64,-3025 for -1903,66,-3027: motor.blocked
+2026-10-08 22:32:51,175 INFO rsg.skills.overworld: overworld.gather: stance -1903,64,-3027 for -1903,67,-3027: motor.blocked
+2026-10-08 22:34:40,391 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:oak_log': 4}; plan [('craft', 'minecraft:oak_planks', 12), ('craft', 'minecraft:crafting_table', 1), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-08 22:34:49,558 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:oak_log': 1, 'minecraft:oak_planks': 12}; plan [('craft', 'minecraft:crafting_table', 1), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-08 22:34:52,625 INFO rsg.skills.overworld: overworld.craft_kit: pass 2: counts {'minecraft:oak_log': 1, 'minecraft:oak_planks': 8, 'minecraft:crafting_table': 1}; plan [('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-08 22:34:55,931 INFO rsg.skills.overworld: overworld.craft_kit: pass 3: counts {'minecraft:oak_log': 1, 'minecraft:oak_planks': 6, 'minecraft:stick': 4, 'minecraft:crafting_table': 1}; plan [('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-08 22:36:05,072 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:oak_log': 1, 'minecraft:oak_planks': 6, 'minecraft:stick': 4, 'minecraft:crafting_table': 1}; plan [('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-08 22:36:25,567 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:36:25,908 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:37:09,454 INFO rsg.skills.overworld: overworld.craft_kit: craft minecraft:wooden_pickaxe: overworld.no_station
+2026-10-08 22:38:21,153 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:38:26,545 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:38:27,731 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:38:29,911 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:38:32,693 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:38:33,007 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:42:18,817 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-08 22:42:23,185 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-08 22:42:37,040 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:oak_log': 1, 'minecraft:oak_planks': 6, 'minecraft:stick': 4, 'minecraft:crafting_table': 1}; plan [('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-08 22:44:17,932 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:oak_log': 1, 'minecraft:oak_planks': 6, 'minecraft:stick': 4, 'minecraft:crafting_table': 1}; plan [('gather', 'minecraft:flint', 1), ('gather', 'minecraft:oak_log', 4), ('craft', 'minecraft:oak_planks', 16), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1), ('gather', 'minecraft:cobblestone', 78), ('craft', 'minecraft:furnace', 1), ('craft', 'minecraft:stone_pickaxe', 1), ('gather', 'minecraft:iron_ore', 8), ('gather', 'minecraft:coal', 1), ('smelt', 'minecraft:iron_ingot', 8), ('craft', 'minecraft:bucket', 1), ('craft', 'minecraft:flint_and_steel', 1), ('craft', 'minecraft:iron_pickaxe', 1), ('craft', 'minecraft:oak_boat', 1), ('craft', 'minecraft:shield', 1), ('craft', 'minecraft:stone_axe', 1), ('gather', 'minecraft:white_wool', 3), ('craft', 'minecraft:white_bed', 1)]
+2026-10-08 22:44:19,091 INFO rsg.skills.overworld: overworld.craft_kit: vision ring: 4 views in 621 ms (frozen), read in 274 ms
+2026-10-08 22:44:22,507 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=3.39s cli=2787ms api=3763ms turns=2 rounds=1 tools=0 in=4357 (cache_read=1281 cache_write=3074) out=262 images=4 (351123 B) cost=$0 api_equiv=$0.0166 key_source=none rate_limit=allowed
+2026-10-08 22:44:22,508 INFO rsg.vision: vision spot ok: Find gravel blocks the player can reach. Also mark up to two waypoints toward wh -> waypoint@v2(890,512) 0.45 ~12b; waypoint@v3(934,500) 0.40 ~10b (rejected 0, 3392 ms)
+2026-10-08 22:44:22,629 INFO rsg.skills.overworld: overworld.craft_kit: vision: 0 candidate(s) for ['minecraft:gravel'] in 4 views (waypoint@v2(890,512) 0.45 ~12b; waypoint@v3(934,500) 0.40 ~10b)
+2026-10-08 22:44:22,782 INFO rsg.skills.overworld: overworld.craft_kit: vision: no ['minecraft:gravel'] anywhere in view; the scripted sweep is skipped
+2026-10-08 22:44:22,973 INFO rsg.skills.overworld: overworld.craft_kit: vision: exploring toward yaw 40 (southwest)
+2026-10-08 22:44:36,257 INFO rsg.skills.overworld: overworld.craft_kit: explore leg 1: walked toward the spotter's heading 40
+2026-10-08 22:44:37,137 INFO rsg.skills.overworld: overworld.craft_kit: vision ring: 4 views in 603 ms (frozen), read in 107 ms
+2026-10-08 22:44:40,522 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=3.36s cli=2728ms api=3539ms turns=2 rounds=1 tools=0 in=4356 (cache_read=1281 cache_write=3073) out=254 images=4 (331851 B) cost=$0 api_equiv=$0.0165 key_source=none rate_limit=allowed
+2026-10-08 22:44:40,523 INFO rsg.vision: vision spot ok: Find gravel blocks the player can reach. Also mark up to two waypoints toward wh -> waypoint@v1(667,478) 0.40 ~10b (rejected 1, 3361 ms)
+2026-10-08 22:44:40,724 INFO rsg.skills.overworld: overworld.craft_kit: vision: 0 candidate(s) for ['minecraft:gravel'] in 4 views (waypoint@v1(667,478) 0.40 ~10b)
+2026-10-08 22:44:40,959 INFO rsg.skills.overworld: overworld.craft_kit: vision: no ['minecraft:gravel'] anywhere in view; the scripted sweep is skipped
+2026-10-08 22:44:41,115 INFO rsg.skills.overworld: overworld.craft_kit: vision: exploring toward yaw 99 (west)
+2026-10-08 22:44:50,794 INFO rsg.skills.overworld: overworld.craft_kit: explore leg 2: walked toward the spotter's heading 99
+2026-10-08 22:45:01,115 INFO rsg.skills.overworld: overworld.craft_kit: crosshair scan for ['minecraft:gravel'] from -1926.3,63.0,-3022.9: found [(-1933, 62, -3041)], canopies []
+2026-10-08 22:45:10,253 INFO rsg.skills.overworld: overworld.craft_kit: stance -1932,63,-3037 for -1933,62,-3041: motor.water_ahead
