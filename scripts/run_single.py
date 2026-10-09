@@ -24,6 +24,7 @@ def main() -> int:
     ap.add_argument("--instance", type=int, default=1)
     ap.add_argument("--n", type=int, default=4)
     ap.add_argument("--escalation", default="opus")
+    ap.add_argument("--igt-budget", type=float, default=None, help="game-time cap per attempt (s)")
     ap.add_argument("--wall-budget", type=float, default=None, help="real-time cap per attempt (s); game time is what counts")
     ap.add_argument("--variants", default="", help="comma list of scenario variants (default: the segment pool)")
     a = ap.parse_args()
@@ -35,7 +36,7 @@ def main() -> int:
     pool = par.variant_pool(a.segment, [int(v) for v in a.variants.split(",")] if a.variants else None)
     for k in range(a.n):
         slot = par.Slot(round=k, arm=a.arm, instance=a.instance, variant=pool[k % len(pool)])
-        argv = par.slot_argv(slot, a.segment, commander_config=ov, operator_log=lp.operator_log, results=lp.results)
+        argv = par.slot_argv(slot, a.segment, commander_config=ov, operator_log=lp.operator_log, results=lp.results, igt_budget=a.igt_budget)
         if a.wall_budget:
             argv += ["--wall-budget", str(a.wall_budget)]
         env = par.slot_env(inst, "practice_lean", par._fb_of(inst), base=os.environ)
