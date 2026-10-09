@@ -244,6 +244,35 @@ async def test_runner_executive_hands_motor_the_risk_policy_and_withholds_loopin
     assert any(r == ("overworld.look_around", "supervisor.loop_cooldown") for e in rig.events(__import__("rsg.supervisor", fromlist=["OptionsRestricted"]).OptionsRestricted) for r in map(tuple, e.removed))
 
 
+
+async def test_runner_executive_never_withholds_looping_calls_under_advisory_control():
+    """Advisory control: a loop cool-down is reported, never enforced by narrowing the options (the base Executive's
+    rule; the runner's override had dropped it: live FULL 2026-10-09 attempt 024230, tunnel REFUSED loop_cooldown)."""
+    from pydantic import BaseModel
+
+    from rsg.core.outcome import Outcome
+    from rsg.gates.options import StaticPhaseGuide
+    from rsg.runner.executive import RunnerExecutive
+    from rsg.supervisor import ExecutiveConfig, SupervisorConfig
+    from rsg.supervisor.testing import ScriptedSkill, build_executive, make_spec, sup_view
+
+    class P(BaseModel):
+        mode: str = "auto"
+
+    skill = ScriptedSkill(make_spec("overworld.look_around", params_model=P), lambda ctx: Outcome.failed(ctx.call, "core.verification_failed", "always fails"))
+    other = ScriptedSkill(make_spec("overworld.wander"))
+    cfg = SupervisorConfig(executive=ExecutiveConfig(idle_sleep_s=0.0, view_timeout_s=0.0, monitor_poll_s=0.005))
+    rig = build_executive(skill, other, guide=StaticPhaseGuide({"overworld_kit": ["overworld.look_around", "overworld.wander"]}, {}), config=cfg)
+    ex = rig.executive
+    ex.__class__ = RunnerExecutive
+    ex.advisory_control = True
+    for i in range(24):
+        rig.set_view(sup_view(20 * (i + 1), phase="overworld_kit"))
+        await ex.step()
+    from rsg.supervisor import OptionsRestricted
+
+    assert not any("supervisor.loop_cooldown" in map(str, (r[1] for r in e.removed)) for e in rig.events(OptionsRestricted))
+
 # --- the scripted planner ----------------------------------------------------------------------------------------------
 
 

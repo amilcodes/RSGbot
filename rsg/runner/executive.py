@@ -174,6 +174,11 @@ class RunnerExecutive(Executive):
 
     def _restrict(self, os_: OptionSet, forced: Sequence[ForcedAction], tick: int) -> OptionSet:
         """``Executive._restrict`` with loop cool-downs matched on validated params."""
+        if self.advisory_control:
+            # advisory control: exclusivity and loop cool-downs are reported, never enforced by narrowing (the base
+            # class's rule; this override had dropped it: live FULL 2026-10-09 attempt 024230 refused the model's
+            # tunnel with gate_blocked supervisor.loop_cooldown)
+            return os_
         exclusive = any(a.exclusive for a in forced)
         forced_names = {a.skill for a in forced}
         cooling = self.supervisor.loops.cooling(tick)
