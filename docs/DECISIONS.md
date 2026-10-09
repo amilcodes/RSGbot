@@ -1866,7 +1866,7 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Tests:** `tests/motor/test_safety_minimal.py` (both modes on the staircase that live stopped; lava still stops),
   `tests/commander/test_safety_minimal_wiring.py`.
 
-## 2026-10-09 01:18 [safety-cuts] Minimal safety: the listed motor refusals become warnings; the hard stops stay
+## 2026-10-09 01:17 [safety-cuts] Minimal safety: the listed motor refusals become warnings; the hard stops stay
 - **Decision:** under `MotorConfig.safety == "minimal"` (advisory-pure only) these go ahead as warnings (outcome detail,
   `motor.safety_warning`): `refused_underfoot` / `refused_overhead` (dig gates), `drop_ahead` (the walk warns once and
   goes on; a fall is still reported as `motor.fell`), forced sneaking near edges (`gate.edge.sneak_near_edge`: no
@@ -1894,7 +1894,7 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Tests:** `tests/supervisor/test_safety_cuts_retreat.py` (5, fail on main); `tests/arbiter/test_coded.py` urgent-rule
   test now has a zombie in view (its subject is the cool-down, which needs the back-away offered).
 
-## 2026-10-09 01:26 [safety-cuts] Sneak only near real lava or a real deep drop (gate.edge.sneak_near_edge)
+## 2026-10-09 01:25 [safety-cuts] Sneak only near real lava or a real deep drop (gate.edge.sneak_near_edge)
 - **Evidence:** gait reports of the S1 evidence: 4691 walking cycles against 1954 "sneak:lava_unverified", 1049
   latched, 451 "sneak:floor_unverified", 168 "sneak:edge_seen", 17 "sneak:lava_seen". The unverified-lava crouch is the
   live coverage (2-5 % of the frame verified, DECISIONS 01:12) saying "not seen", not lava.
@@ -1910,7 +1910,7 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   main; lava ahead still stops; a 2-block step has no edge sneak); motor walking suites pass (move, gait_course,
   gait_holes, ledge_drops, hazard_coverage, safety_rules, scenarios).
 
-## 2026-10-09 01:40 [safety-cuts] Crafting never fails on an unrelated UNKNOWN slot: crafted when the inputs are readable, verified by the result
+## 2026-10-09 01:32 [safety-cuts] Crafting never fails on an unrelated UNKNOWN slot: crafted when the inputs are readable, verified by the result
 - **Evidence:** overnight F1/F2 (24+ crafts failed while one slot read UNKNOWN: granite, a worn pickaxe). The motor
   craft already sets an unreadable slot aside (DEBT P0-1, 10-07 11:40). Two fail-closed paths were left: (1)
   `overworld.craft_kit` read the whole inventory first with `read_full_inventory`, which fails on any unreadable
@@ -1926,7 +1926,7 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Tests:** `tests/motor/test_safety_cuts_craft.py`, `tests/skills_overworld/test_safety_cuts_kit_unknown.py` (fail on
   main); unreadable_slots, items_gui, kit_from_scratch, overworld_scenarios pass.
 
-## 2026-10-09 01:47 [safety-cuts] Advisory control: no advisory ever stops a running call (item 2, follow-up)
+## 2026-10-09 01:34 [safety-cuts] Advisory control: no advisory ever stops a running call (item 2, follow-up)
 - **Evidence (coordinator, live 005111, direct2 pure):** "the wait skill was cut off by the stall detector after 8.5 s;
   about 50 s of smelting remain" and "the mine was interrupted by the advisory": 8 actions came back YIELDED
   (advisory), from `stuck:L1 STEP_STALLED` and other warn advisories through `AdvisoryBus.on_urgent`.
@@ -1937,3 +1937,15 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   ADVISORY CONTROL section says so. `warn` restores the old behaviour.
 - **Tests:** `tests/commander/test_safety_cuts_stall.py::test_advisory_stall_loop_and_no_option_are_advisories_not_supervisor_interrupts`
   (warn and critical advisories, no interrupt, 0 yields; fails on main); the bus test pins `yield_severity: warn`.
+
+## 2026-10-09 01:39 [safety-cuts] A step whose postconditions hold succeeds whatever its clock; realistic craft / place budgets
+- **Evidence:** live S1 Direct v2 / Commander: `overworld.craft_kit` timed out 11 times at its default budget (800 ticks
+  = the `craft` op's 40 s; 1200 in the Commander) after making the table, planks and sticks; `commander.place` 6 times
+  at 100 ticks (the `place` op's 5 s) while aiming. The Commander already verifies postconditions on any outcome;
+  Direct v1 / v2 called a timed-out step FAILED without looking at its result.
+- **Decision:** Direct's `on_outcome`: a skill step that failed `core.timeout` is verified like a success; when every
+  postcondition holds it is OK ("timed out, postconditions hold" line). Default op budgets: `craft` 40 -> 120 s (max 300),
+  `place` 5 -> 15 s (max 20 -> 30). The prompts' op tables change accordingly, so the study flags-off prompt goldens were
+  regenerated (only the three prompt hashes changed; the SimBody goldens are unchanged).
+- **Tests:** `tests/commander/test_safety_cuts_budgets.py` (fails on main); commander dsl / compile / direct / direct2 /
+  advisory / sim_e2e / packet_prompts / study_flags_off pass.
