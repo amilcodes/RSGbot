@@ -41,7 +41,7 @@ from rsg.skills.survival.builder import Builder
 
 from ..overworld.base import FieldRun, FieldSkill, field_spec
 from ..overworld.descend import cave_band
-from ..overworld.route import cell_box, route_around
+from ..overworld.route import cell_box, inside, route_around
 from ..overworld.vision import vision_find_lava
 from .events import FrameCellChecked, FramePlanned, LavaFound, PortalLit
 from .frame import FramePlan, candidate_sites, water_contact
@@ -258,18 +258,56 @@ class PreparePoolParams(BaseModel):
     instead of choosing a new site: stage or check the water beside the next uncast cell."""
 
 
+def _water(b: Builder, c: BlockPos) -> bool:
+    bid = b.cells.ids.get(c)
+    return bid is not None and "water" in bid
+
+
 async def _validate_site(run: FieldRun, b: Builder, plan: FramePlan) -> str | None:
-    """None when every probe agrees with the plan, else what failed."""
+    """None when every probe agrees with the plan, else what failed. Water in the frame plane, its access or the
+    trench rejects the site (live S2 055517: an earlier attempt's water stood in the floor where the frame went)."""
     for c in plan.must_be_solid():
         st = await b.probe(c)
         if st is not True:
-            return f"{c} is {'unknown' if st is None else 'not solid'}"
-    for c in plan.must_be_clear():
+            return f"{_triple(c)} is {'unknown' if st is None else ('water' if _water(b, c) else 'not solid')}"
+    for c in plan.must_be_clear() + plan.trench():
         st = await b.probe(c)
-        if st is True:
-            return f"{c} is blocked ({b.cells.states.get(c)})"
+        if st is True and c not in plan.trench():
+            return f"{_triple(c)} is blocked ({b.cells.ids.get(c)})"
         if c in b.lava:
-            return f"lava at {c}"
+            return f"lava at {_triple(c)}"
+        if _water(b, c):
+            return f"water at {_triple(c)}"
+    return None
+
+
+def _known_bad(b: Builder, plan: FramePlan) -> str | None:
+    """What the cells read so far (any earlier probe of this call) already rule out, without walking there."""
+    for c in plan.must_be_solid():
+        if b.solid(c) is False:
+            return f"{_triple(c)} is {'water' if _water(b, c) else 'open'} (read before)"
+    for c in plan.must_be_clear():
+        if b.solid(c) is True:
+            return f"{_triple(c)} is blocked (read before)"
+        if c in b.lava or _water(b, c):
+            return f"{'lava' if c in b.lava else 'water'} at {_triple(c)} (read before)"
+    return None
+
+
+async def _precheck_site(run: FieldRun, b: Builder, plan: FramePlan) -> str | None:
+    """Rule a site out from where the player stands before walking to it: the cells read so far, then the pillar
+    stand's floor and body cells read on F3 from here (an unreadable cell rules nothing out). The bank shape (live S2)
+    spent 78 s walking to sites inside the bank."""
+    bad = _known_bad(b, plan)
+    if bad is not None:
+        return bad
+    ps = plan.pillar_stand()
+    for c, want in ((ps.offset(0, -1, 0), True), (ps, False), (ps.offset(0, 1, 0), False)):
+        st = await b.probe(c)
+        if st is None:
+            continue
+        if st is not want or (not want and (c in b.lava or _water(b, c))):
+            return f"pillar stand {_triple(ps)}: {_triple(c)} is {'water' if _water(b, c) else 'lava' if c in b.lava else ('solid' if st else 'open')} (read from here)"
     return None
 
 
@@ -483,14 +521,31 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
     b = Builder(run, materials=run.pcfg.scaffold_blocks)
     plan: FramePlan | None = None
     why: list[str] = []
+    stuck: list[str] = []  # walks to a site that failed without the feet moving (the player, not the site, is the problem)
     for cand in cands:
         if cand.obsidian_needed != run.ff.frame_obsidian:
             raise SkillFailure("portal.no_site", "frame geometry disagrees with fact portal.frame")
+        bad = await _precheck_site(run, b, cand)
+        if bad is not None:
+            why.append(f"{_triple(cand.site.origin)}: {bad}")
+            continue
+        s, feet = await run.feet()
         try:
-            s, feet = await run.feet()
             ps = cand.pillar_stand()
+            if feet_block(feet).y < ps.y:
+                await b.climb_out(feet_block(feet), ps)  # a one-deep hole or pool: the walks below cannot jump out
+                s, feet = await run.feet()
             box = cell_box(pool.cells, run.risk.lava_avoid_margin_blocks + 0.2)
-            legs = route_around(feet, Vec3(ps.x + 0.5, float(ps.y), ps.z + 0.5), [box] if box is not None else [])
+            if box is not None and inside((feet.x, feet.z), box):
+                # right beside the pool (goto the lava, tol=3): step straight away from it out of its margin first; a
+                # walk along the pool is refused lava ahead every time (S2 bank sim: 16 sites, all motor.lava_ahead)
+                exits = [Vec3(box[0] - 0.3, feet.y, feet.z), Vec3(box[2] + 0.3, feet.y, feet.z), Vec3(feet.x, feet.y, box[1] - 0.3), Vec3(feet.x, feet.y, box[3] + 0.3)]
+                await walk_legs(run, [min(exits, key=lambda e: e.horizontal_distance(feet))])
+                s, feet = await run.feet()
+            # water read in the floor (an earlier attempt's pour left a one-deep pool there, live S2 055517) is walked
+            # around: a walk that steps in cannot jump back out
+            wet = [cell_box([c], 0.35) for c, i in b.cells.ids.items() if i is not None and "water" in i and c.y <= feet_block(feet).y - 1 and abs(c.x + 0.5 - feet.x) + abs(c.z + 0.5 - feet.z) <= 20.0]
+            legs = route_around(feet, Vec3(ps.x + 0.5, float(ps.y), ps.z + 0.5), [bx for bx in [box, *wet] if bx is not None])
             if len(legs) > 1:
                 await walk_legs(run, legs[:-1])
             await b.goto(ps)
@@ -498,6 +553,11 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
             if f.reason in DEADLY_OR_BLIND:
                 raise
             why.append(f"{_triple(cand.site.origin)}: {f.reason}")
+            _, here = await run.feet()
+            # only a walk that cannot move at all says the player is stuck (lava ahead says the route, not the player)
+            stuck = stuck + [f.reason] if here.distance(feet) < 0.5 and f.reason in ("motor.blocked", "motor.no_progress") else []
+            if len(stuck) >= 3:
+                raise SkillFailure("portal.no_site", f"stuck at {here.x:.1f},{here.y:.1f},{here.z:.1f}: the walk to {len(stuck)} sites in a row did not move ({stuck[-1]}); get out (move keys=forward,jump toward open floor) and build_portal again", partial=bool(run.evidence))
             continue
         bad = await _validate_site(run, b, cand)
         if bad is None:
