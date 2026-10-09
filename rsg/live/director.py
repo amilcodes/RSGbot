@@ -823,7 +823,14 @@ class SegmentDirector:
                 continue
             res = await agent.body.actuator.press_chord(Chord.F3)
             self._oplog("F3 overlay was closed; pressed F3", f"{res.ok} {res.reason}")
-            await asyncio.sleep(0.3)
+            # F3 toggles: never press again before a frame drawn after this press could show it. Mod frames
+            # lag ~0.4 s at 30 fps, and a press reported as pixel.focus_lost can still land (live 2026-10-08:
+            # two presses 0.3 s apart opened and closed the overlay on both instances).
+            for _ in range(8):
+                await asyncio.sleep(0.25)
+                f3 = (await agent.body.observe()).get(ObsChannel.F3).value_or_none()
+                if f3 is not None and (getattr(f3, "xyz", None) is not None or getattr(f3, "dimension", None) is not None):
+                    return
         obs = await agent.body.observe()
         f3 = obs.get(ObsChannel.F3).value_or_none()
         if f3 is None:
