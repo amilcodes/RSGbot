@@ -1865,3 +1865,16 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   stops as `motor.lava_exposed`). The other listed refusals follow in the next commit.
 - **Tests:** `tests/motor/test_safety_minimal.py` (both modes on the staircase that live stopped; lava still stops),
   `tests/commander/test_safety_minimal_wiring.py`.
+
+## 2026-10-09 01:18 [safety-cuts] Minimal safety: the listed motor refusals become warnings; the hard stops stay
+- **Decision:** under `MotorConfig.safety == "minimal"` (advisory-pure only) these go ahead as warnings (outcome detail,
+  `motor.safety_warning`): `refused_underfoot` / `refused_overhead` (dig gates), `drop_ahead` (the walk warns once and
+  goes on; a fall is still reported as `motor.fell`), forced sneaking near edges (`gate.edge.sneak_near_edge`: no
+  forced crouch; the final-approach and caller sneaks stay), `refused_flammable_near_lava`, every remaining
+  `hazards_unreadable` (flammable place / use, bridging), `refused_enderman_look` (no forced look-down),
+  `refused_guarded_block` (break, use, open) and `refused_sword` (place, select, craft). Hard at every level:
+  lava / void ahead, lava exposed by a break, open bridging next to visible lava, pumpkin, bed outside the Overworld,
+  respawn anchor, pearls in the End (and generic-use pearls), the lava-bucket rule.
+- **Tests:** `tests/motor/test_safety_minimal.py` (each refusal in both modes, the hard stops in minimal); the
+  standard-mode motor suites that pin each refusal pass unchanged (blocks, items_gui, aim, ledge_drops,
+  safety_rules, move, reflex_safety, policy_shield, hazard_coverage, gait_course, fail_closed).

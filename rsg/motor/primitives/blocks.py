@@ -130,7 +130,7 @@ def guard_use_target(mc: MotorContext, snap: Snapshot, *, allow_bed: bool = Fals
             raise fail("motor.refused_bed_dimension", f"{bid} at {tb} is targeted in {where} (gate.bed.outside_overworld)")
         raise fail("motor.refused_respawn_anchor", f"{bid} at {tb} is targeted in {where}")
     if mc.facts.is_guarded_container(bid) and dim is not Dimension.OVERWORLD and dim is not Dimension.END and not allow_guarded:
-        raise fail("motor.refused_guarded_block", f"using {bid} at {tb} angers piglins (gate.piglin.no_container_or_gold_near)")
+        mc.soft_refusal("motor.refused_guarded_block", f"using {bid} at {tb} angers piglins (gate.piglin.no_container_or_gold_near)")
 
 
 def _require_feet(snap: Snapshot) -> Vec3:
@@ -144,9 +144,9 @@ def refuse_unsafe_break(mc: MotorContext, feet: Vec3, target: BlockPos) -> None:
     """Raise unless breaking ``target`` keeps the hard-safety rule (not underfoot, not overhead)."""
     w, h = mc.facts.player_width, mc.facts.player_height
     if target in underfoot_cells(feet, w):
-        raise fail("motor.refused_underfoot", f"{target} carries the player (gate.dig.never_underfoot_or_overhead)")
-    if target in overhead_cells(feet, w, h):
-        raise fail("motor.refused_overhead", f"{target} is above the head (gate.dig.never_underfoot_or_overhead)")
+        mc.soft_refusal("motor.refused_underfoot", f"{target} carries the player (gate.dig.never_underfoot_or_overhead)")
+    elif target in overhead_cells(feet, w, h):
+        mc.soft_refusal("motor.refused_overhead", f"{target} is above the head (gate.dig.never_underfoot_or_overhead)")
 
 
 async def aim_at_block(mc: MotorContext, block: BlockPos, *, want_face: Face | None = None, faces: list[Face] | None = None, stepping: bool | None = None, accept_current: bool = False) -> tuple[Snapshot, Face]:
@@ -321,7 +321,7 @@ async def break_target(
             raise fail("motor.unbreakable", f"{bid} at {target}", data={"block_id": bid})
         dim = s.dimension
         if mc.facts.is_piglin_guarded(bid) and dim is not Dimension.OVERWORLD and dim is not Dimension.END and not allow_guarded:
-            raise fail("motor.refused_guarded_block", f"{bid} angers piglins (gate.piglin.no_container_or_gold_near)")
+            mc.soft_refusal("motor.refused_guarded_block", f"{bid} angers piglins (gate.piglin.no_container_or_gold_near)")
         changed = False
         async with mc.holding(mc.keys.model_copy(update={"attack": True})):
             while held < limit:
@@ -420,13 +420,13 @@ def refuse_flammable_near_lava(mc: MotorContext, snap: Snapshot, item: str, *, s
     feet = _require_feet(snap)
     chk = lava_check(mc, snap, feet, mc.facts.block_reach)
     if chk.lava:
-        raise fail("motor.refused_flammable_near_lava", f"{item} near visible lava (gate.portal.scaffold_not_wood)", data={"lava": [(p.x, p.y, p.z) for p in chk.lava]})
-    if chk.lava_unlocated:
-        raise fail("motor.refused_flammable_near_lava", f"{item}: lava seen at an unknown distance (gate.portal.scaffold_not_wood)", data={"lava_unlocated": True})
-    if not chk.readable:
-        raise fail("motor.hazards_unreadable", f"cannot rule out lava near a flammable {item} (gate.portal.scaffold_not_wood)")
-    if chk.unverified and strict:
-        raise fail(
+        mc.soft_refusal("motor.refused_flammable_near_lava", f"{item} near visible lava (gate.portal.scaffold_not_wood)", data={"lava": [(p.x, p.y, p.z) for p in chk.lava]})
+    elif chk.lava_unlocated:
+        mc.soft_refusal("motor.refused_flammable_near_lava", f"{item}: lava seen at an unknown distance (gate.portal.scaffold_not_wood)", data={"lava_unlocated": True})
+    elif not chk.readable:
+        mc.soft_refusal("motor.hazards_unreadable", f"cannot rule out lava near a flammable {item} (gate.portal.scaffold_not_wood)")
+    elif chk.unverified and strict:
+        mc.soft_refusal(
             "motor.hazards_unreadable",
             f"cannot rule out lava near a flammable {item}: {len(chk.unverified)} columns within reach not seen (gate.portal.scaffold_not_wood)",
             data={"unverified": chk.unverified[:16]},
@@ -447,7 +447,7 @@ async def check_flammable_place(mc: MotorContext, snap: Snapshot, item: str, *, 
 def refuse_unsafe_place(mc: MotorContext, snap: Snapshot, item: str, *, allow_bed: bool, allow_flammable_near_lava: bool, allow_lava: bool = False) -> None:
     """Hard-safety refusals for placing ``item`` (fail closed on unknown dimension or hazards)."""
     if is_sword(item):
-        raise fail("motor.refused_sword", "gate.weapon.no_sword")
+        mc.soft_refusal("motor.refused_sword", "gate.weapon.no_sword")
     if item == LAVA_BUCKET and not allow_lava:
         raise fail("motor.refused_lava_bucket", "lava is emptied only by the portal skill (gate.portal.water_before_lava)")
     if is_bed(item) and not allow_bed and snap.dimension is not Dimension.OVERWORLD:

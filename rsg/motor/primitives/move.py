@@ -451,6 +451,7 @@ async def walk_to(
                 latch.force_off()
 
     reported = False
+    edge_warned: set[str] = set()  # minimal safety: forced-sneak reasons already reported this walk
 
     def done(ok: bool = False, reason: str = "", **extra: Any) -> dict[str, Any]:
         """The result data (gait counts and metrics); publishes the walk's GaitReport once."""
@@ -502,9 +503,13 @@ async def walk_to(
                 await stop()
                 raise fail("motor.void_ahead", "void edge ahead", partial=progressed, data=done(False, "motor.void_ahead"))
             if hz.drop_ahead is not None and not allow_drop:
-                await stop()
                 d = hz.drop_ahead
-                raise fail("motor.drop_ahead", f"drop of {d.depth_blocks} blocks ahead", partial=progressed, data={"depth": d.depth_blocks, **done(False, "motor.drop_ahead")})
+                if mc.minimal:  # MotorConfig.safety minimal: warned once, the walk goes on (the model chose the target)
+                    mc.soft_refusal("motor.drop_ahead", f"drop of {d.depth_blocks} blocks ahead; walking on")
+                    allow_drop = True
+                else:
+                    await stop()
+                    raise fail("motor.drop_ahead", f"drop of {d.depth_blocks} blocks ahead", partial=progressed, data={"depth": d.depth_blocks, **done(False, "motor.drop_ahead")})
             swim = _swimming(mc, s)
             if hz.water_ahead is not None and not allow_water and not swim:
                 await stop()
@@ -519,8 +524,12 @@ async def walk_to(
                     await stop()
                     raise fail("motor.water_ahead", f"water at {sup.column} ahead", partial=progressed, data={"column": sup.column, **done(False, "motor.water_ahead")})
                 if sup.blocker == "drop" and not allow_drop and sup.distance <= stop_d + 1.0:
-                    await stop()
-                    raise fail("motor.drop_ahead", f"floor deeper than {drop_limit} blocks at {sup.column} ahead", partial=progressed, data={"column": sup.column, **done(False, "motor.drop_ahead")})
+                    if mc.minimal:  # MotorConfig.safety minimal: warned once, the walk goes on
+                        mc.soft_refusal("motor.drop_ahead", f"floor deeper than {drop_limit} blocks at {sup.column} ahead; walking on")
+                        allow_drop = True
+                    else:
+                        await stop()
+                        raise fail("motor.drop_ahead", f"floor deeper than {drop_limit} blocks at {sup.column} ahead", partial=progressed, data={"column": sup.column, **done(False, "motor.drop_ahead")})
                 if (sup.blocker == "unverified" or force_glance) and (pitch is not None or end_or_unknown(s)):
                     force_glance = False  # the camera is pinned (caller pitch, the End): no probe aim, sneak over it
                     floor_unverified = sup.blocker == "unverified"
@@ -609,6 +618,13 @@ async def walk_to(
                 # sneaking keeps the player on the edge of a confirmed step down (sim gait course
                 # 2026-10-06: a sneak latched for an unverified lava column left the walk stuck on a
                 # plateau edge until motor.blocked): step down unsneaked, the floor below is confirmed
+                reason = None
+                latch.force_off()
+            if mc.minimal and sneak is None and reason is not None and reason != "sneak:final_approach":
+                # MotorConfig.safety minimal: no forced crouch (gate.edge.sneak_near_edge); reported once per reason
+                if reason not in edge_warned:
+                    edge_warned.add(reason)
+                    mc.soft_refusal("gate.edge.sneak_near_edge", f"{reason} not forced; walking upright")
                 reason = None
                 latch.force_off()
             sneaking = bool(sneak) if sneak is not None else latch.update(reason, now)
@@ -1308,7 +1324,8 @@ async def _bridge_lava_check(mc: MotorContext, s: Snapshot, pos: Vec3 | None, *,
     if pos is None:
         if s.hazards_known:
             return s  # a whole-range reading with no lava to place: nothing to check against
-        raise fail("motor.hazards_unreadable", "lava next to the bridge cannot be ruled out (position unknown)")
+        mc.soft_refusal("motor.hazards_unreadable", "lava next to the bridge cannot be ruled out (position unknown)")
+        return s
     margin = mc.risk.lava_avoid_margin_blocks
     chk = lava_check(mc, s, pos, margin)
     if chk.readable and not chk.complete and chk.unverified and not chk.lava and not chk.lava_unlocated:
@@ -1317,7 +1334,7 @@ async def _bridge_lava_check(mc: MotorContext, s: Snapshot, pos: Vec3 | None, *,
     if chk.lava or chk.lava_unlocated:
         raise fail("motor.refused_over_lava", f"lava within the margin (gate.nether.walled_crossings): {chk.describe()}")
     if not chk.readable or chk.unverified:
-        raise fail("motor.hazards_unreadable", f"lava next to the bridge cannot be ruled out: {chk.describe()}")
+        mc.soft_refusal("motor.hazards_unreadable", f"lava next to the bridge cannot be ruled out: {chk.describe()}")
     return s
 
 

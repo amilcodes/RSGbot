@@ -351,7 +351,7 @@ async def open_block(mc: MotorContext, block: BlockPos, expect: Iterable[ScreenT
     s, _ = await aim_at_block(mc, block)
     bid = s.targeted_block_id
     if mc.facts.is_piglin_guarded(bid) and s.dimension is not Dimension.OVERWORLD and s.dimension is not Dimension.END and not allow_guarded:
-        raise fail("motor.refused_guarded_block", f"opening {bid} angers piglins (gate.piglin.no_container_or_gold_near)")
+        mc.soft_refusal("motor.refused_guarded_block", f"opening {bid} angers piglins (gate.piglin.no_container_or_gold_near)")
     guard_use_target(mc, s, allow_guarded=allow_guarded)  # a bed or respawn anchor in the wrong dimension explodes
     await mc.ensure_running()
     async with mc.holding(mc.keys.model_copy(update={"sneak": False})):
@@ -413,7 +413,7 @@ async def craft(mc: MotorContext, item: str, n: int = 1, *, use_recipe_book: boo
     in the result data and never counted).
     """
     if is_sword(item):
-        raise fail("motor.refused_sword", "gate.weapon.no_sword")
+        mc.soft_refusal("motor.refused_sword", "gate.weapon.no_sword")
     if n < 1:
         raise ValueError("n must be at least 1")
     recipe = mc.facts.recipe(item)
