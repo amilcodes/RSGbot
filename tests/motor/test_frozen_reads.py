@@ -408,3 +408,20 @@ async def test_trench_tunnel_frozen_digs_exactly_its_cells(rig):
     assert out["tick_freeze"][0] and frozen == walk | trench, sorted(frozen ^ (walk | trench))
     assert out["tick_freeze"][3] == out["menu"][3] == (0, 70, 5)
     assert frozen < set(out["menu"][2])  # the menu arm over-digs (DECISIONS 2026-10-09 [dig-speed])
+
+
+async def test_centring_never_turns_even_when_the_centre_is_behind(rig):
+    """Live 2026-10-09 (attempt 115245): a staircase faced east, west, east ... for minutes. The nudge turned to face
+    a cell centre behind the player and back again. It now presses back / strafe keys relative to the facing."""
+    from rsg.motor.primitives.move import center
+
+    w = flat_world(seed=3)
+    w.player.x, w.player.z = 0.85, 0.75  # same cell (0, 0), off-centre behind and to the side when facing west
+    w.player.yaw, w.player.pitch = 90.0, 30.0  # facing west (-x): the centre (0.5, 0.5) is behind-right
+    r = await rig(w, think_pause="tick_freeze")
+    mc = r.mc
+    async with mc.frozen_reads():
+        res = await center(mc)
+    assert res.ok, res
+    assert abs(((r.player.yaw - 90.0) + 180.0) % 360.0 - 180.0) < 1.0, r.player.yaw  # never turned
+    assert abs(r.player.x - 0.5) <= 0.3 and abs(r.player.z - 0.5) <= 0.3

@@ -1034,8 +1034,18 @@ async def _nudge_to_centre(mc: MotorContext, s: Snapshot, cell: BlockPos, goal: 
             return MotorResult.success([s.f3_evidence(f"centred in {cell.x},{cell.y},{cell.z} (nudged)")], data={"cell": (cell.x, cell.y, cell.z), "nudged": True})
         if s.facing is None:
             return None
-        s = await _face_heading(mc, s, yaw_to(pos, goal), _walk_pitch(mc, s, s.facing.pitch))  # the End: camera down while moving
-        await mc.move(KeyState(forward=True, sneak=True), max(1, min(6, int(round(d / v)))))
+        # never turn to centre: split the gap into the facing's forward and right axes and press those keys (a centre
+        # behind the player used to cost a 180-degree turn and the turn back; with a stale read the nudges flip-flopped:
+        # live 2026-10-09 attempt 115245, the staircase faced east, west, east ... for minutes)
+        th = math.radians(s.facing.yaw)
+        dx, dz = goal.x - pos.x, goal.z - pos.z
+        fwd = -math.sin(th) * dx + math.cos(th) * dz
+        rgt = -math.cos(th) * dx - math.sin(th) * dz
+        half = tol / 2.0
+        keys = KeyState(forward=fwd > half, back=fwd < -half, right=rgt > half, left=rgt < -half, sneak=True)
+        if not (keys.forward or keys.back or keys.left or keys.right):
+            return MotorResult.success([s.f3_evidence(f"centred in {cell.x},{cell.y},{cell.z} (nudged)")], data={"cell": (cell.x, cell.y, cell.z), "nudged": True})
+        await mc.move(keys, max(1, min(6, int(round(max(abs(fwd), abs(rgt)) / v)))))
         s = await mc.settle(4)
     pos = s.position
     if pos is not None and feet_block(pos) == cell and horizontal_distance(pos, goal) <= tol:
