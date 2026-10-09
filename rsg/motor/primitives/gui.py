@@ -290,18 +290,20 @@ def player_counts(screen: ScreenState, layout: ScreenLayout, *, include_extra: b
 # --- inventory read -------------------------------------------------------------------------------------------------
 
 
-async def read_full_inventory(mc: MotorContext, *, close: bool = True) -> MotorResult:
+async def read_full_inventory(mc: MotorContext, *, close: bool = True, partial_ok: bool = False) -> MotorResult:
     """Open the inventory, read every player slot, and hand the WorldModel a full read.
 
     While the screen is open the primitive waits for the next world view, so the WorldModel
     (the ledger's single writer) commits the read from its own perception tick. The result
     carries the counts and INVENTORY_READ evidence; unreadable slots make it fail (a partial
-    read cannot establish the inventory).
+    read cannot establish the inventory) unless ``partial_ok``: then it succeeds with the readable
+    slots' counts as lower bounds, ``complete: False`` and the unreadable slot ids (a caller that
+    only needs "at least" counts, like the kit planner, need not stop on an unrelated unknown slot).
     """
     s, scr, opened = await open_inventory(mc)
     state = {"closed": False}
     try:
-        return await _read_open_inventory(mc, s, scr, opened, close=close, state=state)
+        return await _read_open_inventory(mc, s, scr, opened, close=close, state=state, partial_ok=partial_ok)
     except BaseException:
         # A read we opened must not outlive itself (live C1, 2026-10-07): a commander.reread was
         # cancelled by a supervisor interrupt while this waited for the next view, the inventory stayed
@@ -315,7 +317,7 @@ async def read_full_inventory(mc: MotorContext, *, close: bool = True) -> MotorR
         raise
 
 
-async def _read_open_inventory(mc: MotorContext, s: Snapshot, scr: ScreenState, opened: bool, *, close: bool, state: dict[str, bool]) -> MotorResult:
+async def _read_open_inventory(mc: MotorContext, s: Snapshot, scr: ScreenState, opened: bool, *, close: bool, state: dict[str, bool], partial_ok: bool = False) -> MotorResult:
     if scr.screen is not ScreenType.INVENTORY:
         raise fail("motor.wrong_screen", f"{scr.screen.value} is open; close it first")
     lay = layout_for(mc, ScreenType.INVENTORY)
@@ -333,9 +335,10 @@ async def _read_open_inventory(mc: MotorContext, s: Snapshot, scr: ScreenState, 
     if close and opened:
         state["closed"] = True  # set first: a failed verify must not send a second close (Escape in game = pause menu)
         await close_screen(mc)
-    if unknown:
+    if unknown and not partial_ok:
         raise fail("motor.screen_unreadable", f"{len(unknown)} slots unreadable", data={"unknown_slots": unknown, "counts": counts})
-    return MotorResult.success([ev], data={"counts": counts, "worn": worn, "opened": opened})
+    extra = {"complete": False, "unknown_slots": unknown} if unknown else {"complete": True}
+    return MotorResult.success([ev], detail=f"{len(unknown)} slots unreadable; counts are lower bounds" if unknown else "", data={"counts": counts, "worn": worn, "opened": opened, **extra})
 
 
 # --- opening block screens --------------------------------------------------------------------------------------------
@@ -436,6 +439,7 @@ async def craft(mc: MotorContext, item: str, n: int = 1, *, use_recipe_book: boo
     before = count_in(scr, slots.ids(lay), item, any_variant=True)
     if before is None:  # pragma: no cover - readable_player_slots set every unknown player slot aside
         raise fail("motor.screen_unreadable", "player slots unreadable before crafting")
+    scr0 = scr  # the screen before crafting (the result check compares the inputs on it)
     evidence: list[Any] = []
     made_by = "recipe_book"
     after = before
@@ -449,7 +453,9 @@ async def craft(mc: MotorContext, item: str, n: int = 1, *, use_recipe_book: boo
                 s, scr = await screen_snap(mc, CRAFTING_SCREENS)
                 lay = layout_for(mc, scr.screen)
         r = await mc.body.recipe_book_craft(item, n)
-        s, scr, after = await count_known(mc, slots.ids(lay), item, any_variant=True, kinds=CRAFTING_SCREENS, what="after the recipe book")
+        s, scr, after, late = await _count_after(mc, slots, lay, item, before, n, recipe, scr0)
+        if late:
+            slots = PlayerSlots(slots.skip | late)
         if r.ok and after < before + n and scr.screen is ScreenType.INVENTORY:
             # The open screen may not have redrawn the result yet: re-read it from a freshly
             # opened inventory screen (also the station-free way to see the main inventory).
@@ -471,7 +477,9 @@ async def craft(mc: MotorContext, item: str, n: int = 1, *, use_recipe_book: boo
             lay = layout_for(mc, scr.screen)
             opened = False
         await _manual_craft(mc, item, n - (after - before), recipe, lay, slots)
-        s, scr, after = await count_known(mc, slots.ids(lay), item, any_variant=True, kinds=CRAFTING_SCREENS, what="after crafting")
+        s, scr, after, late = await _count_after(mc, slots, lay, item, before, n, recipe, scr0)
+        if late:
+            slots = PlayerSlots(slots.skip | late)
     extra = slots.data(lay)
     if after < before + n:
         if opened:
@@ -481,6 +489,59 @@ async def craft(mc: MotorContext, item: str, n: int = 1, *, use_recipe_book: boo
     if opened:
         await close_screen(mc)
     return MotorResult.success(keep(evidence), data={"item": item, "before": before, "after": after, "made_by": made_by, **extra}, deltas=(LedgerDelta(item=item, delta=after - before, reason="motor.craft"),))
+
+
+async def _count_after(
+    mc: MotorContext, slots: PlayerSlots, lay: ScreenLayout, item: str, before: int, n: int, recipe: Mapping[str, Any] | None, scr_before: ScreenState
+) -> tuple[Snapshot, ScreenState, int, frozenset[int]]:
+    """Count ``item`` after a craft over the player slots readable now (the set-aside ones stay aside; one that turned
+    unreadable after the click, e.g. the new result's slot or a hover highlight, is set aside too and returned).
+
+    Verified by the result, never failed on an unrelated unknown slot (safety cuts 2026-10-09): the count over the
+    readable slots is a lower bound, so ``after >= before + n`` proves the craft. When it falls short and a slot turned
+    unreadable, the recipe's inputs gone from the slots readable both times prove it instead (the result may sit in
+    the slot that turned unreadable): ``after`` then reports ``before + n``."""
+    late: frozenset[int] = frozenset()
+    for _ in range(mc.config.capture_retries + 1):
+        s, scr = await screen_snap(mc, CRAFTING_SCREENS)
+        pids = lay.player_ids()
+        bad = set(unreadable(scr, slots.ids(lay)))
+        late = frozenset(k for k, i in enumerate(pids) if i in bad)
+        if not late:
+            break
+    ids = PlayerSlots(slots.skip | late).ids(lay)
+    after = count_in(scr, ids, item, any_variant=True)
+    if after is None:  # pragma: no cover - every unreadable slot was set aside above
+        raise fail("motor.screen_unreadable", f"slots unreadable while counting {item}")
+    if late and recipe is not None and after < before + n:
+        # the inputs, counted over the slots readable before (the late slot included: it held them, or it is where the
+        # result went) and readable now (the late slot as empty), fell by what n results take; the transient unknowns
+        # (a hover, a pick-up animation) were re-read away above
+        if _inputs_consumed(mc, scr_before, slots.ids(lay), scr, ids, recipe, n):
+            after = before + n
+    return s, scr, after, late
+
+
+def _input_counts(mc: MotorContext, screen: ScreenState, ids: list[int], recipe: Mapping[str, Any]) -> dict[str, int]:
+    rows, _, _ = _recipe_shape(recipe)
+    out: dict[str, int] = {}
+    for ref in {ref for row in rows for ref in row if ref is not None}:
+        members = set(mc.facts.tag_members(ref)) or {ref}
+        out[ref] = sum(st.stack.count for i in ids if _matches(st := screen.slots.get(i), members, any_variant=True) and st is not None and st.stack is not None)
+    return out
+
+
+def _inputs_consumed(mc: MotorContext, before: ScreenState, ids_before: list[int], after: ScreenState, ids: list[int], recipe: Mapping[str, Any], n: int) -> bool:
+    """Each recipe input fell (from the slots readable before to the slots readable now) by at least what ``n`` results take."""
+    rows, _, _ = _recipe_shape(recipe)
+    crafts = max(1, math.ceil(n / max(1, int(recipe.get("count", 1)))))
+    need: dict[str, int] = {}
+    for row in rows:
+        for ref in row:
+            if ref is not None:
+                need[ref] = need.get(ref, 0) + crafts
+    b, a = _input_counts(mc, before, list(ids_before), recipe), _input_counts(mc, after, ids, recipe)
+    return bool(need) and all(b.get(ref, 0) - a.get(ref, 0) >= k for ref, k in need.items())
 
 
 async def _manual_craft(mc: MotorContext, item: str, n: int, recipe: Mapping[str, Any], lay: ScreenLayout, slots: PlayerSlots = PlayerSlots()) -> None:

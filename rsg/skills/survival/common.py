@@ -56,9 +56,12 @@ def parse_item_key(text: str) -> ItemKey:
     return text, None
 
 
-async def read_inventory(run: SurvivalRun) -> dict[ItemKey, int]:
-    """Open the inventory, read every slot (INVENTORY_READ evidence), close it. Fails if unreadable."""
-    r = run.require(await run.m.gui.read_full_inventory())
+async def read_inventory(run: SurvivalRun, *, partial_ok: bool = False) -> dict[ItemKey, int]:
+    """Open the inventory, read every slot (INVENTORY_READ evidence), close it. Fails if unreadable, unless
+    ``partial_ok``: the readable slots' counts are returned as lower bounds (noted on the run)."""
+    r = run.require(await run.m.gui.read_full_inventory(partial_ok=partial_ok))
+    if r.data.get("complete") is False:
+        run.note(f"inventory read with {len(r.data.get('unknown_slots') or ())} unreadable slots (lower bounds)")
     return {parse_item_key(k): int(n) for k, n in dict(r.data.get("counts", {})).items() if int(n) > 0}
 
 

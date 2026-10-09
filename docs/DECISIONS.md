@@ -1909,3 +1909,19 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Tests:** `tests/motor/test_safety_cuts_sneak.py` (a live-mask coverage walk has no "sneak:lava_unverified", fails on
   main; lava ahead still stops; a 2-block step has no edge sneak); motor walking suites pass (move, gait_course,
   gait_holes, ledge_drops, hazard_coverage, safety_rules, scenarios).
+
+## 2026-10-09 01:40 [safety-cuts] Crafting never fails on an unrelated UNKNOWN slot: crafted when the inputs are readable, verified by the result
+- **Evidence:** overnight F1/F2 (24+ crafts failed while one slot read UNKNOWN: granite, a worn pickaxe). The motor
+  craft already sets an unreadable slot aside (DEBT P0-1, 10-07 11:40). Two fail-closed paths were left: (1)
+  `overworld.craft_kit` read the whole inventory first with `read_full_inventory`, which fails on any unreadable
+  slot, so the skill stopped before planning; (2) after the click the craft counted the result with `count_known`,
+  which raised `motor.screen_unreadable` when a slot turned unreadable (the result's own icon: bed, chest and shield
+  have no template and always read UNKNOWN, DEBT; a hover highlight), so a craft that happened was reported failed.
+- **Decision:** `read_full_inventory(partial_ok=True)` returns the readable slots' counts as lower bounds
+  (`complete: False`, the slot ids); `craft_kit` plans on them (`read_inventory(run, partial_ok=True)`). The craft
+  re-reads after the click, sets aside a slot that turned unreadable, and is verified by the result: the readable count
+  rose by n, or (with a slot turned unreadable) every recipe input fell by what n results take. The craft still goes
+  ahead only when its inputs are confirmed in readable slots (inputs hidden in an unknown slot fail by name, unchanged).
+  Chest transfers and the survival / nether skills' strict reads are unchanged (DEBT).
+- **Tests:** `tests/motor/test_safety_cuts_craft.py`, `tests/skills_overworld/test_safety_cuts_kit_unknown.py` (fail on
+  main); unreadable_slots, items_gui, kit_from_scratch, overworld_scenarios pass.
