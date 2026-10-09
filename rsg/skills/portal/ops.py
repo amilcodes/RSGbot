@@ -34,6 +34,7 @@ reservoir pit in front of the frame, from which the cycle then scoops.
 
 from __future__ import annotations
 
+import fnmatch
 import math
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -62,6 +63,9 @@ OBSIDIAN = "minecraft:obsidian"
 RECAST_RESULTS = frozenset({"minecraft:cobblestone", "minecraft:stone"})
 HAZARDS = ObsChannel.HAZARDS
 REACH_MARGIN = 0.2
+NEAR_POOL_STAND_GAP = 1.0
+"""Minimal safety's scoop stands when none at the lava margin reaches a source: the feet point this far from the
+nearest lava cell (the hitbox 0.7 b off it)."""
 
 
 class LavaSupply(StrEnum):
@@ -410,56 +414,94 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
     margin = run.risk.lava_avoid_margin_blocks + 0.15
     blocked = plan_cells(st.plan)
     extra = [st.plan.reservoir_cell()] if (st.plan.reservoir and st.reservoir_full) else []
-    tried = 0
     swept = False
     bad_stands: set[BlockPos] = set()
-    while tried < run.pcfg.pool_stand_max_tries:
-        opts = scoop_options(
-            st.pool,
-            feet_y=st.plan.site.origin.y + 1,
-            eye_height=run.ff.eye_height(False),
-            reach=run.ff.block_reach - REACH_MARGIN,
-            stand_gap=margin,
-            here=feet,
-            blocked=blocked,
-            unsafe_stands=bad_stands,
-            extra_lava=extra,
-        )
-        if not opts:
-            if swept:
-                break
-            swept = True
-            sweep = await sweep_for_lava(run, pitches=(30.0, 50.0), step_deg=30.0)
-            st.pool.add(sweep.cells)
-            await verify_lava(run, st.pool, sweep.seeds, need=len(st.pool.cells) + 3, max_looks=run.pcfg.pool_verify_max_looks)
-            continue
-        opt = opts[0]
-        tried += 1
-        try:
-            await walk_legs(run, legs_to(run, st, feet, opt.stand), tol=0.2)
-        except SkillFailure as f:
-            if f.reason in DEADLY_OR_BLIND:
-                raise
-            bad_stands.add(opt.stand_cell)
-            run.note(f"pool stand {opt.stand.x:.1f},{opt.stand.z:.1f}: {f.reason}")
-            seen = [Vec3(*q) for q in f.data.get("lava", ()) if len(q) == 3]
-            if seen:
-                # the walk saw lava the pool did not hold (a pool is rarely read whole; a live pixel reading never
-                # gives cells): read it on F3 and keep the next stands clear of it
-                await verify_lava(run, st.pool, seen, need=len(st.pool.cells) + len(seen), max_looks=len(seen) + 2)
-                extra += [q.block() for q in seen if q.block() not in st.pool.cells]
+    level = st.plan.site.origin.y + 1
+    # stands ranked by the walk from the frame, where every trip starts and ends (not from where a failed stand left
+    # the player: live-like v1 sim, each miss on a bank drew the next try further along it)
+    ps = st.plan.pillar_stand()
+    home = Vec3(ps.x + 0.5, float(ps.y), ps.z + 0.5)
+    # minimal safety (the pure arm: only the next step into lava stops): when no stand at the lava margin reaches a
+    # source, stands nearer the lava are tried (live S2 v1: a pool in a pit, a lake on one side and banks two blocks
+    # higher on two others; from the few stands at the margin's distance only 5 of its 20 sources were in reach)
+    gaps = [margin] + ([NEAR_POOL_STAND_GAP] if run.mc.minimal and NEAR_POOL_STAND_GAP < margin else [])
+    got = False
+    for gi, gap in enumerate(gaps):
+        if gi:
+            run.note(f"no stand {margin:.1f} b from the lava reaches a source: stands {gap:.1f} b from it (minimal safety)")
+        tried = skips = 0
+        while tried < run.pcfg.pool_stand_max_tries:
+            opts = scoop_options(
+                st.pool,
+                feet_y=level,
+                eye_height=run.ff.eye_height(False),
+                reach=run.ff.block_reach - REACH_MARGIN,
+                stand_gap=gap,
+                here=home,
+                blocked=blocked,
+                unsafe_stands=bad_stands,
+                extra_lava=extra,
+            )
+            if not opts:
+                if swept:
+                    break
+                swept = True
+                sweep = await sweep_for_lava(run, pitches=(30.0, 50.0), step_deg=30.0)
+                st.pool.add(sweep.cells)
+                await verify_lava(run, st.pool, sweep.seeds, need=len(st.pool.cells) + 3, max_looks=run.pcfg.pool_verify_max_looks)
+                continue
+            opt = opts[0]
+            if skips < 4 * run.pcfg.pool_stand_max_tries and await _ground_above(run, opt.stand_cell):
+                # the stands are planned at the frame's feet level; a block in the feet or head cell says the ground
+                # stands higher there (live S2 v1: a bank two blocks above the pool's rim, no source in reach): no walk
+                skips += 1
+                bad_stands.add(opt.stand_cell)
+                continue
+            tried += 1
+            try:
+                await walk_legs(run, legs_to(run, st, feet, opt.stand), tol=0.2)
+            except SkillFailure as f:
+                if f.reason in DEADLY_OR_BLIND:
+                    raise
+                bad_stands.add(opt.stand_cell)
+                run.note(f"pool stand {opt.stand.x:.1f},{opt.stand.z:.1f}: {f.reason}")
+                seen = [Vec3(*q) for q in f.data.get("lava", ()) if len(q) == 3]
+                if seen:
+                    # the walk saw lava the pool did not hold (a pool is rarely read whole; a live pixel reading never
+                    # gives cells): read it on F3 and keep the next stands clear of it
+                    await verify_lava(run, st.pool, seen, need=len(st.pool.cells) + len(seen), max_looks=len(seen) + 2)
+                    extra += [q.block() for q in seen if q.block() not in st.pool.cells]
+                s, feet = await run.feet()
+                continue
+            # where the ground at the stand stands higher or lower than planned the cell planned may be out of reach:
+            # scoop the nearest source in reach from where the feet are, or give the stand up (the cell stays a
+            # candidate: it was never tried)
             s, feet = await run.feet()
-            continue
-        ok = await scoop(run, opt.cell, "lava")
-        s = await run.snap(F3, HAZARDS)
-        st.pool.add(lava_reading(s)[0])
-        if ok:
-            st.pool.mark_scooped(opt.cell)
-            st.trips += 1
+            cell = opt.cell
+            if feet_block(feet).y != level:
+                eye = run.mc.eye(feet)
+                near = [c for c in st.pool.candidates() if eye.distance(st.pool.surface_point(c)) <= run.ff.block_reach]
+                if not near:
+                    bad_stands.add(opt.stand_cell)
+                    run.note(f"pool stand {opt.stand.x:.1f},{opt.stand.z:.1f}: feet at Y {feet.y:.0f} (planned {level}), no source in reach")
+                    if skips < 4 * run.pcfg.pool_stand_max_tries:
+                        skips += 1
+                        tried -= 1  # the ground's height, not the pool, ruled it out: the next stand is no retry
+                    continue
+                cell = min(near, key=lambda c: eye.distance(st.pool.surface_point(c)))
+            ok = await scoop(run, cell, "lava")
+            s = await run.snap(F3, HAZARDS)
+            st.pool.add(lava_reading(s)[0])
+            if ok:
+                st.pool.mark_scooped(cell)
+                st.trips += 1
+                got = True
+                break
+            run.note(f"no lava from {cell.x},{cell.y},{cell.z}")
+            st.pool.mark_dry(cell)
+            s, feet = await run.feet()
+        if got:
             break
-        run.note(f"no lava from {opt.cell.x},{opt.cell.y},{opt.cell.z}")
-        st.pool.mark_dry(opt.cell)
-        s, feet = await run.feet()
     counts = await bucket_counts(run)
     if not counts.lava:
         raise SkillFailure("portal.pool_too_small", f"no lava scooped: {st.pool.remaining} candidate sources left of {len(st.pool.cells)} cells read ({len(st.pool.scooped)} scooped, {len(st.pool.dry)} dry): find_lava beside the pool to read more cells, then build_portal resumes the frame", partial=bool(run.evidence))
@@ -478,6 +520,16 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
             if got is None:
                 raise SkillFailure("portal.pour_failed", "the reservoir shows no lava after the pour", partial=bool(run.evidence))
         st.reservoir_full = True
+
+
+async def _ground_above(run: FieldRun, cell: BlockPos) -> bool:
+    """F3 reads a block (not a plant) in ``cell``, a planned stand's feet cell, or in the head cell above it (a feet
+    cell buried in a bank is hidden, its top block is not)."""
+    for c in (cell, cell.offset(0, 1, 0)):
+        state, bid = await block_in(run, c)
+        if state is CellState.SOLID and bid is not None and not any(fnmatch.fnmatchcase(bid, p) for p in run.cfg.non_solid_block_patterns if "leaves" not in p):
+            return True
+    return False
 
 
 def _visible_first(run: FieldRun, stand: BlockPos, faces: list[BlockFace], solid: dict[BlockPos, bool] | None = None) -> list[BlockFace]:

@@ -352,15 +352,16 @@ def site_repairs(b: Builder, plan: FramePlan) -> tuple[list[BlockPos], list[Bloc
     return fill, dig, None
 
 
-def _approach_stand(b: Builder, plan: FramePlan) -> BlockPos:
+def _approach_stand(b: Builder, plan: FramePlan) -> BlockPos | None:
     """Where to walk to repair a site: the pillar stand, else another stand, else a cell in front of the stands, the
-    first the cells read so far do not rule out."""
+    first the cells read so far do not rule out; None when they rule out all (a site in a lake: every stand's floor
+    read open, the walk there would end swimming)."""
     ps = plan.pillar_stand()
     front = [plan.at(u, 1, -plan.stand_front - 1) for u in range(0, plan.width)]
     for st in [ps, *[x for x in plan.stands() if x != ps], *front]:
         if b.standable(st):
             return st
-    return ps
+    return None
 
 
 async def _repair_site(run: FieldRun, b: Builder, plan: FramePlan) -> str | None:
@@ -371,25 +372,36 @@ async def _repair_site(run: FieldRun, b: Builder, plan: FramePlan) -> str | None
     for c in plan.must_be_solid() + plan.must_be_clear() + plan.trench():
         if b.solid(c) is None:
             await b.probe(c)
+        if b.solid(c) is None and c in plan.must_be_solid() and b.solid(c.offset(0, 1, 0)) is None:
+            await b.probe(c.offset(0, 1, 0))  # a floor cell no look reaches: is it under a block (sealed)?
     fill, dig, bad = site_repairs(b, plan)
     if bad is not None:
         return bad
     limit = run.pcfg.site_max_repairs
     if len(fill) + len(dig) > limit:
         return f"{len(fill)} floor hole(s) and {len(dig)} block(s) to fix (more than {limit})"
-    # the trench's own blocks too (build_scaffold digs them anyway): live S2 064548, the floor behind an earlier
-    # attempt's cobblestone in the trench read unknown from every stand until the trench was open
-    trench = [c for c in plan.trench() if b.solid(c) is True]
-    for c in sorted(dig, key=lambda c: (-c.y, c.x, c.z)) + trench:
-        await _dig_cell(run, b, plan, c)
-    for c in plan.must_be_solid() + plan.must_be_clear():
-        if b.solid(c) is None:
-            await b.probe(c, refresh=True)  # what the dug blocks hid
-    fill, _, bad = site_repairs(b, plan)
-    if bad is not None:
-        return bad
-    if len(fill) > limit:
-        return f"{len(fill)} floor hole(s) to fill (more than {limit})"
+    dug: list[BlockPos] = []
+    for _ in range(3):
+        # the trench's own blocks too (build_scaffold digs them anyway): live S2 064548, the floor behind an earlier
+        # attempt's cobblestone in the trench read unknown from every stand until the trench was open
+        trench = [c for c in plan.trench() if b.solid(c) is True]
+        todo = [c for c in sorted(dig, key=lambda c: (-c.y, c.x, c.z)) if c not in dug] + trench
+        if not todo:
+            break
+        for c in todo:
+            await _dig_cell(run, b, plan, c)
+        dug += [c for c in todo if c not in trench]
+        for c in plan.must_be_solid() + plan.must_be_clear():
+            if b.solid(c) is None:
+                await b.probe(c, refresh=True)  # what the dug blocks hid
+            if b.solid(c) is None and c in plan.must_be_solid() and b.solid(c.offset(0, 1, 0)) is None:
+                await b.probe(c.offset(0, 1, 0))  # a floor cell no look reaches: is it under a block (sealed)?
+        fill, dig, bad = site_repairs(b, plan)
+        if bad is not None:
+            return bad
+        if len(fill) + len(set(dig) | set(dug)) > limit:
+            return f"{len(fill)} floor hole(s) and {len(set(dig) | set(dug))} block(s) to fix (more than {limit})"
+    dig = dug
     if fill:
         await b.place_all(fill, stands=plan.stands())
     bad = await _validate_site(run, b, plan, sealed_ok=True)
@@ -413,8 +425,40 @@ async def _supply_mode(run: FieldRun, forced: LavaSupply | None) -> LavaSupply:
     return LavaSupply.TWO_BUCKETS if total >= 2 else LavaSupply.RESERVOIR
 
 
+def _leaves(b: Builder, c: BlockPos) -> bool:
+    """Leaves: passable for the builder's sealing rules (survival config), but they stop the body, the crosshair and
+    a pour like any block."""
+    return c in b.nonsolid and "leaves" in (b.cells.ids.get(c) or "")
+
+
+async def clear_plane(run: FieldRun, b: Builder, plan: FramePlan) -> None:
+    """Dig what stands in the frame plane, its access, the row in front and the pillar's head room: leaves (the site checks pass them,
+    the builder counts them passable) and the blocks among the cells the checks could not read (they pass unread).
+    Live S2 080804 (sim of its site under a tree): leaves in a top frame cell hid the high wall's cell behind them,
+    and leaves over the pillar stand stopped the pillar (motor.overhead_blocked)."""
+    # and the cells the player steps into off the pillar's top (feet and head, one cell further toward the pool), and
+    # the row in front of the stands at feet and head height, the way every trip between the pool and the stands
+    # comes in (the v1 site: a tree trunk there stopped the cast's walk back from the pool, motor.blocked)
+    front = -plan.stand_front - 1
+    cells = plan.must_be_clear() + [plan.at(plan.pillar_u, v, front) for v in (3, 4)] + [plan.at(u, v, front) for u in range(-1, plan.width + 1) for v in (1, 2)]
+    for _ in range(2):
+        unread = [c for c in cells if b.solid(c) is None and c not in b.lava]
+        for c in unread:
+            await b.probe(c, refresh=True)
+        solid = [c for c in cells if b.solid(c) is True or _leaves(b, c)]
+        if not solid:
+            return
+        for c in sorted(solid, key=lambda c: (-c.y, c.x, c.z)):
+            bid = b.cells.ids.get(c) or ""
+            if any(k in bid for k in UNDIGGABLE):
+                raise SkillFailure("portal.no_site", f"{bid} at {_triple(c)} in the frame plane (no held pickaxe digs it): build_portal again (another site)", partial=bool(run.evidence))
+            await _dig_cell(run, b, plan, c)
+        run.note(f"dug {len(solid)} block(s) the site checks could not see out of the frame plane ({', '.join(str(_triple(c)) for c in solid[:4])})")
+
+
 async def build_scaffold(run: FieldRun, b: Builder, plan: FramePlan) -> None:
     """Trench and reservoir dug, low wall, pillar, high wall, pillar removed."""
+    await clear_plane(run, b, plan)
     for c in plan.trench() + plan.pits():
         if b.solid(c) is not False:
             await _dig_cell(run, b, plan, c)
@@ -447,7 +491,8 @@ async def build_scaffold(run: FieldRun, b: Builder, plan: FramePlan) -> None:
         if not r.ok:
             raise SkillFailure.from_motor(r, partial=bool(run.evidence))
         landed = (await run.mc.settle()).position
-        if landed is None or feet_block(landed).y > top.y:
+        # off the pillar = out of its column (the ground in front may stand higher than the pillar's foot: live S2 v1)
+        if landed is None or ((feet_block(landed).x, feet_block(landed).z) == (top.x, top.z) and feet_block(landed).y > top.y):
             raise SkillFailure("motor.no_progress", f"still on the pillar at {top} after stepping off (feet {landed})", partial=bool(run.evidence))
         if run.pcfg.remove_pillar:
             beside = site.cell(plan.pillar_u + 1, 1, -plan.stand_front)
@@ -485,7 +530,7 @@ async def _dig_cell(run: FieldRun, b: Builder, plan: FramePlan, c: BlockPos) -> 
                 raise
             hidden.append(f"stand {_triple(stand)}: {f.reason}")
             continue
-        if await b.probe(c, refresh=True) is False and c not in b.lava:
+        if await b.probe(c, refresh=True) is False and c not in b.lava and not _leaves(b, c):
             if hidden:
                 run.note(f"{_triple(c)} read empty from stand {_triple(stand)}")
             return  # already open (air, or a fluid other than lava): nothing to dig
@@ -665,8 +710,11 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
             # around: a walk that steps in cannot jump back out
             wet = [cell_box([c], 0.35) for c, i in b.cells.ids.items() if i is not None and "water" in i and c.y <= feet_block(feet).y - 1 and abs(c.x + 0.5 - feet.x) + abs(c.z + 0.5 - feet.z) <= 20.0]
             legs = route_around(feet, Vec3(ps.x + 0.5, float(ps.y), ps.z + 0.5), [bx for bx in [box, *wet] if bx is not None])
-            if len(legs) > 1:
-                await walk_legs(run, legs[:-1])
+            # every leg, the last to the stand included, is an ordinary walk (steps up and down the F3 probe confirms,
+            # jumps allowed); Builder.goto then only centres the feet on the stand. Live S2 080804: the frame sites lay
+            # one step below a bank, the way there one step up and two down, and Builder.goto (sneaking, no jumps)
+            # failed motor.blocked at every site
+            await walk_legs(run, legs, tol=0.6)
             await b.goto(ps)
         except SkillFailure as f:
             if f.reason in DEADLY_OR_BLIND:
@@ -709,8 +757,16 @@ async def _prepare_pool(run: FieldRun, p: PreparePoolParams) -> Outcome:
             fill, dig, unfixable = site_repairs(b, cand)
             if unfixable is None:
                 ranked.append((len(fill) + len(dig), i, cand))
-        for _, _, cand in sorted(ranked, key=lambda t: (t[0], t[1]))[: run.pcfg.site_repair_tries]:
-            if not await approach(cand, _approach_stand(b, cand)):
+        tries = 0
+        for _, _, cand in sorted(ranked, key=lambda t: (t[0], t[1])):
+            if tries >= run.pcfg.site_repair_tries:
+                break
+            st = _approach_stand(b, cand)
+            if st is None:
+                why.append(f"{_triple(cand.site.origin)} (repair): no stand on known floor")
+                continue
+            tries += 1
+            if not await approach(cand, st):
                 continue
             try:
                 bad = await _repair_site(run, b, cand)

@@ -78,10 +78,11 @@ def pixel_hazards(body: Any, *, raised: bool = False) -> None:
             verified.append((tf.x, tf.y, tf.z))
         if raised:
             # DECISIONS 05:18 / 05:43 [live]: a lava region holding an F3-verified cell is measured to that surface;
-            # the rest lands on the raised plane
+            # the rest lands on the raised plane. The region is the pool's, both layers (2026-10-09 [portal-pure]: a
+            # lower-layer cell seen beside the verified surface was put on the plane, a phantom 1 b ahead of the pillar)
             def measured(q: Any) -> bool:
                 c = (math.floor(q.x), math.floor(q.y), math.floor(q.z))
-                return any(v[1] == c[1] and abs(v[0] - c[0]) <= 6 and abs(v[2] - c[2]) <= 6 for v in verified)
+                return any(abs(v[1] - c[1]) <= 1 and abs(v[0] - c[0]) <= 6 and abs(v[2] - c[2]) <= 6 for v in verified)
 
             seen = [h if measured(h.position) else h.model_copy(update={"position": on_raised_plane(eye, f3.xyz.y, h.position)}) for h in seen]
         new = Reading(value=HazardScan(seen, cov), status=ReadingStatus.OK, confidence=0.5, provenance=r.provenance, stamp=r.stamp, source="test.pixel_like")
