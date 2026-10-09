@@ -81,6 +81,11 @@ def direct_block_text(decision: int, role: str, why: str, since_progress: int, n
     return "\n".join(lines)
 
 
+CHAINED_OPS = frozenset({"build_portal"})
+"""Ops whose later call needs the earlier one finished: a PARTIAL first call ends the step with its own reason
+(portal.cast needs the water portal.prepare_pool stages; gate.portal.water_before_lava refuses it otherwise)."""
+
+
 @dataclass
 class Item:
     """One executable unit: a run of consecutive primitives (one ``direct.prims`` call) or one skill action."""
@@ -541,6 +546,9 @@ class DirectPlanner(CommanderPlanner):
             it = self.queue.pop(0)
             view = self.view()
             plan = it.plan
+            # landmark_recorded counts entries new to THIS step: an earlier step's record is not "already" (a retried
+            # find_lava read ALREADY off the record of the pool it had just found too small)
+            self.step_coords = {x.entry_id for x in self._ledgers_now(view).coords.entries}
             if it.kind == "skill" and plan.expects and plan.step.op not in NO_VERIFY_OPS:
                 vs = self._verify_all(plan.expects, view, plan)
                 if all(v.status == "VERIFIED" for v in vs):
@@ -549,7 +557,6 @@ class DirectPlanner(CommanderPlanner):
             it.before = self._state(view)
             self.cur = it
             self.monitor.begin_step(plan, view)
-            self.step_coords = {x.entry_id for x in view.coords.entries}
             self.step_started = True
             self.call_idx = 0
             self.ticks_used = 0
@@ -620,6 +627,18 @@ class DirectPlanner(CommanderPlanner):
         sw = self.monitor.steps.get(plan.uid)
         interrupt = sw.interrupt if sw is not None else None
         st, reason = outcome.status, outcome.reason
+        judged = plan.step.op not in NO_VERIFY_OPS or plan.step.op == "enter_portal"  # its dimension is judged after the call
+        if it.kind == "skill" and plan.expects and judged and (st is OutcomeStatus.UNVERIFIED or (st is OutcomeStatus.CANCELLED and reason in ("core.preempted", "core.cancelled", "core.aborted"))):
+            # judged by the result, not the call's own word (as a timed-out step below): an enter_portal preempted by
+            # the dimension change it caused was re-issued in the Nether (guarded: cut by the supervisor's replan);
+            # a bucket fill reads "use pressed; no verification requested" with the water bucket held (2026-10-09
+            # [portal-pure])
+            vs = self._verify_all(plan.expects, view, plan)
+            if vs and all(v.status == "VERIFIED" for v in vs):
+                held = "; ".join(v.short() for v in vs)
+                self.line("VERIFY", f"{plan.step.op}: {st.value} ({reason}), postconditions hold: {held}"[:300])
+                self._finish("OK", "core.ok", f"{(outcome.detail or '')[:120]} (the call ended {st.value} {reason}; its postconditions hold) verify: {held}".strip(), view)
+                return
         if st is OutcomeStatus.CANCELLED and reason in ("core.preempted", "core.cancelled") and not interrupt and self.reissues < 1 and self.ticks_used < plan.budget_ticks:
             self.reissues += 1
             self.line("STEP", f"{it.label}: {reason}; reissued")
@@ -638,7 +657,13 @@ class DirectPlanner(CommanderPlanner):
             if vs and all(v.status == "VERIFIED" for v in vs):
                 ok, reason = True, "core.ok"
                 self.line("VERIFY", f"{plan.step.op}: timed out, postconditions hold: {'; '.join(v.short() for v in vs)}"[:300])
+        stopped_short = st is OutcomeStatus.PARTIAL and reason != "core.ok"  # a failure that did part of the work
         if it.kind == "skill" and ok and self.call_idx + 1 < len(plan.calls):
+            if stopped_short and plan.step.op in CHAINED_OPS:
+                # the next call needs what this one did not finish (build_portal: a prepare_pool that stopped at
+                # portal.no_water ran the cast into the water gate): the step ends with the call's own reason
+                self._finish("FAILED", reason, f"{(outcome.detail or '')[:200]} ({plan.calls[self.call_idx + 1].skill} not run)", view)
+                return
             self.call_idx += 1
             self._submit()
             return
@@ -648,7 +673,8 @@ class DirectPlanner(CommanderPlanner):
             vs = self._verify_all(plan.expects, view, plan)
             verify = "; ".join(v.short() for v in vs)
             if any(v.status == "FAILED" for v in vs):
-                result, reason = "FAILED", "verify:" + ",".join(v.expect.expect for v in vs if v.status == "FAILED")
+                # a partial failure keeps its own reason (portal.pool_too_small, ...); the verdicts follow in the detail
+                result, reason = "FAILED", reason if stopped_short else "verify:" + ",".join(v.expect.expect for v in vs if v.status == "FAILED")
             elif any(v.status == "UNKNOWN" for v in vs):
                 result = "UNVERIFIED"
         if interrupt and not ok:

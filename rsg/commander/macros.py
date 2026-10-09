@@ -225,19 +225,52 @@ class Wait(_Macro):
         return Outcome.succeeded(ctx.call, ev) if ev else Outcome.unverified(ctx.call, "no reading after the wait")
 
 
+def _lit_portal(ctx: SkillContext, dim: Any, pos: Any) -> Any:
+    """The nearest lit nether portal recorded in this dimension (``portal.light`` records the Overworld one at its
+    bottom interior cell), or None."""
+    from rsg.core.ledger import CoordKind
+    from rsg.core.units import Dimension
+
+    if dim is None:
+        return None
+    kind = CoordKind.OW_PORTAL if dim is Dimension.OVERWORLD else CoordKind.NETHER_PORTAL if dim is Dimension.NETHER else None
+    if kind is None:
+        return None
+    try:
+        es = [e for e in ctx.coords.snapshot().query(kind, dim, include_proposed=True) if e.attrs.get("lit", True)]
+    except Exception:  # noqa: BLE001 - no book: no record
+        return None
+    if not es:
+        return None
+    return min(es, key=lambda e: e.pos.horizontal_distance(pos)) if pos is not None else es[-1]
+
+
 class EnterPortal(_Macro):
-    spec = SkillSpec(name="commander.enter_portal", summary="walk into the portal interior and hold until the F3 dimension changes", params_model=EnterPortalParams, default_tick_budget=300, max_tick_budget=1200, risk=RiskClass.MEDIUM)
+    spec = SkillSpec(name="commander.enter_portal", summary="walk into the portal interior (the target, else the nearest lit portal recorded) and hold until the F3 dimension changes", params_model=EnterPortalParams, default_tick_budget=300, max_tick_budget=1200, risk=RiskClass.MEDIUM)
 
     async def run(self, ctx: SkillContext) -> Outcome:
         p = EnterPortalParams(**ctx.call.params)
         s0 = _snapshot(await ctx.body.capture())
         dim0 = s0.dimension
-        if p.x is not None and p.z is not None:
-            out = await delegate(ctx, self.registry, "motor.walk_to", {"x": p.x, "z": p.z, "tol": 0.4})
+        x, z, where = p.x, p.z, "the target"
+        if x is None or z is None:
+            # no target (the ladder's "enter_portal"): the lit portal light_portal recorded, not a 10 s wait wherever
+            # the player stands (2026-10-09 [portal-pure]: every untargeted enter_portal held outside the frame)
+            rec = _lit_portal(ctx, dim0, s0.position)
+            if rec is not None:
+                x, z, where = rec.pos.x, rec.pos.z, f"the lit portal recorded at ({rec.pos.x:.1f}, {rec.pos.y:.0f}, {rec.pos.z:.1f})"
+        walk = ""
+        if x is not None and z is not None:
+            out = await delegate(ctx, self.registry, "motor.walk_to", {"x": x, "z": z, "tol": 0.4})
             if out.status is OutcomeStatus.CANCELLED:
                 return out
+            if not _ok(out):
+                walk = f"; the walk to {where} ended {out.reason} {out.detail[:100]}".rstrip()
+        else:
+            where = "no target and no lit portal recorded here"
         waited = 0
         hold = int(p.hold_s * TICKS_PER_SECOND)
+        s = s0
         while waited < hold:
             await ctx.body.wait_ticks(10)
             waited += 10
@@ -248,8 +281,15 @@ class EnterPortal(_Macro):
             d = s.dimension
             if d is not None and dim0 is not None and d != dim0:
                 ev = s.f3_evidence(f"dimension {getattr(dim0, 'value', dim0)} -> {getattr(d, 'value', d)}")
-                return Outcome.succeeded(ctx.call, [ev]) if ev is not None else Outcome.unverified(ctx.call, "dimension changed without an F3 reading")
-        return Outcome.failed(ctx.call, "commander.portal_not_entered", f"still in {getattr(dim0, 'value', dim0)} after {p.hold_s:.0f}s")
+                text = f"entered {getattr(d, 'value', d)} through {where} after {waited / TICKS_PER_SECOND:.0f}s in the portal"
+                return Outcome.succeeded(ctx.call, [ev], detail=text) if ev is not None else Outcome.unverified(ctx.call, "dimension changed without an F3 reading")
+        at = s.position
+        feet = f" at ({at.x:.1f}, {at.y:.0f}, {at.z:.1f})" if at is not None else ""
+        return Outcome.failed(
+            ctx.call,
+            "commander.portal_not_entered",
+            f"still in {getattr(dim0, 'value', dim0)}{feet} after {p.hold_s:.0f}s ({where}{walk}); the dimension changes after 4 s standing inside a lit frame: enter_portal target=xyz:X/Y/Z of the portal's inside (light_portal names it), or light_portal if it is not lit",
+        )
 
 
 class Reread(_Macro):
