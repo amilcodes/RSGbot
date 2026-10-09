@@ -2362,3 +2362,29 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   pass to a lit portal, the pool recorded on no_site, site_repairs / sealed units; 4 of 5 fail on 798c468, the repair
   test with the live error "16 frame sites tried"); targeted portal / motor / builder / commander / live tests after
   merging main 28c1d99: 446 passed.
+
+## 2026-10-09 09:40 [portal-pure] Fresh S2 site (v1): sites below a bank are reached; the cast on uneven ground
+- **Evidence:** live S2_portal v1 attempt 080804 (main 6e597ea): goto to the lava worked, then build_portal
+  `portal.no_site` twice ("stuck at -343.3,65.0,-310.4: the walk to 3 sites in a row did not move", then "19 frame
+  sites tried, none usable ((-349, 62, -317): motor.blocked; ...)"). The scenario generated the pool by carving a pit
+  into the foot of a hill (terrain_edit): a lake on its west, grass at Y 62 on its north, a bank 1-2 blocks higher on
+  its north-east and east, the hill's overhang above its east half, a tree north of it. Every `motor.blocked` walk
+  report of the attempt was a held sneak (`sneak:caller`): `Builder.goto` sneaks and never jumps, so from the bank
+  it could not step down to the sites at the pool's level, nor up the one-block step on the way there. Reproduced on
+  the attempt's dump (east of x -347 reconstructed from the oracle positions): prepare_pool 0/3 from the attempt's
+  positions, the old code failing with the live text.
+- **Decision:** the walk to a site is an ordinary walk (F3-confirmed steps up and down, jumps; minimal safety walks a
+  confirmed step down upright); `Builder.goto` only centres the feet and walks a step down upright. Before the
+  scaffold, leaves (passable for the builder's sealing rules) and blocks the site checks could not read are dug from
+  the frame plane, its access, the pillar's head room, the step-off cells and the row in front of the stands;
+  stepping off the pillar onto higher ground is not "still on the pillar". Repairs re-read what dug blocks hid. Lava
+  trips rank stands from the frame, skip a stand whose feet or head cell reads a block, and scoop the nearest source
+  in reach (or give the stand up, not counted as a try) when the feet end at another level; under minimal safety,
+  when no stand at the lava margin reaches a source, stands 1 b from the lava are tried.
+- **Results (sim):** prepare_pool on the v1 layout 0/3 -> 3/3 (51-100 s). The whole chain there 1/6 (151 s IGT): this
+  pool is hard to cast from (stands at the margin reach 5 of its 20 sources: a lake, two banks and the overhang around
+  it; with the near stands 8 of 10 frame cells in the cast's 195 s time box, then resumes); the next live blocker is
+  likely the cast's time box or pool_too_small, not the site. No regression: the earlier live S2 layouts and pools
+  29/29 to the Nether (IGT mostly lower).
+- **Tests:** tests/skills_overworld/test_portal_live_v1_080804.py (the dump as data/s2_portal_v1_080804_blocks.json;
+  both prepare_pool tests fail on c24d3b9 with the live error).
