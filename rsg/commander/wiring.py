@@ -173,6 +173,7 @@ def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] 
             # forced actions instead of running them over the policy, and the sentinel's first aid asks the interlocks
             ex.advisory_control = True
             ex.interlock_allows = planner.interlock_allows_sentinel
+            ex.alarms_advise_only = not bool(getattr(getattr(getattr(planner, "cfg", None), "advisory", None), "interlocks", True))
         coded = parts.get("coded")
         arb = CommanderArbiter(planner, coded=coded if hasattr(coded, "screen") else None, calls=getattr(coded, "calls", None), bus=parts.get("bus"), monitor=parts.get("latency"), facts=parts.get("facts"))
         arb.before_cycle = planner.process_due  # type: ignore[attr-defined]

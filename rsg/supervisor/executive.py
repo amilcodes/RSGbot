@@ -195,6 +195,10 @@ class Executive:
         self.advisory_control = False
         # class C interlocks for the sentinel's first aid in advisory control: (threat, view) -> may it run?
         self.interlock_allows: Callable[[str, WorldView], bool] | None = None
+        # the "pure" arm (advisory control without interlocks): an alarm never pauses the world or cancels the running
+        # call; its reflex is offered as an advisory option at the next decision (live S2_portal 2026-10-09: the
+        # lava-proximity alarm cancelled every portal skill standing at the pool it must cast from)
+        self.alarms_advise_only = False
         # what the running call measurably achieved lately (call_id -> description or None; set by the Commander wiring):
         # a supervisor loop cancel is withheld while it says the call is working (stall / loop never cut real progress)
         self.progress_probe: Callable[[str], str | None] | None = None
@@ -502,8 +506,9 @@ class Executive:
 
     async def _alarm(self, hit: AlarmHit, view: WorldView, *, inline: bool) -> None:
         if hit.is_pause:
-            await self._pause_for_alarm(view)
-            self._cancel_running("supervisor.alarm")
+            if not (self.advisory_control and self.alarms_advise_only):
+                await self._pause_for_alarm(view)
+                self._cancel_running("supervisor.alarm")
             reflex = hit.alarm.realtime_tier_action
             if reflex and reflex not in self.config.pause_tier_reflex_denylist and not self._reflex_withheld(reflex, hit, view):
                 # offered to the planner, never forced: the decision is made with the world frozen
