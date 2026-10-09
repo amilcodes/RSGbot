@@ -1,0 +1,65 @@
+{
+ "id": "smoke.motor_scan",
+ "title": "Motor smoke: instant 4- and 8-view sweeps: wall time, IGT, facing accuracy",
+ "setup": {
+  "scenario": "spawn.structureless",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [
+   "/time set 1000",
+   "/weather clear"
+  ],
+  "settle_s": 4.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "anchor_set": "s1_clean",
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": "scenario",
+ "declared_extra": {},
+ "goal": {
+  "objectives": [],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": ""
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "near",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": [
+     29000000.0,
+     0.0,
+     29000000.0
+    ],
+    "radius": 1.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 120.0,
+ "wall_budget_s": 300.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "none",
+ "max_steps": null,
+ "notes": "rsg.live.motor_smoke: the check replaces the decision loop; the gate never passes"
+}

@@ -1,0 +1,152 @@
+{
+ "attempt_id": "20261008-230006-coded-i2",
+ "segment": "smoke.motor_scan",
+ "started": "2026-10-08T23:00:06",
+ "arbiter": "coded",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "coded",
+   "built": "coded",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": false,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {},
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/smoke.motor_scan/20261008-230006-coded-i2/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/smoke.motor_scan/20261008-230006-coded-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "spawn.structureless",
+  "variant": 0,
+  "run_id": null,
+  "anchor_set": "s1_clean",
+  "anchor": null
+ },
+ "outcome": "refused",
+ "failure_cause": "the death screen stayed up after clicking Respawn",
+ "detail": "the death screen stayed up after clicking Respawn",
+ "exit_gate": {
+  "spec": "within 1.0 of (29000000.0, 0.0, 29000000.0)",
+  "watch": null,
+  "final": {
+   "passed": false,
+   "alive": false,
+   "igt_ticks": 1748967,
+   "predicates": [
+    {
+     "predicate": "within 1.0 of (29000000.0, 0.0, 29000000.0)",
+     "ok": false,
+     "observed": 41015799.56
+    }
+   ]
+  }
+ },
+ "igt_s": null,
+ "igt_budget_s": 120.0,
+ "rta_s": 7.59,
+ "pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "by_reason": {}
+ },
+ "agent_igt_estimate_s": 5.7,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 0,
+ "decisions": 0,
+ "skills": {},
+ "skill_results": {},
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 0,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 114044.417,
+  "igt_ticks": 1748967,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -1585.355230071462,
+   61.0,
+   -3514.6256610791747
+  ],
+  "yaw": 92.7978515625,
+  "pitch": 17.99997329711914,
+  "health": 0.0,
+  "food": 17,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": "aborted",
+  "scenario_deaths": 0,
+  "error": null
+ },
+ "oracle_samples": 1,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "motor smoke scan",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/smoke.motor_scan/20261008-230006-coded-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "menu"
+ },
+ "flags": {
+  "commander": {
+   "progression_context": false,
+   "objective_tree": false,
+   "spatial_memory": false,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": false,
+   "collect_loop": false,
+   "pending_drops": false,
+   "layered_stuck": false,
+   "incident_capture": false
+  },
+  "sentinel": false,
+  "on": []
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "e2ce5c205b199edb"
+ }
+}
