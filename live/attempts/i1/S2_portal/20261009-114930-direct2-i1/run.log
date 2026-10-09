@@ -1,0 +1,23 @@
+2026-10-09 11:49:32,160 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-09 11:49:32,949 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-1036.483, y=63.0, z=720.967) facing=Facing(yaw=-151.1, pitch=51.9) eye=1.62 plane 1.00 -> 1.00 bbox=(852, 412, 1332, 724) nearest=(1302, 722)
+2026-10-09 11:49:38,464 ERROR rsg.live.director: segment attempt crashed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/live/director.py", line 469, in run
+    setup = await self.arena.setup(spec.setup)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/live/arena.py", line 240, in setup
+    rec = await self.scenarios.start(setup.scenario, variant=variant, kit=setup.kit, params=setup.params or None, wait_setup=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/practice/scenarios.py", line 304, in start
+    return self._remember(await self.client.request("scenario.start", args))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/practice/client.py", line 684, in request
+    result = await self._send_and_wait(conn, op, a, timeout, on_progress)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/practice/client.py", line 659, in _send_and_wait
+    return await asyncio.wait_for(fut, timeout_s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/tasks.py", line 488, in wait_for
+    return await fut
+           ^^^^^^^^^
+rsg.practice.errors.PracticeNotEnabled: practice.oracle is not configured: scenario.start: the practice mod answered 'not_available' (lava_pool: no dry land near 198, 69, -1592 to build a pool); this feature is absent in this environment (dedicated server, End not loaded, no client); see docs/PRACTICE_MOD.md
