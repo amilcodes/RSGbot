@@ -246,14 +246,23 @@ async def test_flammable_placement_is_refused_when_the_look_around_finds_lava_be
     assert w.block_name(w.player.dim, 0, 70, 2) == "minecraft:air"
 
 
-async def test_without_a_look_around_behind_is_never_clear(rig):
+async def test_unseen_columns_refuse_a_flammable_only_where_strict(rig):
+    """Live S1 2026-10-08: requiring every column within reach to be seen blocked the crafting table on
+    open plains in every attempt. Lava seen (or an unusable hazard reading) still refuses everywhere;
+    columns nobody looked at refuse only in strict mode (the Nether / an unknown dimension)."""
+    from rsg.motor.context import F3, MotorAbort
+    from rsg.motor.primitives.blocks import HAZARDS, refuse_flammable_near_lava
+
     w = flat_world(seed=18)
     give(w, ("minecraft:oak_planks", 4))
     r = await rig(w, config=MotorConfig(hazard_survey=False))
     view_limited(r)
+    snap = await r.mc.snap(F3, HAZARDS)
+    with pytest.raises(MotorAbort) as e:
+        refuse_flammable_near_lava(r.mc, snap, "minecraft:oak_planks", strict=True)
+    assert e.value.result.reason == "motor.hazards_unreadable" and "not seen" in e.value.result.detail
     res = await r.m.blocks.place_on(BlockFace(BlockPos(0, 69, 2), Face.UP), "minecraft:oak_planks")
-    assert not res.ok and res.reason == "motor.hazards_unreadable", res
-    assert "not seen" in res.detail and res.data.get("unverified")
+    assert res.ok, res  # the Overworld: behind is unseen, no lava was seen
 
 
 async def test_low_in_view_confidence_is_unreadable(rig):

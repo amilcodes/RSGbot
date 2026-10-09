@@ -403,9 +403,20 @@ async def _look_into_cell(mc: MotorContext, snap: Snapshot, target: BlockPos) ->
     return await mc.snap(F3, HAZARDS)
 
 
-def refuse_flammable_near_lava(mc: MotorContext, snap: Snapshot, item: str) -> None:
+def lava_gate_strict(snap: Snapshot) -> bool:
+    """Whether columns nobody has looked at refuse a flammable block. Only where lava is common (the
+    Nether, or an unknown dimension); in the Overworld only lava actually seen refuses. Live S1
+    2026-10-08: requiring every column within reach to be seen blocked placing and opening the
+    crafting table on open plains 9-14 times per attempt, and no attempt got its wooden pickaxe."""
+    return snap.dimension is not Dimension.OVERWORLD
+
+
+def refuse_flammable_near_lava(mc: MotorContext, snap: Snapshot, item: str, *, strict: bool | None = None) -> None:
     """``gate.portal.scaffold_not_wood`` on one snapshot (plus this context's memory of earlier
-    views): refuse unless every column within block reach of the feet is verified free of lava."""
+    views): refuse near lava seen within block reach, or when the hazard reading is unusable; where
+    :func:`lava_gate_strict` (or ``strict``), also unless every column within reach is verified free of
+    lava (in the Overworld the caller's look-around still runs, so lava behind is found and refuses)."""
+    strict = lava_gate_strict(snap) if strict is None else strict
     feet = _require_feet(snap)
     chk = lava_check(mc, snap, feet, mc.facts.block_reach)
     if chk.lava:
@@ -414,7 +425,7 @@ def refuse_flammable_near_lava(mc: MotorContext, snap: Snapshot, item: str) -> N
         raise fail("motor.refused_flammable_near_lava", f"{item}: lava seen at an unknown distance (gate.portal.scaffold_not_wood)", data={"lava_unlocated": True})
     if not chk.readable:
         raise fail("motor.hazards_unreadable", f"cannot rule out lava near a flammable {item} (gate.portal.scaffold_not_wood)")
-    if chk.unverified:
+    if chk.unverified and strict:
         raise fail(
             "motor.hazards_unreadable",
             f"cannot rule out lava near a flammable {item}: {len(chk.unverified)} columns within reach not seen (gate.portal.scaffold_not_wood)",

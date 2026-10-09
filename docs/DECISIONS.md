@@ -1800,3 +1800,8 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Judged by:** in main after the merge, the touched folders (tests/body_sim, commander, live, skills_overworld,
   skills_survival): 1399 passed, 2 skipped (jar not set), 0 failed (live/checks/study_early/merge/main_targeted.log).
   Report for the user: docs/research/STUDY_EARLY_GAME_REPORT.md. Rollback: the flags (or revert the merge commit).
+
+## 2026-10-09 00:25 [live-gates] The flammable-near-lava gate refuses on lava SEEN; unseen columns refuse only in the Nether
+- **Evidence:** live S1 2026-10-08 23:14-00:10, instance 1, Direct v2 (Opus 5.5), 4 attempts: every attempt had logs, planks, sticks and a crafting table, and none got a wooden pickaxe. `gate.portal.scaffold_not_wood` refused place / use / look / hotbar with `motor.hazards_unreadable` ("38 columns within reach not seen") 9-14 times per attempt on open plains with no lava anywhere. Columns behind trees or terrain can never be verified, so the gate could not be satisfied.
+- **Decision:** `refuse_flammable_near_lava` still refuses near lava seen within reach (located or not) and when the hazard reading is unusable, everywhere. Columns nobody has looked at refuse only where `lava_gate_strict` holds (the Nether or an unknown dimension). The caller's look-around still runs in the Overworld, so lava right behind the player is found and refuses.
+- **Tests:** `tests/motor/test_hazard_coverage.py::test_unseen_columns_refuse_a_flammable_only_where_strict` (replaces the test that encoded the old rule); motor + gates + safety regressions 397 passed.
