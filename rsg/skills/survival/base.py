@@ -165,7 +165,7 @@ class SurvivalRun:
         text = f"{detail} ({extra})" if extra and detail else (detail or extra)
         warn = self.mc.warnings_text()  # MotorConfig.safety "minimal": refusals that went ahead as warnings
         if warn:
-            text = f"{warn}; {text}" if text else warn
+            text = f"{text} | {warn}" if text else warn  # the skill's own words first: callers cut the detail
         return text[:500]
 
     def succeeded(self, detail: str = "") -> Outcome:
