@@ -92,14 +92,16 @@ def test_the_055517_dump_has_the_leftover_pool():
     assert {p for p, i in blocks.items() if i == "minecraft:water" and p[1] == 68} >= {(-76, 68, -9), (-76, 68, -8), (-76, 68, -7), (-75, 68, -7)}
 
 
-async def test_build_portal_from_inside_the_leftover_pool(make_harness, run_skill):
-    """Where the live model stood when the 16 sites failed: feet in the one-deep pool (-75.3, 68, -8.7)."""
+@pytest.mark.parametrize("mode", ["search", "build"])
+async def test_build_portal_from_inside_the_leftover_pool(make_harness, run_skill, mode):
+    """Where the live model stood when the 16 sites failed: feet in the one-deep pool (-75.3, 68, -8.7). ``search``:
+    the terrain search (the built site's fallback) climbs out first; ``build`` (the default): the site is built."""
     h = await make_harness(live_s2_world(data=DATA_055517, start=(-75.3, 68.0, -8.7, -101.0, 51.0)))
     _pixel(h)
     mc = MotorConfig(safety="minimal")
-    out = await run_skill(h, PREPARE_POOL, motor_config=mc)
+    out = await run_skill(h, PREPARE_POOL, motor_config=mc, portal_config={"site_mode": mode})
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
-    assert "climbed out of" in out.detail
+    assert ("climbed out of" if mode == "search" else "built the frame site at") in out.detail
     for sk in (CAST, LIGHT):
         out = await run_skill(h, sk, motor_config=mc)
         assert out.status is OutcomeStatus.SUCCEEDED, (sk.spec.name, out.reason, out.detail)

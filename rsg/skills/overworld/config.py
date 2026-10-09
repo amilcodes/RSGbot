@@ -305,11 +305,12 @@ class PortalConfig(BaseModel):
     and orientation; its floor pad and mould are BUILT (holes and water filled, anything in the frame, interior and
     access dug) whatever the terrain; the terrain search below only when no built site works. ``search``: the terrain
     search alone (the pre-2026-10-09 path)."""
-    built_site_rings: tuple[int, ...] = (4, 5, 6)
-    """Distances (blocks) from the pool's edge to the frame plane of a built site (4: the stands keep the lava margin
-    plus the front gap; the lava stays a few steps away for every bucket)."""
-    built_site_tries: int = Field(4, ge=1)
-    """Built sites tried (the player's side first, nearest the player along it) before the terrain search."""
+    built_site_rings: tuple[int, ...] = (5, 6, 4)
+    """Distances (blocks) from the pool's edge to the frame plane of a built site, in the order tried (5 first: one
+    unread column of the pool still leaves the stands outside the lava margin; 4 is the least that keeps them out)."""
+    built_site_tries: int = Field(8, ge=1)
+    """Built sites considered (two per side of the pool, the player's side first; light ones before heavy ones, see
+    ``portal.skills.rank_by_work``) before the terrain search."""
     site_front_gap_blocks: float = Field(0.5, ge=0.0)
     """Extra gap beyond the risk policy's lava margin between any stand and visible lava."""
     site_search_rings: tuple[int, ...] = (6, 8, 10, 12)

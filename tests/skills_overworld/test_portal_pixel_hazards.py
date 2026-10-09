@@ -36,10 +36,12 @@ def on_raised_plane(eye: Any, feet_y: float, p: Any) -> Any:
     return Vec3(eye.x + (p.x - eye.x) * t, plane, eye.z + (p.z - eye.z) * t)
 
 
-def pixel_hazards(body: Any, *, raised: bool = False) -> None:
+def pixel_hazards(body: Any, *, raised: bool = False, measured_layers: int = 1) -> None:
     """Every capture's HAZARDS as the live pixel reading after the F3-line mask: lava only where ~30 % of the frame is
     verified, at confidence 0.5, with its coverage (tests/motor/test_safety_cuts_sneak.py does the same with the
-    pre-fix mask); raised: positions on the detector's raised plane, not the lava's surface."""
+    pre-fix mask); raised: positions on the detector's raised plane, not the lava's surface, except in a region holding
+    an F3-verified cell up to ``measured_layers`` levels from it (1: the pool's two layers, since 70ab826; 0: that
+    level only, the emulation tests/motor/test_walk_toward_pool_below.py was written with)."""
     from rsg.calculators.camera import CameraModel
     from rsg.core.observation import HazardKind, ObsChannel, Reading, ReadingStatus
     from rsg.core.units import Vec3
@@ -82,7 +84,7 @@ def pixel_hazards(body: Any, *, raised: bool = False) -> None:
             # lower-layer cell seen beside the verified surface was put on the plane, a phantom 1 b ahead of the pillar)
             def measured(q: Any) -> bool:
                 c = (math.floor(q.x), math.floor(q.y), math.floor(q.z))
-                return any(abs(v[1] - c[1]) <= 1 and abs(v[0] - c[0]) <= 6 and abs(v[2] - c[2]) <= 6 for v in verified)
+                return any(abs(v[1] - c[1]) <= measured_layers and abs(v[0] - c[0]) <= 6 and abs(v[2] - c[2]) <= 6 for v in verified)
 
             seen = [h if measured(h.position) else h.model_copy(update={"position": on_raised_plane(eye, f3.xyz.y, h.position)}) for h in seen]
         new = Reading(value=HazardScan(seen, cov), status=ReadingStatus.OK, confidence=0.5, provenance=r.provenance, stamp=r.stamp, source="test.pixel_like")

@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import fnmatch
 import math
-from typing import Iterable, Sequence
+from typing import Callable, Iterable, Sequence
 
 from rsg.core.units import BlockPos, Vec3
 from rsg.motor import MotorAbort, MotorResult
@@ -80,6 +80,12 @@ class Builder:
         self.placed: list[BlockPos] = []
         self.broken: list[BlockPos] = []
         self._exhausted: set[str] = set()
+        self.lava_ok: Callable[[list, BlockPos, Vec3], bool] | None = None
+        """Lava a break exposed that the caller expects (exposed positions, the cell, the eye -> True): a portal
+        frame's own pool beside the work, or a pixel estimate of it; any other exposure stays motor.lava_exposed."""
+        self.keep_out: list[tuple[float, float, float, float]] = []
+        """Boxes (x0, z0, x1, z1) every walk of ``goto`` goes round (a lava pool grown by the lava margin: a straight
+        walk between stands past a pool's corner stopped motor.lava_ahead, live-like portal sims)."""
 
     # -- state ---------------------------------------------------------------------------------------------
     def solid(self, cell: BlockPos) -> bool | None:
@@ -234,7 +240,11 @@ class Builder:
             _, feet, here = await self.feet()
         goal = stand_point(stand)
         legs = [goal]
-        if self.path_blocked(feet, goal):
+        if self.keep_out:
+            from rsg.skills.overworld.route import route_out_and_around
+
+            legs = route_out_and_around(feet, goal, self.keep_out)
+        if len(legs) == 1 and self.path_blocked(feet, goal):
             for wp in (Vec3(goal.x, feet.y, feet.z), Vec3(feet.x, feet.y, goal.z)):
                 if not self.path_blocked(feet, wp) and not self.path_blocked(wp, goal) and self.standable(wp.block()):
                     legs = [wp, goal]
@@ -371,7 +381,12 @@ class Builder:
         self.nonsolid.discard(cell)
         self.broken.append(cell)
         if r.data.get("lava_exposed"):
-            raise SkillFailure("motor.lava_exposed", f"breaking {cell} exposed lava", partial=True, data={"lava": list(r.data.get("lava") or [])})
+            exposed = list(r.data.get("lava") or [])
+            if self.lava_ok is not None and not r.data.get("lava_flowing"):
+                _, feet, _ = await self.feet()
+                if self.lava_ok(exposed, cell, self.mc.eye(feet)):
+                    return
+            raise SkillFailure("motor.lava_exposed", f"breaking {cell} exposed lava", partial=True, data={"lava": exposed})
 
     async def dig_guard(self, cell: BlockPos) -> None:
         classes = tuple(getattr(self.run, "never_hit", ()) or ())

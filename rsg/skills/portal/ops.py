@@ -50,7 +50,7 @@ from rsg.motor.sense import Snapshot
 from rsg.skills.survival.base import DEADLY_OR_BLIND, SkillFailure
 
 from ..overworld.base import FieldRun
-from ..overworld.route import Box, cell_box, route_around
+from ..overworld.route import Box, cell_box, route_around, route_out_and_around
 from .events import CellCast, FrameCellChecked
 from .frame import CastStep, FramePlan, contact_touches, plan_cells, water_contact
 from .pool import EYE_OVER_SURFACE, LavaPool, scoop_options, surface_above_eye
@@ -64,6 +64,10 @@ RECAST_RESULTS = frozenset({"minecraft:cobblestone", "minecraft:stone"})
 HAZARDS = ObsChannel.HAZARDS
 REACH_MARGIN = 0.2
 NEAR_POOL_STAND_GAP = 1.0
+FRONT_STAND_GAP = 1.3
+"""Minimal safety: the first tier of scoop stands, those in front of the frame (within FRONT_STAND_WALK of its pillar
+stand), may stand this near the lava (the walk's own stop for lava ahead lies nearer)."""
+FRONT_STAND_WALK = 5.5
 """Minimal safety's scoop stands when none at the lava margin reaches a source: the feet point this far from the
 nearest lava cell (the hitbox 0.7 b off it)."""
 
@@ -104,6 +108,7 @@ class CastState:
     water_ticks: list[int] = field(default_factory=list)
     raised_noted: bool = False  # the outcome already says the pool is scooped from a step (a raised pool)
     raised_read: bool = False  # the pool was read again from a step above its rim
+    bad_stands: set[BlockPos] = field(default_factory=set)  # scoop stands a walk could not reach (kept across trips)
 
     def is_solid(self, b: BlockPos) -> bool | None:
         return self.solid.get(b)
@@ -362,7 +367,7 @@ def keep_out_boxes(run: FieldRun, st: "CastState") -> list[Box]:
 
 
 def legs_to(run: FieldRun, st: "CastState", here: Vec3, goal: Vec3) -> list[Vec3]:
-    return route_around(here, goal, keep_out_boxes(run, st))
+    return route_out_and_around(here, goal, keep_out_boxes(run, st))
 
 
 # --- the cast cycle --------------------------------------------------------------------------------------------------
@@ -417,7 +422,9 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
     blocked = plan_cells(st.plan)
     extra = [st.plan.reservoir_cell()] if (st.plan.reservoir and st.reservoir_full) else []
     swept = False
-    bad_stands: set[BlockPos] = set()
+    # stands a walk could not reach stay ruled out for the whole cast (live-like v2 sim: the walk to the same three
+    # stands behind a bank failed on every one of the 10 trips, 160 s of the cast)
+    bad_stands = st.bad_stands
     level = st.plan.site.origin.y + 1
     # stands ranked by the walk from the frame, where every trip starts and ends (not from where a failed stand left
     # the player: live-like v1 sim, each miss on a bank drew the next try further along it)
@@ -426,10 +433,16 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
     # minimal safety (the pure arm: only the next step into lava stops): when no stand at the lava margin reaches a
     # source, stands nearer the lava are tried (live S2 v1: a pool in a pit, a lake on one side and banks two blocks
     # higher on two others; from the few stands at the margin's distance only 5 of its 20 sources were in reach)
-    gaps = [margin] + ([NEAR_POOL_STAND_GAP] if run.mc.minimal and NEAR_POOL_STAND_GAP < margin else [])
+    # tiers of (stand gap, longest walk from the frame): under minimal safety the stands right in front of the frame
+    # come first, nearer the lava (the built site's scoop platform: a straight walk on a known floor; live-like v2 sim:
+    # the margin's stands round a river pool were all blocked, 10 walks per trip), then the margin's anywhere, then
+    # near stands anywhere
+    gaps: list[tuple[float, float]] = [(margin, math.inf)]
+    if run.mc.minimal and NEAR_POOL_STAND_GAP < margin:
+        gaps = [(FRONT_STAND_GAP, FRONT_STAND_WALK), (margin, math.inf), (NEAR_POOL_STAND_GAP, math.inf)]
     got = False
-    for gi, gap in enumerate(gaps):
-        if gi:
+    for gi, (gap, max_walk) in enumerate(gaps):
+        if gi and gap < margin and max_walk == math.inf:
             run.note(f"no stand {margin:.1f} b from the lava reaches a source: stands {gap:.1f} b from it (minimal safety)")
         tried = skips = 0
         while tried < run.pcfg.pool_stand_max_tries:
@@ -444,6 +457,9 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
                 unsafe_stands=bad_stands,
                 extra_lava=extra,
             )
+            opts = [o for o in opts if o.walk <= max_walk]
+            if not opts and max_walk != math.inf:
+                break
             if not opts:
                 if swept:
                     break
@@ -505,7 +521,7 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
         if got:
             break
     if not got and surface_above_eye(st.pool, level, run.ff.eye_height(False)):
-        got = await raised_scoop(run, st, level, gaps[-1], home, blocked, bad_stands, extra)
+        got = await raised_scoop(run, st, level, min(g for g, _ in gaps), home, blocked, bad_stands, extra)
     counts = await bucket_counts(run)
     if not counts.lava:
         raise SkillFailure("portal.pool_too_small", f"no lava scooped: {st.pool.remaining} candidate sources left of {len(st.pool.cells)} cells read ({len(st.pool.scooped)} scooped, {len(st.pool.dry)} dry): find_lava beside the pool to read more cells, then build_portal resumes the frame", partial=bool(run.evidence))
