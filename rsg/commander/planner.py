@@ -1171,7 +1171,21 @@ class CommanderPlanner:
 
     # -- steps -------------------------------------------------------------------------------------------------
     def _verify_all(self, expects: Sequence[Expect], view: Any, plan: StepPlan) -> list[Verdict]:
+        view = self._ledgers_now(view)
         return [self._verify(e, view, plan) for e in expects]
+
+    def _ledgers_now(self, view: Any) -> Any:
+        """``view`` with the ledgers as they stand now (``WorldModel.current_ledgers``): an outcome's view predates the
+        milestones the supervisor credits for it and can predate the coordinates the skill proposed, so a cast frame
+        verified ``milestone(portal.frame_cast): FAILED`` and a recorded pool ``landmark_recorded: FAILED (0 new
+        entries)`` (2026-10-09 [portal-pure])."""
+        fn = getattr(self.d.world_model, "current_ledgers", None)
+        if view is None or not callable(fn):
+            return view
+        try:
+            return fn(view)
+        except Exception:  # noqa: BLE001 - verification falls back to the view it was handed
+            return view
 
     def _verify(self, e: Expect, view: Any, plan: StepPlan) -> Verdict:
         k = e.expect
@@ -1243,6 +1257,7 @@ class CommanderPlanner:
                 self._program_done()
                 return
             view = self.view()
+            self.step_coords = {x.entry_id for x in self._ledgers_now(view).coords.entries}  # new to THIS step
             # idempotent steps: postconditions that already hold need no execution
             if plan.expects and plan.step.op not in NO_VERIFY_OPS:
                 vs = self._verify_all(plan.expects, view, plan)
@@ -1269,7 +1284,7 @@ class CommanderPlanner:
                     return
             view = self.view()
             self.monitor.begin_step(plan, view)
-            self.step_coords = {x.entry_id for x in view.coords.entries}
+            self.step_coords = {x.entry_id for x in self._ledgers_now(view).coords.entries}
             self.step_started = True
             self.call_idx = 0
             self.ticks_used = 0

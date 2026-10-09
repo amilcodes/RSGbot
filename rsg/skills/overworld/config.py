@@ -290,6 +290,9 @@ class PortalConfig(BaseModel):
     """Pitches of the cave-lava look: from the band just above the flooded layer the lava lies
     below the feet, so the look is down first."""
     lava_approach_steps: int = Field(6, ge=1)
+    pool_verify_max_looks: int = Field(24, ge=0, le=96)
+    """F3 looks per sweep that verify pixel-seen lava and grow the pool through the neighbours of verified cells
+    (rsg.skills.portal.scan.verify_lava): a live pixel hazard reading gives estimates, never cells."""
     min_sources: int | None = Field(None, ge=1)
     """Lava sources the pool must show (None: the frame's obsidian count from fact portal.frame)."""
 

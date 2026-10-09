@@ -52,8 +52,8 @@ from ..overworld.base import FieldRun
 from ..overworld.route import Box, cell_box, route_around
 from .events import CellCast, FrameCellChecked
 from .frame import CastStep, FramePlan, contact_touches, plan_cells, water_contact
-from .pool import LavaPool, lava_cells_from_hazards, scoop_options
-from .scan import sweep_for_lava
+from .pool import LavaPool, scoop_options
+from .scan import lava_reading, sweep_for_lava, verify_lava
 
 WATER_BUCKET = "minecraft:water_bucket"
 LAVA_BUCKET = "minecraft:lava_bucket"
@@ -426,6 +426,7 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
             swept = True
             sweep = await sweep_for_lava(run, pitches=(30.0, 50.0), step_deg=30.0)
             st.pool.add(sweep.cells)
+            await verify_lava(run, st.pool, sweep.seeds, need=len(st.pool.cells) + 3, max_looks=run.pcfg.pool_verify_max_looks)
             continue
         opt = opts[0]
         tried += 1
@@ -436,11 +437,17 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
                 raise
             bad_stands.add(opt.stand_cell)
             run.note(f"pool stand {opt.stand.x:.1f},{opt.stand.z:.1f}: {f.reason}")
+            seen = [Vec3(*q) for q in f.data.get("lava", ()) if len(q) == 3]
+            if seen:
+                # the walk saw lava the pool did not hold (a pool is rarely read whole; a live pixel reading never
+                # gives cells): read it on F3 and keep the next stands clear of it
+                await verify_lava(run, st.pool, seen, need=len(st.pool.cells) + len(seen), max_looks=len(seen) + 2)
+                extra += [q.block() for q in seen if q.block() not in st.pool.cells]
             s, feet = await run.feet()
             continue
         ok = await scoop(run, opt.cell, "lava")
         s = await run.snap(F3, HAZARDS)
-        st.pool.add(lava_cells_from_hazards(s.hazards))
+        st.pool.add(lava_reading(s)[0])
         if ok:
             st.pool.mark_scooped(opt.cell)
             st.trips += 1
@@ -450,7 +457,7 @@ async def lava_trip(run: FieldRun, st: CastState, *, into_reservoir: bool) -> No
         s, feet = await run.feet()
     counts = await bucket_counts(run)
     if not counts.lava:
-        raise SkillFailure("portal.pool_too_small", f"{st.pool.remaining} candidate sources left, none scooped", partial=bool(run.evidence))
+        raise SkillFailure("portal.pool_too_small", f"no lava scooped: {st.pool.remaining} candidate sources left of {len(st.pool.cells)} cells read ({len(st.pool.scooped)} scooped, {len(st.pool.dry)} dry): find_lava beside the pool to read more cells, then build_portal resumes the frame", partial=bool(run.evidence))
     if into_reservoir:
         r = st.plan.reservoir_cell()
         faces = faces_toward(r, st.solid, prefer=st.plan.site.front.opposite.face)

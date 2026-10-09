@@ -294,7 +294,7 @@ def f3_readout(world: "SimWorld") -> F3Readout | None:
     light = max(sky, blk)
     tb = world.target_block(float(world.rules.player["f3_target_range"]))
     reg = world.blocks
-    tf = raycast_blocks(st, p.eye(), p.look_vec(), float(world.rules.player["f3_target_range"]), lambda bb, m: bb != 0 and (reg.FLUID[bb] is not None or not reg.REPLACEABLE[bb]))
+    tf = raycast_blocks(st, p.eye(), p.look_vec(), float(world.rules.player["f3_target_range"]), lambda bb, m: bb != 0 and (reg.FLUID[bb] is not None or not reg.REPLACEABLE[bb]), fluid_shapes=True)
     # 1.16.1 DebugHud: "Targeted Fluid" names the block the fluid ray (fluids included) stops at, with
     # "minecraft:empty" when that block holds no fluid; the live overlay does exactly that (and the
     # motor's floor probe relies on it: an empty fluid line ending on the floor proves no fluid on it)

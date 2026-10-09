@@ -315,7 +315,8 @@ class StepCompiler:
         if op == "golem":
             return (E(expect="has_item", item="minecraft:iron_ingot", n=3),)
         if op == "find_lava":
-            return (E(expect="landmark_recorded", kind="lava_pool"),)
+            # portal.find_lava records a surface pool as lava_pool and cave lava as cave_lava
+            return (E(expect="landmark_recorded", kind="cave_lava" if a.get("cave") else "lava_pool"),)
         if op == "build_portal":
             return (E(expect="milestone", milestone="portal.frame_cast"),)
         if op == "light_portal":

@@ -103,7 +103,7 @@ def drop_limits(mc: MotorContext, health: float | None, *, allow_drop: bool = Fa
     return step, deep
 
 
-def assess_hazards(mc: MotorContext, snap: Snapshot, pos: Vec3, heading_yaw: float, *, reach: float = 0.9, path: float | None = None, deep_limit: int | None = None) -> HazardAssessment:
+def assess_hazards(mc: MotorContext, snap: Snapshot, pos: Vec3, heading_yaw: float, *, reach: float = 0.9, path: float | None = None, deep_limit: int | None = None, lava_margin: float | None = None) -> HazardAssessment:
     """Classify the hazard channel relative to the feet and the travel heading (``reach``:
     how far the next move can carry the hitbox centre; ``path``: the length of the next
     unsneaked move, for the floor check, default ``reach``).
@@ -118,7 +118,8 @@ def assess_hazards(mc: MotorContext, snap: Snapshot, pos: Vec3, heading_yaw: flo
     Lava and drops it SAW count at any confidence. ``deep_limit`` (a healthy walk's deliberate-drop
     limit, :func:`drop_limits`): a drop down to it is no edge when the F3 probe reached its landing
     with nothing fluid on it (:meth:`~rsg.motor.hazards.HazardMemory.deep_floor_ok`), whatever the
-    reading (a hazard channel's depth alone proves no landing: it may be capped).
+    reading (a hazard channel's depth alone proves no landing: it may be capped). ``lava_margin``: the gap at which
+    lava ahead counts (default the risk policy's lava margin; minimal safety passes the walk's stopping distance).
     """
     complete = snap.hazards_known
     cov = None if complete else snap.hazard_coverage
@@ -169,7 +170,7 @@ def assess_hazards(mc: MotorContext, snap: Snapshot, pos: Vec3, heading_yaw: flo
         for hz in snap.hazard_items(HazardKind.WATER):
             if hz.position is not None and (math.floor(hz.position.x), math.floor(hz.position.z)) in ahead and hz.position.y <= math.floor(pos.y + 1e-3) + 0.5:
                 out.water_ahead = out.water_ahead or hz
-    near = lava_near(mc, snap, pos)
+    near = lava_near(mc, snap, pos, margin=lava_margin)
     out.lava_near = near
     if near:
         out.near_edge = True
@@ -298,6 +299,15 @@ async def _face_heading(mc: MotorContext, snap: Snapshot, yaw: float, pitch: flo
         await mc.look(dy, dp, LookMode.REL)  # kept frozen under the tick freeze (MotorContext.look)
         snap = await mc.snap(*need)
     return snap
+
+
+def _lava_read_on_f3(snap: Snapshot, points: list[Vec3]) -> bool:
+    """Some of ``points`` lies in the cell the F3 fluid line reads as lava now (the lava is verified, not a pixel
+    estimate)."""
+    tf = snap.targeted_fluid
+    if tf is None or "lava" not in tf[1]:
+        return False
+    return any((math.floor(p.x), math.floor(p.y), math.floor(p.z)) == (tf[0].x, tf[0].y, tf[0].z) or (abs(p.x - (tf[0].x + 0.5)) <= 0.5 and abs(p.z - (tf[0].z + 0.5)) <= 0.5) for p in points)
 
 
 def end_or_unknown(snap: Snapshot) -> bool:
@@ -470,6 +480,7 @@ async def _walk_to(
 
     reported = False
     edge_warned: set[str] = set()  # minimal safety: forced-sneak reasons already reported this walk
+    lava_glances = 0  # minimal safety: looks that let F3 verify a pixel-only lava stop
 
     def done(ok: bool = False, reason: str = "", **extra: Any) -> dict[str, Any]:
         """The result data (gait counts and metrics); publishes the walk's GaitReport once."""
@@ -511,12 +522,55 @@ async def _walk_to(
             v_now = v_est if moving else 0.0
             look = _lookahead(cfg, v_walk, lat, cycle_ticks)
             path = min(dist, look)
-            hz = assess_hazards(mc, s, pos, heading, reach=min(0.6, dist), path=path, deep_limit=deep_limit)
+            lava_margin = None
+            if mc.minimal:
+                # MotorConfig.safety minimal: lava stops the walk only where the walk would reach it: the distance the
+                # next cycle and the glide carry the hitbox, never farther than the goal (the walk coasts to a stop on
+                # it) plus the hitbox and 0.1 b (live S2 2026-10-09: "goto the lava (tol=3)" and walk_bearing toward
+                # the pool stopped 2 blocks out, every time)
+                v_stop = max(v_now, v_walk)
+                lava_margin = min(mc.risk.lava_avoid_margin_blocks, v_stop * (max(1.0, cycle_ticks) + lat) + glide(v_stop) + 0.3, max(0.0, dist - tol) + 0.4)
+            hz = assess_hazards(mc, s, pos, heading, reach=min(0.6, dist), path=path, deep_limit=deep_limit, lava_margin=lava_margin)
             progressed = horizontal_distance(start, pos) > 0.5
+            if hz.lava_ahead and mc.minimal and not s.hazards_known:
+                # minimal safety: pixel lava is a raised-plane estimate (a lower bound of its distance). One the F3 line
+                # explains (it read lava farther along that bearing, lower down) is no lava here; lava the F3 line read
+                # within the stopping distance always stops the walk
+                mem = memory(mc)
+                from ..hazards import _now as _hz_now
+
+                t_now, ttl = _hz_now(s), 4 * mc.config.hazard_memory_ticks
+                eye = mc.eye(pos)
+                real = [q for q in mem.lava_read_near(pos, mc.risk.lava_avoid_margin_blocks if lava_margin is None else lava_margin, t_now, ttl) if abs(wrap_degrees(yaw_to(pos, q) - heading)) <= mc.config.hazard_cone_deg]
+                rest = [q for q in hz.lava_ahead if not mem.phantom(eye, q, t_now, ttl)]
+                hz.lava_ahead = real + [q for q in rest if q not in real]
+            if hz.lava_ahead and mc.minimal and not s.hazards_known and lava_glances < 3 and not _lava_read_on_f3(s, hz.lava_ahead):
+                # minimal safety: a pixel reading puts lava on a raised plane, far nearer than a pool below (live S2
+                # 2026-10-09: a pool 10 b ahead and 4 b down read 1.3 b ahead, every walk toward it stopped at once).
+                # One look along that pixel ray lets the F3 fluid line name the real cell (perception then measures
+                # the region to it); the walk goes on unless lava really lies within the stopping distance
+                await stop()
+                lp = min(hz.lava_ahead, key=lambda q: horizontal_distance(pos, q))
+                f0 = s.facing
+                if f0 is not None:
+                    lava_glances += 1
+                    eye = mc.eye(pos)
+                    gy = yaw_to(eye, lp)
+                    gp = -math.degrees(math.atan2(lp.y - eye.y, max(1e-6, math.hypot(lp.x - eye.x, lp.z - eye.z))))
+                    await mc.ensure_running()
+                    await mc.body.look(wrap_degrees(gy - f0.yaw), max(-89.0, min(89.0, gp)) - f0.pitch, LookMode.REL)
+                    s = await mc.snap(F3, HAZARDS)
+                    memory(mc).observe(mc, s)
+                    pos = s.position or pos
+                    s = await mc.snap(F3, HAZARDS)  # the next frame: the region measured to the cell F3 read
+                    pos = s.position or pos
+                    continue
             if hz.lava_ahead:
                 await stop()
-                ev = s.evidence(ObsChannel.HAZARDS, EvidenceKind.READING, f"lava within {mc.risk.lava_avoid_margin_blocks:g} blocks ahead")
-                raise fail("motor.lava_ahead", f"lava within {mc.risk.lava_avoid_margin_blocks:g} blocks ahead", evidence=keep([ev]), partial=progressed, data={"lava": [(p.x, p.y, p.z) for p in hz.lava_ahead], **done(False, "motor.lava_ahead")})
+                m = mc.risk.lava_avoid_margin_blocks if lava_margin is None else lava_margin
+                lp = min(hz.lava_ahead, key=lambda q: horizontal_distance(pos, q))
+                ev = s.evidence(ObsChannel.HAZARDS, EvidenceKind.READING, f"lava within {m:.1f} blocks ahead")
+                raise fail("motor.lava_ahead", f"lava at {math.floor(lp.x)},{math.floor(lp.y)},{math.floor(lp.z)} within {m:.1f} blocks ahead (feet {pos.x:.1f},{pos.y:.0f},{pos.z:.1f}, {dist:.1f} b short of the goal)", evidence=keep([ev]), partial=progressed, data={"lava": [(p.x, p.y, p.z) for p in hz.lava_ahead], **done(False, "motor.lava_ahead")})
             if hz.void_ahead is not None:
                 await stop()
                 raise fail("motor.void_ahead", "void edge ahead", partial=progressed, data=done(False, "motor.void_ahead"))

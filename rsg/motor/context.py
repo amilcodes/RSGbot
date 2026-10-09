@@ -248,9 +248,16 @@ class MotorContext:
                 pass
 
     def warnings_text(self) -> str:
-        """``safety warnings: ...`` for an outcome detail, or ''."""
+        """``safety warnings (n): ...`` for an outcome detail, or ''. Repeats are counted, not listed again (a walk past
+        a pool warned "sneak:lava_seen not forced" three times and hid the skill's own reason)."""
         w = self.safety_warnings
-        return f"safety warnings ({len(w)}): " + " | ".join(w[-3:]) if w else ""
+        if not w:
+            return ""
+        counts: dict[str, int] = {}
+        for x in w:
+            counts[x] = counts.get(x, 0) + 1
+        last = list(dict.fromkeys(reversed(w)))[:3][::-1]
+        return f"safety warnings ({len(w)}): " + " | ".join(x + (f" (x{counts[x]})" if counts[x] > 1 else "") for x in last)
 
     @property
     def sneak_held(self) -> bool:
