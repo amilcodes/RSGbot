@@ -53,6 +53,13 @@ ARM_VARIANTS: dict[str, dict[str, Any]] = {
         "progress_stop": True, "collect_loop": True, "pending_drops": True, "layered_stuck": True, "incident_capture": True,
     },
 }
+# the same harness with Fable 5.1 as the deciding model (Direct v2's session and the escalation role); the user,
+# 2026-10-09: "didn't we wire Fable to control this system?" (Opus 5.5 has been the default since DECISIONS 22:35 [models])
+ARM_VARIANTS["pure-fable"] = {
+    **ARM_VARIANTS["pure"],
+    "direct2": {"model": "claude-fable-5-1"},
+    "escalation": {"model": "claude-fable-5-1", "effort": "medium", "timeout_s": 180.0},
+}
 """``<policy>@<variant>`` arms (e.g. ``direct2@advisory``): the same ``--arbiter`` with these CommanderConfig overrides
 merged over the run's ``commander_config`` (docs/ADVISORY_CONTROL.md section 6). A plain arm name is unchanged."""
 
