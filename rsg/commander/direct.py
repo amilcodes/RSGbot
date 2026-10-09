@@ -47,7 +47,7 @@ from .compile import FrameGeometry, PlannedCall, StepPlan, cell_key
 from .config import CommanderConfig
 from .direct_actions import DIRECT_SYSTEM, PRIMS, DirectAction, DirectAnswer, direct_wire_schema, parse_direct
 from .direct_skill import SKILL as PRIMS_SKILL
-from .advisory import Advisory
+from .advisory import Advisory, danger_near
 from .dsl import OPS, Step
 from .memory import fingerprint, quote, reason_class
 from .monitor import igt_s
@@ -130,6 +130,7 @@ class DirectPlanner(CommanderPlanner):
         self.igt_first: float | None = None
         self.dstats: dict[str, Any] = {"decisions": 0, "opus_reasons": {}, "actions": {}, "results": {}, "results_by_kind": {"prims": {}, "skill": {}}, "refusals": {}, "risky_signoffs": 0, "risky_cut": 0, "notes_rewrites": 0, "loop_takeovers": 0}
         self.sliced = False  # advisory control: the running call's budget is the time slice (it hands back when spent)
+        self.slice_label = ""  # why the running call is sliced ("time slice of 60s", "... 1s (danger nearby)")
         if self.advisor is not None:
             self.dstats["yields"] = {}
             self._advisory_prompt()
@@ -593,8 +594,15 @@ class DirectPlanner(CommanderPlanner):
             # advisory control: a movement / count skill runs in time slices; each hands control back with its progress
             op = OPS.get(plan.step.op)
             sl = int(self.cfg.advisory.slice_s * 20)
-            if op is not None and op.watch and budget > sl:
+            if danger_near(self.advisor, self.cfg.advisory.danger_recent_s):
+                # the short leash: near lava / fire / fresh damage every skill hands back within a second with a frame
+                dl = max(1, int(self.cfg.advisory.danger_slice_s * 20))
+                if budget > dl:
+                    budget, self.sliced = dl, True
+                    self.slice_label = f"time slice of {self.cfg.advisory.danger_slice_s:g}s (danger nearby)"
+            elif op is not None and op.watch and budget > sl:
                 budget, self.sliced = sl, True
+                self.slice_label = f"time slice of {self.cfg.advisory.slice_s:g}s"
         return Ticket(plan, call, max(1, int(budget)), self.monitor.specs_for(plan, plan.guards), self.program_role, f"D{it.decision} {it.kind} {it.label}"[:200])
 
     def gate_blocked(self, skill: str, gate_ids: Any) -> None:
@@ -692,7 +700,7 @@ class DirectPlanner(CommanderPlanner):
                 return "guard " + (d.split("abort condition ", 1)[-1].split(" {", 1)[0] if "abort condition" in d else "tripped")
             return reason or "cancelled"
         if st is OutcomeStatus.FAILED and reason == "core.timeout" and self.sliced and self.cur is not None and self.ticks_used < self.cur.plan.budget_ticks:
-            return f"time slice of {self.cfg.advisory.slice_s:g}s"
+            return self.slice_label
         return None
 
     def _finish(self, result: str, reason: str, detail: str, view: Any) -> None:
