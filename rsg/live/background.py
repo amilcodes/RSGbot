@@ -48,7 +48,7 @@ INPUT_PATH = "mod"
 class BackgroundInput:
     """The background-input pieces of one live attempt: body factory and the no-activation activator."""
 
-    def __init__(self, ruleset: Ruleset, *, game_dir: Path | None = None, config: Any = None, heartbeat_timeout_ms: int = 500, client: Any = None, instance: Any = None) -> None:
+    def __init__(self, ruleset: Ruleset, *, game_dir: Path | None = None, config: Any = None, heartbeat_timeout_ms: int | None = None, client: Any = None, instance: Any = None) -> None:
         if ruleset.mode not in (RunMode.TRAINING, RunMode.VALIDATION):
             raise ValueError(f"background input is a TRAINING / VALIDATION feature, not {ruleset.mode.value}")
         from rsg.shell.mod_input import ModInputBackend
@@ -70,7 +70,7 @@ class BackgroundInput:
         self.backend = ModInputBackend(
             ruleset.require(Channel.INPUT_MOD),
             transport=client,
-            heartbeat_timeout_ms=heartbeat_timeout_ms,
+            **({} if heartbeat_timeout_ms is None else {"heartbeat_timeout_ms": heartbeat_timeout_ms}),
             on_operator_suspend=self._operator_took_over,
             close_transport=True,
         )

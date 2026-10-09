@@ -70,7 +70,10 @@ MOUSE_GLFW: dict[str, int] = {"mouse.left": 0, "mouse.right": 1, "mouse.middle":
 """GLFW mouse button numbers."""
 
 DEFAULT_HEARTBEAT_S = 0.15
-DEFAULT_HEARTBEAT_TIMEOUT_MS = 500
+DEFAULT_HEARTBEAT_TIMEOUT_MS = 2000
+"""The mod releases every held key when no heartbeat arrives for this long. 500 ms released held
+attack mid-log under load (live 2026-10-08, two instances: 12 lapses per attempt, a log left unbroken
+after 59 s); 2 s still releases quickly if the agent process dies."""
 OPERATOR_REASONS = ("operator_focus", "operator_input")
 """Suspension reasons that mean the operator took the game window (focus / a real key or click)."""
 

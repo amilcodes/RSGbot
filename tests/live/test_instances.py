@@ -71,7 +71,7 @@ def test_detect_profile_from_options(tmp_path):
     c = write_instance(tmp_path, 3, profile=None)
     assert I.detect_profile(a) == "practice" and I.detect_profile(b) == "practice_lean" and I.detect_profile(c) is None
     o = parse_options((b / "options.txt").read_text())
-    assert (o["renderDistance"], o["maxFps"], o["entityDistanceScaling"], o["particles"]) == ("8", "30", "1.0", "2")
+    assert (o["renderDistance"], o["maxFps"], o["entityDistanceScaling"], o["particles"]) == ("8", "60", "1.0", "2")
     o["renderDistance"] = "10"
     assert I.detect_profile(b, o) is None
 
@@ -107,14 +107,14 @@ def test_lean_profile_changes_only_render_cost_and_keeps_old_keys():
     p, lean = CLIENT_PROFILE_PRESETS["practice"], CLIENT_PROFILE_PRESETS["practice_lean"]
     a, b = p.model_dump(), lean.model_dump()
     assert {k for k in a if a[k] != b[k]} == set(RENDER_COST_FIELDS)
-    assert (lean.render_distance, lean.max_fps, lean.entity_distance_scaling, lean.particles) == (8, 30, 1.0, "minimal")
+    assert (lean.render_distance, lean.max_fps, lean.entity_distance_scaling, lean.particles) == (8, 60, 1.0, "minimal")
     assert (lean.fov_normal, lean.gamma, lean.gui_scale, lean.text_background_opacity, lean.graphics, lean.f3_open) == (p.fov_normal, p.gamma, p.gui_scale, p.text_background_opacity, p.graphics, p.f3_open)
     # adding max_fps did not change any existing calibration key (records on disk stay valid)
     assert p.calibration_key() == "20d403ea0070e87c"
     assert CLIENT_PROFILE_PRESETS["ruleset"].calibration_key() == "bd89b9a867e7cdd6"
     assert p.model_copy(update={"window_width": 1708, "window_height": 960, "gui_scale": 3}).calibration_key() != lean.calibration_key()
     assert lean.calibration_key() != p.calibration_key()
-    assert profile_options(lean)["maxFps"] == "30" and "maxFps" not in profile_options(p)
+    assert profile_options(lean)["maxFps"] == "60" and "maxFps" not in profile_options(p)
     with pytest.raises(ValueError):
         p.render_sibling(gui_scale=2)
 
@@ -124,14 +124,14 @@ def test_live_env_profiles_set_their_render_keys(monkeypatch):
 
     inherited = {"RSG__CLIENT__RENDER_DISTANCE": "8", "RSG__CLIENT__MAX_FPS": "30", "RSG__CLIENT__WINDOW_WIDTH": "1708"}
     lean = live_env(inherited, profile="practice_lean")
-    assert lean["RSG__CLIENT__PARTICLES"] == "minimal" and lean["RSG__CLIENT__MAX_FPS"] == "30" and lean["RSG__CLIENT__WINDOW_WIDTH"] == "1708"
+    assert lean["RSG__CLIENT__PARTICLES"] == "minimal" and lean["RSG__CLIENT__MAX_FPS"] == "60" and lean["RSG__CLIENT__WINDOW_WIDTH"] == "1708"
     prac = live_env(inherited, profile="practice")
     assert prac["RSG__CLIENT__RENDER_DISTANCE"] == "12" and "RSG__CLIENT__MAX_FPS" not in prac and prac["RSG__CLIENT__WINDOW_WIDTH"] == "1708"
     assert live_env({"RSG__CLIENT__RENDER_DISTANCE": "16"})["RSG__CLIENT__RENDER_DISTANCE"] == "16"  # no profile: legacy setdefault
     with pytest.raises(ValueError):
         live_env({}, profile="speedrun")
     s = Settings.load(None, env=lean)
-    assert s.client.max_fps == 30 and s.client.render_distance == 8 and s.client.particles == "minimal"
+    assert s.client.max_fps == 60 and s.client.render_distance == 8 and s.client.particles == "minimal"
 
 
 def test_render_variant_reuses_practice_calibration(tmp_path):
@@ -246,7 +246,7 @@ def test_status_rows_without_touching_sockets(tmp_path):
     gd = write_instance(tmp_path, 2, profile="practice_lean")
     inst = I.PracticeInstance(2, gd)
     row = instance_row(inst, query=False, pid_of=lambda i: None)
-    assert row["profile"] == "practice_lean" and row["render_distance"] == 8 and row["max_fps"] == 30 and row["running"] is False
+    assert row["profile"] == "practice_lean" and row["render_distance"] == 8 and row["max_fps"] == 60 and row["running"] is False
     st = status(query=False, instances=[inst], mach=lambda: {"mem_free_pct": 30.0, "swap_free_gb": 1.0, "disk_free_gb": 10.0})  # disk too full for swap to grow
     assert st["guard"]["ok"] is False and st["instances"][0]["oracle_port"] == 47625
 

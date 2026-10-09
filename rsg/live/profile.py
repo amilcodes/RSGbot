@@ -42,7 +42,7 @@ LIVE_PROFILES: dict[str, dict[str, str]] = {
     # rsg.core.config.PRACTICE_LEAN_RENDER: the render-cost options only; the look is practice's
     "practice_lean": {
         "RSG__CLIENT__RENDER_DISTANCE": "8",
-        "RSG__CLIENT__MAX_FPS": "30",
+        "RSG__CLIENT__MAX_FPS": "60",  # 2026-10-08: 30 made each frozen look-around view ~115 ms (8 views ~0.9 s of visible spinning)
         "RSG__CLIENT__ENTITY_DISTANCE_SCALING": "1.0",
         "RSG__CLIENT__PARTICLES": "minimal",
     },
