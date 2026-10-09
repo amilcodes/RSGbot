@@ -6,7 +6,9 @@
   spot targets are unverified until the CoordinateBook commits a matching entry;
 * the step log (last 8 steps, written by code only);
 * the failure index ([R2]): ``(compiled skill, reason class, target cell) -> count, last
-  reason, state fingerprint``; a perception-UNKNOWN failure does not count against the plan;
+  reason, state fingerprint, largest budget tried``; a perception-UNKNOWN failure does not count against
+  the plan; a retry of a step that ran out of budget is a different attempt when its budget is
+  :data:`BUDGET_RETRY_FACTOR` x the largest that failed (2026-10-08 [early-fixes]);
 * the strategy slot ([R10]): one plan of record per phase, written only by an Opus call.
 
 No other free model text is fed back: only the intent and the critic's reason, both quoted.
@@ -104,6 +106,7 @@ class FailureEntry:
     last_reason: str = ""
     fingerprint: tuple[Any, ...] = ()
     last_igt_s: float = 0.0
+    budget_ticks: int = 0  # the largest step budget that failed under this key (0: not recorded)
 
 
 def reason_class(reason: str | None, *, guard: str | None = None, verify: str | None = None) -> str:
@@ -119,6 +122,16 @@ def reason_class(reason: str | None, *, guard: str | None = None, verify: str | 
 
 
 FailureKey = tuple[str, str, str]
+
+BUDGET_CLASSES = frozenset({"timeout", "budget"})
+"""Reason classes that mean the step ran out of its IGT budget (``core.timeout``; the Commander's / Direct's
+``budget`` when the step budget is spent before a later call). More budget is a real change for these only."""
+
+BUDGET_RETRY_FACTOR = 1.5
+"""A retry after a budget failure is a different attempt when its budget is at least this many times the largest
+budget that failed: 20 s -> 30 s or 60 s -> 90 s passes, 60 s -> 61 s does not. With the op's maximum
+(``budget_s`` <= the op table's cap) the escalations are finite: 20 s reaches 300 s in 7 steps, and the
+``count >= 3`` coded takeover in the planners still ends a loop sooner."""
 
 OK_RESULTS = frozenset({"OK", "VERIFIED", "ALREADY", "UNVERIFIED"})
 NEUTRAL_RESULTS = frozenset({"DROPPED", "SKIPPED", "CANCELLED", "YIELDED"})  # YIELDED: advisory control handed back (docs/ADVISORY_CONTROL.md)
@@ -254,20 +267,28 @@ class CommanderMemory:
     def log_step(self, rec: StepRecord) -> None:
         self.steps.append(rec)
 
-    def note_failure(self, key: FailureKey, reason: str, fingerprint: tuple[Any, ...], igt_s: float) -> FailureEntry:
+    def note_failure(self, key: FailureKey, reason: str, fingerprint: tuple[Any, ...], igt_s: float, *, budget_ticks: int | None = None) -> FailureEntry:
+        """Count one failure of ``key``; ``budget_ticks`` is the failed step's budget (kept as the largest tried)."""
         e = self.failures.setdefault(key, FailureEntry())
         if key[1] == "perception":
             e.perception += 1
         else:
             e.count += 1
         e.last_reason, e.fingerprint, e.last_igt_s = reason[:160], fingerprint, igt_s
+        if budget_ticks:
+            e.budget_ticks = max(e.budget_ticks, int(budget_ticks))
         return e
 
-    def blocked(self, key: FailureKey, fingerprint: tuple[Any, ...], limit: int = 2) -> FailureEntry | None:
-        """The failure entry when ``key`` failed ``limit`` times and the cause has not changed."""
+    def blocked(self, key: FailureKey, fingerprint: tuple[Any, ...], limit: int = 2, *, budget_ticks: int | None = None) -> tuple[FailureKey, FailureEntry] | None:
+        """The ``(key, entry)`` of a failure that blocks a retry: ``key`` failed ``limit`` times and the cause has not
+        changed. The cause changed when the state fingerprint differs, or, for a budget failure
+        (:data:`BUDGET_CLASSES`), when the retry's ``budget_ticks`` is at least :data:`BUDGET_RETRY_FACTOR` x the
+        largest budget that failed. More budget does not unblock any other failure class."""
         for k, e in self.failures.items():
             if k[0] == key[0] and k[2] == key[2] and k[1] != "perception" and e.count >= limit and e.fingerprint == fingerprint:
-                return e
+                if k[1] in BUDGET_CLASSES and budget_ticks and e.budget_ticks and budget_ticks >= escalated_budget(e.budget_ticks):
+                    continue
+                return k, e
         return None
 
     def avoid_lines(self, limit: int = 6) -> list[str]:
@@ -285,6 +306,11 @@ class CommanderMemory:
 
     def last_intents(self, n: int = 3) -> list[str]:
         return [f"P{p}: {quote(it)} -> {o}" for p, it, o in list(self.intents)[-n:]]
+
+
+def escalated_budget(ticks: int) -> int:
+    """The smallest budget (ticks) that counts as a different attempt after a budget failure at ``ticks``."""
+    return int(math.ceil(ticks * BUDGET_RETRY_FACTOR))
 
 
 def fingerprint(view: Any, trust_suspects: Iterable[str] = ()) -> tuple[Any, ...]:
@@ -315,4 +341,4 @@ def fingerprint(view: Any, trust_suspects: Iterable[str] = ()) -> tuple[Any, ...
     return (tuple(sorted(tools)), dim, tod, tuple(sorted(trust_suspects)))
 
 
-__all__ = ["CommanderMemory", "FailureEntry", "FailureKey", "Landmark", "SkillRecord", "Spot", "StepRecord", "fingerprint", "quote", "reason_class"]
+__all__ = ["BUDGET_CLASSES", "BUDGET_RETRY_FACTOR", "CommanderMemory", "FailureEntry", "FailureKey", "Landmark", "SkillRecord", "Spot", "StepRecord", "escalated_budget", "fingerprint", "quote", "reason_class"]

@@ -722,3 +722,20 @@ async def test_unrequested_summaries_are_ignored_and_images_rotate_the_chapter(k
     assert len(first.turns) <= 6 and sum(content_images(t) for t in first.turns) <= 22  # the cap held, well before chapter_steps
     seed = content_text(script.sessions[1].turns[0])
     assert "REAL-SUMMARY" in seed and "NOT-ASKED" not in seed
+
+
+async def test_a_gather_cut_by_its_budget_can_be_reasked_with_more_budget(kb: Any) -> None:
+    """2026-10-08 [early-fixes] (docs/STUDY_EARLY_GAME_EVAL.md 'Why Direct v2 @ guarded fails without R3'): a gather
+    cut by its budget twice, re-asked with a larger budget_s, was refused by the failure index ('failed 2x ... and
+    nothing relevant changed'). A larger budget after a timeout is a different attempt: the third gather runs."""
+    script = FakeSessionScript([
+        ans2(("gather", "item=#logs count=64 budget_s=1")),
+        ans2(("gather", "item=#logs count=64 budget_s=1")),
+        ans2(("gather", "item=#logs count=64 budget_s=2")),
+        ans2(("wait_ticks", "ticks=2")),
+    ])
+    r = await run2(kb, cfg2(), clients2(script), 6)
+    turns = [content_text(t) for t in script.sessions[0].turns]
+    assert "timeout x2" in turns[2]  # two timeouts at 1 s are on the index when the 2 s re-ask is checked
+    assert not any("avoid: overworld.gather" in t for t in turns), [t for t in turns if "avoid:" in t][:1]
+    assert r.summary["direct"]["actions"].get("gather") == 3, lines(r, "ACT")

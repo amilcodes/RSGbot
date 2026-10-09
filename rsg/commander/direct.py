@@ -697,7 +697,7 @@ class DirectPlanner(CommanderPlanner):
         if it.kind == "skill":
             key = it.plan.failure_key(reason_class(reason) if not reason.startswith("verify:") else reason)
             trust = self.builder.check.check(view, f3=None)
-            e = self.memory.note_failure(key, f"{reason} {detail}".strip(), fingerprint(view, trust.suspects.keys()), igt_s(view))
+            e = self.memory.note_failure(key, f"{reason} {detail}".strip(), fingerprint(view, trust.suspects.keys()), igt_s(view), budget_ticks=it.plan.budget_ticks)
             if e.count >= 3 and key[1] != "perception":
                 self._takeover(self.cfg.coded_takeover_decisions, f"{key[0]} failed {e.count}x", key=f"failure:{key[0]}")
         dropped = len(self.queue)

@@ -596,7 +596,8 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
 - **Not study items (same in both arms), for main:**
   - **craft_kit runs past its budget after the craft.** 56 of 88 Direct v2 crafts ended `FAILED core.timeout`; 42 of
     them had made the item.
-  - **The repeat-failure rule refuses a re-issue that only raises `budget_s`.**
+  - **The repeat-failure rule refuses a re-issue that only raises `budget_s`.** Fixed 2026-10-08 [early-fixes]
+    FIX-2 (DECISIONS 21:11).
   - **The coded fallback mines 80+ cobblestone and wears out the only pickaxe.** No detector, old or R6, called this
     stuck, because mining counted as progress.
 - **Never exercised offline:**
@@ -606,3 +607,17 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
   - R6: L2 NO_NEARER.
 
   The live A/B is their first real test.
+
+## 2026-10-08 21:11 [early-fixes] FIX-2 leftovers (failure index, budget-only retries)
+- **The Commander's re-read path loses the timeout.** A step that ran out of budget with an UNKNOWN postcondition
+  goes through the one re-read ([R4]); if the re-read says FAILED, `_fail` records reason class `verify`, not
+  `timeout` (planner.py, the `verify_pending` branch). Seen on the sim: a 1 s gather with an unread inventory ->
+  "AVOID overworld.gather at -: verify x1". So two such failures block a retry with more budget (verify is not a
+  budget class), and they do not merge with the step's plain timeouts. Left as is: changing the class changes which
+  failures merge into one key, so it changes when the `count >= 3` coded takeover fires in the Commander baseline.
+  Exit: carry the step's own failure reason through `verify_pending` when the step itself failed.
+- **The supervisor's LoopDetector keys on (skill, params) without the budget.** A third failure of the same call
+  with an escalated budget is a "loop" (replan + cooldown of that call), so after two budget failures the budget
+  escalation gets one real retry. Intended as the outer anti-loop; revisit only if live shows a third, larger retry
+  would have paid.
+- **1.5x is a judgement call** (`BUDGET_RETRY_FACTOR`), not measured: no live evidence of a retry between 1x and 1.5x.

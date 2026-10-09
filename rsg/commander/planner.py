@@ -1548,7 +1548,7 @@ class CommanderPlanner:
         cls = "perception" if perception else reason_class(rc_reason) if not rc_reason.startswith(("guard:", "verify:")) else rc_reason
         key = plan.failure_key(cls)
         trust = self.builder.check.check(view, f3=None)
-        e = self.memory.note_failure(key, f"{rc_reason} {detail}".strip(), fingerprint(view, trust.suspects.keys()), igt_s(view))
+        e = self.memory.note_failure(key, f"{rc_reason} {detail}".strip(), fingerprint(view, trust.suspects.keys()), igt_s(view), budget_ticks=plan.budget_ticks)
         if self.spatial is not None:
             self.spatial.on_failure(view, key)
         if e.count >= 3 and cls != "perception":
@@ -1576,7 +1576,7 @@ class CommanderPlanner:
         self.monitor.end_step(plan.uid)
         view = self.view()
         key = plan.failure_key(reason)
-        e = self.memory.note_failure(key, detail, fingerprint(view), igt_s(view))
+        e = self.memory.note_failure(key, detail, fingerprint(view), igt_s(view), budget_ticks=plan.budget_ticks)
         if e is not None and e.count >= 3:
             # the same failure as _fail: a step the gates / critic keep refusing must not loop replans
             self._takeover(self.cfg.coded_takeover_decisions, f"{key[0]} failed {e.count}x ({reason})", key=f"failure:{key[0]}")

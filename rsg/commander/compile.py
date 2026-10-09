@@ -26,7 +26,7 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 from rsg.core.version import TICKS_PER_SECOND
 
 from .dsl import OPS, DslError, Expect, Guard, OpSpec, Step, TargetRef, format_args, item_members, parse_guard
-from .memory import CommanderMemory, FailureKey, fingerprint
+from .memory import BUDGET_CLASSES, CommanderMemory, FailureKey, escalated_budget, fingerprint
 
 MOTOR_LIKE = ("motor.", "reflex.")
 DEFAULT_LEG_BLOCKS = 8.0
@@ -639,9 +639,10 @@ class StepCompiler:
         if not trigger_changed:
             fp = fingerprint(view, trust_suspects)
             key = plan.failure_key("")
-            e = self.memory.blocked(key, fp)
-            if e is not None:
-                errs.append(f"avoid: {key[0]} at {key[2]} failed {e.count}x ({e.last_reason}) and nothing relevant changed; choose a different step or target")
+            hit = self.memory.blocked(key, fp, budget_ticks=plan.budget_ticks)
+            if hit is not None:
+                k, e = hit
+                errs.append(f"avoid: {key[0]} at {key[2]} failed {e.count}x ({e.last_reason}) and nothing relevant changed; choose a different step or target" + _budget_hint(plan, k, e))
         return errs
 
 
@@ -651,6 +652,19 @@ CRITIC_TAGS = frozenset(
 """Gate tags that send a step to the critic (docs/COMMANDER.md 9). ``lava_adjacent`` is on most
 movement / mining skills, so it is left to the op's own risk flag (deviation: listing it here would
 send every walk to the critic)."""
+
+
+def _budget_hint(plan: StepPlan, key: FailureKey, e: Any) -> str:
+    """For a step that ran out of budget: the budget_s a retry needs to count as a different attempt (2026-10-08
+    [early-fixes]); empty for other failure classes or when the budget was not recorded."""
+    if key[1] not in BUDGET_CLASSES or not e.budget_ticks:
+        return ""
+    need_s = escalated_budget(e.budget_ticks) / TICKS_PER_SECOND
+    spec = OPS.get(plan.step.op)
+    cap_s = spec.budget[1] if spec is not None else None
+    if cap_s is not None and need_s > cap_s:
+        return f" (it already had {e.budget_ticks / TICKS_PER_SECOND:g}s; {plan.step.op}'s maximum is {cap_s:g}s)"
+    return f", or retry with budget_s >= {math.ceil(need_s):g} (it ran out at {e.budget_ticks / TICKS_PER_SECOND:g}s)"
 
 
 def _walk_tol(v: Any) -> float:

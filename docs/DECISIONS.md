@@ -1800,3 +1800,29 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Judged by:** in main after the merge, the touched folders (tests/body_sim, commander, live, skills_overworld,
   skills_survival): 1399 passed, 2 skipped (jar not set), 0 failed (live/checks/study_early/merge/main_targeted.log).
   Report for the user: docs/research/STUDY_EARLY_GAME_REPORT.md. Rollback: the flags (or revert the merge commit).
+
+
+## 2026-10-08 21:11 [early-fixes] FIX-2: a larger budget after a budget failure is a different attempt (flags-off fix)
+- **Problem (pre-existing, all flags off):** the failure index ([R2], `CommanderMemory.blocked`) refused any retry
+  of the same skill at the same cell after 2 failures with an unchanged state fingerprint (tools, dimension,
+  time of day, trust suspects). The step's budget was not part of the comparison, so a gather cut by its 20 s budget
+  twice and re-asked with `budget_s=120` (as the prompts teach) was refused "failed 2x ... and nothing relevant
+  changed". In Direct v2 @ guarded this handed the stone phase to the coded fallback (STUDY_EARLY_GAME_EVAL 4, 6).
+- **Rule:** the index now keeps, per failure key, the largest step budget that failed (`FailureEntry.budget_ticks`,
+  passed by the Commander's `_fail` / `_end_step_failed` and Direct's skill-failure path). For a budget failure
+  (reason class `timeout` = `core.timeout`, or `budget` = step budget spent before a later call) a retry is a
+  different attempt when its compiled budget is >= 1.5x that largest budget (`BUDGET_RETRY_FACTOR`). Everything else
+  is unchanged: the identical call, a token increase (20 -> 25 s), a retry at the op's maximum, and any other failure
+  class (no_target, guard:*, verify:*) with more budget are still refused until the state changes. The "avoid:"
+  error for a budget failure now says the budget_s a retry needs ("or retry with budget_s >= 30 (it ran out at
+  20s)") or that the op's maximum was already used.
+- **Anti-loop kept:** escalations are finite (each >= 1.5x, capped by the op table: 20 s reaches 300 s in 7 steps);
+  failures with more budget still count on the same key, so the planners' `count >= 3` coded takeover and the
+  supervisor's same-call LoopDetector (3 failures, cooldown) still end a loop. A failure recorded without its budget
+  (offline replay) keeps the old rule.
+- **Why 1.5x and not "any larger":** a model nudging 60 -> 61 -> 62 s would otherwise get unbounded retries; 1.5x is
+  below every increase the prompts and the evidence use (20 -> 120, 60 -> 120, R1's "a larger budget_s").
+- **Judged by:** tests/commander/test_compile.py (`test_a_larger_budget_after_a_timeout_is_a_different_attempt`,
+  `test_budget_escalation_keeps_the_anti_loop_protection`) and tests/commander/test_direct2.py
+  (`test_a_gather_cut_by_its_budget_can_be_reasked_with_more_budget`, the sim end to end: two 1 s gathers time out,
+  the 2 s re-ask runs). All three fail on the old code. tests/commander: 271 passed. Rollback: revert the commit.
