@@ -1,0 +1,733 @@
+{
+ "attempt_id": "20261009-014042-direct2-i1",
+ "segment": "FULL_to_nether",
+ "started": "2026-10-09T01:40:42",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 247,
+    "outcomes": {
+     "ok": 247
+    },
+    "latency_s": 1907.3,
+    "tokens_in": 20332767,
+    "tokens_out": 172022
+   },
+   "vision": {
+    "calls": 3,
+    "outcomes": {
+     "ok": 3
+    },
+    "latency_s": 8.0,
+    "tokens_in": 13133,
+    "tokens_out": 462
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_to_nether/20261009-014042-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_to_nether/20261009-014042-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "spawn.structureless",
+  "variant": 4,
+  "run_id": "sc-20261009-014046-spawn.structureless-v4"
+ },
+ "outcome": "timeout",
+ "failure_cause": "IGT budget 1800s used (1800.0s)",
+ "detail": "IGT budget 1800s used (1800.0s)",
+ "exit_gate": {
+  "spec": "in minecraft:the_nether",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1884354,
+   "predicates": [
+    {
+     "predicate": "in minecraft:the_nether",
+     "ok": false,
+     "observed": "minecraft:overworld"
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 1884357,
+   "predicates": [
+    {
+     "predicate": "in minecraft:the_nether",
+     "ok": false,
+     "observed": "minecraft:overworld"
+    }
+   ]
+  }
+ },
+ "igt_s": 1800.15,
+ "igt_budget_s": 1800.0,
+ "rta_s": 3692.79,
+ "pauses": {
+  "count": 1169,
+  "paused_s": 1943.55,
+  "by_reason": {
+   "think_arbiter": 1927.5,
+   "aim_check": 7.98,
+   "think_vision": 8.07
+  }
+ },
+ "agent_igt_estimate_s": 1746.35,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.iron_8",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe"
+  ]
+ },
+ "executive_steps": 442,
+ "decisions": 442,
+ "skills": {
+  "direct.block": 82,
+  "overworld.walk_to": 26,
+  "direct.prims": 249,
+  "overworld.craft_kit": 7,
+  "overworld.staircase_down": 7,
+  "commander.tunnel_1x2": 5,
+  "commander.reread": 25,
+  "commander.place": 7,
+  "direct.scan": 15,
+  "commander.pillar": 1,
+  "commander.wait": 1,
+  "commander.look_verify": 12,
+  "overworld.gather": 2
+ },
+ "skill_results": {
+  "direct.block:succeeded:core.ok": 71,
+  "overworld.walk_to:succeeded:core.ok": 18,
+  "direct.prims:succeeded:core.ok": 232,
+  "overworld.craft_kit:succeeded:core.ok": 3,
+  "overworld.staircase_down:failed:core.timeout": 6,
+  "direct.block:failed:direct.target_mismatch": 3,
+  "commander.tunnel_1x2:cancelled:core.aborted": 5,
+  "overworld.craft_kit:failed:core.timeout": 3,
+  "overworld.staircase_down:partial:overworld.descend_stopped": 1,
+  "direct.prims:failed:direct.target_mismatch": 4,
+  "commander.reread:succeeded:core.ok": 24,
+  "commander.place:failed:motor.face_not_hit": 1,
+  "commander.place:failed:motor.place_blocked_by_player": 1,
+  "commander.place:failed:core.timeout": 3,
+  "direct.prims:failed:motor.screen_not_open": 2,
+  "overworld.walk_to:cancelled:core.aborted": 4,
+  "commander.place:failed:motor.out_of_reach": 1,
+  "commander.place:succeeded:core.ok": 1,
+  "direct.prims:unverified:core.evidence_missing": 3,
+  "direct.prims:failed:motor.craft_failed": 3,
+  "commander.reread:unverified:core.evidence_missing": 1,
+  "direct.scan:succeeded:core.ok": 15,
+  "commander.pillar:failed:motor.place_unverified": 1,
+  "direct.prims:failed:motor.target_occluded": 1,
+  "commander.wait:failed:core.timeout": 1,
+  "direct.prims:failed:core.exception": 2,
+  "direct.block:failed:direct.out_of_reach": 2,
+  "direct.block:failed:motor.break_timeout": 4,
+  "commander.look_verify:failed:commander.target_mismatch": 1,
+  "direct.block:failed:direct.nothing_targeted": 2,
+  "overworld.gather:failed:overworld.no_source": 2,
+  "commander.look_verify:succeeded:core.ok": 11,
+  "overworld.walk_to:failed:motor.water_ahead": 3,
+  "overworld.walk_to:partial:motor.water_ahead": 1,
+  "direct.prims:failed:direct.no_target": 2,
+  "overworld.craft_kit:failed:overworld.kit_incomplete": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 37311,
+  "violations": [],
+  "declared": [
+   "inventory: 0 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 127217.319,
+  "igt_ticks": 1884357,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -1844.5568902210466,
+   85.0,
+   122.0534025471102
+  ],
+  "yaw": -28.955078125,
+  "pitch": 30.000022888183594,
+  "health": 20.0,
+  "food": 20,
+  "screen": null,
+  "inventory": {
+   "minecraft:andesite": 8,
+   "minecraft:stone_axe": 1,
+   "minecraft:dirt": 35,
+   "minecraft:cobblestone": 73,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:bucket": 1,
+   "minecraft:stone_pickaxe": 1,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:iron_ingot": 1,
+   "minecraft:granite": 6,
+   "minecraft:sand": 4,
+   "minecraft:birch_planks": 14,
+   "minecraft:birch_sapling": 1,
+   "minecraft:birch_log": 3,
+   "minecraft:crafting_table": 1,
+   "minecraft:gravel": 23,
+   "minecraft:white_wool": 2,
+   "minecraft:mutton": 3,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:birch_boat": 1
+  },
+  "scenario_outcome": "timeout",
+  "scenario_deaths": 0,
+  "error": null
+ },
+ "oracle_samples": 3646,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_to_nether/20261009-014042-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 1169,
+  "frozen_s": 1943.54,
+  "oracle_calls": 2338
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "77c4a5bac0d18d4d"
+ },
+ "commander": {
+  "programs": 241,
+  "steps": 428,
+  "verified": 48,
+  "failed": 21,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 180,
+   "yielded": 15,
+   "action_failed": 45
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {
+   "gate": 1
+  },
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 6,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 439,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "verified_already": 3,
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 247,
+    "outcomes": {
+     "ok": 247
+    },
+    "tokens_in": 976,
+    "cache_read": 19132649,
+    "cache_write": 1199142,
+    "tokens_out": 172022,
+    "usd_billed": 0.0,
+    "usd_shadow": 16.864,
+    "shadow_estimated": true,
+    "latency_p50_s": 6.82,
+    "latency_p90_s": 12.06
+   }
+  },
+  "calls_by_role": {
+   "direct2": 247
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 16.864,
+  "think_wall_s": 1925.9,
+  "budget_usd": 60.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 241,
+  "prefix_sha": "af209458f03301d7",
+  "mode": "commander",
+  "landmarks": 10,
+  "avoid": [
+   "AVOID overworld.gather at -: no_source x2 (last: \"overworld.no_source minecraft:white_wool is gathered by kill (not here)\")",
+   "AVOID overworld.craft_kit at -: kit_incomplete x1 (last: \"overworld.kit_incomplete missing {'minecraft:shield': 1} (minecraft:crafting_...\")",
+   "AVOID overworld.walk_to at -117,5: verify:near x1 (last: \"verify:near safety warnings (2): gate.edge.sneak_near_edge: sneak:floor_unver...\")",
+   "AVOID overworld.walk_to at -120,5: water_ahead x2 (last: \"motor.water_ahead safety warnings (1): gate.edge.sneak_near_edge: sneak:floor...\")",
+   "AVOID overworld.walk_to at -120,4: water_ahead x1 (last: \"motor.water_ahead safety warnings (1): gate.edge.sneak_near_edge: sneak:floor...\")",
+   "AVOID commander.place at -123,5: timeout x1 (last: \"core.timeout tick budget 100 exceeded\")"
+  ],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 84,
+     "trail": 333
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 36471,
+    "refused": 0,
+    "samples": 333,
+    "sightings": 23720,
+    "outcomes": 5,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_to_nether/20261009-014042-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.2
+  },
+  "progression": {
+   "achieved": [
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "flint",
+    "flint_and_steel",
+    "furnace",
+    "iron_ingots",
+    "iron_ore",
+    "iron_pickaxe",
+    "logs",
+    "stone_axe",
+    "stone_pickaxe",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 9,
+   "retired_landmarks": 2,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "bed",
+     "bed.g.craft_white_bed"
+    ],
+    "done_milestones": [
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "flint",
+     "flint_and_steel",
+     "furnace",
+     "iron_ingots",
+     "iron_ore",
+     "iron_pickaxe",
+     "logs",
+     "stone_axe",
+     "stone_pickaxe",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 14,
+    "ops_rejected": 1,
+    "stuck": 21,
+    "code_steers": 11,
+    "status_changes": 97,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 469,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 16,
+   "refreshed": 32,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 5,
+    "supervisor.clock": 4,
+    "stuck:L3 supervisor.loop": 1,
+    "stuck:L3 failure_index": 1,
+    "stuck:L4 supervisor.stall": 2,
+    "stuck:L4": 1,
+    "stuck:L5": 1,
+    "stuck:L3": 1
+   },
+   "by_severity": {
+    "warn": 14,
+    "info": 2
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L3",
+     "key": "stuck:L3",
+     "severity": "warn",
+     "what": "REPEATED_FAILURE: gather failed the same way 2x ([NO_SOURCE])",
+     "why": "layered stuck detection, layer L3",
+     "options": [
+      "do not repeat it unchanged: change the target, tool or place",
+      "blacklist that target in your notes"
+     ],
+     "evidence": "op gather, failed_code NO_SOURCE, target None, times 2",
+     "igt_s": 1710.5,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 241,
+   "opus_reasons": {},
+   "actions": {
+    "clear_path_to": 6,
+    "mine_at": 76,
+    "walk_bearing": 8,
+    "look": 116,
+    "move": 92,
+    "craft": 6,
+    "mine_down": 8,
+    "tunnel": 5,
+    "hotbar": 13,
+    "use": 23,
+    "mine_target": 80,
+    "look_at": 67,
+    "reread": 25,
+    "smelt": 1,
+    "craft_item": 14,
+    "place": 7,
+    "wait_ticks": 12,
+    "click_slot": 6,
+    "inventory": 9,
+    "goto": 5,
+    "scan": 15,
+    "attack": 19,
+    "pillar": 1,
+    "wait": 1,
+    "approach": 13,
+    "gather": 2
+   },
+   "results": {
+    "OK": 366,
+    "ALREADY": 3,
+    "YIELDED": 15,
+    "FAILED": 45,
+    "REFUSED": 1,
+    "UNVERIFIED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 235,
+     "FAILED": 14
+    },
+    "skill": {
+     "OK": 45,
+     "ALREADY": 3,
+     "YIELDED": 15,
+     "FAILED": 20,
+     "REFUSED": 1,
+     "UNVERIFIED": 1
+    },
+    "v2": {
+     "OK": 86,
+     "FAILED": 11
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 26,
+   "loop_takeovers": 0,
+   "yields": {
+    "time": 6,
+    "guard": 9
+   },
+   "notes_chars": 425,
+   "notes": "Spawn (-1984,69,80) birch forest. Gravel trench at about -1867..-1858, 76-78, 103-108 (gravelly mountains). Sheep roam east of there, around -1860..-1850, 78, 108-120. Have flint (from gravel), wool 1, mutton 1. Crafting table: hotbar-select it + use on a grass top; craft_item; close + reread. The shield fails in the recipe book. Don't use clear_path_to with a bearing downhill (it timed out); goto",
+   "last_actions": [
+    "#238 reread fields=inventory -> OK | moved 0.9b (dy +0.0) to -1854.7 79.0 112.3; inventory mutton +2, white_wool +1; 1.2s IGT",
+    "#239 scan views=4 pitch=10 -> OK | did not move; facing -60/38 -> -150/10; 0.1s IGT",
+    "#240 walk_bearing yaw_deg=-45 blocks=15 -> OK | moved 14.0b (dy +6.0) to -1844.6 85.0 122.1; facing -60/38 -> -29/30; target grass_block -> stone; 7.8s IGT",
+    "#240 scan views=4 pitch=10 -> OK | did not move; 0.2s IGT",
+    "#241 craft_item item=minecraft:crafting_table n=1 -> FAILED (core.exception) [\"MotorAbort('core.cancelled: cancelled')\"] | did not move; 0.0s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 16.864,
+    "igt_s": 1738.9,
+    "think_wall_s": 1925.9,
+    "think_wall_s_per_decision": 7.99,
+    "usd_per_igt_min": 0.582,
+    "decisions_per_igt_min": 8.3,
+    "think_wall_s_per_igt_min": 66.5
+   }
+  },
+  "direct2": {
+   "turns": 247,
+   "step_turns": 241,
+   "summary_turns": 8,
+   "repair_turns": 6,
+   "seed_turns": 8,
+   "chapters": 9,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 153654,
+   "tokens": {
+    "input": 976,
+    "cache_read": 19132649,
+    "cache_write": 1199142,
+    "output": 172022
+   },
+   "images": 512,
+   "reflects": {
+    "start": 1,
+    "periodic review": 9,
+    "tree node iron_ore.cave_walls stuck": 1,
+    "tree node iron_ore.strip_mine stuck": 1,
+    "tree node iron_ore.strip_mine.s.tunnel stuck": 1,
+    "tree node iron_ore.strip_mine.s.keep_going stuck": 1,
+    "stuck": 5,
+    "tree node bucket stuck": 1,
+    "tree node flint stuck": 1,
+    "tree node flint.s.aim stuck": 1,
+    "loop": 1,
+    "tree node shield stuck": 1,
+    "tree node boat.g.gather_oak_log stuck": 1,
+    "tree node boat.g.craft_oak_planks stuck": 1,
+    "tree node food stuck": 1,
+    "tree node bed.g.gather_white_wool stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 15
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 6.82,
+   "latency_p90_s": 12.06,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 77460,
+    "cache_write": 4855,
+    "output": 696
+   },
+   "chapter_summaries": [
+    "Sub-goal: 8 iron ore (overworld_kit milestone iron_ore, deadline IGT 8:00; fallback strip-mine at Y40-50). Done so far: 5 birch logs, a wooden pickaxe, then a stone pickaxe, stone axe and furnace (held). Inventory: cobblestone 16, dirt 12, birch_log 3, stick 2, birch_planks 1, furnace, stone_axe, st",
+    "Sub-goal: 8 iron ore (overworld_kit; the deadline of IGT 8:00 has passed, IGT is now 8:57). Current inventory: iron_ore 2, cobblestone 50, dirt 13, granite 6, sand 4, birch_log 3, stick 2, birch_planks 1, crafting_table 1, furnace 1, stone_axe, stone_pickaxe (slot 7), wooden_pickaxe. Full health and",
+    "Sub-goal: overworld kit, iron. I have 7 iron ore smelting in a FURNACE at (-2001,50,101) (placed on the tunnel floor), with all 13 birch planks in its fuel slot; started about IGT 692, done by about 765. Collect from the GUI: stand at about (-2000.3,50,100.3), face south at pitch 45, use. Shift-clic",
+    "Sub-goal: the overworld kit. I have 8 iron ingots and 7 birch planks, but no bucket, iron pickaxe or shield yet, because no crafting table is down. Inventory: iron_ingot 8 (hotbar 9), birch_planks 7, crafting_table 1 (hotbar 6), cobblestone ~68, dirt 14, andesite 8, granite 6, sand 4, stick 2, stone",
+    "Sub-goal: the overworld kit. DONE: bucket, iron pickaxe, stone axe, 71 cobblestone. Inventory: iron_ingot 2, birch_planks 7, crafting_table 1, dirt 21, andesite 8, granite 6, sand 4, bucket, iron_pickaxe (hotbar 5), stone_axe, stone/wooden pickaxes; no sticks, no food items (food 20). Night with rai",
+    "Sub-goal: overworld kit. DONE: bucket, iron pickaxe, stone axe, birch boat, 73 cobblestone. MISSING: flint and steel (needs flint from gravel), a bed (3 wool + 3 planks), food (none yet; hunger 20), and the shield (the recipe book fails every time; it needs a manual grid with click_slot, deferred). ",
+    "Sub-goal: the overworld kit. DONE: bucket, iron pickaxe, stone axe, boat, 73 cobblestone. MISSING: flint and steel (need flint), a bed (3 wool + 3 planks; I have 14 planks), food (none; hunger 20), and the shield (the recipe book fails; deferred). Inventory: gravel 2, birch_log 3, birch_planks 14, i",
+    "Sub-goal: the overworld kit. DONE: bucket, iron pickaxe, stone axe, boat, 73 cobblestone. MISSING: flint and steel (I have 2 iron; need flint), a bed (white_wool 1/3; I have 14 planks), food (mutton 1), and the shield (the recipe book fails). Position: about -1859 78 108 on the grass at the edge of "
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 8.3,
+   "think_wall_s_per_igt_min": 66.5
+  },
+  "arbiter_tiers": {
+   "commander": 439,
+   "gate_blocked": 1
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_to_nether/20261009-014042-direct2-i1/video.mp4",
+  "bytes": 95595970,
+  "fps_out": 4.0,
+  "frames": 10548,
+  "duplicates": 13,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 44,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.3,
+    1.389
+   ],
+   [
+    231.7,
+    1.183
+   ],
+   [
+    434.6,
+    1.408
+   ],
+   [
+    605.1,
+    1.708
+   ],
+   [
+    745.6,
+    1.947
+   ],
+   [
+    868.9,
+    2.234
+   ],
+   [
+    976.5,
+    2.531
+   ],
+   [
+    1071.3,
+    2.792
+   ],
+   [
+    1157.3,
+    3.045
+   ],
+   [
+    1236.2,
+    3.255
+   ],
+   [
+    1383.6,
+    3.512
+   ],
+   [
+    1452.0,
+    3.703
+   ],
+   [
+    1646.5,
+    3.921
+   ],
+   [
+    2687.2,
+    3.628
+   ],
+   [
+    2819.5,
+    3.248
+   ],
+   [
+    2893.3,
+    2.925
+   ],
+   [
+    2975.3,
+    2.69
+   ],
+   [
+    3153.7,
+    2.408
+   ],
+   [
+    3352.9,
+    2.251
+   ],
+   [
+    3566.1,
+    1.949
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}
