@@ -1,0 +1,45 @@
+2026-10-09 00:51:14,083 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-09 00:51:53,373 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1998.7,91.0: side-step left to -1998.8,88.0
+2026-10-09 00:52:34,953 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:birch_log': 4}; plan [('craft', 'minecraft:birch_planks', 12), ('craft', 'minecraft:crafting_table', 1), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 00:52:38,873 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:birch_log': 1, 'minecraft:birch_planks': 12}; plan [('craft', 'minecraft:crafting_table', 1), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 00:52:41,538 INFO rsg.skills.overworld: overworld.craft_kit: pass 2: counts {'minecraft:birch_log': 1, 'minecraft:crafting_table': 1, 'minecraft:birch_planks': 8}; plan [('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 00:52:43,851 INFO rsg.skills.overworld: overworld.craft_kit: pass 3: counts {'minecraft:birch_log': 1, 'minecraft:stick': 4, 'minecraft:crafting_table': 1, 'minecraft:birch_planks': 6}; plan [('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 00:53:07,746 INFO rsg.skills.overworld: overworld.craft_kit: pass 4: counts {'minecraft:birch_log': 1, 'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3}; plan []
+2026-10-09 00:53:27,068 INFO rsg.skills.overworld: overworld.staircase_down: turned west at y 68 (motor.opening_found)
+2026-10-09 00:53:32,624 INFO rsg.skills.overworld: overworld.staircase_down: turned east at y 68 (motor.hazards_unreadable)
+2026-10-09 00:55:56,929 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:birch_log': 2, 'minecraft:crafting_table': 1, 'minecraft:dirt': 15, 'minecraft:cobblestone': 4, 'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3}; plan [('craft', 'minecraft:stone_pickaxe', 1)]
+2026-10-09 00:56:00,226 INFO rsg.skills.overworld: overworld.craft_kit: minecraft:crafting_table held: not walking back to the one at -2000,69,89
+2026-10-09 00:56:16,215 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:birch_log': 2, 'minecraft:dirt': 15, 'minecraft:cobblestone': 1, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3}; plan []
+2026-10-09 01:01:23,069 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 322 ms (frozen), read in 38 ms
+2026-10-09 01:01:25,353 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.26s cli=1781ms api=1761ms turns=2 rounds=1 tools=0 in=4371 (cache_read=0 cache_write=4369) out=114 images=4 (282705 B) cost=$0 api_equiv=$0.0186 key_source=none rate_limit=allowed
+2026-10-09 01:01:25,353 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> none seen (Player is in a dug stone staircase tunnel underground; only stone and dirt visible, no coal or iron ore in view.) (rejected 0, 2265 ms)
+2026-10-09 01:01:25,406 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (none seen (Player is in a dug stone staircase tunnel underground; only stone and dirt visible, no coal or iron ore in view.))
+2026-10-09 01:01:25,500 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 01:01:25,501 INFO rsg.skills.overworld: overworld.staircase_down: turned east at y 62 (motor.hazards_unreadable)
+2026-10-09 01:01:28,827 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 261 ms (frozen), read in 28 ms
+2026-10-09 01:01:31,243 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.40s cli=1959ms api=1941ms turns=2 rounds=1 tools=0 in=4371 (cache_read=1280 cache_write=3089) out=121 images=4 (289347 B) cost=$0 api_equiv=$0.0138 key_source=none rate_limit=allowed
+2026-10-09 01:01:31,243 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> none seen (Player is in a stone staircase tunnel underground. Walls are stone, diorite and dirt. No coal or iron ore is visible in any view.) (rejected 0, 2400 ms)
+2026-10-09 01:01:31,296 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (none seen (Player is in a stone staircase tunnel underground. Walls are stone, diorite and dirt. No coal or iron ore is visible in any view.))
+2026-10-09 01:01:31,386 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 01:01:31,387 INFO rsg.skills.overworld: overworld.staircase_down: turned west at y 62 (motor.hazards_unreadable)
+2026-10-09 01:01:40,937 INFO rsg.skills.overworld: overworld.staircase_down: crosshair grid: 72 views in 5248 ms (frozen), read in 1036 ms
+2026-10-09 01:01:40,951 INFO rsg.skills.overworld: overworld.staircase_down: crosshair scan for ['minecraft:coal_ore', 'minecraft:iron_ore'] from -1985.4,62.0,88.6: found [], canopies []
+2026-10-09 01:30:56,519 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1994.7,69.7: side-step left to -1997.5,68.7
+2026-10-09 01:31:13,451 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1995.7,69.7: side-step left to -1998.7,69.7
+2026-10-09 01:32:29,762 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1988.3,88.3: side-step left to -1986.3,90.5
+2026-10-09 01:36:23,849 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 220, in run
+    s0 = await mc.snap_motor()
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 205, in snap_motor
+    return await self._snap(cap if cap is not None else self.body.capture, need)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 208, in _snap
+    self.check_cancel()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 184, in check_cancel
+    raise MotorAbort(MotorResult.failure(reason, "cancelled"))
+rsg.motor.context.MotorAbort: core.cancelled: cancelled
