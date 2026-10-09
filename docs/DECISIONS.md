@@ -2284,3 +2284,81 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   build_portal) 2/2 (76 s), find_lava first 2/2 (110 s).
 - **Tests:** tests/skills_overworld/test_portal_live_s2_layout.py (the dump as data/s2_portal_054222_blocks.json;
   fails on 8471f0b with the live error); portal skill, pixel-hazard, chain and step tests: 67 passed.
+
+## 2026-10-09 07:02 [portal-pure] Frame-site search, verified scoops / pours, spoiled frames (live S2 055517, 060940, 061803, 062544)
+- **Evidence:** the attempts' block dumps (live/checks/portal_pure/s2live/) and run logs.
+  - 055517 / 061803 `portal.no_site` x2: an earlier attempt's water stood in the floor beside the frame site (a
+    one-deep pool). The search walked into it; no step is confirmed from inside it (the F3 probe reads water) and
+    `Builder.goto` never jumped, so all 16 sites failed `motor.blocked` (86-110 s each). Reproduced on the dump.
+  - 062544 `portal.pour_failed` x5: the first cast scooped lava twice, but each scoop read "no lava": the hotbar frame
+    read right after the click still showed the empty bucket (`motor.use_unverified`). Both buckets ended full of
+    lava, the contact water could not be scooped back (`portal.no_bucket`), and that water later made obsidian in
+    the contact cell; every resume then aimed its pour at faces the contact cell's own block hid.
+  - 060940 `motor.lava_exposed` x2: a trench dig at (-70, 68, -13) opened onto lava 6 blocks from the pool: an
+    earlier attempt's spill in the same frame site (the scenario reuses the site; its residue commands clear portal,
+    fire and obsidian only, not water, cobblestone scaffolds or spilled lava: the dumps show scaffold walls at x -78..-73
+    and x -70 and a lava row at z -17).
+- **Decision:**
+  - Sites are ruled out from where the player stands before any walk (cells read so far; the pillar stand's floor and
+    body read on F3); water in the frame plane, its access or trench, and obsidian in the trench reject a site; a walk
+    that starts inside the pool's lava margin first steps straight out of it; known floor water is routed around;
+    feet below a stand climb out first (`Builder.climb_out`, motor `climb_into`); under minimal safety a stalled
+    walk takes one jump before `motor.blocked`; three site walks in a row that do not move end the search with what
+    to do.
+  - `motor.use` with an expected count reads the hotbar again while the frame lags (`aim_stale_rereads`, like a
+    lagging facing); a scoop is judged by the filled bucket.
+  - A block in a contact cell is dug out before water is staged; obsidian there (no iron pickaxe digs it) gives the
+    recorded frame up and plans a new site in the same call (`portal.site_spoiled`, noted in the outcome).
+  - A dig that opens onto the recorded pool's own lava beside it is expected (noted); any other exposed lava stays the
+    hard stop (`pool_lava_only`), so 060940's spill still stops the dig (and the site validation now rejects a site
+    whose trench holds lava or water it can read).
+- **Results (sim, live `pure` arm, live-like reading):** the three attempts' dumps (062544, 060940, 061803; the frame
+  site's x -69 column lies outside them) each reach the Nether in the model's order (79 / 88 / 69 s); 055517's dump
+  2/2 both orders; the S2 bank shape 4/4 both orders, find_lava first 74 s median (was 197 s); live S2 layout 2/2.
+- **Recommendation (scenario side):** S2_portal v0 reuses one site; rotate variants or extend its residue commands to
+  water and the scaffold blocks, or later attempts start inside earlier ones' leftovers.
+- **Tests:** tests/skills_overworld/test_portal_live_062544.py (hotbar lag, obsidian in a contact cell, pool-only
+  exposure: 3 fail on ee9cbb1), tests/skills_overworld/test_portal_live_s2_layout.py (055517 dump: from inside the
+  pool fails on ee9cbb1), tests/motor/test_walk_out_of_a_pool.py.
+
+## 2026-10-09 08:05 [portal-pure] Frame sites are repaired when none is usable as found; the S2 site degrades between attempts
+- **Evidence:** live S2_portal 064548 and 065746 (main ee9cbb1 + 6b24f1a, 600 s IGT) both ended STALLED after
+  build_portal `portal.no_site` x2 / x2 ("16 frame sites tried": a floor cell "is not solid", a plane cell "is
+  blocked", walks `motor.blocked`); in 065746 the second search ended down the bank at Y 64, find_lava from there saw
+  no lava twice ("walk_bearing 40+ blocks") and the model left the pool. Their block dumps on this branch's code
+  (00cd9ed + 798c468) reproduce it: 0/4 (both orders, both dumps), every site rejected for one hole, the dirt pillar,
+  a cobblestone wall, or an unreadable floor cell behind them.
+- **The S2 site degrades:** `portal.lava_pool_cast` v0 finds the same pool every attempt (a mod-generated 5x4, two-deep
+  pool at x -80..-76, z -16..-13, Y 68 from an earlier run, now found as natural). Its sources at scenario start: 20
+  (043603, 044242, 054222), 19 (055517..062544), 16 (064548, 065746). The residue clean-up replaces only nether_portal,
+  fire and obsidian, so everything else stays (diff of each dump against 043603's): a cobblestone wall x -76..-73, Y
+  69..70, z -6 and (-77, 69, -7) since 060940; a second wall x -70, z -19..-16, Y 69..72; a dirt pillar (-79, 68..70,
+  -7) since 054222; the floor cells where water met lava now cobblestone (-76, 68, -9..-7); trench holes dug into the
+  stone floor (x -75..-73, z -7; x -72..-70, z -14..-12); spilled lava (-81..-78, 68, -17). The 3-high cobblestone
+  pillar the scenario stands the player on at (-78, 69..71, -6) is itself older residue (Place.near puts the player on
+  the highest dry block).
+- **Decision (skill):** prepare_pool keeps its strict pass and, when no site is usable as found, repairs the sites
+  whose cells read so far need the fewest fixes (`PortalConfig.site_max_repairs` 8, `site_repair_tries` 3): blocks a
+  pickaxe breaks are dug out of the frame plane and its access, the trench's own blocks are dug so the floor behind
+  them can be read, floor holes are filled with scaffold blocks, and the site is validated again (lava, water and
+  obsidian are never repaired; an unreadable floor cell under a block and beside no trench cell passes on a repaired
+  site). The outcome names the repairs. prepare_pool records the pool it read before trying any site, so a no_site
+  leaves it known (find_lava then starts from it instead of "walk 40+ blocks").
+- **Decision (scenario): proposed, not implemented here.** Replace-fills cannot restore this site: clearing cobblestone
+  would punch holes where water met lava in the floor and drop the player off the start pillar; air -> stone would
+  fill the natural holes. The fix is a golden of the residue box: (1) `ScenarioSetup.site_golden` for S2; (2) in
+  `PracticeArena.setup`, before `scenario.start`, when a golden exists for (instance, segment): tp to its box, wait
+  loaded, apply `site.restore_commands` (golden vs `anchors.snapshot_box`, capped by `MAX_RESTORE`), so the scan finds
+  the same full pool and the same start; (3) after start with no golden, take one only when the record shows a full
+  pool (sources == the bounds' area) on an untouched site. Bootstrap: v0 is already spoiled, so move S2 to a fresh
+  site once (variant 1, or `min_sources=20` for one attempt so the mod generates a new pool) and take the golden there.
+  Until then attempts on v0 start inside the leftovers of all earlier ones (the repair pass copes in the sim).
+- **Results (sim, live `pure` arm, live-like reading; live/checks/portal_pure/matrix_repair_full):** the 064548 and
+  065746 dumps 0/4 -> 4/4 to the Nether (model's order 86 / 80 s IGT, find_lava first 88 / 88 s); 062544 with
+  find_lava first 0/1 -> 1/1 (85 s; all 16 sites had been rejected for residue blocks). No regression: every live S2
+  dump (054222, 055517, 060940, 061803, 062544, and 054222 / 055517 from the attempts' starts) 14/14 both orders, the S2 bank 4/4,
+  surface pools 3/3, cave lava 2/2, standard safety 2/2: 29/29 in all.
+- **Tests:** tests/skills_overworld/test_portal_live_064548.py (the dump as data/s2_portal_064548_blocks.json: repair
+  pass to a lit portal, the pool recorded on no_site, site_repairs / sealed units; 4 of 5 fail on 798c468, the repair
+  test with the live error "16 frame sites tried"); targeted portal / motor / builder / commander / live tests after
+  merging main 28c1d99: 446 passed.

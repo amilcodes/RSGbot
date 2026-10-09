@@ -481,6 +481,7 @@ async def _walk_to(
     reported = False
     edge_warned: set[str] = set()  # minimal safety: forced-sneak reasons already reported this walk
     lava_glances = 0  # minimal safety: looks that let F3 verify a pixel-only lava stop
+    blind_jumped = False  # minimal safety: the one jump a stalled walk takes before motor.blocked
 
     def done(ok: bool = False, reason: str = "", **extra: Any) -> dict[str, Any]:
         """The result data (gait counts and metrics); publishes the walk's GaitReport once."""
@@ -791,6 +792,20 @@ async def _walk_to(
                             # the sneak itself may hold the player on an edge whose floor nobody saw:
                             # look straight down at the column ahead (a step down releases the sneak)
                             edge_probe = True
+                    if stall >= cfg.walk_stall_steps and mc.minimal and allow_jump and not blind_jumped:
+                        # minimal safety: one jump forward before giving up (live S2 055517: in a one-deep pool no step
+                        # is confirmed, the probe reads water, and every walk out of it failed motor.blocked)
+                        blind_jumped = True
+                        stall = 0
+                        trace.step_jumps += 1
+                        await apply(KeyState(forward=True, jump=True))
+                        await mc.wait(cfg.climb_max_ticks // 2)
+                        last_jump = _tick(s, clock)
+                        s = await mc.snap(F3, HAZARDS)
+                        new = s.position or new
+                        win_pos, win_tick, win_v0 = new, _tick(s, clock), 0.0
+                        pos = new
+                        continue
                     if stall >= cfg.walk_stall_steps:
                         await stop()
                         raise fail("motor.blocked", f"no progress at {new.x:.1f},{new.y:.1f},{new.z:.1f}", evidence=keep([s.f3_evidence("stuck")]), partial=horizontal_distance(start, new) > 0.5, data=done(False, "motor.blocked"))
@@ -1122,6 +1137,13 @@ async def _step_into(mc: MotorContext, cell: BlockPos, *, jump: bool = False, sn
     if pos is None or feet_block(pos) != cell:
         raise fail("motor.no_progress", f"feet in {feet_block(pos) if pos else None}, wanted {cell}")
     return s
+
+
+async def climb_into(mc: MotorContext, cell: BlockPos) -> Snapshot:
+    """Jump forward into ``cell`` one block up (out of a one-deep hole or pool), verified by F3: the walk only jumps
+    a step the F3 probe confirmed, which it cannot do from inside a pool (``motor.no_progress`` when the feet did not
+    get there)."""
+    return await _step_into(mc, cell, jump=True)
 
 
 # --- staircases ------------------------------------------------------------------------------------------------------------

@@ -34,6 +34,7 @@ from rsg.motor.context import F3, HUD
 from rsg.core.observation import HazardKind
 from rsg.motor.geometry import BlockFace, Face, feet_block, hit_face
 from rsg.motor.primitives import blocks as mblocks
+from rsg.motor.primitives import move as move_primitives
 from rsg.motor.primitives.blocks import CellState
 from rsg.motor.sense import Snapshot
 
@@ -228,6 +229,9 @@ class Builder:
         _, feet, here = await self.feet()
         if here == stand and math.hypot(feet.x - (stand.x + 0.5), feet.z - (stand.z + 0.5)) <= tol + 0.1:
             return
+        if here.y < stand.y:
+            await self.climb_out(here, stand)
+            _, feet, here = await self.feet()
         goal = stand_point(stand)
         legs = [goal]
         if self.path_blocked(feet, goal):
@@ -237,13 +241,33 @@ class Builder:
                     break
         for i, leg in enumerate(legs):
             last = i == len(legs) - 1
-            r = await self.run.m.move.walk_to(leg, tol if last else 0.35, sneak=True if self.sneak else None, allow_jump=False)
+            # no jumps while building (off a scaffold edge), except up out of a hole to a stand on higher ground (live
+            # S2 055517: in a one-deep pool every walk to a site failed motor.blocked)
+            r = await self.run.m.move.walk_to(leg, tol if last else 0.35, sneak=True if self.sneak else None, allow_jump=here.y < stand.y)
             self.run.keep(r)
             if not r.ok:
                 raise SkillFailure.from_motor(r, partial=bool(self.run.evidence))
         _, feet, here = await self.feet()
         if here.x != stand.x or here.z != stand.z:
             raise SkillFailure("motor.no_progress", f"standing in {here}, wanted {stand}", partial=bool(self.run.evidence))
+
+    async def climb_out(self, here: BlockPos, stand: BlockPos) -> None:
+        """Feet below the stand's level (a one-deep hole or pool): jump up onto the neighbouring block that leads
+        toward the stand, the best-aligned first (live S2 055517: in a one-deep pool every walk to a frame site failed
+        motor.blocked: the walk jumps only steps the F3 probe confirmed). Nothing is raised: the walk reports."""
+        dx, dz = stand.x - here.x, stand.z - here.z
+        sides = sorted(((1, 0), (-1, 0), (0, 1), (0, -1)), key=lambda d: -(d[0] * dx + d[1] * dz))
+        for sx, sz in sides:
+            up = here.offset(sx, 1, sz)
+            if self.solid(here.offset(sx, 0, sz)) is False or self.solid(up) is True or self.solid(up.offset(0, 1, 0)) is True:
+                continue
+            try:
+                await move_primitives.climb_into(self.mc, up)
+                self.run.note(f"climbed out of {here.x},{here.y},{here.z} onto {up.x},{up.y},{up.z}")
+                return
+            except MotorAbort as abort:
+                self.run.keep(abort.result)
+                continue
 
     def ray_clear(self, eye: Vec3, point: Vec3, ignore: set[BlockPos]) -> bool:
         """No known block (other than ``ignore``) lies on the segment from the eye to ``point``.
@@ -338,7 +362,7 @@ class Builder:
         self.nonsolid.discard(cell)
         self.broken.append(cell)
         if r.data.get("lava_exposed"):
-            raise SkillFailure("motor.lava_exposed", f"breaking {cell} exposed lava", partial=True)
+            raise SkillFailure("motor.lava_exposed", f"breaking {cell} exposed lava", partial=True, data={"lava": list(r.data.get("lava") or [])})
 
     async def dig_guard(self, cell: BlockPos) -> None:
         classes = tuple(getattr(self.run, "never_hit", ()) or ())

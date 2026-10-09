@@ -302,6 +302,13 @@ class PortalConfig(BaseModel):
     site_search_rings: tuple[int, ...] = (6, 8, 10, 12)
     """Distances (blocks) from the pool's nearest edge at which frame sites are tried."""
     site_max_candidates: int = Field(16, ge=1)
+    site_max_repairs: int = Field(8, ge=0)
+    """No candidate usable as found: the site whose cells read so far need the fewest repairs (floor holes filled with a
+    scaffold block, blocks a pickaxe breaks dug out of the frame plane and its access; never lava, water or obsidian)
+    is repaired when it needs at most this many (live S2 064548 / 065746: all 16 sites rejected for one hole or an
+    earlier attempt's scaffold block). 0: no repairs."""
+    site_repair_tries: int = Field(3, ge=0)
+    """Sites the repair pass walks to before build_portal gives up (portal.no_site)."""
     reservoir_front_blocks: int = Field(4, ge=3, le=8)
     """The one-bucket lava reservoir pit lies this many cells in front of the frame plane (its
     lava surface must stay in reach of the stands and its edge beyond the lava margin)."""
