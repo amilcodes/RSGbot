@@ -176,7 +176,10 @@ class CodedSchedulerConfig(BaseModel):
     cover_tool_ladder: tuple[str, ...] = ("minecraft:wooden_pickaxe", "minecraft:stone_pickaxe")
     """Without a goal in the directive, an unbounded kit call covers for the first of these tools not held (the next
     recipe step of the early game) instead of the whole exit-gate kit (64 cobblestone)."""
-    cover_max_tick_budget: int = Field(2400, ge=20)  # a covering call hands control back after at most this (120 s IGT)
+    cover_max_tick_budget: int = Field(2400, ge=20)
+    """A covering gather or kit call (``cover_gather_skills`` / ``cover_kit_skills``) hands control back after at most
+    this (120 s IGT). Other skills keep their budget: an endgame triangulation needs ~390 s IGT, and 120 s slices of
+    it time out three times in a row, the supervisor's same-call loop threshold (review 2026-10-08 [early-fixes])."""
 
 
 @dataclass(frozen=True)
@@ -363,7 +366,8 @@ class CodedScheduler(BaseArbiter):
     def bound_to_goal(self, d: DecisionDraft, view: WorldView, directive: Directive | None, *, why: str = "") -> DecisionDraft:
         """``d`` with its call bounded to the goal it covers for (:func:`covering_goal`): a gather's count to the
         goal plus ``cover_margin``, a kit call's targets to the goal (no goal: the next tool of
-        ``cover_tool_ladder``), and the tick budget to ``cover_max_tick_budget``. Safety and forced picks
+        ``cover_tool_ladder``), and a gather's or kit call's tick budget to ``cover_max_tick_budget`` (other skills
+        keep theirs: the bug was the early-game kit, and a long skill cut into slices loops). Safety and forced picks
         (tiers ``forced`` / ``safety`` / ``pre_fight``) are never changed. A bounded params dict that the skill's
         params model rejects is dropped (the original params stay)."""
         call = d.call
@@ -396,7 +400,8 @@ class CodedScheduler(BaseArbiter):
                 if nxt is not None:
                     params["items"] = {nxt: 1}
                     notes.append(f"targets = the next tool {_short(nxt)} (no goal in the directive; not the whole exit-gate kit)")
-        budget = min(call.tick_budget, cfg.cover_max_tick_budget)
+        bounded_skill = call.skill in cfg.cover_gather_skills or call.skill in cfg.cover_kit_skills
+        budget = min(call.tick_budget, cfg.cover_max_tick_budget) if bounded_skill else call.tick_budget
         if budget < call.tick_budget:
             notes.append(f"budget {call.tick_budget} -> {budget} ticks")
         if params != call.params:

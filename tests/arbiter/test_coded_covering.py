@@ -111,3 +111,21 @@ def test_covering_goal_reads_gather_kit_and_item_target_objectives():
     )
     assert covering_goal(d, view((COBBLE, 5))) == {COBBLE: 8, "minecraft:stone_pickaxe": 1, "minecraft:oak_log": 4}
     assert covering_goal(None, view()) == {}
+
+
+async def test_a_long_skill_keeps_its_budget_when_covered():
+    """Review 2026-10-08 [early-fixes]: the 2400-tick cap applied to every covering pick, so endgame.triangulate
+    (default 24000 ticks; ~390 s IGT on the sim's stronghold_dig_site) ran in 120 s slices that timed out three times,
+    the supervisor's same-call loop threshold. Only the gather and kit skills the FIX-3 bug involved are capped."""
+    from rsg.skills.endgame import DIG_TO_STRONGHOLD, TRIANGULATE
+    from rsg.skills.nether.barter import BOOTH_BARTER
+
+    specs = (TRIANGULATE.spec, BOOTH_BARTER.spec, DIG_TO_STRONGHOLD.spec)
+    s = CodedScheduler(facts=FACTS, calls=CallBuilder(registry=registry(*specs)))
+    for spec in specs:
+        opts = option_set(offer(spec.name, 1.0), phase=None)
+        plain = s.decide_sync(arbiter_view(), None, opts)
+        d = s.decide_covering(arbiter_view(), None, opts, why="coded_takeover")
+        assert plain.call is not None and d.call is not None and d.call.skill == spec.name
+        assert plain.call.tick_budget > s.config.cover_max_tick_budget
+        assert d.call.tick_budget == plain.call.tick_budget, spec.name
