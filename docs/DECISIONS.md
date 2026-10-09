@@ -1949,3 +1949,8 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   regenerated (only the three prompt hashes changed; the SimBody goldens are unchanged).
 - **Tests:** `tests/commander/test_safety_cuts_budgets.py` (fails on main); commander dsl / compile / direct / direct2 /
   advisory / sim_e2e / packet_prompts / study_flags_off pass.
+
+## 2026-10-09 01:46 [safety-cuts] Item 6 scope: the unverified-lava crouch is dropped in the Overworld only
+- **Decision:** the walker keeps "sneak:lava_unverified" in the Nether, the End and an unknown dimension (lava is common
+  there; the brief says not to touch Nether / End gates); in the Overworld lava nobody saw gets a look, not a crouch.
+- **Tests:** `tests/motor/test_safety_cuts_sneak.py::test_the_nether_keeps_its_unverified_lava_sneak`.
