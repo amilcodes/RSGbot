@@ -575,6 +575,25 @@ register(
     )
 )
 
+register(
+    SegmentSpec(
+        id="CONTINUE_to_nether",
+        title="CONTINUE to the Nether: carry on in the world as the last attempt left it",
+        setup=ScenarioSetup(scenario="continue", settle_s=3.0, stop_scenario_after=False),
+        start_phase=PhaseId.PORTAL,
+        declared_kit=None,  # nothing declared: the agent reads its own inventory (pixels)
+        goal=SegmentGoal(
+            objectives=_ms("portal.lava_found", "portal.frame_cast", "portal.lit", "portal.entered_nether"),
+            rationale="Continue the run in the world as it is (read your inventory and position first): find or return to lava, bucket-cast and light a nether portal, enter it.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="dimension", dimension="minecraft:the_nether"),)),
+        igt_budget_s=1800.0,
+        wall_budget_s=3 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="The user 2026-10-10: continue the Fable full run 143131 from where it stopped (kit complete, lava at Y12) instead of a fresh spawn.",
+    )
+)
+
 # Claude in command with tick-freeze think pauses: tour smokes ran at 8-12 wall seconds per IGT second (Opus
 # directive on every alarm / failed skill, ~15-25 s each), so the default 6x + 60 s wall budget would end
 # attempts long before their IGT budget. Tour segments get 12x + 120 s unless they set their own.

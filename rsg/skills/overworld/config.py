@@ -9,7 +9,7 @@ to try, which loot is worth a slot. Override per run with a model or dict in
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Literal, Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -290,6 +290,9 @@ class PortalConfig(BaseModel):
     """Pitches of the cave-lava look: from the band just above the flooded layer the lava lies
     below the feet, so the look is down first."""
     lava_approach_steps: int = Field(6, ge=1)
+    view_climb_blocks: int = Field(2, ge=0, le=4)
+    """No lava in view but a cue that some is close (F3 block light, lava sounds): pillar up this many blocks, one at a
+    time, and look again (a pool above the eye behind its rim; see ``portal.skills.look_from_above``)."""
     pool_verify_max_looks: int = Field(24, ge=0, le=96)
     """F3 looks per sweep that verify pixel-seen lava and grow the pool through the neighbours of verified cells
     (rsg.skills.portal.scan.verify_lava): a live pixel hazard reading gives estimates, never cells."""
@@ -297,6 +300,17 @@ class PortalConfig(BaseModel):
     """Lava sources the pool must show (None: the frame's obsidian count from fact portal.frame)."""
 
     # -- frame site ------------------------------------------------------------------------------------------------
+    site_mode: Literal["build", "search"] = "build"
+    """``build`` (default): the speedrunners' way - a frame plane on the player's side of the pool at a fixed distance
+    and orientation; its floor pad and mould are BUILT (holes and water filled, anything in the frame, interior and
+    access dug) whatever the terrain; the terrain search below only when no built site works. ``search``: the terrain
+    search alone (the pre-2026-10-09 path)."""
+    built_site_rings: tuple[int, ...] = (5, 6, 4)
+    """Distances (blocks) from the pool's edge to the frame plane of a built site, in the order tried (5 first: one
+    unread column of the pool still leaves the stands outside the lava margin; 4 is the least that keeps them out)."""
+    built_site_tries: int = Field(8, ge=1)
+    """Built sites considered (two per side of the pool, the player's side first; light ones before heavy ones, see
+    ``portal.skills.rank_by_work``) before the terrain search."""
     site_front_gap_blocks: float = Field(0.5, ge=0.0)
     """Extra gap beyond the risk policy's lava margin between any stand and visible lava."""
     site_search_rings: tuple[int, ...] = (6, 8, 10, 12)

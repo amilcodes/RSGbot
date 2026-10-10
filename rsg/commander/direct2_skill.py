@@ -219,12 +219,16 @@ class DirectBlock:
 
     @staticmethod
     def _reach(mc: Any, s: Any) -> tuple[float | None, float]:
-        from rsg.motor.geometry import distance_to_block
+        from rsg.motor.geometry import distance_to_block, hit_face
 
         reach = float(mc.facts.block_reach)
         if s.position is None or s.targeted_block is None:
             return None, reach
-        return distance_to_block(mc.eye(s.position), s.targeted_block), reach
+        eye = mc.eye(s.position)
+        # where the crosshair ray meets the block, as the break measures it (aim_at_block: F3 names blocks up to 20 b out,
+        # the attack reaches only block_reach along the ray); the nearest corner when the ray misses the box
+        hit = hit_face(eye, s.facing, s.targeted_block) if getattr(s, "facing", None) is not None else None
+        return (hit[0] if hit is not None else distance_to_block(eye, s.targeted_block)), reach
 
     async def _mine(self, ctx: SkillContext, mc: Any, p: BlockParams, run: _Run, hp: dict[str, float | None]) -> Outcome:
         want = _members(p.expect)
@@ -285,7 +289,7 @@ class DirectBlock:
                     return await self._done(ctx, mc, hp, f"{_short(bid)} at {tb.x} {tb.y} {tb.z} in reach ({d:.1f} b) under the crosshair")
             elif hit and aim_pt is None:
                 aim_pt = Vec3(tb.x + 0.5, tb.y + 0.5, tb.z + 0.5)  # the first block on the ray: keep heading for it
-            if hit and bid not in want and d is not None and d <= reach:
+            if hit and bid not in want and d is not None and d <= reach - 0.1:  # the break's own margin (aim_at_block: reach - 0.05)
                 if not is_soft(bid):
                     return Outcome.failed(ctx.call, "direct.hard_block", f"{_short(bid)} at {tb.x} {tb.y} {tb.z} ({d:.1f} b) is in the way of {p.expect}")
                 if len(run.broken) >= p.max_blocks:

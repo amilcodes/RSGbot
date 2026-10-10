@@ -35,7 +35,10 @@ def bank_world(seed: int):
 async def _walk(rig, safety: str):
     w = bank_world(71)
     r = await rig(w, config=MotorConfig(safety=safety))
-    pixel_hazards(r.mc.body, raised=True)
+    # the live sighting this was written for: the pool's lower layer, seen beside the F3-verified surface, lands on the
+    # raised plane 1 b ahead (70ab826 measured both layers in the shared emulation, and the standard walk then went
+    # down the bank: the sighting this test is about was gone, not the margin)
+    pixel_hazards(r.mc.body, raised=True, measured_layers=0)
     # the F3 line has read the pool once (find_lava / a look at it): its near row
     s = await r.mc.snap()
     from rsg.motor.geometry import facing_toward

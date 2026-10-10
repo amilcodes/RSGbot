@@ -26,7 +26,7 @@ from typing import Any, Callable, Iterable, Mapping, Sequence
 from rsg.core.version import TICKS_PER_SECOND
 
 from .dsl import OPS, DslError, Expect, Guard, OpSpec, Step, TargetRef, format_args, item_members, parse_guard
-from .memory import BUDGET_CLASSES, CommanderMemory, FailureKey, budget_retry_left, escalated_budget, fingerprint
+from .memory import BUDGET_CLASSES, MOVED_B, REPLAN_SKILLS, CommanderMemory, FailureKey, budget_retry_left, escalated_budget, fingerprint, moved_retry_left
 
 MOTOR_LIKE = ("motor.", "reflex.")
 DEFAULT_LEG_BLOCKS = 8.0
@@ -640,10 +640,14 @@ class StepCompiler:
         if not trigger_changed:
             fp = fingerprint(view, trust_suspects)
             key = plan.failure_key("")
-            hit = self.memory.blocked(key, fp, budget_ticks=plan.budget_ticks)
+            p = _view_pos(view)
+            hit = self.memory.blocked(key, fp, budget_ticks=plan.budget_ticks, pos=None if p is None else (p[0], p[2]))
             if hit is not None:
                 k, e = hit
-                errs.append(f"avoid: {key[0]} at {key[2]} failed {e.count}x ({e.last_reason}) and nothing relevant changed; choose a different step or target" + _budget_hint(plan, k, e))
+                if k[0] in REPLAN_SKILLS:
+                    errs.append(_replan_check(plan, k, e))
+                else:
+                    errs.append(f"avoid: {key[0]} at {key[2]} failed {e.count}x ({e.last_reason}) and nothing relevant changed; choose a different step or target" + _budget_hint(plan, k, e))
         return errs
 
 
@@ -653,6 +657,20 @@ CRITIC_TAGS = frozenset(
 """Gate tags that send a step to the critic (docs/COMMANDER.md 9). ``lava_adjacent`` is on most
 movement / mining skills, so it is left to the op's own risk flag (deviation: listing it here would
 send every walk to the critic)."""
+
+
+def _replan_check(plan: StepPlan, key: FailureKey, e: Any) -> str:
+    """The CHECK text for a :data:`~rsg.commander.memory.REPLAN_SKILLS` step that failed from about here: it plans from
+    what it reads where it starts, so the honest advice is what would make the next try differ, at the same target (live
+    S2_portal 2026-10-09 111915: 'nothing relevant changed; choose a different step or target' after two build_portal
+    no_site at the only known pool)."""
+    op = REPLAN_SKILLS[key[0]][0]
+    where = f"from within {MOVED_B:g} b of where the last try started" if e.pos is not None else "from here"
+    if moved_retry_left(key, e):
+        nxt = f"start it {MOVED_B:g}+ b away (another side of the pool) or after doing what its last reason names"
+    else:
+        nxt = "it failed from other places too: do what its last reason names before the next try, or change the approach at the same target"
+    return f"avoid: {op} ({key[0]}) failed {e.count}x {where} ({e.last_reason}); {nxt}" + _budget_hint(plan, key, e)
 
 
 def _budget_hint(plan: StepPlan, key: FailureKey, e: Any) -> str:

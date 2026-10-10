@@ -48,7 +48,7 @@ ARM_VARIANTS: dict[str, dict[str, Any]] = {
     # the user's "pure harness" (2026-10-09): the model decides everything (advisory control, no interlocks) with every
     # assistance-context block on (progression NEXT, objective TREE, spatial MAP) and the early-game skill fixes
     "pure": {
-        "control": "advisory", "advisory": {"interlocks": False, "slice_s": 60.0},  # 20 s slices: 24 hand-backs while digging (live 024230)
+        "control": "advisory", "advisory": {"interlocks": False, "slice_s": 60.0, "danger_leash": False, "motor_safety": "none", "check_turns": False},  # 20 s slices: 24 hand-backs while digging (live 024230)
         # the game-time budget ends an attempt, not a model-call count (live 115245: Fable stopped at 381 of 500 calls, 44 min IGT)
         "direct2": {"calls_per_attempt": 5000},
         "progression_context": True, "objective_tree": True, "spatial_memory": True,

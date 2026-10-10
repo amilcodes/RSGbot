@@ -176,6 +176,10 @@ def residue_commands(setup: ScenarioSetup, record: dict[str, Any] | None) -> lis
     return [f"/fill {box} minecraft:air replace {b}" for b in setup.residue_blocks]
 
 
+CONTINUE_SCENARIO = "continue"
+"""``ScenarioSetup.scenario`` that sets nothing up: the attempt continues in the world as it is."""
+
+
 class PracticeArena:
     """Setup and scoring over the practice oracle (director only)."""
 
@@ -237,6 +241,12 @@ class PracticeArena:
             anchor = aset.anchor(setup.variant)  # KeyError before anything changes in the game
             variant = aset.staging_variant
         pre = [await self.command(c) for c in setup.pre_commands]
+        if setup.scenario == CONTINUE_SCENARIO:
+            # continue in the world as the last attempt left it (the user 2026-10-10): no scenario.start, no teleport, no
+            # kit; the sentinel run id keeps the director from sampling or stopping an earlier attempt's scenario record
+            self.run_id = CONTINUE_SCENARIO
+            post = [await self.command(c) for c in setup.post_commands]
+            return {"pre_commands": pre, "record": {"run_id": None, "scenario": CONTINUE_SCENARIO}, "post_commands": post}
         rec = await self.scenarios.start(setup.scenario, variant=variant, kit=setup.kit, params=setup.params or None, wait_setup=True)
         self.run_id = rec.get("run_id")
         residue = [await self.command(c) for c in residue_commands(setup, rec)]

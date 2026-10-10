@@ -38,7 +38,7 @@ from rsg.core.predicates import PredicateSpec
 from rsg.core.version import TICKS_PER_SECOND
 from rsg.llm.base import ContextBlock
 
-from .advisory import ADVISORY_RULES, Advisory, AdvisoryBus, classify_reason
+from .advisory import ADVISORY_RULES, AWAY_SOURCES, Advisory, AdvisoryBus, at_objective, classify_reason
 from .caller import CallResult, ModelCaller
 from .compile import FrameGeometry, PlannedCall, StepCompiler, StepPlan, inv_count, promised_items
 from .config import CommanderConfig
@@ -58,6 +58,9 @@ STALL_REPLAN_PREFIXES = ("stall level", "core.route_change: stall", "loop:")
 """Supervisor ``ReplanForced`` reasons from the anti-stall and the loop detector (``rsg/supervisor/supervisor.py``)."""
 FAILURE_TRIGGERS = frozenset({"step_failed", "gate_blocked", "critic_veto", "glance_abort", "not_offered", "repair_failed", "no_progress_global", "death", "respawn", "supervisor_interrupt"})
 NO_VERIFY_OPS = frozenset({"look_around", "reread", "wait", "enter_portal"})  # ops never skipped as "already holds"
+OBJECTIVE_NEAR_B = 16.0
+"""Blocks within which the landmark the current how-to line works at counts as 'right here' for loop / stall / repeat
+advice (build_portal's frame sites lie up to about 12 b from the pool's edge)."""
 ADJUSTABLE = {"goto": ("target_offset_yaw", "target_offset_blocks", "budget_extend"), "walk_bearing": ("target_offset_yaw", "target_offset_blocks", "budget_extend"), "gather": ("count", "budget_extend")}
 
 
@@ -232,6 +235,7 @@ class CommanderPlanner:
             from .spatial_hook import SpatialHook
 
             self.spatial = SpatialHook(cfg.spatial, spotter=deps.spotter, out_dir=lambda: self.caller.out_dir, line=self.line)
+            self.spatial.objective_near = self._objective_here
             self.builder.ctx.map_text = self.spatial.map_text
         # the progression context (flag cfg.progression_context, default off): rsg/commander/progression.py, NEXT block,
         # auto-landmarks and the phase card trimmed to the current milestone (shared with the Direct policy)
@@ -375,9 +379,14 @@ class CommanderPlanner:
         return r.text(width)
 
     def advise(self, adv: Advisory) -> bool:
-        """Post an advisory (advisory control only); True when it is new or escalated."""
+        """Post an advisory (advisory control only); True when it is new or escalated. A detector's advice to go
+        somewhere else is worded for the objective's target when it is right here (:func:`advisory.at_objective`)."""
         if self.advisor is None:
             return False
+        if adv.source in AWAY_SOURCES:
+            here = self._objective_here()
+            if here is not None:
+                adv = at_objective(adv, *here)
         if self.stuck is not None and not adv.source.startswith("stuck:"):
             from .stuck import layer_of_advisory
 
@@ -389,6 +398,22 @@ class CommanderPlanner:
         if fresh:
             self.line("ADVISE", f"[{adv.severity}] {adv.source}: {adv.what}"[:300] + (f" (code did: {adv.acted})" if adv.acted else ""))
         return fresh
+
+    def _objective_here(self) -> tuple[str, str, float] | None:
+        """(landmark id, kind, blocks away) of the landmark the current how-to line works at, when it lies within
+        :data:`OBJECTIVE_NEAR_B` blocks (the progression / tree hook's ``objective_landmark``); else None."""
+        hook = self.progression
+        if hook is None or not hasattr(hook, "objective_landmark"):
+            return None
+        try:
+            v = self.view()
+            p = v.position.value_or_none() if v is not None and v.position.known else None
+            if p is None:
+                return None
+            lm = hook.objective_landmark(self.memory, (p.x, p.z), OBJECTIVE_NEAR_B)
+            return None if lm is None else (lm.lid, lm.kind, math.hypot(lm.x - p.x, lm.z - p.z))
+        except Exception:  # noqa: BLE001 - advice wording only: never break a cycle
+            return None
 
     def resolve_advice(self, key: str) -> None:
         """Resolve a detector's advisory by its own key. With ``layered_stuck`` the old detectors' advisories live under

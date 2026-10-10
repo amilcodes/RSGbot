@@ -163,6 +163,10 @@ class AdvisoryConfig(BaseModel):
     # costs real time, not game time.
     danger_slice_s: float = Field(1.0, ge=0.25, le=600.0)
     danger_recent_s: float = Field(10.0, ge=0.0)
+    danger_leash: bool = True  # False: no short leash (the user 2026-10-10: remove all safeties; it cut every portal step at the pool to 1 s)
+    # the advisory-pure arm's MotorConfig.safety: "minimal" (soft refusals warn, HARD_STOPS stop) or "none" (nothing stops:
+    # every refusal, hard stops included, is a warning in the result and the model decides; the user 2026-10-10)
+    motor_safety: Literal["minimal", "none"] = "minimal"
     max_lines: int = Field(6, ge=1, le=20)  # ADVISORIES block: advisories shown ...
     max_chars: int = Field(1500, ge=200, le=4000)  # ... within about 350 tokens (900 fit only 2 advisories: lines run ~260 chars)
     expiry_s: float = Field(90.0, gt=0.0)  # IGT an advisory stays live after its last refresh
@@ -320,7 +324,7 @@ def motor_safety(cfg: "CommanderConfig") -> str:
     """The motor safety level a run gets (``MotorConfig.safety``): ``minimal`` for the advisory-pure arm
     (``control: advisory`` with ``advisory.interlocks: false``: the model is the only safeguard, motor refusals become
     warnings except the hard stops), ``standard`` otherwise. Set on the skills' ``motor_config`` by the wiring."""
-    return "minimal" if cfg.control == "advisory" and not cfg.advisory.interlocks else "standard"
+    return cfg.advisory.motor_safety if cfg.control == "advisory" and not cfg.advisory.interlocks else "standard"
 
 
 def _env_bool(v: str) -> bool:

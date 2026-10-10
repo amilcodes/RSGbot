@@ -49,7 +49,7 @@ from .direct_actions import DIRECT_SYSTEM, PRIMS, DirectAction, DirectAnswer, di
 from .direct_skill import SKILL as PRIMS_SKILL
 from .advisory import Advisory, danger_near
 from .dsl import OPS, Step
-from .memory import fingerprint, quote, reason_class
+from .memory import clip, fingerprint, quote, reason_class
 from .monitor import igt_s
 from .packet import ObservationPacket, PacketBuilder
 from .planner import NO_VERIFY_OPS, CommanderPlanner, PlannerDeps, Ticket, Trigger
@@ -84,6 +84,15 @@ def direct_block_text(decision: int, role: str, why: str, since_progress: int, n
 CHAINED_OPS = frozenset({"build_portal"})
 """Ops whose later call needs the earlier one finished: a PARTIAL first call ends the step with its own reason
 (portal.cast needs the water portal.prepare_pool stages; gate.portal.water_before_lava refuses it otherwise)."""
+
+
+POOL_OPS = frozenset({"find_lava", "build_portal", "light_portal"})
+"""Steps that work at a lava pool on purpose: the pool's lava in view does not put them on the short leash (every 1 s
+slice would break the cast's site work and trips into dozens of re-issues); damage, fire or burning still does."""
+POOL_LAVA_MARKERS = ("lava",)
+
+RESUMING_OPS = {"build_portal": "build_portal again continues it (a frame already scaffolded or partly cast resumes where it stopped; budget_s up to 600)"}
+"""Ops whose work survives a budget timeout: under advisory control the step yields (re-issue to resume) instead of failing."""
 
 
 @dataclass
@@ -499,6 +508,8 @@ class DirectPlanner(CommanderPlanner):
     def _prims_item(self, actions: list[DirectAction], dicts: list[dict[str, Any]], view: Any) -> Item:
         ticks = min(2400, sum(PRIMS[a.do].max_ticks for a in actions) + 60)
         params = {"actions": dicts, "hazard_gate": self.dc.hazard_gate, "drop_limit": self.dc.drop_limit_blocks, "chunk_ticks": self.dc.chunk_ticks}
+        if self._being_hurt(view):
+            params["damage_stop"] = False  # the call is the response to the damage: the next hit must not stop it
         cell = "-"
         try:
             p = view.position.value_or_none()
@@ -509,6 +520,24 @@ class DirectPlanner(CommanderPlanner):
         text = "; ".join(a.text() for a in actions)
         plan = StepPlan(uid=uuid.uuid4().hex[:10], step=Step(op="direct", args={"actions": text}, why="", budget_s=ticks / 20.0), calls=[PlannedCall(PRIMS_SKILL, params, text)], guards=(), expects=(), budget_ticks=ticks, risky=False, critic_model=None, target=None, cell=cell, stationary=False)
         return Item("prims", actions, plan, self.decisions)
+
+    def _being_hurt(self, view: Any) -> bool:
+        """Whether the player is being hurt as the model decides: the last actions lost health, or the HUD shows the fire
+        or lava overlay."""
+        if self.damaged:
+            return True
+        try:
+            h = view.hud.value_or_none() if view.hud.known else None
+        except Exception:  # noqa: BLE001
+            h = None
+        return h is not None and bool(getattr(h, "on_fire", None) or getattr(h, "in_lava_overlay", None))
+
+    def _hurt_during(self, it: Item, view: Any) -> str | None:
+        """``"health A -> B"`` when the item lost health since it started, else None."""
+        a, b = it.before.get("hp"), self._state(view).get("hp")
+        if a is not None and b is not None and b < a - 0.25:
+            return f"health {a:g} -> {b:g}"
+        return None
 
     def _install(self, ans: DirectAnswer, items: list[Item], role: str, why: str, res: CallResult | None, view: Any) -> None:
         self.queue = items
@@ -594,7 +623,7 @@ class DirectPlanner(CommanderPlanner):
             # advisory control: a movement / count skill runs in time slices; each hands control back with its progress
             op = OPS.get(plan.step.op)
             sl = int(self.cfg.advisory.slice_s * 20)
-            if danger_near(self.advisor, self.cfg.advisory.danger_recent_s):
+            if self.cfg.advisory.danger_leash and danger_near(self.advisor, self.cfg.advisory.danger_recent_s, expected=POOL_LAVA_MARKERS if plan.step.op in POOL_OPS else ()):
                 # the short leash: near lava / fire / fresh damage every skill hands back within a second with a frame
                 dl = max(1, int(self.cfg.advisory.danger_slice_s * 20))
                 if budget > dl:
@@ -647,14 +676,24 @@ class DirectPlanner(CommanderPlanner):
                 self.line("VERIFY", f"{plan.step.op}: {st.value} ({reason}), postconditions hold: {held}"[:300])
                 self._finish("OK", "core.ok", f"{(outcome.detail or '')[:120]} (the call ended {st.value} {reason}; its postconditions hold) verify: {held}".strip(), view)
                 return
-        if st is OutcomeStatus.CANCELLED and reason in ("core.preempted", "core.cancelled") and not interrupt and self.reissues < 1 and self.ticks_used < plan.budget_ticks:
+        hurt = self._hurt_during(it, view) if st is OutcomeStatus.CANCELLED else None
+        if st is OutcomeStatus.CANCELLED and reason in ("core.preempted", "core.cancelled") and not interrupt and hurt is None and self.reissues < 1 and self.ticks_used < plan.budget_ticks:
             self.reissues += 1
             self.line("STEP", f"{it.label}: {reason}; reissued")
             self._submit()
             return
+        if hurt is not None and reason in ("core.preempted", "core.cancelled"):
+            # cut while the player was being hurt (an alarm took the body): the model decides, the step is not re-issued
+            # into the damage (live S2 v5 114939: build_portal re-issued after health 20 -> 16 stood in lava, 16 -> 7)
+            self.line("STEP", f"{it.label}: {reason} while hurt ({hurt}); not re-issued")
+            if self.advisor is not None:
+                self._finish("YIELDED", f"damaged ({hurt}); not re-issued", clip(outcome.detail or "", 200), view)
+            else:
+                self._finish("CANCELLED", f"damaged ({hurt})", clip(outcome.detail or "", 200), view)
+            return
         y = self._yield_why(outcome, interrupt) if self.advisor is not None else None
         if y is not None:
-            self._finish("YIELDED", y, (outcome.detail or "")[:200], view)
+            self._finish("YIELDED", y, clip(outcome.detail or "", 200), view)
             return
         ok = st in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) or (it.kind == "prims" and st is OutcomeStatus.UNVERIFIED)
         if not ok and it.kind == "skill" and st is OutcomeStatus.FAILED and reason == "core.timeout" and plan.expects and plan.step.op not in NO_VERIFY_OPS:
@@ -670,7 +709,7 @@ class DirectPlanner(CommanderPlanner):
             if stopped_short and plan.step.op in CHAINED_OPS:
                 # the next call needs what this one did not finish (build_portal: a prepare_pool that stopped at
                 # portal.no_water ran the cast into the water gate): the step ends with the call's own reason
-                self._finish("FAILED", reason, f"{(outcome.detail or '')[:200]} ({plan.calls[self.call_idx + 1].skill} not run)", view)
+                self._finish("FAILED", reason, f"{clip(outcome.detail or '', 200)} ({plan.calls[self.call_idx + 1].skill} not run)", view)
                 return
             self.call_idx += 1
             self._submit()
@@ -687,7 +726,7 @@ class DirectPlanner(CommanderPlanner):
                 result = "UNVERIFIED"
         if interrupt and not ok:
             reason = f"interrupted ({interrupt})"
-        self._finish(result, reason, (outcome.detail or "")[:200] + (f" verify: {verify}" if verify else ""), view)
+        self._finish(result, reason, clip(outcome.detail or "", 200) + (f" verify: {verify}" if verify else ""), view)
 
     def _yield_why(self, outcome: Outcome, interrupt: str | None) -> str | None:
         """Advisory control: why the running item handed control back (not a failure), or None."""
@@ -701,6 +740,11 @@ class DirectPlanner(CommanderPlanner):
             return reason or "cancelled"
         if st is OutcomeStatus.FAILED and reason == "core.timeout" and self.sliced and self.cur is not None and self.ticks_used < self.cur.plan.budget_ticks:
             return self.slice_label
+        if st is OutcomeStatus.FAILED and reason == "core.timeout" and self.cur is not None and self.cur.plan.step.op in RESUMING_OPS:
+            # the step's IGT budget ran out mid-work, and the work is recorded (build_portal: the frame resumes where it
+            # stopped). Live S2 v3 111915: "FAILED (core.timeout) tick budget 3112 exceeded" read as a dead end
+            # ("never re-run it") and the model cast by hand
+            return f"its {self.cur.plan.budget_ticks / 20.0:.0f} s budget ran out mid-work; {RESUMING_OPS[self.cur.plan.step.op]}"
         return None
 
     def _finish(self, result: str, reason: str, detail: str, view: Any) -> None:
@@ -723,7 +767,9 @@ class DirectPlanner(CommanderPlanner):
             if self.replan is None and self.next_trigger is None:
                 used = f"{self.ticks_used / 20.0:.0f}s"
                 cont = "re-issue it to continue"
-                if self.requests is not None and it.receipt is not None and it.receipt.request_id:
+                if reason.startswith("damaged"):
+                    cont = "first get clear of what hurts you (lava or fire at the feet: move away from it; a mob), then re-issue it"
+                elif self.requests is not None and it.receipt is not None and it.receipt.request_id:
                     cont = f"re-issue the same action to continue: it resumes ({it.receipt.resume or 'its progress'})"  # R2
                 self.next_trigger = Trigger("yielded", f"{it.label[:120]} yielded after {used} ({reason}); it is not a failure: {cont}, or change course" + (f"; {dropped} queued action(s) dropped" if dropped else ""))
             return
@@ -739,7 +785,8 @@ class DirectPlanner(CommanderPlanner):
         if it.kind == "skill":
             key = it.plan.failure_key(reason_class(reason) if not reason.startswith("verify:") else reason)
             trust = self.builder.check.check(view, f3=None)
-            e = self.memory.note_failure(key, f"{reason} {detail}".strip(), fingerprint(view, trust.suspects.keys()), igt_s(view), budget_ticks=it.plan.budget_ticks)
+            start = (it.before or {}).get("pos")  # where the call started (skills that plan from there: memory.REPLAN_SKILLS)
+            e = self.memory.note_failure(key, f"{reason} {detail}".strip(), fingerprint(view, trust.suspects.keys()), igt_s(view), budget_ticks=it.plan.budget_ticks, pos=None if start is None else (start[0], start[2]))
             if e.count >= 3 and key[1] != "perception":
                 self._takeover(self.cfg.coded_takeover_decisions, f"{key[0]} failed {e.count}x", key=f"failure:{key[0]}")
         dropped = len(self.queue)
@@ -769,7 +816,7 @@ class DirectPlanner(CommanderPlanner):
         (plus the planner's word when it disagrees: a failed postcondition, a refusal)."""
         r = it.receipt
         if r is None or "coded_results" not in self.study or result in ("ALREADY", "DROPPED"):
-            return result + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, width)}]" if detail and result not in ("OK",) else "")
+            return result + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(clip(detail, width), width + 10)}]" if detail and result not in ("OK",) else "")
         out = r.text(width + 100)
         if r.status not in self._AGREES.get(result, ()):
             out += f"; planner {result}" + (f" ({reason})" if reason and reason != "core.ok" else "")
@@ -790,7 +837,7 @@ class DirectPlanner(CommanderPlanner):
         if it.receipt is not None and "coded_results" in self.study:
             line = f"#{it.decision} {it.label[:140]} -> {self._result_text(it, result, reason, detail, 140)} | {eff}"
         else:
-            line = f"#{it.decision} {it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 140)}]" if detail and (result not in ("OK",) or "safety warnings" in detail) else "") + f" | {eff}"
+            line = f"#{it.decision} {it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(clip(detail, 140), 150)}]" if detail and (result not in ("OK",) or "safety warnings" in detail or "lava" in detail) else "") + f" | {eff}"
         self.history.append(line)
         self.last_ops += [a.do for a in it.actions]
         del self.last_ops[:-10]

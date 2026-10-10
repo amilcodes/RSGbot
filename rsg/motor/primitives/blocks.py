@@ -127,8 +127,9 @@ def guard_use_target(mc: MotorContext, snap: Snapshot, *, allow_bed: bool = Fals
     if home is not None and not allow_bed:
         where = dim.value if dim is not None else "an unknown dimension"
         if is_bed(bid):
-            raise fail("motor.refused_bed_dimension", f"{bid} at {tb} is targeted in {where} (gate.bed.outside_overworld)")
-        raise fail("motor.refused_respawn_anchor", f"{bid} at {tb} is targeted in {where}")
+            mc.hard_stop("motor.refused_bed_dimension", f"{bid} at {tb} is targeted in {where} (gate.bed.outside_overworld)")
+        else:
+            mc.hard_stop("motor.refused_respawn_anchor", f"{bid} at {tb} is targeted in {where}")
     if mc.facts.is_guarded_container(bid) and dim is not Dimension.OVERWORLD and dim is not Dimension.END and not allow_guarded:
         mc.soft_refusal("motor.refused_guarded_block", f"using {bid} at {tb} angers piglins (gate.piglin.no_container_or_gold_near)")
 
@@ -162,7 +163,11 @@ async def aim_at_block(mc: MotorContext, block: BlockPos, *, want_face: Face | N
         # already on it (F3 says so): no fine re-aim. Micro-bench T1 2026-10-06: a log was
         # re-aimed to 0.3 degrees three times between reaching it and the first hit
         hit = hit_face(eye, s.facing, block)
-        return s, (hit[1] if hit is not None else Face.UP)
+        # ... where the crosshair ray meets it within reach: F3 names blocks up to 20 b out, the attack reaches only the
+        # block reach along the ray (live S2 v3 111915: mine_at held attack 600 ticks on grass whose nearest corner was
+        # 4.3 b away but whose face the crosshair hit 4.6-5.0 b away, motor.break_timeout twice)
+        if hit is not None and hit[0] <= reach - 0.05:
+            return s, hit[1]
     if want_face is not None and want_face not in visible_faces(eye, block):
         raise fail("motor.face_not_hit", f"the {want_face.name.lower()} face of {block} faces away from the eye")
     cands = aim_candidates(eye, block, faces=[want_face] if want_face is not None else faces)
@@ -320,8 +325,14 @@ async def break_target(
     allow_guarded: bool = False,
     max_ticks: int | None = None,
     stepping: bool | None = None,
+    seal_lava: bool = True,
 ) -> MotorResult:
     """Break the block at ``target``; success needs perception to confirm the cell is passable.
+
+    ``seal_lava``: when the opened cell lets lava out toward the player (lava in it, beside it at its level or on top
+    of it, the cell at the feet's level or above and within reach of them: :func:`lava_into_opening`), a non-flammable
+    block from the hotbar is placed straight back into it; the result names the lava (``lava_flowing``) and the seal
+    (``lava_sealed``: the item, or None when it could not be placed).
 
     ``target`` is a block, or a :class:`BlockFace` to break it through that face (the
     crosshair ray must enter that face). ``stepping`` controls move-pause-check for the aim
@@ -339,10 +350,10 @@ async def break_target(
     capture) every ``config.break_poll_ticks``, so the break is seen sooner after it happens.
     """
     async with mc.frozen_reads():
-        return await _break_target(mc, target, tool=tool, expect_id=expect_id, allow_guarded=allow_guarded, max_ticks=max_ticks, stepping=stepping)
+        return await _break_target(mc, target, tool=tool, expect_id=expect_id, allow_guarded=allow_guarded, max_ticks=max_ticks, stepping=stepping, seal_lava=seal_lava)
 
 
-async def _break_target(mc: MotorContext, target: BlockPos | BlockFace, *, tool: str | None, expect_id: str | None, allow_guarded: bool, max_ticks: int | None, stepping: bool | None) -> MotorResult:
+async def _break_target(mc: MotorContext, target: BlockPos | BlockFace, *, tool: str | None, expect_id: str | None, allow_guarded: bool, max_ticks: int | None, stepping: bool | None, seal_lava: bool = True) -> MotorResult:
     want_face: Face | None = None
     if isinstance(target, BlockFace):
         target, want_face = target.block, target.face
@@ -425,11 +436,137 @@ async def _break_target(mc: MotorContext, target: BlockPos | BlockFace, *, tool:
     after = after_snap.f3_evidence(f"{target.x},{target.y},{target.z} probes {what} after breaking {bid}", before=first_id, after=what)
     if after is None:
         raise fail("motor.f3_unreadable", f"no readable F3 confirming {target} is broken")
-    return MotorResult.success(
-        [after],
-        detail=f"broke {bid} at {target} (targeted {first_id} before the attack)",
-        data={"block_id": bid, "first_block_id": first_id, "ticks": held, "refills": refills, "face": face.name.lower(), "lava_exposed": lava_exposed, "lava": [(p.x, p.y, p.z) for p in lava], "fluid": _fluid_in(probe, s3, target)},
-    )
+    data = {"block_id": bid, "first_block_id": first_id, "ticks": held, "refills": refills, "face": face.name.lower(), "lava_exposed": lava_exposed, "lava": [(p.x, p.y, p.z) for p in lava], "fluid": _fluid_in(probe, s3, target)}
+    detail = f"broke {bid} at {target} (targeted {first_id} before the attack)"
+    if seal_lava:
+        flowing = await _lava_into_opening(mc, target, feet3, [probe.snapshot, s3])
+        if flowing:
+            # lava held back by the block now flows out through the opening toward the player (live S2 v5 114939: the
+            # model mined a raised pool's rim at eye level; the lava reached the feet 2.5 s later and killed the player)
+            sealed, how = await _seal_opening(mc, target, flowing)
+            data.update({"lava_exposed": True, "lava_flowing": [(c.x, c.y, c.z) for c in flowing], "lava_sealed": sealed})
+            short = (bid or "block").removeprefix("minecraft:")
+            where = ", ".join(f"{c.x},{c.y},{c.z}" for c in flowing[:2])
+            lava_note = (f"LAVA was held back by the {short} at {target.x},{target.y},{target.z} (lava at {where}, at or above your feet): the opening was sealed again with {sealed.removeprefix('minecraft:')}; that wall holds a pool, look at it from above" if sealed else f"LAVA was held back by the {short} at {target.x},{target.y},{target.z} (lava at {where}) and flows out toward you (no seal: {how}): move away from it now")
+            detail = f"{lava_note}; {detail}"
+    return MotorResult.success([after], detail=detail, data=data)
+
+
+SEAL_BLOCKS = (
+    "minecraft:cobblestone", "minecraft:stone", "minecraft:dirt", "minecraft:netherrack", "minecraft:andesite", "minecraft:diorite",
+    "minecraft:granite", "minecraft:blackstone", "minecraft:basalt", "minecraft:end_stone", "minecraft:sandstone", "minecraft:coarse_dirt",
+)
+"""Non-flammable full blocks (hotbar order of preference) a break that let lava out seals the opening with."""
+
+SEAL_REACH_BLOCKS = 3.5
+"""Horizontal distance from the feet within which an opening's lava reaches the player (Overworld lava runs 3 cells
+from where it falls)."""
+
+LAVA_NEAR_LIGHT = 8
+"""F3 block light at or above which a light source (lava emits 15) lies within 7 blocks (taxicab, through air): an
+opening at the feet's level or above is then looked through for lava held back behind it."""
+
+
+def lava_into_opening(target: BlockPos, lava_cells: list[BlockPos], feet: Vec3) -> list[BlockPos]:
+    """Lava that flows through ``target`` (a cell a break just opened) toward the player: lava in the cell, beside it
+    at its level or on top of it, when the cell lies at the feet's level or above and within
+    :data:`SEAL_REACH_BLOCKS` of them. An opening below the feet is left alone: its lava spreads at that level, under
+    the player's floor (a portal trench dug beside the pool, a staircase step)."""
+    fb = BlockPos(math.floor(feet.x), math.floor(feet.y + 1e-3), math.floor(feet.z))
+    if target.y < fb.y or math.hypot(target.x + 0.5 - feet.x, target.z + 0.5 - feet.z) > SEAL_REACH_BLOCKS:
+        return []
+    out: set[BlockPos] = set()
+    for c in lava_cells:
+        dx, dy, dz = c.x - target.x, c.y - target.y, c.z - target.z
+        if (dy == 0 and abs(dx) + abs(dz) <= 1) or (dy == 1 and dx == 0 and dz == 0):
+            out.add(c)
+    return sorted(out, key=lambda c: (c.y, c.x, c.z))
+
+
+async def _lava_into_opening(mc: MotorContext, target: BlockPos, feet: Vec3, snaps: list[Snapshot | None]) -> list[BlockPos]:
+    """:func:`lava_into_opening` on what perception shows: the F3 fluid lines read after the break (exact cells), the
+    lava the hazard reading and the motor's memory place near the opening, and one look through the opening at the
+    cell behind it (the side away from the eye: the wall's far side), whose fluid line names lava held back there."""
+    if not lava_into_opening(target, [target], feet):
+        return []  # below the feet or out of reach: nothing it lets out reaches the player
+    cells: set[BlockPos] = set()
+    for sn in snaps:
+        tf = sn.targeted_fluid if sn is not None else None
+        if tf is not None and "lava" in tf[1]:
+            cells.add(tf[0])
+    found = lava_into_opening(target, sorted(cells, key=lambda c: (c.y, c.x, c.z)), feet)
+    if found:
+        return found
+    # the cell behind the opening first (lava held back by the block just broken), then lava the hazard reading or the
+    # motor's memory places beside the opening (a pixel estimate: read on F3 before it counts)
+    eye = mc.eye(feet)
+    dx, dz = target.x + 0.5 - eye.x, target.z + 0.5 - eye.z
+    behind = target.offset(1 if dx > 0 else -1, 0, 0) if abs(dx) >= abs(dz) else target.offset(0, 0, 1 if dz > 0 else -1)
+    try:
+        pts, _ = lava_evidence_now(mc, snaps[-1])
+    except Exception:  # noqa: BLE001 - no hazard channel: the F3 lines decide
+        pts = []
+    near = lava_into_opening(target, [BlockPos(math.floor(p.x), math.floor(p.y), math.floor(p.z)) for p in pts], feet)
+    f3 = snaps[-1].f3 if snaps[-1] is not None else None
+    light = getattr(f3, "light_block", None)
+    if not near and not (isinstance(light, int) and light >= LAVA_NEAR_LIGHT):
+        return []  # no lava seen near the opening and no light source close by: no look behind every block broken
+    for c in [behind, *[c for c in near if c != behind]][:3]:
+        try:
+            pr = await probe_cell(mc, c, stepping=False)
+        except MotorAbort:
+            continue
+        if pr.state is CellState.FLUID and pr.block_id is not None and "lava" in pr.block_id:
+            return lava_into_opening(target, [c], feet)
+        tf = pr.snapshot.targeted_fluid if pr.snapshot is not None else None
+        if tf is not None and "lava" in tf[1] and lava_into_opening(target, [tf[0]], feet):
+            return lava_into_opening(target, [tf[0]], feet)
+    return []
+
+
+def lava_evidence_now(mc: MotorContext, snap: Snapshot | None) -> tuple[list[Vec3], bool]:
+    from ..hazards import lava_evidence
+
+    if snap is None:
+        return [], False
+    return lava_evidence(mc, snap)
+
+
+async def _seal_opening(mc: MotorContext, target: BlockPos, lava: list[BlockPos]) -> tuple[str | None, str]:
+    """Place a non-flammable block back into ``target`` (it replaces the lava flowing in) against the first face the
+    eye reaches: the floor under the opening, a side neighbour that is not lava, the block above. Returns (the item,
+    "") or (None, why not)."""
+    s = await mc.snap(F3)
+    item = next((it for it in SEAL_BLOCKS if s.hotbar_index_of(it) is not None), None)
+    if item is None:
+        return None, "no stone, cobblestone or dirt in the hotbar"
+    feet = s.position
+    if feet is None:
+        return None, "position unknown"
+    eye = mc.eye(feet)
+    wet = set(lava) | {target}
+    supports = [BlockFace(target.offset(0, -1, 0), Face.UP)]
+    for f in (Face.NORTH, Face.SOUTH, Face.EAST, Face.WEST):
+        dx, dy, dz = f.normal
+        supports.append(BlockFace(target.offset(-dx, -dy, -dz), f))
+    supports.append(BlockFace(target.offset(0, 1, 0), Face.DOWN))
+    why = "no face of a block beside the opening faces the eye"
+    tries = 0
+    for bf in supports:
+        if bf.block in wet or bf.face not in visible_faces(eye, bf.block) or distance_to_block(eye, bf.block) > mc.facts.block_reach:
+            continue
+        tries += 1
+        try:
+            r = await place_on(mc, bf, item, stepping=False)
+        except MotorAbort as abort:
+            why = f"{abort.result.reason}: {abort.result.detail}"[:120]
+            if tries >= 3:
+                break
+            continue
+        if r.ok:
+            return item, ""
+        why = r.reason
+    return None, why
 
 
 def _fluid_in(probe: CellProbe, snap: Snapshot, target: BlockPos) -> str | None:
@@ -515,7 +652,7 @@ def refuse_unsafe_place(mc: MotorContext, snap: Snapshot, item: str, *, allow_be
     if item == LAVA_BUCKET and not allow_lava:
         mc.soft_refusal("motor.refused_lava_bucket", "lava is emptied only by the portal skill (gate.portal.water_before_lava)")
     if is_bed(item) and not allow_bed and snap.dimension is not Dimension.OVERWORLD:
-        raise fail("motor.refused_bed_dimension", f"bed in {snap.dimension.value if snap.dimension else 'an unknown dimension'} (gate.bed.outside_overworld)")
+        mc.hard_stop("motor.refused_bed_dimension", f"bed in {snap.dimension.value if snap.dimension else 'an unknown dimension'} (gate.bed.outside_overworld)")
     if mc.facts.is_flammable(item) and not allow_flammable_near_lava:
         refuse_flammable_near_lava(mc, snap, item)
 
@@ -559,13 +696,25 @@ async def place_on(
     if s.targeted_block == cell:
         raise fail("motor.place_cell_occupied", f"{cell} already holds {s.targeted_block_id}")
     was_sneaking = mc.sneak_held
+
+    async def aim(step: bool | None) -> tuple[Snapshot, Face]:
+        try:
+            return await aim_at_block(mc, face.block, want_face=face.face, stepping=step)
+        except MotorAbort as abort:
+            occ = abort.result.data.get("occluder") if abort.result.reason == "motor.target_occluded" else None
+            if occ is not None and tuple(occ) == (cell.x, cell.y, cell.z):
+                # the face is covered by a block in the very cell to fill (live S2 v3 111915: "(-1044, 64, 725) hides
+                # (-1044, 63, 725)", the cobblestone placed there a minute earlier): the cell is taken, not hidden
+                raise fail("motor.place_cell_occupied", f"{cell} already holds a block (it covers the {face.face.name.lower()} face of {face.block})", data={"cell": (cell.x, cell.y, cell.z)}) from None
+            raise
+
     if not was_sneaking:
         # coarse aim first (move-pause-check in the pause tier; a pause would release sneak)
-        s, hit = await aim_at_block(mc, face.block, want_face=face.face, stepping=stepping)
+        s, hit = await aim(stepping)
     async with mc.holding(mc.keys.model_copy(update={"sneak": True})):
         if not was_sneaking:
             await mc.wait(1)  # the eye drops to the sneaking height
-        s, hit = await aim_at_block(mc, face.block, want_face=face.face, stepping=False)
+        s, hit = await aim(False)
         guard_use_target(mc, s, allow_bed=allow_bed, allow_guarded=allow_guarded)
         await mc.ensure_running()
         await mc.body.use(1)

@@ -50,7 +50,7 @@ from .direct import DirectPlanner, Item, step_config
 from .direct2_actions import CROSSHAIR, DIRECT2_SYSTEM, SUMMARY_REQUEST, V2_ACTIONS, Direct2Answer, direct2_wire_schema, parse_direct2, skills_line
 from .direct2_skill import BLOCK_SKILL, SCAN_SKILL, ScanBuffer, ScanView
 from .dsl import OPS, Step
-from .memory import quote
+from .memory import clip, quote
 from .monitor import igt_s
 from .packet import ObservationPacket, PacketBuilder, encode_bgr, prepare_frame
 from .planner import PlannerDeps, Trigger
@@ -825,11 +825,11 @@ class Direct2Planner(DirectPlanner):
         after = self._state(view)
         eff = self.effects(before, after) if before else "no reading"
         # a skill's OK detail is what it did, with its numbers ("frame cast: 10 obsidian ...", "portal lit at (x, y, z)")
-        show = bool(detail) and (result != "OK" or it.kind in ("v2", "skill") or "safety warnings" in detail)
+        show = bool(detail) and (result != "OK" or it.kind in ("v2", "skill") or "safety warnings" in detail or "lava" in detail)
         if it.receipt is not None and "coded_results" in self.study:
             self.effects_buf.append(f"{it.label[:140]} -> {self._result_text(it, result, reason, detail, 220)} | {eff}")  # R1
         else:
-            self.effects_buf.append(f"{it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(detail, 220)}]" if show else "") + f" | {eff}")
+            self.effects_buf.append(f"{it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(clip(detail, 220), 230)}]" if show else "") + f" | {eff}")
         del self.effects_buf[:-8]
 
     def _report_coded(self, line: str, rec: dict[str, Any], outcome: Any, view: Any) -> None:

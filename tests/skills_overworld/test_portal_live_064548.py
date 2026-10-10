@@ -87,13 +87,16 @@ def test_a_floor_cell_under_a_block_beside_no_trench_cell_is_sealed():
 
 
 @pytest.mark.slow
-async def test_build_portal_repairs_a_site_when_none_is_usable_as_found(make_harness, run_skill):
+@pytest.mark.parametrize("mode", ["search", "build"])
+async def test_build_portal_repairs_a_site_when_none_is_usable_as_found(make_harness, run_skill, mode):
+    """``search``: the terrain search's repair pass (now the built site's fallback); ``build`` (the default since
+    2026-10-09 [portal-live]): the site is built where the player stands."""
     h = await make_harness(live_s2_world(data=DATA_064548, start=START_064548))
     _pixel(h)
     mc = MotorConfig(safety="minimal")
-    out = await run_skill(h, PREPARE_POOL, motor_config=mc)
+    out = await run_skill(h, PREPARE_POOL, motor_config=mc, portal_config={"site_mode": mode})
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
-    assert "repaired the one at" in out.detail
+    assert ("repaired the one at" if mode == "search" else "built the frame site at") in out.detail
     for sk in (CAST, LIGHT):
         out = await run_skill(h, sk, motor_config=mc)
         assert out.status is OutcomeStatus.SUCCEEDED, (sk.spec.name, out.reason, out.detail)

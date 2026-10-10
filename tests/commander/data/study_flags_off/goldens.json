@@ -27,7 +27,7 @@
   "#6 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
   "#7 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
   "#8 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
-  "CODED in your place (coded_takeover): direct.prims actions=wait_ticks hazard_gate=True drop_limit=3 chunk_ticks=5 -> SUCCEEDED | did not move; 0.2s IGT"
+  "CODED in your place (coded_takeover): direct.prims actions=wait_ticks hazard_gate=True drop_limit=3 chunk_ticks=5 damage_stop=True -> SUCCEEDED | did not move; 0.2s IGT"
  ],
  "guards": {
   "approach": [

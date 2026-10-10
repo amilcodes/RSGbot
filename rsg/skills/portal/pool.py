@@ -26,6 +26,16 @@ LAVA_SURFACE_FRACTION = 0.85
 """Aim point height inside a lava cell, just under the fluid's top surface (a ray from above
 enters the cell through the surface; a deeper point is hidden by the pool's rim sooner)."""
 
+EYE_OVER_SURFACE = 0.1
+"""A scoop stand's eye must be at least this far above the lava cell's aim point: a surface at or above the eye is
+hidden behind the pool's rim (a raised pool, live S2 v5: the stands at the valley floor read every cell "dry")."""
+
+
+def surface_above_eye(pool: "LavaPool", feet_y: float, eye_height: float) -> bool:
+    """Some candidate source's surface lies at or above the eye of a player standing at ``feet_y``."""
+    eye = feet_y + eye_height
+    return any(pool.surface_point(c).y > eye - EYE_OVER_SURFACE for c in pool.candidates())
+
 
 def lava_cells_from_hazards(hazards: Iterable[HazardObservation] | None) -> set[BlockPos]:
     """Cells of the visible lava hazards (the surface position's block)."""
@@ -144,7 +154,10 @@ def scoop_options(
             eye = Vec3(fx, feet_y + eye_height, fz)
             walk = math.hypot(fx - here.x, fz - here.z)
             for c in cands:
-                d = eye.distance(pool.surface_point(c))
+                sp = pool.surface_point(c)
+                if sp.y > eye.y - EYE_OVER_SURFACE:
+                    continue  # the surface at or above the eye: the rim hides it
+                d = eye.distance(sp)
                 if d > reach:
                     continue
                 opt = ScoopOption(c, feet, d, walk)
@@ -156,4 +169,4 @@ def scoop_options(
     return out
 
 
-__all__ = ["LAVA_SURFACE_FRACTION", "LavaPool", "ScoopOption", "lava_cells_from_hazards", "scoop_options"]
+__all__ = ["EYE_OVER_SURFACE", "LAVA_SURFACE_FRACTION", "LavaPool", "ScoopOption", "lava_cells_from_hazards", "scoop_options", "surface_above_eye"]

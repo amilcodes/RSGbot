@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import fnmatch
 import math
-from typing import Iterable, Sequence
+from typing import Callable, Iterable, Sequence
 
 from rsg.core.units import BlockPos, Vec3
 from rsg.motor import MotorAbort, MotorResult
@@ -80,6 +80,15 @@ class Builder:
         self.placed: list[BlockPos] = []
         self.broken: list[BlockPos] = []
         self._exhausted: set[str] = set()
+        self.unreachable: set[BlockPos] = set()
+        """Stands a placement's walk could not move toward (kept for the whole call: a pad's cells each chose the same
+        unreachable stand, 26 walks in the live-like v5 sim)."""
+        self.lava_ok: Callable[[list, BlockPos, Vec3], bool] | None = None
+        """Lava a break exposed that the caller expects (exposed positions, the cell, the eye -> True): a portal
+        frame's own pool beside the work, or a pixel estimate of it; any other exposure stays motor.lava_exposed."""
+        self.keep_out: list[tuple[float, float, float, float]] = []
+        """Boxes (x0, z0, x1, z1) every walk of ``goto`` goes round (a lava pool grown by the lava margin: a straight
+        walk between stands past a pool's corner stopped motor.lava_ahead, live-like portal sims)."""
 
     # -- state ---------------------------------------------------------------------------------------------
     def solid(self, cell: BlockPos) -> bool | None:
@@ -234,7 +243,11 @@ class Builder:
             _, feet, here = await self.feet()
         goal = stand_point(stand)
         legs = [goal]
-        if self.path_blocked(feet, goal):
+        if self.keep_out:
+            from rsg.skills.overworld.route import route_out_and_around
+
+            legs = route_out_and_around(feet, goal, self.keep_out)
+        if len(legs) == 1 and self.path_blocked(feet, goal):
             for wp in (Vec3(goal.x, feet.y, feet.z), Vec3(feet.x, feet.y, goal.z)):
                 if not self.path_blocked(feet, wp) and not self.path_blocked(wp, goal) and self.standable(wp.block()):
                     legs = [wp, goal]
@@ -263,7 +276,12 @@ class Builder:
         sides = sorted(((1, 0), (-1, 0), (0, 1), (0, -1)), key=lambda d: -(d[0] * dx + d[1] * dz))
         for sx, sz in sides:
             up = here.offset(sx, 1, sz)
-            if self.solid(here.offset(sx, 0, sz)) is False or self.solid(up) is True or self.solid(up.offset(0, 1, 0)) is True:
+            step = here.offset(sx, 0, sz)
+            # the jump lands on the block beside the feet: only one read as a block (live S2 v2 sim: from a pool's rim
+            # the jump toward a frame site one level up went over the pool's open edge, never read, into the lava)
+            if self.solid(step) is None:
+                await self.probe(step)
+            if self.solid(step) is not True or step in self.lava or up in self.lava or self.solid(up) is True or self.solid(up.offset(0, 1, 0)) is True:
                 continue
             try:
                 await move_primitives.climb_into(self.mc, up)
@@ -366,7 +384,12 @@ class Builder:
         self.nonsolid.discard(cell)
         self.broken.append(cell)
         if r.data.get("lava_exposed"):
-            raise SkillFailure("motor.lava_exposed", f"breaking {cell} exposed lava", partial=True, data={"lava": list(r.data.get("lava") or [])})
+            exposed = list(r.data.get("lava") or [])
+            if self.lava_ok is not None and not r.data.get("lava_flowing"):
+                _, feet, _ = await self.feet()
+                if self.lava_ok(exposed, cell, self.mc.eye(feet)):
+                    return
+            raise SkillFailure("motor.lava_exposed", f"breaking {cell} exposed lava", partial=True, data={"lava": exposed})
 
     async def dig_guard(self, cell: BlockPos) -> None:
         classes = tuple(getattr(self.run, "never_hit", ()) or ())
@@ -494,7 +517,7 @@ class Builder:
                 if moves >= self.cfg.max_stand_moves:
                     break
                 tried.add(here)
-                stand = self.choose_stand(cell, stands, here, tried)
+                stand = self.choose_stand(cell, stands, here, tried | self.unreachable)
                 if stand is None:
                     break
                 moves += 1
@@ -504,6 +527,9 @@ class Builder:
                     if f.reason in DEADLY_OR_BLIND:
                         raise
                     tried.add(stand)
+                    _, f2, h2 = await self.feet()
+                    if h2 == here:
+                        self.unreachable.add(stand)  # the walk did not move: no later placement walks there again
                 continue
         below = cell.offset(0, -1, 0)
         if _depth < 2 and self.cells.solid(below) is False and below not in self.lava:

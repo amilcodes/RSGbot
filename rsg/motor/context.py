@@ -67,12 +67,12 @@ practice-mod input and frames; absent otherwise). See :mod:`rsg.motor.sweep`."""
 SAFETY_WARNINGS_KEY = "motor.safety_warnings"
 HARD_STOPS: frozenset[str] = frozenset(
     {
-        "motor.lava_ahead", "motor.void_ahead", "motor.lava_exposed", "motor.refused_over_lava", "motor.refused_pumpkin",
+        "motor.lava_ahead", "motor.fire_ahead", "motor.void_ahead", "motor.lava_exposed", "motor.refused_over_lava", "motor.refused_pumpkin",
         "motor.refused_bed_dimension", "motor.refused_respawn_anchor", "motor.refused_pearl_in_end",
     }
 )
 """Refusals that stop a primitive under every ``MotorConfig.safety`` (documentation and tests: these sites never call
-:meth:`MotorContext.soft_refusal`): stepping into lava or the void, lava exposed by a break, the pumpkin, a bed
+:meth:`MotorContext.soft_refusal`): stepping into lava, fire or the void, lava exposed by a break, the pumpkin, a bed
 outside the Overworld, a pearl in the End. (The lava-bucket rule is a soft refusal since 2026-10-09: a hand bucket cast is the model's call
 in minimal safety.)"""
 
@@ -85,7 +85,8 @@ class MotorConfig(BaseModel):
     # "standard": every motor refusal stops the primitive. "minimal" (the advisory-pure arm: the model is the only
     # safeguard): the soft refusals (MotorContext.soft_refusal) go ahead and are carried as warnings in the result /
     # outcome detail and a motor.safety_warning event; HARD_STOPS still stop (safety cuts 2026-10-09)
-    safety: Literal["standard", "minimal"] = "standard"
+    # "none" (the user 2026-10-10: remove all safeties): HARD_STOPS are warnings too (MotorContext.hard_stop); nothing stops
+    safety: Literal["standard", "minimal", "none"] = "standard"
 
     aim_tol_deg: float = Field(0.5, gt=0)
     aim_max_steps: int = Field(14, ge=1)
@@ -216,8 +217,20 @@ class MotorContext:
     # -- safety --------------------------------------------------------------------------------------------
     @property
     def minimal(self) -> bool:
-        """``MotorConfig.safety == "minimal"``: soft refusals are warnings, not stops."""
-        return self.config.safety == "minimal"
+        """``MotorConfig.safety`` minimal or none: soft refusals are warnings, not stops."""
+        return self.config.safety in ("minimal", "none")
+
+    @property
+    def no_safety(self) -> bool:
+        """``MotorConfig.safety == "none"``: the hard stops are warnings too."""
+        return self.config.safety == "none"
+
+    def hard_stop(self, reason: str, detail: str = "", **kw: Any) -> None:
+        """A :data:`HARD_STOPS` refusal: stops the primitive (``raise fail``) at every safety level except ``none``, where
+        it is recorded as a warning and the primitive goes on."""
+        if not self.no_safety:
+            raise fail(reason, detail, **kw)
+        self._warn(reason, detail)
 
     @property
     def safety_warnings(self) -> list[str]:
@@ -235,12 +248,16 @@ class MotorContext:
         """A refusal the safety level decides: under ``standard`` it stops the primitive (``raise fail``); under
         ``minimal`` the primitive goes ahead and the warning is recorded (outcome detail, ``motor.safety_warning``).
         Never used for :data:`HARD_STOPS`."""
-        if not self.minimal or reason in HARD_STOPS:
+        if not self.minimal or (reason in HARD_STOPS and not self.no_safety):
             raise fail(reason, detail, **kw)
+        self._warn(reason, detail)
+
+    def _warn(self, reason: str, detail: str) -> None:
         text = f"{reason}: {detail}"[:240]
+        seen = text in self.safety_warnings
         self.safety_warnings.append(text)
         bus = getattr(self.ctx, "bus", None)
-        if bus is not None:
+        if bus is not None and not seen:  # a walk re-checks every cycle: one event per warning
             from .events import MotorSafetyWarning
 
             try:

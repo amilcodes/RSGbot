@@ -29,7 +29,7 @@ table and the prompt section. The planner, arbiter, executive and sentinel call 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Callable
 
 SEVERITIES = ("info", "warn", "high", "critical")
@@ -245,8 +245,10 @@ DANGER_MARKERS: tuple[str, ...] = ("lava", "fire", "burn", "drown", "air ", "hea
 """Advisory text that puts the controller on the short leash (:func:`danger_near`)."""
 
 
-def danger_near(bus: "AdvisoryBus | None", recent_s: float) -> bool:
-    """Lava, fire, drowning or fresh damage was reported (warn or worse) within ``recent_s`` of game time."""
+def danger_near(bus: "AdvisoryBus | None", recent_s: float, *, expected: tuple[str, ...] = ()) -> bool:
+    """Lava, fire, drowning or fresh damage was reported (warn or worse) within ``recent_s`` of game time. ``expected``:
+    markers the running step meets on purpose (the lava of the pool a portal step works at): an advisory naming only
+    those does not count; one that also names damage, fire or burning does."""
     if bus is None:
         return False
     now = bus.now()
@@ -254,7 +256,8 @@ def danger_near(bus: "AdvisoryBus | None", recent_s: float) -> bool:
         if now - a.last_s > recent_s or a.severity not in ("warn", "high", "critical"):
             continue
         text = f"{a.key} {a.what}".lower()
-        if any(m in text for m in DANGER_MARKERS):
+        hits = [m for m in DANGER_MARKERS if m in text]
+        if hits and any(m not in expected for m in hits):
             return True
     return False
 
@@ -371,11 +374,31 @@ def options_for_skill(skill: str) -> tuple[str, ...]:
     return (f"use_skill skill={skill}",)
 
 
+AWAY_SOURCES = frozenset({"spatial", "supervisor.stall", "supervisor.loop", "failure_index", "watchdog", "stuck:L2", "stuck:L3", "stuck:L4"})
+"""Detectors whose options send the agent elsewhere (another place, target or area)."""
+AWAY_WORDS = ("place", "somewhere new", "leave", "target", "frontier", "area", "goal", "blacklist")
+
+
+def at_objective(adv: Advisory, lid: str, kind: str, dist_b: float) -> Advisory:
+    """``adv`` (one of :data:`AWAY_SOURCES`) worded for an objective target that is right here: the landmark the current
+    how-to line works at lies ``dist_b`` blocks away (``ProgressionHook.objective_landmark``). Its options to go
+    somewhere else are replaced by staying and changing the approach there; the others (do not repeat it unchanged,
+    check NEXT / TREE) stay. Live S2_portal 2026-10-09 105710: build_portal's own site search walked 57 blocks around
+    the only known lava pool, the spatial memory said "options: go somewhere new (MAP frontier) | change the target",
+    and the model "took the stuck advisory's suggestion" and left the pool for a 9-minute cave search."""
+    keep = tuple(o for o in adv.options if not any(w in o for w in AWAY_WORDS))
+    why = f"the objective's target {lid} {kind} is {dist_b:.0f} b away"
+    stay = "stay; change the approach at it (another side, what the last failure names)"
+    return replace(adv, why=why, options=(stay, *keep)[:3])
+
+
 __all__ = [
     "ADVISORY_RULES",
     "ALARM_OPTIONS",
+    "AWAY_SOURCES",
     "Advisory",
     "AdvisoryBus",
+    "at_objective",
     "INTERLOCKS",
     "Interlock",
     "RANK",

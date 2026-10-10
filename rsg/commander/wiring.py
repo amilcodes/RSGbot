@@ -165,7 +165,7 @@ def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] 
                         d[RESUME_EXTRAS_KEY] = cfg.resume.model_dump()
         from .config import motor_safety
 
-        if motor_safety(cfg) == "minimal":
+        if motor_safety(cfg) in ("minimal", "none"):
             # advisory-pure (control advisory, no interlocks): motor refusals become warnings except the hard stops
             # (MotorConfig.safety; rsg.motor.context.HARD_STOPS); installed in both extras dicts like the study flags
             from rsg.motor.context import MotorConfig
@@ -173,7 +173,7 @@ def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] 
             for d in (extras, getattr(ex, "context_extras", None)):
                 if isinstance(d, dict):
                     base = d.get("motor_config")
-                    d["motor_config"] = (base if isinstance(base, MotorConfig) else MotorConfig()).model_copy(update={"safety": "minimal"})
+                    d["motor_config"] = (base if isinstance(base, MotorConfig) else MotorConfig()).model_copy(update={"safety": motor_safety(cfg)})
         if ex is not None and hasattr(planner, "running_progress"):
             # a supervisor loop cancel is withheld while the running call makes measured progress (stall_spare_progress_s)
             ex.progress_probe = planner.running_progress

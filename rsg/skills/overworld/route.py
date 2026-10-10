@@ -88,4 +88,18 @@ def route_around(here: Vec3, goal: Vec3, boxes: Sequence[Box], *, pad: float = 0
     return [Vec3(x, here.y, z) for x, z in best] + [goal]
 
 
-__all__ = ["Box", "cell_box", "inside", "route_around", "segment_hits_box"]
+def route_out_and_around(here: Vec3, goal: Vec3, boxes: Sequence[Box], *, pad: float = 0.3) -> list[Vec3]:
+    """:func:`route_around`, but a start inside a box first leaves it straight across its nearest edge (a box is a
+    pool grown by the lava margin: the nearest edge lies on the player's side of the pool, so that leg never crosses
+    it). Live-like v1 sim: from a ledge right above a pool every straight walk to the frame was refused lava ahead."""
+    for bx in boxes:
+        if inside((here.x, here.z), bx):
+            exits = [Vec3(bx[0] - pad, here.y, here.z), Vec3(bx[2] + pad, here.y, here.z), Vec3(here.x, here.y, bx[1] - pad), Vec3(here.x, here.y, bx[3] + pad)]
+            e = min(exits, key=lambda q: q.horizontal_distance(here))
+            if inside((goal.x, goal.z), bx) and goal.horizontal_distance(here) <= e.horizontal_distance(here) + 0.5:
+                return [goal]  # the goal is nearer, in the same box (a step between two near-pool stands)
+            return [e, *route_around(e, goal, [b for b in boxes if b is not bx] + [bx])]
+    return route_around(here, goal, boxes)
+
+
+__all__ = ["Box", "cell_box", "inside", "route_around", "route_out_and_around", "segment_hits_box"]
