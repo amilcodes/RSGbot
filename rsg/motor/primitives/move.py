@@ -1040,9 +1040,9 @@ def _after_step(mc: MotorContext, s: Snapshot, pos: Vec3, start: Vec3, start_hea
         raise fail("motor.f3_unreadable", "position unknown while walking")
     if s.dead:
         raise fail("core.death", "died while walking")
-    if start_health is not None and s.health is not None and start_health - s.health >= mc.risk.alarm_health_drop_hp:
+    if not mc.no_safety and start_health is not None and s.health is not None and start_health - s.health >= mc.risk.alarm_health_drop_hp:
         raise fail("motor.took_damage", f"health {start_health:g} -> {s.health:g}", evidence=keep([s.hud_evidence("health dropped")]), partial=True)
-    if pos.y - new.y > max(mc.risk.max_voluntary_drop_blocks, fall_limit or 0) + 0.5:
+    if not mc.no_safety and pos.y - new.y > max(mc.risk.max_voluntary_drop_blocks, fall_limit or 0) + 0.5:
         raise fail("motor.fell", f"dropped {pos.y - new.y:.1f} blocks", evidence=keep([s.f3_evidence("fell")]), partial=True)
     trace.blocks += horizontal_distance(pos, new)
     return new

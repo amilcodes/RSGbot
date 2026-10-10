@@ -236,7 +236,7 @@ class DirectPrims:
                 try:
                     out = await self._one(ctx, mc, a, p, hp)
                     if out is None and a.do not in TIMED:  # timed primitives check between chunks
-                        out = await hurt(ctx, mc, await mc.snap_motor(), hp, a.do, stop=p.damage_stop)
+                        out = await hurt(ctx, mc, await mc.snap_motor(), hp, a.do, stop=p.damage_stop and not getattr(mc, "no_safety", False))
                 except MotorAbort as abort:
                     r = abort.result
                     if r.reason in ("core.cancelled", "core.aborted", "core.preempted"):
@@ -288,7 +288,7 @@ class DirectPrims:
         if a.do in TIMED:
             keys = KeyState(**{k: True for k in a.keys}) if a.do == "move" else KeyState(attack=True) if a.do == "attack" else KeyState()
             want = int(a.ticks or 1)
-            if a.do == "move" and p.hazard_gate:
+            if a.do == "move" and p.hazard_gate and not getattr(mc, "no_safety", False):
                 s = await mc.snap_motor()
                 blk = hazard_block(s, mc, a.keys, min(want, p.chunk_ticks), p.drop_limit)
                 if blk is not None:
@@ -306,10 +306,10 @@ class DirectPrims:
                     if stop is not None:
                         return stop
                     s = await mc.snap_motor()
-                    out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop)
+                    out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop and not getattr(mc, "no_safety", False))
                     if out is not None:
                         return out
-                    if a.do == "move" and p.hazard_gate and held < want:
+                    if a.do == "move" and p.hazard_gate and not getattr(mc, "no_safety", False) and held < want:
                         blk = hazard_block(s, mc, a.keys, min(want - held, p.chunk_ticks), p.drop_limit)
                         if blk is not None:
                             await mc.release()

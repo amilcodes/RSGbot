@@ -289,3 +289,15 @@ def test_option_generation_is_fast_enough_for_the_arbiter_cadence():
         gen.options(view, None, many)
     per_call_ms = (time.perf_counter() - t0) / 10 * 1000.0
     assert per_call_ms < 50.0  # arbiter budget is 250 ms for the whole decision
+
+
+def test_unenforced_gates_remove_nothing(env):
+    """Safety none (the user 2026-10-10: remove all safeties): gates are evaluated and logged, every skill that passed
+    the filters stays offered; filters (phase, capability, preconditions) still apply."""
+    gen, _ = env
+    gen.enforce_gates = False
+    os_ = gen.options(nether_view(), None, SKILLS)
+    names = os_.offered_names()
+    assert {"nether.booth_barter", "survival.seal_1x1", "survival.craft_sword_iron"} <= set(names)
+    assert not [r for r in os_.removed if r[1].startswith("gate.")]
+    assert dict(os_.removed)["survival.retreat"] == f"{FILTER_PRECONDITION}:core.health_below"

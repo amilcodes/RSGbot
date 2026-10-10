@@ -165,6 +165,8 @@ def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] 
                         d[RESUME_EXTRAS_KEY] = cfg.resume.model_dump()
         from .config import motor_safety
 
+        if motor_safety(cfg) == "none" and parts.get("options") is not None:
+            parts["options"].enforce_gates = False  # no gate removes a skill: the model decides (the user 2026-10-10)
         if motor_safety(cfg) in ("minimal", "none"):
             # advisory-pure (control advisory, no interlocks): motor refusals become warnings except the hard stops
             # (MotorConfig.safety; rsg.motor.context.HARD_STOPS); installed in both extras dicts like the study flags

@@ -219,6 +219,7 @@ class GatedOptionGenerator:
         self.scoring = scoring or OptionScoring()
         self.exclude_namespaces = tuple(exclude_namespaces)
         self.situational = tuple(situational)
+        self.enforce_gates = True  # False (safety none, the user 2026-10-10): gates are evaluated and logged, nothing is removed
 
     # -- public -------------------------------------------------------------------------------------------
     def options(
@@ -236,8 +237,11 @@ class GatedOptionGenerator:
             cands = self._collect(view, fresh, registry, forced, routes, removed)
             survivors = self._filter(view, cands, removed)
             ev = self.gates.evaluate(view, fresh, [c.spec for c in survivors], bus=self.bus)
-            allowed = {s.name for s in ev.allowed}
-            removed.extend(ev.removed)
+            if self.enforce_gates:
+                allowed = {s.name for s in ev.allowed}
+                removed.extend(ev.removed)
+            else:
+                allowed = {c.spec.name for c in survivors}
             risk = self._risk(removed)
             offered = [self._offer(c, view, fresh, risk) for c in survivors if c.spec.name in allowed]
             offered.sort(key=lambda o: (-(o.score or 0.0), o.skill))

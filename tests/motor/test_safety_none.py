@@ -20,14 +20,13 @@ async def test_the_hard_stops_hold_below_none(rig, safety):
     assert not res.ok and res.reason == "motor.lava_ahead"
 
 
-async def test_safety_none_walks_on_with_a_warning(rig):
+async def test_safety_none_walks_on_through_lava(rig):
     w = flat_world(seed=2)
     fill(w, -3, 69, 4, 3, 69, 5, "minecraft:lava")
     r = await rig(w, config=MotorConfig(safety="none"))
     res = await r.m.move.walk_to((0.5, 9.5), 0.3)
-    assert res.reason != "motor.lava_ahead", res
-    assert r.player.z > 4.0  # it went into the lava: the model's call
-    assert res.reason == "motor.took_damage"  # damage hands control back to the model (not a refusal)
+    assert res.reason not in ("motor.lava_ahead", "motor.took_damage"), res  # no hazard stop, no damage stop
+    assert r.player.z > 5.0  # it crossed the lava: the model's call
 
 
 def test_the_pure_arm_can_ask_for_none():

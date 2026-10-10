@@ -249,14 +249,14 @@ class DirectBlock:
                 if out is not None:
                     return out
                 return await self._done(ctx, mc, hp, f"mined {_short(bid)} at {tb.x} {tb.y} {tb.z}")
-            if not is_soft(bid):
+            if not is_soft(bid) and not getattr(mc, "no_safety", False):  # safety none: the block in the way is mined
                 return Outcome.failed(ctx.call, "direct.target_mismatch", f"target is {_short(bid)} at {tb.x} {tb.y} {tb.z}, not {p.expect} (hard block)")
             if len(run.broken) >= p.max_blocks:
                 break
             out = await self._break(ctx, mc, s, run)  # a soft block in front: break it, re-aim the same ray
             if out is not None:
                 return out
-            stop = await hurt(ctx, mc, await mc.snap_motor(), hp, "mine_at")
+            stop = await hurt(ctx, mc, await mc.snap_motor(), hp, "mine_at", stop=not getattr(mc, "no_safety", False))
             if stop is not None:
                 return stop
         return Outcome.failed(ctx.call, "direct.too_many_blocks", f"{len(run.broken)} soft blocks broken and {p.expect} not reached")
@@ -290,7 +290,7 @@ class DirectBlock:
             elif hit and aim_pt is None:
                 aim_pt = Vec3(tb.x + 0.5, tb.y + 0.5, tb.z + 0.5)  # the first block on the ray: keep heading for it
             if hit and bid not in want and d is not None and d <= reach - 0.1:  # the break's own margin (aim_at_block: reach - 0.05)
-                if not is_soft(bid):
+                if not is_soft(bid) and not getattr(mc, "no_safety", False):  # safety none: the block in the way is mined
                     return Outcome.failed(ctx.call, "direct.hard_block", f"{_short(bid)} at {tb.x} {tb.y} {tb.z} ({d:.1f} b) is in the way of {p.expect}")
                 if len(run.broken) >= p.max_blocks:
                     return Outcome.failed(ctx.call, "direct.too_many_blocks", f"{len(run.broken)} soft blocks broken and {p.expect} not in reach")
@@ -319,7 +319,7 @@ class DirectBlock:
             s = await mc.snap_motor()
         before = s.position
         for keys in (("forward",), ("forward", "jump")):
-            if p.hazard_gate:
+            if p.hazard_gate and not getattr(mc, "no_safety", False):
                 blk = hazard_block(s, mc, keys, p.step_ticks, p.drop_limit)
                 if blk is not None:
                     return Outcome.failed(ctx.call, blk[0], blk[1])
@@ -329,7 +329,7 @@ class DirectBlock:
             if stop is not None:
                 return stop
             s = await mc.snap_motor()
-            stop = await hurt(ctx, mc, s, hp, "clear_path_to step")
+            stop = await hurt(ctx, mc, s, hp, "clear_path_to step", stop=not getattr(mc, "no_safety", False))
             if stop is not None:
                 return stop
             run.steps += 1
@@ -340,7 +340,7 @@ class DirectBlock:
 
     async def _done(self, ctx: SkillContext, mc: Any, hp: dict[str, float | None], what: str) -> Outcome:
         s = await mc.snap_motor()
-        stop = await hurt(ctx, mc, s, hp, "block action")
+        stop = await hurt(ctx, mc, s, hp, "block action", stop=not getattr(mc, "no_safety", False))
         if stop is not None:
             return stop
         ev = s.f3_evidence(what) or s.hud_evidence(what)
