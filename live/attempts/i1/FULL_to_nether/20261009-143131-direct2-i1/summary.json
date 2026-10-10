@@ -1,0 +1,900 @@
+{
+ "attempt_id": "20261009-143131-direct2-i1",
+ "segment": "FULL_to_nether",
+ "started": "2026-10-09T14:31:31",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 317,
+    "outcomes": {
+     "ok": 315,
+     "timeout": 2
+    },
+    "latency_s": 4085.1,
+    "tokens_in": 25541000,
+    "tokens_out": 271259
+   },
+   "vision": {
+    "calls": 7,
+    "outcomes": {
+     "ok": 7
+    },
+    "latency_s": 19.5,
+    "tokens_in": 30575,
+    "tokens_out": 1131
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_to_nether/20261009-143131-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_to_nether/20261009-143131-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "spawn.structureless",
+  "variant": 4,
+  "run_id": "sc-20261009-163402-spawn.structureless-v4"
+ },
+ "outcome": "timeout",
+ "failure_cause": "IGT budget 3600s used (3600.2s)",
+ "detail": "IGT budget 3600s used (3600.2s)",
+ "exit_gate": {
+  "spec": "in minecraft:the_nether",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 2263357,
+   "predicates": [
+    {
+     "predicate": "in minecraft:the_nether",
+     "ok": false,
+     "observed": "minecraft:overworld"
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 2263357,
+   "predicates": [
+    {
+     "predicate": "in minecraft:the_nether",
+     "ok": false,
+     "observed": "minecraft:overworld"
+    }
+   ]
+  }
+ },
+ "igt_s": 3600.15,
+ "igt_budget_s": 3600.0,
+ "rta_s": 18906.0,
+ "pauses": {
+  "count": 6866,
+  "paused_s": 13640.19,
+  "by_reason": {
+   "think_arbiter": 4121.1,
+   "aim_check": 9499.4,
+   "think_vision": 19.6,
+   "alarm": 0.03
+  }
+ },
+ "agent_igt_estimate_s": 3554.0,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.iron_pickaxe",
+   "ow.logs",
+   "ow.stone_pickaxe"
+  ]
+ },
+ "executive_steps": 466,
+ "decisions": 466,
+ "skills": {
+  "overworld.gather": 1,
+  "direct.block": 16,
+  "direct.prims": 319,
+  "overworld.walk_to": 18,
+  "commander.look_verify": 3,
+  "overworld.craft_kit": 11,
+  "commander.reread": 16,
+  "direct.scan": 19,
+  "commander.wait": 2,
+  "overworld.staircase_down": 13,
+  "commander.tunnel_1x2": 36,
+  "commander.place": 2,
+  "commander.pillar": 2,
+  "survival.seal_in": 1,
+  "portal.find_lava": 2,
+  "portal.prepare_pool": 3
+ },
+ "skill_results": {
+  "overworld.gather:failed:core.exception": 1,
+  "direct.block:failed:motor.break_timeout": 3,
+  "direct.block:failed:direct.out_of_reach": 4,
+  "direct.prims:succeeded:core.ok": 248,
+  "direct.block:succeeded:core.ok": 6,
+  "direct.block:failed:direct.too_many_blocks": 2,
+  "overworld.walk_to:succeeded:core.ok": 6,
+  "commander.look_verify:succeeded:core.ok": 2,
+  "overworld.craft_kit:succeeded:core.ok": 5,
+  "overworld.walk_to:failed:core.timeout": 6,
+  "direct.prims:failed:core.timeout": 21,
+  "commander.reread:failed:core.timeout": 4,
+  "direct.scan:failed:core.timeout": 2,
+  "commander.wait:failed:core.timeout": 2,
+  "overworld.staircase_down:failed:core.timeout": 7,
+  "commander.look_verify:failed:commander.target_mismatch": 1,
+  "overworld.staircase_down:partial:overworld.descend_stopped": 6,
+  "direct.block:failed:direct.target_mismatch": 1,
+  "direct.prims:failed:direct.target_mismatch": 14,
+  "commander.tunnel_1x2:succeeded:core.ok": 14,
+  "commander.tunnel_1x2:failed:motor.no_support": 1,
+  "commander.tunnel_1x2:failed:core.timeout": 9,
+  "commander.tunnel_1x2:cancelled:core.aborted": 4,
+  "overworld.craft_kit:partial:overworld.kit_incomplete": 1,
+  "commander.place:failed:motor.out_of_reach": 1,
+  "commander.tunnel_1x2:partial:motor.no_progress": 6,
+  "overworld.walk_to:cancelled:core.aborted": 5,
+  "direct.scan:succeeded:core.ok": 17,
+  "commander.pillar:failed:motor.overhead_blocked": 1,
+  "commander.pillar:failed:motor.place_unverified": 1,
+  "commander.place:failed:motor.target_occluded": 1,
+  "direct.prims:failed:motor.out_of_reach": 4,
+  "commander.reread:succeeded:core.ok": 12,
+  "overworld.craft_kit:failed:overworld.kit_incomplete": 4,
+  "direct.prims:failed:direct.primitive_error": 5,
+  "direct.prims:unverified:core.evidence_missing": 16,
+  "direct.prims:failed:motor.missing_ingredients": 3,
+  "survival.seal_in:failed:core.timeout": 1,
+  "direct.prims:failed:motor.screen_not_open": 1,
+  "direct.prims:failed:motor.hud_unreadable": 3,
+  "commander.tunnel_1x2:cancelled:core.preempted": 1,
+  "direct.prims:failed:motor.target_occluded": 2,
+  "overworld.craft_kit:failed:core.timeout": 1,
+  "direct.prims:failed:core.exception": 1,
+  "portal.find_lava:failed:portal.no_lava": 2,
+  "commander.tunnel_1x2:partial:motor.lava_exposed": 1,
+  "portal.prepare_pool:failed:core.timeout": 3,
+  "overworld.walk_to:partial:motor.blocked": 1,
+  "direct.prims:cancelled:core.preempted": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 70269,
+  "violations": [],
+  "declared": [
+   "inventory: 0 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 183128.628,
+  "igt_ticks": 2263357,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -1660.699999988079,
+   19.0,
+   99.30000001192093
+  ],
+  "yaw": 90.0050048828125,
+  "pitch": 0.30000820755958557,
+  "health": 19.499998092651367,
+  "food": 16,
+  "screen": null,
+  "inventory": {
+   "minecraft:cobblestone": 686,
+   "minecraft:dirt": 88,
+   "minecraft:stone_axe": 1,
+   "minecraft:stick": 1,
+   "minecraft:stone_pickaxe": 2,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:coal": 15,
+   "minecraft:furnace": 1,
+   "minecraft:gravel": 45,
+   "minecraft:flint": 2,
+   "minecraft:diorite": 112,
+   "minecraft:granite": 30,
+   "minecraft:andesite": 74,
+   "minecraft:lapis_lazuli": 6,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:bucket": 1,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:torch": 12
+  },
+  "scenario_outcome": "timeout",
+  "scenario_deaths": 0,
+  "error": null
+ },
+ "oracle_samples": 8350,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_to_nether/20261009-143131-direct2-i1",
+ "operator_pauses": {
+  "count": 2,
+  "paused_s": 8715.69,
+  "tick_freeze": "available",
+  "intervals": [
+   {
+    "reason": "user_input",
+    "started": 1791578367.9826171,
+    "mode": "tick_freeze",
+    "ended": 1791578736.365889,
+    "resume": "tick unfrozen; re-captured",
+    "notes": [],
+    "duration_s": 368.38
+   },
+   {
+    "reason": "user_input",
+    "started": 1791586474.566398,
+    "mode": "tick_freeze",
+    "ended": 1791594821.8732228,
+    "resume": "tick unfrozen; re-captured",
+    "notes": [],
+    "duration_s": 8347.31
+   }
+  ],
+  "igt_excluded_s": 0.05,
+  "wall_excluded_s": 8714.79
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 6866,
+  "frozen_s": 13639.63,
+  "oracle_calls": 13593
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "77c4a5bac0d18d4d"
+ },
+ "commander": {
+  "programs": 309,
+  "steps": 461,
+  "verified": 43,
+  "failed": 36,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 98,
+   "next": 175,
+   "loop_detected": 7,
+   "yielded": 28
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {
+   "gate": 1
+  },
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 6,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 464,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "verified_already": 1,
+  "calls_by_model": {
+   "direct2:claude-fable-5-1": {
+    "provider": "claude_code",
+    "calls": 317,
+    "outcomes": {
+     "ok": 315,
+     "timeout": 2
+    },
+    "tokens_in": 1236,
+    "cache_read": 23905603,
+    "cache_write": 1634161,
+    "tokens_out": 271259,
+    "usd_billed": 0.0,
+    "usd_shadow": 52.2349,
+    "shadow_estimated": true,
+    "latency_p50_s": 10.27,
+    "latency_p90_s": 21.4
+   }
+  },
+  "calls_by_role": {
+   "direct2": 317
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 52.2349,
+  "think_wall_s": 4119.6,
+  "budget_usd": 60.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 309,
+  "prefix_sha": "bd8df4255cbf993d",
+  "mode": "commander",
+  "landmarks": 11,
+  "avoid": [
+   "AVOID overworld.walk_to at L13: blocked x1 (last: \"motor.blocked no progress at -1669.7,12.0,100.5 | safety warnings (2): gate.e...\")",
+   "AVOID commander.tunnel_1x2 at -105,6: lava_exposed x1 (last: \"motor.lava_exposed breaking BlockPos(x=-1670, y=12, z=105) exposed lava verif...\")",
+   "AVOID commander.tunnel_1x2 at -105,6: verify:near x1 (last: \"verify:near verify: near(xyz:-1668.1/64/101.9,3): FAILED (5.6b)\")",
+   "AVOID portal.find_lava at -: no_lava x2 (last: \"portal.no_lava no lava in 48 views all round from -1657,12,96: mine_down targ...\")",
+   "AVOID overworld.craft_kit at -: timeout x1 (last: \"core.timeout tick budget 2400 exceeded\")",
+   "AVOID commander.tunnel_1x2 at -109,6: timeout x1 (last: \"core.timeout tick budget 1200 exceeded\")"
+  ],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 137,
+     "trail": 1039
+    }
+   },
+   "loop_warnings": [
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 78s; 42 blocks walked within 8 blocks of (-1665, 98), 6 cells",
+     "center": [
+      -1665.4,
+      98.1
+     ],
+     "radius": 8.3,
+     "cells": 6,
+     "path": 41.9,
+     "t": 3486.3,
+     "dim": "overworld"
+    }
+   ],
+   "loop_replans": 1,
+   "dead_end_rejections": 0,
+   "ascii_shown": 7,
+   "deaths": 0,
+   "stats": {
+    "observations": 68091,
+    "refused": 0,
+    "samples": 1039,
+    "sightings": 48132,
+    "outcomes": 13,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_to_nether/20261009-143131-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.684
+  },
+  "progression": {
+   "achieved": [
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "flint",
+    "flint_and_steel",
+    "furnace",
+    "iron_pickaxe",
+    "logs",
+    "stone_axe",
+    "stone_pickaxe",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 11,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "iron_ore",
+     "iron_ore.strip_mine"
+    ],
+    "done_milestones": [
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "flint",
+     "flint_and_steel",
+     "furnace",
+     "iron_pickaxe",
+     "logs",
+     "stone_axe",
+     "stone_pickaxe",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 11,
+    "ops_rejected": 2,
+    "stuck": 31,
+    "code_steers": 25,
+    "status_changes": 155,
+    "longest_same_reason_streak": 16,
+    "deaths": 0,
+    "deadline_switches": 1,
+    "writes": {
+     "tree.json": 499,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 65,
+   "refreshed": 66,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 10,
+    "stuck:L4": 3,
+    "stuck:L3 supervisor.loop": 1,
+    "stuck:L5": 9,
+    "stuck:L4 supervisor.stall": 13,
+    "stuck:L5 watchdog": 2,
+    "supervisor.clock": 13,
+    "stuck:L3": 7,
+    "check": 2,
+    "stuck:L3 failure_index": 1,
+    "alarm": 3,
+    "stuck:L2 spatial": 1
+   },
+   "by_severity": {
+    "warn": 47,
+    "info": 17,
+    "high": 1
+   },
+   "interlocks": {},
+   "checks": 4,
+   "insisted": 2,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.lava_in_view",
+     "severity": "high",
+     "what": "alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 1.9 blocks (margin 2)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "look_at the reported spot to check it",
+      "move away from it",
+      "continue: a pixel sighting can be a red flower"
+     ],
+     "evidence": "",
+     "igt_s": 3475.8,
+     "count": 4,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L5",
+     "key": "stuck:L5",
+     "severity": "warn",
+     "what": "no milestone / exit-gate progress for 122s IGT (3x this attempt)",
+     "why": "the goal is not getting closer",
+     "options": [
+      "change the approach, place or target",
+      "check NEXT / TREE for the current milestone"
+     ],
+     "evidence": "last intents: P296: \"Return to the staircase foot, climb by hand to base (Y53), walk the Z100 tunnel west to the river, fill the bucket, return and cast.\" -> running; P297: \"Find the staircase opening",
+     "igt_s": 3528.2,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: goto target=L13 tol=3: ran 19.4s IGT, past its expected 14.4s",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "ran_ticks 388, expected_ticks 288",
+     "igt_s": 3517.3,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4 supervisor.stall",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "level 2: no ledger progress for 241s in overworld_kit",
+     "why": "the phase's stall window passed without ledger progress",
+     "options": [
+      "change the approach or the place"
+     ],
+     "evidence": "",
+     "igt_s": 3492.1,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:ow.go_structureless",
+     "severity": "warn",
+     "what": "ow.go_structureless: stall level 2: no ledger progress for 241 s in overworld_kit",
+     "why": "a milestone deadline of the phase table expired (in guarded control its skill is forced only when it can run)",
+     "options": [
+      "its skill is offered as an option; take it, or keep your plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 3492.1,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L2 spatial",
+     "key": "stuck:L2",
+     "severity": "warn",
+     "what": "stuck: no progress for 78s; 42 blocks walked within 8 blocks of (-1665, 98), 6 cells",
+     "why": "the spatial memory sees the path circling or stuck in one area",
+     "options": [
+      "go somewhere new (MAP frontier)",
+      "change the target"
+     ],
+     "evidence": "",
+     "igt_s": 3486.3,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L3",
+     "key": "stuck:L3",
+     "severity": "warn",
+     "what": "portal.prepare_pool {\"resume\":true,\"supply\":null} failed 3 times (last: failed core.timeout)",
+     "why": "the same call failed repeatedly or the position oscillates",
+     "options": [
+      "do not repeat the same call with the same parameters",
+      "change target, tool or place"
+     ],
+     "evidence": "op mine_down, failed_code DESCEND_STOPPED, target None, times 6",
+     "igt_s": 3408.2,
+     "count": 3,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 309,
+   "opus_reasons": {},
+   "actions": {
+    "gather": 1,
+    "clear_path_to": 3,
+    "mine_at": 13,
+    "move": 85,
+    "look": 125,
+    "look_at": 93,
+    "approach": 6,
+    "craft": 9,
+    "walk_bearing": 8,
+    "reread": 16,
+    "hotbar": 28,
+    "wait_ticks": 18,
+    "scan": 19,
+    "wait": 2,
+    "inventory": 34,
+    "mine_down": 13,
+    "use_skill": 1,
+    "mine_target": 124,
+    "attack": 10,
+    "tunnel": 35,
+    "place": 2,
+    "use": 39,
+    "goto": 4,
+    "pillar": 2,
+    "smelt": 2,
+    "click_slot": 70,
+    "drop": 1,
+    "craft_item": 28,
+    "shelter": 1,
+    "find_lava": 2,
+    "build_portal": 3
+   },
+   "results": {
+    "FAILED": 101,
+    "OK": 329,
+    "YIELDED": 29,
+    "REFUSED": 1,
+    "ALREADY": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 264,
+     "FAILED": 54
+    },
+    "skill": {
+     "FAILED": 35,
+     "OK": 42,
+     "YIELDED": 29,
+     "REFUSED": 1,
+     "ALREADY": 1
+    },
+    "v2": {
+     "FAILED": 12,
+     "OK": 23
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 40,
+   "loop_takeovers": 0,
+   "yields": {
+    "time": 20,
+    "guard": 9
+   },
+   "notes_chars": 600,
+   "notes": "Spawn -1984 69 79 tall birch forest. River N-S X\u2248-1997..-2005 (water L3 -2005 62 99). Tunnel east along Z100: Y55 -1962..-1756, Y53 -1754..-1684. Base: table -1696 53 100, furnace -1694 53 100. Staircase from base east/down to -1657 12 96, then Y12 tunnel west to -1670 96 and south to -1670 104. LAVA POOL at -1669 12 102..105 (south end of the Y12 tunnel). build_portal needs a WATER bucket (supply",
+   "last_actions": [
+    "#307 look_at target=bearing:90; look dpitch=60 dyaw=0; mine_target -> OK | did not move; facing 117/-90 -> 107/-32; target stone -> gravel; 1.3s IGT",
+    "#307 move keys=forward,jump ticks=16 -> OK | moved 1.2b (dy +1.1) to -1659.7 18.1 99.3; 1.4s IGT",
+    "#308 look_at target=bearing:90; look dpitch=32 dyaw=0; mine_target -> OK | moved 0.0b (dy -1.2) to -1659.7 18.0 99.3; facing 107/-32 -> 76/-19; 1.7s IGT",
+    "#308 look dpitch=-30 dyaw=0 -> OK | did not move; facing 76/-19 -> 76/-49; 0.3s IGT",
+    "#309 look_at target=bearing:90; look dpitch=49 dyaw=0; move keys=forward,jump ticks=20 -> OK | moved 1.0b (dy +2.2) to -1660.7 20.2 99.3; facing 76/-49 -> 90/0; 1.8s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 52.235,
+    "igt_s": 3543.0,
+    "think_wall_s": 4119.6,
+    "think_wall_s_per_decision": 13.33,
+    "usd_per_igt_min": 0.885,
+    "decisions_per_igt_min": 5.2,
+    "think_wall_s_per_igt_min": 69.8
+   }
+  },
+  "direct2": {
+   "turns": 317,
+   "step_turns": 311,
+   "summary_turns": 10,
+   "repair_turns": 6,
+   "seed_turns": 12,
+   "chapters": 13,
+   "restarts": 2,
+   "restart_reasons": {
+    "timeout": 2
+   },
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 155356,
+   "tokens": {
+    "input": 1236,
+    "cache_read": 23905603,
+    "cache_write": 1634161,
+    "output": 271259
+   },
+   "images": 566,
+   "reflects": {
+    "start": 1,
+    "tree node logs stuck": 1,
+    "tree node crafting_table.g.craft_birch_planks stuck": 1,
+    "loop": 9,
+    "tree node cobblestone_3.exposed_stone stuck": 1,
+    "loop_detected": 7,
+    "tree node cobblestone_3.exposed_stone.s.step_down stuck": 1,
+    "tree node cobblestone_3.exposed_stone.s.mine stuck": 1,
+    "periodic review": 9,
+    "tree node iron_ore.strip_mine stuck": 1,
+    "tree node iron_ore.strip_mine.s.tunnel stuck": 1,
+    "tree node iron_ore.strip_mine.s.turn_and_tunnel stuck": 1,
+    "stuck": 13,
+    "tree node flint stuck": 1,
+    "tree node flint.s.aim stuck": 1,
+    "tree node iron_ore.strip_mine.s.step_down stuck": 1,
+    "tree node iron_ore.strip_mine.s.aim stuck": 1,
+    "tree node food stuck": 1,
+    "damaged": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 17
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 10.27,
+   "latency_p90_s": 21.4,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 75412,
+    "cache_write": 5155,
+    "output": 856
+   },
+   "chapter_summaries": [
+    "Sub-goal: overworld kit (phase overworld_kit), currently cobblestone_3 -> stone pickaxe. State at IGT 435s: at -1993 65 99 (tall birch forest, spawn -1984 69 79), full health/food, day 8695 (dusk ~12500). Inventory: wooden_pickaxe, crafting_table, birch_planks 3, stick 2, birch_log 1. What happened:",
+    "Sub-goal: overworld kit, now iron 8 (phase overworld_kit, LATE). State IGT 1080s: at -1979 50 54 in own dark tunnel, Y50, night (day time 21605, dawn ~24000), full health/food, storm above. Inventory: stone_pickaxe 2, stone_axe, wooden_pickaxe, cobblestone 78, dirt 20, diorite 29, andesite 14, furna",
+    "Sub-goal: overworld kit, still iron 0/8 (phase overworld_kit, very LATE, IGT 1224s). State: on the surface at -1986 65 97 (day 487, rain), full health/food. Inventory: stone_pickaxe 2, stone_axe, wooden_pickaxe, cobblestone 78, dirt 28, diorite 29, andesite 14, furnace 1, crafting_table 1, planks 3,",
+    "Sub-goal: overworld kit, iron 0/8 (phase overworld_kit, very LATE, IGT 1288s). State: on the river bank at -1994.9 66 110.7, daylight (day time ~1760), rain, full health/food. Inventory: stone_pickaxe 2, stone_axe (held slot 5), wooden_pickaxe, cobblestone 78, dirt 33, diorite 29, andesite 14, furna",
+    "Sub-goal: overworld kit, iron 0/8 (phase overworld_kit, very LATE, IGT 1487s, day ~5700 so ~6 min of daylight left). State: in a hand-dug staircase heading east along Z99 at -1990.3 63 99.5, full health/food, rain. Inventory: stone_pickaxe 2 (held slot 1), stone_axe, wooden_pickaxe, torch 12, cobble",
+    "Sub-goal: overworld kit, iron 0/8 (phase overworld_kit, very LATE, IGT 1793s, day time ~11860 = dusk). State: in my own tunnel at -1932.4 55 99.5 facing east pitch 55 (crosshair on floor stone -1932 54 99), full health/food, dark, safe underground. Inventory: cobblestone 212, dirt 81, diorite 51, an",
+    "Sub-goal: overworld kit, iron (phase overworld_kit, IGT 2292s, night ~21840). State: in a side hole off my Y55 tunnel at -1868.3 55 100.7, full health/food, safe (E:0). Inventory (after reread): cobblestone 303, dirt 81, diorite 65, andesite 33, gravel 19, torch 12, granite 7, coal 4, flint 2, iron_",
+    "Sub-goal: overworld kit, iron 4/8 ore (phase overworld_kit, IGT 2606s, day ~4100, segment left ~990s). State: in my Y55 strip tunnel along Z100 at -1786.3 55 100.5 facing east, health 19, food 19, safe (E:0). Inventory (verified at 2538): cobblestone 416, dirt 81, diorite 65, andesite 33, gravel 19,",
+    "Sub-goal: overworld kit, iron 7/8 ore (phase overworld_kit, IGT 3021s, dusk 12411, segment left ~579s). State: in my Y53 strip tunnel at -1694.5 53 100.5 facing west pitch -19 with iron_ore at -1699 55 100 under the crosshair (in a ceiling cavity I opened at -1699..-1696 Y55-58). Health 20 food 17, ",
+    "Sub-goal: find lava, bucket-cast portal, enter the Nether (phase overworld_kit, IGT 3413s, night 20252). State: at -1657.5 12 96.3 (Y12) at the bottom of a staircase dug east/down from my base; health 20, food 17; \"Lava pops\" heard repeatedly from the SW (bearing ~2..122), footsteps once. Verified i"
+   ],
+   "model": "claude-fable-5-1",
+   "effort": "medium",
+   "decisions_per_igt_min": 5.2,
+   "think_wall_s_per_igt_min": 69.8
+  },
+  "arbiter_tiers": {
+   "commander": 464,
+   "gate_blocked": 1
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_to_nether/20261009-143131-direct2-i1/video.mp4",
+  "bytes": 124231007,
+  "fps_out": 4.0,
+  "frames": 46546,
+  "duplicates": 31307,
+  "skipped_late": 6,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 194,
+  "chunk_failures": [],
+  "stopped_early": "size cap 150 MB reached",
+  "fps_changes": [
+   [
+    61.5,
+    2.446
+   ],
+   [
+    158.9,
+    2.304
+   ],
+   [
+    266.1,
+    1.881
+   ],
+   [
+    390.9,
+    1.766
+   ],
+   [
+    526.2,
+    2.196
+   ],
+   [
+    635.7,
+    2.616
+   ],
+   [
+    728.2,
+    2.754
+   ],
+   [
+    814.7,
+    2.284
+   ],
+   [
+    921.0,
+    2.511
+   ],
+   [
+    1110.6,
+    2.309
+   ],
+   [
+    1318.5,
+    2.134
+   ],
+   [
+    1655.5,
+    2.003
+   ],
+   [
+    2134.9,
+    1.89
+   ],
+   [
+    3023.3,
+    1.767
+   ],
+   [
+    3159.1,
+    1.677
+   ],
+   [
+    3588.3,
+    1.791
+   ],
+   [
+    3856.3,
+    1.928
+   ],
+   [
+    5225.7,
+    2.113
+   ],
+   [
+    5452.9,
+    2.333
+   ],
+   [
+    5658.6,
+    2.565
+   ],
+   [
+    5845.8,
+    2.81
+   ],
+   [
+    6016.6,
+    3.066
+   ],
+   [
+    6173.2,
+    3.328
+   ],
+   [
+    6317.5,
+    3.61
+   ],
+   [
+    6450.5,
+    3.904
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

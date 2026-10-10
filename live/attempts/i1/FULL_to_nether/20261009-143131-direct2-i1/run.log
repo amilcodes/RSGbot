@@ -1,0 +1,160 @@
+2026-10-09 14:31:33,969 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-09 14:31:34,049 INFO rsg.bodies.pixel.operator: operator pause: waiting: operator pause is on reason=user_input; nothing starts until it is cleared
+2026-10-09 16:33:55,688 INFO rsg.bodies.pixel.operator: operator pause: operator pause cleared; starting waited 7341.6s
+2026-10-09 16:33:59,078 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 16:34:00,405 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 16:34:14,655 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 16:34:23,307 ERROR rsg.core.skill: skill overworld.gather raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/base.py", line 106, in run
+    return await drive(run, self._body, params)  # the survival exits, plus the study's receipt / request close
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/survival/base.py", line 337, in drive
+    out = await body(run, params)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/kit.py", line 1083, in _gather
+    got = await gather_item(run, p.item, p.count, req=req, at=BlockPos(*p.at) if p.at is not None else None)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/kit.py", line 423, in gather_item
+    return await collect_loop(run, item, n, source=source, blocks=blocks, counted=counted, tool=tool_needed, req=req, at=at)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/collect.py", line 173, in collect_loop
+    found = await K._sources_near(run, blocks, explored=K._explored(run, legs))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/kit.py", line 935, in _sources_near
+    return await look_for_block(run, sources, pitches=(10.0, 40.0), scan_pitches=tuple(run.ocfg.explore_scan_pitches) if explored else None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/common.py", line 408, in look_for_block
+    vs = await vision_find_blocks(run, want, near=near, radius=radius)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/vision.py", line 370, in vision_find_blocks
+    ring = await capture_ring(run, adv, pitch=bg.pitch, views=views)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/vision.py", line 194, in capture_ring
+    quick = await quick_ring(run, adv, s0, base, pitch, views)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/skills/overworld/vision.py", line 175, in quick_ring
+    sw = await quick_sweep(run.mc, ring(base, pitch, views), channels=(F3,), start=s0.facing)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/sweep.py", line 153, in quick_sweep
+    await turns()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/sweep.py", line 146, in turns
+    frame = await port.view(wrap_degrees(f.yaw - cur.yaw), pitch - cur.pitch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 111, in view
+    ack_ms = await self.turn(dyaw, dpitch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-09 16:34:23,417 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 16:38:37,502 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:birch_log': 4}; plan [('craft', 'minecraft:birch_planks', 12), ('craft', 'minecraft:crafting_table', 1), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 16:38:50,553 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:birch_log': 1, 'minecraft:birch_planks': 12}; plan [('craft', 'minecraft:crafting_table', 1), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 16:38:54,663 INFO rsg.skills.overworld: overworld.craft_kit: pass 2: counts {'minecraft:birch_log': 1, 'minecraft:birch_planks': 8, 'minecraft:crafting_table': 1}; plan [('craft', 'minecraft:stick', 4), ('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 16:38:58,008 INFO rsg.skills.overworld: overworld.craft_kit: pass 3: counts {'minecraft:birch_log': 1, 'minecraft:birch_planks': 6, 'minecraft:stick': 4, 'minecraft:crafting_table': 1}; plan [('craft', 'minecraft:wooden_pickaxe', 1)]
+2026-10-09 16:39:11,605 INFO rsg.skills.overworld: overworld.craft_kit: pass 4: counts {'minecraft:birch_log': 1, 'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3}; plan []
+2026-10-09 16:39:27,968 WARNING rsg.shell.mod_input: mod input fault: remote input operator_focus
+2026-10-09 16:39:27,984 INFO rsg.bodies.pixel.operator: operator pause: operator pause (user_input) world: tick_freeze; released []
+2026-10-09 16:45:36,367 INFO rsg.bodies.pixel.operator: operator pause: operator resume after 368.4s: tick unfrozen; re-captured
+2026-10-09 16:46:57,228 INFO rsg.skills.overworld: overworld.staircase_down: turned east at y 63 (motor.opening_found)
+2026-10-09 16:47:03,352 INFO rsg.skills.overworld: overworld.staircase_down: turned west at y 63 (motor.opening_found)
+2026-10-09 16:51:02,867 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:birch_log': 1, 'minecraft:crafting_table': 1, 'minecraft:dirt': 14, 'minecraft:cobblestone': 3, 'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3}; plan [('craft', 'minecraft:stone_pickaxe', 1)]
+2026-10-09 16:51:09,849 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:birch_log': 1, 'minecraft:dirt': 14, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3}; plan []
+2026-10-09 16:53:11,061 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:birch_log': 1, 'minecraft:cobblestone': 25, 'minecraft:dirt': 14, 'minecraft:crafting_table': 1, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3}; plan [('craft', 'minecraft:stick', 4), ('craft', 'minecraft:stone_axe', 1)]
+2026-10-09 16:53:15,943 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:birch_log': 1, 'minecraft:cobblestone': 25, 'minecraft:dirt': 14, 'minecraft:crafting_table': 1, 'minecraft:stick': 4, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 1}; plan [('craft', 'minecraft:stone_axe', 1)]
+2026-10-09 16:53:28,830 INFO rsg.skills.overworld: overworld.craft_kit: pass 2: counts {'minecraft:birch_log': 1, 'minecraft:cobblestone': 22, 'minecraft:dirt': 14, 'minecraft:stone_axe': 1, 'minecraft:stick': 2, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 1}; plan []
+2026-10-09 16:54:56,315 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 297 ms (frozen), read in 64 ms
+2026-10-09 16:55:00,027 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=3.69s cli=2469ms api=2430ms turns=2 rounds=1 tools=0 in=4373 (cache_read=0 cache_write=4371) out=115 images=4 (263172 B) cost=$0 api_equiv=$0.0186 key_source=none rate_limit=allowed
+2026-10-09 16:55:00,029 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> none seen (Inside a stone staircase tunnel underground; only stone, diorite and gravel-like blocks visible, no ore seen.) (rejected 0, 3695 ms)
+2026-10-09 16:55:00,429 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (none seen (Inside a stone staircase tunnel underground; only stone, diorite and gravel-like blocks visible, no ore seen.))
+2026-10-09 16:55:00,630 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 16:57:34,227 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:birch_log': 1, 'minecraft:cobblestone': 61, 'minecraft:dirt': 14, 'minecraft:crafting_table': 1, 'minecraft:stone_axe': 1, 'minecraft:stick': 2, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 1, 'minecraft:diorite': 11, 'minecraft:andesite': 14}; plan [('craft', 'minecraft:furnace', 1)]
+2026-10-09 16:57:41,065 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:birch_log': 1, 'minecraft:cobblestone': 53, 'minecraft:dirt': 14, 'minecraft:furnace': 1, 'minecraft:stone_axe': 1, 'minecraft:stick': 2, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 1, 'minecraft:diorite': 11, 'minecraft:andesite': 14}; plan []
+2026-10-09 16:58:17,649 INFO rsg.skills.overworld: overworld.craft_kit: drop of -1968,51,77 not picked up by the quick collection
+2026-10-09 16:58:17,650 INFO rsg.skills.overworld: overworld.craft_kit: minecraft:crafting_table broken at -1968,51,77 but not picked up
+2026-10-09 17:01:01,509 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 417 ms (frozen), read in 138 ms
+2026-10-09 17:01:04,187 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.66s cli=2132ms api=2111ms turns=2 rounds=1 tools=0 in=4374 (cache_read=1280 cache_write=3092) out=108 images=4 (265452 B) cost=$0 api_equiv=$0.0137 key_source=none rate_limit=allowed
+2026-10-09 17:01:04,188 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> none seen (Inside a dark stone staircase tunnel underground; only stone and diorite visible, no ores seen.) (rejected 0, 2662 ms)
+2026-10-09 17:01:04,267 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (none seen (Inside a dark stone staircase tunnel underground; only stone and diorite visible, no ores seen.))
+2026-10-09 17:01:04,388 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 17:01:15,247 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:birch_log': 1, 'minecraft:cobblestone': 78, 'minecraft:dirt': 14, 'minecraft:furnace': 1, 'minecraft:stone_axe': 1, 'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 1, 'minecraft:diorite': 29, 'minecraft:andesite': 14, 'minecraft:crafting_table': 1}; plan [('craft', 'minecraft:birch_planks', 4), ('craft', 'minecraft:stick', 4), ('craft', 'minecraft:stone_pickaxe', 2)]
+2026-10-09 17:01:17,950 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:cobblestone': 78, 'minecraft:dirt': 14, 'minecraft:furnace': 1, 'minecraft:stone_axe': 1, 'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 5, 'minecraft:diorite': 29, 'minecraft:andesite': 14, 'minecraft:crafting_table': 1}; plan [('craft', 'minecraft:stick', 4), ('craft', 'minecraft:stone_pickaxe', 2)]
+2026-10-09 17:01:20,868 INFO rsg.skills.overworld: overworld.craft_kit: pass 2: counts {'minecraft:cobblestone': 78, 'minecraft:dirt': 14, 'minecraft:furnace': 1, 'minecraft:stone_axe': 1, 'minecraft:stick': 6, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3, 'minecraft:diorite': 29, 'minecraft:andesite': 14, 'minecraft:crafting_table': 1}; plan [('craft', 'minecraft:stone_pickaxe', 2)]
+2026-10-09 17:01:45,308 INFO rsg.skills.overworld: overworld.craft_kit: craft minecraft:stone_pickaxe: overworld.no_station
+2026-10-09 17:02:09,203 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:crafting_table': 1, 'minecraft:cobblestone': 78, 'minecraft:dirt': 14, 'minecraft:furnace': 1, 'minecraft:stone_axe': 1, 'minecraft:stick': 6, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3, 'minecraft:diorite': 29, 'minecraft:andesite': 14}; plan [('craft', 'minecraft:stone_pickaxe', 2)]
+2026-10-09 17:02:31,327 INFO rsg.skills.overworld: overworld.craft_kit: pass 1: counts {'minecraft:stone_pickaxe': 2, 'minecraft:cobblestone': 72, 'minecraft:dirt': 14, 'minecraft:furnace': 1, 'minecraft:stone_axe': 1, 'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3, 'minecraft:diorite': 29, 'minecraft:andesite': 14}; plan []
+2026-10-09 17:03:08,026 INFO rsg.skills.overworld: overworld.craft_kit: drop of -1968,51,55 not picked up by the quick collection
+2026-10-09 17:03:08,027 INFO rsg.skills.overworld: overworld.craft_kit: minecraft:crafting_table broken at -1968,51,55 but not picked up
+2026-10-09 17:07:49,360 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1979.7,54.7: side-step left to -1982.7,55.1
+2026-10-09 17:08:30,387 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1978.3,54.7: side-step left to -1981.3,54.4
+2026-10-09 17:08:39,643 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1982.0,54.7: side-step right to -1979.0,54.7
+2026-10-09 17:09:31,810 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1975.0,54.7: side-step left to -1978.0,54.4
+2026-10-09 17:09:40,606 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1978.4,54.7: side-step right to -1975.4,54.7
+2026-10-09 17:16:55,545 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1996.8,96.7: side-step left to -1999.8,96.7
+2026-10-09 17:17:51,641 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1986.3,96.7: side-step left to -1989.3,96.7
+2026-10-09 17:25:00,961 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 519 ms (frozen), read in 86 ms
+2026-10-09 17:25:04,556 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=3.57s cli=2885ms api=2866ms turns=2 rounds=1 tools=0 in=4375 (cache_read=1280 cache_write=3093) out=273 images=4 (360696 B) cost=$0 api_equiv=$0.0154 key_source=none rate_limit=allowed
+2026-10-09 17:25:04,557 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> waypoint@v1(890,534) 0.50 ~8b; waypoint@v3(1045,600) 0.40 ~6b (rejected 0, 3575 ms)
+2026-10-09 17:25:04,680 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (waypoint@v1(890,534) 0.50 ~8b; waypoint@v3(1045,600) 0.40 ~6b)
+2026-10-09 17:25:04,792 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 17:29:54,061 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:stone_pickaxe': 2, 'minecraft:cobblestone': 145, 'minecraft:dirt': 44, 'minecraft:furnace': 1, 'minecraft:stone_axe': 1, 'minecraft:stick': 2, 'minecraft:wooden_pickaxe': 1, 'minecraft:birch_planks': 3, 'minecraft:diorite': 41, 'minecraft:andesite': 21, 'minecraft:crafting_table': 1, 'minecraft:gravel': 6, 'minecraft:flint': 1, 'minecraft:birch_log': 6}; plan [('smelt', 'minecraft:charcoal', 3)]
+2026-10-09 17:32:07,303 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-09 18:32:41,992 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-09 18:45:33,819 INFO rsg.skills.overworld: overworld.staircase_down: vision ring: 4 views in 300 ms (frozen), read in 35 ms
+2026-10-09 18:45:35,878 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.04s cli=1567ms api=1547ms turns=2 rounds=1 tools=0 in=4375 (cache_read=0 cache_write=4373) out=104 images=4 (274914 B) cost=$0 api_equiv=$0.0185 key_source=none rate_limit=allowed
+2026-10-09 18:45:35,879 INFO rsg.vision: vision spot ok: Find ore blocks of these kinds: coal, iron. Report the ore type as subtype. Also -> none seen (Inside a dark stone staircase tunnel underground; no ore visible in any of the four views.) (rejected 0, 2041 ms)
+2026-10-09 18:45:36,051 INFO rsg.skills.overworld: overworld.staircase_down: vision: 0 candidate(s) for ['minecraft:coal_ore', 'minecraft:iron_ore'] in 4 views (none seen (Inside a dark stone staircase tunnel underground; no ore visible in any of the four views.))
+2026-10-09 18:45:36,173 INFO rsg.skills.overworld: overworld.staircase_down: vision: no ['minecraft:coal_ore', 'minecraft:iron_ore'] anywhere in view; the scripted sweep is skipped
+2026-10-09 18:49:10,871 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:cobblestone': 194, 'minecraft:dirt': 81, 'minecraft:birch_log': 2, 'minecraft:stone_axe': 1, 'minecraft:stick': 3, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:andesite': 26, 'minecraft:crafting_table': 1, 'minecraft:gravel': 14, 'minecraft:flint': 1, 'minecraft:diorite': 44, 'minecraft:granite': 7, 'minecraft:birch_planks': 2, 'minecraft:torch': 12}; plan [('craft', 'minecraft:stone_pickaxe', 1)]
+2026-10-09 18:49:30,921 INFO rsg.skills.overworld: overworld.craft_kit: craft minecraft:stone_pickaxe: overworld.no_station
+2026-10-09 18:49:51,303 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:cobblestone': 194, 'minecraft:dirt': 81, 'minecraft:birch_log': 2, 'minecraft:stone_axe': 1, 'minecraft:stick': 3, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:crafting_table': 1, 'minecraft:gravel': 14, 'minecraft:flint': 1, 'minecraft:diorite': 44, 'minecraft:granite': 7, 'minecraft:andesite': 26, 'minecraft:birch_planks': 2, 'minecraft:torch': 12}; plan [('craft', 'minecraft:stone_pickaxe', 1)]
+2026-10-09 18:50:09,544 INFO rsg.skills.overworld: overworld.craft_kit: craft minecraft:stone_pickaxe: overworld.no_station
+2026-10-09 18:50:28,751 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:cobblestone': 196, 'minecraft:dirt': 81, 'minecraft:birch_log': 2, 'minecraft:stone_axe': 1, 'minecraft:stick': 3, 'minecraft:stone_pickaxe': 1, 'minecraft:wooden_pickaxe': 1, 'minecraft:crafting_table': 1, 'minecraft:gravel': 14, 'minecraft:flint': 1, 'minecraft:diorite': 44, 'minecraft:granite': 7, 'minecraft:andesite': 26, 'minecraft:birch_planks': 2, 'minecraft:torch': 12}; plan [('craft', 'minecraft:stone_pickaxe', 1)]
+2026-10-09 18:50:45,228 INFO rsg.skills.overworld: overworld.craft_kit: craft minecraft:stone_pickaxe: overworld.no_station
+2026-10-09 18:54:34,558 WARNING rsg.shell.mod_input: mod input fault: remote input operator_focus
+2026-10-09 18:54:34,568 INFO rsg.bodies.pixel.operator: operator pause: operator pause (user_input) world: tick_freeze; released []
+2026-10-09 21:13:41,873 INFO rsg.bodies.pixel.operator: operator pause: operator resume after 8347.3s: tick unfrozen; re-captured
+2026-10-09 21:57:25,976 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:cobblestone': 576, 'minecraft:dirt': 85, 'minecraft:stone_axe': 1, 'minecraft:stick': 3, 'minecraft:stone_pickaxe': 2, 'minecraft:coal': 11, 'minecraft:gravel': 34, 'minecraft:flint': 3, 'minecraft:diorite': 85, 'minecraft:granite': 28, 'minecraft:andesite': 56, 'minecraft:iron_ore': 7, 'minecraft:wooden_pickaxe': 1, 'minecraft:torch': 12}; plan [('gather', 'minecraft:oak_log', 1), ('craft', 'minecraft:oak_planks', 4), ('craft', 'minecraft:crafting_table', 1), ('craft', 'minecraft:furnace', 1), ('smelt', 'minecraft:iron_ingot', 7)]
+2026-10-09 21:57:26,536 INFO rsg.skills.overworld: overworld.craft_kit: vision ring: 4 views in 357 ms (frozen), read in 30 ms
+2026-10-09 21:57:28,624 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.07s cli=1382ms api=1360ms turns=2 rounds=1 tools=0 in=4414 (cache_read=0 cache_write=4412) out=121 images=4 (250386 B) cost=$0 api_equiv=$0.0189 key_source=none rate_limit=allowed
+2026-10-09 21:57:28,624 INFO rsg.vision: vision spot ok: Find tree trunks (log blocks) the player can walk to and chop. Nearest and most  -> none seen (Player is underground in a dark stone tunnel/mineshaft-like corridor at y=53; no trees, sky or daylight visible in any view.) (rejected 0, 2070 ms)
+2026-10-09 21:57:28,698 INFO rsg.skills.overworld: overworld.craft_kit: vision: 0 candidate(s) for ['minecraft:acacia_log', 'minecraft:birch_log', 'minecraft:dark_oak_log', 'minecraft:jungle_log', 'minecraft:oak_log', 'minecraft:spruce_log'] in 4 views (none seen (Player is underground in a dark stone tunnel/mineshaft-like corridor at y=53; no trees, sky or daylight visible in any view.))
+2026-10-09 21:57:28,758 INFO rsg.skills.overworld: overworld.craft_kit: vision: no ['minecraft:oak_log', 'minecraft:birch_log', 'minecraft:spruce_log', 'minecraft:jungle_log', 'minecraft:acacia_log', 'minecraft:dark_oak_log'] anywhere in view; the scripted sweep is skipped
+2026-10-09 21:57:29,265 INFO rsg.skills.overworld: overworld.craft_kit: vision ring: 4 views in 322 ms (frozen), read in 29 ms
+2026-10-09 21:57:32,251 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.97s cli=2542ms api=2522ms turns=2 rounds=1 tools=0 in=4382 (cache_read=0 cache_write=4380) out=283 images=4 (252894 B) cost=$0 api_equiv=$0.0204 key_source=none rate_limit=allowed
+2026-10-09 21:57:32,252 INFO rsg.vision: vision spot ok: Nothing useful is close. Choose where to walk to find oak log: mark up to three  -> waypoint@v1(865,500) 0.40 ~10b (rejected 1, 2971 ms)
+2026-10-09 21:57:32,254 INFO rsg.skills.overworld: overworld.craft_kit: vision: exploring toward yaw -90 (east)
+2026-10-09 21:58:31,287 INFO rsg.skills.overworld: overworld.craft_kit: approach -1680.5,100.5 blocked (survival.travel_failed): digging through
+2026-10-09 21:58:38,186 INFO rsg.skills.overworld: overworld.craft_kit: explore leg 1: spotter heading -90 blocked (motor.blocked); cardinal legs
+2026-10-09 21:58:38,297 INFO rsg.skills.overworld: overworld.craft_kit: explore leg 1: spatial memory prefers south (least explored, not blocked)
+2026-10-09 22:08:23,169 INFO rsg.skills.overworld: overworld.staircase_down: turned south at y 16 (motor.opening_found)
+2026-10-09 22:08:26,317 INFO rsg.skills.overworld: overworld.staircase_down: turned north at y 16 (motor.opening_found)
+2026-10-09 22:10:11,134 INFO rsg.skills.overworld: portal.find_lava: vision ring: 4 views in 298 ms (frozen), read in 28 ms
+2026-10-09 22:10:13,596 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.45s cli=1653ms api=1626ms turns=2 rounds=1 tools=0 in=4282 (cache_read=0 cache_write=4280) out=127 images=4 (253959 B) cost=$0 api_equiv=$0.0184 key_source=none rate_limit=allowed
+2026-10-09 22:10:13,596 INFO rsg.vision: vision spot ok: Find lava: a lava pool or lava lake on the surface or in a cave or ravine (brigh -> none seen (Player is inside a dark stone tunnel/mine underground; only stone, andesite and diorite visible in all four views. No lava, pits or cliff edges seen.) (rejected 0, 2446 ms)
+2026-10-09 22:10:13,649 INFO rsg.skills.overworld: portal.find_lava: vision: 0 lava target(s) (none seen (Player is inside a dark stone tunnel/mine underground; only stone, andesite and diorite visible in all four views. No lava, pits or cliff edges seen.))
+2026-10-09 22:12:48,399 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-1669.5, y=12.0, z=104.369) facing=Facing(yaw=0.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(704, 684, 716, 700) nearest=(712, 698)
+2026-10-09 22:12:53,417 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-1669.5, y=12.0, z=104.369) facing=Facing(yaw=0.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(732, 684, 748, 732) nearest=(734, 730)
+2026-10-09 22:12:58,560 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-1669.5, y=12.0, z=104.369) facing=Facing(yaw=0.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(732, 684, 748, 732) nearest=(734, 730)
+2026-10-09 22:13:18,020 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-1669.5, y=12.0, z=99.84) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1272, 468, 1300, 496) nearest=(1274, 494)
+2026-10-09 22:13:23,053 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-1669.5, y=12.0, z=99.84) facing=Facing(yaw=-30.0, pitch=25.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1000, 420, 1008, 440) nearest=(1002, 438)
+2026-10-09 22:13:28,095 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-1669.5, y=12.0, z=99.84) facing=Facing(yaw=-30.0, pitch=25.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1000, 420, 1008, 440) nearest=(1002, 438)
+2026-10-09 22:13:33,183 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-1669.5, y=12.0, z=99.84) facing=Facing(yaw=-30.0, pitch=25.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1000, 420, 1008, 440) nearest=(1002, 438)
+2026-10-09 22:13:38,228 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-1669.5, y=12.0, z=99.84) facing=Facing(yaw=0.0, pitch=25.0) eye=1.62 plane 1.00 -> 1.00 bbox=(820, 412, 828, 432) nearest=(822, 430)
+2026-10-09 22:14:37,425 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1669.7,96.4: side-step left to -1669.7,93.4
+2026-10-09 22:15:04,291 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1669.7,98.8: side-step left to -1669.8,95.8
+2026-10-09 22:15:12,118 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1669.7,98.8: side-step right to -1669.6,101.8
+2026-10-09 22:15:12,596 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-1669.7, y=12.0, z=98.826) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1204, 212, 1224, 232) nearest=(1206, 230)
