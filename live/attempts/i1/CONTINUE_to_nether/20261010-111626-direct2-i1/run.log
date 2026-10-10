@@ -1,0 +1,9 @@
+2026-10-10 11:16:28,991 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-10 11:19:33,100 INFO rsg.skills.overworld: portal.find_lava: vision ring: 4 views in 261 ms (frozen), read in 107 ms
+2026-10-10 11:19:35,223 INFO rsg.llm.claude_code: claude_code call model=claude-sonnet-5-5 outcome=end attempts=1 wall=2.11s cli=1587ms api=1553ms turns=2 rounds=1 tools=0 in=4282 (cache_read=0 cache_write=4280) out=103 images=4 (269931 B) cost=$0 api_equiv=$0.0182 key_source=none rate_limit=allowed
+2026-10-10 11:19:35,223 INFO rsg.vision: vision spot ok: Find lava: a lava pool or lava lake on the surface or in a cave or ravine (brigh -> none seen (Player is in a dark underground stone tunnel at y=12; no lava visible in any view.) (rejected 0, 2106 ms)
+2026-10-10 11:19:35,308 INFO rsg.skills.overworld: portal.find_lava: vision: 0 lava target(s) (none seen (Player is in a dark underground stone tunnel at y=12; no lava visible in any view.))
+2026-10-10 11:25:18,377 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1645.7,106.5: side-step left to -1645.7,103.5
+2026-10-10 11:28:52,855 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1653.7,106.3: side-step left to -1651.1,104.8
+2026-10-10 11:29:39,955 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1655.7,106.3: side-step left to -1652.8,105.4
+2026-10-10 11:30:03,095 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1655.7,106.3: side-step left to -1655.7,103.3
