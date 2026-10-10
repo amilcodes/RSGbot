@@ -47,6 +47,14 @@ class CommanderHandle:
             await fn()
 
 
+def _operator_paused(body: Any) -> Callable[[], bool]:
+    """Whether the operator pause holds the run (flag set, or the coordinator still resuming); never on bodies without one."""
+    gate = getattr(getattr(body, "controller", None), "operator_gate", None)
+    if gate is None:
+        return lambda: False
+    return lambda: bool(gate.flag_paused() or gate.latched is not None)
+
+
 def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] | None = None, out_dir: Path | None = None, client_factory: Any = None, on_built: Callable[[CommanderHandle], None] | None = None) -> Callable[[dict[str, Any]], Any]:
     v2 = cfg.granularity == "direct2"
     step = cfg.granularity == "step" or v2
@@ -105,6 +113,7 @@ def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] 
             frame_source=(fk.latest if fk is not None else (lambda: (None, None))),
             spotter=lambda: extras.get("vision_spotter"),
             vfov_deg=vfov,
+            operator_paused=_operator_paused(parts.get("body")),
         )
         if v2:
             from .direct2 import Direct2Planner

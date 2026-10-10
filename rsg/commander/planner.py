@@ -131,6 +131,7 @@ class PlannerDeps:
     frame_source: Callable[[], tuple[Any, float | None]] = lambda: (None, None)
     spotter: Callable[[], Any] = lambda: None
     vfov_deg: float = 70.0
+    operator_paused: Callable[[], bool] = lambda: False  # the operator pause (pixel bodies): no decisions against a frozen game
 
 
 class CommanderPlanner:
@@ -901,6 +902,8 @@ class CommanderPlanner:
             if self.spatial is not None:
                 self.spatial.stop()
             return None
+        if self.d.operator_paused():
+            return None  # the operator pause froze the world: no model calls until it is cleared (the next cycle decides)
         if self.spatial is not None:
             self.spatial.ensure_watcher(self.d.world_model)
         view = self.view()
