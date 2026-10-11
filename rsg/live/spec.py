@@ -600,7 +600,14 @@ register(
         title="From a fresh spawn with the pre-portal kit: find lava, cast and light a portal, enter the Nether, get 12 ender pearls",
         # the user 2026-10-11: spawn somewhere in the Overworld with the inventory a runner has before the portal (bucket and
         # the rest) and let the model figure out lava, the portal, the Nether and warped-forest pearls. No frame is built.
-        setup=ScenarioSetup(scenario="spawn.structureless", variant=1, kit="portal_cast", settle_s=6.0, post_commands=("/time set 1000",)),
+        # the Nether portal earlier attempts made at about -18 81 -16 (a basalt-delta ledge two runs fell from) is unlit
+        # before each attempt, so a new portal within 128 Nether blocks does not link to it (2026-10-11)
+        setup=ScenarioSetup(scenario="spawn.structureless", variant=1, kit="portal_cast", settle_s=6.0, post_commands=(
+            "/time set 1000",
+            "/execute in minecraft:the_nether run forceload add -24 -24 -8 -8",
+            "/execute in minecraft:the_nether run fill -24 70 -24 -8 95 -8 minecraft:air replace minecraft:nether_portal",
+            "/execute in minecraft:the_nether run forceload remove -24 -24 -8 -8",
+        )),
         start_phase=PhaseId.PORTAL,
         declared_kit="scenario",
         goal=SegmentGoal(

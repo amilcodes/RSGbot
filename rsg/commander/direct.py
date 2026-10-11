@@ -139,6 +139,7 @@ class DirectPlanner(CommanderPlanner):
         self.igt_first: float | None = None
         self.dstats: dict[str, Any] = {"decisions": 0, "opus_reasons": {}, "actions": {}, "results": {}, "results_by_kind": {"prims": {}, "skill": {}}, "refusals": {}, "risky_signoffs": 0, "risky_cut": 0, "notes_rewrites": 0, "loop_takeovers": 0}
         self.sliced = False  # advisory control: the running call's budget is the time slice (it hands back when spent)
+        self.sneak_mode = False  # crouch mode the model set with the sneak action (kept across calls, shown in the STEP header)
         self.slice_label = ""  # why the running call is sliced ("time slice of 60s", "... 1s (danger nearby)")
         if self.advisor is not None:
             self.dstats["yields"] = {}
@@ -489,6 +490,8 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "look_abs", "yaw": round(yaw, 2), "pitch": round(pitch, 2)}
         if a.do == "move":
             return {"do": "move", "keys": list(g["keys"]), "ticks": int(g["ticks"])}
+        if a.do == "sneak":
+            return {"do": "sneak", "on": bool(g["on"])}
         if a.do in ("attack", "use", "wait_ticks"):
             return {"do": a.do, "ticks": int(g.get("ticks", 1))}
         if a.do == "mine_target":
@@ -507,7 +510,10 @@ class DirectPlanner(CommanderPlanner):
 
     def _prims_item(self, actions: list[DirectAction], dicts: list[dict[str, Any]], view: Any) -> Item:
         ticks = min(2400, sum(PRIMS[a.do].max_ticks for a in actions) + 60)
-        params = {"actions": dicts, "hazard_gate": self.dc.hazard_gate, "drop_limit": self.dc.drop_limit_blocks, "chunk_ticks": self.dc.chunk_ticks}
+        params = {"actions": dicts, "hazard_gate": self.dc.hazard_gate, "drop_limit": self.dc.drop_limit_blocks, "chunk_ticks": self.dc.chunk_ticks, "sneak_mode": self.sneak_mode}
+        for a in actions:
+            if a.do == "sneak":
+                self.sneak_mode = bool(a.args.get("on"))
         if self._being_hurt(view):
             params["damage_stop"] = False  # the call is the response to the damage: the next hit must not stop it
         cell = "-"

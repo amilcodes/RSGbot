@@ -146,7 +146,7 @@ Moving in the Nether (most Nether deaths are falls and lava, not mobs):
 - Never hold forward blind. Before each move, look at the ground ahead (pitch 30-50 down) and check the next 4-8 blocks:
   edges, lava, soul sand, gaps. Walk in bursts of 1-2 s (move ticks 20-40), then look again.
 - Basalt deltas and soul sand valleys are full of cliffs and holes; crimson/warped forests and nether wastes are easier.
-  Edges with a drop of more than 3 blocks: sneak along them (keys=forward,sneak never walks off), or place a block first.
+  Edges with a drop of more than 3 blocks: sneak along them (sneak on=true: a crouched player never walks off), or place a block first.
 - To cross a gap or lava, build a bridge: look down at the edge block's side face and place cobblestone/netherrack, step,
   repeat, crouched. To go down, dig a staircase; to go up, pillar (jump and place below you).
 Arrival:

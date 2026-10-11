@@ -515,7 +515,7 @@ class Direct2Planner(DirectPlanner):
     # -- the turn ---------------------------------------------------------------------------------------------
     def _header(self, view: Any, trig: Trigger, reflect: str) -> str:
         since = self.decisions - self.last_progress_decision
-        h = f"STEP {self.decisions} | IGT {igt_s(view):.0f}s | trigger {trig.text()[:300]} | objective progress (milestone or inventory change) {since} steps ago"
+        h = f"STEP {self.decisions} | IGT {igt_s(view):.0f}s" + (" | SNEAK on" if self.sneak_mode else "") + f" | trigger {trig.text()[:300]} | objective progress (milestone or inventory change) {since} steps ago"
         if reflect:
             h += f"\nREFLECT ({reflect}): review your last steps and their EFFECTS against the goal; if progress stalled, change the approach; then act."
         return h

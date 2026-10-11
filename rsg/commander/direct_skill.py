@@ -74,7 +74,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak"]
 
 
 class PrimAction(BaseModel):
@@ -95,6 +95,7 @@ class PrimAction(BaseModel):
     stack: bool = False
     item: str | None = None
     n: int | None = Field(None, ge=1, le=64)
+    on: bool | None = None  # sneak
 
     def label(self) -> str:
         bits = [self.do]
@@ -116,6 +117,14 @@ class PrimsParams(BaseModel):
     chunk_ticks: int = Field(5, ge=1, le=20)
     damage_stop: bool = True
     """A health loss ends the call (``direct.damaged``). False: decided while already being hurt (see the module doc)."""
+    sneak_mode: bool = False
+    """Crouch mode at the start of the call (the planner keeps it across calls; a ``sneak`` action changes it)."""
+
+
+SNEAK_BRAKE_TICKS = 3
+"""A crouched move ends with forward released and sneak still held this long, so the slide stops at an edge before sneak
+lets go (live 2026-10-11 KIT_to_pearls 143422: sneak released with forward momentum slid the player 0.1 block off a
+basalt ledge in the Nether, a 20-block fall). About 0.15 s of game time, only on crouched moves."""
 
 
 def heading_of(facing_yaw: float, keys: tuple[str, ...]) -> float | None:
@@ -231,7 +240,7 @@ class DirectPrims:
         notes: list[str] = []
         try:
             s0 = await mc.snap_motor()
-            hp: dict[str, Any] = {"ref": s0.health, "notes": notes, "start": s0.health}
+            hp: dict[str, Any] = {"ref": s0.health, "notes": notes, "start": s0.health, "sneak": p.sneak_mode}
             for a in p.actions:
                 try:
                     out = await self._one(ctx, mc, a, p, hp)
@@ -285,8 +294,12 @@ class DirectPrims:
                 return None
             out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
             return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else out
+        if a.do == "sneak":
+            hp["sneak"] = bool(a.on)
+            return None
         if a.do in TIMED:
-            keys = KeyState(**{k: True for k in a.keys}) if a.do == "move" else KeyState(attack=True) if a.do == "attack" else KeyState()
+            crouched = a.do == "move" and ("sneak" in a.keys or bool(hp.get("sneak")))
+            keys = KeyState(**{k: True for k in a.keys}, **({"sneak": True} if crouched and "sneak" not in a.keys else {})) if a.do == "move" else KeyState(attack=True) if a.do == "attack" else KeyState()
             want = int(a.ticks or 1)
             if a.do == "move" and p.hazard_gate and not getattr(mc, "no_safety", False):
                 s = await mc.snap_motor()
@@ -314,6 +327,9 @@ class DirectPrims:
                         if blk is not None:
                             await mc.release()
                             return Outcome.failed(ctx.call, blk[0], blk[1] + f" ({held} of {want} ticks done)")
+                if crouched:
+                    await mc.set_keys(KeyState(sneak=True))  # the brake: forward off, still crouched while the slide stops
+                    await mc.wait(SNEAK_BRAKE_TICKS)
             return None
         if a.do == "mine_target":
             s = await mc.snap_motor()
