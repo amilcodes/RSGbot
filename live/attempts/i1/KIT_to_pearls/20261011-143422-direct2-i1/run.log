@@ -1,0 +1,561 @@
+2026-10-11 14:34:25,086 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-11 14:53:03,591 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.3, y=37.0, z=-767.3) facing=Facing(yaw=0.0, pitch=62.6) eye=1.62 plane 1.00 -> 1.00 bbox=(376, 116, 576, 224) nearest=(474, 222)
+2026-10-11 14:53:08,663 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.3, y=37.0, z=-767.3) facing=Facing(yaw=0.0, pitch=62.7) eye=1.62 plane 1.00 -> 1.00 bbox=(380, 116, 576, 224) nearest=(474, 222)
+2026-10-11 14:53:13,747 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.3, y=37.0, z=-767.3) facing=Facing(yaw=0.0, pitch=62.7) eye=1.62 plane 1.00 -> 1.00 bbox=(380, 116, 576, 224) nearest=(474, 222)
+2026-10-11 14:53:18,823 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.3, y=37.0, z=-767.3) facing=Facing(yaw=0.0, pitch=62.7) eye=1.62 plane 1.00 -> 1.00 bbox=(380, 116, 576, 224) nearest=(474, 222)
+2026-10-11 14:53:23,908 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-400, 37, -765),) feet=Vec3(x=-401.3, y=37.0, z=-767.3) facing=Facing(yaw=-31.2, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(772, 424, 964, 516) nearest=(780, 514)
+2026-10-11 14:53:29,005 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-400, 37, -765),) feet=Vec3(x=-401.3, y=37.0, z=-767.3) facing=Facing(yaw=-31.2, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(772, 424, 964, 516) nearest=(780, 514)
+2026-10-11 14:53:34,073 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.3) facing=Facing(yaw=-31.2, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(772, 424, 964, 516) nearest=(780, 514)
+2026-10-11 14:53:39,114 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.3) facing=Facing(yaw=-31.2, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(772, 424, 964, 516) nearest=(780, 514)
+2026-10-11 14:53:44,164 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.3) facing=Facing(yaw=-31.2, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(772, 424, 964, 516) nearest=(780, 514)
+2026-10-11 14:53:49,256 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.3) facing=Facing(yaw=-31.2, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(772, 424, 964, 516) nearest=(780, 514)
+2026-10-11 14:53:54,334 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-766.707) facing=Facing(yaw=-31.2, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(216, 416, 904, 512) nearest=(454, 510)
+2026-10-11 14:53:59,345 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-766.707) facing=Facing(yaw=-31.2, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(216, 416, 904, 512) nearest=(454, 510)
+2026-10-11 14:56:08,719 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.73584, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.15 bbox=(920, 460, 1004, 512) nearest=(922, 510)
+2026-10-11 14:56:13,808 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.43152, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.46 bbox=(920, 460, 1004, 512) nearest=(922, 510)
+2026-10-11 14:56:18,906 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(924, 440, 988, 468) nearest=(928, 466)
+2026-10-11 14:56:23,918 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(924, 440, 988, 468) nearest=(928, 466)
+2026-10-11 14:56:28,964 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(924, 440, 988, 468) nearest=(928, 466)
+2026-10-11 14:56:33,997 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(924, 440, 988, 468) nearest=(928, 466)
+2026-10-11 14:56:39,006 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(924, 440, 988, 468) nearest=(928, 466)
+2026-10-11 14:56:44,063 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(924, 440, 988, 468) nearest=(928, 466)
+2026-10-11 14:56:49,259 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(924, 440, 988, 468) nearest=(928, 466)
+2026-10-11 14:56:54,314 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(924, 440, 988, 468) nearest=(928, 466)
+2026-10-11 14:56:59,406 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(924, 440, 988, 468) nearest=(928, 466)
+2026-10-11 14:57:04,440 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-401.3, y=37.0, z=-767.7) facing=Facing(yaw=-34.9, pitch=12.6) eye=1.62 plane 1.00 -> 0.89 bbox=(924, 440, 988, 468) nearest=(928, 466)
+2026-10-11 14:59:30,710 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-400, 37, -764),) feet=Vec3(x=-402.548, y=40.0, z=-770.7) facing=Facing(yaw=90.0, pitch=57.6) eye=1.62 plane 1.00 -> 1.00 bbox=(716, 436, 912, 580) nearest=(832, 578)
+2026-10-11 14:59:35,732 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-404, 39, -771),) feet=Vec3(x=-402.548, y=40.0, z=-770.7) facing=Facing(yaw=90.0, pitch=57.6) eye=1.62 plane 1.00 -> -0.11 bbox=(716, 436, 912, 580) nearest=(832, 578)
+2026-10-11 14:59:40,729 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-404, 39, -771),) feet=Vec3(x=-402.548, y=40.0, z=-770.7) facing=Facing(yaw=90.0, pitch=57.6) eye=1.62 plane 1.00 -> -0.11 bbox=(716, 436, 912, 580) nearest=(832, 578)
+2026-10-11 15:00:32,637 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=33.6) eye=1.62 plane 1.00 -> 1.00 bbox=(432, 388, 620, 480) nearest=(464, 478)
+2026-10-11 15:00:43,338 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.3, y=37.0, z=-767.126) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(636, 388, 976, 532) nearest=(666, 530)
+2026-10-11 15:00:48,422 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-400, 37, -765),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-34.9, pitch=13.7) eye=1.62 plane 1.00 -> 0.89 bbox=(768, 416, 984, 516) nearest=(782, 514)
+2026-10-11 15:00:53,516 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-397, 37, -763),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-42.9, pitch=5.9) eye=1.62 plane 1.00 -> 0.89 bbox=(820, 464, 1040, 564) nearest=(822, 562)
+2026-10-11 15:00:58,565 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-397, 37, -763),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-42.9, pitch=5.9) eye=1.62 plane 1.00 -> 0.89 bbox=(820, 464, 1040, 564) nearest=(822, 562)
+2026-10-11 15:01:03,607 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-397, 37, -763),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-42.9, pitch=5.9) eye=1.62 plane 1.00 -> 0.89 bbox=(820, 464, 1040, 564) nearest=(822, 562)
+2026-10-11 15:01:08,747 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-397, 37, -763),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-28.8, pitch=28.8) eye=1.62 plane 1.00 -> 0.89 bbox=(720, 320, 952, 432) nearest=(740, 430)
+2026-10-11 15:01:13,847 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-397, 37, -763),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-28.8, pitch=28.8) eye=1.62 plane 1.00 -> 0.89 bbox=(720, 320, 952, 432) nearest=(740, 430)
+2026-10-11 15:01:18,860 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-397, 37, -763),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-28.8, pitch=28.8) eye=1.62 plane 1.00 -> 0.89 bbox=(720, 320, 952, 432) nearest=(740, 430)
+2026-10-11 15:01:23,915 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-397, 37, -763),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-28.8, pitch=28.8) eye=1.62 plane 1.00 -> 0.89 bbox=(720, 320, 952, 432) nearest=(740, 430)
+2026-10-11 15:01:28,942 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-399, 37, -763),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-28.8, pitch=7.7) eye=1.62 plane 1.00 -> 0.89 bbox=(732, 456, 944, 556) nearest=(742, 554)
+2026-10-11 15:01:33,966 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-397, 37, -763),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-42.3, pitch=6.0) eye=1.62 plane 1.00 -> 0.89 bbox=(816, 464, 1032, 560) nearest=(822, 558)
+2026-10-11 15:01:39,041 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-397, 37, -763),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-42.3, pitch=6.0) eye=1.62 plane 1.00 -> 0.89 bbox=(816, 464, 1032, 560) nearest=(822, 558)
+2026-10-11 15:01:44,055 INFO rsg.perception.detector.sources: lava plane: cells=5 first=((-397, 37, -763),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-42.3, pitch=6.0) eye=1.62 plane 1.00 -> 0.89 bbox=(816, 464, 1032, 560) nearest=(822, 558)
+2026-10-11 15:01:49,109 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(936, 408, 1016, 560) nearest=(938, 558)
+2026-10-11 15:01:54,155 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-401, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-40.0, pitch=49.4) eye=1.62 plane 1.00 -> 0.89 bbox=(780, 128, 1072, 288) nearest=(800, 286)
+2026-10-11 15:01:59,232 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-401, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-40.0, pitch=49.4) eye=1.62 plane 1.00 -> 0.89 bbox=(780, 128, 1072, 288) nearest=(800, 286)
+2026-10-11 15:02:04,233 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-401, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-40.0, pitch=49.4) eye=1.62 plane 1.00 -> 0.89 bbox=(780, 128, 1072, 288) nearest=(800, 286)
+2026-10-11 15:02:09,321 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-401, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-40.0, pitch=-0.6) eye=1.62 plane 1.00 -> 0.89 bbox=(800, 500, 1024, 604) nearest=(806, 602)
+2026-10-11 15:02:14,332 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-401, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-40.0, pitch=-0.6) eye=1.62 plane 1.00 -> 0.89 bbox=(800, 500, 1024, 604) nearest=(806, 602)
+2026-10-11 15:02:19,337 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-401, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-40.0, pitch=-0.6) eye=1.62 plane 1.00 -> 0.89 bbox=(800, 500, 1024, 604) nearest=(806, 602)
+2026-10-11 15:02:24,407 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-401, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-40.0, pitch=-0.6) eye=1.62 plane 1.00 -> 0.89 bbox=(800, 500, 1024, 604) nearest=(806, 602)
+2026-10-11 15:02:29,430 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-401, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-767.262) facing=Facing(yaw=-40.0, pitch=-0.6) eye=1.62 plane 1.00 -> 0.89 bbox=(800, 500, 1024, 604) nearest=(806, 602)
+2026-10-11 15:02:48,613 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=39.5) eye=1.62 plane 1.00 -> 1.00 bbox=(1464, 640, 1708, 816) nearest=(1706, 814)
+2026-10-11 15:02:57,462 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=69.5) eye=1.62 plane 1.00 -> 1.00 bbox=(388, 196, 400, 212) nearest=(390, 210)
+2026-10-11 15:03:02,551 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-401, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-766.3) facing=Facing(yaw=-90.0, pitch=69.5) eye=1.62 plane 1.00 -> 0.89 bbox=(660, 0, 1404, 156) nearest=(968, 154)
+2026-10-11 15:03:07,595 INFO rsg.perception.detector.sources: lava plane: cells=7 first=((-401, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-766.3) facing=Facing(yaw=-90.0, pitch=69.5) eye=1.62 plane 1.00 -> 0.89 bbox=(660, 0, 1404, 156) nearest=(968, 154)
+2026-10-11 15:03:12,647 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((-399, 37, -766),) feet=Vec3(x=-401.3, y=37.0, z=-766.3) facing=Facing(yaw=-80.7, pitch=19.2) eye=1.62 plane 1.00 -> 0.89 bbox=(596, 384, 1100, 528) nearest=(676, 526)
+2026-10-11 15:03:17,709 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((-399, 37, -766),) feet=Vec3(x=-401.3, y=37.0, z=-766.3) facing=Facing(yaw=-80.7, pitch=19.2) eye=1.62 plane 1.00 -> 0.89 bbox=(596, 384, 1100, 528) nearest=(676, 526)
+2026-10-11 15:03:38,926 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((-404, 39, -771),) feet=Vec3(x=-402.613, y=40.0, z=-770.7) facing=Facing(yaw=90.0, pitch=58.2) eye=1.62 plane 1.00 -> -0.11 bbox=(716, 440, 912, 592) nearest=(814, 590)
+2026-10-11 15:03:51,285 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-402.613, y=40.0, z=-770.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(812, 684, 856, 700) nearest=(820, 698)
+2026-10-11 15:03:56,332 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((-404, 39, -771),) feet=Vec3(x=-402.613, y=40.0, z=-770.7) facing=Facing(yaw=108.0, pitch=44.3) eye=1.62 plane 1.00 -> -0.11 bbox=(780, 684, 856, 712) nearest=(786, 710)
+2026-10-11 15:04:38,120 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((-404, 39, -771),) feet=Vec3(x=-401.46, y=37.80384, z=-767.39) facing=Facing(yaw=-81.0, pitch=18.8) eye=1.62 plane 1.00 -> 0.09 bbox=(1016, 596, 1032, 612) nearest=(1024, 610)
+2026-10-11 15:04:43,177 INFO rsg.perception.detector.sources: lava plane: cells=9 first=((-404, 39, -771),) feet=Vec3(x=-401.46, y=37.0, z=-767.212) facing=Facing(yaw=-81.0, pitch=18.8) eye=1.62 plane 1.00 -> 0.89 bbox=(940, 388, 1428, 496) nearest=(970, 494)
+2026-10-11 15:04:48,294 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((-398, 37, -764),) feet=Vec3(x=-401.46, y=37.0, z=-767.188) facing=Facing(yaw=-45.3, pitch=8.0) eye=1.62 plane 1.00 -> 0.89 bbox=(716, 452, 1004, 568) nearest=(728, 566)
+2026-10-11 15:04:53,351 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((-398, 37, -764),) feet=Vec3(x=-401.46, y=37.0, z=-767.188) facing=Facing(yaw=-45.3, pitch=8.0) eye=1.62 plane 1.00 -> 0.89 bbox=(716, 452, 1004, 568) nearest=(728, 566)
+2026-10-11 15:04:58,373 INFO rsg.perception.detector.sources: lava plane: cells=10 first=((-398, 37, -764),) feet=Vec3(x=-401.46, y=37.0, z=-767.188) facing=Facing(yaw=-45.3, pitch=8.0) eye=1.62 plane 1.00 -> 0.89 bbox=(716, 452, 1004, 568) nearest=(728, 566)
+2026-10-11 15:05:03,520 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=8.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 684, 112, 700) nearest=(6, 698)
+2026-10-11 15:05:08,526 INFO rsg.perception.detector.sources: lava plane: cells=11 first=((-399, 37, -766),) feet=Vec3(x=-401.46, y=37.0, z=-766.3) facing=Facing(yaw=-81.0, pitch=18.9) eye=1.62 plane 1.00 -> 0.89 bbox=(620, 388, 1008, 512) nearest=(698, 510)
+2026-10-11 15:05:13,573 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=18.9) eye=1.62 plane 1.00 -> 1.00 bbox=(1504, 744, 1708, 764) nearest=(1620, 762)
+2026-10-11 15:06:00,710 INFO rsg.perception.detector.sources: lava plane: cells=12 first=((-398, 37, -766),) feet=Vec3(x=-402.644, y=40.0, z=-770.7) facing=Facing(yaw=81.5, pitch=40.1) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 452, 932, 544) nearest=(914, 542)
+2026-10-11 15:06:05,842 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-405, 39, -771),) feet=Vec3(x=-402.644, y=40.0, z=-770.7) facing=Facing(yaw=81.5, pitch=40.1) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 452, 932, 544) nearest=(914, 542)
+2026-10-11 15:06:15,671 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-405, 39, -771),) feet=Vec3(x=-402.644, y=40.0, z=-770.7) facing=Facing(yaw=81.5, pitch=40.1) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 452, 932, 544) nearest=(914, 542)
+2026-10-11 15:06:20,724 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-405, 39, -771),) feet=Vec3(x=-402.644, y=40.0, z=-770.7) facing=Facing(yaw=81.5, pitch=40.1) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 452, 932, 544) nearest=(914, 542)
+2026-10-11 15:06:25,737 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-405, 39, -771),) feet=Vec3(x=-402.644, y=40.0, z=-770.7) facing=Facing(yaw=98.6, pitch=31.1) eye=1.62 plane 1.00 -> -0.11 bbox=(704, 508, 864, 612) nearest=(710, 610)
+2026-10-11 15:06:30,759 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-405, 39, -771),) feet=Vec3(x=-402.644, y=40.0, z=-770.7) facing=Facing(yaw=98.6, pitch=31.1) eye=1.62 plane 1.00 -> -0.11 bbox=(704, 508, 864, 612) nearest=(710, 610)
+2026-10-11 15:07:46,189 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-405, 39, -771),) feet=Vec3(x=-401.3, y=37.94162, z=-767.3) facing=Facing(yaw=0.0, pitch=34.5) eye=1.62 plane 1.00 -> -0.05 bbox=(548, 424, 688, 516) nearest=(600, 514)
+2026-10-11 15:07:51,220 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-405, 39, -771),) feet=Vec3(x=-401.3, y=37.51926, z=-767.3) facing=Facing(yaw=0.0, pitch=34.5) eye=1.62 plane 1.00 -> 0.37 bbox=(548, 424, 688, 516) nearest=(600, 514)
+2026-10-11 15:07:56,280 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-400, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-766.36) facing=Facing(yaw=-81.0, pitch=19.5) eye=1.62 plane 1.00 -> 0.89 bbox=(616, 384, 1156, 524) nearest=(698, 522)
+2026-10-11 15:08:01,312 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-400, 37, -767),) feet=Vec3(x=-401.3, y=37.0, z=-766.36) facing=Facing(yaw=-81.0, pitch=19.5) eye=1.62 plane 1.00 -> 0.89 bbox=(616, 384, 1156, 524) nearest=(698, 522)
+2026-10-11 15:08:06,328 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-399, 37, -766),) feet=Vec3(x=-401.3, y=37.0, z=-766.36) facing=Facing(yaw=-81.0, pitch=19.5) eye=1.62 plane 1.00 -> 0.89 bbox=(616, 384, 1156, 524) nearest=(720, 522)
+2026-10-11 15:08:11,415 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-399, 37, -766),) feet=Vec3(x=-401.3, y=37.0, z=-766.36) facing=Facing(yaw=-81.0, pitch=19.5) eye=1.62 plane 1.00 -> 0.89 bbox=(616, 384, 1156, 524) nearest=(720, 522)
+2026-10-11 15:08:16,425 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.3, y=37.0, z=-766.36) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1460, 456, 1708, 560) nearest=(1548, 558)
+2026-10-11 15:08:41,353 INFO rsg.perception.detector.sources: lava plane: cells=13 first=((-399, 37, -766),) feet=Vec3(x=-402.613, y=40.0, z=-770.7) facing=Facing(yaw=90.0, pitch=17.6) eye=1.62 plane 1.00 -> -0.11 bbox=(760, 448, 892, 580) nearest=(830, 578)
+2026-10-11 15:09:53,181 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=18.2) eye=1.62 plane 1.00 -> 1.00 bbox=(216, 400, 712, 512) nearest=(486, 510)
+2026-10-11 15:09:58,194 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((-399, 37, -766),) feet=Vec3(x=-401.549, y=37.0, z=-766.3) facing=Facing(yaw=-81.0, pitch=18.2) eye=1.62 plane 1.00 -> 0.89 bbox=(632, 392, 976, 508) nearest=(718, 506)
+2026-10-11 15:10:03,266 INFO rsg.perception.detector.sources: lava plane: cells=14 first=((-399, 37, -766),) feet=Vec3(x=-401.549, y=37.0, z=-766.3) facing=Facing(yaw=-81.0, pitch=18.2) eye=1.62 plane 1.00 -> 0.89 bbox=(632, 392, 976, 508) nearest=(718, 506)
+2026-10-11 15:10:08,345 INFO rsg.perception.detector.sources: lava plane: cells=16 first=((-398, 37, -767),) feet=Vec3(x=-401.549, y=37.0, z=-766.3) facing=Facing(yaw=-99.0, pitch=12.0) eye=1.62 plane 1.00 -> 0.89 bbox=(760, 432, 1116, 552) nearest=(1092, 550)
+2026-10-11 15:10:37,247 INFO rsg.perception.detector.sources: lava plane: cells=16 first=((-398, 37, -767),) feet=Vec3(x=-402.862, y=40.0, z=-770.7) facing=Facing(yaw=90.0, pitch=2.0) eye=1.62 plane 1.00 -> 0.89 bbox=(744, 440, 900, 564) nearest=(828, 562)
+2026-10-11 15:12:22,996 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=-0.3) eye=1.62 plane 1.00 -> 1.00 bbox=(512, 628, 620, 648) nearest=(540, 646)
+2026-10-11 15:12:28,085 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-406, 41, -771),) feet=Vec3(x=-401.3, y=37.0, z=-766.399) facing=Facing(yaw=0.0, pitch=39.8) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 684, 40, 696) nearest=(2, 694)
+2026-10-11 15:12:33,159 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-406, 41, -771),) feet=Vec3(x=-401.3, y=37.0, z=-766.384) facing=Facing(yaw=0.0, pitch=39.8) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 684, 68, 696) nearest=(22, 694)
+2026-10-11 15:12:38,182 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-406, 41, -771),) feet=Vec3(x=-401.3, y=37.0, z=-766.384) facing=Facing(yaw=0.0, pitch=39.8) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 684, 68, 696) nearest=(22, 694)
+2026-10-11 15:12:43,270 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-406, 41, -771),) feet=Vec3(x=-401.3, y=37.0, z=-766.384) facing=Facing(yaw=0.0, pitch=39.8) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 684, 68, 696) nearest=(22, 694)
+2026-10-11 15:12:48,324 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-406, 41, -771),) feet=Vec3(x=-401.3, y=37.0, z=-766.384) facing=Facing(yaw=0.0, pitch=39.8) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 684, 68, 696) nearest=(22, 694)
+2026-10-11 15:12:53,400 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-406, 41, -771),) feet=Vec3(x=-401.3, y=37.0, z=-766.384) facing=Facing(yaw=0.0, pitch=39.8) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 684, 68, 696) nearest=(22, 694)
+2026-10-11 15:20:59,869 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.7, y=37.0, z=-766.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(716, 404, 1000, 500) nearest=(876, 498)
+2026-10-11 15:21:04,959 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-399, 37, -767),) feet=Vec3(x=-401.7, y=37.0, z=-766.3) facing=Facing(yaw=-90.0, pitch=16.4) eye=1.62 plane 1.00 -> 0.89 bbox=(716, 404, 1000, 500) nearest=(876, 498)
+2026-10-11 15:21:09,998 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-399, 37, -767),) feet=Vec3(x=-401.7, y=37.0, z=-766.3) facing=Facing(yaw=-99.0, pitch=16.4) eye=1.62 plane 1.00 -> 0.89 bbox=(772, 404, 1068, 512) nearest=(1048, 510)
+2026-10-11 15:21:15,019 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-399, 37, -767),) feet=Vec3(x=-401.7, y=37.0, z=-766.3) facing=Facing(yaw=-99.0, pitch=16.4) eye=1.62 plane 1.00 -> 0.89 bbox=(772, 404, 1068, 512) nearest=(1048, 510)
+2026-10-11 15:46:55,402 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=-18.8) eye=1.62 plane 1.00 -> 1.00 bbox=(448, 628, 648, 648) nearest=(508, 646)
+2026-10-11 15:47:00,495 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-399, 37, -767),) feet=Vec3(x=-401.7, y=37.0, z=-766.3) facing=Facing(yaw=-99.0, pitch=16.2) eye=1.62 plane 1.00 -> 0.89 bbox=(772, 404, 1068, 512) nearest=(1040, 510)
+2026-10-11 15:47:05,502 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-399, 37, -767),) feet=Vec3(x=-401.7, y=37.0, z=-766.3) facing=Facing(yaw=-81.7, pitch=2.7) eye=1.62 plane 1.00 -> 0.89 bbox=(656, 484, 944, 592) nearest=(712, 590)
+2026-10-11 15:47:10,513 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-399, 37, -767),) feet=Vec3(x=-401.7, y=37.0, z=-766.3) facing=Facing(yaw=-81.7, pitch=2.7) eye=1.62 plane 1.00 -> 0.89 bbox=(656, 484, 944, 592) nearest=(712, 590)
+2026-10-11 15:47:15,590 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-398, 37, -767),) feet=Vec3(x=-401.7, y=37.0, z=-766.3) facing=Facing(yaw=-90.9, pitch=11.7) eye=1.62 plane 1.00 -> 0.89 bbox=(720, 432, 1004, 528) nearest=(882, 526)
+2026-10-11 15:52:50,912 INFO rsg.perception.detector.sources: lava plane: cells=17 first=((-398, 37, -767),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-37.9, pitch=44.8) eye=1.62 plane 1.00 -> -1.11 bbox=(824, 392, 960, 544) nearest=(830, 542)
+2026-10-11 15:52:55,920 INFO rsg.perception.detector.sources: lava plane: cells=18 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-46.2, pitch=18.6) eye=1.62 plane 1.00 -> -1.11 bbox=(860, 684, 904, 728) nearest=(862, 726)
+2026-10-11 15:53:00,950 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-398, 37, -764),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-30.4, pitch=35.2) eye=1.62 plane 1.00 -> -1.11 bbox=(768, 384, 948, 608) nearest=(802, 606)
+2026-10-11 15:53:06,042 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-398, 37, -764),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-30.4, pitch=35.2) eye=1.62 plane 1.00 -> -1.11 bbox=(768, 384, 948, 608) nearest=(802, 606)
+2026-10-11 15:53:11,089 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-397, 37, -763),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-40.2, pitch=23.8) eye=1.62 plane 1.00 -> -1.11 bbox=(828, 452, 1008, 648) nearest=(852, 646)
+2026-10-11 15:53:16,109 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-397, 37, -763),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-40.2, pitch=23.8) eye=1.62 plane 1.00 -> -1.11 bbox=(828, 452, 1008, 648) nearest=(852, 646)
+2026-10-11 15:53:46,278 INFO rsg.perception.detector.sources: lava plane: cells=19 first=((-397, 37, -763),) feet=Vec3(x=-401.7, y=40.0, z=-770.7) facing=Facing(yaw=90.0, pitch=56.8) eye=1.62 plane 1.00 -> 0.89 bbox=(0, 0, 1404, 524) nearest=(778, 522)
+2026-10-11 15:53:51,324 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-403, 41, -771),) feet=Vec3(x=-401.7, y=40.0, z=-770.7) facing=Facing(yaw=90.0, pitch=31.8) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 28, 1356, 692) nearest=(898, 690)
+2026-10-11 15:54:26,298 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-403, 41, -771),) feet=Vec3(x=-401.7, y=40.0, z=-770.7) facing=Facing(yaw=90.0, pitch=56.8) eye=1.62 plane 1.00 -> 0.89 bbox=(0, 0, 1404, 524) nearest=(778, 522)
+2026-10-11 15:54:31,351 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-403, 41, -771),) feet=Vec3(x=-401.7, y=40.0, z=-770.7) facing=Facing(yaw=180.0, pitch=4.8) eye=1.62 plane 1.00 -> 1.00 bbox=(216, 388, 520, 512) nearest=(480, 510)
+2026-10-11 15:54:36,360 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-403, 41, -771),) feet=Vec3(x=-401.7, y=40.0, z=-770.7) facing=Facing(yaw=180.0, pitch=4.8) eye=1.62 plane 1.00 -> 1.00 bbox=(216, 388, 520, 512) nearest=(480, 510)
+2026-10-11 15:54:41,445 INFO rsg.perception.detector.sources: lava plane: cells=20 first=((-403, 41, -771),) feet=Vec3(x=-401.7, y=40.0, z=-770.7) facing=Facing(yaw=180.0, pitch=4.8) eye=1.62 plane 1.00 -> 1.00 bbox=(216, 388, 520, 512) nearest=(480, 510)
+2026-10-11 15:55:00,138 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.7, y=40.0, z=-770.7) facing=Facing(yaw=-90.0, pitch=-85.2) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 684, 300, 700) nearest=(150, 698)
+2026-10-11 15:55:13,374 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-90.0, pitch=-85.2) eye=1.62 plane 1.00 -> 1.00 bbox=(1616, 552, 1708, 648) nearest=(1662, 646)
+2026-10-11 15:55:18,460 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.3, y=40.0, z=-770.7) facing=Facing(yaw=-90.0, pitch=-85.2) eye=1.62 plane 1.00 -> 1.00 bbox=(1216, 804, 1708, 960) nearest=(1462, 958)
+2026-10-11 15:55:23,467 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.3, y=40.0, z=-770.7) facing=Facing(yaw=-90.0, pitch=-85.2) eye=1.62 plane 1.00 -> 1.00 bbox=(1216, 804, 1708, 960) nearest=(1462, 958)
+2026-10-11 15:55:38,544 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=-0.2) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 764, 196, 840) nearest=(14, 838)
+2026-10-11 15:55:43,587 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.3, y=40.0, z=-770.7) facing=Facing(yaw=180.0, pitch=-0.2) eye=1.62 plane 1.00 -> 1.00 bbox=(832, 616, 908, 648) nearest=(870, 646)
+2026-10-11 15:55:48,633 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.3, y=40.0, z=-770.7) facing=Facing(yaw=180.0, pitch=-0.2) eye=1.62 plane 1.00 -> 1.00 bbox=(832, 616, 908, 648) nearest=(870, 646)
+2026-10-11 15:55:53,705 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.3, y=40.0, z=-770.7) facing=Facing(yaw=180.0, pitch=-0.2) eye=1.62 plane 1.00 -> 1.00 bbox=(832, 616, 908, 648) nearest=(870, 646)
+2026-10-11 15:55:58,809 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.3, y=40.0, z=-770.7) facing=Facing(yaw=180.0, pitch=-0.2) eye=1.62 plane 1.00 -> 1.00 bbox=(88, 684, 492, 700) nearest=(290, 698)
+2026-10-11 15:56:07,268 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.3, y=40.0, z=-770.7) facing=Facing(yaw=180.0, pitch=-0.2) eye=1.62 plane 1.00 -> 1.00 bbox=(196, 684, 400, 700) nearest=(298, 698)
+2026-10-11 15:56:15,707 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.3, y=40.0, z=-770.7) facing=Facing(yaw=180.0, pitch=-0.2) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 684, 492, 700) nearest=(246, 698)
+2026-10-11 15:57:09,436 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.3, y=40.0, z=-770.7) facing=Facing(yaw=180.0, pitch=-80.1) eye=1.62 plane 1.00 -> 1.00 bbox=(456, 388, 676, 540) nearest=(570, 538)
+2026-10-11 15:59:15,979 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=24.9) eye=1.62 plane 1.00 -> 1.00 bbox=(252, 628, 532, 648) nearest=(382, 646)
+2026-10-11 15:59:21,000 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.307, y=39.0, z=-767.3) facing=Facing(yaw=0.0, pitch=24.9) eye=1.62 plane 1.00 -> -1.11 bbox=(0, 684, 112, 700) nearest=(6, 698)
+2026-10-11 15:59:26,014 INFO rsg.perception.detector.sources: lava plane: cells=21 first=((-402, 41, -771),) feet=Vec3(x=-401.268, y=39.0, z=-767.3) facing=Facing(yaw=-49.9, pitch=39.9) eye=1.62 plane 1.00 -> -1.11 bbox=(680, 312, 884, 408) nearest=(706, 406)
+2026-10-11 15:59:31,110 INFO rsg.perception.detector.sources: lava plane: cells=22 first=((-394, 37, -763),) feet=Vec3(x=-401.268, y=39.0, z=-767.3) facing=Facing(yaw=-60.7, pitch=16.5) eye=1.62 plane 1.00 -> -1.11 bbox=(760, 460, 944, 536) nearest=(774, 534)
+2026-10-11 15:59:36,169 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.268, y=39.0, z=-767.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(820, 428, 1008, 496) nearest=(832, 494)
+2026-10-11 15:59:41,263 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-396, 37, -766),) feet=Vec3(x=-401.268, y=39.0, z=-767.3) facing=Facing(yaw=-70.9, pitch=22.6) eye=1.62 plane 1.00 -> -1.11 bbox=(820, 428, 1008, 496) nearest=(832, 494)
+2026-10-11 15:59:46,344 INFO rsg.perception.detector.sources: lava plane: cells=23 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-40.0, pitch=42.6) eye=1.62 plane 1.00 -> -1.11 bbox=(824, 332, 1012, 556) nearest=(838, 554)
+2026-10-11 15:59:51,405 INFO rsg.perception.detector.sources: lava plane: cells=24 first=((-398, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-40.0, pitch=42.6) eye=1.62 plane 1.00 -> -1.11 bbox=(824, 332, 1012, 556) nearest=(838, 554)
+2026-10-11 15:59:56,453 INFO rsg.perception.detector.sources: lava plane: cells=24 first=((-398, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-40.0, pitch=42.6) eye=1.62 plane 1.00 -> -1.11 bbox=(824, 332, 1012, 556) nearest=(838, 554)
+2026-10-11 16:05:19,499 INFO rsg.perception.detector.sources: lava plane: cells=24 first=((-398, 37, -765),) feet=Vec3(x=-401.3, y=39.9216, z=-767.468) facing=Facing(yaw=0.0, pitch=40.3) eye=1.62 plane 1.00 -> -2.03 bbox=(164, 628, 348, 648) nearest=(270, 646)
+2026-10-11 16:05:24,511 INFO rsg.perception.detector.sources: lava plane: cells=24 first=((-398, 37, -765),) feet=Vec3(x=-401.3, y=39.23152, z=-767.3) facing=Facing(yaw=0.0, pitch=40.3) eye=1.62 plane 1.00 -> -1.34 bbox=(164, 628, 348, 648) nearest=(270, 646)
+2026-10-11 16:05:29,632 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.3, y=39.0, z=-767.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(592, 276, 820, 352) nearest=(666, 350)
+2026-10-11 16:05:34,730 INFO rsg.perception.detector.sources: lava plane: cells=24 first=((-398, 37, -765),) feet=Vec3(x=-401.3, y=39.0, z=-767.3) facing=Facing(yaw=-40.0, pitch=45.3) eye=1.62 plane 1.00 -> -1.11 bbox=(592, 276, 820, 352) nearest=(666, 350)
+2026-10-11 16:05:39,763 INFO rsg.perception.detector.sources: lava plane: cells=24 first=((-398, 37, -765),) feet=Vec3(x=-400.45, y=39.0, z=-767.3) facing=Facing(yaw=-90.0, pitch=45.3) eye=1.62 plane 1.00 -> -1.11 bbox=(1100, 284, 1524, 452) nearest=(1312, 450)
+2026-10-11 16:05:44,862 INFO rsg.perception.detector.sources: lava plane: cells=24 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-40.0, pitch=43.3) eye=1.62 plane 1.00 -> -1.11 bbox=(824, 324, 1008, 552) nearest=(838, 550)
+2026-10-11 16:05:49,935 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-398, 37, -762),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-28.3, pitch=24.3) eye=1.62 plane 1.00 -> -1.11 bbox=(760, 452, 936, 648) nearest=(804, 646)
+2026-10-11 16:05:55,205 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-398, 37, -762),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-28.3, pitch=24.3) eye=1.62 plane 1.00 -> -1.11 bbox=(760, 452, 936, 648) nearest=(804, 646)
+2026-10-11 16:06:00,267 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-398, 37, -762),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-28.3, pitch=24.3) eye=1.62 plane 1.00 -> -1.11 bbox=(760, 452, 936, 648) nearest=(804, 646)
+2026-10-11 16:06:05,350 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-398, 37, -762),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-28.3, pitch=24.3) eye=1.62 plane 1.00 -> -1.11 bbox=(760, 452, 936, 648) nearest=(804, 646)
+2026-10-11 16:06:10,393 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-36.9, pitch=39.6) eye=1.62 plane 1.00 -> -1.11 bbox=(804, 352, 988, 576) nearest=(826, 574)
+2026-10-11 16:06:15,437 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-36.9, pitch=39.6) eye=1.62 plane 1.00 -> -1.11 bbox=(804, 352, 988, 576) nearest=(826, 574)
+2026-10-11 16:06:20,453 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-36.9, pitch=39.6) eye=1.62 plane 1.00 -> -1.11 bbox=(804, 352, 988, 576) nearest=(826, 574)
+2026-10-11 16:06:25,554 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-36.9, pitch=39.6) eye=1.62 plane 1.00 -> -1.11 bbox=(804, 352, 988, 576) nearest=(826, 574)
+2026-10-11 16:06:30,655 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-36.9, pitch=39.6) eye=1.62 plane 1.00 -> -1.11 bbox=(804, 352, 988, 576) nearest=(826, 574)
+2026-10-11 16:06:35,715 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=135.0, pitch=66.1) eye=1.62 plane 1.00 -> -1.11 bbox=(788, 724, 852, 776) nearest=(820, 774)
+2026-10-11 16:06:40,730 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=135.0, pitch=66.1) eye=1.62 plane 1.00 -> -1.11 bbox=(788, 724, 852, 776) nearest=(820, 774)
+2026-10-11 16:06:45,851 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(804, 684, 812, 720) nearest=(806, 718)
+2026-10-11 16:06:50,950 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=0.0, pitch=30.1) eye=1.62 plane 1.00 -> 1.00 bbox=(772, 684, 812, 800) nearest=(792, 798)
+2026-10-11 16:06:55,956 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-399, 37, -765),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=0.0, pitch=30.1) eye=1.62 plane 1.00 -> 1.00 bbox=(772, 684, 812, 800) nearest=(792, 798)
+2026-10-11 16:07:01,048 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-398, 37, -764),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-35.4, pitch=33.7) eye=1.62 plane 1.00 -> 1.00 bbox=(824, 684, 920, 776) nearest=(854, 774)
+2026-10-11 16:07:06,058 INFO rsg.perception.detector.sources: lava plane: cells=25 first=((-398, 37, -764),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-35.4, pitch=33.7) eye=1.62 plane 1.00 -> 1.00 bbox=(824, 684, 920, 776) nearest=(854, 774)
+2026-10-11 16:07:11,155 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-398, 37, -763),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-35.4, pitch=33.7) eye=1.62 plane 1.00 -> 1.00 bbox=(824, 684, 920, 776) nearest=(854, 774)
+2026-10-11 16:07:16,216 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-398, 37, -763),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-35.4, pitch=33.7) eye=1.62 plane 1.00 -> 1.00 bbox=(824, 684, 920, 776) nearest=(854, 774)
+2026-10-11 16:07:21,238 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-398, 37, -763),) feet=Vec3(x=-400.3, y=39.0, z=-767.3) facing=Facing(yaw=-35.4, pitch=33.7) eye=1.62 plane 1.00 -> 1.00 bbox=(824, 684, 920, 776) nearest=(854, 774)
+2026-10-11 16:07:26,352 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-398, 37, -764),) feet=Vec3(x=-400.3, y=39.0, z=-766.674) facing=Facing(yaw=-45.0, pitch=33.7) eye=1.62 plane 1.00 -> 1.00 bbox=(780, 684, 944, 776) nearest=(840, 774)
+2026-10-11 16:07:31,550 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-398, 37, -764),) feet=Vec3(x=-400.3, y=38.9216, z=-766.655) facing=Facing(yaw=-45.0, pitch=33.7) eye=1.62 plane 1.00 -> 1.00 bbox=(780, 684, 944, 776) nearest=(840, 774)
+2026-10-11 16:07:36,617 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-398, 37, -764),) feet=Vec3(x=-400.3, y=38.9216, z=-766.655) facing=Facing(yaw=-45.0, pitch=33.7) eye=1.62 plane 1.00 -> 1.00 bbox=(780, 684, 944, 776) nearest=(840, 774)
+2026-10-11 16:07:41,713 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-398, 37, -764),) feet=Vec3(x=-400.3, y=38.9216, z=-766.655) facing=Facing(yaw=-45.0, pitch=33.7) eye=1.62 plane 1.00 -> 1.00 bbox=(780, 684, 944, 776) nearest=(840, 774)
+2026-10-11 16:08:00,113 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-400.7, y=38.0, z=-766.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1216, 892, 1244, 960) nearest=(1230, 958)
+2026-10-11 16:10:47,673 INFO rsg.perception.detector.sources: lava plane: cells=26 first=((-398, 37, -765),) feet=Vec3(x=-401.3, y=42.0, z=-770.216) facing=Facing(yaw=93.0, pitch=1.6) eye=1.62 plane 1.00 -> 1.00 bbox=(832, 444, 952, 548) nearest=(856, 546)
+2026-10-11 16:10:52,712 INFO rsg.perception.detector.sources: lava plane: cells=27 first=((-405, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-769.899) facing=Facing(yaw=93.0, pitch=1.6) eye=1.62 plane 1.00 -> 1.00 bbox=(884, 444, 972, 544) nearest=(926, 542)
+2026-10-11 16:11:26,329 INFO rsg.perception.detector.sources: lava plane: cells=27 first=((-405, 43, -771),) feet=Vec3(x=-401.3, y=41.98597, z=-771.447) facing=Facing(yaw=93.0, pitch=13.6) eye=1.62 plane 1.00 -> -0.10 bbox=(540, 396, 624, 520) nearest=(590, 518)
+2026-10-11 16:12:33,944 INFO rsg.perception.detector.sources: lava plane: cells=28 first=((-404, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.551) facing=Facing(yaw=90.0, pitch=1.6) eye=1.62 plane 1.00 -> 1.00 bbox=(788, 440, 920, 592) nearest=(850, 590)
+2026-10-11 16:13:33,283 INFO rsg.perception.detector.sources: lava plane: cells=28 first=((-404, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.551) facing=Facing(yaw=87.6, pitch=13.6) eye=1.62 plane 1.00 -> 1.00 bbox=(760, 364, 956, 516) nearest=(862, 514)
+2026-10-11 16:13:38,319 INFO rsg.perception.detector.sources: lava plane: cells=29 first=((-403, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.238) facing=Facing(yaw=87.6, pitch=13.6) eye=1.62 plane 1.00 -> 1.00 bbox=(768, 364, 1204, 668) nearest=(1166, 666)
+2026-10-11 16:13:43,344 INFO rsg.perception.detector.sources: lava plane: cells=29 first=((-403, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.238) facing=Facing(yaw=87.6, pitch=13.6) eye=1.62 plane 1.00 -> 1.00 bbox=(768, 364, 1204, 668) nearest=(1166, 666)
+2026-10-11 16:13:48,384 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=90.0, pitch=35.7) eye=1.62 plane 1.00 -> 1.00 bbox=(552, 188, 1708, 960) nearest=(1462, 958)
+2026-10-11 16:13:53,429 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=90.0, pitch=35.7) eye=1.62 plane 1.00 -> 1.00 bbox=(552, 188, 1708, 960) nearest=(1462, 958)
+2026-10-11 16:13:58,443 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=90.0, pitch=35.7) eye=1.62 plane 1.00 -> 1.00 bbox=(552, 188, 1708, 960) nearest=(1462, 958)
+2026-10-11 16:14:03,656 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=90.0, pitch=35.7) eye=1.62 plane 1.00 -> 1.00 bbox=(552, 188, 1708, 960) nearest=(1462, 958)
+2026-10-11 16:14:08,719 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=90.0, pitch=35.7) eye=1.62 plane 1.00 -> 1.00 bbox=(552, 188, 1708, 960) nearest=(1462, 958)
+2026-10-11 16:14:21,305 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(496, 576, 584, 592) nearest=(540, 590)
+2026-10-11 16:14:26,306 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=90.0, pitch=89.7) eye=1.62 plane 1.00 -> 1.00 bbox=(832, 460, 1708, 960) nearest=(1558, 958)
+2026-10-11 16:14:31,322 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=90.0, pitch=89.7) eye=1.62 plane 1.00 -> -4.11 bbox=(196, 684, 492, 700) nearest=(344, 698)
+2026-10-11 16:14:36,381 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=90.0, pitch=89.7) eye=1.62 plane 1.00 -> -4.11 bbox=(196, 684, 492, 700) nearest=(344, 698)
+2026-10-11 16:14:41,448 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=90.0, pitch=89.7) eye=1.62 plane 1.00 -> -4.11 bbox=(196, 684, 492, 700) nearest=(344, 698)
+2026-10-11 16:14:46,452 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=90.0, pitch=89.7) eye=1.62 plane 1.00 -> -4.11 bbox=(196, 684, 492, 700) nearest=(344, 698)
+2026-10-11 16:14:51,475 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=6.8, pitch=43.8) eye=1.62 plane 1.00 -> 1.00 bbox=(196, 684, 400, 700) nearest=(298, 698)
+2026-10-11 16:14:56,534 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=6.8, pitch=43.8) eye=1.62 plane 1.00 -> 1.00 bbox=(196, 684, 400, 700) nearest=(298, 698)
+2026-10-11 16:15:01,579 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=42.0, z=-770.117) facing=Facing(yaw=6.8, pitch=43.8) eye=1.62 plane 1.00 -> 1.00 bbox=(196, 684, 400, 700) nearest=(298, 698)
+2026-10-11 16:15:17,239 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=6.8, pitch=89.8) eye=1.27 plane 1.00 -> 1.00 bbox=(728, 376, 1616, 960) nearest=(1416, 958)
+2026-10-11 16:15:22,294 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.7, y=42.0, z=-770.155) facing=Facing(yaw=6.8, pitch=89.8) eye=1.62 plane 1.00 -> -0.11 bbox=(88, 624, 668, 648) nearest=(378, 646)
+2026-10-11 16:15:27,380 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.7, y=42.0, z=-770.155) facing=Facing(yaw=6.8, pitch=89.8) eye=1.62 plane 1.00 -> 1.00 bbox=(96, 628, 492, 648) nearest=(294, 646)
+2026-10-11 16:15:32,472 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.7, y=42.0, z=-770.155) facing=Facing(yaw=6.8, pitch=89.8) eye=1.62 plane 1.00 -> 1.00 bbox=(96, 628, 492, 648) nearest=(294, 646)
+2026-10-11 16:15:37,481 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.7, y=42.0, z=-770.155) facing=Facing(yaw=6.8, pitch=89.8) eye=1.62 plane 1.00 -> 1.00 bbox=(96, 628, 492, 648) nearest=(294, 646)
+2026-10-11 16:15:42,585 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.7, y=42.0, z=-770.155) facing=Facing(yaw=6.8, pitch=89.8) eye=1.62 plane 1.00 -> 1.00 bbox=(96, 628, 492, 648) nearest=(294, 646)
+2026-10-11 16:15:57,076 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.7, y=42.0, z=-770.155) facing=Facing(yaw=6.8, pitch=89.8) eye=1.62 plane 1.00 -> -0.11 bbox=(216, 388, 584, 540) nearest=(570, 538)
+2026-10-11 16:16:03,162 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.7, y=42.0, z=-770.155) facing=Facing(yaw=6.8, pitch=89.8) eye=1.62 plane 1.00 -> -0.11 bbox=(496, 576, 584, 592) nearest=(540, 590)
+2026-10-11 16:39:42,502 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=45.5) eye=1.27 plane 1.00 -> 1.00 bbox=(420, 416, 516, 448) nearest=(436, 446)
+2026-10-11 16:40:04,955 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-401.3, y=39.50875, z=-767.368) facing=Facing(yaw=-60.0, pitch=30.5) eye=1.62 plane 1.00 -> -1.62 bbox=(840, 436, 876, 452) nearest=(870, 450)
+2026-10-11 16:40:13,396 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-401.256, y=39.03682, z=-767.318) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(740, 428, 984, 500) nearest=(974, 498)
+2026-10-11 16:40:18,447 INFO rsg.perception.detector.sources: lava plane: cells=30 first=((-402, 43, -771),) feet=Vec3(x=-400.943, y=39.0, z=-767.3) facing=Facing(yaw=-60.9, pitch=21.0) eye=1.62 plane 1.00 -> -1.11 bbox=(788, 444, 992, 500) nearest=(958, 498)
+2026-10-11 16:40:39,417 INFO rsg.perception.detector.sources: lava plane: cells=31 first=((-395, 37, -764),) feet=Vec3(x=-399.531, y=38.57771, z=-766.3) facing=Facing(yaw=-22.9, pitch=45.0) eye=1.62 plane 1.00 -> -0.69 bbox=(316, 440, 360, 452) nearest=(332, 450)
+2026-10-11 16:40:44,439 INFO rsg.perception.detector.sources: lava plane: cells=31 first=((-395, 37, -764),) feet=Vec3(x=-399.494, y=38.43091, z=-766.3) facing=Facing(yaw=-22.9, pitch=45.0) eye=1.62 plane 1.00 -> -0.54 bbox=(456, 388, 552, 408) nearest=(498, 406)
+2026-10-11 16:40:49,505 INFO rsg.perception.detector.sources: lava plane: cells=31 first=((-395, 37, -764),) feet=Vec3(x=-398.818, y=38.0, z=-766.3) facing=Facing(yaw=-22.9, pitch=45.0) eye=1.62 plane 1.00 -> -0.11 bbox=(392, 240, 952, 352) nearest=(546, 350)
+2026-10-11 16:40:54,582 INFO rsg.perception.detector.sources: lava plane: cells=31 first=((-395, 37, -764),) feet=Vec3(x=-398.818, y=38.0, z=-766.3) facing=Facing(yaw=-22.9, pitch=45.0) eye=1.62 plane 1.00 -> -0.11 bbox=(392, 240, 952, 352) nearest=(546, 350)
+2026-10-11 16:40:59,683 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -762),) feet=Vec3(x=-397.849, y=38.0, z=-766.3) facing=Facing(yaw=-38.8, pitch=14.6) eye=1.62 plane 1.00 -> -0.11 bbox=(64, 684, 112, 692) nearest=(66, 690)
+2026-10-11 16:41:04,803 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-393, 37, -765),) feet=Vec3(x=-396.87, y=38.0, z=-766.3) facing=Facing(yaw=-69.9, pitch=21.6) eye=1.62 plane 1.00 -> -0.11 bbox=(760, 420, 1440, 624) nearest=(1344, 622)
+2026-10-11 16:41:09,964 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-393, 37, -765),) feet=Vec3(x=-396.87, y=38.0, z=-766.3) facing=Facing(yaw=-69.9, pitch=21.6) eye=1.62 plane 1.00 -> -0.11 bbox=(760, 420, 1440, 624) nearest=(1344, 622)
+2026-10-11 16:44:23,068 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 16:46:11,595 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 237, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 286, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/macros.py", line 99, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 616, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 409, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-11 16:46:11,650 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 16:46:34,714 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 16:46:49,506 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 16:47:00,315 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 16:48:43,863 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 16:49:02,982 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 16:49:05,901 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 237, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 286, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/macros.py", line 99, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 616, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 409, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-11 16:49:06,034 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 17:04:22,846 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 17:05:34,673 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 237, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 286, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/macros.py", line 99, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 616, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 409, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-11 17:05:34,817 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 17:07:49,927 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 17:27:21,230 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 237, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 286, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/macros.py", line 99, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 616, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 409, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-11 17:27:21,330 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 17:41:05,394 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 17:41:49,759 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 237, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 286, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/macros.py", line 99, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 616, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 409, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-11 17:41:49,833 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 17:42:14,408 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 17:42:47,142 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 237, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/direct_skill.py", line 286, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/macros.py", line 99, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 616, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/motor/context.py", line 409, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 624, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/shell/input.py", line 601, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: remote input: remote input heartbeat_timeout
+2026-10-11 17:42:47,239 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 17:43:00,693 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 17:43:16,147 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 17:46:59,296 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 17:46:59,607 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 17:47:59,962 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 17:48:00,269 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 17:52:14,140 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-11 17:52:14,332 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-11 17:53:10,872 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-394.821, y=38.0, z=-767.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(516, 720, 788, 800) nearest=(646, 798)
+2026-10-11 17:54:25,243 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-395.296, y=38.15904, z=-767.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 688, 32, 700) nearest=(10, 698)
+2026-10-11 17:54:58,426 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-391, 37, -763),) feet=Vec3(x=-395.112, y=38.0, z=-767.7) facing=Facing(yaw=90.0, pitch=35.0) eye=1.62 plane 1.00 -> -0.11 bbox=(0, 644, 52, 648) nearest=(26, 646)
+2026-10-11 17:55:03,488 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-391, 37, -763),) feet=Vec3(x=-394.901, y=38.0, z=-767.7) facing=Facing(yaw=90.0, pitch=35.0) eye=1.62 plane 1.00 -> -0.11 bbox=(0, 628, 88, 648) nearest=(30, 646)
+2026-10-11 17:55:08,552 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-391, 37, -763),) feet=Vec3(x=-394.901, y=38.0, z=-767.7) facing=Facing(yaw=90.0, pitch=35.0) eye=1.62 plane 1.00 -> -0.11 bbox=(0, 628, 88, 648) nearest=(30, 646)
+2026-10-11 17:55:13,556 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-391, 37, -763),) feet=Vec3(x=-394.814, y=38.0, z=-767.7) facing=Facing(yaw=90.0, pitch=35.0) eye=1.62 plane 1.00 -> -0.11 bbox=(0, 628, 92, 648) nearest=(32, 646)
+2026-10-11 17:55:18,642 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-391, 37, -763),) feet=Vec3(x=-394.814, y=38.0, z=-767.7) facing=Facing(yaw=90.0, pitch=35.0) eye=1.62 plane 1.00 -> -0.11 bbox=(0, 628, 92, 648) nearest=(32, 646)
+2026-10-11 17:55:33,563 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-396.025, y=38.0, z=-767.749) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1004, 364, 1708, 680) nearest=(1706, 678)
+2026-10-11 17:55:38,585 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -768),) feet=Vec3(x=-396.043, y=38.0, z=-768.022) facing=Facing(yaw=180.0, pitch=75.0) eye=1.62 plane 1.00 -> -0.11 bbox=(1304, 576, 1552, 764) nearest=(1550, 762)
+2026-10-11 17:55:43,645 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -768),) feet=Vec3(x=-396.043, y=38.0, z=-768.022) facing=Facing(yaw=180.0, pitch=75.0) eye=1.62 plane 1.00 -> -0.11 bbox=(1304, 576, 1552, 764) nearest=(1550, 762)
+2026-10-11 17:55:48,700 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -768),) feet=Vec3(x=-396.043, y=38.0, z=-768.022) facing=Facing(yaw=180.0, pitch=75.0) eye=1.62 plane 1.00 -> -0.11 bbox=(1304, 576, 1552, 764) nearest=(1550, 762)
+2026-10-11 17:55:53,802 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -768),) feet=Vec3(x=-395.951, y=38.0, z=-768.7) facing=Facing(yaw=180.0, pitch=90.0) eye=1.62 plane 1.00 -> -0.11 bbox=(1268, 628, 1368, 724) nearest=(1360, 722)
+2026-10-11 17:55:58,811 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -768),) feet=Vec3(x=-395.951, y=38.0, z=-768.7) facing=Facing(yaw=180.0, pitch=90.0) eye=1.62 plane 1.00 -> -0.11 bbox=(1268, 628, 1368, 724) nearest=(1360, 722)
+2026-10-11 17:56:03,874 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -768),) feet=Vec3(x=-395.951, y=38.0, z=-768.7) facing=Facing(yaw=180.0, pitch=90.0) eye=1.62 plane 1.00 -> -0.11 bbox=(1268, 628, 1368, 724) nearest=(1360, 722)
+2026-10-11 17:56:08,898 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -768),) feet=Vec3(x=-395.801, y=38.0, z=-768.7) facing=Facing(yaw=-67.2, pitch=33.9) eye=1.62 plane 1.00 -> -0.11 bbox=(960, 340, 1708, 544) nearest=(1706, 542)
+2026-10-11 17:56:13,985 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -768),) feet=Vec3(x=-395.801, y=38.0, z=-768.7) facing=Facing(yaw=-67.2, pitch=33.9) eye=1.62 plane 1.00 -> -0.11 bbox=(960, 340, 1708, 544) nearest=(1706, 542)
+2026-10-11 18:03:01,700 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -768),) feet=Vec3(x=-402.7, y=43.0, z=-771.634) facing=Facing(yaw=36.0, pitch=51.3) eye=1.62 plane 1.00 -> 0.89 bbox=(804, 344, 1012, 572) nearest=(830, 570)
+2026-10-11 18:03:06,782 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-404, 43, -771),) feet=Vec3(x=-402.7, y=43.0, z=-771.634) facing=Facing(yaw=81.0, pitch=51.3) eye=1.62 plane 1.00 -> 0.89 bbox=(588, 344, 788, 632) nearest=(722, 630)
+2026-10-11 18:04:24,560 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-404, 43, -771),) feet=Vec3(x=-395.3, y=39.76637, z=-769.336) facing=Facing(yaw=0.0, pitch=32.1) eye=1.62 plane 1.00 -> -1.88 bbox=(784, 440, 864, 472) nearest=(802, 470)
+2026-10-11 18:04:29,606 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-404, 43, -771),) feet=Vec3(x=-395.3, y=39.0, z=-769.3) facing=Facing(yaw=-60.0, pitch=47.1) eye=1.62 plane 1.00 -> -1.11 bbox=(1132, 404, 1288, 472) nearest=(1198, 470)
+2026-10-11 18:04:34,623 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-395, 37, -764),) feet=Vec3(x=-395.3, y=39.0, z=-769.3) facing=Facing(yaw=-8.2, pitch=26.9) eye=1.62 plane 1.00 -> -1.11 bbox=(828, 468, 916, 500) nearest=(852, 498)
+2026-10-11 18:04:39,669 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-395, 37, -764),) feet=Vec3(x=-395.3, y=39.0, z=-769.3) facing=Facing(yaw=-8.2, pitch=26.9) eye=1.62 plane 1.00 -> -1.11 bbox=(828, 468, 916, 500) nearest=(852, 498)
+2026-10-11 18:04:44,752 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-395, 37, -764),) feet=Vec3(x=-395.3, y=39.0, z=-769.3) facing=Facing(yaw=-8.2, pitch=26.9) eye=1.62 plane 1.00 -> -1.11 bbox=(828, 468, 916, 500) nearest=(852, 498)
+2026-10-11 18:04:49,770 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-395, 37, -765),) feet=Vec3(x=-395.3, y=38.0, z=-767.958) facing=Facing(yaw=-3.0, pitch=26.9) eye=1.62 plane 1.00 -> -0.11 bbox=(528, 376, 1004, 540) nearest=(624, 538)
+2026-10-11 18:04:54,819 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -765),) feet=Vec3(x=-395.3, y=38.0, z=-767.975) facing=Facing(yaw=-27.7, pitch=28.1) eye=1.62 plane 1.00 -> -0.11 bbox=(684, 368, 1224, 508) nearest=(824, 506)
+2026-10-11 18:04:59,850 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-394, 37, -765),) feet=Vec3(x=-395.3, y=38.0, z=-767.975) facing=Facing(yaw=-27.7, pitch=28.1) eye=1.62 plane 1.00 -> -0.11 bbox=(684, 368, 1224, 508) nearest=(824, 506)
+2026-10-11 18:08:11,874 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-406, 42, -771),) feet=Vec3(x=-404.7, y=44.0, z=-770.3) facing=Facing(yaw=90.0, pitch=73.9) eye=1.62 plane 1.00 -> -0.11 bbox=(816, 424, 936, 512) nearest=(876, 510)
+2026-10-11 18:08:16,919 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-406, 42, -771),) feet=Vec3(x=-404.7, y=44.0, z=-770.3) facing=Facing(yaw=144.5, pitch=58.9) eye=1.62 plane 1.00 -> -0.11 bbox=(696, 516, 848, 648) nearest=(770, 646)
+2026-10-11 18:08:21,942 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-406, 42, -771),) feet=Vec3(x=-404.7, y=44.0, z=-770.3) facing=Facing(yaw=144.5, pitch=58.9) eye=1.62 plane 1.00 -> -0.11 bbox=(696, 516, 848, 648) nearest=(770, 646)
+2026-10-11 18:08:26,980 INFO rsg.perception.detector.sources: lava plane: cells=32 first=((-406, 42, -771),) feet=Vec3(x=-404.7, y=44.0, z=-770.3) facing=Facing(yaw=144.5, pitch=58.9) eye=1.62 plane 1.00 -> -0.11 bbox=(696, 516, 848, 648) nearest=(770, 646)
+2026-10-11 18:15:11,674 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=90.0, pitch=90.0) eye=1.62 plane 1.00 -> 1.00 bbox=(836, 464, 864, 488) nearest=(850, 486)
