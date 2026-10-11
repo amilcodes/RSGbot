@@ -1,0 +1,34 @@
+2026-10-11 01:21:35,213 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-11 01:22:13,101 INFO rsg.skills.overworld: overworld.craft_kit: pass 0: counts {'minecraft:cobblestone': 917, 'minecraft:dirt': 107, 'minecraft:stone_axe': 1, 'minecraft:water_bucket': 1, 'minecraft:torch': 12, 'minecraft:coal': 20, 'minecraft:furnace': 1, 'minecraft:gravel': 49, 'minecraft:flint': 2, 'minecraft:diorite': 128, 'minecraft:granite': 61, 'minecraft:andesite': 106, 'minecraft:lapis_lazuli': 6, 'minecraft:iron_ore': 4, 'minecraft:stick': 1, 'minecraft:coarse_dirt': 3, 'minecraft:flint_and_steel': 1}; plan [('smelt', 'minecraft:iron_ingot', 4)]
+2026-10-11 01:22:32,179 INFO rsg.skills.overworld: overworld.craft_kit: smelt minecraft:iron_ingot: overworld.no_station
+2026-10-11 01:23:02,787 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1674.7,101.7: side-step left to -1677.6,100.9
+2026-10-11 01:23:15,854 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1674.7,101.7: side-step right to -1671.8,102.5
+2026-10-11 01:24:12,922 INFO rsg.skills.overworld: overworld.walk_to: blocked at -1672.3,98.3: side-step left to -1669.3,98.7
+2026-10-11 01:29:00,654 INFO rsg.skills.overworld: portal.find_lava: vision ring: 4 views in 315 ms (frozen), read in 64 ms
+2026-10-11 01:29:01,920 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-11 01:29:02,058 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-11 01:29:02,190 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
