@@ -1,0 +1,92 @@
+{
+ "id": "FRAME_to_pearls",
+ "title": "From a built, unlit portal frame: light it, enter the Nether, find a warped forest, get 12 ender pearls",
+ "setup": {
+  "scenario": "spawn.structureless",
+  "variant": 0,
+  "kit": "nether_entry",
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [
+   "/time set 1000",
+   "/execute as @p at @p run fill ~1 ~ ~-1 ~2 ~2 ~2 minecraft:air",
+   "/execute as @p at @p run fill ~3 ~-1 ~-1 ~3 ~3 ~2 minecraft:obsidian",
+   "/execute as @p at @p run fill ~3 ~ ~ ~3 ~2 ~1 minecraft:air",
+   "/replaceitem entity @p armor.feet minecraft:golden_boots"
+  ],
+  "settle_s": 6.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "anchor_set": "s1_clean",
+  "anchor_restore": true
+ },
+ "start_phase": "portal",
+ "declared_kit": "scenario",
+ "declared_extra": {
+  "armor.feet": [
+   "minecraft:golden_boots",
+   1
+  ]
+ },
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.entered_nether",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "An unlit obsidian nether portal frame stands 3 blocks east of you (x+3, inside 2 wide x 3 tall). Light it with flint and steel, step in, then in the Nether find a warped forest (teal and blue fungus trees, endermen) and collect 12 ender pearls (endermen drop them; bartering gold with piglins also works). You wear gold boots."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 1800.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Kit nether_entry (iron pickaxe, stone axe, shield, flint and steel, water bucket, bed, 128 cobblestone, food) plus gold boots."
+}
