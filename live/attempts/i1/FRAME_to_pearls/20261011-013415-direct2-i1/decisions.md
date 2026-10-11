@@ -1,0 +1,159 @@
+# FRAME_to_pearls attempt 20261011-013415-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: From a built, unlit portal frame: light it, enter the Nether, find a warped forest, get 12 ender pearls; IGT budget 1800s; variant 1
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   12.6s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   12.6s` **MILESTONE** ow.bucket (overworld_kit)
+- `   12.6s` **MILESTONE** ow.flint_and_steel (overworld_kit)
+- `   12.6s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   12.6s` **MILESTONE** ow.shield (overworld_kit)
+- `   12.6s` **MILESTONE** ow.bed (overworld_kit)
+- `   12.6s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   12.6s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   12.6s` PICK [commander] - (no_option, 1 ms)
+- `   14.2s` SESSION chapter 1 opened in 1.0s
+- `   23.6s` COMMANDER.DIRECT2 [start] claude-opus-5-5 9.3s in 19.5k out 856, 1 img -> ok: Aim at the bottom obsidian, light it with flint_and_steel (slot 5), equip gold boots, enter the port | look_at target=bearing:-90 ; look dpitch=30 ; hotbar slot=5
+- `   23.6s` DECIDE #1 claude-opus-5-5 9.3s ~$0.051 ch1.1 saw "Obsidian frame visible at left edge (east side). Full kit: flint_and_steel, water bucket, food, cobblestone, gold boots. Daytime, full health." why "The goal says the unlit frame is 3 blocks east, so lava search isn't needed. Face east (yaw -90) and look down at the bottom obsidian inside the frame. The n..." -> look_at target=bearing:-90; look dpitch=30 dyaw=0; hotbar slot=5
+- `   23.6s` STEP #1 prims: look_at target=bearing:-90; look dpitch=30 dyaw=0; hotbar slot=5
+- `   23.6s` DIRECTIVE d-c9e0861de2bd from commander:direct2: accepted (ok)
+- `   23.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `   23.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.0},{"do":"look","dyaw":0.0,"dpitch":30.0},{"do":"hotbar","slot":5}],"hazard_ga... (by arbiter)
+- `   25.1s` END direct.prims: succeeded core.ok (11 ticks)
+- `   25.1s` ACT #1 look_at target=bearing:-90; look dpitch=30 dyaw=0; hotbar slot=5 -> OK | did not move; facing -42/0 -> -90/30; target none -> obsidian; 0.3s IGT
+- `   30.6s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 5.5s in 23.3k out 556, 2 img -> ok: Light the portal, put on gold boots, then step in. | hotbar slot=5 ; use ticks=1
+- `   30.6s` DECIDE #2 claude-opus-5-5 5.5s ~$0.045 ch1.2 saw "The frame is in view, facing east. F3 targets obsidian at -1609 69 -3536, which is the bottom obsidian inside the frame. The hotbar picture may still show th..." why "Select slot 5 again in case it didn't take, then use flint and steel on the targeted bottom obsidian. The next frame should show a purple portal filling the ..." -> hotbar slot=5; use ticks=1
+- `   30.6s` STEP #2 prims: hotbar slot=5; use ticks=1
+- `   30.6s` DIRECTIVE d-86ec8a6fd206 from commander:direct2: accepted (ok)
+- `   30.6s` PICK [commander] direct.prims (ok, 25 ms)
+- `   30.6s` RUN direct.prims {"actions":[{"do":"hotbar","slot":5},{"do":"use","ticks":1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5} (by arbiter)
+- `   31.2s` END direct.prims: succeeded core.ok (12 ticks)
+- `   31.2s` ACT #2 hotbar slot=5; use ticks=1 -> OK | did not move; 0.6s IGT
+- `   38.5s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-opus-5-5 7.2s in 26.7k out 642, 1 img -> ok: Light the portal, put on gold boots, enter. | look_at target=px:660/342 ; use ticks=2
+- `   38.5s` DECIDE #3 claude-opus-5-5 7.2s ~$0.045 ch1.3 saw "Flint and steel is now held, but the portal did not light. The crosshair may be on the west face of the bottom obsidian, not its top face, or the use came be..." why "Aim a little higher onto the top face of the bottom obsidian strip, inside the frame (px 660/342), and use again. Fire on the top face lights the portal, so ..." -> look_at target=px:660/342; use ticks=2
+- `   38.5s` STEP #3 prims: look_at target=px:660/342; use ticks=2
+- `   38.5s` DIRECTIVE d-ac2feebf5f97 from commander:direct2: accepted (ok)
+- `   38.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `   38.5s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-85.06,"pitch":25.94},{"do":"use","ticks":2}],"hazard_gate":true,"drop_limit":3,"c... (by arbiter)
+- `   39.4s` END direct.prims: succeeded core.ok (11 ticks)
+- `   39.5s` ACT #3 look_at target=px:660/342; use ticks=2 -> OK | did not move; facing -90/30 -> -85/26; target obsidian -> nether_portal; 0.5s IGT
+- `   46.4s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-opus-5-5 6.9s in 30.4k out 685, 1 img -> ok: Put out the fire, set_base (bed respawn + kit), equip gold boots, enter the portal. | look_at target=px:615/410 ; attack ticks=4 ; set_base respawn=true spare_kit=true
+- `   46.4s` DECIDE #4 claude-opus-5-5 6.9s ~$0.048 ch1.4 saw "Portal is lit (F3 shows nether_portal at -1609 70 -3536). A fire burns on the grass just west of the frame, left over from the first use." why "Punch out the fire so it can't spread or burn the bed. Then set_base places the bed, sets respawn and makes the spare kit. The next frame should show the fir..." -> look_at target=px:615/410; attack ticks=4 | set_base respawn=true spare_kit=true
+- `   46.4s` STEP #4 prims: look_at target=px:615/410; attack ticks=4
+- `   46.4s` DIRECTIVE d-6f446af6e965 from commander:direct2: accepted (ok)
+- `   46.4s` PICK [commander] direct.prims (ok, 1 ms)
+- `   46.4s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-91.98,"pitch":37.14},{"do":"attack","ticks":4}],"hazard_gate":true,"drop_limit":3... (by arbiter)
+- `   47.4s` END direct.prims: succeeded core.ok (11 ticks)
+- `   47.4s` ACT #4 look_at target=px:615/410; attack ticks=4 -> OK | did not move; facing -85/26 -> -92/37; target nether_portal -> grass_block; 0.4s IGT
+- `   47.4s` STEP #4 skill: set_base respawn=true spare_kit=true
+- `   47.4s` DIRECTIVE d-7cbd76a37e2c from commander:direct2: accepted (ok)
+- `   47.4s` PICK [commander] portal.set_base (ok, 0 ms)
+- `   47.4s` RUN portal.set_base {"respawn":true,"spare_kit":true} (by arbiter)
+- `   47.5s` END portal.set_base: failed portal.site_unknown (2 ticks)
+- `   47.6s` ACT #4 set_base respawn=true spare_kit=true -> FAILED (portal.site_unknown) ["no Overworld portal recorded (portal.light)"] | did not move; 0.2s IGT
+- `   55.6s` COMMANDER.DIRECT2 [action_failed{set_base respawn=true spare_kit=true -> FAILED (portal.site_unknown)}] claude-opus-5-5 8.0s in 34.1k out 783, 1 img -> ok: Place the bed south of me, click it for the respawn message, pick it back up, wear gold boots, enter | hotbar slot=6 ; look_at target=bearing:0 ; look dpitch=20 ; use ticks=1
+- `   55.6s` DECIDE #5 claude-opus-5-5 8.0s ~$0.052 ch1.5 saw "The fire is out (\"Fire extinguished\"). set_base failed with site_unknown because code has no portal recorded. Bed is in hotbar slot 6." why "Set respawn by hand. Facing east, the bed would run into the portal, so face south and place it on the ground in front of me. Right-clicking it by day sets t..." -> hotbar slot=6; look_at target=bearing:0; look dpitch=20 dyaw=0 | use ticks=1
+- `   55.6s` STEP #5 prims: hotbar slot=6; look_at target=bearing:0; look dpitch=20 dyaw=0
+- `   55.6s` DIRECTIVE d-6e78d1663bd7 from commander:direct2: accepted (ok)
+- `   55.6s` PICK [commander] direct.prims (ok, 2 ms)
+- `   55.6s` RUN direct.prims {"actions":[{"do":"hotbar","slot":6},{"do":"look_abs","yaw":0.0},{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate... (by arbiter)
+- `   56.9s` END direct.prims: succeeded core.ok (9 ticks)
+- `   56.9s` ACT #5 hotbar slot=6; look_at target=bearing:0; look dpitch=20 dyaw=0 -> OK | did not move; facing -92/37 -> 0/57; 0.4s IGT
+- `   56.9s` STEP #5 prims: use ticks=1
+- `   56.9s` DIRECTIVE d-42bc459e1f01 from commander:direct2: accepted (ok)
+- `   56.9s` PICK [commander] direct.prims (ok, 0 ms)
+- `   56.9s` RUN direct.prims {"actions":[{"do":"use","ticks":1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5} (by arbiter)
+- `   57.0s` END direct.prims: failed motor.hud_unreadable (3 ticks)
+- `   57.0s` ACT #5 use ticks=1 -> FAILED (motor.hud_unreadable) ["use ticks=1 -> motor.hud_unreadable (the selected hotbar slot is unreadable)"] | did not move; 0.2s IGT
+- `   61.9s` COMMANDER.DIRECT2 [action_failed{use ticks=1 -> FAILED (motor.hud_unreadable)}] claude-opus-5-5 4.8s in 38.5k out 465, 2 img -> ok: Place the bed, click it, read the respawn message, pick the bed up, wear gold boots, enter the porta | use ticks=1 ; use ticks=1
+- `   61.9s` DECIDE #6 claude-opus-5-5 4.8s ~$0.051 ch1.6 saw "White Bed is held (tooltip shows it). The crosshair is on grass at -1612 69 -3535, just south of me. The last use failed only because the HUD read failed." why "Retry placing the bed, then right-click it to set the spawn point. The next frame should show the bed and a \"Respawn point set\" message." -> use ticks=1; use ticks=1
+- `   61.9s` STEP #6 prims: use ticks=1; use ticks=1
+- `   61.9s` DIRECTIVE d-3f41893a7356 from commander:direct2: accepted (ok)
+- `   61.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `   61.9s` RUN direct.prims {"actions":[{"do":"use","ticks":1},{"do":"use","ticks":1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5} (by arbiter)
+- `   62.1s` END direct.prims: failed motor.hud_unreadable (3 ticks)
+- `   62.1s` ACT #6 use ticks=1; use ticks=1 -> FAILED (motor.hud_unreadable) ["use ticks=1 -> motor.hud_unreadable (the selected hotbar slot is unreadable)"] | did not move; 0.2s IGT
+- `   66.6s` COMMANDER.DIRECT2 [action_failed{use ticks=1; use ticks=1 -> FAILED (motor.hud_unreadable)}] claude-opus-5-5 4.5s in 41.8k out 442, 1 img -> ok: Place the bed, click it for respawn (or use_skill survival.set_respawn), pick it up, wear gold boots | place block=white_bed target=crosshair face=up
+- `   66.6s` REPAIR actions[0] place: bad target 'crosshair' (L3, spot:t0, mark:C, cell:e2, xyz:X/Y/Z, bearing:YAW/DIST)
+- `   70.1s` COMMANDER.DIRECT2 [action_failed{use ticks=1; use ticks=1 -> FAILED (motor.hud_unreadable)}] claude-opus-5-5 3.5s in 42.4k out 364 -> ok: Place the bed, click it for respawn, pick it up, wear gold boots, enter the portal. | place block=white_bed target=xyz:-1612/69/-3535 fa
+- `   70.1s` REASK invalid answer after repair; asked again next cycle (actions[0] place: commander.place params 'block=white_bed target=xyz:-1612/69/-3535 face=up' rejected: 1 validation error for PlaceBlockParams item   Value error, beds are placed only by the survival )
+- `   70.1s` PICK [commander] - (no_option, 0 ms)
+- `   74.0s` COMMANDER.DIRECT2 [repair_failed{actions[0] place: commander.place params 'block=white_bed target=xyz:-1612/69/-3535 face=up' rejected: 1 validation error for PlaceBlockParams item   Value error, beds are placed only by] claude-opus-5-5 3.8s in 44.7k out 385, 1 img -> ok: Set respawn with the bed skill, then wear gold boots and enter the portal. | use_skill skill=survival.set_respawn
+- `   74.0s` DECIDE #8 claude-opus-5-5 3.8s ~$0.035 ch1.8 saw "Bed held, aimed at grass south of me. use is blocked by the slot read, and place refuses beds (\"beds are placed only by the survival and endgame bed skills\")." why "The rejection points to the survival bed skills, and survival.set_respawn is offered. Run it by name. The next frame should show the bed placed and a respawn..." -> use_skill skill=survival.set_respawn params={}
+- `   74.0s` STEP #8 skill: use_skill skill=survival.set_respawn params={}
+- `   74.0s` DIRECTIVE d-bcf7b116874e from commander:direct2: accepted (ok)
+- `   74.0s` PICK [commander] survival.set_respawn (ok, 0 ms)
+- `   74.0s` RUN survival.set_respawn {"near":"auto","max_blocks":null} (by arbiter)
+- `   80.6s` END survival.set_respawn: partial motor.item_missing (115 ticks)
+- `   80.6s` ACT #8 use_skill skill=survival.set_respawn params={} -> OK (motor.item_missing) | did not move; facing 0/57 -> 0/45; 5.8s IGT
+- `   90.4s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] claude-opus-5-5 9.8s in 48.4k out 967, 1 img -> ok: Enter the portal, secure arrival, find a warped forest for endermen pearls. | enter_portal target=L3
+- `   90.4s` TREE note respawn_set ok
+- `   90.4s` DECIDE #9 claude-opus-5-5 9.8s ~$0.058 ch1.9 saw "survival.set_respawn says there is no white_bed, but inventory and tooltip both show one, so it's a misread. World spawn is at -1612 70 -3536, 3 blocks from ..." why "The respawn point is already beside the portal because world spawn is 3 blocks away, so a bed adds nothing here. Keep the bed for later. Stop retrying bed pl..." -> enter_portal target=L3
+- `   90.5s` STEP #9 skill: enter_portal target=L3
+- `   90.5s` DIRECTIVE d-0bb24a4bc077 from commander:direct2: accepted (ok)
+- `   90.5s` PICK [commander] commander.enter_portal (ok, 1 ms)
+- `   90.5s` RUN commander.enter_portal {"x":-1609.0,"z":-3536.0,"hold_s":10.0} (by arbiter)
+- `  101.0s` STUCK [L1 STEP_STALLED] enter_portal target=L3: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT
+- `  101.0s` ADVISE [warn] stuck:L1: STEP_STALLED: enter_portal target=L3: nothing changed (position, facing, F3 target, inventory) for 8.5s IGT
+- `  106.1s` END commander.enter_portal: failed core.timeout (301 ticks)
+- `  106.1s` ACT #9 enter_portal target=L3 -> FAILED (core.timeout) ["tick budget 300 exceeded"] | moved 2.3b (dy +0.0) to -1609.3 70.0 -3536.1; facing 0/45 -> -101/34; target grass_block -> obsidian; 15.1s IGT
+- `  114.8s` COMMANDER.DIRECT2 [action_failed{enter_portal target=L3 -> FAILED (core.timeout)}] claude-opus-5-5 8.6s in 53.4k out 843, 2 img -> ok: Get into the portal, wait for the teleport, then secure the Nether arrival. | look_at target=bearing:0 ; move keys=forward ticks=3 ; look_at target=bearing:-90 ; move keys=forward ticks=5
+- `  114.8s` DECIDE #10 claude-opus-5-5 8.6s ~$0.067 ch1.10 saw "I'm at -1609.3 70 -3536.1, just west of the portal plane (x=-1609) and pressed against the north obsidian column at z=-3537. enter_portal timed out, and the ..." why "The portal interior is x=-1609, z -3536..-3535. Step south half a block so I'm clear of the column, then walk east into the portal and stand still. The dimen..." -> look_at target=bearing:0; move keys=forward ticks=3; look_at target=bearing:-90 | move keys=forward ticks=5
+- `  114.8s` STEP #10 prims: look_at target=bearing:0; move keys=forward ticks=3; look_at target=bearing:-90
+- `  114.8s` DIRECTIVE d-af9a07156109 from commander:direct2: accepted (ok)
+- `  114.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  114.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":0.0},{"do":"move","keys":["forward"],"ticks":3},{"do":"look_abs","yaw":-90.0}],"ha... (by arbiter)
+- `  116.3s` END direct.prims: succeeded core.ok (11 ticks)
+- `  116.3s` ACT #10 look_at target=bearing:0; move keys=forward ticks=3; look_at target=bearing:-90 -> OK | moved 1.2b (dy +0.0) to -1609.3 70.0 -3534.9; facing -101/34 -> -90/34; target obsidian -> nether_portal; 0.6s IGT
+- `  116.3s` STEP #10 prims: move keys=forward ticks=5
+- `  116.3s` DIRECTIVE d-12ba94386911 from commander:direct2: accepted (ok)
+- `  116.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  116.3s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":5}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5} (by arbiter)
+- `  116.9s` END direct.prims: succeeded core.ok (13 ticks)
+- `  116.9s` ACT #10 move keys=forward ticks=5 -> OK | moved 1.3b (dy +0.0) to -1608.0 70.0 -3534.8; target nether_portal -> grass_block; 0.8s IGT
+- `  122.5s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] claude-opus-5-5 5.5s in 58.8k out 493, 2 img -> ok: Teleport, then secure the Nether arrival. | move keys=back ticks=2 ; wait_ticks ticks=100
+- `  122.5s` DECIDE #11 claude-opus-5-5 5.5s ~$0.063 ch1.11 saw "I'm at -1608.04, just at the east edge of the portal block (x -1609..-1608). The purple overlay is visible and \"Portal noise intensifies\" played, so the tele..." why "I'm still overlapping the portal. Step back west a little so I'm fully inside, then stand still about 5 s. The dimension should change to the_nether." -> move keys=back ticks=2; wait_ticks ticks=100
+- `  122.5s` STEP #11 prims: move keys=back ticks=2; wait_ticks ticks=100
+- `  122.5s` DIRECTIVE d-0d8af7e53b6e from commander:direct2: accepted (ok)
+- `  122.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  122.5s` RUN direct.prims {"actions":[{"do":"move","keys":["back"],"ticks":2},{"do":"wait_ticks","ticks":100}],"hazard_gate":true,"drop_limit":... (by arbiter)
+- `  128.2s` **MILESTONE** portal.entered_nether (portal)
+- `  128.2s` ADVISE [warn] invariant: INV-D: no confirmed respawn point near the ow_portal; the player is in minecraft:the_nether: return to the base before going on
+- `  128.5s` END direct.prims: succeeded core.ok (120 ticks)
+- `  128.5s` ACT #11 move keys=back ticks=2; wait_ticks ticks=100 -> OK | moved 3425.9b (dy +17.0) to -252.5 87.0 -388.2; target grass_block -> nether_portal; dimension minecraft:overworld -> minecraft:the_nether; 6.0s IGT
+- `  135.0s` COMMANDER.DIRECT2 [next{actions of decision #11 done}] claude-opus-5-5 6.5s in 63.5k out 671, 2 img -> ok: Secure the arrival, then head to the warped forest for endermen pearls; the fortress for rods later. | hotbar slot=1 ; nether_arrival 
+- `  135.0s` DECIDE #12 claude-opus-5-5 6.5s ~$0.063 ch1.12 saw "In the Nether at -252.5 87 -388.2, standing in the portal, with netherrack ahead. The bed is in hand. Detections show a warped forest and basalt deltas ahead..." why "Dismissing INV-D (no respawn near the portal): world spawn is 3 blocks from the overworld portal, so a death respawns me right there. First put the bed away ..." -> hotbar slot=1 | nether_arrival
+- `  135.0s` STEP #12 prims: hotbar slot=1
+- `  135.0s` DIRECTIVE d-0e38104bda79 from commander:direct2: accepted (ok)
+- `  135.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  135.1s` RUN direct.prims {"actions":[{"do":"hotbar","slot":1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5} (by arbiter)
+- `  135.4s` END direct.prims: succeeded core.ok (7 ticks)
+- `  135.4s` ACT #12 hotbar slot=1 -> OK | did not move; 0.1s IGT
+- `  135.4s` STEP #12 skill: nether_arrival
+- `  135.4s` DIRECTIVE d-553b82afbed8 from commander:direct2: accepted (ok)
+- `  135.4s` ACT #12 nether_arrival -> REFUSED (gate_blocked) ["filter.phase"] | did not move; 0.0s IGT
+- `  135.5s` PICK [commander] - (no_option, 8 ms)
+- `  142.3s` COMMANDER.DIRECT2 [action_failed{nether_arrival -> REFUSED (gate_blocked)}] claude-opus-5-5 6.8s in 68.3k out 596, 1 img -> ok: Leave the portal, scan, then go to the warped forest (endermen) or a fortress, whichever is seen. | move keys=forward ticks=6 ; scan views=8 pitch=10
+- `  142.3s` DECIDE #13 claude-opus-5-5 6.8s ~$0.063 ch1.13 saw "In the Nether, still standing in the portal, axe selected. Nether skills are gated because the phase is still \"portal\". The detection marks sit on plain neth..." why "Step out of the portal east (the portal runs along z, so east is a way out) so I don't get sent back, then scan all around for free. The next turn should sho..." -> move keys=forward ticks=6 | scan views=8 pitch=10
+- `  142.3s` STEP #13 prims: move keys=forward ticks=6
+- `  142.3s` DIRECTIVE d-38ccd3a9209f from commander:direct2: accepted (ok)
+- `  142.4s` PICK [commander] direct.prims (ok, 1 ms)
+- `  142.4s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5} (by arbiter)
+- `  143.3s` END direct.prims: succeeded core.ok (18 ticks)
+- `  143.3s` ACT #13 move keys=forward ticks=6 -> OK | moved 1.2b (dy -0.1) to -251.3 86.9 -388.2; target nether_portal -> soul_sand; 0.9s IGT
+- `  143.3s` STEP #13 v2: scan views=8 pitch=10
+- `  143.3s` DIRECTIVE d-f3d326f98fdb from commander:direct2: accepted (ok)
+- `  143.3s` PICK [commander] direct.scan (ok, 0 ms)
+- `  143.3s` RUN direct.scan {"views":8,"pitch":10.0} (by arbiter)
+- `  144.5s` END direct.scan: succeeded core.ok (9 ticks)
+- `  144.5s` ACT #13 scan views=8 pitch=10 -> OK | did not move; 0.5s IGT
+- `  153.5s` COMMANDER.DIRECT2 [next{actions of decision #13 done}] claude-opus-5-5 8.8s in 74.2k out 778, 9 img -> ok: Tunnel out south, look around, then head to the warped forest or a fortress. | tunnel heading=20 n=10
+- `  153.5s` DECIDE #14 claude-opus-5-5 8.8s ~$0.077 ch1.14 saw "I'm in a closed soul sand / soul soil pocket around the Nether portal at -252 87 -388. The scan shows walls on every side and no open view. Nether skills are..." why "To find any biome or structure I need to get out of this pocket. Detections and the map frontier both point roughly south (yaw 13-23, 22 most unexplored), so..." -> tunnel heading=20 n=10
+- `  153.5s` STEP #14 skill: tunnel heading=20 n=10
+- `  153.5s` DIRECTIVE d-52b6a0347596 from commander:direct2: accepted (ok)
+- `  153.5s` PICK [commander] commander.tunnel (ok, 1 ms)
+- `  153.5s` RUN commander.tunnel {"heading":"south","n":10,"tool":null} (by arbiter)
+- `  153.6s` END commander.tunnel: failed core.exception (0 ticks)
+- `  153.6s` ACT #14 tunnel heading=20 n=10 -> FAILED (core.exception) ["FocusLost('remote input is not engaged')"] | did not move; 0.1s IGT
