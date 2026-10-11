@@ -250,6 +250,7 @@ class CommanderPlanner:
             foods = getattr(deps.knowledge, "foods", None)
             # the run's goal graph (the supervisor's FactBase), not GoalGraph.default() over the global settings (cleanup B-8)
             self.tree = TreeHook(food_points=lambda inv: food_points(inv, foods), graph=getattr(deps.knowledge, "graph", None), out_dir=lambda: self.caller.out_dir, jsonl=self.caller.jsonl, root_title=cfg.segment_goal, line=self.line)
+            self.tree.deadlines = cfg.tree_deadlines
             self.progression = self.tree
             self.builder.ctx.next_text = self.tree.next_text
             self.builder.ctx.next_name = "TREE"
@@ -322,6 +323,18 @@ class CommanderPlanner:
         if self.advisor is None or ADVISORY_RULES[:60] in self.system:
             return
         self.system = self.system + "\n\n" + ADVISORY_RULES
+        self.prefix_sha = prefix_hash(self.system)
+
+    def _route_guide_prompt(self) -> None:
+        """Append the ROUTE GUIDE (``commander.route_guide``; idempotent; the subclasses call it after they set their prompt)."""
+        if not self.cfg.route_guide:
+            return
+        from rsg.knowledge.progression import route_guide_text
+
+        text = route_guide_text()
+        if text[:60] in self.system:
+            return
+        self.system = self.system + "\n\n" + text
         self.prefix_sha = prefix_hash(self.system)
 
     def _study_prompt(self) -> None:

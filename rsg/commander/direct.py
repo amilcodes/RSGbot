@@ -44,7 +44,7 @@ from rsg.llm.base import ContextBlock
 
 from .caller import CallResult, ModelCaller
 from .compile import FrameGeometry, PlannedCall, StepPlan, cell_key
-from .config import CommanderConfig
+from .config import CommanderConfig, motor_safety
 from .direct_actions import DIRECT_SYSTEM, PRIMS, DirectAction, DirectAnswer, direct_wire_schema, parse_direct
 from .direct_skill import SKILL as PRIMS_SKILL
 from .advisory import Advisory, danger_near
@@ -619,7 +619,8 @@ class DirectPlanner(CommanderPlanner):
         spec = self.d.registry.get(call.skill).spec if call.skill in self.d.registry else None
         budget = min(remaining, spec.max_tick_budget) if spec is not None else remaining
         self.sliced = False
-        if self.advisor is not None and it.kind == "skill":
+        free = motor_safety(self.cfg) == "none"  # safety none (the user 2026-10-10): no slices, no default guards; a step runs to its end
+        if self.advisor is not None and it.kind == "skill" and not free:
             # advisory control: a movement / count skill runs in time slices; each hands control back with its progress
             op = OPS.get(plan.step.op)
             sl = int(self.cfg.advisory.slice_s * 20)
@@ -632,7 +633,7 @@ class DirectPlanner(CommanderPlanner):
             elif op is not None and op.watch and budget > sl:
                 budget, self.sliced = sl, True
                 self.slice_label = f"time slice of {self.cfg.advisory.slice_s:g}s"
-        return Ticket(plan, call, max(1, int(budget)), self.monitor.specs_for(plan, plan.guards), self.program_role, f"D{it.decision} {it.kind} {it.label}"[:200])
+        return Ticket(plan, call, max(1, int(budget)), self.monitor.specs_for(plan, () if free else plan.guards), self.program_role, f"D{it.decision} {it.kind} {it.label}"[:200])
 
     def gate_blocked(self, skill: str, gate_ids: Any) -> None:
         if self.cur is None:

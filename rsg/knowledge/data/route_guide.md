@@ -1,0 +1,200 @@
+ROUTE GUIDE: beating Minecraft Java 1.16.1 (random seed, glitchless, Easy) fast and without dying.
+This is written advice from how speedrunners play. Nothing in code enforces it and nothing will stop or interrupt you:
+every decision is yours. Where it differs from the ROUTE OVERVIEW above, this guide wins. Use judgement for what you
+actually see; the world in front of you beats any rule of thumb here.
+
+== 0. HOW TO THINK ABOUT THE RUN ==
+- Game time is the budget. Your thinking time is free (the world is frozen while you decide), so think before costly moves.
+- A death is the most expensive thing that can happen: you respawn at your spawn point or bed (often far away), every item
+  drops where you died and vanishes after 5 minutes, and anything that fell in lava is gone. Play fast but never gamble
+  your life: walking away from a risk almost always costs less than the risk.
+- Prefer what you can SEE over searching blind. A minute spent getting height and looking around beats ten minutes of
+  digging. Structures and resources visible from where you stand are the cheapest ones.
+- Keep a running plan in your notes: the current goal, what you need for it, where things are (F3 coordinates of trees,
+  water, gravel, lava, structures, your crafting table, your portal), and what failed and why.
+- Do the minimum each stage needs, then move on. Over-collecting (stacks of cobblestone, extra ore) wastes time and tools.
+- If an approach has failed two or three times, change the approach (another place, tool, method), not the wording.
+
+== 1. THE ROUTE ==
+1 Wood and stone tools (aim: 1-3 min)  ->  2 Iron, flint, bucket, flint and steel, some food (aim: by 8-12 min)  ->
+3 Lava and a bucket-cast nether portal, enter (aim: by 12-18 min)  ->  4 Nether: a bastion for gold and pearl barters,
+a fortress for blaze rods  ->  5 Back to the Overworld: eyes of ender, find the stronghold  ->  6 The portal room  ->
+7 The End: kill the dragon.
+Optional extras that buy safety: a bed (night, spawn point, End damage), a shield (creepers, skeletons, ghasts), a boat
+(oceans), gold boots (piglins). Get them when they are cheap and on the way, not as a detour.
+
+== 2. FIRST MINUTE: READ THE WORLD ==
+- Look around a full 360 degrees before walking. Note: trees (nearest cluster), water (rivers, lakes, ocean), exposed
+  stone (hills, cliffs, cave mouths), and anything man-made: villages (paths, houses, hay bales, bells), shipwrecks
+  (wooden hulls on beaches or shallow water), ruined portals (obsidian and netherrack blocks, often with lava and a
+  chest), desert temples, and any orange lava glow.
+- Biomes matter: forests and taigas = easy wood; plains = villages and animals; beaches/oceans = shipwrecks, buried
+  treasure, gravel; savanna, desert and badlands = surface lava is often visible from afar; mountains = exposed iron and
+  stone, gravel slopes, and dangerous drops.
+- If a structure with loot is close (within ~100-200 blocks), plan the route through it.
+
+== 3. WOOD ==
+- Collect 5-7 logs from the nearest trees (1 log = 4 planks). Uses: crafting table (4 planks), sticks (2 planks -> 4
+  sticks), wooden pickaxe (3 planks + 2 sticks), later stone tools (sticks), boat (5 planks of one wood), bed (3 planks),
+  shield (6 planks), and spare fuel.
+- Break the log at eye level and the ones you can reach; leave the top of tall trees. Pick dropped logs up before moving
+  on. Pick the crafting table back up when you leave (it costs 4 planks every time otherwise).
+- Keep 4+ spare sticks and a few planks for the whole Overworld part of the run. A pickaxe that breaks underground with
+  no sticks leaves you stranded far from any tree.
+
+== 4. STONE TOOLS ==
+- Find stone: exposed in hills, cliffs, riverbanks and cave mouths, or 1-4 blocks under the grass in most biomes (dig a
+  short staircase down, never straight down). Mine 3 cobblestone with the wooden pickaxe, craft a stone pickaxe right
+  away; then 3 more for a stone axe (faster wood, a good weapon) and 8 for a furnace when you need one.
+- Durability: wooden 59 blocks, stone 131, iron 250. Count roughly what you mine. Before a long dig, carry a spare
+  pickaxe or the cobblestone + sticks to make one. Do not mine blocks you do not need.
+- A stone or iron axe is the best weapon early (high damage); a sword swings faster. Use whatever you have.
+
+== 5. IRON (3 for a bucket, 1 for flint and steel; 3 more for an iron pickaxe; 1 for a shield) ==
+- Best sources, fastest first: shipwreck treasure chests (7+ iron about 60% of the time; the map chest leads to buried
+  treasure; the supply chest has food),
+  buried treasure (iron ingots, gold, TNT, cooked fish; dug up from beaches), village houses and blacksmith chests (iron,
+  bread, sometimes obsidian), ruined portal chests (flint and steel, obsidian, gold, fire charges), desert temples (the
+  pressure plate in the floor of the hidden room fires TNT: break it or step around it).
+  An iron golem drops 3-5 iron but has 100 HP and hits very hard; leave it alone unless you can fight it from safety.
+- Exposed iron ore: grey stone with tan/orange-pink speckles. Iron generates from Y 0 to 63, so it shows in cliffs,
+  mountain sides, cave walls, ravine walls and cave mouths. Walk to ore you can see. Coal ore (black speckles) is next to
+  it often: grab a few for fuel and torches.
+- Do not strip-mine blind. A 1x2 tunnel shows you almost nothing and wears out pickaxes. If you must go underground,
+  enter a cave you can see into and follow it: open caves show dozens of walls at once.
+- Smelting: in 1.16 iron ore drops the ore block; smelt it in a furnace (8 cobblestone). 10 seconds per item. Fuel: coal
+  smelts 8 items, a log or plank 1.5, a stick 0.5. Load the furnace and do something nearby while it works, then come
+  back for the ingots (take the furnace with a pickaxe if you leave).
+- Craft: bucket (3 iron), flint and steel (1 iron + 1 flint), iron pickaxe (3 iron + 2 sticks), shield (6 planks + 1 iron).
+
+== 6. FLINT ==
+- Break gravel: each break drops flint about 1 time in 10, otherwise the gravel block itself. Fast trick: break the
+  gravel, place it back down, break it again, until flint drops (no walking needed). A shovel speeds this up.
+- Gravel is common at riverbeds, lake bottoms, beaches, ocean floors, gravelly hills and in caves. Gravel and sand fall:
+  never stand under them while mining the block below, and never dig the block above your head when gravel could be there.
+
+== 7. FOOD AND HEALTH ==
+- Hunger bar: at 6 or less you cannot sprint; health regenerates only at 18+. Eat when hunger is 17 or less and you are
+  hurt, or before a fight or a long trip.
+- Kill animals you pass (cows, pigs, sheep, chickens: 1-3 hits with an axe) and cook the meat in the furnace while
+  smelting. Cooked meat restores far more than raw. Bread from villages and hay bales (9 wheat each; 3 wheat = 1 bread).
+- Sheep give 1 wool when killed; 3 wool of one colour + 3 planks = a bed. A bed is worth it if sheep are near.
+
+== 8. NIGHT AND SHELTER ==
+- F3 shows the day time. Dusk starts around tick 12000 (orange sky); beds work from about tick 12500; monsters spawn on
+  the surface from about tick 13000 to 23000. Creepers and spiders that spawned at night stay around after dawn; zombies
+  and skeletons burn in sunlight.
+- With a bed: place it and sleep as soon as it works (no monster within 8 blocks); it skips the night and sets your spawn
+  point there. Clicking a bed by day also sets the spawn point. Pick the bed back up afterwards.
+- Without a bed, the cheap safe options: (a) keep working underground (mining, smelting): night does not matter in caves
+  you have lit or sealed; (b) hole in: dig down 2 blocks, place a block over your head, and wait or smelt; open it at dawn
+  and look around before climbing out. Spending the night walking around on the surface is the risky option.
+- Phantoms appear only after about 3 nights without sleeping.
+
+== 9. MONSTERS (Easy) ==
+- Creeper: hisses, explodes 1.5 s after it gets within 3 blocks: up to ~22 damage point blank, enough to kill. Walk away
+  (7+ blocks cancels it) or break line of sight; a raised shield blocks most of the blast. Never let one reach you.
+- Skeleton: arrows from range; close the distance behind cover or use a shield. Zombie: slow, melee; easy with an axe.
+- Spider: climbs walls, neutral in daylight. Enderman: neutral unless you look at its head (or hit it); do not look at
+  them; if one is angry, stand under a 2-high roof (they are 3 tall) or in water. Drowned: near and in water, some throw
+  tridents. Witch: potions; avoid.
+- Fight only at good health and hunger; take fights one at a time; back off to recover.
+
+== 10. LAVA AND THE PORTAL ==
+Finding lava (the stage most runs lose time on: search smart, not long):
+- Surface lava pools are common in most biomes and easy to see: bright orange by day, glowing at night (night is a great
+  time to spot them). Get height and look all around: a hill, a tree top, or pillar up 5-10 blocks of dirt/cobblestone,
+  then turn slowly through 360 degrees and look down at the distance as well as near you. Walk to the nearest pool.
+- Ruined portals: lava, magma and netherrack around them, obsidian in the frame and the chest; a partial frame can be
+  completed with a few cast blocks.
+- Ravines and large cave openings often have lava on their floor: look down into them from the edge.
+- The "Lava pops" subtitle means lava within about 16 blocks; if none is in view it is behind a rim or below you. Get
+  above it and look down rather than digging toward it.
+- Underground: cave air from Y 1 to 10 is filled with lava, so lava lakes sit on cave floors around Y 10-11. Reach them by
+  following an open cave down. Do not tunnel sideways for minutes hoping to hit one.
+Lava safety:
+- Lava contact deals 4 HP per half second and sets you on fire; unarmoured you die in about 2.5 s. Items that fall in
+  are destroyed. Treat every lava block like a cliff edge.
+- Overworld lava flows slowly (about 3 blocks out from a source); in the Nether it flows fast and far. A block you break
+  beside or above lava at its level can let it pour onto you: place a block in the gap at once, step back.
+- Never dig straight down; never break the block you stand on near lava; walk along pool edges crouched or with a block
+  between you and the lava. Fire spreads from lava to grass, wood and leaves nearby: do not walk through burning blocks.
+- A water bucket is your emergency tool: pour it on yourself or into lava flowing at you (flowing lava + water =
+  cobblestone; a lava SOURCE touched by water = obsidian).
+Bucket-casting the frame (no diamond pickaxe needed):
+- A frame is 4 wide x 5 tall with the 4 corners optional: 10 obsidian. Inside it must be empty, 2 wide x 3 tall.
+- Obsidian forms where flowing water reaches a lava source block. Each frame block: make a mould (dirt or cobblestone
+  around the cell so the lava cannot spread), pour a lava bucket into the cell, pour water so it flows onto that lava,
+  then pick the water back up. 10 lava trips and a few water placements; 1-2 minutes when it goes smoothly.
+- Order: the 2 bottom blocks (in holes or on the ground with a mould), then each side column 3 high (build the mould
+  wall, pour lava in the cell above the last obsidian, pour water from above), then the 2 top blocks. Then remove the
+  mould blocks that are inside the frame.
+- You need a water bucket and an empty bucket for lava (one bucket can alternate if you have only one, but it is slow).
+  Scoop lava from the pool for each block; stand on solid ground at the pool edge, never on a block that touches lava on
+  your side.
+- If a portal skill is offered (build_portal), it does the whole cast at a found pool; use it, and finish by hand if it
+  stops partway.
+- Light the inside bottom obsidian with flint and steel. Before stepping in: note the portal's F3 coordinates, eat to
+  full, and carry 32+ blocks (cobblestone) for the Nether.
+
+== 11. THE NETHER ==
+Arrival:
+- Look around before moving. The portal may open over lava or in a wall; build a safe floor first. Note the Nether
+  portal's coordinates (1 Nether block = 8 Overworld blocks).
+- Never place or sleep in a bed in the Nether: it explodes (deadly). Water evaporates here.
+- Biomes: nether wastes (open, ghasts), soul sand valley (slow ground, skeletons, ghasts), crimson forest (hoglins,
+  piglins), warped forest (endermen, safe from hoglins), basalt deltas (very slow, magma cubes: avoid).
+- The lava sea is at Y 31-32. Cross gaps by placing blocks (bridge), never by jumping. Walk along edges crouched.
+- Ghasts: fireball about every 3 s with line of sight (4 damage + a small blast that breaks netherrack). Cobblestone
+  survives the blast: hide behind it. You can hit a fireball back. Break line of sight and keep moving.
+Finding structures:
+- Bastions: big dark blackstone buildings; fortresses: dark red nether-brick bridges and towers (often running north-
+  south or east-west). Get height or look along open areas; travel in straight lines, not circles.
+Gold and pearls (bastion):
+- Wear one gold armour piece (gold boots = 4 gold ingots) or adult piglins attack you. Opening a chest, or mining gold
+  blocks or nether gold ore within 16 blocks of piglins that see it, angers them for about 30 s. Hitting a piglin makes it
+  hostile and it never barters again. Hoglins (40 HP, hit hard and fling you) avoid warped fungus and portals.
+- Gold: bastion gold blocks (9 ingots each; a bridge bastion has ~16 blocks, housing 9-12, treasure ~12), chests,
+  nether gold ore (nuggets). Barter: throw a gold ingot to a calm adult piglin; it gives one random item. In 1.16.1 about
+  1 trade in 21 gives 4-8 pearls: expect roughly 1 pearl per 3-4 ingots, so ~40-50 ingots for 12+ pearls. Barters also
+  give fire resistance potions (very useful), string, obsidian, gravel.
+- Build a small booth (blocks around you with a gap) so piglins can reach the thrown gold but not hit you.
+- Alternative pearls: endermen in warped forests (50% drop chance each). Fight them under a 2-high roof.
+Blaze rods (fortress):
+- Blazes (20 HP, fire charges, fly) spawn at spawners in open fortress rooms. 50% chance per kill for a rod; aim for 7
+  rods (14 powder). Wall yourself in near the spawner with cobblestone, leaving a gap to hit through; fight them one at a
+  time; fire resistance makes this easy. Wither skeletons (fortress, 5 damage + wither) are tall: a 2-high gap stops them.
+
+== 12. EYES AND THE STRONGHOLD ==
+- 1 blaze rod = 2 blaze powder; eye of ender = 1 pearl + 1 powder. The frame has 12 slots and each starts with an eye 1
+  time in 10, so 12 eyes always fill it; thrown eyes shatter 1 time in 5 while locating, so carry 14+.
+- Strongholds in the first ring are 1280-2816 blocks from 0,0. Return to the Overworld (your portal), throw an eye and
+  note its direction (F3 facing). Walk ~200-500 blocks to the side and throw again: where the two lines cross is the
+  stronghold. Or follow the eye, throwing again every few hundred blocks; when it flies down instead of forward you are
+  within ~12 blocks: the stronghold is under you.
+- Dig down with a staircase (never straight down). Strongholds sit around Y 10-50: stone-brick corridors. The portal room
+  (silverfish spawner, lava pool under the frame) is usually 6-10 rooms from where you enter: follow the corridors and
+  look into each room. Watch for silverfish (do not break infested blocks) and the lava under the portal frame.
+- Before going in: full health and food, sleep or click a bed near the stronghold to set spawn there if you have one.
+  Fill the frames, then jump in.
+
+== 13. THE END ==
+- You arrive on an obsidian platform 100 blocks east of the island centre (the exit fountain at 0,0). Bridge or
+  staircase west to the island; never pearl or walk toward the void. Endermen everywhere: do not look at their heads.
+- The dragon has 200 HP. End crystals on the obsidian pillars heal it (within 32 blocks): destroy them first with arrows,
+  or by pillaring up and hitting them from below a safe distance (they explode, 6 power: never punch one point blank).
+- The dragon perches on the fountain more often when fewer crystals remain. Arrows do not hurt it while perched: hit its
+  head with an axe/sword then; avoid its purple breath (6 damage per second) and do not stand in front of it when it takes off.
+- Beds explode in the End (huge damage). A bed set by the perched dragon's head and clicked hits it very hard, but the
+  blast also hits you: only do it from behind an obsidian block. Without that, melee is the safe way.
+- When the dragon dies the exit portal opens: jump in to finish.
+
+== 14. ALWAYS ==
+- Falls: damage is (height - 3) HP; about 23 blocks kills from full health. Landing in water cancels fall damage.
+- Drowning: about 15 s of air, then 2 damage per second. Suffocation: never stand where gravel or sand can fall on you.
+- Fire: being on fire burns until it runs out or you touch water; jump into water if you can.
+- Inventory: 36 slots. Drop junk you will not use (diorite, andesite, granite, extra dirt, cobblestone beyond ~64) so
+  useful drops are still picked up. Keep tools, food, blocks and buckets on the hotbar.
+- Travel: sprint-jumping is the fastest way across land; a boat on water. Keep your notes updated with where you are going.
+- After a death: you respawn at your bed or world spawn; your items lie where you died for 5 minutes. Go back for them only
+  if the way is safe (not into lava or the void).

@@ -504,7 +504,7 @@ milestones:
           - "A block you break beside lava at or below its level lets it flow onto you in 1-3 s: step back, then place cobblestone in the gap."
       - when: {y_below: 15}
         do:
-          - "Y {y}: cave air at Y 10 and below is lava; follow the cave down a staircase and look along the floor."
+          - "Y {y}: cave air at Y 10 and below is lava; follow open caves down and look along their floors rather than tunnelling."
       - when: {day_between: [12000, 23999]}
         skill: find_lava
         do:
@@ -517,13 +517,13 @@ milestones:
           - "Never break a block toward hidden lava at or below its level beside you: it pours through onto you."
       - skill: find_lava
         do:
-          - "find_lava (surface pools are rare; lava lakes also sit under or near surface water lakes). After about 3 minutes: cave lava at Y 10 or below."
+          - "Surface lava pools are common and visible from far (they glow at night): get height (hill, tree, pillar 5-10) and look all around, then find_lava. Ruined portals, ravines and cave openings often show lava too."
           - "F3 block light 8+ with no torch in view: lava a few blocks away, hidden by a rim: pillar n=2 or climb to look over it; never dig toward it at its level."
         alt:
           - "find_lava keeps failing: with F3 block light 8+ or Lava pops heard it is hidden close by: pillar n=2 or climb to look over the rim, then find_lava."
-          - "Else mine_down target_y_min=11 target_y_max=14 and look along cave floors (lava is at Y 10 and below)."
+          - "Else follow an open cave or ravine down and look along its floor (cave lava is at Y 10 and below); avoid long blind tunnels."
     behind:
-      - "No surface lava within 3 minutes: cast at cave lava at Y 10 or below (supervisor route portal.cave_lava)."
+      - "No surface lava after scanning from high ground in a few places: follow a cave or ravine down to lava at Y 10 or below."
     routes:
       - {id: surface_lava, title: "surface lava pool", tactics: [0, 2, 3, 4], default: true, splits: []}
       - {id: cave_lava, title: "cave lava at Y 10 or below", tactics: [0, 1], fallback: portal.cave_lava_y10, deadline: portal.surface_lava, splits: [hand_staircase]}

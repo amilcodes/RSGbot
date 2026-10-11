@@ -276,6 +276,13 @@ class CommanderConfig(BaseModel):
     # `tree` field of checked edit ops; a TREE OPS section is appended to the system prompt. Implies the progression hook.
     # OFF until an A/B adopts it (DECISIONS 2026-10-07 [tree]); off, packet / prefix / schemas are byte-identical.
     objective_tree: bool = False
+    # the route guide (rsg/knowledge/data/route_guide.md): the whole speedrun route as written advice, appended to the system
+    # prompt (cached prefix). The user 2026-10-10: "this should just be written advice for the whole progression of the game
+    # and let the model go from there". OFF unless an arm turns it on.
+    route_guide: bool = False
+    # supervisor deadlines switch the objective tree's route (and lock the old one). False: a deadline is only a TREE line;
+    # the model keeps choosing (live 2026-10-10: the surface-lava deadline locked the cave route, hours of tunnelling)
+    tree_deadlines: bool = True
     # decision granularity: "program" (default, the Commander loop) or "step" (the hybrid per-step policy, rsg/commander/direct.py)
     granularity: Granularity = "program"
     direct: DirectConfig = DirectConfig()
@@ -341,7 +348,7 @@ def _deep_update(base: dict[str, Any], upd: Mapping[str, Any]) -> dict[str, Any]
     return out
 
 
-ON_BY_DEFAULT = frozenset({"marks", "end_on_usage_limit", "escalate_on_phase_start", "escalate_on_failure", "log_calls"})
+ON_BY_DEFAULT = frozenset({"marks", "end_on_usage_limit", "escalate_on_phase_start", "escalate_on_failure", "log_calls", "tree_deadlines"})
 """The top-level ``bool`` knobs that are ON by default: behaviour every policy has, not opt-in features. Every
 other top-level ``bool`` is a flag that is OFF until an A/B adopts it (priority 5; tests/commander/test_config_flags.py)."""
 NOT_FROM_ENV = frozenset({"segment_goal"})  # set by the segment runner per attempt

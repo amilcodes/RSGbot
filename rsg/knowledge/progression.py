@@ -777,3 +777,11 @@ __all__ = [
     "lint_tree_data",
     "read_progression",
 ]
+
+
+ROUTE_GUIDE = Path(__file__).parent / "data" / "route_guide.md"
+
+
+def route_guide_text() -> str:
+    """The ROUTE GUIDE prompt section (``commander.route_guide``): the whole speedrun route as written advice."""
+    return ROUTE_GUIDE.read_text(encoding="utf-8").strip()

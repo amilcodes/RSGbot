@@ -160,6 +160,7 @@ class Direct2Planner(DirectPlanner):
         self.prefix_sha = prefix_hash(self.system)
         self._study_prompt()  # study flags only (docs/STUDY_EARLY_GAME.md)
         self._advisory_prompt()  # advisory control only (docs/ADVISORY_CONTROL.md): the ADVISORY CONTROL prompt section
+        self._route_guide_prompt()  # commander.route_guide only: the whole route as written advice
         self.scan_buffer = ScanBuffer()
         self.episode = Episode(steps=deque(maxlen=max(1, self.d2.keep_steps)))
         self.session: Any = None

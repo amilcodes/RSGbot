@@ -273,6 +273,10 @@ class TreeHook(ProgressionHook):
         from rsg.core.events import DeadlineExpired, FallbackTriggered, PhaseChanged
 
         try:
+            if isinstance(ev, (DeadlineExpired, FallbackTriggered)) and not getattr(self, "deadlines", True):
+                # commander.tree_deadlines off: advice only, the model keeps its route
+                self.line("TREE", f"deadline {ev.deadline_id or ev.fallback_id} passed (advice only: the route is not switched)")
+                return
             if isinstance(ev, DeadlineExpired):
                 r = self.tree.on_fallback(ev.fallback_id, ev.deadline_id)
                 if r is not None:

@@ -51,7 +51,7 @@ ARM_VARIANTS: dict[str, dict[str, Any]] = {
         "control": "advisory", "advisory": {"interlocks": False, "slice_s": 60.0, "danger_leash": False, "motor_safety": "none", "check_turns": False},  # 20 s slices: 24 hand-backs while digging (live 024230)
         # the game-time budget ends an attempt, not a model-call count (live 115245: Fable stopped at 381 of 500 calls, 44 min IGT)
         "direct2": {"calls_per_attempt": 5000},
-        "progression_context": True, "objective_tree": True, "spatial_memory": True,
+        "progression_context": True, "objective_tree": True, "spatial_memory": True, "route_guide": True, "tree_deadlines": False,
         "progress_stop": True, "collect_loop": True, "pending_drops": True, "layered_stuck": True, "incident_capture": True,
     },
 }

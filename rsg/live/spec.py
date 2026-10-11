@@ -594,6 +594,27 @@ register(
     )
 )
 
+register(
+    SegmentSpec(
+        id="KIT_to_pearls",
+        title="From a fresh spawn with the pre-portal kit: find lava, cast and light a portal, enter the Nether, get 12 ender pearls",
+        # the user 2026-10-11: spawn somewhere in the Overworld with the inventory a runner has before the portal (bucket and
+        # the rest) and let the model figure out lava, the portal, the Nether and warped-forest pearls. No frame is built.
+        setup=ScenarioSetup(scenario="spawn.structureless", variant=1, kit="portal_cast", settle_s=6.0, post_commands=("/time set 1000",)),
+        start_phase=PhaseId.PORTAL,
+        declared_kit="scenario",
+        goal=SegmentGoal(
+            objectives=_ms("portal.lava_found", "portal.frame_cast", "portal.lit", "portal.entered_nether", "nether.warped_forest_recorded", "pearls.pearls_12"),
+            rationale="You have the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe, blocks, food, bed). Find lava, bucket-cast and light a nether portal, enter the Nether, find a warped forest and collect 12 ender pearls (endermen drop them; bartering gold with piglins also works).",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
+        igt_budget_s=2400.0,
+        wall_budget_s=4 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Kit portal_cast (bucket, water bucket, dirt, iron pickaxe, flint and steel, cobblestone, bed, chest, food, shield). Spawn variants 1-3, 5-7 are unplayed areas.",
+    )
+)
+
 # Claude in command with tick-freeze think pauses: tour smokes ran at 8-12 wall seconds per IGT second (Opus
 # directive on every alarm / failed skill, ~15-25 s each), so the default 6x + 60 s wall budget would end
 # attempts long before their IGT budget. Tour segments get 12x + 120 s unless they set their own.
