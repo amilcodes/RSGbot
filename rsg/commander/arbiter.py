@@ -85,6 +85,9 @@ class CommanderArbiter(BaseArbiter):
         if not isinstance(want, Ticket):
             if want in ("replanning", "no_program") and self.planner.mode == "commander" and ((self.planner.replan is not None and not self.planner.coded_once) or advisory):
                 return DecisionDraft(status=ArbiterStatus.NO_OPTION, rationale=f"commander: {want}", tier="commander_wait")
+            if getattr(self.planner, "lean", False):
+                # lean pure control: code never acts in the model's place; wait for its next answer
+                return DecisionDraft(status=ArbiterStatus.NO_OPTION, rationale=f"lean: no coded pick ({want}); waiting for the model", tier="lean_wait")
             # bounded to the goal the model was working on (its directive), and reported to it with its result
             # (2026-10-08 [early-fixes] FIX-3: an unbounded exit-gate kit ran 500 s and wore out the only pickaxe)
             d = self.guard.decide_covering(view, directive, options, why=str(want))

@@ -132,12 +132,23 @@ Bucket-casting the frame (no diamond pickaxe needed):
 - You need a water bucket and an empty bucket for lava (one bucket can alternate if you have only one, but it is slow).
   Scoop lava from the pool for each block; stand on solid ground at the pool edge, never on a block that touches lava on
   your side.
-- If a portal skill is offered (build_portal), it does the whole cast at a found pool; use it, and finish by hand if it
-  stops partway.
+- Doing it with your actions, one frame block at a time: stand on solid ground 1-3 blocks from the cell; hotbar the
+  empty bucket, look_at the lava source and use (bucket fills: lava_bucket); look_at the face of the mould block where the
+  lava should go and use (lava placed); hotbar the water bucket, look_at the block face above/beside so the water flows
+  onto the lava, use, check the frame shows obsidian, then use again on the water source to pick it back up. Check F3's
+  targeted block before every use. Expect each block to take a few steps; that is normal and much faster than a broken
+  routine.
 - Light the inside bottom obsidian with flint and steel. Before stepping in: note the portal's F3 coordinates, eat to
   full, and carry 32+ blocks (cobblestone) for the Nether.
 
 == 11. THE NETHER ==
+Moving in the Nether (most Nether deaths are falls and lava, not mobs):
+- Never hold forward blind. Before each move, look at the ground ahead (pitch 30-50 down) and check the next 4-8 blocks:
+  edges, lava, soul sand, gaps. Walk in bursts of 1-2 s (move ticks 20-40), then look again.
+- Basalt deltas and soul sand valleys are full of cliffs and holes; crimson/warped forests and nether wastes are easier.
+  Edges with a drop of more than 3 blocks: sneak along them (keys=forward,sneak never walks off), or place a block first.
+- To cross a gap or lava, build a bridge: look down at the edge block's side face and place cobblestone/netherrack, step,
+  repeat, crouched. To go down, dig a staircase; to go up, pillar (jump and place below you).
 Arrival:
 - Look around before moving. The portal may open over lava or in a wall; build a safe floor first. Note the Nether
   portal's coordinates (1 Nether block = 8 Overworld blocks).
@@ -189,7 +200,30 @@ Blaze rods (fortress):
   blast also hits you: only do it from behind an obsidian block. Without that, melee is the safe way.
 - When the dragon dies the exit portal opens: jump in to finish.
 
-== 14. ALWAYS ==
+== 14. WHAT YOU SHOULD BE CARRYING (suggested targets by stage; get them when cheap, never as a long detour) ==
+- Leaving the start area: 4+ logs or 16 planks worth, 4+ spare sticks, a crafting table, a stone pickaxe (and the
+  cobblestone + sticks for a second), a stone axe, some food once you pass animals.
+- Before going underground or mining a lot: a spare pickaxe or its materials, 4+ sticks, 32+ cobblestone or dirt to
+  block lava and water, a few torches if you have coal.
+- Before the portal: bucket, water bucket (or a second bucket), flint and steel, iron (or stone) pickaxe + a spare,
+  32+ blocks (dirt/cobblestone for moulds), 8+ cooked food, a bed if sheep were easy. Optional: shield, gold boots.
+- Entering the Nether: full health and food, 64+ cobblestone, flint and steel (to relight your portal), pickaxe, axe or
+  sword, food, gold boots (4 gold) if you will meet piglins, a water bucket is useless there.
+- Hunting pearls/rods: 64+ blocks to wall yourself in, food, a weapon, shield; for bartering, gold ingots/blocks.
+- Stronghold and End: 12-14+ eyes, pickaxe, 64+ blocks, food, beds (only from behind obsidian), a bow and arrows if
+  you have them, a bucket of water for falls in the Overworld.
+- Always hold the right tool: select the pickaxe before mining stone or ore (the hand breaks stone very slowly and
+  drops nothing), the axe for wood, food to eat. A tool breaks without warning when its durability runs out.
+
+== 15. WORKING NEXT TO LAVA ==
+- Stand on solid ground with a block between you and the lava where you can. Never walk toward a pool to look at it:
+  stop 2-3 blocks away and look down at it. Check the frame and F3 after every move near it.
+- Before mining a block beside or below lava, decide where the lava will go. If it starts to flow at you, place a
+  block in its path at once, then back away.
+- If you are set on fire or step into lava: act immediately: jump and move back the way you came (lava slows you),
+  or pour the water bucket at your feet; then eat. Do it in one answer, not over several turns.
+
+== 16. ALWAYS ==
 - Falls: damage is (height - 3) HP; about 23 blocks kills from full health. Landing in water cancels fall damage.
 - Drowning: about 15 s of air, then 2 damage per second. Suffocation: never stand where gravel or sand can fall on you.
 - Fire: being on fire burns until it runs out or you touch water; jump into water if you can.

@@ -224,6 +224,8 @@ class PacketContext:
     sound_text: Callable[[Any], str] = lambda view: ""
     # INVENTORY as clean counts + the hotbar map and held slot (flag commander.clean_inventory; Direct v2 turns it on)
     clean_inventory: bool = False
+    # the OFFERED / UNAVAILABLE skill lines in SURROUNDINGS (off in Direct v2 lean mode: there are no skills to offer)
+    skill_menu: bool = True
 
 
 class PacketBuilder:
@@ -521,6 +523,8 @@ class PacketBuilder:
             if s.yaw is None:
                 continue  # no bearing: a spot:tN target could not resolve it (live S1 2026-10-07: two repair rounds)
             lines.append(f"spot {s.sid}: {quote(s.cls, 40)} yaw {_fmt(s.yaw, 0)} pitch {_fmt(s.pitch, 0)} distance {_fmt(s.distance, 0)} conf {s.confidence:.2f}")
+        if not self.ctx.skill_menu:
+            return "\n".join(lines)
         try:
             offered = list(self.ctx.offered())
         except Exception:  # noqa: BLE001

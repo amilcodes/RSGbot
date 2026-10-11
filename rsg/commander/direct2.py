@@ -47,7 +47,7 @@ from .caller import CallResult, ModelCaller
 from .compile import FrameGeometry, PlannedCall, StepPlan, cell_key
 from .config import CommanderConfig
 from .direct import DirectPlanner, Item, step_config
-from .direct2_actions import CROSSHAIR, DIRECT2_SYSTEM, SUMMARY_REQUEST, V2_ACTIONS, Direct2Answer, direct2_wire_schema, parse_direct2, skills_line
+from .direct2_actions import CROSSHAIR, DIRECT2_LEAN_SYSTEM, DIRECT2_SYSTEM, LEAN_ACTIONS, SUMMARY_REQUEST, V2_ACTIONS, Direct2Answer, direct2_wire_schema, parse_direct2, skills_line
 from .direct2_skill import BLOCK_SKILL, SCAN_SKILL, ScanBuffer, ScanView
 from .dsl import OPS, Step
 from .memory import clip, quote
@@ -151,12 +151,14 @@ class Direct2Planner(DirectPlanner):
         super().__init__(cfg, deps, caller)
         self.d2 = cfg.direct2
         self.sound: SoundRing | None = SoundRing() if cfg.sound_block else None
-        ctx = dataclasses.replace(self.builder.ctx, role="direct2 (one conversation per attempt)", clean_inventory=bool(cfg.clean_inventory))
+        self.lean = bool(self.d2.lean)  # lean pure control: basic actions only, no skill lists, no coded picks (the arbiter waits)
+        ctx = dataclasses.replace(self.builder.ctx, role="direct2 (one conversation per attempt)", clean_inventory=bool(cfg.clean_inventory), skill_menu=not self.lean)
         if self.sound is not None:
             ctx = dataclasses.replace(ctx, sound_text=self.sound.text)
         self.builder = PacketBuilder(ctx, image_width=self.d2.image_width, max_frame_age_s=cfg.frame_max_age_s, marks=cfg.marks)
-        self.schema = direct2_wire_schema(tree=self.tree is not None)
-        self.system = DIRECT2_SYSTEM if self.tree is None else with_tree_ops(DIRECT2_SYSTEM)
+        self.schema = direct2_wire_schema(tree=self.tree is not None, actions=LEAN_ACTIONS if self.lean else None)
+        base = DIRECT2_LEAN_SYSTEM if self.lean else DIRECT2_SYSTEM
+        self.system = base if self.tree is None else with_tree_ops(base)
         self.prefix_sha = prefix_hash(self.system)
         self._study_prompt()  # study flags only (docs/STUDY_EARLY_GAME.md)
         self._advisory_prompt()  # advisory control only (docs/ADVISORY_CONTROL.md): the ADVISORY CONTROL prompt section
@@ -323,6 +325,10 @@ class Direct2Planner(DirectPlanner):
     def _to_v1(self, why: str) -> None:
         if self.v1:
             return
+        if self.lean:
+            # lean pure control has no skill planner to fall back to: keep Direct v2 and open a new session next step
+            self.line("FALLBACK", f"lean: staying on Direct v2 (no v1 skill planner): {why}"[:400])
+            return
         self.v1 = True
         from .direct_actions import DIRECT_SYSTEM, direct_wire_schema
 
@@ -485,7 +491,7 @@ class Direct2Planner(DirectPlanner):
         assert tr is not None and tr.ok
         text = json.dumps(tr.structured) if tr.structured is not None else (tr.text or "")
         res.text = text
-        ans = parse_direct2(tr.structured if tr.structured is not None else text, max_actions=self.d2.max_actions, notes_chars=self.d2.notes_chars, summary_chars=self.d2.summary_chars, tree=self.tree is not None, gather_budget_s=self._gather_budget_s())
+        ans = parse_direct2(tr.structured if tr.structured is not None else text, max_actions=self.d2.max_actions, notes_chars=self.d2.notes_chars, summary_chars=self.d2.summary_chars, tree=self.tree is not None, gather_budget_s=self._gather_budget_s(), actions=LEAN_ACTIONS if self.lean else None)
         for w in ans.warnings:
             self.line("COERCED", w)
         if not ans.ok:
@@ -524,7 +530,8 @@ class Direct2Planner(DirectPlanner):
 
     def _delta(self, packet: ObservationPacket, view: Any, full: bool) -> tuple[str, str]:
         """(text, sound): the packet blocks this session has not seen (all of them when ``full``)."""
-        blocks = [ContextBlock(name="PHASE_CARD", text=self._phase_card(view.phase, view)), *packet.blocks]
+        # lean: no phase card (its procedures name skill routines; the route guide in the prompt carries the know-how)
+        blocks = ([] if self.lean else [ContextBlock(name="PHASE_CARD", text=self._phase_card(view.phase, view))]) + [*packet.blocks]
         sound = ""
         out: list[str] = []
         same: list[str] = []

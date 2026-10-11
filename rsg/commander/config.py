@@ -144,6 +144,10 @@ class Direct2Config(BaseModel):
     calls_per_attempt: int = Field(500, ge=10, le=5000)  # model turns per attempt (summary and repair turns included)
     sound: bool = True  # the SOUND block (commander.sound_block)
     clean_inventory: bool = True  # INVENTORY as clean counts + hotbar map (commander.clean_inventory)
+    # lean pure control (the user 2026-10-11): the action menu is the basic actions only (LEAN_ACTIONS: look, move, mine, use,
+    # hotbar, inventory clicks, scan, ...), no skill routines, no phase card or skill lists in the packet, and no coded pick
+    # in the model's place when a call fails (it waits). The know-how comes from the route guide.
+    lean: bool = False
 
 
 class AdvisoryConfig(BaseModel):

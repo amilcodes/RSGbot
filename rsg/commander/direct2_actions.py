@@ -102,7 +102,7 @@ def parse_v2_action(do: str, args: Any, why: str = "", *, gather_budget_s: float
     return parse_action(do, args, why)
 
 
-def parse_direct2(text: str | dict[str, Any], *, max_actions: int = 4, notes_chars: int = 600, summary_chars: int = 1500, tree: bool = False, gather_budget_s: float | None = 20.0) -> Direct2Answer:
+def parse_direct2(text: str | dict[str, Any], *, max_actions: int = 4, notes_chars: int = 600, summary_chars: int = 1500, tree: bool = False, gather_budget_s: float | None = 20.0, actions: tuple[str, ...] | None = None) -> Direct2Answer:
     """Validate a v2 answer (all errors collected; only over-long text is cut, with a warning)."""
     ans = Direct2Answer()
     try:
@@ -144,7 +144,7 @@ def parse_direct2(text: str | dict[str, Any], *, max_actions: int = 4, notes_cha
             ans.errors.append(f"actions[{i}]: must be an object")
             continue
         do = a.get("do")
-        if do not in ACTION_NAMES_V2:
+        if do not in (actions or ACTION_NAMES_V2):
             ans.errors.append(f"actions[{i}].do: unknown action {do!r}")
             continue
         try:
@@ -154,14 +154,14 @@ def parse_direct2(text: str | dict[str, Any], *, max_actions: int = 4, notes_cha
     return ans
 
 
-def direct2_wire_schema(tree: bool = False) -> dict[str, Any]:
+def direct2_wire_schema(tree: bool = False, actions: tuple[str, ...] | None = None) -> dict[str, Any]:
     """Provider-safe JSON schema of one v2 answer (bounds in descriptions; code validates)."""
     action = {
         "type": "object",
         "additionalProperties": False,
         "required": ["do", "args", "why"],
         "properties": {
-            "do": {"type": "string", "enum": list(ACTION_NAMES_V2)},
+            "do": {"type": "string", "enum": list(actions or ACTION_NAMES_V2)},
             "args": {"type": "string", "description": "key=value clauses, e.g. 'target=cell:e2 expect=#logs' or 'keys=forward ticks=10'"},
             "why": {"type": "string", "description": "<= 100 chars"},
         },
@@ -250,6 +250,98 @@ def direct2_reference() -> str:
 DIRECT2_RULES = DIRECT_RULES.replace("(the DIRECT block lists what your last actions changed)", "(the EFFECTS line lists what your last actions changed)")
 DIRECT2_SYSTEM = "\n".join([DIRECT2_RULES, DIRECT2_SESSION, DIRECT2_CONTRACT, direct2_reference(), "", DIRECT2_EXAMPLES, ROUTE])
 
+# --- lean pure control (Direct2Config.lean, the user 2026-10-11) -------------------------------------------------
+# The live tally of 8 no-safety attempts: the basic actions the model drives itself succeed 88-100% for seconds of game time;
+# the coded routines (build_portal 0/20, find_lava 0/27, mine_down 7/33, tunnel 33/69, walk_bearing 13/27) ate ~14 min of
+# game time per attempt. Lean mode offers only these; the route guide carries the know-how.
+LEAN_ACTIONS: tuple[str, ...] = ("look", "look_at", "move", "attack", "mine_target", "mine_at", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "scan", "reread")
+
+LEAN_CONTRACT = """\
+Output: one JSON object matching the schema, through the structured-output channel only: observation, reasoning, plan, 1-4 actions, notes, summary.
+- You control the player directly with basic actions; there are no automatic routines. Nothing refuses or interrupts an action: you are the only judge of what is safe. Look before you move.
+- reasoning is the only part of your thinking that stays in the conversation: say why, and what the next frame should show if the actions work. Judge the next step against it.
+- Targets: px:U/V, cell:e2 and mark:C always mean that point of image 0 AS SENT; code turns them into absolute angles when you answer, so they stay right after earlier looks in the same answer, but they never follow a move. target=crosshair means wherever the crosshair points when the action runs: use it for a block action that comes after a move or a look in the same answer.
+- Bearings are F3 yaws: 0 south (+Z), 90 west (-X), 180 north (-Z), -90 east (+X); turning right raises the yaw. look_at a cell, pixel or bearing to face it. Pitch: positive looks down.
+- Walking: move holds keys for N ticks (about 4 blocks per second walking, 5.5 sprinting with keys=forward,sprint; jump+forward climbs one block; sneak never walks off an edge). Look at the ground ahead first and walk in short bursts near edges, water and lava; check the next frame before going on.
+- Mining: mine_at a cell or pixel (it breaks soft blocks in front first), or aim with look / look_at and mine_target / attack. Hold the right tool: select its hotbar slot first (a pickaxe for stone and ores; the hand breaks stone very slowly and drops nothing).
+- Placing and using: select the item with hotbar, aim at the face to place against, use ticks=1. Buckets, flint and steel, beds, food and doors all work through use (eating: use ticks=35 with food held).
+- Crafting and smelting: inventory action=open (or aim at a crafting table / furnace and use), then click_slot. Player inventory screen: result 0, 2x2 grid 1-4, main 9-35, hotbar 36-44. Crafting table: result 0, grid 1-9 (row by row), main 10-36, hotbar 37-45. Furnace: input 0, fuel 1, output 2, main 3-29, hotbar 30-38. Left click picks up / puts down a stack, right click one item; shift=true moves a stack straight to the other part. Close the screen when done.
+- scan costs no game time: it shows 4 or 8 directions at once as thumbnails on the next turn. Use it to look around before choosing where to go.
+- reread fields=inventory re-reads your inventory (when counts are unknown).
+- Hints in TREE / NEXT / ADVISORIES may name routines (find_lava, build_portal, mine_down, goto, craft ...) that you do not have: read them as advice and do the same thing with your basic actions.
+- notes: optional pinned facts that must survive a chapter change (coordinates, the plan of record). null keeps them.
+- If two steps in a row changed nothing (EFFECTS), change the approach. REFLECT on a step asks you to review the last steps against the goal before acting.
+"""
+
+LEAN_EXAMPLES = """\
+EXAMPLES (each is one whole answer; notes and summary null unless needed)
+
+1) A log under the crosshair, 2.5 blocks away, axe in slot 2:
+{"observation": "Oak log under the crosshair at reach.", "reasoning": "Axe first, then mine this log and the one above; EFFECTS should show oak_log +2.", "plan": "4 logs, then planks and a table.", "actions": [
+  {"do": "hotbar", "args": "slot=2", "why": "axe"},
+  {"do": "mine_at", "args": "target=crosshair expect=#logs", "why": "this log"},
+  {"do": "look", "args": "dpitch=-30", "why": "next log up"},
+  {"do": "mine_at", "args": "target=crosshair expect=#logs", "why": "next log"}], "notes": null, "summary": null}
+
+2) Nothing useful in view:
+{"observation": "Open plain, no trees in this frame.", "reasoning": "A scan shows every side at no game time; pick a direction from the thumbnails next step.", "plan": "Find trees.", "actions": [
+  {"do": "scan", "args": "views=8 pitch=10", "why": "look around"}], "notes": null, "summary": null}
+
+3) A tree about 12 blocks away at bearing 40, flat grass between:
+{"observation": "Birch about 12 blocks ahead-right, flat ground.", "reasoning": "Face it and walk 2.5 s; the next frame should show the trunk close.", "plan": "Logs.", "actions": [
+  {"do": "look_at", "args": "target=bearing:40", "why": "face the tree"},
+  {"do": "move", "args": "keys=forward,sprint ticks=40", "why": "walk to it"}], "notes": null, "summary": null}
+
+4) 3 oak_log, no table (inventory closed):
+{"observation": "oak_log 3 in hotbar slot 1 (screen slot 36).", "reasoning": "Planks in the 2x2 grid: one log in slot 1, take 4 planks from slot 0 twice; next frame shows the screen.", "plan": "Planks, table, sticks, wooden pickaxe.", "actions": [
+  {"do": "inventory", "args": "action=open", "why": "crafting grid"},
+  {"do": "click_slot", "args": "slot=36 button=left", "why": "pick up the logs"},
+  {"do": "click_slot", "args": "slot=1 button=right", "why": "one log into the grid"},
+  {"do": "click_slot", "args": "slot=36 button=left", "why": "put the rest back"}], "notes": null, "summary": null}
+"""
+
+
+def _lean_summary(text: str) -> str:
+    """An action summary without the refusals safety none no longer applies (they are only warnings now)."""
+    import re
+
+    text = re.sub(r"\s*\(code refuses [^)]*\)", "", text)
+    text = re.sub(r";\s*code refuses [^)]*(?=\))", "", text)
+    return text.replace("; never underfoot or overhead", "")
+
+
+def lean_reference() -> str:
+    """The ACTIONS section of the lean prompt: only the LEAN_ACTIONS."""
+    from .direct_actions import PRIMS
+    from .dsl import OPS
+
+    lines = ["ACTIONS (args; ticks are game ticks, 20 = 1 s):"]
+    specs = {**PRIMS, **V2_ACTIONS}
+    for name in LEAN_ACTIONS:
+        p = specs.get(name)
+        if p is not None:
+            args = []
+            for k, a in p.args.items():
+                t = a.kind if not a.choices else "|".join(a.choices)
+                req = "" if a.required else f"={a.default}" if a.default is not None else "?"
+                args.append(f"{k}:{t}{req}")
+            lines.append(f"- {p.name}({', '.join(args)}) {_lean_summary(p.summary)}")
+        elif name in OPS:
+            o = OPS[name]
+            args = [f"{k}:{a.kind if not a.choices else '|'.join(a.choices)}" for k, a in o.args.items()]
+            lines.append(f"- {o.name}({', '.join(args)}) {o.summary}")
+    lines.append("Targets: px:U/V (pixel of image 0), cell:e2, mark:C (points of image 0 as sent), crosshair; look_at also bearing:YAW.")
+    lines.append("Items: minecraft ids with or without the minecraft: prefix, or groups #logs, #planks, #pickaxes, #axes, #beds, #boats, #food.")
+    return "\n".join(lines)
+
+
+_CODE_SAFETY = "- Code owns safety: it refuses moves into visible lava or off a known drop, releases keys when you take damage, and gates, invariants and reflexes run without you. You cannot change them."
+LEAN_RULES = DIRECT2_RULES.replace(_CODE_SAFETY, (
+    "- Nothing protects you but your own judgement: no code refuses a move into lava, off a ledge or into the void, nothing"
+    " releases your keys when you take damage, and no routine acts for you. A held move keeps going until its ticks run out."))
+assert LEAN_RULES != DIRECT2_RULES, "the code-safety line moved: update _CODE_SAFETY"
+DIRECT2_LEAN_SYSTEM = "\n".join([LEAN_RULES, DIRECT2_SESSION, LEAN_CONTRACT, lean_reference(), "", LEAN_EXAMPLES])
+
 SUMMARY_REQUEST = (
     "SUMMARY REQUEST: this chapter of the conversation ends after this step. Besides acting, fill `summary` (<= {n} chars) for "
     "your successor session: the sub-goal, what you tried and how it went, places with F3 coordinates, what to do next, what to avoid."
@@ -274,7 +366,9 @@ def lint_direct2_prefix() -> list[str]:
 __all__ = [
     "ACTION_NAMES_V2",
     "CROSSHAIR",
+    "DIRECT2_LEAN_SYSTEM",
     "DIRECT2_SYSTEM",
+    "LEAN_ACTIONS",
     "SUMMARY_REQUEST",
     "TARGET_KINDS",
     "V2_ACTIONS",
