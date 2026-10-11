@@ -1,0 +1,76 @@
+# Objective tree (IGT 17:26, decision 95)
+
+active: run > portal > water_bucket > water_bucket.g.gather_oak_log
+
+- **run** (AND) You have the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe: active
+  - **overworld_kit** (AND) Overworld and kit: done; supervisor phase portal
+    - **logs** (LEAF) 3+ logs: done; implied by crafting_table @17:26
+    - **crafting_table** (LEAF) crafting table placed or held: done; implied by wooden_pickaxe @17:26
+    - **wooden_pickaxe** (LEAF) wooden pickaxe: done; implied by cobblestone_3 @17:26
+    - **cobblestone_3** (OR) first 3 cobblestone: done; inv cobblestone 64>=3 @17:26 #95; route dig_here by code (default route)
+      - **cobblestone_3.dig_here** (LEAF) dig down where you stand: done; milestone cobblestone_3 done
+      - **cobblestone_3.exposed_stone** (LEAF) mine exposed stone in view: pending
+    - **stone_pickaxe** (LEAF) stone pickaxe: done; ledger ow.stone_pickaxe @17:26 #95
+    - **cobblestone_16** (LEAF) cobblestone for furnace, axe and spare: done; inv cobblestone 64>=14 @17:26 #95
+    - **stone_axe** (LEAF) stone axe: pending
+    - **iron_ore** (OR) 8 iron (ore or ingots): done; inv iron_ore 8>=8 @17:26 #95; route cave_walls by code (default route)
+      - **iron_ore.cave_walls** (LEAF) cave and ravine walls below Y 63: done; milestone iron_ore done
+      - **iron_ore.strip_mine** (LEAF) staircase to Y 40-50 and strip-mine: pending
+    - **furnace** (LEAF) furnace placed: done; implied by iron_ingots @17:26
+    - **iron_ingots** (LEAF) 8 iron ingots: done; inv iron_ingot 8>=8 @17:26 #95
+    - **bucket** (LEAF) bucket: done; inv lava_bucket 2>=1 @17:26 #95
+    - **flint** (LEAF) flint: done; inv flint_and_steel 1>=1 @17:26 #95
+    - **flint_and_steel** (LEAF) flint and steel: done; inv flint_and_steel 1>=1 @17:26 #95
+    - **iron_pickaxe** (LEAF) iron pickaxe: done; ledger ow.iron_pickaxe @17:26 #95
+    - **shield** (LEAF) shield: done; inv shield 1>=1 @17:26 #95
+    - **boat** (LEAF) boat: pending
+    - **food** (LEAF) food for an hour: done; inv food 333>=245 @17:26 #95
+    - **bed** (LEAF) bed: done; inv beds 1>=1 @17:26 #95
+    - **cobblestone_64** (LEAF) 64 cobblestone: done; inv cobblestone 64>=64 @17:26 #95
+  - **portal** (AND) Portal: active
+    - **water_bucket** (AND) water bucket: active; reopened: death; late
+      - note: "Died in the cave lava pit after goto walked off the ledge. Kit lost. Restart the kit from spawn."
+      - **water_bucket.g.gather_oak_log** (LEAF) gather 1 oak_log (chop oak_log, ~1 sources): active
+      - **water_bucket.g.craft_oak_planks** (LEAF) craft 4 oak_planks x1 from 1 oak_log [2x2 grid]: pending
+      - **water_bucket.g.craft_stick** (LEAF) craft 4 stick x1 from 2 oak_planks [2x2 grid]: pending
+      - **water_bucket.g.craft_stone_pickaxe** (LEAF) craft 1 stone_pickaxe x1 from 3 cobblestone, 2 stick [crafti: pending
+      - **water_bucket.g.gather_iron_ore** (LEAF) gather 3 iron_ore (mine iron_ore with stone_pickaxe, ~3 sour: pending
+      - **water_bucket.g.gather_coal** (LEAF) gather 1 coal (mine coal_ore with stone_pickaxe, ~1 sources): pending
+      - **water_bucket.g.smelt_iron_ingot** (LEAF) smelt 3 iron_ingot x3 from 1 coal, 3 iron_ore, 2 oak_planks : pending
+      - **water_bucket.g.craft_bucket** (LEAF) craft 1 bucket x1 from 3 iron_ingot [crafting table]: pending
+      - **water_bucket.g.gather_water_bucket** (LEAF) gather 1 water_bucket (fill water, ~1 sources): pending
+    - **lava_found** (OR) lava pool found: done; landmark lava (-1043 10 -16) @7:33 #81; route surface_lava by code (stuck: descend_stopped x2)
+      - **lava_found.surface_lava** (LEAF) surface lava pool: done; milestone lava_found done; 9 ok / 5 failed (no_lava x3, place_unverified x1, descend_stopped x1)
+      - **lava_found.cave_lava** (LEAF) cave lava at Y 10 or below: pending; code switched to surface_lava (stuck descend_stopped x2); 11 ok / 4 failed (descend_stopped x2, no_lava x1, target_mismatch x1)
+    - **portal_frame** (LEAF) obsidian frame cast: pending; 9 ok / 2 failed (timeout x1, death:lava x1)
+      - note: "build_portal 480s zero progress at the cave pool; the iron pickaxe broke. Plan a hand cast with buckets and a dirt"
+      - note: "build_portal and prepare_pool time out in the cramped tunnel (no pickaxe). Hand cast with buckets instead."
+    - **portal_lit** (LEAF) portal lit: pending
+    - **respawn_set** (LEAF) respawn set at the portal: pending
+    - **enter_nether** (LEAF) in the Nether: pending
+  - **nether_search** (AND) Nether search: pending
+    - **nether_secured** (LEAF) arrival secured: pending
+    - **gold_boots** (LEAF) gold boots on: pending
+    - **structure_bearing** (OR) bearing to a bastion or fortress: pending; route bastion_first by code (default route)
+      - **structure_bearing.bastion_first** (LEAF) bastion first (pearls are the long pole): pending
+      - **structure_bearing.fortress_first** (LEAF) fortress first: pending
+  - **pearls** (AND) Pearls: pending
+    - **pearls_12** (OR) 12 ender pearls: pending; route barter by code (default route)
+      - **pearls_12.barter** (LEAF) barter gold at a bastion booth: pending
+      - **pearls_12.warped_forest** (LEAF) endermen in a warped forest: pending
+      - **pearls_12.overworld_endermen** (LEAF) endermen in the Overworld at night: pending
+  - **fortress** (AND) Fortress: pending
+    - **blaze_rods_7** (LEAF) 7 blaze rods: pending
+  - **exit_locate** (AND) Exit and location: pending
+    - **eyes_12** (LEAF) 12+ eyes of ender: pending
+    - **back_overworld** (LEAF) back in the Overworld: pending
+    - **stronghold_estimate** (LEAF) stronghold located: pending
+  - **stronghold** (AND) Stronghold: pending
+    - **portal_room** (LEAF) portal room found: pending
+    - **in_the_end** (LEAF) in the End: pending
+  - **end_arrival** (AND) End arrival: pending
+    - **on_island** (LEAF) on the island inside the pillars: pending
+  - **dragon** (AND) Dragon: pending
+    - **dragon_killed** (LEAF) dragon killed: pending
+
+stats: ops_accepted 8, ops_rejected 2, stuck 5, code_steers 2, status_changes 83, longest_same_reason_streak 1, deaths 1, deadline_switches 0
