@@ -1,0 +1,524 @@
+{
+ "attempt_id": "20261011-201351-direct2-i1",
+ "segment": "KIT_to_pearls",
+ "started": "2026-10-11T20:13:51",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 48,
+    "outcomes": {
+     "ok": 48
+    },
+    "latency_s": 436.9,
+    "tokens_in": 3439019,
+    "tokens_out": 39514
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/KIT_to_pearls/20261011-201351-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/KIT_to_pearls/20261011-201351-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "spawn.structureless",
+  "variant": 0,
+  "run_id": "sc-20261011-201356-spawn.structureless-v0"
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": ">= 12 of minecraft:ender_pearl",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 3977981,
+   "predicates": [
+    {
+     "predicate": ">= 12 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 3977981,
+   "predicates": [
+    {
+     "predicate": ">= 12 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  }
+ },
+ "igt_s": 79.75,
+ "igt_budget_s": 2400.0,
+ "rta_s": 596.02,
+ "pauses": {
+  "count": 147,
+  "paused_s": 494.34,
+  "by_reason": {
+   "think_arbiter": 445.83,
+   "aim_check": 47.11
+  }
+ },
+ "agent_igt_estimate_s": 96.5,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "portal",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.bed",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.food_hour",
+   "ow.iron_pickaxe",
+   "ow.shield",
+   "ow.stone_pickaxe"
+  ]
+ },
+ "executive_steps": 53,
+ "decisions": 53,
+ "skills": {
+  "direct.prims": 51,
+  "direct.scan": 1
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 47,
+  "direct.scan:succeeded:core.ok": 1,
+  "direct.prims:failed:direct.target_mismatch": 1,
+  "direct.prims:failed:core.exception": 1,
+  "direct.prims:cancelled:core.cancelled": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 3052,
+  "violations": [],
+  "declared": [
+   "inventory: 14 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 323692.827,
+  "igt_ticks": 3977981,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -70.30000001192093,
+   69.0,
+   -15.397863292005045
+  ],
+  "yaw": -5.99993896484375,
+  "pitch": 17.70000457763672,
+  "health": 20.0,
+  "food": 20,
+  "screen": null,
+  "inventory": {
+   "minecraft:lava_bucket": 1,
+   "minecraft:water_bucket": 1,
+   "minecraft:dirt": 28,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:flint_and_steel": 1,
+   "minecraft:cobblestone": 64,
+   "minecraft:white_bed": 1,
+   "minecraft:chest": 1,
+   "minecraft:cooked_beef": 16,
+   "minecraft:stick": 8,
+   "minecraft:oak_planks": 8,
+   "minecraft:crafting_table": 1,
+   "minecraft:stone_pickaxe": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": 0,
+  "error": null
+ },
+ "oracle_samples": 547,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/KIT_to_pearls/20261011-201351-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 149,
+  "frozen_s": 494.54,
+  "oracle_calls": 298
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "77c4a5bac0d18d4d"
+ },
+ "commander": {
+  "programs": 48,
+  "steps": 51,
+  "verified": 0,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 45,
+   "action_failed": 2
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 52,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 48,
+    "outcomes": {
+     "ok": 48
+    },
+    "tokens_in": 188,
+    "cache_read": 3220456,
+    "cache_write": 218375,
+    "tokens_out": 39514,
+    "usd_billed": 0.0,
+    "usd_shadow": 3.1821,
+    "shadow_estimated": true,
+    "latency_p50_s": 7.48,
+    "latency_p90_s": 15.3
+   }
+  },
+  "calls_by_role": {
+   "direct2": 48
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 3.1821,
+  "think_wall_s": 445.8,
+  "budget_usd": 60.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 48,
+  "prefix_sha": "b3c20599d4a9599e",
+  "mode": "commander",
+  "landmarks": 6,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 6,
+     "trail": 35
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 3052,
+    "refused": 0,
+    "samples": 35,
+    "sightings": 6928,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/KIT_to_pearls/20261011-201351-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.571
+  },
+  "progression": {
+   "achieved": [
+    "bed",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "flint",
+    "flint_and_steel",
+    "food",
+    "furnace",
+    "iron_ingots",
+    "iron_ore",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "shield",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 4,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "portal",
+     "portal_frame"
+    ],
+    "done_milestones": [
+     "bed",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "flint",
+     "flint_and_steel",
+     "food",
+     "furnace",
+     "iron_ingots",
+     "iron_ore",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "shield",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 0,
+    "ops_rejected": 0,
+    "stuck": 0,
+    "code_steers": 0,
+    "status_changes": 28,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 53,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 2,
+   "refreshed": 12,
+   "yields": 0,
+   "by_source": {
+    "alarm": 1,
+    "stuck:L1": 1
+   },
+   "by_severity": {
+    "warn": 2
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.lava_in_view",
+     "severity": "high",
+     "what": "alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.1 blocks (margin 2)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "look_at the reported spot to check it",
+      "move away from it",
+      "continue: a pixel sighting can be a red flower"
+     ],
+     "evidence": "",
+     "igt_s": 8.0,
+     "count": 13,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=wait_ticks ticks=6; look_at target=bearing:-6: nothing changed (position, facing, F3 target, inventory) for 12.7s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 254, targeting True",
+     "igt_s": 93.0,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 48,
+   "opus_reasons": {},
+   "actions": {
+    "look": 20,
+    "hotbar": 9,
+    "use": 17,
+    "look_at": 20,
+    "scan": 1,
+    "move": 11,
+    "mine_target": 4,
+    "wait_ticks": 7
+   },
+   "results": {
+    "OK": 48,
+    "FAILED": 2
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 47,
+     "FAILED": 2
+    },
+    "skill": {},
+    "v2": {
+     "OK": 1
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 9,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 473,
+   "notes": "Portal plan: frame in the x=-83 plane. Bottom obsidian at -83 68 -13 and -12 are DONE. Columns at z -14 and z -11 for y69-71; top at z -13/-12, y72. Mould for the -83 69 -14 cell is DONE (dirt at -83 69 -13, -84/-82 69 -14, -83 69 -15). To pour into a cell, stand right next to the mould and look down steeply. MOVES OVERRUN (7 ticks gave ~7.8 blocks): use 2-4 tick bursts. Pool: ~2 lava left near -7",
+   "last_actions": [
+    "#43 move keys=back ticks=6 -> OK | moved 3.2b (dy +0.0) to -80.2 69.0 -15.4; target stone -> obsidian; inventory bucket -1, lava_bucket +1; 1.6s IGT",
+    "#44 look_at target=bearing:90; move keys=forward ticks=7 -> OK | moved 3.7b (dy -2.0) to -88.0 67.0 -15.4; facing -90/68 -> 90/68; target stone -> grass_block; 2.2s IGT",
+    "#45 look_at target=bearing:-90; look dyaw=0 dpitch=-50; move keys=forward,jump ticks=3 -> OK | did not move; facing 90/68 -> -90/18; target sand -> grass_block; 1.2s IGT",
+    "#46 wait_ticks ticks=5; move keys=forward,jump ticks=5 -> OK | moved 1.2b (dy +0.1) to -88.5 67.2 -15.4; 3.0s IGT",
+    "#47 move keys=forward,jump ticks=6 -> OK | moved 3.6b (dy +1.0) to -84.3 68.0 -15.4; target grass_block -> stone; 5.8s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 3.182,
+    "igt_s": 89.8,
+    "think_wall_s": 445.8,
+    "think_wall_s_per_decision": 9.29,
+    "usd_per_igt_min": 2.126,
+    "decisions_per_igt_min": 32.1,
+    "think_wall_s_per_igt_min": 297.9
+   }
+  },
+  "direct2": {
+   "turns": 48,
+   "step_turns": 48,
+   "summary_turns": 1,
+   "repair_turns": 0,
+   "seed_turns": 1,
+   "chapters": 2,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 137255,
+   "tokens": {
+    "input": 188,
+    "cache_read": 3220456,
+    "cache_write": 218375,
+    "output": 39514
+   },
+   "images": 83,
+   "reflects": {
+    "start": 1,
+    "stuck": 3,
+    "periodic review": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 1
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 7.53,
+   "latency_p90_s": 15.3,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 67093,
+    "cache_write": 4549,
+    "output": 823
+   },
+   "chapter_summaries": [
+    "Sub-goal: bucket-cast a nether portal next to spawn. Kit: bucket, water bucket, flint and steel, iron pickaxe, stone pickaxe, 64 cobble, 32 dirt, 16 cooked beef, a bed, a shield, planks, sticks. Site: frame in the x=-83 plane on a stone floor (floor blocks at y68, feet y69). Bottom obsidian at -83 6"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 32.1,
+   "think_wall_s_per_igt_min": 297.9
+  },
+  "arbiter_tiers": {
+   "commander": 52
+  }
+ }
+}
