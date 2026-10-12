@@ -26,6 +26,7 @@ async def test_turn_content_and_events(tmp_path):
                          {"type": "turn.completed", "usage": {"input_tokens": 100, "cached_input_tokens": 60, "output_tokens": 7}}), 0, 1.0)
     assert r.ok and r.structured == {"actions": []} and r.usage.input_tokens == 40 and r.usage.cache_read_tokens == 60 and s.thread_id == "th1"
     assert s._args([])[2:4] == ["resume", "th1"]  # later turns resume the same thread
+    assert s.alive  # Direct v2 keeps an alive session for the next step
     bad = s._parse(_events({"type": "turn.failed", "error": {"message": "The 'x' model is not supported"}}), 1, 1.0)
     assert not bad.ok and bad.error == "api" and "not supported" in bad.detail
 

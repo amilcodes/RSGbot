@@ -139,6 +139,11 @@ class CodexSession:
             return TurnResult(ok=False, error="invalid", text=text, detail="the answer is not JSON", **base)
         return TurnResult(ok=True, structured=structured if isinstance(structured, dict) else None, text=text, **base)
 
+    @property
+    def alive(self) -> bool:
+        """Direct v2 reuses a session while this holds (one Codex thread per chapter)."""
+        return not self.closed
+
     async def close(self) -> None:
         self.closed = True
 
