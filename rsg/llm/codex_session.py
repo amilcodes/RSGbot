@@ -51,6 +51,7 @@ class CodexSession:
         self.connect_s = 0.0
         self.stderr: list[str] = []
         self.closed = False
+        self._cum = (0, 0, 0)  # Codex reports usage as the thread's running totals: (input, cached, output) so far
 
     def _args(self, images: list[Path]) -> list[str]:
         p = self.provider
@@ -121,9 +122,14 @@ class CodexSession:
             elif t == "item.completed" and item.get("type") == "agent_message":
                 text = item.get("text")
             elif t == "turn.completed":
+                # running totals for the whole thread (live 2026-10-11: 31k, 65k, 102k ... inside one thread, steps of the
+                # context size): this turn = the difference, so Direct v2 sees the real context and does not restart early
                 u = e.get("usage") or {}
-                cached = int(u.get("cached_input_tokens") or 0)
-                usage = TokenUsage(input_tokens=max(0, int(u.get("input_tokens") or 0) - cached), output_tokens=int(u.get("output_tokens") or 0), cache_read_tokens=cached)
+                cum = (int(u.get("input_tokens") or 0), int(u.get("cached_input_tokens") or 0), int(u.get("output_tokens") or 0))
+                prev = self._cum if all(c >= p for c, p in zip(cum, self._cum)) else (0, 0, 0)
+                self._cum = cum
+                inp, cached, out = (c - p for c, p in zip(cum, prev))
+                usage = TokenUsage(input_tokens=max(0, inp - cached), output_tokens=out, cache_read_tokens=cached)
             elif t in ("turn.failed", "error"):
                 err = e.get("error") if isinstance(e.get("error"), dict) else {}
                 failure = str(err.get("message") or e.get("message") or t)

@@ -176,7 +176,7 @@ def direct2_wire_schema(tree: bool = False, actions: tuple[str, ...] | None = No
             "plan": {"type": "string", "description": "<= 200 chars: the current sub-goal and the next few steps"},
             "actions": {"type": "array", "items": action, "description": "1..4 actions, run in order"},
             "notes": {"type": ["string", "null"], "description": "pinned facts to keep across sessions (replaces the old notes), or null to keep them"},
-            "summary": {"type": ["string", "null"], "description": "only when a SUMMARY REQUEST asks: the episodic summary (<= 1500 chars); else null"},
+            "summary": {"type": ["string", "null"], "description": "only when a SUMMARY REQUEST asks: the episodic summary (the request gives the length); else null"},
         },
     }
     if tree:

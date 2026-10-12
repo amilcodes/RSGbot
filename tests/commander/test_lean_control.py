@@ -106,3 +106,16 @@ async def test_pillar_climbs_one_block_per_jump_in_the_sim():
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "pillar", "n": 3}], "hazard_gate": False})
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert abs(w.player.y - (y0 + 3.0)) < 0.05, (y0, w.player.y)
+
+
+def test_scan_views_stitch_into_labelled_grids():
+    import numpy as np
+
+    from rsg.llm.images import compass, stitch_views
+
+    assert [compass(y) for y in (0, 90, 180, -90, 44, -170)] == ["S", "W", "N", "E", "SW", "N"]
+    views = [(np.full((540, 960, 3), 30 * i, np.uint8), y, 10.0, "") for i, y in enumerate((0, 45, 90, 135, 180, -135, -90, -45))]
+    out = stitch_views(views, tile_px=720, current_yaw=88.0)
+    assert len(out) == 2 and all(px.shape == (810, 1440, 3) for px, _ in out)
+    labels = out[0][1] + out[1][1]
+    assert labels[2].startswith("3: W yaw 90") and "YOU FACE THIS WAY" in labels[2] and sum("YOU FACE" in x for x in labels) == 1

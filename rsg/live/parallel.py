@@ -50,7 +50,7 @@ ARM_VARIANTS: dict[str, dict[str, Any]] = {
     "pure": {
         "control": "advisory", "advisory": {"interlocks": False, "slice_s": 60.0, "danger_leash": False, "motor_safety": "none", "check_turns": False},  # 20 s slices: 24 hand-backs while digging (live 024230)
         # the game-time budget ends an attempt, not a model-call count (live 115245: Fable stopped at 381 of 500 calls, 44 min IGT)
-        "direct2": {"calls_per_attempt": 5000, "lean": True, "scan_thumb_px": 768},
+        "direct2": {"calls_per_attempt": 5000, "lean": True, "scan_thumb_px": 768, "scan_stitch": True, "summary_chars": 6000, "notes_chars": 3000, "story_chapters": 6},
         "progression_context": True, "objective_tree": True, "spatial_memory": True, "route_guide": True, "tree_deadlines": False,
         "progress_stop": True, "collect_loop": True, "pending_drops": True, "layered_stuck": True, "incident_capture": True,
     },
@@ -59,13 +59,13 @@ ARM_VARIANTS: dict[str, dict[str, Any]] = {
 # 2026-10-09: "didn't we wire Fable to control this system?" (Opus 5.5 has been the default since DECISIONS 22:35 [models])
 ARM_VARIANTS["pure-fable"] = {
     **ARM_VARIANTS["pure"],
-    "direct2": {"model": "claude-fable-5-1", "calls_per_attempt": 5000, "lean": True, "scan_thumb_px": 768},
+    "direct2": {"model": "claude-fable-5-1", "calls_per_attempt": 5000, "lean": True, "scan_thumb_px": 768, "scan_stitch": True, "summary_chars": 6000, "notes_chars": 3000, "story_chapters": 6},
     "escalation": {"model": "claude-fable-5-1", "effort": "medium", "timeout_s": 180.0},
 }
 # the same lean harness decided by OpenAI's GPT Sol through the Codex CLI on the user's ChatGPT login (the user 2026-10-11)
 ARM_VARIANTS["pure-sol"] = {
     **ARM_VARIANTS["pure"],
-    "direct2": {"session_provider": "codex", "model": "gpt-6-sol", "effort": "high", "calls_per_attempt": 5000, "lean": True, "scan_thumb_px": 768, "step_timeout_s": 300.0},
+    "direct2": {"session_provider": "codex", "model": "gpt-6-sol", "effort": "high", "calls_per_attempt": 5000, "lean": True, "scan_thumb_px": 768, "scan_stitch": True, "summary_chars": 6000, "notes_chars": 3000, "story_chapters": 6, "step_timeout_s": 300.0},
 }
 """``<policy>@<variant>`` arms (e.g. ``direct2@advisory``): the same ``--arbiter`` with these CommanderConfig overrides
 merged over the run's ``commander_config`` (docs/ADVISORY_CONTROL.md section 6). A plain arm name is unchanged."""

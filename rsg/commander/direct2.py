@@ -601,11 +601,27 @@ class Direct2Planner(DirectPlanner):
             parts.append(_content("(thumbnails left out: the API rejected the last request)"))
         elif views:
             self.d2stats["scan_methods"][method] = self.d2stats["scan_methods"].get(method, 0) + 1
-            for k, v in enumerate(views[:8]):
-                px = prepare_frame(v.frame, self.d2.scan_thumb_px) if v.frame is not None else None
-                img = encode_bgr(px, quality=75, label=f"scan view {k + 1}/{len(views)}: yaw {v.yaw:.0f} pitch {v.pitch:.0f}" + (f", F3 targets {v.f3}" if v.f3 else "") + f" ({method}, {ticks} ticks in all)") if px is not None else None
-                if img is not None:
-                    extra.append(img)
+            if self.d2.scan_stitch:
+                from rsg.llm.images import stitch_views
+
+                cur = None
+                try:
+                    f = view.facing.value_or_none()
+                    cur = float(f.yaw) if f is not None else None
+                except Exception:  # noqa: BLE001 - no facing: no tile is marked
+                    pass
+                grids = stitch_views([(v.frame, v.yaw, v.pitch, f"F3 targets {v.f3}" if v.f3 else "") for v in views[:8] if v.frame is not None],
+                                     tile_px=min(720, self.d2.scan_thumb_px), current_yaw=cur)
+                for g, (px, labels) in enumerate(grids):
+                    img = encode_bgr(px, quality=80, label=f"scan picture {g + 1}/{len(grids)} ({method}, {ticks} ticks in all), 2 x 2 views left to right, top to bottom: " + "; ".join(labels))
+                    if img is not None:
+                        extra.append(img)
+            else:
+                for k, v in enumerate(views[:8]):
+                    px = prepare_frame(v.frame, self.d2.scan_thumb_px) if v.frame is not None else None
+                    img = encode_bgr(px, quality=75, label=f"scan view {k + 1}/{len(views)}: yaw {v.yaw:.0f} pitch {v.pitch:.0f}" + (f", F3 targets {v.f3}" if v.f3 else "") + f" ({method}, {ticks} ticks in all)") if px is not None else None
+                    if img is not None:
+                        extra.append(img)
         elif self.prev_frame is not None and frame is not None and self._moved_or_turned():
             th = _thumb(self.prev_frame, self.d2.thumb_px, f"previous frame (step {self.decisions - 1}, before your last actions), {self.d2.thumb_px} px")
             if th is not None:

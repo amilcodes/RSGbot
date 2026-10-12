@@ -34,3 +34,14 @@ async def test_turn_content_and_events(tmp_path):
 def test_the_sol_arm_is_lean_on_codex():
     d2 = ARM_VARIANTS["pure-sol"]["direct2"]
     assert d2["session_provider"] == "codex" and d2["lean"] and d2["effort"] == "high"
+
+
+async def test_codex_usage_running_totals_become_per_turn(tmp_path):
+    """Live 2026-10-11: Codex reports the thread's running totals (31k, 65k, 102k ...); read as per-turn sizes they ended
+    each conversation after about 4 steps."""
+    p = CodexSessionProvider(model="gpt-6-sol", effort="high", cli="codex", workdir=tmp_path)
+    s = await p.open("SYSTEM", {"type": "object"}, name="t")
+    ok = {"type": "item.completed", "item": {"type": "agent_message", "text": "{}"}}
+    r1 = s._parse(_events({"type": "thread.started", "thread_id": "a"}, ok, {"type": "turn.completed", "usage": {"input_tokens": 31000, "cached_input_tokens": 13000, "output_tokens": 300}}), 0, 1.0)
+    r2 = s._parse(_events(ok, {"type": "turn.completed", "usage": {"input_tokens": 65000, "cached_input_tokens": 44000, "output_tokens": 800}}), 0, 1.0)
+    assert r1.usage.total_input == 31000 and r2.usage.total_input == 34000 and r2.usage.cache_read_tokens == 31000 and r2.usage.output_tokens == 500

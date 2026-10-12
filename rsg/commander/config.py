@@ -127,8 +127,8 @@ class Direct2Config(BaseModel):
     restart_window_steps: int = Field(20, ge=1, le=500)  # max_restarts counts restarts within this many decisions
     keep_steps: int = Field(6, ge=0, le=20)  # steps replayed (text + thumbnail) into a new session's SEED turn
     story_chapters: int = Field(3, ge=0, le=10)  # earlier chapter summaries kept verbatim in the story so far
-    summary_chars: int = Field(1500, ge=200, le=4000)
-    notes_chars: int = Field(600, ge=0, le=2000)  # pinned facts (optional; the conversation is the memory)
+    summary_chars: int = Field(1500, ge=200, le=12000)
+    notes_chars: int = Field(600, ge=0, le=8000)  # pinned facts (optional; the conversation is the memory)
     step_timeout_s: float = Field(90.0, gt=5.0, le=600.0)
     max_restarts: int = Field(3, ge=0, le=20)  # more session restarts than this within restart_window_steps: v1 Direct for the rest (infra:session)
     api_retry_delay_s: float = Field(2.0, ge=0.0, le=30.0)
@@ -151,6 +151,9 @@ class Direct2Config(BaseModel):
     # who holds the session: "claude_code" (the Claude Max login) or "codex" (the OpenAI Codex CLI on the user's ChatGPT
     # login, rsg/llm/codex_session.py; model e.g. gpt-6-sol, effort low..max). The user 2026-10-11: run it on ChatGPT Sol.
     session_provider: Literal["claude_code", "codex"] = "claude_code"
+    # a scan's views as 2 x 2 grids (one picture per 4 views) with each view's compass point, yaw and pitch drawn in and
+    # the current facing marked (the user 2026-10-12: compact images keep more history in a conversation)
+    scan_stitch: bool = False
 
 
 class AdvisoryConfig(BaseModel):
