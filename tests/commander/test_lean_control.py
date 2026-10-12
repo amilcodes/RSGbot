@@ -82,3 +82,27 @@ async def test_a_crouched_move_brakes_before_sneak_lets_go_and_the_mode_persists
     assert sets[-1].sneak and not sets[-1].forward and waits[-1] == SNEAK_BRAKE_TICKS
     await skill._one(ctx, MC(), PrimAction(do="sneak", on=False), p, hp)
     assert hp["sneak"] is False
+
+
+async def test_pillar_climbs_one_block_per_jump_in_the_sim():
+    """Live 2026-10-11: jump + use batches placed about half the time; pillar places on the tick the feet clear a block."""
+    from rsg.bodies.sim import SimHarness
+    from rsg.bodies.sim.testkit import flat_world, give
+    from rsg.commander.direct_skill import install_direct_skills
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.ruleset import TimingTier
+    from rsg.core.skill import SkillRegistry
+    from rsg.knowledge.facts import load_fact_base
+    from rsg.motor import register_motor_skills
+
+    w = flat_world(seed=3)
+    give(w, ("minecraft:cobblestone", 16))
+    h = await SimHarness.create(w, tier=TimingTier.PAUSE)
+    h.facts = load_fact_base()
+    reg = SkillRegistry()
+    register_motor_skills(reg)
+    install_direct_skills(reg)
+    y0 = w.player.y
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "pillar", "n": 3}], "hazard_gate": False})
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - (y0 + 3.0)) < 0.05, (y0, w.player.y)

@@ -66,6 +66,9 @@ REASONS = {
     "refused_irreplaceable": "drop refused: the held item is irreplaceable",
     "held_unknown": "drop refused: the held slot is not read (could be irreplaceable)",
     "primitive_error": "the body refused or failed the primitive",
+    "pillar_no_jump": "pillar: the feet never cleared one block after the jump",
+    "pillar_missed": "pillar: the block was not placed under the feet (feet did not rise)",
+    "swap_failed": "swap_hands: the key press failed",
 }
 register_reason_codes("direct", REASONS)
 
@@ -74,7 +77,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "swap_hands"]
 
 
 class PrimAction(BaseModel):
@@ -276,6 +279,46 @@ class DirectPrims:
         return out.model_copy(update={"detail": extra[:400]}) if extra else out
 
     # -- one primitive (None: done; an Outcome: stop the call with it) ----------------------------------------------
+    async def _pillar(self, ctx: SkillContext, mc: Any, n: int) -> Outcome | None:
+        """Jump-place n times: face straight down, jump, place the held block the tick the feet clear one block, land,
+        and check the feet rose a block (live 2026-10-11: jump + use batches placed about half the time, the model
+        could not climb out of a pit after its pickaxe broke)."""
+        for k in range(n):
+            s = await mc.snap_motor()
+            if s.position is None or s.facing is None:
+                return Outcome.failed(ctx.call, "motor.f3_unreadable", f"pillar {k + 1}/{n}: position or facing unknown")
+            y0 = s.position.y
+            if abs(s.facing.pitch - 90.0) > 1.0:
+                out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(s.facing.yaw), "pitch": 90.0, "tol_deg": 0.5})
+                if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                    return out
+            await mc.ensure_running()
+            async with mc.holding(KeyState(jump=True)):
+                await mc.wait(1)
+            rose = False
+            for _ in range(8):  # the jump clears one block on its 3rd tick and peaks at about 1.25 on the 6th
+                s = await mc.snap_motor()
+                if s.position is not None and s.position.y >= y0 + 0.98:
+                    rose = True
+                    break
+                await mc.wait(1)
+            if not rose:
+                return Outcome.failed(ctx.call, "direct.pillar_no_jump", f"pillar {k + 1}/{n}: the feet never cleared one block (ceiling, water or not on the ground?)")
+            async with mc.holding(KeyState(use=True)):
+                await mc.wait(1)
+            prev_y = None
+            for _ in range(16):  # land on the placed block: the feet stop moving (one tick early is still falling)
+                await mc.wait(1)
+                s = await mc.snap_motor()
+                y = s.position.y if s.position is not None else None
+                if y is not None and prev_y is not None and abs(y - prev_y) < 1e-3:
+                    break
+                prev_y = y
+            y = s.position.y if s.position is not None else None
+            if y is None or y < y0 + 0.9:
+                return Outcome.failed(ctx.call, "direct.pillar_missed", f"pillar {k + 1}/{n}: feet {y0:.2f} -> {y if y is None else round(y, 2)} (is a block held?)")
+        return None
+
     async def _one(self, ctx: SkillContext, mc: Any, a: PrimAction, p: PrimsParams, hp: dict[str, Any]) -> Outcome | None:
         body = ctx.body
         if a.do in ("look", "look_abs"):
@@ -297,6 +340,12 @@ class DirectPrims:
         if a.do == "sneak":
             hp["sneak"] = bool(a.on)
             return None
+        if a.do == "pillar":
+            return await self._pillar(ctx, mc, int(a.n or 1))
+        if a.do == "swap_hands":
+            await mc.ensure_running()
+            r = await body.swap_offhand()
+            return None if r.ok else Outcome.failed(ctx.call, r.reason or "direct.swap_failed", r.detail or "")
         if a.do in TIMED:
             crouched = a.do == "move" and ("sneak" in a.keys or bool(hp.get("sneak")))
             keys = KeyState(**{k: True for k in a.keys}, **({"sneak": True} if crouched and "sneak" not in a.keys else {})) if a.do == "move" else KeyState(attack=True) if a.do == "attack" else KeyState()

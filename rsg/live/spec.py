@@ -607,12 +607,19 @@ register(
             "/execute in minecraft:the_nether run forceload add -24 -24 -8 -8",
             "/execute in minecraft:the_nether run fill -24 70 -24 -8 95 -8 minecraft:air replace minecraft:nether_portal",
             "/execute in minecraft:the_nether run forceload remove -24 -24 -8 -8",
+            # what a runner also carries at this stage (the user 2026-10-11: the kit had no wood; the only pickaxe broke at
+            # Y 10 and the model could not make another)
+            "/replaceitem entity @p container.9 minecraft:stick 8",
+            "/replaceitem entity @p container.10 minecraft:oak_planks 8",
+            "/replaceitem entity @p container.11 minecraft:crafting_table 1",
+            "/replaceitem entity @p container.12 minecraft:stone_pickaxe 1",
         )),
         start_phase=PhaseId.PORTAL,
         declared_kit="scenario",
+        declared_extra={"main.9": ("minecraft:stick", 8), "main.10": ("minecraft:oak_planks", 8), "main.11": ("minecraft:crafting_table", 1), "main.12": ("minecraft:stone_pickaxe", 1)},
         goal=SegmentGoal(
             objectives=_ms("portal.lava_found", "portal.frame_cast", "portal.lit", "portal.entered_nether", "nether.warped_forest_recorded", "pearls.pearls_12"),
-            rationale="You have the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe, blocks, food, bed). Find lava, bucket-cast and light a nether portal, enter the Nether, find a warped forest and collect 12 ender pearls (endermen drop them; bartering gold with piglins also works).",
+            rationale="You have the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, blocks, food, bed, a shield in the offhand). Find lava, bucket-cast and light a nether portal, enter the Nether, find a warped forest and collect 12 ender pearls (endermen drop them; bartering gold with piglins also works).",
         ),
         exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
         igt_budget_s=2400.0,

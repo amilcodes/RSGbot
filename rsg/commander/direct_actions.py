@@ -27,7 +27,7 @@ from .prompts import ROUTE
 
 PrimKind = Literal["prim", "skill"]
 
-MOVE_KEYS = ("forward", "back", "left", "right", "jump", "sneak", "sprint")
+MOVE_KEYS = ("forward", "back", "left", "right", "jump", "sneak", "sprint", "use")  # use: hold right click while moving (a raised shield)
 
 
 @dataclass(frozen=True)
@@ -51,6 +51,8 @@ PRIMS: dict[str, PrimSpec] = {
         PrimSpec("inventory", "open or close the inventory screen (the world keeps running while it is open)", {"action": Arg("enum", True, choices=("open", "close"))}, 10),
         PrimSpec("click_slot", "click a slot of the open screen (container slot id; button left|right; shift=true moves the stack)", {"slot": Arg("int", True, lo=0, hi=89), "button": Arg("enum", default="left", choices=("left", "right")), "shift": Arg("bool", default=False)}, 6),
         PrimSpec("sneak", "crouch mode on or off: while on, every move is crouched (about 1.3 blocks/s; a crouched player never walks off an edge) until sneak on=false", {"on": Arg("bool", True)}, 1),
+        PrimSpec("pillar", "jump and place the held block under your feet, n times (looks straight down first; checks the feet rose one block each time)", {"n": Arg("int", default=1, lo=1, hi=8)}, 200),
+        PrimSpec("swap_hands", "swap the main-hand and offhand items (the F key)", {}, 2),
         PrimSpec("drop", "drop the held item (stack=true: the whole stack; code refuses irreplaceables)", {"stack": Arg("bool", default=False)}, 4),
         PrimSpec("wait_ticks", "do nothing for N ticks (the world runs; up to 60 s, e.g. a furnace smelting)", {"ticks": Arg("int", True, lo=1, hi=1200)}, 1200),
         PrimSpec("craft_item", "craft N of an item through the recipe book (2x2 in the inventory, or the open / adjacent crafting table)", {"item": Arg("item", True), "n": Arg("int", default=1, lo=1, hi=64)}, 400),

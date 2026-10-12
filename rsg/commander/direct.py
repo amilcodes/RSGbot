@@ -492,6 +492,10 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "move", "keys": list(g["keys"]), "ticks": int(g["ticks"])}
         if a.do == "sneak":
             return {"do": "sneak", "on": bool(g["on"])}
+        if a.do == "pillar":
+            return {"do": "pillar", "n": int(g.get("n", 1))}
+        if a.do == "swap_hands":
+            return {"do": "swap_hands"}
         if a.do in ("attack", "use", "wait_ticks"):
             return {"do": a.do, "ticks": int(g.get("ticks", 1))}
         if a.do == "mine_target":
