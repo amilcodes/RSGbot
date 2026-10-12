@@ -255,7 +255,10 @@ class MotorContext:
     def _warn(self, reason: str, detail: str) -> None:
         text = f"{reason}: {detail}"[:240]
         seen = text in self.safety_warnings
-        self.safety_warnings.append(text)
+        if not self.no_safety:
+            # safety none: nothing was refused, so no "refused_* / gate.*" text reaches the model's results (live
+            # 2026-10-11 pure-sol: "refused_lava_bucket: gate.portal.water_before_lava" read as a rule); events still log it
+            self.safety_warnings.append(text)
         bus = getattr(self.ctx, "bus", None)
         if bus is not None and not seen:  # a walk re-checks every cycle: one event per warning
             from .events import MotorSafetyWarning
