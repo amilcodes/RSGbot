@@ -1,0 +1,225 @@
+# KIT_to_pearls attempt 20261011-202528-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: From a fresh spawn with the pre-portal kit: find lava, cast and light a portal, enter the Nether, get 12 ender pearls; IGT budget 2400s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   11.8s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   11.8s` **MILESTONE** ow.bucket (overworld_kit)
+- `   11.8s` **MILESTONE** ow.flint_and_steel (overworld_kit)
+- `   11.8s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   11.8s` **MILESTONE** ow.shield (overworld_kit)
+- `   11.8s` **MILESTONE** ow.bed (overworld_kit)
+- `   11.8s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   11.8s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   11.8s` PICK [commander] - (no_option, 29 ms)
+- `   12.1s` SESSION chapter 1 opened
+- `   20.9s` COMMANDER.DIRECT2 [start] gpt-6-sol 8.8s in 28.8k out 237, 1 img -> ok: Inspect the area, locate lava, then build and light a safe portal. | scan views=8 pitch=15
+- `   20.9s` DECIDE #1 gpt-6-sol 8.8s ~$0.000 ch1.1 saw "At spawn in daylight with full health and food. Obsidian is visible underfoot; dirt and stone border the area. Lava is not yet visible, and no hazards are re..." why "The obsidian may be part of a ruined portal. A scan costs no game time and should reveal whether lava, a partial frame, or a better vantage is nearby." -> scan views=8 pitch=15
+- `   20.9s` STEP #1 v2: scan views=8 pitch=15
+- `   20.9s` DIRECTIVE d-f427507bb972 from commander:direct2: accepted (ok)
+- `   20.9s` PICK [commander] direct.scan (ok, 1 ms)
+- `   20.9s` RUN direct.scan {"views":8,"pitch":15.0} (by arbiter)
+- `   21.7s` END direct.scan: succeeded core.ok (5 ticks)
+- `   21.7s` ACT #1 scan views=8 pitch=15 -> OK | did not move; facing 0/0 -> -45/15; target grass_block -> stone; 0.2s IGT
+- `   21.7s` SESSION chapter 2 opened (SEED)
+- `   32.4s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] gpt-6-sol 10.6s in 31.3k out 371, 9 img -> ok: Confirm the lava source, inspect the obsidian layout, then cast a portal from safe footing. | look_at target=px:420/460
+- `   32.4s` DECIDE #2 gpt-6-sol 10.6s ~$0.000 ch2.1 saw "Full health and food. A small lava pool sits beside the obsidian at spawn, in the left foreground of the current frame. The crosshair currently targets stone." why "The lava is already nearby, so the surface-lava route is viable. I’ll aim at the visible pool to confirm its targeted block and reach before using a bucket. ..." -> look_at target=px:420/460
+- `   32.4s` STEP #2 prims: look_at target=px:420/460
+- `   32.4s` DIRECTIVE d-f76f7d40757e from commander:direct2: accepted (ok)
+- `   32.4s` PICK [commander] direct.prims (ok, 1 ms)
+- `   32.4s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.38,"pitch":27.69}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mo... (by arbiter)
+- `   33.3s` END direct.prims: succeeded core.ok (5 ticks)
+- `   33.3s` ACT #2 look_at target=px:420/460 -> OK | did not move; facing 0/0 -> -90/28; target grass_block -> stone; 0.2s IGT
+- `   33.3s` SESSION chapter 3 opened (SEED)
+- `   42.6s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] gpt-6-sol 9.3s in 28.2k out 340, 4 img -> ok: Find a reachable lava source, then cast the portal from safe footing. | look_at target=px:670/342
+- `   42.7s` DECIDE #3 gpt-6-sol 9.3s ~$0.000 ch3.1 saw "The lava pool is visible ahead beside the obsidian. F3 identifies the fluid under the crosshair as flowing lava, with stone behind it. I am stationary, at fu..." why "A bucket needs a source block. I’ll aim at a different part of the visible pool and check F3 before collecting it. The next frame should identify whether tha..." -> look_at target=px:670/342
+- `   42.7s` STEP #3 prims: look_at target=px:670/342
+- `   42.7s` DIRECTIVE d-acae682a4325 from commander:direct2: accepted (ok)
+- `   42.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `   42.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-83.0,"pitch":23.65}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `   43.2s` END direct.prims: succeeded core.ok (3 ticks)
+- `   43.2s` ACT #3 look_at target=px:670/342 -> OK | did not move; facing -90/28 -> -83/24; 0.1s IGT
+- `   43.3s` SESSION chapter 4 opened (SEED)
+- `   55.0s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] gpt-6-sol 11.7s in 28.5k out 509, 4 img -> ok: Confirm a reachable lava source, then choose safe footing for casting the portal. | look_at target=px:610/351
+- `   55.0s` DECIDE #4 gpt-6-sol 11.7s ~$0.000 ch4.1 saw "I am stationary at full health beside the obsidian. Lava is visible ahead, and F3 reports targeted fluid as lava, but the targeted block is stone at (-75,68,..." why "I need a reachable lava source before filling the bucket. I’ll aim at the nearer visible part of the pool and inspect the next F3 target; no movement near th..." -> look_at target=px:610/351
+- `   55.0s` STEP #4 prims: look_at target=px:610/351
+- `   55.0s` DIRECTIVE d-e990aceb9a19 from commander:direct2: accepted (ok)
+- `   55.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `   55.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.4,"pitch":21.51}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `   55.6s` END direct.prims: succeeded core.ok (2 ticks)
+- `   55.6s` ACT #4 look_at target=px:610/351 -> OK | did not move; facing -83/24 -> -90/22; 0.1s IGT
+- `   55.7s` SESSION chapter 5 opened (SEED)
+- `   66.8s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] gpt-6-sol 11.2s in 28.9k out 454, 5 img -> ok: Target a reachable lava source, then choose safe footing for the portal frame. | look_at target=px:691/370
+- `   66.8s` DECIDE #5 gpt-6-sol 11.2s ~$0.000 ch5.1 saw "At (-79.5, 69, -15.5), full health and food. Lava is visible a few blocks ahead beside the obsidian, but F3 still targets stone at (-75, 68, -16)." why "The crosshair is just left of the visible lava. I’ll aim at its orange surface and check F3 before using the bucket. The next frame should show a lava target..." -> look_at target=px:691/370
+- `   66.8s` STEP #5 prims: look_at target=px:691/370
+- `   66.8s` DIRECTIVE d-0deb6d530de7 from commander:direct2: accepted (ok)
+- `   66.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `   66.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-77.92,"pitch":23.39}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mo... (by arbiter)
+- `   67.5s` END direct.prims: succeeded core.ok (3 ticks)
+- `   67.5s` ACT #5 look_at target=px:691/370 -> OK | did not move; facing -90/22 -> -78/23; 0.2s IGT
+- `   67.5s` SESSION chapter 6 opened (SEED)
+- `   82.0s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] gpt-6-sol 14.4s in 29.4k out 490, 6 img -> ok: Fill the bucket, then inspect the obsidian and choose a safe frame site. | hotbar slot=1 ; use ticks=1
+- `   82.0s` DECIDE #6 gpt-6-sol 14.4s ~$0.000 ch6.1 saw "At (-79.5, 69, -15.5), full health. The crosshair is over visible lava; F3 reports targeted fluid as lava and targeted block as stone behind it. The empty bu..." why "The fluid target confirms lava even though F3 names the stone behind it. I’ll try filling the bucket from this safe position. The next packet should show a l..." -> hotbar slot=1; use ticks=1
+- `   82.0s` STEP #6 prims: hotbar slot=1; use ticks=1
+- `   82.0s` DIRECTIVE d-71e2ea521750 from commander:direct2: accepted (ok)
+- `   82.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `   82.0s` RUN direct.prims {"actions":[{"do":"hotbar","slot":1},{"do":"use","ticks":1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak... (by arbiter)
+- `   82.6s` END direct.prims: succeeded core.ok (12 ticks)
+- `   82.6s` ACT #6 hotbar slot=1; use ticks=1 -> OK | did not move; 0.6s IGT
+- `   82.6s` SESSION chapter 7 opened (SEED)
+- `   92.7s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] gpt-6-sol 10.0s in 29.9k out 468, 7 img -> ok: Get within reach of a lava source, fill the bucket, then choose a safe portal site. | sneak on=true ; move keys=forward ticks=10
+- `   92.7s` DECIDE #7 gpt-6-sol 10.0s ~$0.000 ch7.1 saw "The bucket is still empty after use. F3 shows lava under the crosshair but stone behind it; the pool is about 3.3 blocks away. Health and food are full." why "The visible lava may be flowing or just out of bucket reach. I’ll crouch and advance a short distance on the obsidian, then inspect the pool again. The next ..." -> sneak on=True; move keys=forward ticks=10
+- `   92.7s` STEP #7 prims: sneak on=True; move keys=forward ticks=10
+- `   92.7s` DIRECTIVE d-9b85199f1ad3 from commander:direct2: accepted (ok)
+- `   92.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `   92.7s` RUN direct.prims {"actions":[{"do":"sneak","on":true},{"do":"move","keys":["forward"],"ticks":10}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- `   93.0s` ALARM alarm.lava_in_view -> pause: lava at 0.5 blocks (margin 2)
+- `   93.0s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 0.5 blocks (margin 2)
+- `   94.0s` END direct.prims: succeeded core.ok (26 ticks)
+- `   94.0s` ACT #7 sneak on=True; move keys=forward ticks=10 -> OK | moved 1.1b (dy +0.0) to -78.4 69.0 -15.3; 1.1s IGT
+- `   94.1s` SESSION chapter 8 opened (SEED)
+- `  105.3s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] gpt-6-sol 11.3s in 30.3k out 524, 8 img -> ok: Retreat from the pool, confirm the bucket, then choose a safe portal site. | move keys=back ticks=20 ; reread fields=inventory
+- `  105.3s` DECIDE #8 gpt-6-sol 11.3s ~$0.000 ch8.1 saw "The held item and inventory now show a lava bucket. Health is full, but lava is reported within 0.3 blocks while I’m crouched on obsidian." why "The lava alarm warrants backing away along the route just taken. I’ll stay crouched, then reread inventory to confirm the bucket state. The next frame should..." -> move keys=back ticks=20 | reread fields=inventory
+- `  105.3s` STEP #8 prims: move keys=back ticks=20
+- `  105.3s` DIRECTIVE d-9ebb97c314a2 from commander:direct2: accepted (ok)
+- `  105.4s` ADVISE [high] alarm: alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.5 blocks (margin 2)
+- `  105.4s` PICK [commander] direct.prims (ok, 23 ms)
+- `  105.4s` RUN direct.prims {"actions":[{"do":"move","keys":["back"],"ticks":20}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":... (by arbiter)
+- `  106.9s` END direct.prims: succeeded core.ok (31 ticks)
+- `  106.9s` ACT #8 move keys=back ticks=20 -> OK | moved 1.8b (dy +0.0) to -80.0 69.0 -15.6; target stone -> obsidian; 1.6s IGT
+- `  106.9s` STEP #8 skill: reread fields=inventory
+- `  106.9s` DIRECTIVE d-02fa8cd44f69 from commander:direct2: accepted (ok)
+- `  106.9s` PICK [commander] commander.reread (ok, 0 ms)
+- `  106.9s` RUN commander.reread {"fields":["inventory"]} (by arbiter)
+- `  108.5s` END commander.reread: succeeded core.ok (30 ticks)
+- `  108.5s` ACT #8 reread fields=inventory -> OK | did not move; 1.5s IGT
+- `  108.5s` SESSION chapter 9 opened (SEED)
+- `  122.3s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] gpt-6-sol 13.8s in 30.3k out 778, 8 img -> ok: Inspect the obsidian patch, then build the portal frame from safe footing. | look_at target=px:780/390
+- `  122.3s` DECIDE #9 gpt-6-sol 13.8s ~$0.000 ch9.1 saw "At (-80,69,-15.6), crouched on solid ground with full health. The lava bucket is filled, and F3 targets obsidian at (-77,68,-15). The earlier lava proximity ..." why "I’ll map a second visible obsidian block before choosing the portal frame’s base. The next F3 target should show whether the patch already has two adjacent b..." -> look_at target=px:780/390
+- `  122.3s` STEP #9 prims: look_at target=px:780/390
+- `  122.3s` DIRECTIVE d-781c49f43565 from commander:direct2: accepted (ok)
+- `  122.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  122.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-45.4,"pitch":26.22}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `  122.9s` END direct.prims: succeeded core.ok (3 ticks)
+- `  122.9s` ACT #9 look_at target=px:780/390 -> OK | did not move; facing -78/23 -> -45/26; target obsidian -> cobblestone; 0.1s IGT
+- `  122.9s` SESSION chapter 10 opened (SEED)
+- `  133.4s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] gpt-6-sol 10.5s in 32.2k out 377, 8 img -> ok: Map the patch, then cast the portal one block at a time from safe footing. | scan views=8 pitch=50
+- `  133.4s` DECIDE #10 gpt-6-sol 10.5s ~$0.000 ch10.1 saw "At (-80,69,-15.6), crouched with full health and a lava bucket. F3 now targets cobblestone at (-78,68,-14); the obsidian patch is visible below. The lava ala..." why "The patch layout is still unclear, so I’ll scan downward from this safe position before placing lava or walking closer. The next views should show the existi..." -> scan views=8 pitch=50
+- `  133.4s` STEP #10 v2: scan views=8 pitch=50
+- `  133.4s` DIRECTIVE d-eb14453178d1 from commander:direct2: accepted (ok)
+- `  133.5s` PICK [commander] direct.scan (ok, 1 ms)
+- `  133.5s` RUN direct.scan {"views":8,"pitch":50.0} (by arbiter)
+- `  134.5s` END direct.scan: succeeded core.ok (7 ticks)
+- `  134.5s` ACT #10 scan views=8 pitch=50 -> OK | did not move; 0.3s IGT
+- `  134.5s` SESSION chapter 11 opened (SEED)
+- `  151.0s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] gpt-6-sol 16.5s in 31.3k out 717, 9 img -> ok: Cast two adjacent base blocks in contained holes, then build the sides and top. | hotbar slot=4 ; mine_target expect=minecraft:cobblestone
+- `  151.0s` DECIDE #11 gpt-6-sol 16.5s ~$0.000 ch11.1 saw "At (-80,69,-15.6), crouched on safe ground with full health. F3 targets cobblestone at (-78,68,-14). The obsidian patch is irregular, and the lava alarm is f..." why "A hole in this cobblestone can contain one lava source for the portal base. I’ll mine only the targeted block and inspect the hole before pouring. The next f..." -> hotbar slot=4; mine_target expect=minecraft:cobblestone
+- `  151.0s` STEP #11 prims: hotbar slot=4; mine_target expect=minecraft:cobblestone
+- `  151.0s` DIRECTIVE d-4a7bba52d669 from commander:direct2: accepted (ok)
+- `  151.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  151.1s` RUN direct.prims {"actions":[{"do":"hotbar","slot":4},{"do":"mine_target","expect":"minecraft:cobblestone"}],"hazard_gate":true,"drop_... (by arbiter)
+- `  152.5s` END direct.prims: succeeded core.ok (24 ticks)
+- `  152.5s` ACT #11 hotbar slot=4; mine_target expect=minecraft:cobblestone -> OK | did not move; target cobblestone -> obsidian; 1.1s IGT
+- `  152.5s` SESSION chapter 12 opened (SEED)
+- `  162.1s` COMMANDER.DIRECT2 [next{actions of decision #11 done}] gpt-6-sol 9.6s in 30.2k out 481, 7 img -> ok: Inspect the hole, then cast the first contained portal block. | look_at target=px:650/408
+- `  162.1s` DECIDE #12 gpt-6-sol 9.6s ~$0.000 ch12.1 saw "At (-80,69,-15.6), crouched and at full health. The cobblestone block broke; F3 now targets obsidian at (-78,68,-13). The hole’s floor and containment are st..." why "I need to identify the exposed block below the mined space before pouring lava. The older lava alarm predates the retreat; current hazards show none. A downw..." -> look_at target=px:650/408
+- `  162.1s` STEP #12 prims: look_at target=px:650/408
+- `  162.1s` DIRECTIVE d-5cf2d92fc01f from commander:direct2: accepted (ok)
+- `  162.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  162.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-42.6,"pitch":37.17}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `  162.7s` END direct.prims: succeeded core.ok (4 ticks)
+- `  162.7s` ACT #12 look_at target=px:650/408 -> OK | did not move; facing -45/26 -> -43/37; 0.1s IGT
+- `  162.7s` SESSION chapter 13 opened (SEED)
+- `  176.8s` COMMANDER.DIRECT2 [next{actions of decision #12 done}] gpt-6-sol 14.1s in 30.2k out 792, 7 img -> ok: Map two adjacent base blocks, then cast the missing frame blocks from safe footing. | look_at target=px:710/355
+- `  176.8s` DECIDE #13 gpt-6-sol 14.1s ~$0.000 ch13.1 saw "Crouched at (-80,69,-15.6) with full health. F3 targets obsidian at (-79,68,-15); the nearby lava alarm is old. The mined opening has not yet revealed a clea..." why "I’ll check whether the next obsidian block forms an adjacent base pair. This costs almost no game time and avoids pouring lava into an uncertain opening. The..." -> look_at target=px:710/355
+- `  176.8s` STEP #13 prims: look_at target=px:710/355
+- `  176.8s` DIRECTIVE d-a253361de3ed from commander:direct2: accepted (ok)
+- `  176.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  176.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-23.62,"pitch":34.56}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mo... (by arbiter)
+- `  177.3s` END direct.prims: succeeded core.ok (3 ticks)
+- `  177.3s` ACT #13 look_at target=px:710/355 -> OK | did not move; facing -43/37 -> -24/34; 0.1s IGT
+- `  177.3s` SESSION chapter 14 opened (SEED)
+- `  196.9s` COMMANDER.DIRECT2 [next{actions of decision #13 done}] gpt-6-sol 19.5s in 30.2k out 879, 7 img -> ok: Confirm an adjacent obsidian base pair, then build the frame from safe footing. | look_at target=px:515/350
+- `  196.9s` DECIDE #14 gpt-6-sol 19.5s ~$0.000 ch14.1 saw "Crouched at (-80,69,-15.6) with full health. F3 targets obsidian at (-80,68,-14); the obsidian patch extends to the left. The lava alarm is from before the r..." why "I’ll aim at the adjacent part of the patch to identify a second obsidian block by F3 coordinates. If it is beside the current block, those two can serve as t..." -> look_at target=px:515/350
+- `  196.9s` STEP #14 prims: look_at target=px:515/350
+- `  196.9s` DIRECTIVE d-55e650d09900 from commander:direct2: accepted (ok)
+- `  196.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  196.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-53.93,"pitch":28.63}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mo... (by arbiter)
+- `  197.5s` END direct.prims: succeeded core.ok (2 ticks)
+- `  197.5s` ACT #14 look_at target=px:515/350 -> OK | did not move; facing -24/34 -> -54/29; target obsidian -> cobblestone; 0.0s IGT
+- `  197.5s` SESSION chapter 15 opened (SEED)
+- `  214.7s` COMMANDER.DIRECT2 [next{actions of decision #14 done}] gpt-6-sol 17.2s in 30.4k out 1.1k, 8 img -> ok: Find two adjacent base positions, then cast the missing frame blocks. | look_at target=px:530/420
+- `  214.7s` DECIDE #15 gpt-6-sol 17.2s ~$0.000 ch15.1 saw "Crouched at (-80,69,-15.6), full health. F3 targets cobblestone at (-77,68,-14); the obsidian patch fills the foreground. The lava alarm is old, and current ..." why "I’ll identify the foreground obsidian by F3 coordinates before choosing a frame base. This avoids pouring lava beside the pool without a known mould. The nex..." -> look_at target=px:530/420
+- `  214.7s` STEP #15 prims: look_at target=px:530/420
+- `  214.7s` DIRECTIVE d-685128e9054e from commander:direct2: accepted (ok)
+- `  214.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  214.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-83.84,"pitch":38.2}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `  215.3s` END direct.prims: succeeded core.ok (3 ticks)
+- `  215.3s` ACT #15 look_at target=px:530/420 -> OK | did not move; facing -54/29 -> -84/38; target cobblestone -> obsidian; 0.1s IGT
+- `  215.3s` SESSION chapter 16 opened (SEED)
+- `  248.8s` COMMANDER.DIRECT2 [next{actions of decision #15 done}] gpt-6-sol 33.5s in 32.1k out 2.0k, 7 img -> ok: Confirm this adjacent base position, then begin placing the frame mould from safe footing. | look_at target=px:800/380
+- `  248.8s` DECIDE #16 gpt-6-sol 33.5s ~$0.000 ch16.1 saw "Crouched at (-80,69,-15.6), full health. F3 targets obsidian at (-78,68,-16). The patch is broad, but eight steps of aiming have not advanced the portal fram..." why "I’m ending the broad survey and checking one block immediately beside this obsidian as a candidate for the second base block. The next F3 target should tell ..." -> look_at target=px:800/380
+- `  248.8s` STEP #16 prims: look_at target=px:800/380
+- `  248.8s` DIRECTIVE d-9c499797c65f from commander:direct2: accepted (ok)
+- `  248.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  248.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-43.01,"pitch":34.99}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mo... (by arbiter)
+- `  249.5s` END direct.prims: succeeded core.ok (4 ticks)
+- `  249.5s` ACT #16 look_at target=px:800/380 -> OK | did not move; facing -84/38 -> -43/35; 0.2s IGT
+- `  249.5s` SESSION chapter 17 opened (SEED)
+- `  282.0s` COMMANDER.DIRECT2 [next{actions of decision #16 done}] gpt-6-sol 32.5s in 30.4k out 1.6k, 8 img -> ok: Use the existing base pair; inspect and contain the west side cell, then cast its first obsidian blo | look_at target=bearing:30 ; look dpitch=10
+- `  282.1s` DECIDE #17 gpt-6-sol 32.5s ~$0.000 ch17.1 saw "Crouched at (-80,69,-15.6), full health. F3 targets obsidian at (-79,68,-14). Obsidian at (-80,68,-14) is adjacent, so these two blocks can form a portal bas..." why "The base pair runs east-west, so the first side column belongs at (-81,69,-14). I’ll inspect the supporting ground before placing a containment block or pour..." -> look_at target=bearing:30; look dpitch=10 dyaw=0
+- `  282.1s` STEP #17 prims: look_at target=bearing:30; look dpitch=10 dyaw=0
+- `  282.1s` DIRECTIVE d-c1052af884d6 from commander:direct2: accepted (ok)
+- `  282.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  282.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":30.0},{"do":"look","dyaw":0.0,"dpitch":10.0}],"hazard_gate":true,"drop_limit":3,"c... (by arbiter)
+- `  286.1s` END direct.prims: succeeded core.ok (19 ticks)
+- `  286.1s` ACT #17 look_at target=bearing:30; look dpitch=10 dyaw=0 -> OK | did not move; facing -43/35 -> 30/45; target obsidian -> stone; 0.9s IGT
+- `  286.2s` SESSION chapter 18 opened (SEED)
+- `  300.1s` COMMANDER.DIRECT2 [next{actions of decision #17 done}] gpt-6-sol 13.8s in 30.4k out 637, 8 img -> ok: Identify and clear the west side cell, then contain and cast its first obsidian block. | look dpitch=-20 dyaw=0
+- `  300.1s` DECIDE #18 gpt-6-sol 13.8s ~$0.000 ch18.1 saw "Crouched at (-80,69,-15.6), full health. F3 targets stone at (-81,68,-15). The adjacent obsidian base pair is at (-80,68,-14) and (-79,68,-14); the planned w..." why "The current target is one block north of the planned side cell. I’ll raise the view to inspect what occupies or borders that cell before placing lava. The ol..." -> look dpitch=-20 dyaw=0
+- `  300.1s` STEP #18 prims: look dpitch=-20 dyaw=0
+- `  300.1s` DIRECTIVE d-2215a52e810f from commander:direct2: accepted (ok)
+- `  300.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  300.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- `  301.2s` END direct.prims: succeeded core.ok (5 ticks)
+- `  301.2s` ACT #18 look dpitch=-20 dyaw=0 -> OK | did not move; facing 30/45 -> 30/25; target stone -> dirt; 0.0s IGT
+- `  301.3s` SESSION chapter 19 opened (SEED)
+- `  318.8s` COMMANDER.DIRECT2 [next{actions of decision #18 done}] gpt-6-sol 17.5s in 30.3k out 1.1k, 7 img -> ok: Confirm the north support block, place containment, then cast the first side obsidian. | look dpitch=20 dyaw=0
+- `  318.8s` DECIDE #19 gpt-6-sol 17.5s ~$0.000 ch19.1 saw "Crouched at (-80,69,-15.6), full health. F3 targets dirt at (-82,69,-14). The proposed first side cell is (-81,69,-14), beside the obsidian base pair." why "The targeted dirt is west of the side cell, so I’ll keep it as containment. I’ll re-aim at the stone north of the cell before placing a wall. The earlier lav..." -> look dpitch=20 dyaw=0
+- `  318.8s` STEP #19 prims: look dpitch=20 dyaw=0
+- `  318.8s` DIRECTIVE d-22848f78841d from commander:direct2: accepted (ok)
+- `  319.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  319.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  319.8s` END direct.prims: succeeded core.ok (5 ticks)
+- `  319.8s` ACT #19 look dpitch=20 dyaw=0 -> OK | did not move; facing 30/25 -> 30/45; target dirt -> stone; 0.4s IGT
+- `  319.9s` SESSION chapter 20 opened (SEED)
+- `  333.7s` COMMANDER.DIRECT2 [next{actions of decision #19 done}] gpt-6-sol 13.8s in 30.3k out 774, 7 img -> ok: Build the mould around the west side cell, then cast its first obsidian block. | hotbar slot=3 ; use ticks=1
+- `  333.7s` DECIDE #20 gpt-6-sol 13.8s ~$0.000 ch20.1 saw "Crouched at (-80,69,-15.6), full health. F3 targets stone at (-81,68,-15), north of the planned west side cell. The adjacent obsidian base pair is at (-80,68..." why "The last several steps only changed aim, so I’ll place the first mould block now. Dirt on the targeted stone should contain lava on the side nearest me. I’ll..." -> hotbar slot=3; use ticks=1
+- `  333.7s` STEP #20 prims: hotbar slot=3; use ticks=1
+- `  333.7s` DIRECTIVE d-fb2937b83326 from commander:direct2: accepted (ok)
+- `  333.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  333.7s` RUN direct.prims {"actions":[{"do":"hotbar","slot":3},{"do":"use","ticks":1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak... (by arbiter)
+- `  334.6s` END direct.prims: succeeded core.ok (17 ticks)
+- `  334.6s` ACT #20 hotbar slot=3; use ticks=1 -> OK | did not move; target stone -> dirt; inventory dirt -1; 0.9s IGT
+- `  334.6s` SESSION chapter 21 opened (SEED)
+- `  356.6s` COMMANDER.DIRECT2 [next{actions of decision #20 done}] gpt-6-sol 22.0s in 30.3k out 1.2k, 7 img -> ok: Get a clear view of the west side cell, complete its containment, then cast one obsidian block. | look_at target=bearing:0
+- `  356.6s` DECIDE #21 gpt-6-sol 22.0s ~$0.000 ch21.1 saw "Crouched at (-80,69,-15.6), full health. The placed dirt is targeted at (-81,69,-15), north of the planned side cell. No hazard is currently seen; the lava a..." why "The dirt now forms the near edge of the mould, but it blocks my view of the cell where lava would go. I’ll turn south to inspect the ground and approach befo..." -> look_at target=bearing:0
+- `  356.6s` STEP #21 prims: look_at target=bearing:0
+- `  356.6s` DIRECTIVE d-ed928dac3434 from commander:direct2: accepted (ok)
+- `  356.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  356.6s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":0.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  357.3s` END direct.prims: succeeded core.ok (4 ticks)
+- `  357.3s` ACT #21 look_at target=bearing:0 -> OK | did not move; facing 30/45 -> 0/45; 0.1s IGT
+- `  357.3s` SESSION chapter 22 opened (SEED)
+- `  385.1s` COMMANDER.DIRECT2 [next{actions of decision #21 done}] gpt-6-sol 27.8s in 30.5k out 1.6k, 8 img -> ok: Inspect the side cell from above, finish its mould, then cast the first side block. | pillar n=1
+- `  385.1s` DECIDE #22 gpt-6-sol 27.8s ~$0.000 ch22.1 saw "Crouched at (-80,69,-15.6), full health. The crosshair targets the new dirt block at (-81,69,-15), which blocks the planned side cell. No current hazard or s..." why "Several aim changes have not exposed the cell. I’ll rise one block on this footing to see over the dirt wall. The next frame should show the side cell and it..." -> pillar n=1
+- `  385.1s` STEP #22 prims: pillar n=1
+- `  385.1s` DIRECTIVE d-3b4b3a4d5d04 from commander:direct2: accepted (ok)
+- `  385.2s` PICK [commander] direct.prims (ok, 4 ms)
+- `  385.2s` RUN direct.prims {"actions":[{"do":"pillar","n":1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  386.3s` ALARM alarm.lava_in_view -> pause: lava at 0.6 blocks (margin 2)
+- `  386.6s` END direct.prims: succeeded core.ok (16 ticks)
+- `  386.6s` ACT #22 pillar n=1 -> OK | moved 0.0b (dy +1.0) to -80.0 70.0 -15.6; facing 0/45 -> 0/90; inventory dirt -1; 0.8s IGT
+- `  386.7s` SESSION chapter 23 opened (SEED)
