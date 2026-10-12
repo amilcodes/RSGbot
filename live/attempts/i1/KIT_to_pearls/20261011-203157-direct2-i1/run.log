@@ -1,0 +1,4 @@
+2026-10-11 20:31:59,700 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-11 20:32:00,499 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-80.007, y=70.0, z=-15.608) facing=Facing(yaw=0.0, pitch=90.0) eye=1.62 plane 1.00 -> 1.00 bbox=(404, 440, 468, 512) nearest=(436, 510)
+2026-10-11 20:32:07,594 WARNING rsg.live.video: attempt video skipped: only 3.5 GB free (< 5 GB): not recording
+2026-10-11 20:33:27,523 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()
