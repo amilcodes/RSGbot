@@ -137,6 +137,11 @@ class RoleClients:
         try:
             if self._factory is not None:
                 client = self._factory(role, rm)
+            elif role == "direct2" and self.cfg.direct2.session_provider == "codex":
+                # the OpenAI Codex CLI on the user's ChatGPT login (rsg/llm/codex_session.py)
+                from rsg.llm.codex_session import CodexSessionProvider
+
+                client = CodexSessionProvider.from_settings(self.settings, self.ruleset, model=rm.model, effort=rm.effort or "high")  # type: ignore[assignment]
             elif role == "direct2":
                 # a session provider, not a one-shot client: Claude Code only (the Max login); scripted runs pass one in
                 if self.cfg.provider != "claude_code":

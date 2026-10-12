@@ -62,6 +62,11 @@ ARM_VARIANTS["pure-fable"] = {
     "direct2": {"model": "claude-fable-5-1", "calls_per_attempt": 5000, "lean": True, "scan_thumb_px": 768},
     "escalation": {"model": "claude-fable-5-1", "effort": "medium", "timeout_s": 180.0},
 }
+# the same lean harness decided by OpenAI's GPT Sol through the Codex CLI on the user's ChatGPT login (the user 2026-10-11)
+ARM_VARIANTS["pure-sol"] = {
+    **ARM_VARIANTS["pure"],
+    "direct2": {"session_provider": "codex", "model": "gpt-6-sol", "effort": "high", "calls_per_attempt": 5000, "lean": True, "scan_thumb_px": 768, "step_timeout_s": 300.0},
+}
 """``<policy>@<variant>`` arms (e.g. ``direct2@advisory``): the same ``--arbiter`` with these CommanderConfig overrides
 merged over the run's ``commander_config`` (docs/ADVISORY_CONTROL.md section 6). A plain arm name is unchanged."""
 

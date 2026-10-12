@@ -148,6 +148,9 @@ class Direct2Config(BaseModel):
     # hotbar, inventory clicks, scan, ...), no skill routines, no phase card or skill lists in the packet, and no coded pick
     # in the model's place when a call fails (it waits). The know-how comes from the route guide.
     lean: bool = False
+    # who holds the session: "claude_code" (the Claude Max login) or "codex" (the OpenAI Codex CLI on the user's ChatGPT
+    # login, rsg/llm/codex_session.py; model e.g. gpt-6-sol, effort low..max). The user 2026-10-11: run it on ChatGPT Sol.
+    session_provider: Literal["claude_code", "codex"] = "claude_code"
 
 
 class AdvisoryConfig(BaseModel):
