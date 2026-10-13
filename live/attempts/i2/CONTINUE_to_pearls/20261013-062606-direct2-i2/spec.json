@@ -1,0 +1,91 @@
+{
+ "id": "CONTINUE_to_pearls",
+ "title": "CONTINUE to 12 ender pearls: carry on in the world as the last attempt left it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "portal",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "portal.lava_found",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.frame_cast",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.entered_nether",
+    "priority": 6
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 5
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 4
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the world as it is (read your inventory and position first): get into the Nether (find lava, bucket-cast and light a portal if you have none), find a warped forest and collect 12 ender pearls. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#88 saw: The leftward move gained only 0.3 blocks against the current. The water opening remains left of the iron ore; I\u2019m still at Y11 with full health and no confir... | why: The stream is resisting movement toward the opening, while lava lies on that side. I\u2019ll inspect the stone ledge on the right for a dry, raised foothold. If F...\n#89 saw: F3 confirms the right-hand ledge is stone at (-21,11,13), one block above the water floor. I\u2019m at (-21.8,11,14.3), facing it, with full health and no current... | why: This is a dry foothold away from the lava side. I\u2019ll jump toward the ledge in a short burst. If the ceiling permits it, the next frame should show my feet at...\n#90 saw: The jump toward the stone ledge did not reach it. I\u2019m at (-20.8,11.4,14.3), briefly above the water, with full health. Stone at (-21,11,13) is targeted; the ... | why: The ledge appears too cramped to stand on. I\u2019ll back into the known water channel and let my feet settle before choosing another route. The next frame should...\n#91 saw: At (-20.4,11,14.5), I\u2019m back at water level with full health and food. Stone blocks the ledge ahead; F3 shows no current hazard. The lava alarm conflicts wit... | why: The ledge climb failed and this channel has kept me circling. I\u2019ll scan for a different opening or a dry area large enough for portal work. The next packet s...\n#92 saw: The scan shows a water rise north of me, beside a lavafall, and exposed lava to the east and south. I\u2019ve drifted to (-20.8,11,16.0) in the current; health re... | why: The water rise is the only visible route upward. I\u2019ll face north to inspect the gap between water and lava before moving. The lava alarm is relevant here bec...\n#93 saw: Facing north, I can see water rising on the right of a lavafall. F3 targets flowing water over stone at (-22,10,13); the current hazard report puts lava 7 bl... | why: A short move upstream should bring the water rise closer while keeping the lavafall to my left. I\u2019ll stop and check the next frame before trying to climb.\n#94 saw: The short move reached (-20.9,11,15.4), still at Y11. The water rise remains ahead beside the lavafall. No health was lost, but repeated trips through this c... | why: The blocked climb and broken pickaxe make further probing here unproductive. I\u2019ll check the inventory screen for crafting materials or another tool. If it op...\n#95 saw: The inventory action reported OK, but the frame still shows the cave rather than item slots, so supplies remain unknown. The current has carried me to (-20.9... | why: The inventory check gave no usable information. I\u2019ll close it and inspect the narrow water opening directly. Any approach to it needs a short move because th...\n#96 saw: With the inventory closed, the wider view shows a cave opening beyond the water rise. The lavafall is left of the route; health is full, and F3 reports lava ... | why: The opening may lead upward. I\u2019ll swim toward the water side in a short burst and check my height and position. The next frame should show whether I can gain...\n#97 saw: The swim raised my feet to Y12 at (-21.2,12,14.3). The water passage is ahead, but lava is now 2.7 blocks away on my left; health is still full. | why: The climb worked, but continuing diagonally would bring me closer to lava. I\u2019ll face straight north and make a shorter swimming move, keeping my X position o...\n#98 saw: I reached (-21.8,11.2,13.2) beside the water rise. The iron ore blocks the right side, and the narrow water gap is left of it, with the lavafall farther left... | why: The last move gained distance but did not hold Y12, so I need to verify the gap before entering. I\u2019ll aim into the water opening; the next F3 target should s...\n#99 saw: The water carried me to (-21.4,11,12.3). Iron ore at (-22,12,11) blocks the route ahead. A dry cave is visible left of the lavafall, but I cannot yet see a s... | why: The opening I aimed at was the ore wall, so another push forward would repeat the failed approach. I\u2019ll look west to inspect the lava edge and the dry cave b...\n\nPINNED NOTES: No pickaxe. Portal kit visible: water bucket slot 2, dirt 64 slot 3, flint and steel slot 5, cobblestone 64 slot 6, lava bucket slot 7, beef 15 slot 9; bed slot 1, chest slot 8, shield offhand. Inventory counts unknown; reread failed twice. Lava pool near (-19 to -23,Y10,Z16-19). Current cave channel around (-21,11,14) has flowing water, iron ore and a lavafall. Avoid walking into orange lava or trusting stale alarm distances.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Sub-goal: reach the Nether, then find a warped forest and collect 12 pearls. No portal has been completed or lit. Full health and food, no armor, shield in offhand. The iron pickaxe broke in the previous chapter. Visible hotbar: bed slot 1, water bucket 2, dirt 64 slot 3, empty slot 4, flint and steel 5, cobblestone 64 slot 6, lava bucket 7, chest 8, cooked beef 15 slot 9. Full inventory counts remain unknown: two reread attempts failed, and inventory-open previously did not show slots. Do not repeat unchanged reread attempts.\n\nThis chapter tried to climb a shaft at (-17,11,15). Stone at Y13 was broken by hand, but three pillar attempts failed, even after repositioning; no dirt was placed. Abandoned that cramped shaft. Scanned cave passages, then followed a narrow passage west to the lava pool. Accessible lava and flowing water cover obsidian around (-19 to -23,Y10,Z16-19). Water and lava are adjacent; at the dry approach around (-19,11,16), lava was within about one block. Continued west on water-covered obsidian while steering north of the lava. Reached (-23,11,16), where a stone wall blocks farther west. A north-flowing channel from there leads toward (-22,11,12); it has iron ore in the right wall and a lavafall left of a water opening. The current pushes the player east/south and makes crouched movement slow. From around (-21,11,13), a stone ledge at (-21,11,13) looked climbable,"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code."
+}
