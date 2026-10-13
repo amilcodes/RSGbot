@@ -1,0 +1,294 @@
+2026-10-13 04:50:40,284 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-13 05:19:50,439 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-328.3, y=11.0, z=-942.3) facing=Facing(yaw=0.0, pitch=41.1) eye=1.62 plane 1.00 -> 1.00 bbox=(824, 384, 948, 540) nearest=(842, 538)
+2026-10-13 05:20:04,166 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=11.1) eye=1.62 plane 1.00 -> 1.00 bbox=(768, 652, 1004, 800) nearest=(890, 798)
+2026-10-13 05:20:09,274 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-329, 10, -941),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-40.1, pitch=26.1) eye=1.62 plane 1.00 -> -0.11 bbox=(1040, 420, 1240, 592) nearest=(1190, 590)
+2026-10-13 05:20:14,380 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-329, 10, -941),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-40.1, pitch=26.1) eye=1.62 plane 1.00 -> -0.11 bbox=(1040, 420, 1240, 592) nearest=(1190, 590)
+2026-10-13 05:20:19,447 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-329, 10, -941),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-40.1, pitch=26.1) eye=1.62 plane 1.00 -> -0.11 bbox=(1040, 420, 1240, 592) nearest=(1190, 590)
+2026-10-13 05:20:24,509 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-329, 10, -941),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-40.1, pitch=26.1) eye=1.62 plane 1.00 -> -0.11 bbox=(1040, 420, 1240, 592) nearest=(1190, 590)
+2026-10-13 05:20:29,559 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-329, 10, -940),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:20:34,642 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:20:39,651 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:20:44,753 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:20:49,755 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:20:54,876 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:20:59,915 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:21:05,021 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:21:10,119 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:21:15,157 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:21:20,193 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:21:25,199 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:21:30,300 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:21:35,328 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:21:40,369 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:21:45,402 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=5.7, pitch=23.5) eye=1.62 plane 1.00 -> -0.11 bbox=(784, 420, 896, 528) nearest=(804, 526)
+2026-10-13 05:22:03,304 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 768, 36, 960) nearest=(16, 958)
+2026-10-13 05:22:08,353 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=76.6, pitch=9.2) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 684, 52, 696) nearest=(6, 694)
+2026-10-13 05:22:13,389 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=76.6, pitch=9.2) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 684, 52, 696) nearest=(6, 694)
+2026-10-13 05:22:18,463 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-72.9, pitch=39.2) eye=1.62 plane 1.00 -> -0.11 bbox=(1448, 668, 1540, 712) nearest=(1508, 710)
+2026-10-13 05:22:23,548 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-72.9, pitch=39.2) eye=1.62 plane 1.00 -> -0.11 bbox=(1448, 668, 1540, 712) nearest=(1508, 710)
+2026-10-13 05:22:28,560 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-72.9, pitch=39.2) eye=1.62 plane 1.00 -> -0.11 bbox=(1448, 668, 1540, 712) nearest=(1508, 710)
+2026-10-13 05:22:33,615 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-72.9, pitch=39.2) eye=1.62 plane 1.00 -> -0.11 bbox=(1448, 668, 1540, 712) nearest=(1508, 710)
+2026-10-13 05:22:38,712 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-72.9, pitch=39.2) eye=1.62 plane 1.00 -> -0.11 bbox=(1448, 668, 1540, 712) nearest=(1508, 710)
+2026-10-13 05:22:43,824 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-72.9, pitch=39.2) eye=1.62 plane 1.00 -> -0.11 bbox=(1448, 668, 1540, 712) nearest=(1508, 710)
+2026-10-13 05:22:48,920 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-72.9, pitch=39.2) eye=1.62 plane 1.00 -> -0.11 bbox=(1600, 748, 1628, 796) nearest=(1624, 794)
+2026-10-13 05:22:53,937 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-72.9, pitch=39.2) eye=1.62 plane 1.00 -> -0.11 bbox=(1600, 748, 1628, 796) nearest=(1624, 794)
+2026-10-13 05:22:59,022 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-72.9, pitch=39.2) eye=1.62 plane 1.00 -> -0.11 bbox=(1600, 748, 1628, 796) nearest=(1624, 794)
+2026-10-13 05:23:04,049 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-72.9, pitch=39.2) eye=1.62 plane 1.00 -> -0.11 bbox=(1600, 748, 1628, 796) nearest=(1624, 794)
+2026-10-13 05:23:09,083 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.3, y=11.0, z=-943.671) facing=Facing(yaw=-72.9, pitch=39.2) eye=1.62 plane 1.00 -> -0.11 bbox=(1600, 748, 1628, 796) nearest=(1624, 794)
+2026-10-13 05:34:46,349 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-327.956, y=11.2, z=-944.3) facing=Facing(yaw=90.0, pitch=39.9) eye=1.62 plane 1.00 -> -0.31 bbox=(0, 684, 112, 700) nearest=(6, 698)
+2026-10-13 05:34:51,401 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-327.949, y=11.14223, z=-944.3) facing=Facing(yaw=0.0, pitch=39.9) eye=1.62 plane 1.00 -> -0.25 bbox=(904, 312, 944, 408) nearest=(924, 406)
+2026-10-13 05:37:43,110 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-327.822, y=11.2, z=-944.7) facing=Facing(yaw=90.0, pitch=49.9) eye=1.62 plane 1.00 -> -0.31 bbox=(0, 684, 60, 700) nearest=(6, 698)
+2026-10-13 05:37:48,217 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.003, y=11.195, z=-944.7) facing=Facing(yaw=90.0, pitch=49.9) eye=1.62 plane 1.00 -> -0.31 bbox=(0, 684, 60, 700) nearest=(6, 698)
+2026-10-13 05:37:53,271 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.003, y=11.195, z=-944.7) facing=Facing(yaw=90.0, pitch=49.9) eye=1.62 plane 1.00 -> -0.31 bbox=(0, 684, 60, 700) nearest=(6, 698)
+2026-10-13 05:37:58,393 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.003, y=11.195, z=-944.7) facing=Facing(yaw=90.0, pitch=49.9) eye=1.62 plane 1.00 -> -0.31 bbox=(0, 684, 60, 700) nearest=(6, 698)
+2026-10-13 05:38:34,944 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.023, y=11.2, z=-944.56) facing=Facing(yaw=90.0, pitch=49.9) eye=1.62 plane 1.00 -> -0.31 bbox=(36, 684, 68, 692) nearest=(52, 690)
+2026-10-13 05:38:40,085 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-327.922, y=11.12379, z=-944.56) facing=Facing(yaw=0.0, pitch=49.9) eye=1.62 plane 1.00 -> -0.23 bbox=(900, 228, 948, 332) nearest=(924, 330)
+2026-10-13 05:39:18,051 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-328.7, y=11.0, z=-944.56) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(784, 328, 876, 408) nearest=(834, 406)
+2026-10-13 05:39:23,158 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.7, y=11.0, z=-944.56) facing=Facing(yaw=0.0, pitch=41.5) eye=1.62 plane 1.00 -> -0.11 bbox=(780, 288, 880, 376) nearest=(836, 374)
+2026-10-13 05:39:28,251 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.7, y=11.0, z=-944.56) facing=Facing(yaw=-4.2, pitch=16.0) eye=1.62 plane 1.00 -> -0.11 bbox=(812, 456, 900, 532) nearest=(894, 530)
+2026-10-13 05:39:33,262 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.7, y=11.0, z=-944.56) facing=Facing(yaw=-4.2, pitch=16.0) eye=1.62 plane 1.00 -> -0.11 bbox=(812, 456, 900, 532) nearest=(894, 530)
+2026-10-13 05:39:38,328 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.7, y=11.0, z=-944.56) facing=Facing(yaw=-4.2, pitch=16.0) eye=1.62 plane 1.00 -> -0.11 bbox=(812, 456, 900, 532) nearest=(894, 530)
+2026-10-13 05:39:43,439 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.7, y=11.0, z=-944.56) facing=Facing(yaw=-4.2, pitch=16.0) eye=1.62 plane 1.00 -> -0.11 bbox=(812, 456, 900, 532) nearest=(894, 530)
+2026-10-13 05:39:48,536 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.7, y=11.0, z=-944.56) facing=Facing(yaw=-4.2, pitch=16.0) eye=1.62 plane 1.00 -> -0.11 bbox=(812, 456, 900, 532) nearest=(894, 530)
+2026-10-13 05:39:53,604 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.7, y=11.0, z=-944.56) facing=Facing(yaw=-4.2, pitch=16.0) eye=1.62 plane 1.00 -> -0.11 bbox=(812, 456, 900, 532) nearest=(894, 530)
+2026-10-13 05:39:58,609 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -939),) feet=Vec3(x=-328.645, y=11.0, z=-943.195) facing=Facing(yaw=-4.2, pitch=16.0) eye=1.62 plane 1.00 -> -0.11 bbox=(768, 456, 928, 592) nearest=(922, 590)
+2026-10-13 05:40:03,613 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -941),) feet=Vec3(x=-328.636, y=11.0, z=-942.863) facing=Facing(yaw=-0.2, pitch=38.1) eye=1.62 plane 1.00 -> -0.11 bbox=(736, 352, 900, 492) nearest=(834, 490)
+2026-10-13 05:40:08,735 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -941),) feet=Vec3(x=-328.636, y=11.0, z=-942.863) facing=Facing(yaw=-0.2, pitch=38.1) eye=1.62 plane 1.00 -> -0.11 bbox=(740, 360, 900, 496) nearest=(834, 494)
+2026-10-13 05:40:13,841 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -940),) feet=Vec3(x=-328.636, y=11.0, z=-942.863) facing=Facing(yaw=-0.2, pitch=38.1) eye=1.62 plane 1.00 -> -0.11 bbox=(740, 360, 896, 496) nearest=(828, 494)
+2026-10-13 05:40:18,883 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -940),) feet=Vec3(x=-328.636, y=11.0, z=-942.863) facing=Facing(yaw=-0.2, pitch=38.1) eye=1.62 plane 1.00 -> -0.11 bbox=(740, 360, 896, 496) nearest=(828, 494)
+2026-10-13 05:40:38,054 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-328.636, y=11.0, z=-944.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 628, 120, 648) nearest=(46, 646)
+2026-10-13 05:40:43,172 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-329, 10, -940),) feet=Vec3(x=-328.563, y=11.0, z=-944.7) facing=Facing(yaw=76.9, pitch=39.0) eye=1.62 plane 1.00 -> -0.11 bbox=(0, 628, 120, 648) nearest=(46, 646)
+2026-10-13 05:43:22,598 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:22,860 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:23,028 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:23,169 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:23,324 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:23,485 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:23,640 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:23,790 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:23,950 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:24,092 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:24,261 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:24,409 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:24,568 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:24,708 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:24,876 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:25,230 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:25,250 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:25,302 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:25,309 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:25,347 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:25,362 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:25,366 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:25,372 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:25,376 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:25,377 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-13 05:43:25,378 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
