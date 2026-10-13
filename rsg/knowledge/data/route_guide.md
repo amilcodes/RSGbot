@@ -46,10 +46,12 @@ Optional extras that buy safety: a bed (night, spawn point, End damage), a shiel
 - Find stone: exposed in hills, cliffs, riverbanks and cave mouths, or 1-4 blocks under the grass in most biomes (dig a
   short staircase down, never straight down). Mine 3 cobblestone with the wooden pickaxe, craft a stone pickaxe right
   away; then 3 more for a stone axe (faster wood, a good weapon) and 8 for a furnace when you need one.
-- Digging a staircase down: each step, mine the blocks ahead at head and feet level and the one below the feet ahead,
-  then look at the block you would land on before stepping: F3 must target a solid block there. If it shows air, water
-  or lava (or nothing), place a block in that cell first or turn the stair another way. Never step onto a hole you
-  have not looked into.
+- Digging a staircase down, the safe cycle (one step per answer; never put a mine and a move in the same answer):
+  1. look level and mine the block ahead at head height; 2. look down about 35 degrees and mine the block ahead at
+  feet height; 3. look further down at the block you would land on (ahead and one below your feet): F3 must name a solid
+  block (stone, dirt, ore). If it names air, water, lava, gravel, sand or nothing, do NOT step: place a block there or
+  turn the stair; 4. only then step forward. Never mine the block you stand on. Stop going down at Y 12 (cave air
+  below Y 11 is lava) and go sideways with the same check.
 - Durability: wooden 59 blocks, stone 131, iron 250. Count roughly what you mine. Before a long dig, carry a spare
   pickaxe or the cobblestone + sticks to make one. Do not mine blocks you do not need.
 - A stone or iron axe is the best weapon early (high damage); a sword swings faster. Use whatever you have.
@@ -112,45 +114,49 @@ Finding lava (the stage most runs lose time on: search smart, not long):
 - Ruined portals: lava, magma and netherrack around them, obsidian in the frame and the chest; a partial frame can be
   completed with a few cast blocks.
 - Ravines and large cave openings often have lava on their floor: look down into them from the edge.
-- The "Lava pops" subtitle means lava within about 16 blocks; if none is in view it is behind a rim or below you. Get
-  above it and look down rather than digging toward it.
+- "Lava pops" means lava within about 16 blocks that you cannot see. NEVER dig toward a lava sound: you cannot tell where
+  it is, and opening a block next to unseen lava is how runs die (it pours in, or you step into it). Use the sound only
+  to choose where to LOOK: an open cave, a ravine, higher ground. If you cannot see it, go elsewhere and look again.
 - Underground: cave air from Y 1 to 10 is filled with lava, so lava lakes sit on cave floors around Y 10-11. Reach them by
-  following an open cave down. Do not tunnel sideways for minutes hoping to hit one.
+  following an open cave down where you can see ahead. Do not tunnel blind hoping to hit one.
 Lava safety:
 - Lava contact deals 4 HP per half second and sets you on fire; unarmoured you die in about 2.5 s. Items that fall in
   are destroyed. Treat every lava block like a cliff edge.
 - Overworld lava flows slowly (about 3 blocks out from a source); in the Nether it flows fast and far. A block you break
   beside or above lava at its level can let it pour onto you: place a block in the gap at once, step back.
-- Never dig straight down; never break the block you stand on near lava; walk along pool edges crouched or with a block
-  between you and the lava. Fire spreads from lava to grass, wood and leaves nearby: do not walk through burning blocks.
-- A water bucket is your emergency tool: pour it on yourself or into lava flowing at you (flowing lava + water =
+- Walk along pool edges crouched (sneak on) or with a block between you and the lava. Fire spreads from lava to grass,
+  wood and leaves nearby: do not walk through burning blocks.
+- A water bucket is your emergency tool: pour it at your feet or into lava flowing at you (flowing lava + water =
   cobblestone; a lava SOURCE touched by water = obsidian).
-Bucket-casting the frame (no diamond pickaxe needed):
-- A frame is 4 wide x 5 tall with the 4 corners optional: 10 obsidian. Inside it must be empty, 2 wide x 3 tall.
-- Obsidian forms where flowing water reaches a lava source block. Each frame block: make a mould (dirt or cobblestone
-  around the cell so the lava cannot spread), pour a lava bucket into the cell, pour water so it flows onto that lava,
-  then pick the water back up. 10 lava trips and a few water placements; 1-2 minutes when it goes smoothly.
-- Order: the 2 bottom blocks (in holes or on the ground with a mould), then each side column 3 high (build the mould
-  wall, pour lava in the cell above the last obsidian, pour water from above), then the 2 top blocks. Then remove the
-  mould blocks that are inside the frame.
-- You need a water bucket and an empty bucket for lava (one bucket can alternate if you have only one, but it is slow).
-  Pick each water source back up as soon as its obsidian forms: flowing water pushes you around and fills cells you
-  still need. If a current traps you, do not fight it: scoop its source with the empty bucket, or place a block in it.
-- Casting underground: first dig out a small room around the frame site (open space at least 2 blocks on every side,
-  floor level with the frame's bottom). In 1-wide tunnels a single water source runs a long way, floods the passages
-  you need and pushes you around; in a room it stays put and is easy to scoop back.
-- If a build site turns into a mess (obsidian where the inside should be, water everywhere, nowhere to stand), do not
-  keep repairing it: pick a clean spot a few blocks away at the same lava and cast a fresh frame there.
-  Scoop lava from the pool for each block; stand on solid ground at the pool edge, never on a block that touches lava on
-  your side.
-- Doing it with your actions, one frame block at a time: stand on solid ground 1-3 blocks from the cell; hotbar the
-  empty bucket, look_at the lava source and use (bucket fills: lava_bucket); look_at the face of the mould block where the
-  lava should go and use (lava placed); hotbar the water bucket, look_at the block face above/beside so the water flows
-  onto the lava, use, check the frame shows obsidian, then use again on the water source to pick it back up. Check F3's
-  targeted block before every use. Expect each block to take a few steps; that is normal and much faster than a broken
-  routine.
-- Light the inside bottom obsidian with flint and steel. Before stepping in: note the portal's F3 coordinates, eat to
-  full, and carry 32+ blocks (cobblestone) for the Nether.
+The portal: water-first bucket cast (safe when done right; no diamond pickaxe, no loose lava):
+- The trick: put the WATER in place first, then pour the lava into the cell the water touches. A lava source that touches
+  water becomes obsidian the instant it is placed, so lava never flows. Then scoop the water back.
+- Site: a flat spot 3-6 blocks from the pool, at the height you stand on, no grass, wood or leaves within 2 blocks.
+  Clear a space about 6 wide, 4 deep and 6 tall. The frame stands against a back wall: dig into a solid wall, or build a
+  wall of dirt/cobblestone 4 wide and 5 tall directly behind where the frame goes (you click its faces to place fluids).
+  Dig a trench 3 cells long and 1 deep in the floor along the bottom of the frame (B1, B2, BR below).
+- The frame, front view (you stand 2 blocks in front of it, on the floor at row v1):
+
+      row v4:   TL   T1   T2   TR      TL, TR = corners: they stay empty or hold water, never obsidian needed
+      row v3:   L3   .    .    R3
+      row v2:   L2   .    .    R2      .  = inside: must end up empty (2 wide x 3 tall)
+      row v1:   L1   .    .    R1      <- your floor level
+      row v0:   --   B1   B2   BR      <- the trench, one below the floor; BR holds water for B2
+                (the back wall is directly behind every cell from v1 up)
+
+- Cast order, each as "target <- water cell": B1<-B2, B2<-BR, L1<-L2, L2<-L3, L3<-TL, R1<-R2, R2<-R3, R3<-TR, T1<-T2,
+  T2<-TR. For each line: (1) water bucket: aim at the back-wall face of the water cell (or the top face of the block under
+  it) and use: water fills it and flows into the target; (2) lava bucket: aim at the back-wall face of the target and use:
+  F3 should now read obsidian there; (3) empty bucket: aim at the water source in the water cell and use to scoop it back;
+  (4) refill the lava bucket at the pool. Ten lava trips, about 1-3 minutes.
+- Two buckets make this easy (one for water, one for lava). Never pour lava before its water is in place. If lava ever
+  shows flowing in the frame or toward you, pour water on it at once (it turns to cobblestone) and step back.
+- When all ten read obsidian: mine any block left inside (the 2x3 must be air), then use flint and steel on the top face
+  of B1 or B2 from inside the frame. Before stepping in: note the portal's F3 coordinates, eat to full, carry 32+ blocks.
+- Casting underground: first dig out the room above (in 1-wide tunnels water runs far and floods your way). If a site
+  turns into a mess (obsidian inside the frame, water everywhere), do not repair it: cast a fresh frame a few blocks away.
+- Lava trips: scoop from a pool source standing on solid ground one block back from the edge, crouched; aim at the lava
+  surface, not the rim. Never step onto the rim block to reach.
 
 == 11. THE NETHER ==
 Moving in the Nether (most Nether deaths are falls and lava, not mobs):
