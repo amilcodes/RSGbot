@@ -98,7 +98,12 @@ class GuardVerdict:
 def memory_guard(mach: Mapping[str, Any]) -> GuardVerdict:
     """Whether another practice instance may be started / driven (pure; ``mach`` from
     :func:`rsg.live.probe.machine`). Unknown readings refuse (fail closed)."""
+    import os
+
     free, swap = mach.get("mem_free_pct"), mach.get("swap_free_gb")
+    # the user may relax the swap-growth rule for a night (2026-10-13: "i bet you can run two just try"):
+    # RSG_GUARD_SWAP_GROWTH_DISK_GB is the disk free that lets swap grow (default GUARD_SWAP_GROWTH_DISK_FREE_GB)
+    disk_need = float(os.environ.get("RSG_GUARD_SWAP_GROWTH_DISK_GB", GUARD_SWAP_GROWTH_DISK_FREE_GB))
     bad: list[str] = []
     if free is None:
         bad.append("memory_pressure unreadable")
@@ -108,8 +113,8 @@ def memory_guard(mach: Mapping[str, Any]) -> GuardVerdict:
         bad.append("swap usage unreadable")
     elif float(swap) < GUARD_MIN_SWAP_FREE_GB:
         disk = mach.get("disk_free_gb")
-        if disk is None or float(disk) < GUARD_SWAP_GROWTH_DISK_FREE_GB:
-            bad.append(f"swap free {float(swap):.2f} GB < {GUARD_MIN_SWAP_FREE_GB} GB and disk free {disk} GB < {GUARD_SWAP_GROWTH_DISK_FREE_GB} GB (swap cannot grow)")
+        if disk is None or float(disk) < disk_need:
+            bad.append(f"swap free {float(swap):.2f} GB < {GUARD_MIN_SWAP_FREE_GB} GB and disk free {disk} GB < {disk_need:g} GB (swap cannot grow)")
     if bad:
         return GuardVerdict(False, "memory guard: " + "; ".join(bad), free, swap)
     return GuardVerdict(True, f"memory guard ok (free {float(free):.0f}%, swap free {float(swap):.2f} GB)", free, swap)
