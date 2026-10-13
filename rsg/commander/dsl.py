@@ -513,7 +513,8 @@ OPS: dict[str, OpSpec] = {
         OpSpec("fight", "fight one threat", {"target_cls": Arg("word", True), "bearing": Arg("num", lo=-180, hi=180)}, (30, 120), risky="yes", guards=GUARDS_STATIONARY, compiles="survival.fight_threat", expect_doc="none"),
         OpSpec("pillar", "pillar up N blocks", {"n": Arg("int", True, lo=1, hi=20), "block": Arg("item")}, (10, 40), risky="pillar", guards=GUARDS_STATIONARY, compiles="commander.pillar (motor.pillar_up)", expect_doc="y_between(y+n-1, y+n+1)"),
         OpSpec("wait", "stand still (sneaking), all guards active", {"seconds": Arg("num", default=10.0, lo=1, hi=30), "until": Arg("enum", choices=("day",))}, (10, 30), optional=True, guards=GUARDS_STATIONARY, compiles="commander.wait", expect_doc="none"),
-        OpSpec("reread", "re-read suspect fields (cheap)", {"fields": Arg("fields", default=("inventory",))}, (2, 5), optional=True, guards=GUARDS_GUI, compiles="commander.reread (motor.read_full_inventory + a fresh capture)", expect_doc="fields_ok(fields)"),
+        # 5 s default (live 2026-10-13: at 2 s motor.read_full_inventory was cut at 41 ticks and left the inventory open)
+        OpSpec("reread", "re-read suspect fields (cheap)", {"fields": Arg("fields", default=("inventory",))}, (5, 10), optional=True, guards=GUARDS_GUI, compiles="commander.reread (motor.read_full_inventory + a fresh capture)", expect_doc="fields_ok(fields)"),
         OpSpec("use_skill", "any registered non-motor, non-reflex skill: skill=<name> then its params as key=value", {"skill": Arg("word", True)}, (60, 3600), compiles="<skill> (budget capped by the skill's max)", expect_doc="none"),
     )
 }
