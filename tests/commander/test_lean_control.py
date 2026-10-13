@@ -138,3 +138,45 @@ async def test_safety_none_drops_the_low_health_abort_from_model_calls(kb_settin
     assert r.handle.arbiter.calls.policy.abort_on_low_health is False
     r2 = await run_sim_commander(1, CommanderConfig(provider="scripted", granularity="step"), cl, settings=s, knowledge=k, max_steps=2, wall_timeout_s=120)
     assert r2.handle.arbiter.calls.policy.abort_on_low_health is True
+
+
+async def test_sneak_mode_keeps_the_player_crouched_through_looks_and_uses(monkeypatch):
+    """Live 2026-10-13: a look + place right after a crouched walk stood the player up, and the leftover slide dropped it
+    off the end of its walkway into lava. In sneak mode every action runs crouched, and the call ends crouched."""
+    from types import SimpleNamespace
+
+    import rsg.motor.context as motor_context
+    from rsg.commander.direct_skill import DirectPrims, PrimAction, PrimsParams
+    from rsg.core.skill import Issuer, SkillCall
+
+    log: list[tuple[str, object]] = []
+
+    class MC:
+        no_safety = True
+
+        def __init__(self, _ctx):
+            pass
+
+        async def snap_motor(self):
+            return SimpleNamespace(health=20.0, f3_evidence=lambda _d: None, hud_evidence=lambda _d: None)
+
+        async def set_keys(self, k):
+            log.append(("keys", k.sneak))
+
+        async def release(self):
+            log.append(("release", None))
+
+        def warnings_text(self):
+            return ""
+
+    async def one(_ctx, _mc, a, _p, _hp):
+        log.append(("do", a.do))
+
+    monkeypatch.setattr(motor_context, "MotorContext", MC)
+    skill = DirectPrims.__new__(DirectPrims)
+    monkeypatch.setattr(skill, "_one", one)
+    params = PrimsParams(actions=[PrimAction(do="look", dyaw=0.0, dpitch=10.0), PrimAction(do="use", ticks=1)], sneak_mode=True)
+    call = SkillCall(skill="direct.prims", params=params.model_dump(), tick_budget=100, issued_by=Issuer.ARBITER, stage_epoch=0)
+    await skill.run(SimpleNamespace(call=call, body=SimpleNamespace(lease_active=True), clock=SimpleNamespace(paused=False)))
+    assert log[:4] == [("keys", True), ("do", "look"), ("keys", True), ("do", "use")]
+    assert log[-2:] == [("release", None), ("keys", True)]

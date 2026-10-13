@@ -246,6 +246,10 @@ class DirectPrims:
             hp: dict[str, Any] = {"ref": s0.health, "notes": notes, "start": s0.health, "sneak": p.sneak_mode}
             for a in p.actions:
                 try:
+                    if hp.get("sneak") and a.do not in ("move", "sneak", "pillar"):
+                        # crouched through looks, uses and mining too, not only moves (live 2026-10-13: a look + place
+                        # right after a crouched walk stood the player up and the leftover slide dropped it into lava)
+                        await mc.set_keys(KeyState(sneak=True))
                     out = await self._one(ctx, mc, a, p, hp)
                     if out is None and a.do not in TIMED:  # timed primitives check between chunks
                         out = await hurt(ctx, mc, await mc.snap_motor(), hp, a.do, stop=p.damage_stop and not getattr(mc, "no_safety", False))
@@ -265,6 +269,8 @@ class DirectPrims:
         finally:
             try:
                 await mc.release()
+                if hp.get("sneak") and ctx.body.lease_active and not ctx.clock.paused:
+                    await mc.set_keys(KeyState(sneak=True))  # stay crouched until the next call (the max-hold watchdog ends it)
             except Exception:  # noqa: BLE001 - a revoked lease: the keys belong to the new owner, who released them
                 pass
         s = await mc.snap_motor()
