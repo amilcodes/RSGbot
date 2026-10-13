@@ -128,35 +128,46 @@ Lava safety:
   wood and leaves nearby: do not walk through burning blocks.
 - A water bucket is your emergency tool: pour it at your feet or into lava flowing at you (flowing lava + water =
   cobblestone; a lava SOURCE touched by water = obsidian).
-The portal: water-first bucket cast (safe when done right; no diamond pickaxe, no loose lava):
-- The trick: put the WATER in place first, then pour the lava into the cell the water touches. A lava source that touches
-  water becomes obsidian the instant it is placed, so lava never flows. Then scoop the water back.
-- Site: a flat spot 3-6 blocks from the pool, at the height you stand on, no grass, wood or leaves within 2 blocks.
-  Clear a space about 6 wide, 4 deep and 6 tall. The frame stands against a back wall: dig into a solid wall, or build a
-  wall of dirt/cobblestone 4 wide and 5 tall directly behind where the frame goes (you click its faces to place fluids).
-  Dig a trench 3 cells long and 1 deep in the floor along the bottom of the frame (B1, B2, BR below).
-- The frame, front view (you stand 2 blocks in front of it, on the floor at row v1):
+The portal at a lava pool, step by step (the common speedrun way, made safe: build on flat shore right at the pool so
+each lava trip is a few steps, cast with water first, and never stand next to lava you place):
+- The rule that makes it safe: WATER FIRST. A lava source that touches water on a side or on top becomes obsidian the
+  instant it is placed, so the lava never flows. The water only ever touches the one cell you are casting, never the pool.
+1. Pick the spot: a straight stretch of pool edge, 6+ blocks long, where the lava is level with the ground you walk on
+   (the lava fills the top layer of the ground; it is not in a pit below you). Nothing that burns (grass, logs, leaves)
+   within 2 blocks. Note its F3 coordinates.
+2. Clear and flatten the shore there, 7 wide and 5 deep, at the lava's level. The RIM is the row of shore blocks that
+   touch the lava: never mine a rim block and never stand on one (it holds the pool back).
+3. The layout, top view (the pool beyond the rim) and front view (from where you stand):
 
-      row v4:   TL   T1   T2   TR      TL, TR = corners: they stay empty or hold water, never obsidian needed
-      row v3:   L3   .    .    R3
-      row v2:   L2   .    .    R2      .  = inside: must end up empty (2 wide x 3 tall)
-      row v1:   L1   .    .    R1      <- your floor level
-      row v0:   --   B1   B2   BR      <- the trench, one below the floor; BR holds water for B2
-                (the back wall is directly behind every cell from v1 up)
+      edge:   ~    ~    ~    ~    ~    ~    ~      ~ = lava (the pool, your lava supply)
+      rim:    .    W    W    W    W    .    .      W = back wall: blocks on the rim, 4 high (rows v1-v4)
+      frame:  .    L    B1   B2   R    .    .      L, R = the columns (R stands over BR); B1 B2 BR = the trench
+      clear:  .    .    .    .    .    .    .      keep free: cast water runs out this way, away from the pool
+      stand:  .    .    S    S    .    .    .      S = you, 2 blocks in front of the frame, crouched
 
-- Cast order, each as "target <- water cell": B1<-B2, B2<-BR, L1<-L2, L2<-L3, L3<-TL, R1<-R2, R2<-R3, R3<-TR, T1<-T2,
-  T2<-TR. For each line: (1) water bucket: aim at the back-wall face of the water cell (or the top face of the block under
-  it) and use: water fills it and flows into the target; (2) lava bucket: aim at the back-wall face of the target and use:
-  F3 should now read obsidian there; (3) empty bucket: aim at the water source in the water cell and use to scoop it back;
-  (4) refill the lava bucket at the pool. Ten lava trips, about 1-3 minutes.
-- Two buckets make this easy (one for water, one for lava). Never pour lava before its water is in place. If lava ever
-  shows flowing in the frame or toward you, pour water on it at once (it turns to cobblestone) and step back.
-- When all ten read obsidian: mine any block left inside (the 2x3 must be air), then use flint and steel on the top face
-  of B1 or B2 from inside the frame. Before stepping in: note the portal's F3 coordinates, eat to full, carry 32+ blocks.
-- Casting underground: first dig out the room above (in 1-wide tunnels water runs far and floods your way). If a site
-  turns into a mess (obsidian inside the frame, water everywhere), do not repair it: cast a fresh frame a few blocks away.
-- Lava trips: scoop from a pool source standing on solid ground one block back from the edge, crouched; aim at the lava
-  surface, not the rim. Never step onto the rim block to reach.
+      v4:   TL   T1   T2   TR      TL, TR = corners: they may hold water, they never need obsidian
+      v3:   L3   .    .    R3
+      v2:   L2   .    .    R2      .  = inside: must end up empty (2 wide x 3 tall)
+      v1:   L1   .    .    R1      <- your floor level (the wall is directly behind every cell from v1 up)
+      v0:   --   B1   B2   BR      <- the trench, dug one below the floor; the rim block is behind it; BR holds
+                                      the water for B2
+
+4. Build the wall: rows v1 and v2 from the floor (place on the top faces). For v3 and v4, pillar n=2 at S, place them
+   on the top faces from up there, then step off (a 2-block drop is safe) and mine the pillar. Then dig the trench.
+5. Cast in this order, each as "target <- water cell": B1<-B2, B2<-BR, L1<-L2, L2<-L3, L3<-TL, R1<-R2, R2<-R3, R3<-TR,
+   T1<-T2, T2<-TR. Each one from S: (a) water bucket: aim at the wall face behind the water cell (in the trench: the rim
+   face behind it) and use; (b) lava bucket: aim at the face behind the target and use: F3 must now read obsidian there;
+   (c) empty bucket on the water source to scoop it back. Do (a)-(c) back to back without moving, then fetch lava.
+   Two buckets: one carries the water, the other the lava.
+6. Lava trips (ten): walk to the shore beside the wall, stop one block back from the rim (the rim between you and the
+   lava), crouched; aim at a lava block 2 ahead and use the empty bucket. Never fetch lava while cast water is out.
+7. When all ten read obsidian: the inside must be air (scoop or mine anything left in it), then flint and steel on the
+   top face of B1 or B2 from S. Before stepping in: note the portal's F3 coordinates, eat to full, carry 32+ blocks.
+- If lava ever shows orange where obsidian should be, or flows toward you: pour water on it (it turns to cobblestone
+  or obsidian) and step back 2. A messy site (obsidian inside the frame, gaps in the wall): do not repair it, cast a
+  fresh frame further along the edge.
+- Underground lava lake: the same layout on a cave floor level with the lava. Dig the room out first (in 1-wide
+  tunnels cast water runs far and floods your way); a flat stone wall can be the back wall.
 
 == 11. THE NETHER ==
 Moving in the Nether (most Nether deaths are falls and lava, not mobs):
