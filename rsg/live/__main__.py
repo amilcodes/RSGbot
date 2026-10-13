@@ -36,6 +36,8 @@ Prints one JSON object (the attempt row written to results.json). Exit codes: 0 
 
 from __future__ import annotations
 
+import os
+
 import argparse
 import asyncio
 import json
@@ -109,6 +111,7 @@ async def run_one(a: argparse.Namespace) -> dict[str, Any]:
         operator_log=Path(a.operator_log) if a.operator_log else None,
         igt_budget_s=a.igt_budget,
         wall_budget_s=getattr(a, "wall_budget", None),
+        frame_period_s=float(os.environ.get("RSG_LIVE_FRAME_PERIOD_S", "10")),  # evidence frames (disk)
         variant=a.variant,
         anchor_set=getattr(a, "anchor_set", None),
         fix_note=a.fix_note or "",

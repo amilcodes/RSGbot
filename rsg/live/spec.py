@@ -12,6 +12,8 @@ the portal kit"). The exit gate is evaluated by the arena on oracle ground truth
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import json
 from functools import lru_cache
 from typing import Any, Literal
@@ -626,6 +628,39 @@ register(
         wall_budget_s=4 * 3600.0,
         knowledge_mode="phase_cards",
         notes="Kit portal_cast (bucket, water bucket, dirt, iron pickaxe, flint and steel, cobblestone, bed, chest, food, shield). Spawn variants 1-3, 5-7 are unplayed areas.",
+    )
+)
+
+def _carry_note() -> str:
+    """The previous attempt's own summary / notes (file named by RSG_CONTINUE_NOTE), carried into a CONTINUE goal."""
+    import os
+
+    path = os.environ.get("RSG_CONTINUE_NOTE")
+    if not path:
+        return ""
+    try:
+        text = Path(path).read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    return (" YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): " + text[:6000]) if text else ""
+
+
+register(
+    SegmentSpec(
+        id="CONTINUE_to_pearls",
+        title="CONTINUE to 12 ender pearls: carry on in the world as the last attempt left it",
+        setup=ScenarioSetup(scenario="continue", settle_s=3.0, stop_scenario_after=False),
+        start_phase=PhaseId.PORTAL,
+        declared_kit=None,
+        goal=SegmentGoal(
+            objectives=_ms("portal.lava_found", "portal.frame_cast", "portal.lit", "portal.entered_nether", "nether.warped_forest_recorded", "pearls.pearls_12"),
+            rationale="Continue the run in the world as it is (read your inventory and position first): get into the Nether (find lava, bucket-cast and light a portal if you have none), find a warped forest and collect 12 ender pearls." + _carry_note(),
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
+        igt_budget_s=2400.0,
+        wall_budget_s=4 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code.",
     )
 )
 
