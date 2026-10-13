@@ -392,7 +392,13 @@ class DirectPrims:
 
                 if bid not in set(item_members(a.expect)):
                     return Outcome.failed(ctx.call, "direct.target_mismatch", f"targeting {bid}, expected {a.expect}")
-            out = await delegate(ctx, self.registry, "motor.break_block", {"x": tb.x, "y": tb.y, "z": tb.z, "expect_id": bid})
+            params: dict[str, Any] = {"x": tb.x, "y": tb.y, "z": tb.z, "expect_id": bid}
+            from .direct2_skill import best_tool
+
+            tool = best_tool(getattr(s, "hotbar", None), bid)  # as mine_at: the best hotbar tool (live 2026-10-13: 33 s
+            if tool is not None:  # IGT bare-handed on one cobblestone with a water bucket held)
+                params["tool"] = tool
+            out = await delegate(ctx, self.registry, "motor.break_block", params)
             if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
                 if "lava" in (out.detail or "") and isinstance(hp.get("notes"), list):
                     hp["notes"].append(f"mine_target: {out.detail}")  # the break let lava out (sealed or not): the model must know

@@ -45,7 +45,7 @@ PRIMS: dict[str, PrimSpec] = {
         PrimSpec("look_at", "turn the camera onto a point of image 0: target=px:U/V (image pixels), mark:C or cell:e2; or bearing:YAW (absolute F3 yaw, pitch unchanged)", {"target": Arg("target", True)}, 40),
         PrimSpec("move", "hold movement keys for N ticks (20 ticks = 1 s; about 4 blocks/s walking, 5.5 sprinting, 1.3 sneaking; jump+forward climbs one block)", {"keys": Arg("word", True), "ticks": Arg("int", True, lo=1, hi=200)}, 200),
         PrimSpec("attack", "hold attack (left button) for N ticks (hits a mob, or digs the targeted block while held)", {"ticks": Arg("int", default=10, lo=1, hi=400)}, 400),
-        PrimSpec("mine_target", "break the block the F3 targeted-block line names now, until it changes (verified; never underfoot or overhead)", {"expect": Arg("item")}, 600),
+        PrimSpec("mine_target", "break the block the F3 targeted-block line names now, until it changes (verified; code picks the best hotbar tool; never underfoot or overhead)", {"expect": Arg("item")}, 600),
         PrimSpec("use", "hold use (right button) for N ticks with the held item (code refuses pearls, beds, lava buckets and flammables near lava)", {"ticks": Arg("int", default=1, lo=1, hi=100)}, 100),
         PrimSpec("hotbar", "select hotbar slot 1-9", {"slot": Arg("int", True, lo=1, hi=9)}, 4),
         PrimSpec("inventory", "open or close the inventory screen (the world keeps running while it is open)", {"action": Arg("enum", True, choices=("open", "close"))}, 10),
