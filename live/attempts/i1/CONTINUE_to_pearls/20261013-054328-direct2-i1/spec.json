@@ -1,0 +1,91 @@
+{
+ "id": "CONTINUE_to_pearls",
+ "title": "CONTINUE to 12 ender pearls: carry on in the world as the last attempt left it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "portal",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "portal.lava_found",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.frame_cast",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.entered_nether",
+    "priority": 6
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 5
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 4
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the world as it is (read your inventory and position first): get into the Nether (find lava, bucket-cast and light a portal if you have none), find a warped forest and collect 12 ender pearls. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LAST CHAPTER SUMMARY: SUB-GOAL: finish bucket-casting the nether portal frame in the portal room, light it, enter the Nether, then a warped forest for 12 ender pearls. KIT: hotbar 1 bucket (empty), 2 bucket (empty), 3 dirt 46, 4 iron pickaxe (~250/250 uses, may break any moment; a stone pickaxe is in the inventory), 5 flint and steel, 6 cobblestone 61, 9 cooked beef 15; plus 8 planks, 8 sticks, chest, crafting table, white bed, shield (offhand). Health 20, food 20. Day ~9440.\n\nPLACES: Spawn (-322,75,-826). Way to the surface: Y12 tunnel west to x=-341 -> staircase up to (-343,15,-948) -> cave -> staircase to (-316,79,-955).\nLAVA POOL: south end of the 1-wide x=-329 passage (floor top y11): source (-329,10,-939), lava at around (-329/-328,10-11,-942..-940). Route from the frame room: Y12 tunnel z=-947 east to x=-331 -> step down south to (-331,11,-945) -> east along z=-945 to x=-329 -> face south.\nCHANGES THIS CHAPTER: (1) The hole at (-328,9..10,-945) is filled with cobblestone. (2) A DAM of cobblestone at (-330,11,-945) stops the frame-room water from flowing along the z=-945 passage. Mine it (or jump over it if there's headroom) on the way back west; water will flow again after that.\nPORTAL ROOM: Y12 tunnel along z=-947, x -337..-334, y12-16 (feet y12). The frame is cast into the north wall plane z=-948. All 10 pockets are dug: bottom (-336,12),(-335,12); left x=-337 y13,14,15; right x=-334 y13,14,15; top (-336,16),(-335,16). The inside cells (-336/-335, y13-15, -948) are solid ((-336,13) is cobblestone) and must stay solid until the cast is done. OBSIDIAN DONE: (-337,15,-948) (1/10). WATER source at (-337,15,-947) in front of the left column, falling to the floor and flowing east. For the right column and the top, scoop the water source with an empty bucket and re-place it (e.g. at (-334,15,-947), and at (-336/-335,16,-947)).\nHOW THE POUR WORKED: from (-335.9,12,-946.7), yaw 131, pitch -68, targeting (-337,16,-948): using the lava bucket on its bottom face filled (-337,15,-948), which became obsidian at once. For y14/y13, click into the open pocket (the bottom face of the obsidian above, or the back face z=-949). Always check the F3 target first.\n\nCURRENT: at (-328.7,11,-944.6), block (-329,11,-945), facing south down the lava passage, crouched; creeping south ~1.3 blocks to z\u2248-943.3 so the lava is within reach.\n\nWHAT I LEARNED (this chapter, costly): (a) The current from the frame-room water kept shoving me east out of x=-329 for ~15 steps; damming it upstream fixed that. Forward moves that 'did not move' were the current, plus hitbox edges exactly on block boundaries (z=-944.3 or -944.7 in a 1-wide passage): centre at .5. (b) Bucket reach is ~4.5 blocks: the F3 targeted-fluid line naming lava at (-329,10,-939) from z=-944.6 was too far (5.9). Get within ~3-4 blocks. (c) look_at px often drifts the pitch (aimed 42, got 16): after a look_at, verify the F3 target before use. (d) pillar fails when not standing on ground (in water).\n\nNEXT: 1) At z\u2248-943.3, aim at a lava block 2-3 blocks ahead (F3 targeted fluid = lava with coordinates within reach), use slot 1, then slot 2 on another lava source; expect lava_bucket x2. Stay crouched; never step onto the lava. 2) Back: sneak off, north to z\u2248-944.5, mine the dam (-330,11,-945) with the pickaxe (or the stone pick) and go west to x=-331, north up to y12, west along z=-947 to x\u2248-335.9. 3) Pour into the left pockets y14 and y13; check for obsidian. 4) Next trips: the bottom pockets (floor water in front should make obsidian), then move the water for the right column and the top. 5) When all 10 are obsidian: scoop the water, mine the 6 inside cells, light the bottom obsidian with flint and steel (slot 5), note the portal coordinates, eat to full, and enter. Consider keeping the dam idea: a cobble block stops water flowing where you need to stand.\nAVOID: stepping into the lava or onto blocks touching it; mining inside frame cells; long un-checked moves in water; trusting look_at aims without the F3 target check.\nPINNED NOTES: Spawn (-322,75,-826). LAVA pool at the south end of the x=-329 Y11 passage: lava at (-329,10,-941..-939); fill from (-328.6,11,-942.9) crouched, pitch 38 facing south (within reach). Route from the frame room: Y12 tunnel z=-947 east to x=-331, step down south to (-331,11,-945), east along z=-945 to x=-329, then south. The hole at (-328,9-10,-945) is FILLED. DAM: cobblestone at (-330,11,-945). PORTAL ROOM: Y12 tunnel z=-947, x -337..-334, y12-16. All 10 frame pockets are dug in the north wall z=-948. OBSIDIAN DONE: (-337,15,-948). Still to cast: left (-337,14),(-337,13); bottom (-336,12),(-335,12); right x=-334 y13-15; top (-336,16),(-335,16). Water source at (-337,15,-947). Lava pour that worked: from (-335.9,12,-946.7), yaw 131 pitch -68, click the bottom face of (-337,16,-948). Hotbar: 1-2 buckets, 3 dirt, 4 iron pick (nearly broken), 5 F&S, 6 cobble, 9 beef; the stone pick is in the inventory."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code."
+}
