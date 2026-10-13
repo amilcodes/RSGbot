@@ -136,6 +136,8 @@ Bucket-casting the frame (no diamond pickaxe needed):
 - You need a water bucket and an empty bucket for lava (one bucket can alternate if you have only one, but it is slow).
   Pick each water source back up as soon as its obsidian forms: flowing water pushes you around and fills cells you
   still need. If a current traps you, do not fight it: scoop its source with the empty bucket, or place a block in it.
+- If a build site turns into a mess (obsidian where the inside should be, water everywhere, nowhere to stand), do not
+  keep repairing it: pick a clean spot a few blocks away at the same lava and cast a fresh frame there.
   Scoop lava from the pool for each block; stand on solid ground at the pool edge, never on a block that touches lava on
   your side.
 - Doing it with your actions, one frame block at a time: stand on solid ground 1-3 blocks from the cell; hotbar the

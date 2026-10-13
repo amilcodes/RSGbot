@@ -52,6 +52,7 @@ ARM_VARIANTS: dict[str, dict[str, Any]] = {
         # the game-time budget ends an attempt, not a model-call count (live 115245: Fable stopped at 381 of 500 calls, 44 min IGT)
         "direct2": {"calls_per_attempt": 5000, "lean": True, "scan_thumb_px": 768, "scan_stitch": True, "summary_chars": 6000, "notes_chars": 3000, "story_chapters": 6},
         "progression_context": True, "objective_tree": True, "spatial_memory": True, "route_guide": True, "tree_deadlines": False,
+        "direct": {"usd_per_attempt": 1_000_000.0},  # shadow $ only (API-equivalent; Max / ChatGPT plans are not billed per token): no cap (live 2026-10-13 04:49 ended at $60)
         "log_calls": False,  # commander/calls was ~160 MB per attempt (images twice); decisions.md / model_calls.jsonl stay
         "progress_stop": True, "collect_loop": True, "pending_drops": True, "layered_stuck": True, "incident_capture": True,
     },
