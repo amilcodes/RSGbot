@@ -293,19 +293,21 @@ class DirectPrims:
                 if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
                     return out
             await mc.ensure_running()
-            async with mc.holding(KeyState(jump=True)):
-                await mc.wait(1)
             rose = False
-            for _ in range(8):  # the jump clears one block on its 3rd tick and peaks at about 1.25 on the 6th
-                s = await mc.snap_motor()
-                if s.position is not None and s.position.y >= y0 + 0.98:
-                    rose = True
-                    break
-                await mc.wait(1)
+            # jump held until the feet clear one block: on land the 3rd tick, in water a slower swim up (live 2026-10-13
+            # 02:05: a one-tick jump never cleared a block in flowing water and the model was trapped by its own cast)
+            async with mc.holding(KeyState(jump=True)):
+                for _ in range(24):
+                    await mc.wait(1)
+                    s = await mc.snap_motor()
+                    if s.position is not None and s.position.y >= y0 + 0.98:
+                        rose = True
+                        break
+                if rose:
+                    await mc.set_keys(KeyState(jump=True, use=True))  # place under the feet while still rising
+                    await mc.wait(1)
             if not rose:
-                return Outcome.failed(ctx.call, "direct.pillar_no_jump", f"pillar {k + 1}/{n}: the feet never cleared one block (ceiling, water or not on the ground?)")
-            async with mc.holding(KeyState(use=True)):
-                await mc.wait(1)
+                return Outcome.failed(ctx.call, "direct.pillar_no_jump", f"pillar {k + 1}/{n}: the feet never cleared one block (a ceiling, or not on the ground?)")
             prev_y = None
             for _ in range(16):  # land on the placed block: the feet stop moving (one tick early is still falling)
                 await mc.wait(1)
