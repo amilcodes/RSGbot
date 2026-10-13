@@ -1,0 +1,91 @@
+{
+ "id": "CONTINUE_to_pearls",
+ "title": "CONTINUE to 12 ender pearls: carry on in the world as the last attempt left it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "portal",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "portal.lava_found",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.frame_cast",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.entered_nether",
+    "priority": 6
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 5
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 4
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the world as it is (read your inventory and position first): get into the Nether (find lava, bucket-cast and light a portal if you have none), find a warped forest and collect 12 ender pearls. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#471 saw: I am at (-34.3,11,12.1), north of the frame, on dry stone. Cobblestone and dirt stand ahead; F3 currently targets stone floor. Health is full. | why: This position is closer to the portal interior, but the blocks ahead may obstruct the line of sight. I\u2019ll face south and inspect their F3 identity before min...\n#472 saw: From (-34.8,11,12.4), F3 targets dry cobblestone at (-35,12,14) directly ahead of the portal interior. Health is full; water bucket is held. | why: This close north-side block blocks access to the interior. I\u2019ll mine it from solid ground, then inspect the newly exposed cell. The older lava alarm is not i...\n#473 saw: The north-side cobblestone at (-35,12,14) broke. F3 now looks through that gap to distant stone; I remain on dry ground at (-34.8,11,12.4), full health. | why: I\u2019ll angle toward the known lower interior cobblestone at (-36,12,15) and verify the exact target before mining. The stall warning reflects the slow hand min...\n#474 saw: F3 now targets dry cobblestone at (-36,12,15), inside the portal. I am about three blocks away on solid ground, with full health. | why: This is the lower block that was out of reach from the old perch. The north-side gap now gives a close, dry line of sight, so I\u2019ll mine it. The REFLECT warni...\n#475 saw: F3 still targets dry cobblestone at (-36,12,15). The mining action timed out after 33 seconds without breaking it. I remain on solid ground at (-34.8,11,12.4... | why: This block resisted the verified mining action, so I\u2019ll change method: select an empty hand and hold attack briefly. If it works, the next packet should repo...\n#476 saw: The lower interior cobblestone broke: F3 now targets obsidian at (-37,12,15), and SOUND confirms a block broke. Health and food remain full on dry ground. | why: The direct attack worked after mine_target timed out. I\u2019ll aim at the upper interior cobblestone and verify its F3 identity before breaking it. The stall adv...\n#477 saw: F3 identifies the block in view as cobblestone at (-36,13,14), just north of the portal interior. Health and food are full; the footing remains dry. | why: This block obstructs the sightline to the known upper interior cobblestone. Direct attack broke the previous block, so I\u2019ll use it here and check what become...\n#478 saw: The north-side cobblestone broke, and F3 now targets the remaining upper interior cobblestone at (-36,14,15). Health and food are full. | why: The last two direct attacks each broke a block despite stall warnings during the mining animation. This target is the actual portal obstruction, so I\u2019ll brea...\n#479 saw: The upper interior cobblestone at (-36,14,15) is still present after 12.8 seconds of attack. Health and food remain full; no current hazard is detected. | why: The previous attack changed nothing, likely because this block is near reach limit. I\u2019ll inspect the ground toward it before moving closer. The lava alarm is...\n#480 saw: F3 targets solid dirt at (-35,11,13) directly ahead. The visible approach is dry, and health is full. | why: A short crouched move onto the checked dirt should bring the upper cobblestone within effective mining reach. I\u2019ll stop and recheck position and footing befo...\n#481 saw: The crouched step moved 0.3 block to (-34.9,11,12.7) without losing height or health. F3 still targets solid dirt ahead. | why: I am closer to the upper obstruction. I\u2019ll re-aim at it and verify the exact F3 target before another attack. The lava remains nearby to the west, so I\u2019m sta...\n#482 saw: From (-35.0,11,12.7), F3 again targets the upper interior cobblestone at (-36,14,15). The move preserved dry footing and full health. | why: The earlier attack failed from farther away; this position is closer and the target remains verified. I\u2019ll try direct attack once from here. If it still does...\n\nPINNED NOTES: Portal verified: bottom (-36,11,15),(-35,11,15); west (-37,12..14,15); east (-34,12..14,15). Top (-36,15,15),(-35,15,15) uncast. Interior cobble (-36,12,15) and (-36,14,15) remain. At (-34.8,11,12.4), sneak on, health/food 20; water bucket slot 2, empty bucket slot 7, dirt slot 3, flint and steel slot 5. No pickaxe verified.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter 16 sub-goal remains completing and lighting the Overworld Nether portal, then entering the Nether to find a warped forest and collect 12 pearls. At latest step IGT 725s, nighttime, health 20, food 20, sneak ON, dry ground feet (-34.8,11,12.4). Known hotbar: slot 2 water_bucket, slot 3 dirt x51, slot 4 empty, slot 5 flint_and_steel, slot 6 cobblestone x64, slot 7 empty bucket, slot 9 cooked_beef x12; slot 1 previously bed and slot 8 previously crafting table, unverified. Shield offhand. Full inventory reread timed out twice in prior chapters; avoid unchanged retry. No pickaxe verified. TREE/watchdog demand logs despite actual F3-verified portal work; rely on frame and F3.\nPortal geometry: bottom obsidian verified (-36,11,15),(-35,11,15); west side verified (-37,12..14,15); east side verified (-34,12..14,15). This chapter F3 verified east Y14 obsidian (-34,14,15), completing both side columns. Remaining frame: top (-36,15,15),(-35,15,15). Interior must be clear before lighting. Confirmed interior cobblestone remains at (-36,12,15) and (-36,14,15); other obstructions may exist. Cobblestone (-35,13,15) inside the frame WAS broken this chapter, as was north-side obstruction (-35,12,14). Several other exterior dirt cooling supports at (-34,12,14),(-34,13,14) were also broken and collected.\nWater recovery: after cooling east Y14, source was hidden by flow from Y13 perch. Pillared one dirt to feet Y14 at (-32.2,14,13.7), aimed yaw 60 pitch 35, F3 confirmed source water, used empty bucket slot 2. SOUND Bucket fills and slot 2 water_bucket confirmed; waited 12 ticks for flow to drain. From that perch dry cobble (-35,13,15) broke by hand in about 10.4s. Attempt to mine (-36,12,15) from there was out of r"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code."
+}
