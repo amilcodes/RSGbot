@@ -433,3 +433,21 @@ async def test_pure_arm_alarm_never_pauses_or_cancels_and_offers_its_reflex():
     assert not rig.events(PauseStarted) and cancelled == [] and not rig.harness.clock.paused
     assert [a.skill for a in rig.supervisor.actions.pending()] == ["reflex.extinguish"]
     assert all(a.advisory for a in rig.supervisor.actions.pending())
+
+
+async def test_pure_arm_threat_alarm_never_pauses_or_cancels():
+    """Live 2026-10-13 06:23: alarm.low_health went through the threat path, which paused and cancelled the model's
+    pillar out of a lava lake mid-jump. In the pure arm a damage / hostile alarm is advice too."""
+    from rsg.supervisor.alarms import AlarmHit
+
+    threat = skill("survival.threat_response")
+    other = skill("overworld.craft_kit")
+    rig = build_executive(threat, other, arbiter=StubArbiter("overworld.craft_kit"))
+    ex = rig.executive
+    ex.advisory_control = True
+    ex.alarms_advise_only = True
+    cancelled = []
+    ex._cancel_running = lambda why: cancelled.append(why)
+    spec = next(a for a in rig.supervisor.watchdog.table.alarms if a.id == "alarm.low_health")
+    await ex._threat_alarm([AlarmHit(alarm=spec, action="pause", detail="health 7 < 10", tick=0)], "survival.threat_response", sup_view(0), inline=True)
+    assert not rig.events(PauseStarted) and cancelled == [] and not rig.harness.clock.paused

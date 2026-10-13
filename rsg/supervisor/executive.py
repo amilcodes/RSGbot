@@ -427,10 +427,13 @@ class Executive:
         queue = self.tier is TimingTier.PAUSE or cfg.realtime_follow_up
         if not protected:
             if self.tier is TimingTier.PAUSE:
-                await self._pause_for_alarm(view)
-                paused = self._alarm_paused
-                cancelled = running is not None
-                self._cancel_running("supervisor.alarm")
+                if not (self.advisory_control and self.alarms_advise_only):
+                    # advisory-pure: a damage / hostile alarm is advice too (live 2026-10-13 06:23: alarm.low_health
+                    # cancelled the model's pillar out of a lava lake mid-jump; it burned on the next step)
+                    await self._pause_for_alarm(view)
+                    paused = self._alarm_paused
+                    cancelled = running is not None
+                    self._cancel_running("supervisor.alarm")
             elif cfg.realtime_threat_direct:
                 # the threat skill itself is the reflex (a scripted back-away in a 1-wide tunnel only
                 # trades hits): it runs at once under a REFLEX lease, in realtime mode. A threat call in
