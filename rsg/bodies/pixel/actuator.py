@@ -369,10 +369,16 @@ class PixelActuator:
             return blocked
         key = self.keymap.physical(logical)
         t0 = self._wall()
-        async with self.controller.batch(name) as b:
-            b.press(key)
-            await b.sleep(duration)
-            b.release(key)
+        try:
+            async with self.controller.batch(name) as b:
+                b.press(key)
+                await b.sleep(duration)
+                b.release(key)
+        finally:
+            # a use or a click changes what is rendered (a filled bucket, a placed block): frames captured before it
+            # must not be read as its result (live 2026-10-13: a stale HUD after a bucket fill made the model use the
+            # bucket again, which poured the lava back out)
+            self.view.mark_input()
         return PrimitiveResult.success(ticks_elapsed=int(round((self._wall() - t0) / self.tuning.tick_s)))
 
     @_guard("attack")
