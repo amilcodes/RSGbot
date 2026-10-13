@@ -46,6 +46,10 @@ Optional extras that buy safety: a bed (night, spawn point, End damage), a shiel
 - Find stone: exposed in hills, cliffs, riverbanks and cave mouths, or 1-4 blocks under the grass in most biomes (dig a
   short staircase down, never straight down). Mine 3 cobblestone with the wooden pickaxe, craft a stone pickaxe right
   away; then 3 more for a stone axe (faster wood, a good weapon) and 8 for a furnace when you need one.
+- Digging a staircase down: each step, mine the blocks ahead at head and feet level and the one below the feet ahead,
+  then look at the block you would land on before stepping: F3 must target a solid block there. If it shows air, water
+  or lava (or nothing), place a block in that cell first or turn the stair another way. Never step onto a hole you
+  have not looked into.
 - Durability: wooden 59 blocks, stone 131, iron 250. Count roughly what you mine. Before a long dig, carry a spare
   pickaxe or the cobblestone + sticks to make one. Do not mine blocks you do not need.
 - A stone or iron axe is the best weapon early (high damage); a sword swings faster. Use whatever you have.
