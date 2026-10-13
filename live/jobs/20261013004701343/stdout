@@ -1,0 +1,8 @@
+{
+ "ok": false,
+ "refused": "point (967.5, 1227.0) is outside the launcher window (408.0, 696.0, 308.0, 180.0)",
+ "point": [
+  967.5,
+  1227.0
+ ]
+}

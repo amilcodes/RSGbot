@@ -1,0 +1,20 @@
+{
+ "launcher_pids": [
+  52197
+ ],
+ "launcher_window": {
+  "bounds_pt": [
+   100.0,
+   38.0,
+   1280.0,
+   748.0
+  ],
+  "scale": 2.0,
+  "window_id": 27803
+ },
+ "game_running": false,
+ "frontmost_pid": 573,
+ "screen_locked": false,
+ "operator_paused": false,
+ "ok": true
+}
