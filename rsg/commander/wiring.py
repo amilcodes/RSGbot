@@ -187,6 +187,13 @@ def commander_factory(cfg: CommanderConfig, *, clients: Mapping[str, LlmClient] 
             ex.alarms_advise_only = not bool(getattr(getattr(getattr(planner, "cfg", None), "advisory", None), "interlocks", True))
         coded = parts.get("coded")
         arb = CommanderArbiter(planner, coded=coded if hasattr(coded, "screen") else None, calls=getattr(coded, "calls", None), bus=parts.get("bus"), monitor=parts.get("latency"), facts=parts.get("facts"))
+        if motor_safety(cfg) == "none":
+            # no low-health abort on the model's calls (live 2026-10-13 06:07: in lava at 12 HP, the escape move was cut at
+            # 10 HP by core.health_below and the next step was too late); a death still ends a call (core.dead)
+            import copy
+
+            arb.calls = copy.copy(arb.calls)
+            arb.calls.policy = arb.calls.policy.model_copy(update={"abort_on_low_health": False})
         arb.before_cycle = planner.process_due  # type: ignore[attr-defined]
         handle = CommanderHandle(arb, planner, caller)
         arb.handle = handle  # type: ignore[attr-defined]

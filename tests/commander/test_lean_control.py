@@ -119,3 +119,22 @@ def test_scan_views_stitch_into_labelled_grids():
     assert len(out) == 2 and all(px.shape == (810, 1440, 3) for px, _ in out)
     labels = out[0][1] + out[1][1]
     assert labels[2].startswith("3: W yaw 90") and "YOU FACE THIS WAY" in labels[2] and sum("YOU FACE" in x for x in labels) == 1
+
+
+async def test_safety_none_drops_the_low_health_abort_from_model_calls(kb_settings=None):
+    """Live 2026-10-13 06:07: in lava at 12 HP the escape move was cut at 10 HP by core.health_below."""
+    from rsg.commander.config import CommanderConfig
+    from rsg.commander.simrun import run_sim_commander
+    from rsg.commander.testing import FixedCritic, FixedGlance, ScriptedCommander
+    from rsg.core.config import Settings
+    from rsg.knowledge import KnowledgeBase
+
+    s = Settings.load(env={"RSG__MODELS__STRATEGIST_PROVIDER": "none", "RSG__VISION__ENABLED": "false"})
+    k = KnowledgeBase.load(s)
+    step = ScriptedCommander([{"observation": "sim", "plan": "t", "actions": [{"do": "wait_ticks", "args": "ticks=2", "why": "t"}], "notes": None, "escalate": False}])
+    cl = {"commander": step, "escalation": step, "critic": FixedCritic(), "critic_opus": FixedCritic(), "glance": FixedGlance()}
+    pure = {"provider": "scripted", "granularity": "step", "control": "advisory", "advisory": {"interlocks": False, "motor_safety": "none"}}
+    r = await run_sim_commander(1, CommanderConfig(**pure), cl, settings=s, knowledge=k, max_steps=2, wall_timeout_s=120)
+    assert r.handle.arbiter.calls.policy.abort_on_low_health is False
+    r2 = await run_sim_commander(1, CommanderConfig(provider="scripted", granularity="step"), cl, settings=s, knowledge=k, max_steps=2, wall_timeout_s=120)
+    assert r2.handle.arbiter.calls.policy.abort_on_low_health is True
