@@ -1,0 +1,91 @@
+{
+ "id": "CONTINUE_to_pearls",
+ "title": "CONTINUE to 12 ender pearls: carry on in the world as the last attempt left it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "portal",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "portal.lava_found",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.frame_cast",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.entered_nether",
+    "priority": 6
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 5
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 4
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the world as it is (read your inventory and position first): get into the Nether (find lava, bucket-cast and light a portal if you have none), find a warped forest and collect 12 ender pearls. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): LAST CHAPTER SUMMARY: SUB-GOAL: finish the nether portal (bucket-cast), light it, enter the Nether. KIT: hotbar 1 bucket, 2 bucket (both EMPTY), 3 dirt 31, 4 iron_pickaxe, 5 flint_and_steel, 6 cobblestone 64, 9 cooked_beef 12; also white_bed, chest, crafting_table, 8 planks, 8 sticks, stone_pickaxe; shield in the offhand. Health 20, food 19. IGT ~11:03, day time ~13270 (night; a thunderstorm outside; I'm underground at Y12).\nWHAT HAPPENED: the old frame's interior (x -798..-797, Y11..13, z31) is BLOCKED by a mistaken obsidian at -798,13,31 (the iron pickaxe can't mine obsidian). NEW PLAN, being built: a portal ON TOP. Interior x -798..-797, Y14..16, plane z31. Frame cells: bottom -798,13 (obsidian, done) and -797,13 (TODO; currently water); west side -799,14 (DONE this chapter), -799,15 and -799,16 (mined, open, TODO); east side -796,14/15/16 (TODO; state unknown, probably stone/water: check them); top -798,17 and -797,17 (stone, TODO). Corners -799,13 and -796,13 are obsidian (corners are optional anyway). The interior cells -798/-797,15/16 are mined open; -798,14 has flowing water and -797,14 is the WATER SOURCE (inside the interior: remove it before lighting). 8 casts left = 4 lava trips of 2 buckets.\nHOW -799,14 WAS CAST: from the tunnel end (feet -799.3,12,31.7, block -800,12,31) I mined -800,14,31 and -799,14,31, then aimed yaw -90 pitch -59 (F3: stone -799,15,31, bottom face) and used the lava bucket: 'Lava hisses', obsidian (flowing water at -798,14 was beside it). West perch for the upper cells: pillar cobble at -800,12 and -800,13 to stand at -800,14,31 (eye 15.6); -800,15,31 above is mined, so there's headroom. Pillar often fails the first time; retry. From the perch, east level (pitch 5) looks through -799,15 into the interior. To cast -799,15: aim at the top face of obsidian -799,14 (east, looking down a bit) or at the bottom of -799,16; verify F3 first. Water rule: lava next to water on any side or above converts; water BELOW doesn't. Move the water source higher (scoop -797,14 with an empty bucket, place it at -798,16 or -797,16) so the flowing water touches the side cells -799,15/16 and -796,15/16. Top cells: with water at the top level of the interior, lava placed into -798,17/-797,17 converts if water is beside it (e.g. water at -797,17 while casting -798,17, then move it). Last: scoop all water sources out of the interior, light the inside bottom (top face of -798,13 or -797,13 obsidian) with flint_and_steel, note the coordinates, eat, enter.\nLAVA TRIP ROUTE (now starting): from the tunnel end, north along x -800 to about z28.7 \u2192 the staircase up east to the step -797,13,28 \u2192 the window cell -797,13,29 \u2192 east into the pit -796,12,29 \u2192 over the stone -795 \u2192 down to the trench Y11 (-793..-790, z29; a 1-deep dip at -790,10,29: jump,forward out) \u2192 the walkway cobbles -788,10,29 and -787,10,29. Stand crouched at about -788.4,11,29.6 or near the walkway's east end (DON'T walk off its east end: I fell into lava once). Scoop only F3 'minecraft:lava' sources within ~4.5 blocks (earlier ones: -785,10,31 at yaw -59 pitch 26; -784,10,33 at yaw -33 pitch 23 from -785.8). Remaining sources: east part, around -784..-783,10,32-33; the pool is shrinking. If it runs out, look for other lava (the 'Lava pops' sounds; caves at Y\u226411).\nLESSONS: verify the F3 target before every bucket use; never move right before a use (currents slide you); bucket uses can lag (wait ~10 ticks, then check the inventory). The mine_target 'expect' parameter is the TARGET block, not the drop (omit it). look dpitch must stay within \u00b190 per call and pitch clamps at \u00b190. mine_target drifts the aim: re-aim after each. Sneak doesn't stop you walking into lava. The lava_in_view alarms are mostly the pool; trust F3.\nPINNED NOTES: PORTAL, built upward: interior x -798..-797, Y14..16, plane z31 (cleared; the water source at -797,14 is still in it). DONE: -798,13, -799,14 (+ corners -799,13, -796,13). TODO casts: -797,13 (bottom), -799,15/16 (open), -796,14/15/16 (state unknown), top -798,17 and -797,17 (stone). Plan: move the water source to the top of the interior (e.g. -798,16) so its flow touches the side cells, then place lava into the side cells (lava placed into flowing water is fine). West perch: pillar 2 cobbles at -800,12/13,31 to stand at -800,14,31 (pillar fails on the first try; retry). LAVA: walkway cobble -788 and -787,10,29; the pool is shrinking. Never move right before a bucket use. Sneak does NOT keep me out of lava. Hotbar: 1 and 2 buckets, 3 dirt, 4 iron pick, 5 F&S, 6 cobble, 9 beef. Spawn (-936,64,24)."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code."
+}
