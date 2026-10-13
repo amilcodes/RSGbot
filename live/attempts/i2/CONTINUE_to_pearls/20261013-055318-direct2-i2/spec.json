@@ -1,0 +1,91 @@
+{
+ "id": "CONTINUE_to_pearls",
+ "title": "CONTINUE to 12 ender pearls: carry on in the world as the last attempt left it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "portal",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "portal.lava_found",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.frame_cast",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.entered_nether",
+    "priority": 6
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 5
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 4
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the world as it is (read your inventory and position first): get into the Nether (find lava, bucket-cast and light a portal if you have none), find a warped forest and collect 12 ender pearls. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#732 saw: At pitch 25, F3 still targets the front cobblestone at (-16,11,13). It blocks a safe line of sight into the bottom cavity. Health and footing remain sound. | why: The mould is contained, but I cannot pour into the bottom cell through it. I\u2019ll look up toward the ceiling over the mould and identify the stone to clear for...\" -> look dpitch=-70 dyaw=0\n#733 saw: F3 identifies stone at (-17,13,13), directly above the current position. The front cobblestone remains in place; no lava has been poured. | why: I\u2019ll clear this confirmed ceiling stone to create headroom for viewing the mould from above. The next frame should show the next ceiling block or open space....\" -> hotbar slot=4; mine_target expect=minecraft:stone\n#734 saw: The stone ceiling block at (-17,13,13) broke, creating headroom over the current position. F3 now targets higher stone at (-16,14,13); the mould still blocks... | why: To stand above the mould, I need to check the lower ceiling block over it at (-16,13,13). I\u2019ll align east and lower the view slightly. The next F3 target sho...\" -> look_at target=bearing:-90; look dpitch=20 dyaw=0\n#735 saw: The ceiling over the mould appears open: the levelled view reaches granite farther east instead of a nearby overhead block. The cobblestone at (-16,11,13) re... | why: I\u2019ll make a short jump onto that block and let the position settle. Then I\u2019ll look down into the contained cavity. The next frame should show feet at Y12 on ...\" -> move keys=jump,forward ticks=4; wait_ticks ticks=5; look dpitch=70 dyaw=0\n#736 saw: The jump overshot the cobblestone: feet are at (-14.3,11,13.3), inside the intended bottom-frame cell, with no damage or visible hazard. The west side is blo... | why: REFLECT calls for changing this casting approach: the jump did not give a stable position above the cavity. I\u2019ll jump back along the known passage and check ...\" -> move keys=back,jump ticks=4; wait_ticks ticks=5\n#737 saw: Feet are at (-16.0,12,13.3), on top of the cobblestone mould. F3 targets stone at (-14,11,13), behind the empty bottom cell at (-15,11,13). Health is full. | why: This position gives access to the contained cell from above. Clicking the confirmed back stone with the lava bucket should place lava in (-15,11,13), with th...\" -> hotbar slot=7; use ticks=1\n#738 saw: After the bucket use, the frame still shows no lava in the mould and slot 7 still appears to hold a lava bucket. F3 targets stone at (-14,11,13); health is f... | why: The aim may have hit the stone\u2019s top face, where a block already occupies the placement space. I\u2019ll angle down slightly to target its west face, then check F...\" -> look dpitch=10 dyaw=0\n#739 saw: The lava bucket emptied and visible lava now fills the intended bottom cell at (-15,11,13). I\u2019m standing on the cobblestone mould at Y12 with full health; F3... | why: The lava is contained. I\u2019ll aim at the stone one block above the back wall so water can be placed above the source and flow down onto it. The next frame shou...\" -> look dpitch=-25 dyaw=0\n#740 saw: F3 targets stone at (-14,12,13), directly behind the empty cell above the contained lava. The lava at (-15,11,13) is visible; health remains full. | why: Water placed against this upper wall should occupy (-15,12,13) and flow down onto the lava source, forming obsidian. I\u2019ll inspect the result before moving or...\" -> hotbar slot=2; use ticks=1\n#741 saw: Water now occupies (-15,12,13) above the first lava cell. Slot 2 is an empty bucket, and F3 targets water fluid there. The block beneath looks dark, but obsi... | why: I\u2019ll collect the water source from this position, then aim down to identify the block it formed. If the cast worked, F3 should name obsidian at (-15,11,13). ...\" -> use ticks=1; look dpitch=25 dyaw=0\n#742 saw: The bucket refilled and lava hissed as water flowed through the mould. Water pushed me back to solid floor at (-16.7,11,13.8); health is full. The map now sh... | why: The cast likely formed obsidian, but I\u2019ll let the remaining water drain before checking the block directly. The next frame should clear enough to identify wh...\" -> wait_ticks ticks=15; look dpitch=-20 dyaw=0\n#743 saw: The water bucket is recovered, but residual water pushed me south to (-16.7,11,15.0). Health is full. F3 sees stone ahead; the cast obsidian is visible in th... | why: The flow is carrying me toward the lava side of the corridor, so I\u2019ll move north along the known solid passage now. The next frame should place me nearer z13...\" -> move keys=left ticks=8\n\n(OLDER) LAST CHAPTER SUMMARY: Sub-goal: find lava, bucket-cast and light a Nether portal. No lava source, cave opening, glow, or portal has been found. Kit remains intact: water bucket, empty bucket, flint and steel, iron pickaxe plus spare stone pickaxe, shield offhand, about 74 cobblestone, 64 dirt, 15 cooked beef, crafting table, 8 sticks and 8 planks; a bed was visually confirmed earlier despite inventory OCR omission. Health and food are full. Spawn was (-180,72,80). Staircase entrance is near (-12,64,12). Bed placement failed motor.hud_unreadable three times; reread timed out twice; pillar failed twice. Do not retry those unchanged.\n\nThis chapter descended the checked westward staircase from feet (-11.7,15,13.3) to (-15.7,11,13.3). Each stair floor was mined only after F3 confirmed it, and the supporting block beneath was checked before a 5-tick forward move and 5-tick wait. No damage or mobs. Repeated lava pops and water flow were heard, but block light stayed 0. At Y11 a four-view scan showed only stone walls. The route then changed to level probing: one block west to (-16.7,11,13.3), then two blocks south to current feet (-16.7,11,15.7). Each horizontal step had its upper Y12 wall and lower Y11 wall mined, then its Y10 floor confirmed solid; the Y10 floor was never mined. The north upper wall at (-16,12,12) was also mined as a brief probe, but no opening appeared. The west and south branches remai"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code."
+}
