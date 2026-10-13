@@ -27,7 +27,7 @@
   "#6 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
   "#7 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
   "#8 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
-  "CODED in your place (coded_takeover): direct.prims actions=wait_ticks hazard_gate=True drop_limit=3 chunk_ticks=5 damage_stop=True -> SUCCEEDED | did not move; 0.2s IGT"
+  "CODED in your place (coded_takeover): direct.prims actions=wait_ticks hazard_gate=True drop_limit=3 chunk_ticks=5 damage_stop=True sneak_mode=False -> SUCCEEDED | did not move; 0.2s IGT"
  ],
  "guards": {
   "approach": [
@@ -93,8 +93,8 @@
  },
  "prompts": {
   "commander": "95803b590c1eb3ebc85c41cb82d64954581b6065182474ad110a213a2bce166d",
-  "direct": "df24dbd326cda30ba42aac8fe3eb6c7068496845000e3ee13bf1f64fbf97659f",
-  "direct2": "45ba11eff87330a2c6c74fa92e9324484fe48f90eb9361a4e1b44441b076f9ec"
+  "direct": "e5bbaf71df2aad1b74bda7d2450ec5c7aeeff96be23b6954d51b8376d90b1da6",
+  "direct2": "19c8fb47cae15875183a989f5bba1b7de468c26aeb8a3810b314fe0c859d9fae"
  },
  "v2_parse": [
   [
