@@ -631,6 +631,32 @@ register(
     )
 )
 
+register(
+    SegmentSpec(
+        id="POOL_to_pearls",
+        title="From beside a natural surface lava pool with the pre-portal kit: cast and light a portal, enter the Nether, get 12 ender pearls",
+        # the user 2026-10-14: start in front of a surface lava pool found in the Overworld, nearby and looking at it, with
+        # the gear a runner has at that point. portal.lava_pool_cast searches natural pools ring by ring around the
+        # variant origin (generate=false: never a built pool) and places the player on dry land facing the pool centre.
+        setup=ScenarioSetup(scenario="portal.lava_pool_cast", variant=1, kit="portal_cast", settle_s=6.0,
+                            params={"generate": False, "scan_radius_chunks": 12, "start_distance": 3},
+                            residue_anchor="pool", residue_blocks=("minecraft:nether_portal", "minecraft:fire", "minecraft:obsidian"),
+                            post_commands=CATALOGUE["KIT_to_pearls"].setup.post_commands),
+        start_phase=PhaseId.PORTAL,
+        declared_kit="scenario",
+        declared_extra=CATALOGUE["KIT_to_pearls"].declared_extra,
+        goal=SegmentGoal(
+            objectives=_ms("portal.lava_found", "portal.frame_cast", "portal.lit", "portal.entered_nether", "nether.warped_forest_recorded", "pearls.pearls_12"),
+            rationale="You are standing a few blocks from a surface lava pool, facing it, with the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, blocks, food, bed, a shield in the offhand). Bucket-cast a nether portal at this pool, light it, enter the Nether, find a warped forest and collect 12 ender pearls.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
+        igt_budget_s=2400.0,
+        wall_budget_s=4 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Natural pools only (the scenario refuses when no pool of >= 10 sources is within 12 chunks of the variant origin: try another variant).",
+    )
+)
+
 def _carry_note() -> str:
     """The previous attempt's own summary / notes (file named by RSG_CONTINUE_NOTE), carried into a CONTINUE goal."""
     import os
