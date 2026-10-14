@@ -5,7 +5,8 @@ Claude Opus 5.5 decides every step; GPT-6-Sol (through Codex), Fable, Sonnet, an
 ROCKET-3) were tried as alternatives.
 
 - **Results and everything tried:** [docs/RESULTS_LOG.md](docs/RESULTS_LOG.md): tables, GIFs, model comparisons, deaths and fixes, every attempt.
-- **Run recordings:** the [recordings release](../../releases/tag/recordings): every recorded attempt video and the timelapses.
+- **Run recordings:** the [`recordings` branch](../../tree/recordings): every recorded attempt video and the timelapses,
+  kept off `main` so the code stays light (`git clone --single-branch` skips them).
 - **Best so far:** wood → stone tools 3/3; a random spawn with the pre-portal kit lit its own Nether portal twice
   (once by hand with basic actions only); no Nether arrival survived yet.
 
