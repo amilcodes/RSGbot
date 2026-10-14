@@ -9,54 +9,102 @@ ROCKET-3) were tried as alternatives.
 - **Best so far:** wood → stone tools 3/3; a random spawn with the pre-portal kit lit its own Nether portal twice
   (once by hand with basic actions only); no Nether arrival survived yet.
 
+**Full system, as it runs today.** Thick arrows are the decision loop; dashed ones are side channels.
+
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 420, "nodeSpacing": 40, "rankSpacing": 38}} }%%
+%%{init: {"flowchart": {"wrappingWidth": 470, "nodeSpacing": 28, "rankSpacing": 44}} }%%
 flowchart TB
-    GAME["`🎮 **Minecraft 1.16.1 + rsg-practice mod**
-frames out · remote input in · world frozen while the model thinks`"]
-    PERC["`👁 **Perception** · pixels only
-F3 OCR · HUD + hotbar icons · inventory / GUI
-hazard pixels · sound subtitles · instant 360° scan`"]
-    MEM["`🧠 **State + memory**
-world model · landmarks · spatial MAP
-failure index · chapter summaries + pinned notes`"]
-    PACK["`📋 **Context packet** · every step
-frame + stitched scans · F3 numbers · inventory
-NEXT · TREE · MAP · SOUND · EFFECTS · route guide`"]
-    DEC["`🤖 **Decision** · one conversation per attempt
-Direct v2 · Claude Opus 5.5
-GPT-6-Sol via Codex as a comparison arm`"]
-    ACT["`🕹 **Lean actions** · 1-4 per step
-look · move · sneak · pillar · mine_at · use
-hotbar · click_slot · scan · reread`"]
-    MOT["`⚙️ **Motor primitives**
-exact ticks · exact turns · keys + mouse`"]
+    GAME["`🎮 **Game** · *mods/rsg-practice*
+Minecraft 1.16.1 practice client × 2 instances
+frame export · leased remote input
+tick freeze while the model thinks`"]
 
-    GAME ==> PERC ==> MEM ==> PACK ==> DEC ==> ACT ==> MOT
-    MOT == "remote input" ==> GAME
+    BODY["`🖐 **Body** · *rsg/bodies/pixel · rsg/shell*
+frame grabber · fresh frame after every input
+input controller · heartbeat · max key hold
+operator pause · kill switch`"]
 
-    WATCH["`⚠️ **Watchers**
-alarms · stall / loop · sentinel`"] -. "advice only" .-> PACK
-    TRACKB["`🧪 **Track B** · offline only
-VPT · STEVE-1 · ROCKET-3 + SAM 2`"] -. "alternative motor" .-> MOT
-    ORA["`🔒 **Oracle**
-sets up scenarios, scores attempts
-never visible to the agent`"] -. "judges" .-> GAME
+    PERC["`👁 **Perception** · *rsg/perception*
+F3 OCR · HUD + hotbar icons · inventory / GUI reader
+hazard pixels · sound subtitles
+instant 360° scan → stitched 2×2 grids`"]
+
+    STATE["`🧠 **State + memory** · *rsg/worldmodel*
+world model: one fused snapshot per tick
+landmarks · spatial MAP · failure index
+chapter summaries · pinned and carry notes`"]
+
+    KNOW["`📚 **Knowledge** · *rsg/knowledge*
+1.16.1 facts · recipe goal graph
+NEXT ladder · objective TREE
+route guide · ~4,300 words`"]
+
+    SUP["`⚠️ **Supervisor** · *rsg/supervisor*
+alarms: lava · fire · hostile · health
+stall / loop / stuck detectors · sentinel
+advice only in the pure arm`"]
+
+    PACK["`📋 **Context packet** · *rsg/commander/packet*
+frame + stitched scans · F3 · vitals · inventory
+NEXT · TREE · MAP · SOUND · EFFECTS · ADVISORIES`"]
+
+    DEC["`🤖 **Decision** · *rsg/commander/direct2*
+Direct v2: one conversation per attempt
+Claude Opus 5.5 · Claude Code SDK · Max login
+GPT-6-Sol · Codex CLI · ChatGPT login
+chapters ≤ 30 steps / 150k tokens`"]
+
+    TRK["`🧪 **Learned controllers** · offline only
+*rsg/policy_vpt · rsg/policy_rocket*
+VPT · STEVE-1 + MineCLIP · ROCKET-3 + SAM 2`"]
+
+    ACT["`🕹 **Actions + motor** · *rsg/commander/direct_skill · rsg/motor*
+look · move · sneak · pillar · mine_at · use · hotbar · click_slot · scan
+exact ticks · exact turns · crouch held in sneak mode
+EFFECTS: what each action changed`"]
+
+    HAR["`🧾 **Harness + evaluation** · *rsg/live · live/*
+segments: S1 · KIT_to_pearls · CONTINUE
+oracle scoring · watcher · carry notes
+evidence: decisions.md · oracle.jsonl · frames · video`"]
+
+    GAME <== "frames ↓ · keys + mouse ↑" ==> BODY
+    BODY ==> PERC
+    PERC ==> STATE
+    PERC -.-> SUP
+    STATE ==> PACK
+    KNOW ==> PACK
+    SUP -. "advisories" .-> PACK
+    PACK ==> DEC
+    DEC == "1-4 actions per step" ==> ACT
+    ACT == "key and mouse events" ==> BODY
+    ACT -. "EFFECTS" .-> STATE
+    TRK -. "alternative motor" .-> ACT
+    GAME -. "true state · scoring only<br/>never seen by the agent" .-> HAR
+    DEC -. "every step logged" .-> HAR
 
     classDef game fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
+    classDef body fill:#eceff1,stroke:#546e7a,stroke-width:2px,color:#263238
     classDef perc fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
-    classDef mem fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#4a148c
+    classDef state fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#4a148c
+    classDef know fill:#ede7f6,stroke:#4527a0,stroke-width:2px,color:#311b92
+    classDef sup fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100
     classDef ctx fill:#fff8e1,stroke:#f9a825,stroke-width:2px,color:#5d4037
     classDef dec fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c
     classDef act fill:#e0f2f1,stroke:#00695c,stroke-width:2px,color:#004d40
-    classDef side fill:#fafafa,stroke:#9e9e9e,color:#424242,stroke-dasharray:5 3
+    classDef off fill:#fafafa,stroke:#9e9e9e,color:#616161,stroke-dasharray:5 3
+    classDef har fill:#f1f8e9,stroke:#558b2f,stroke-width:2px,color:#33691e
     class GAME game
+    class BODY body
     class PERC perc
-    class MEM mem
+    class STATE state
+    class KNOW know
+    class SUP sup
     class PACK ctx
     class DEC dec
-    class ACT,MOT act
-    class WATCH,TRACKB,ORA side
+    class ACT act
+    class TRK off
+    class HAR har
 ```
 
 | Folder | What is in it |
