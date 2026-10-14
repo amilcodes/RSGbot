@@ -2,7 +2,7 @@
 
 Consolidated from the five audits of 2026-10-07 19:50-20:30 (decision-layer, safety-layers,
 perception-knowledge, motor-skills, harness-tests-docs), all taken read-only at `cleanup-baseline`
-(= main `96a639a`, worktree at `ce362bf`). One plan, three buckets:
+(= main `fd6475b`, worktree at `824c0bb`). One plan, three buckets:
 
 - **Wave A** (now): pure, low/medium-risk cleanups in files no running workflow owns. Split into
   A1 (test hygiene, dead code, one dependency fix: tiny diff, fast gate) and A2 (structural
@@ -193,7 +193,7 @@ All pure; all files free; bigger mechanical diffs, so each gets the full gate in
 runs. Order: smallest blast radius first.
 
 ### A2-1  One `auto_gui_scale`, one general `gui_grid` (PK-4)
-- **Done `3e3535d`.**
+- **Done `d8d14d9`.**
 - Files: `rsg/perception/vision/gui_mask.py:129` (duplicate `auto_gui_scale`; canonical is
   `rsg/perception/text/ink.py:179`, 8 callers), `rsg/perception/vision/__init__.py:23` (re-export),
   `rsg/perception/gui/widgets.py:72` (`gui_grid` strided view, 5 callers in `gui/classifier.py`;
@@ -244,7 +244,7 @@ runs. Order: smallest blast radius first.
 - Rollback: revert. Pure if field semantics are unchanged (they are: same origin/scale meaning).
 
 ### A2-4  One frame/image encoder, free half (DL-03 wave A)
-- **Done `99cc4fd`**, home `rsg/llm/images.py` (next to `LlmImage`; byte-identical, probe + test). Step 2
+- **Done `0997e08`**, home `rsg/llm/images.py` (next to `LlmImage`; byte-identical, probe + test). Step 2
   (`GameFrameKeeper` out of the arbiter package) moved to B-2.
 - Files: `rsg/commander/packet.py:171,184` (`encode_bgr`, `prepare_frame`),
   `rsg/arbiter/vision_input.py:68` (`encode_frame`, same `cv2.imencode` JPEG q=80; packet.py:277
@@ -268,7 +268,7 @@ runs. Order: smallest blast radius first.
 - Rollback: revert the commits in reverse order. Pure.
 
 ### A2-5  Lazy exports in `rsg/arbiter/__init__.py` and the stale llm docstring (DL-02 pure part)
-- **Done `eedaaa2`.**
+- **Done `d4bd9bc`.**
 - Files: `rsg/arbiter/__init__.py` (13 eager `from .x import` lines: every Commander run loads
   `llm_arbiter`, `wire` (httpx), `text_state`, `decision_model`), `rsg/llm/__init__.py:1`
   (docstring says "provider clients for the strategist": shared by the Commander).
@@ -282,7 +282,7 @@ runs. Order: smallest blast radius first.
 - Rollback: revert. Pure.
 
 ### A2-6  Geometry out of the reflex module (MS-05 first half)
-- **Done `72d2af4`** (into the existing `rsg/motor/geometry.py`).
+- **Done `a479294`** (into the existing `rsg/motor/geometry.py`).
 - Files: `rsg/motor/reflexes/skills.py` (`estimate_position`, `bearing_of`, `nearest`,
   `horizontal_gap`, `cell_gap`, `look_back`, `retreat_from`) and the 10 skill importers
   (`rsg/skills/portal/scan.py:19`, `overworld/{survey:28,endermen:35,structures:31,common:34}.py`,
@@ -300,7 +300,7 @@ runs. Order: smallest blast radius first.
 - Rollback: revert. Pure.
 
 ### A2-7  One `DEADLY` / `DEADLY_OR_BLIND` instead of 29 copies (MS-04)
-- **Done `a026a55`** in one mechanical commit (each copy replaced by the constant with the identical set; no
+- **Done `7005432`** in one mechanical commit (each copy replaced by the constant with the identical set; no
   `raise_if_deadly` helper); differing nether sets left (DEBT 23:50 [cleanup]).
 - Files: `rsg/skills/portal/skills.py:79` (4-code tuple), `rsg/skills/overworld/common.py:43` and
   `vision.py:47` (frozensets), and 26 inline `("core.death", "motor.took_damage", "motor.fell")`

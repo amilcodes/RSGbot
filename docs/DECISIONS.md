@@ -1716,7 +1716,7 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Context.** docs/STUDY_EARLY_GAME.md sections 5-7. BUILD-A left the policy (`rsg/skills/progress.py`), the request
   store and the receipt; BUILD-C wires them into the gathering loops. Flags-off proof first:
   `tests/skills_overworld/test_study_flags_off_gather.py` pins the outcome, motor call trace and world trace of four
-  sim gathers recorded from the unchanged code (`ebc8e27`).
+  sim gathers recorded from the unchanged code (`6cbc09f`).
 - **R3 in today's loop (`progress_stop`).** `gather_item` is bounded by `run.progress` instead of
   `mine_max_blocks_per_call`; every route ends in `note_route` (a fruitless one blacklists the failing target) and a
   receipt `Route`; the gain goes to the receipt after each count. The loop's own codes (COUNT_MET, FRUITLESS_ROUTES,
@@ -1783,15 +1783,15 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Why not all flags as one bundle in advisory control:** for the same reason it is slower than all flags off there.
 - **Judged by:** 20 seeds per arm at skill level; 10 seeds × {Commander, Direct v2} × {guarded, advisory} × {off, on}
   at stack level, plus a Direct v2 R3-only ablation; F1's four fixtures 20 times per arm; and the gate (6092 passed,
-  0 failed after `6e8801c`). Rollback: the flags.
+  0 failed after `3828959`). Rollback: the flags.
 
 
 ## 2026-10-08 21:02 [study-early] The early-game study track lands in main (all flags OFF)
 - **What:** study/early-game (R1-R6, F1, the Review A fixes, the eval and its gate fix) merged into main with
-  --no-ff as `c5cd404`. Seven flags, all OFF: `coded_results`, `resumable_skills`, `progress_stop`, `collect_loop`,
+  --no-ff as `e774105`. Seven flags, all OFF: `coded_results`, `resumable_skills`, `progress_stop`, `collect_loop`,
   `pending_drops`, `layered_stuck`, `incident_capture`. Listed in ARCHITECTURE 0.3; LIVE_RULES "Flags and defaults"
   points at the arms.
-- **Why merge now:** the branch's gate was clean (6092 passed, 0 failed at `f6b2b94`), flags-off outputs are pinned
+- **Why merge now:** the branch's gate was clean (6092 passed, 0 failed at `f708d9f`), flags-off outputs are pinned
   byte-identical by the goldens, so main's default behaviour does not change, and the live A/B needs the flags in main.
 - **Next live A/B (guarded control, same arbiter and seeds):** A = `{}`; B = `progress_stop` + `collect_loop` +
   `pending_drops` + `layered_stuck` (R6 report-only). `incident_capture` ON in both arms (judge-only; gives the four
@@ -1908,7 +1908,7 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   An attempt whose last scan was taken elsewhere (> `reverify_move_b`) makes its first scan the full one. The receipt
   carries `resumed` and renders `attempt 2 of request r2, resumed (0 targets kept, 2 dropped: 2 above the descent;
   re-scanned)`. Flags off: no request, nothing runs (flags-off goldens unchanged).
-- **Judged by:** tests/skills_overworld/test_fix4_r2_revalidate.py (9 tests; all 9 fail on a4984e5:
+- **Judged by:** tests/skills_overworld/test_fix4_r2_revalidate.py (9 tests; all 9 fail on d722971:
   live/checks/early_fixes/fix4/old_code_tests.log); R2-R5 study tests, flags-off goldens: pass. Sim A/B (seeds 0-9,
   the eval's scripted S1 policy, harness live/checks/early_fixes/fix4/ab_stack.py), median s to the stone pickaxe:
   Direct v2 @ advisory, R2 on minus R2 off with R1 R3-R6 on: before +12.0 (mean +10.8; 2 faster, 5 slower), after
@@ -1917,10 +1917,10 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   failed, seed 3 +97 s), after 9/10, median 0.0 (mean +0.8). Commander @ guarded and @ advisory: identical times with
   R2 on or off, before and after.
 - **Verdict:** R2 no longer costs time, and it still does not pay in the sim. Keep `resumable_skills` OFF in the live
-  A/B; the advisory stone-phase cost is R4's (DEBT 23:20). Rollback: revert e779d29 and f41300d.
+  A/B; the advisory stone-phase cost is R4's (DEBT 23:20). Rollback: revert d580fb5 and 540035f.
 
 ## 2026-10-08 23:24 [early-fixes] Review fixes: far remembered stations, the cover budget cap, budget escalations (flags-off fixes)
-- **A far remembered station is not a held one** (FIX-1 x its budget reserve; 7d54ea9). `plan_counts` counted every
+- **A far remembered station is not a held one** (FIX-1 x its budget reserve; 832698e). `plan_counts` counted every
   remembered station as held. With FIX-1's reserve leaving the table at the surface, a craft from a staircase pit 12 b
   below planned no new table, walked 52 s towards the old one and failed `overworld.no_station`, logs and planks held
   (review repro: live/checks/early_fixes/review/test_rv_fix1_table_left.py). Now craft_kit's plan (`kit_plan_near`)
@@ -1928,15 +1928,15 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   (2) up or down (`kit.station_near`; new OverworldConfig fields), unless discounting it would need more gathering
   than the walk-back plan (no wood held: the walk back stays, live S1 2026-10-06). The end-of-call pick-up skips a far
   station (it stays remembered; no walk back after the kit is made). Same sim case: 52.3 s FAILED -> 6.75 s OK.
-- **The wear floor counts only a near remembered table** (FIX-3 x FIX-1; 002ed64). `wear.replacement_path` planned
+- **The wear floor counts only a near remembered table** (FIX-3 x FIX-1; 91322bb). `wear.replacement_path` planned
   with every remembered station, so a table 40 b away sealed in stone lifted the floor and the only pickaxe was mined
   until it broke. It now uses the same `station_near` rule (feet unknown: no remembered station counts).
-- **The covering budget cap covers only the gather and kit skills** (FIX-3; 86fa0df). `bound_to_goal` capped every
+- **The covering budget cap covers only the gather and kit skills** (FIX-3; 2c99bd5). `bound_to_goal` capped every
   non-safety covering pick at 2400 ticks: endgame.triangulate 24000, nether.booth_barter 12000,
   endgame.dig_to_stronghold 6000. Triangulate needs ~390 s IGT on the sim's stronghold_dig_site and timed out in three
   120 s slices, the supervisor's same-call loop threshold. Now only `cover_gather_skills` / `cover_kit_skills` calls
   are capped (the skills the FIX-3 bug was about); others keep their default budget.
-- **One escalated retry per failure key** (FIX-2; 5f95319). The 1.5x rule alone allowed 8 attempts / 663 s IGT of the
+- **One escalated retry per failure key** (FIX-2; 315a31c). The 1.5x rule alone allowed 8 attempts / 663 s IGT of the
   same gather at the same target, and the outer anti-loop is advisory-only in advisory control
   (`CommanderPlanner._takeover`, `SupervisorExecutive._restrict`). `BUDGET_RETRIES = 1`: two budget failures, then one
   retry with >= 1.5x the budget, then refused until the state changes, in both control modes (the evidence case
@@ -2108,7 +2108,7 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   down to 68 % of its height and the right half down to 52 % (1708 x 960, GUI 3). The crosshair sat inside them, so
   the cell a break opens was never verified (post-break lava check failed closed), lava straight ahead was invisible
   to the colour cues, and the walk crouched for unverified lava. Offline over the 95 F3-open 1708 x 960 frames of the
-  live runs (main a6f45c8, the body's meta, jar colours, FOV 110): 4.4 % of the frame verified, crosshair cell 0/95.
+  live runs (main e8e1205, the body's meta, jar colours, FOV 110): 4.4 % of the frame verified, crosshair cell 0/95.
 - **Decision:** `gui_mask.f3_line_rects` measures each F3 line box at the DebugHud layout (line i at y = 2 + 9 i GUI
   px; a `0x90505050` box whose non-glyph pixels are <= ~156 whatever the scene): anchored at the box padding column
   (x = 1 / sw - 2), grown glyph column by glyph column (a glyph column needs a box-dark cell: snow / sky never extend
@@ -2202,7 +2202,7 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   until an F3-verified cell lies near; tests/skills_overworld/test_portal_pixel_hazards.py).
 - **Existing sims:** the 29 portal skill tests (scenario, failures, step-off, descend_cave) pass on main at both
   safety levels (the 10-07 audit's `refused_underfoot` was fixed 10-07 10:05).
-- **Before (main eee7357), reaching the Nether:** SimBody reading, pure: surface 0/5, empty bucket 0/3, cave 0/4,
+- **Before (main 1861735), reaching the Nether:** SimBody reading, pure: surface 0/5, empty bucket 0/3, cave 0/4,
   guarded 0/3; a reader that ignores verify verdicts and targets the portal: surface 5/5 (86 s median), cave 4/4
   (80 s), enter_portal still ending YIELDED / FAILED in 4 of 5. Live-like reading: 0/18 (surface 0/5, guarded 0/3,
   cave 0/4, empty bucket 0/3, far 0/3: `find_lava` `portal.perception_unknown`); S2 shape: see Results.
@@ -2267,7 +2267,7 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   body_sim pass (logs in live/checks/portal_pure/).
 
 ## 2026-10-09 06:02 [portal-pure] prepare_pool reads a trench cell before digging it; a hidden cell is dug from the next stand
-- **Evidence (live S2_portal 20261009-054222, main 8471f0b):** build_portal failed `motor.target_occluded`
+- **Evidence (live S2_portal 20261009-054222, main 81973d7):** build_portal failed `motor.target_occluded`
   "(-75, 68, -8) hides (-75, 68, -7)" twice (the second after the model backed off 0.6 b). The attempt's block dump
   (incident_blocks.jsonl) shows (-75, 68, -7), a trench cell of the frame site (origin -77 68 -7, along east), was a
   hole in the floor (air over dirt). `build_scaffold` called `Builder.clear` on every trench cell not known open;
@@ -2283,7 +2283,7 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   stood: main FAILED at the trench, now 10 obsidian, lit, 52 s IGT. Direct v2 chain: the model's order (goto, then
   build_portal) 2/2 (76 s), find_lava first 2/2 (110 s).
 - **Tests:** tests/skills_overworld/test_portal_live_s2_layout.py (the dump as data/s2_portal_054222_blocks.json;
-  fails on 8471f0b with the live error); portal skill, pixel-hazard, chain and step tests: 67 passed.
+  fails on 81973d7 with the live error); portal skill, pixel-hazard, chain and step tests: 67 passed.
 
 ## 2026-10-09 07:02 [portal-pure] Frame-site search, verified scoops / pours, spoiled frames (live S2 055517, 060940, 061803, 062544)
 - **Evidence:** the attempts' block dumps (live/checks/portal_pure/s2live/) and run logs.
@@ -2318,15 +2318,15 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
 - **Recommendation (scenario side):** S2_portal v0 reuses one site; rotate variants or extend its residue commands to
   water and the scaffold blocks, or later attempts start inside earlier ones' leftovers.
 - **Tests:** tests/skills_overworld/test_portal_live_062544.py (hotbar lag, obsidian in a contact cell, pool-only
-  exposure: 3 fail on ee9cbb1), tests/skills_overworld/test_portal_live_s2_layout.py (055517 dump: from inside the
-  pool fails on ee9cbb1), tests/motor/test_walk_out_of_a_pool.py.
+  exposure: 3 fail on c7df3bb), tests/skills_overworld/test_portal_live_s2_layout.py (055517 dump: from inside the
+  pool fails on c7df3bb), tests/motor/test_walk_out_of_a_pool.py.
 
 ## 2026-10-09 08:05 [portal-pure] Frame sites are repaired when none is usable as found; the S2 site degrades between attempts
-- **Evidence:** live S2_portal 064548 and 065746 (main ee9cbb1 + 6b24f1a, 600 s IGT) both ended STALLED after
+- **Evidence:** live S2_portal 064548 and 065746 (main c7df3bb + 1a1a2e9, 600 s IGT) both ended STALLED after
   build_portal `portal.no_site` x2 / x2 ("16 frame sites tried": a floor cell "is not solid", a plane cell "is
   blocked", walks `motor.blocked`); in 065746 the second search ended down the bank at Y 64, find_lava from there saw
   no lava twice ("walk_bearing 40+ blocks") and the model left the pool. Their block dumps on this branch's code
-  (00cd9ed + 798c468) reproduce it: 0/4 (both orders, both dumps), every site rejected for one hole, the dirt pillar,
+  (2639564 + a84083e) reproduce it: 0/4 (both orders, both dumps), every site rejected for one hole, the dirt pillar,
   a cobblestone wall, or an unreadable floor cell behind them.
 - **The S2 site degrades:** `portal.lava_pool_cast` v0 finds the same pool every attempt (a mod-generated 5x4, two-deep
   pool at x -80..-76, z -16..-13, Y 68 from an earlier run, now found as natural). Its sources at scenario start: 20
@@ -2359,12 +2359,12 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   dump (054222, 055517, 060940, 061803, 062544, and 054222 / 055517 from the attempts' starts) 14/14 both orders, the S2 bank 4/4,
   surface pools 3/3, cave lava 2/2, standard safety 2/2: 29/29 in all.
 - **Tests:** tests/skills_overworld/test_portal_live_064548.py (the dump as data/s2_portal_064548_blocks.json: repair
-  pass to a lit portal, the pool recorded on no_site, site_repairs / sealed units; 4 of 5 fail on 798c468, the repair
+  pass to a lit portal, the pool recorded on no_site, site_repairs / sealed units; 4 of 5 fail on a84083e, the repair
   test with the live error "16 frame sites tried"); targeted portal / motor / builder / commander / live tests after
-  merging main 28c1d99: 446 passed.
+  merging main 9da3133: 446 passed.
 
 ## 2026-10-09 09:40 [portal-pure] Fresh S2 site (v1): sites below a bank are reached; the cast on uneven ground
-- **Evidence:** live S2_portal v1 attempt 080804 (main 6e597ea): goto to the lava worked, then build_portal
+- **Evidence:** live S2_portal v1 attempt 080804 (main 28915ed): goto to the lava worked, then build_portal
   `portal.no_site` twice ("stuck at -343.3,65.0,-310.4: the walk to 3 sites in a row did not move", then "19 frame
   sites tried, none usable ((-349, 62, -317): motor.blocked; ...)"). The scenario generated the pool by carving a pit
   into the foot of a hill (terrain_edit): a lake on its west, grass at Y 62 on its north, a bank 1-2 blocks higher on
@@ -2387,4 +2387,4 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   likely the cast's time box or pool_too_small, not the site. No regression: the earlier live S2 layouts and pools
   29/29 to the Nether (IGT mostly lower).
 - **Tests:** tests/skills_overworld/test_portal_live_v1_080804.py (the dump as data/s2_portal_v1_080804_blocks.json;
-  both prepare_pool tests fail on c24d3b9 with the live error).
+  both prepare_pool tests fail on 4546087 with the live error).

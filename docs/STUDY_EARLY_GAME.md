@@ -1,7 +1,7 @@
 # Study track: the early game (branch `study/early-game`)
 
 Written 2026-10-08 17:00 [study-early] by the design step. Branch `study/early-game` in the worktree
-`../rsg-agent-study`, cut from main `adbe2ed`. Nothing here is adopted: every item ships behind its own
+`../rsg-agent-study`, cut from main `102949c`. Nothing here is adopted: every item ships behind its own
 `CommanderConfig` flag, OFF by default, and is judged by the S1 A/B (ARCHITECTURE 0.6).
 
 **Why.** The early game is our bottleneck. Our best stone pickaxe came at 915 s of game time (F2, Direct). The
@@ -27,7 +27,7 @@ Contents: §1 the map of today's code (evidence), §2 shared rules, §3-9 one se
 
 ## 1. Where our code stands today (file:line evidence)
 
-All paths are in this worktree (identical to main `adbe2ed`).
+All paths are in this worktree (identical to main `102949c`).
 
 ### 1.1 Where a skill is preempted, aborted, sliced or timed out
 
@@ -429,9 +429,9 @@ compile-sim places the blocks and inventory slot by slot; compile-practice emits
 
 ### 9.1 F1 as built (BUILD-F, 2026-10-08 17:35 [study-early]; docs/INCIDENTS.md)
 
-* **Commits.** `9d9717d`: flags. `36dfe51`: verdict. `cd0a2da`: model. `c100873`: from-attempt and source identity.
-  `d312188`: compile-sim. `c6e7358`: run-sim and CLI. `e322c2c`: compile-practice. `ac611c3`: capture hook.
-  `014f9ad`: `direct.prims` tasks and absolute targets. `a39c3c9`: seed fixtures. `208bde8`: R1 interface test.
+* **Commits.** `32cfe29`: flags. `872afc6`: verdict. `1f57130`: model. `7151b85`: from-attempt and source identity.
+  `45fb36e`: compile-sim. `1a545aa`: run-sim and CLI. `fa43a61`: compile-practice. `c011cdd`: capture hook.
+  `f0f2ebb`: `direct.prims` tasks and absolute targets. `a852a7b`: seed fixtures. `446f5bc`: R1 interface test.
 * **CLI.** `python -m rsg.live.incident` (alias `python -m rsg.live.fixture`), with the subcommands `events`,
   `from-attempt`, `show`, `compile-sim`, `compile-practice`, `run-sim` and `report`.
 * **Departures from the text above.**

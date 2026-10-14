@@ -1,6 +1,6 @@
 # Early-game study: offline evaluation (2026-10-08 [study-early])
 
-Branch `study/early-game` at `6e8801c` (the R1-R6 and F1 build, the Review A fixes, and one gate fix below).
+Branch `study/early-game` at `3828959` (the R1-R6 and F1 build, the Review A fixes, and one gate fix below).
 Simulator and offline tests only. No game input, oracle, mod port or model call was used.
 Design: [STUDY_EARLY_GAME.md](STUDY_EARLY_GAME.md) section 14.
 
@@ -26,7 +26,7 @@ The harness scripts, raw rows and logs are in `../live/checks/study_early/eval/`
 | R4 collect loop | `collect_loop` | **adopt for the live A/B** | Leaf-blocked tree fixture: 19/20 passed vs 1/20. Fresh spawn: first log −8.4 s mean (19-42 s faster on 5-6 of 17 seeds, at most 4.5 s slower on 4). No change in success rate. |
 | R5 pending drops | `pending_drops` | **adopt for the live A/B, bundled with R4; value unmeasured** | No harm seen. Its failure branches (`DROP_UNCONFIRMED`, `DROP_ABANDONED`) never fired in any run. The sim's drops are entities with scatter and a pickup delay, not vanilla physics, and its HUD is not pixels. Only live can judge it. |
 | R6 layered stuck | `layered_stuck` | **adopt for the live A/B as report-only** | No false reports in 36 runs with all flags on at seeds that have trees. It fired only on the treeless seed, beside the old detectors. It never acts, and its value (fewer wasted decisions) needs a model. DEBT 19:18 still stands: a fifth detector beside the four it should replace. |
-| F1 incident fixtures | `incident_capture` | **keep (tooling)** | The gate found one flags-off regression in the director, now fixed (`6e8801c`). The fixtures' verdicts below behave as designed. |
+| F1 incident fixtures | `incident_capture` | **keep (tooling)** | The gate found one flags-off regression in the director, now fixed (`3828959`). The fixtures' verdicts below behave as designed. |
 
 **Recommended live arm (updated 2026-10-09, section 8):** guarded control, R1 + R3 + R4 + R5 with R6 report-only, against all flags off. Both arms now include the flags-off fixes from early-fixes (crafts no longer time out, a larger-budget retry is allowed, the fallback stays on the goal), and those alone lift Direct v2 @ guarded with all flags off from 6/10 to 9/10. Leave R2 off: it does no harm now, but it gains nothing. Do not run R4 in advisory control until its hidden-lower-cell bug is fixed. There R1 + R3-R6 is 30 s slower to the stone pickaxe than all flags off (median, 9 of 9 seeds). The live `pure` arm (advisory with R3-R6) has exactly this combination.
 
@@ -212,8 +212,8 @@ The gate ran with the jar set, `skills_nether` in its own lane plus one lane for
 
 * **First run:** 6090 passed, **1 failed**, 11 skipped, 12 xfailed, 1 xpassed, 9 deselected.
   * The failure: `tests/live/test_fov_verify.py::test_a_locked_screen_ends_the_attempt_as_game_unavailable`, `AttributeError: 'SegmentDirector' object has no attribute 'incident'`.
-  * Cause: F1's capture hook (`ac611c3`) made `_watch` read `self.incident`, which only `__init__` sets. The watch tests build the director with `__new__`.
-* **Fix `6e8801c`:** the class default is now a disabled `IncidentCapture`, so the flags-off path does no capture work.
+  * Cause: F1's capture hook (`c011cdd`) made `_watch` read `self.incident`, which only `__init__` sets. The watch tests build the director with `__new__`.
+* **Fix `3828959`:** the class default is now a disabled `IncidentCapture`, so the flags-off path does no capture work.
   * Regression test: `tests/live/test_study_f1_capture.py::test_a_director_built_without_init_has_a_disabled_capture_hook`. Both it and the fov test fail on the parent commit.
 * **Re-run after the fix:**
   * `tests/live`: 280 passed.
@@ -241,8 +241,8 @@ The gate ran with the jar set, `skills_nether` in its own lane plus one lane for
 
 ## 8. Re-check after the early-fixes track (2026-10-09 [early-fixes])
 
-This section re-runs sections 2 and 3 on `study/early-fixes` at `60b6b48`: FIX-1 to FIX-4, the review fixes, and main
-up to `92ac401`. The harness is the same, except that `ab_stack.py` gains the arms `early` (R3-R6), `early_r1`
+This section re-runs sections 2 and 3 on `study/early-fixes` at `d75e951`: FIX-1 to FIX-4, the review fixes, and main
+up to `abff0fd`. The harness is the same, except that `ab_stack.py` gains the arms `early` (R3-R6), `early_r1`
 (R1 + R3-R6) and `noR2` (R1 + R3-R6). Simulator only. The rows, tables and harness copies are in
 `../live/checks/early_fixes/final/`: `skill_rows.jsonl`, `stack_rows.jsonl`, `stack_tables.md` and `analyze_final.py`.
 
@@ -307,8 +307,8 @@ Paired by seed (seconds to the stone pickaxe, 9 tree seeds):
 * **R1 + R3-R6 is still slower than all flags off in advisory** (+30 s median, all 9 seeds). This is R4's collect loop
   in 20 s slices: `_lowest_in_reach` swaps to a cell the eye cannot see and climbs to stances (DEBT 2026-10-08 23:20
   [early-fixes]). In guarded control the same flags are faster than off.
-* This re-run did not include main's later lava-gate commit `a890cc8`. After that merge, tests/motor,
-  tests/skills_overworld and tests/gates passed: 800 passed (`post_a890cc8_motor_overworld_gates.log`).
+* This re-run did not include main's later lava-gate commit `1fd042f`. After that merge, tests/motor,
+  tests/skills_overworld and tests/gates passed: 800 passed (`post_1fd042f_motor_overworld_gates.log`).
 
 **Gate** (`scripts/gate_lanes.py --lanes 1`, `../live/checks/early_fixes/final/gate/`): **6144 passed, 0 failed**.
 Skipped (11), xfailed (12), xpassed (1) and deselected (9) are unchanged from section 5.

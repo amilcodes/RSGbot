@@ -690,7 +690,7 @@ Fixed with regression tests: the 21 portal set pieces (step-off tolerance), the 
 
 ## 2026-10-09 04:50 [portal-pure] Portal path leftovers (phase clock, perception model, Commander re-issue)
 - **The phase clock never leaves `overworld_kit` in a model-led run.** Its exit gate wants a shield, a stone axe, a
-  boat, a bed, 64 cobblestone and 245 food points; the ladder made shield / boat / bed optional (fc56a50) and live
+  boat, a bed, 64 cobblestone and 245 food points; the ladder made shield / boat / bed optional (05e0054) and live
   FULL_to_nether attempts 005111 and 014042 ended in that phase. Skill outcomes now credit their milestones in any
   phase and `portal.entered_nether` credits from the F3 line in any phase, but the portal phase's deadline
   (`portal.surface_lava` -> the cave fallback) never arms, and every later phase's state checks (nether.*, pearls.*,

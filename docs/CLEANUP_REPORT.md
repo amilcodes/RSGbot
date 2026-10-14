@@ -1,7 +1,7 @@
 # Cleanup report (aligned priorities), 2026-10-08
 
-The cleanup ran in three waves (A1, A2, B) on `cleanup/aligned-priorities`, cut from `cleanup-baseline` (96a639a).
-Main is now at `7d3565e` and green, with a clean working tree. Details are in docs/CLEANUP_PLAN.md (the plan and status
+The cleanup ran in three waves (A1, A2, B) on `cleanup/aligned-priorities`, cut from `cleanup-baseline` (fd6475b).
+Main is now at `14a8174` and green, with a clean working tree. Details are in docs/CLEANUP_PLAN.md (the plan and status
 of each item), docs/CLEANUP_GATE.md (every test count) and docs/DEBT.md (the 23:50 and 01:45 [cleanup] entries).
 
 **On Opus 5.5:** the cleanup agents ran on Opus 5.5, and every cleanup commit from A1-7 onwards is attributed to it.
@@ -34,7 +34,7 @@ The six priorities: (1) one advised central controller, (2) code owns facts and 
 
 ## Before and after
 
-| Measure | Baseline (96a639a) | After (7d3565e) |
+| Measure | Baseline (fd6475b) | After (14a8174) |
 | --- | --- | --- |
 | Tests, whole suite with the client jar | 5862 passed, **7 failed**, 11 skipped, 13 xfailed, 2 xpassed | **5909 passed, 0 failed**, 11 skipped, 12 xfailed, 1 xpassed, 9 deselected (acceptance sweeps: 8 xfailed, 1 xpassed when run with `-m acceptance`) |
 | Where the +47 passes come from | | 36 advisory / Direct v2 tests that arrived with main's snapshot, plus 11 new cleanup tests |

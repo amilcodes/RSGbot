@@ -1,7 +1,7 @@
 # Cleanup regression gate
 
 The aligned-priorities cleanup (branch `cleanup/aligned-priorities`, worktree `../rsg-agent-cleanup`,
-cut from tag `cleanup-baseline` = main at 2026-10-07 18:55, commit 96a639a) merges into main only
+cut from tag `cleanup-baseline` = main at 2026-10-07 18:55, commit fd6475b) merges into main only
 when a wave passes this gate. This file records the baseline and every wave's gate run.
 
 ## How the gate is run
@@ -55,7 +55,7 @@ gate runs these:
 
 Baseline results for these are in the baseline section below.
 
-## Baseline (2026-10-07 18:52-19:34, worktree at 96a639a = `cleanup-baseline`)
+## Baseline (2026-10-07 18:52-19:34, worktree at fd6475b = `cleanup-baseline`)
 
 Run as described above: 4 lanes (A: skills_nether alone; B: the other skills directories;
 C: body/perception/motor; D: the rest), then `tests/integration` alone once every lane had finished.
@@ -158,21 +158,21 @@ is compared against.
 
 (appended per wave: date, commits, directories re-run, counts, new failures = none, sim e2e results)
 
-### Wave A1 (2026-10-07 21:10-22:50, worktree at `c0da890` + this file)
+### Wave A1 (2026-10-07 21:10-22:50, worktree at `fb2fa12` + this file)
 
 Commits on `cleanup/aligned-priorities` (each one item, each revertable on its own):
 
 | Commit | Item | What |
 | --- | --- | --- |
-| `9ecfc4a` | A1-1 HT-01 | the 7 known-red sims are `xfail(strict=True)` with their DEBT 10:35 cause |
-| `fbdf3fe` | A1-2 HT-02 | `acceptance` marker on the 9 bunker sweeps; default `addopts` deselects them |
-| `6d0d286` | A1-3a PK-1 | 19 dead perception / knowledge / worldmodel symbols deleted (+3 orphaned imports) |
+| `ce399da` | A1-1 HT-01 | the 7 known-red sims are `xfail(strict=True)` with their DEBT 10:35 cause |
+| `01c1a88` | A1-2 HT-02 | `acceptance` marker on the 9 bunker sweeps; default `addopts` deselects them |
+| `ddabce0` | A1-3a PK-1 | 19 dead perception / knowledge / worldmodel symbols deleted (+3 orphaned imports) |
 | `1293725` | A1-3b MS-03 | dead motor / skills / sim-body helpers and 2 unused `MotorConfig` fields deleted |
-| `b1b5588` | A1-3c | unused exported `table_summary` deleted; `ExecRig` kept (used through `build_executive`) |
+| `b50ae06` | A1-3c | unused exported `table_summary` deleted; `ExecRig` kept (used through `build_executive`) |
 | `4112874` | A1-4 MS-02 | 19 never-emitted reason rows and 2 unregistered literals removed |
-| `2493b07` | A1-5a SL-01 | `rsg/motor/physics.py`: fall model + pixel-lava light rule, one-wave re-exports |
-| `aea183f` | A1-5b SL-01 | alarms, blocks, sentinel and tests read `rsg.motor.physics`; re-exports dropped |
-| `c0da890` | A1-6 MS-01 | enderman hunt without an axe -> FAILED `survival.no_weapon` (DECISIONS 21:47 [cleanup]) |
+| `6116931` | A1-5a SL-01 | `rsg/motor/physics.py`: fall model + pixel-lava light rule, one-wave re-exports |
+| `6652bef` | A1-5b SL-01 | alarms, blocks, sentinel and tests read `rsg.motor.physics`; re-exports dropped |
+| `fb2fa12` | A1-6 MS-01 | enderman hunt without an axe -> FAILED `survival.no_weapon` (DECISIONS 21:47 [cleanup]) |
 
 Skipped: `ExecRig` deletion (the audit counted name mentions; `build_executive` returns it and
 `tests/supervisor/test_executive.py`, `tests/runner/test_stack_parts.py` use the rig);
@@ -200,7 +200,7 @@ the simulator's IGT: the `time.monotonic()` respawn throttle (`rsg/supervisor/ex
 `deaths.respawn_retry_s`) sits exactly on the dragon phase's death / re-entry path. Fix in B-11
 (executive half, advisory-owned file), with a DECISIONS entry if the live throttle changes.
 
-#### Wave A1 gate (2026-10-07 21:56-22:31, worktree at `2df9dff`, every directory with the client jar)
+#### Wave A1 gate (2026-10-07 21:56-22:31, worktree at `4838d36`, every directory with the client jar)
 
 4 lanes (skills_nether alone; the other three as in the baseline), then `tests/integration` alone,
 then the acceptance sweeps alone. An offline advisory replay (API-bound) shared the machine; load
@@ -256,20 +256,20 @@ average 7-12 on 10 cores.
   1045, 1065 and 1070. Equal distributions: no behaviour change. Later waves compare against a
   side-by-side baseline run, not the recorded numbers.
 
-### Wave A2 (2026-10-07 22:56 - 2026-10-08 00:20, worktree at `d77c100`)
+### Wave A2 (2026-10-07 22:56 - 2026-10-08 00:20, worktree at `e73325e`)
 
-Starting point: main after the wave-1 merge (`79569c1`, which brought the advisory-control and Direct v2 snapshot
+Starting point: main after the wave-1 merge (`ad57cd5`, which brought the advisory-control and Direct v2 snapshot
 into the branch: +36 tests in `tests/commander`). Commits:
 
 | Commit | Item | What |
 | --- | --- | --- |
-| `3e3535d` | A2-1 PK-4 | one `auto_gui_scale` (ink); the widgets' strided view is `gui_grid_view` |
+| `d8d14d9` | A2-1 PK-4 | one `auto_gui_scale` (ink); the widgets' strided view is `gui_grid_view` |
 | `9576208` | A2-3 PK-3 | hud `FrameGeometry` -> `HudFrame`, one-wave alias |
-| `99cc4fd` | A2-4 DL-03 | one frame downscale / encoder in `rsg/llm/images.py` (byte-identical; new test) |
-| `eedaaa2` | A2-5 DL-02 | lazy exports in `rsg/arbiter/__init__.py`; `rsg.llm` docstring |
-| `72d2af4` | A2-6 MS-05 | detection geometry from the reflex module into `rsg/motor/geometry.py` |
-| `a026a55` | A2-7 MS-04 | one `DEADLY` / `DEADLY_OR_BLIND` in `rsg.skills.survival.base` |
-| `d77c100` | notes | DEBT 23:50 [cleanup]; plan status |
+| `0997e08` | A2-4 DL-03 | one frame downscale / encoder in `rsg/llm/images.py` (byte-identical; new test) |
+| `d4bd9bc` | A2-5 DL-02 | lazy exports in `rsg/arbiter/__init__.py`; `rsg.llm` docstring |
+| `a479294` | A2-6 MS-05 | detection geometry from the reflex module into `rsg/motor/geometry.py` |
+| `7005432` | A2-7 MS-04 | one `DEADLY` / `DEADLY_OR_BLIND` in `rsg.skills.survival.base` |
+| `e73325e` | notes | DEBT 23:50 [cleanup]; plan status |
 
 Not done: A2-2 (the `%`-based `wrap` copies are not formula-identical to `wrap_degrees`: DEBT 23:50 [cleanup]);
 A2-8 (dropped by A1-7). Per-item tests are in each commit message.
@@ -320,26 +320,26 @@ Same procedure as A1 (4 lanes, then `tests/integration` alone, then the acceptan
   the two Direct runs 11 passed, the four Direct v2 runs 4 passed, in each mode; `tests/commander/test_advisory.py`
   (in the 227) exercises the advisory hooks of all three policies. `python -m rsg commander sim --seed 1 --steps 120`,
   twice per mode: `step_limit`, 120 steps, 40 programs, 10 verified, 28 failed, tiers 37 / 6 / 62 / 12 / 1, igt 1045
-  (the side-by-side run at `79569c1` before the wave: the same, igt 1045 / 1070). No behaviour change.
+  (the side-by-side run at `ad57cd5` before the wave: the same, igt 1045 / 1070). No behaviour change.
 
 
-### Wave B (2026-10-08 00:35-01:40, worktree at `b781a90`)
+### Wave B (2026-10-08 00:35-01:40, worktree at `d8cf446`)
 
-Starting point: main after the wave-A2 merge (`8de80f4`; the advisory-control and Direct v2 work was already in it via
+Starting point: main after the wave-A2 merge (`da866d1`; the advisory-control and Direct v2 work was already in it via
 the wave-1 snapshot; `[advisory] landed` 22:45, `[direct2]` review 19:20). Commits:
 
 | Commit | Item | What |
 | --- | --- | --- |
-| `6c4c9ce` | B-9 | one-wave aliases (`FrameGeometry`, the reflex-module geometry re-exports) and dead `STRUCTURAL` / `count_for` removed |
-| `90b9e05` | B-3 DL-05 | `RSG__COMMANDER__*` env names derived from the config fields (equal to the old hand list); flags-OFF test |
-| `c740eb5` | B-1 DL-01 | live CLIs default to `--arbiter commander` (DECISIONS 2026-10-08 00:50 [cleanup]) |
-| `135184c` | B-8 PK-5 | the objective tree expands over the run's goal graph (DECISIONS 01:00; flag OFF) |
+| `ea363dc` | B-9 | one-wave aliases (`FrameGeometry`, the reflex-module geometry re-exports) and dead `STRUCTURAL` / `count_for` removed |
+| `bfa1606` | B-3 DL-05 | `RSG__COMMANDER__*` env names derived from the config fields (equal to the old hand list); flags-OFF test |
+| `b3c7ac7` | B-1 DL-01 | live CLIs default to `--arbiter commander` (DECISIONS 2026-10-08 00:50 [cleanup]) |
+| `77eb1f3` | B-8 PK-5 | the objective tree expands over the run's goal graph (DECISIONS 01:00; flag OFF) |
 | `8013361` | B-2a DL-03 | one SKILLS line / image block / SOUND line in the direct2 trio (old vs new equal on 3000 records and 4 widths) |
-| `2f656ba` | B-2b DL-03 | `GameFrameKeeper` and the spotter-target readers move to `rsg/vision_advisor` |
-| `a17404a` | HT | `scripts/gate_lanes.py` lane runner; `run_alone` marker on the sim campaign |
-| `ff91e51` | B-4 SL-02 | the lava gates apply the F3 block-light refutation (DECISIONS 01:25) |
-| `c6760f4` | B-6 DL-02 | legacy picker / strategist marked as the comparison arm (docstrings) |
-| `b781a90` | B-7 + B-5 docs | DEBT index refreshed, DECISIONS index extended, ARCHITECTURE 0.2-0.5, LIVE_RULES pointer |
+| `0e4bc36` | B-2b DL-03 | `GameFrameKeeper` and the spotter-target readers move to `rsg/vision_advisor` |
+| `8044493` | HT | `scripts/gate_lanes.py` lane runner; `run_alone` marker on the sim campaign |
+| `bdbbdb2` | B-4 SL-02 | the lava gates apply the F3 block-light refutation (DECISIONS 01:25) |
+| `2aaf492` | B-6 DL-02 | legacy picker / strategist marked as the comparison arm (docstrings) |
+| `d8cf446` | B-7 + B-5 docs | DEBT index refreshed, DECISIONS index extended, ARCHITECTURE 0.2-0.5, LIVE_RULES pointer |
 
 Not done (DEBT 2026-10-08 01:45 [cleanup]): B-10, B-11, B-12, the computed-once hazard object of B-5; P1-3 closed as
 not a defect.
@@ -393,7 +393,7 @@ outside this workflow, killing the first attempt: gate logs now live in the pers
   unchanged; acceptance sweeps unchanged (8 xfailed, 1 xpassed).
 - Sim end-to-end, both control modes (`RSG__COMMANDER__CONTROL=guarded|advisory`): `test_sim_e2e.py` + the two Direct runs
   11 passed, the four Direct v2 runs 4 passed, in each mode. `python -m rsg commander sim --seed 1 --steps 120`, this branch
-  and main (`8de80f4`) side by side, each mode: `step_limit`, 120 steps, igt 1045, 40 programs, 10 verified, 28 failed,
+  and main (`da866d1`) side by side, each mode: `step_limit`, 120 steps, igt 1045, 40 programs, 10 verified, 28 failed,
   tiers commander 37 / coded takeover 6 / screen 12 / gate_blocked 1 / coded rest (budget) 62 in all four runs. B-1 does
   not touch this CLI (it changes `rsg.live run` / `rsg segment run` defaults only); B-4 and B-8 do not apply in the sim
   (SIM-provenance hazards; tree flag OFF).

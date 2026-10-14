@@ -261,7 +261,7 @@ Full runs always started at spawn v4, and no run found lava near it (25 min of t
 | Sol first runs (v0, v7) | short smoke tests of the Codex provider |
 
 **Both Nether arrivals** linked to an old portal on a basalt-delta ledge at (-18, 81, -16). KIT_to_pearls now unlights that
-portal (`1549bc4`).
+portal (`a4561d7`).
 
 ![Portal with coded skills → Nether → fall, 10-11, 14x](media/results/03_skills_portal_lit_nether_fall_1011.gif)
 *v2: underground water/lava cast with coded skills, portal lit, arrival on a basalt ledge, fall. 14x.*
@@ -462,90 +462,90 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 
 | When | Attempt | What happened | Root cause | Harness or model | Status |
 |---|---|---|---|---|---|
-| 10-09 | S2 v5 (Opus) | mined stone next to unseen lava; lava poured in | opened a block beside lava | model + skill | break that releases lava re-seals (`5073f1b`); guide: never dig toward lava sounds |
-| 10-11 | KIT v2 (Opus) | walked off a basalt ledge on Nether arrival | arrival at an old ledge portal | world setup | old portal unlit (`1549bc4`) |
+| 10-09 | S2 v5 (Opus) | mined stone next to unseen lava; lava poured in | opened a block beside lava | model + skill | break that releases lava re-seals (`af7736d`); guide: never dig toward lava sounds |
+| 10-11 | KIT v2 (Opus) | walked off a basalt ledge on Nether arrival | arrival at an old ledge portal | world setup | old portal unlit (`a4561d7`) |
 | 10-11 | KIT v3 (Opus) | coded `goto` walked into a lava pool | coded skill | harness | coded skills removed (lean mode) |
-| 10-11 | KIT v6 (Opus) | slipped off a Nether ledge | sneak released with momentum | harness | 3-tick brake (`1549bc4`), crouch held always (`e1cce5b`) |
-| 10-13 | Sol spawn 1 | stepped onto a hole into a lava pocket | dug toward lava sounds | model | guide rule (`b18bfb0`) |
+| 10-11 | KIT v6 (Opus) | slipped off a Nether ledge | sneak released with momentum | harness | 3-tick brake (`a4561d7`), crouch held always (`79da861`) |
+| 10-13 | Sol spawn 1 | stepped onto a hole into a lava pocket | dug toward lava sounds | model | guide rule (`7dc9858`) |
 | 10-13 | Opus continue | walked into its own lava flow | escape cut by low-health abort | harness | abort removed (`3955500`) |
-| 10-13 | Opus spawn 5 | dug into a cave at a lava lake | pillar escape cancelled by threat alarm | harness | alarms are advice (`a401da7`) |
+| 10-13 | Opus spawn 5 | dug into a cave at a lava lake | pillar escape cancelled by threat alarm | harness | alarms are advice (`30bb52d`) |
 | 10-13 | Opus spawn 7 | dungeon zombies + lava channel | combat in a dungeon | model / game | open |
-| 10-13 | Opus game 2 | lava poured outside the frame, fall from a walkway into lava | cast water left running (model); crouch dropped on look/place (harness) | both | crouch fix (`e1cce5b`); guide: never fetch lava while water is out |
+| 10-13 | Opus game 2 | lava poured outside the frame, fall from a walkway into lava | cast water left running (model); crouch dropped on look/place (harness) | both | crouch fix (`79da861`); guide: never fetch lava while water is out |
 
 | Stall | Cost | Fix |
 |---|---|---|
 | Cast water flooding 1-wide tunnels | hours across 3 attempts | guide: dig a room first, scoop water back, abandon a ruined site |
-| $60 shadow-cost cap ended a run | a 2.5 h attempt | no shadow cap for the pure arms (`ad9836b`) |
-| Inventory screen left open by a timed-out `reread` | 4 decisions of refused input | 5 s budget (`8b47609`) |
-| Bucket filled, then poured back on the next step | several wasted lava trips | the frame after a click waits for a fresh image (`ed2178e`) |
-| Pillar failing in water | trapped in its own cast | jump held until the feet clear a block (`059d9f9`) |
-| Mining bare-handed with a bucket held | 33 s IGT for one block | best hotbar tool (`3baa8a2`) |
+| $60 shadow-cost cap ended a run | a 2.5 h attempt | no shadow cap for the pure arms (`d6d76af`) |
+| Inventory screen left open by a timed-out `reread` | 4 decisions of refused input | 5 s budget (`302d0f4`) |
+| Bucket filled, then poured back on the next step | several wasted lava trips | the frame after a click waits for a fresh image (`0b41262`) |
+| Pillar failing in water | trapped in its own cast | jump held until the feet clear a block (`5c4094c`) |
+| Mining bare-handed with a bucket held | 33 s IGT for one block | best hotbar tool (`11a9f98`) |
 
 ## 7. Fix log (by area)
 
 <details><summary>Perception and input</summary>
 
-- `92ac401` exact mod turns, frozen crosshair grid, 2 s input heartbeat, 60 fps lean profile
-- `1fa6c92` detectors mask only the F3 text lines (crosshair cell 0/95 → 95/95)
-- `5f77a47` portal lava read on the F3 line under the pixel reading
-- `11a4452` stitched scan pictures
-- `ed2178e` held use/attack marks input, so the next frame shows the result
-- `8b47609` reread budget 2 → 5 s
+- `abff0fd` exact mod turns, frozen crosshair grid, 2 s input heartbeat, 60 fps lean profile
+- `c464b79` detectors mask only the F3 text lines (crosshair cell 0/95 → 95/95)
+- `a721463` portal lava read on the F3 line under the pixel reading
+- `497f79d` stitched scan pictures
+- `0b41262` held use/attack marks input, so the next frame shows the result
+- `302d0f4` reread budget 2 → 5 s
 
 </details>
 
 <details><summary>Motor and actions</summary>
 
-- `5f6f441` frozen reads under tick freeze (dig 187.8 → 56.3 ticks per block)
-- `077ad86` walks stop before fire; breaks re-aim; covered faces
-- `8afa7d0` centring never turns
-- `1549bc4` sneak mode with a 3-tick brake
-- `e391750` `pillar`, `swap_hands`, shield while moving
-- `059d9f9` pillar holds jump until the feet clear a block
-- `3baa8a2` mine_target picks the best tool
-- `e1cce5b` crouch held through every action in sneak mode
+- `40aba98` frozen reads under tick freeze (dig 187.8 → 56.3 ticks per block)
+- `94cc07c` walks stop before fire; breaks re-aim; covered faces
+- `7383af6` centring never turns
+- `a4561d7` sneak mode with a 3-tick brake
+- `1899cd8` `pillar`, `swap_hands`, shield while moving
+- `5c4094c` pillar holds jump until the feet clear a block
+- `11a9f98` mine_target picks the best tool
+- `79da861` crouch held through every action in sneak mode
 
 </details>
 
 <details><summary>Control and safety (removed, mostly)</summary>
 
-- `a890cc8` lava gate: seen lava refuses, unseen columns only in the Nether
-- `8e260b9` `b930f17` `0b0dd5c` `ac1e6d8` `ceeb358` `98f5555` `90d4191` safety cuts: deadlines, stalls, reflexes, sneak scope, crafting, advisories, budgets
-- `2d5154d` `386b2ce` minimal-safety switch
-- `6bbc12b` alarms are advice in the pure arm
-- `28c1d99` STALLED terminal off for the pure arm
-- `713586c` game time ends an attempt, not call counts or the $ cap
-- `68a6b93` `1d67141` safety "none": no gates, hazard gates, damage or fall stops
-- `dd3adbf` refusal warnings stay out of action results
-- `3955500` no low-health abort; `a401da7` threat and damage alarms never pause or cancel
-- `ad9836b` no shadow-$ cap per attempt
+- `1fd042f` lava gate: seen lava refuses, unseen columns only in the Nether
+- `917b34a` `c10da20` `5443f26` `2a74053` `8e0f245` `ee7d880` `b737eb5` safety cuts: deadlines, stalls, reflexes, sneak scope, crafting, advisories, budgets
+- `0546c1d` `c80bc2f` minimal-safety switch
+- `a78891a` alarms are advice in the pure arm
+- `9da3133` STALLED terminal off for the pure arm
+- `9a0e30a` game time ends an attempt, not call counts or the $ cap
+- `ca2d93f` `6d66054` safety "none": no gates, hazard gates, damage or fall stops
+- `2018df6` refusal warnings stay out of action results
+- `3955500` no low-health abort; `30bb52d` threat and damage alarms never pause or cancel
+- `d6d76af` no shadow-$ cap per attempt
 
 </details>
 
 <details><summary>Decision layer and context</summary>
 
-- `96a639a` Commander, Direct v1/v2, objective tree, progression context, spatial memory, sentinel (snapshot)
-- `c5cd404` early-game study flags R1-R6 + F1
-- `fc56a50` optional milestones never NEXT/TREE's current step
+- `fd6475b` Commander, Direct v1/v2, objective tree, progression context, spatial memory, sentinel (snapshot)
+- `e774105` early-game study flags R1-R6 + F1
+- `05e0054` optional milestones never NEXT/TREE's current step
 - `4014825` portal failures at a found pool say how to go on there
-- `d77af91` route guide as written advice
-- `2aff532` lean pure control: basic actions only
-- `ec13b09` `bc8de6f` Codex session provider (GPT-6-Sol)
-- `11a4452` longer run memory, Codex per-turn usage
-- `426d2a3` lean contract: mine_at / mine_target stop at the break
-- `0446c1a` `059d9f9` `62d4fae` `b18bfb0` `966266c` route guide: landing-block check, own currents, rooms before casting, never dig toward lava sounds, staircase cycle, step-by-step portal
-- `ed2178e` contract: a bucket toggles
+- `2eeec8d` route guide as written advice
+- `6a7c117` lean pure control: basic actions only
+- `2b06b3f` `32d0321` Codex session provider (GPT-6-Sol)
+- `497f79d` longer run memory, Codex per-turn usage
+- `6d52899` lean contract: mine_at / mine_target stop at the break
+- `29bcabc` `5c4094c` `163b7f6` `7dc9858` `99062aa` route guide: landing-block check, own currents, rooms before casting, never dig toward lava sounds, staircase cycle, step-by-step portal
+- `0b41262` contract: a bucket toggles
 
 </details>
 
 <details><summary>Harness and segments</summary>
 
-- `a87c738` `75abdfa` pure and pure-fable arms
-- `0e6787e` `13804c9` `eee7357` run_single `--variants`, `--wall-budget`, `--igt-budget`
-- `dae468a` no model calls while the operator pause holds
-- `d77af91` KIT_to_pearls; `68a6b93` CONTINUE segments; `c8b7624` carried notes
-- `209de19` memory-guard override for two instances
-- the cleanup waves A1, A2 and B (`79569c1` `8de80f4` `7d3565e`)
+- `2f64a6c` `4b445d7` pure and pure-fable arms
+- `3435193` `675f984` `1861735` run_single `--variants`, `--wall-budget`, `--igt-budget`
+- `e660098` no model calls while the operator pause holds
+- `2eeec8d` KIT_to_pearls; `ca2d93f` CONTINUE segments; `b16b953` carried notes
+- `a210f3f` memory-guard override for two instances
+- the cleanup waves A1, A2 and B (`ad57cd5` `da866d1` `14a8174`)
 
 </details>
 
