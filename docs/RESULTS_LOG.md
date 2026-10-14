@@ -13,6 +13,8 @@ the recorded attempt video (or of the periodic frame captures when no video was 
 | Random spawn + kit → own portal lit → Nether | **2 times**: once with coded portal skills, once by hand with basic actions only | 10-11 ([4.3](#43-10-1011-safety-none-route-guide-random-spawn-with-kit)) |
 | Survive the Nether arrival | **never**: both arrivals linked to an old portal on a basalt ledge and fell | 10-11 |
 | Warped forest / 12 pearls | never reached | |
+| Learned motor controllers (VPT, STEVE-1, ROCKET-3) | offline only: STEVE-1 "chop a tree" aims at logs 3-4x faster than random turning but finds them no more often; ROCKET-3 reached 16/39 targets | 10-06 ([5.2](#52-learned-low-level-controllers-track-b-offline-only)) |
+| Decider model | Opus 5.5 scored highest on replays (6.89 vs Fable 6.46, Direct v1 Sonnet 2.8-3.3) and made every live pass; GPT-6-Sol careful but ~19 s/step | ([5.1](#51-language-models-as-the-decider)) |
 | Best hand cast since 10-13 | 9 of 10 frame blocks (Sol cast 8, Opus 1), then a lava death | 10-13 ([4.5](#45-10-13-day-portal-guide-game-2-continue-fixes)) |
 
 **Main blockers, in order:** finding lava from a random spawn (it is almost always underground at Y 10-12); lava and fall deaths
@@ -40,14 +42,71 @@ decision speed (Opus about 5-8 s per step, GPT-6-Sol about 19 s, 200-800 steps p
 
 ## 2. Architecture (as of 10-14)
 
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 420, "nodeSpacing": 40, "rankSpacing": 38}} }%%
+flowchart TB
+    GAME["`🎮 **Minecraft 1.16.1 + rsg-practice mod**
+frames out · remote input in · world frozen while the model thinks`"]
+    PERC["`👁 **Perception** · pixels only
+F3 OCR · HUD + hotbar icons · inventory / GUI
+hazard pixels · sound subtitles · instant 360° scan`"]
+    MEM["`🧠 **State + memory**
+world model · landmarks · spatial MAP
+failure index · chapter summaries + pinned notes`"]
+    PACK["`📋 **Context packet** · every step
+frame + stitched scans · F3 numbers · inventory
+NEXT · TREE · MAP · SOUND · EFFECTS · route guide`"]
+    DEC["`🤖 **Decision** · one conversation per attempt
+Direct v2 · Claude Opus 5.5
+GPT-6-Sol via Codex as a comparison arm`"]
+    ACT["`🕹 **Lean actions** · 1-4 per step
+look · move · sneak · pillar · mine_at · use
+hotbar · click_slot · scan · reread`"]
+    MOT["`⚙️ **Motor primitives**
+exact ticks · exact turns · keys + mouse`"]
+
+    GAME ==> PERC ==> MEM ==> PACK ==> DEC ==> ACT ==> MOT
+    MOT == "remote input" ==> GAME
+
+    WATCH["`⚠️ **Watchers**
+alarms · stall / loop · sentinel`"] -. "advice only" .-> PACK
+    TRACKB["`🧪 **Track B** · offline only
+VPT · STEVE-1 · ROCKET-3 + SAM 2`"] -. "alternative motor" .-> MOT
+    ORA["`🔒 **Oracle**
+sets up scenarios, scores attempts
+never visible to the agent`"] -. "judges" .-> GAME
+
+    classDef game fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
+    classDef perc fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
+    classDef mem fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#4a148c
+    classDef ctx fill:#fff8e1,stroke:#f9a825,stroke-width:2px,color:#5d4037
+    classDef dec fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c
+    classDef act fill:#e0f2f1,stroke:#00695c,stroke-width:2px,color:#004d40
+    classDef side fill:#fafafa,stroke:#9e9e9e,color:#424242,stroke-dasharray:5 3
+    class GAME game
+    class PERC perc
+    class MEM mem
+    class PACK ctx
+    class DEC dec
+    class ACT,MOT act
+    class WATCH,TRACKB,ORA side
 ```
- Minecraft 1.16.1 + practice mod ──frames──▶ perception ──▶ state + memory ──▶ packet ──▶ decision model ──actions──┐
- (oracle: setup/judging only,               (F3 OCR, HUD,   (world model,       (frame, F3,  (one conversation      │
-  tick freeze, remote input)                 inventory,      landmarks, MAP,     inventory,   per attempt, 1-4       │
-          ▲                                  subtitles,      failure index,      NEXT/TREE,   actions per step)     │
-          │                                  hazard pixels,  chapter summary     MAP, SOUND,                        │
-          │                                  instant scan)   + pinned notes)     EFFECTS, ROUTE GUIDE)              │
-          └──────────────────────── keys / mouse ◀── motor primitives (exact ticks, exact turns) ◀───────────────────┘
+
+**How control evolved** (each step removed code that overrode the model, or gave it better information instead):
+
+```mermaid
+flowchart LR
+    A["Legacy<br/>strategist + skill picker<br/>10-04"] --> B["Commander<br/>1-5 step programs<br/>10-06"]
+    B --> C["Direct v1<br/>stateless per step<br/>10-06"]
+    C --> D["Direct v2<br/>one persistent session<br/>10-07"]
+    D --> E["Advisory control<br/>watchers advise, never override<br/>10-07"]
+    E --> F["Pure arm<br/>no interlocks, minimal safety<br/>10-09"]
+    F --> G["Safety none<br/>+ route guide<br/>10-10/11"]
+    G --> H["Lean<br/>basic actions only<br/>10-11 → now"]
+    classDef old fill:#eceff1,stroke:#90a4ae,color:#37474f
+    classDef now fill:#ffebee,stroke:#c62828,color:#b71c1c
+    class A,B,C,D,E,F,G old
+    class H now
 ```
 
 | Layer | Current setting ("lean pure" arm `direct2@pure`) |
@@ -63,23 +122,52 @@ decision speed (Opus about 5-8 s per step, GPT-6-Sol about 19 s, 200-800 steps p
 
 ## 3. Approaches tried (chronological)
 
+```mermaid
+timeline
+    title RSGbot, 2026-10-03 to 10-14
+    10-03 to 10-04 : Research reports and notes : 23-module build and the practice mod
+    10-05 : Continuation build
+    10-06 : First live runs (coded, S1 0 of 11) : Micro-bench harness : VPT, STEVE-1, ROCKET-3 installed and tested offline
+    10-07 : Commander vs Direct v1 night (0 of 20) : Reboot wipes the run data : Direct v2, advisory control, cleanup
+    10-08 : Early-game study (R1-R6) : Pure-harness arm
+    10-09 : S1 3 of 3 : Full pre-portal kit : Coded portal skill fails live : Fable vs Opus
+    10-10 to 10-11 : Safety none and the route guide : Portal lit twice, both Nether arrivals fatal : Lean control : GPT-6-Sol arm
+    10-12 : Stitched scans and longer memory
+    10-13 : Opus and Sol overnight : Step-by-step portal guide : 9 of 10 frame blocks
+```
+
 | # | Dates | Approach | Idea | Result | Status |
 |---|---|---|---|---|---|
 | 1 | 10-02 → 10-05 | **Module build** (23 modules) + legacy policy | Claude strategist + skill picker + vision spotter over coded skills (gather, descend, portal, nether, endgame) | Built and unit-tested; first live use exposed perception and motor bugs | Legacy arm only |
-| 2 | 10-06/07 | **Commander** (model writes 1-5 step programs, code compiles and verifies) vs **Direct v1** (stateless per-step Sonnet, Opus on escalation) | Compare program-level vs step-level control | **0/20 stage passes**; best stone pickaxe at 915 s IGT (Direct) | Superseded |
-| 3 | 10-07 | **Direct v2** (one persistent Opus conversation) + NEXT, TREE, MAP, advisory control, clean spawn anchors; cleanup waves (5,909 tests green) | The model keeps its own memory, gets more context, and is never overridden | Replay score 3.3 → 7.2/10 vs Direct v1; Opus beat Fable on replay (6.89 vs 6.46) | **Kept** (core) |
-| 4 | 10-08 | **Early-game study** R1-R6 + F1 incident fixtures, plus a study of another team's Opus dragon-kill project | Receipts, resumable skills, progress-based stopping, any-stance collect loop, pending drops, layered stuck detection; every live failure becomes a sim fixture | Sim: leaf-blocked tree 1/20 → 19/20 with collect_loop; R1 adopted | Partly kept |
-| 5 | 10-08/09 | **"Pure harness"**: advisory control, no interlocks, minimal motor safety | Safeguards were blocking more than they saved | **S1 0/7 → 3/3**; full kit reached; coded portal skill never finished live | **Kept** |
-| 6 | 10-09 | **Portal skill hardening** (site search, trench reads, scoop stands, frame repair) | Make `build_portal` robust to live layouts | Sim 0/8 → 4/4 → Nether; live S2 0 of 15, failing on new layouts each time | **Abandoned** for #9 |
-| 7 | 10-09 | **Fable 5.1 vs Opus 5.5** (`pure-fable` arm) | Model comparison | Fable: 0 portal progress in 2 full runs + 3 CONTINUE runs | Opus kept |
-| 8 | 10-10/11 | **Safety "none"**; **route guide** as written advice; KIT_to_pearls (random spawn + kit); CONTINUE segments | Advice instead of code | FRAME 2/2 into the Nether; KIT: own portal lit **twice** (with skills, then by hand); both died on arrival | **Kept** |
-| 9 | 10-11 | **Lean pure control**: basic actions only, no coded skills or picks; sneak mode, `pillar`, shield | The model built a portal by hand where the 1,000-line skill failed | Hand-built frame 10/10 and lit on 10-11 | **Kept** (current) |
-| 10 | 10-11 → 10-13 | **GPT-6-Sol via Codex** as a second decider | Second frontier model, same harness | Careful but slow (~19 s/step); best 5/10 frame blocks overnight, 8/10 by the time it was stopped | Comparison arm |
-| 11 | 10-12 | **Stitched scans**; longer memory (summary 6,000 chars, notes 3,000) | Fewer image tokens per look; longer horizon | ~1,555 tokens per 4-view picture; fewer restarts | Kept |
-| 12 | 10-13 night | **Overnight, two models, full permissions**: watcher → general fix → continue the stuck world | Tight fix loop on live failures | 11 attempts, 4 deaths, no portal; about 10 general fixes | Fixes kept |
-| 13 | 10-13 day | **Step-by-step portal guide** modelled on a speedrun guide; stale-frame / bucket / sneak fixes | Better written recipe; fix the harness, not the strategy | Game 2 reached 9/10 frame blocks, then died; fresh KIT run paused at Y 12 | Current |
+| 2 | 10-06 | **Learned controllers (Track B)** + micro-bench: VPT, STEVE-1, ROCKET-3 + SAM 2 as the motor, the LLM still deciding | A pretrained Minecraft policy could move more naturally than scripted loops | Offline only: STEVE-1 "chop a tree" reaches logs 3-4x faster than random turning but no more often; ROCKET-3 reached 16/39 targets; never run live ([section 5.2](#52-learned-low-level-controllers-track-b-offline-only)) | Parked |
+| 3 | 10-06/07 | **Commander** (model writes 1-5 step programs, code compiles and verifies) vs **Direct v1** (stateless per-step Sonnet, Opus on escalation) | Compare program-level vs step-level control | **0/20 stage passes**; best stone pickaxe at 915 s IGT (Direct) | Superseded |
+| 4 | 10-07 | **Direct v2** (one persistent Opus conversation) + NEXT, TREE, MAP, advisory control, clean spawn anchors; cleanup waves (5,909 tests green) | The model keeps its own memory, gets more context, and is never overridden | Replay score 3.3 → 7.2/10 vs Direct v1; Opus beat Fable on replay (6.89 vs 6.46) | **Kept** (core) |
+| 5 | 10-08 | **Early-game study** R1-R6 + F1 incident fixtures, plus a study of another team's Opus dragon-kill project | Receipts, resumable skills, progress-based stopping, any-stance collect loop, pending drops, layered stuck detection; every live failure becomes a sim fixture | Sim: leaf-blocked tree 1/20 → 19/20 with collect_loop; R1 adopted | Partly kept |
+| 6 | 10-08/09 | **"Pure harness"**: advisory control, no interlocks, minimal motor safety | Safeguards were blocking more than they saved | **S1 0/7 → 3/3**; full kit reached; coded portal skill never finished live | **Kept** |
+| 7 | 10-09 | **Portal skill hardening** (site search, trench reads, scoop stands, frame repair) | Make `build_portal` robust to live layouts | Sim 0/8 → 4/4 → Nether; live S2 0 of 15, failing on new layouts each time | **Abandoned** for #9 |
+| 8 | 10-09 | **Fable 5.1 vs Opus 5.5** (`pure-fable` arm) | Model comparison | Fable: 0 portal progress in 2 full runs + 3 CONTINUE runs | Opus kept |
+| 9 | 10-10/11 | **Safety "none"**; **route guide** as written advice; KIT_to_pearls (random spawn + kit); CONTINUE segments | Advice instead of code | FRAME 2/2 into the Nether; KIT: own portal lit **twice** (with skills, then by hand); both died on arrival | **Kept** |
+| 10 | 10-11 | **Lean pure control**: basic actions only, no coded skills or picks; sneak mode, `pillar`, shield | The model built a portal by hand where the 1,000-line skill failed | Hand-built frame 10/10 and lit on 10-11 | **Kept** (current) |
+| 11 | 10-11 → 10-13 | **GPT-6-Sol via Codex** as a second decider | Second frontier model, same harness | Careful but slow (~19 s/step); best 5/10 frame blocks overnight, 8/10 by the time it was stopped | Comparison arm |
+| 12 | 10-12 | **Stitched scans**; longer memory (summary 6,000 chars, notes 3,000) | Fewer image tokens per look; longer horizon | ~1,555 tokens per 4-view picture; fewer restarts | Kept |
+| 13 | 10-13 night | **Overnight, two models, full permissions**: watcher → general fix → continue the stuck world | Tight fix loop on live failures | 11 attempts, 4 deaths, no portal; about 10 general fixes | Fixes kept |
+| 14 | 10-13 day | **Step-by-step portal guide** modelled on a speedrun guide; stale-frame / bucket / sneak fixes | Better written recipe; fix the harness, not the strategy | Game 2 reached 9/10 frame blocks, then died; fresh KIT run paused at Y 12 | Current |
 
 ## 4. Results by session
+
+### 4.0 10-06: first live runs (coded scheduler and the legacy LLM policy)
+
+- **`smoke.chop_tree`:** passed on the 3rd try at 93 s IGT after two harness fixes (F3 pause chord, scan without pausing).
+- **S1 wood → stone: 11 attempts, 0 passes.** Every link of the chain ran live at least once (logs, recipe-book planks,
+  table, sticks, wooden pickaxe at 191-264 s, staircase to stone, 6 cobblestone at 495 s), never all within 600 s.
+- **Blockers:**
+  - F3 misreads (an "empty" fluid read as fluid, the dimension line lost over snow);
+  - pause-confirmation loops;
+  - a 72-look crosshair scan costing about 30-90 s;
+  - slow staircase steps (20-60 s each);
+  - leaf-blocked trunks.
+- **The same day:** the learned controllers were installed and tested offline ([section 5.2](#52-learned-low-level-controllers-track-b-offline-only)).
+- **No video:** all of this was lost with `/tmp` in the 10-07 reboot.
 
 ### 4.1 Night 10-06/07: Commander vs Direct v1 (pre-reboot)
 
@@ -186,7 +274,143 @@ Every attempt found lava only underground (Y 9-12). The fixes from this night ar
 ![Latest KIT run, frames](media/results/12_latest_kit_run_paused_1013.gif)
 *Latest run (frame captures): birch forest spawn, treetop pillar, hillside fall, river, mountain, staircase to Y 12.*
 
-## 5. Deaths and stalls
+## 5. Alternative models and learned controllers
+
+Three kinds of experiment ran alongside the live work:
+
+1. **Which language model decides.** Sonnet, Haiku, Fable, Opus and GPT-6-Sol were all tried.
+2. **Learned low-level controllers** ("Track B"). Pretrained Minecraft policies (VPT, STEVE-1, ROCKET-3) were tried as a
+   replacement for the scripted motor, while the LLM still decides.
+3. **Other learned or measured components**, built and measured offline.
+
+```mermaid
+flowchart TB
+    LLM["LLM decides what to do<br/>(Claude / GPT)"] --> Q{"Who moves<br/>the body?"}
+    Q -->|"A · scripted motor (used live)"| S["Exact turns, walks, breaks<br/>aim 0.3° · walk 0.25 block"]
+    Q -->|"B · VPT (offline only)"| V["Imitates human play<br/>no goal input"]
+    Q -->|"C · STEVE-1 (offline only)"| ST["VPT + goal prompt<br/>'chop a tree' / 'mine stone'"]
+    Q -->|"D · ROCKET-3 + SAM 2 (offline only)"| R["Claude points at a pixel<br/>SAM 2 masks it · ROCKET-3 acts on it"]
+    classDef live fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20
+    classDef off fill:#fff3e0,stroke:#ef6c00,color:#e65100
+    class S live
+    class V,ST,R off
+```
+
+### 5.1 Language models as the decider
+
+| Model | Where it decided | Offline evidence (replays of saved decision points, graded blind by Opus, 1-10) | Live evidence | Verdict |
+|---|---|---|---|---|
+| **Sonnet 5.5** | Commander programs and critic; Direct v1 (stateless, every step); the vision spotter | Direct v1 as run live: **2.8-3.3** | 10-06/07 night: 0/20 stage passes (with Opus on escalation) | Replaced |
+| **Haiku 4.5** | Commander "glances" (cheap frame checks between steps) | - | Part of the 10-06/07 Commander arm | Dropped with the Commander |
+| **Fable 5.1** | Direct v2 on 10-07 (14:40-22:35); `pure-fable` arm 10-09/10 | Same packets, stateless: **4.2-4.7**; one persistent session: **5.6-6.6**, then **6.95-7.2** with the tuned prompt; advisory-control replay: 6.46 guarded / 6.60 advisory | 2 full runs: full kit reached, no lava found, no portal (one ended by the old $ cap at 2,630 s IGT); 3 CONTINUE runs and 1 S2 run: no portal | Opus preferred |
+| **Opus 5.5** | Direct v2 since 10-07 22:35 (default) | Same advisory replay: **6.89** guarded / **6.79** advisory, ahead of Fable in both | Every pass and both lit portals so far; 5-8 s per decision | **Default** |
+| **GPT-6-Sol** (Codex CLI, ChatGPT login, effort high) | `pure-sol` arm, 10-11 to 10-13 | - | About 19 s per decision; 2 random-spawn runs (1 lava death, 1 hit the 4 h real-time cap mid-cast); 3 continue runs took a frame from 0 to 8/10 obsidian | Comparison arm |
+
+**What the replays showed** (`docs/DECISIONS.md` 10-07 19:00 [direct2-replay]):
+- The gap between live Direct v1 and a strong model was mostly the harness. Stateless calls repeated failed approaches;
+  for example, v1 used `gather` in 10-15 of 41 steps where v2 used it 0-1 times.
+- One persistent conversation plus a tuned prompt more than doubled the score.
+
+**Context on/off replay** (10-08, 20 saved points where the agent wandered or repeated a failure, 120 calls). This compared the progression ladder (NEXT) off and on:
+
+| Measure | NEXT off | NEXT on |
+|---|---|---|
+| Picks the right next milestone | 35/40 | **40/40** |
+| Good tactic | 37/80 (46%) | **68/80 (85%)** |
+| Repeats a failing action | 17/40 | **2/40** |
+| Wanders | 7/40 | **1/40** |
+
+### 5.2 Learned low-level controllers (Track B): offline only
+
+**Idea:** keep the LLM deciding *what* to do, and let a pretrained Minecraft policy do the fiddly *how* (approach a
+trunk, chop, mine). Everything below was measured offline on the Mac (M-series, MPS) on saved frames from our own live
+runs. **None of these models ever drove a live attempt.**
+
+| Model | Source | Size | Licence / how it is used | Steering |
+|---|---|---|---|---|
+| VPT foundation 1x | OpenAI, 2022 | 71M params | MIT; vendored in `third_party/vpt` | None (just plays) |
+| VPT rl-from-early-game 2x | OpenAI | 248M params | MIT | None |
+| STEVE-1 | 2023 | VPT 2x + goal prior | No licence: private research only; the conditioning layer is re-implemented | Visual goal prompts ("wood", "dig"); text needs the CLIP tokenizer, which was not downloaded |
+| MineCLIP | MineDojo | 605 MB weights | MIT | STEVE-1's goal embeddings |
+| ROCKET-3-1.5x + SAM 2.1-tiny | CraftJarvis 2026, Meta | 187M + SAM tiny | Checkpoint MIT; code has no licence, so the model was rebuilt from the paper, matching upstream outputs to ~1e-5 | Claude picks a pixel, SAM 2 masks the object, ROCKET-3 hunts / mines / uses / approaches it |
+
+**Latency per decision** (MPS fp32, steady state, Mac under load; `results/learned_policies/`):
+
+| Model | p50 | p95 | Fits the 50 ms game tick? |
+|---|---|---|---|
+| VPT 1x | 34 ms | 66 ms | Yes (only one that does) |
+| VPT 2x | 57 ms | 83 ms | No |
+| STEVE-1 (CFG batch of 2) | 54 ms | 68 ms | No |
+| ROCKET-3 (goal cached / re-encoded each step) | 78 / 105 ms | 132 / 123 ms | No |
+
+**Open-loop probe:** 33 hand-labelled live frames, each fed 16 times and reset, over 2 seeds.
+
+| Model | P(attack), log under crosshair | P(attack), no tree | Turn toward a tree on the left | Turn toward a tree on the right |
+|---|---|---|---|---|
+| VPT 1x | 0.13 | 0.00 | +0.27° | +0.25° |
+| VPT 2x | 0.37 | 0.09 | −0.42° | −0.08° |
+| **STEVE-1 "wood"** | **0.63** | 0.04 | **−6.1°** (correct) | +1.7° (mixed) |
+| STEVE-1 "dig" | 0.29 | 0.67 | −4.2° | −7.7° (pitches down, digs) |
+
+**Sequence replay:** 186 live frames from four S1 attempts, with recurrent state carried through each attempt.
+
+| Model / prompt | P(attack), log in reach | P(attack), ground | Attack AUC (log vs ground) | Camera |
+|---|---|---|---|---|
+| STEVE-1 "chop a tree" | 0.82 | 0.54 | 0.72 | Nearly still on a log; often pitches up toward the trunk |
+| STEVE-1 "mine stone" | 0.64 | 0.85 | 0.30 | Pitches down and digs; looks *away* from stone walls |
+| VPT 2x | 0.41 | 0.14 | 0.78 | Small, undirected moves |
+
+**Camera closed loop:** a virtual FOV-70 camera inside saved frames, the model turning it. 60 trials per condition.
+
+| Condition | Reached a log | Median decisions | Time on a log | Angle to log, start → end |
+|---|---|---|---|---|
+| STEVE-1 "chop a tree" | 0.57 | **5** | **0.36** | 15.1° → 6.8° |
+| VPT 2x | 0.54 | 20 | 0.25 | 15.1° → 6.0° |
+| Random-sign control | 0.54 | 15 | 0.21 | 15.1° → 13.2° |
+| STEVE-1 "mine stone" | 0.22 | 3.5 | 0.08 | 15.1° → 23.1° |
+| Stand still | 0.00 | - | 0.00 | 15.1° → 15.1° |
+
+**ROCKET-3 aiming test** (saved frames, aiming only): it reached **16 of 39** targets and held the attack on only **4**.
+It is weakest at exactly the find-and-aim part the scripted motor already does to 0.3°.
+
+**Wall-time cost** of running them in the pause tier: about 1.5 s of pause, resume and capture per chunk dominates
+inference. With k game ticks per decision, one minute of game time costs about 9 min of real time at k=4, 5 min at k=8
+and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
+
+**Verdict and what never ran:**
+- **Best result:** STEVE-1 "chop a tree" reaches a log 3-4x faster than random turning and attacks it reliably, but it
+  does **not reach logs more often** than random turning. "Mine stone" digs straight down. Plain VPT barely steers.
+  ROCKET-3 is a decent finisher, not a finder.
+- **Planned role:** a *finisher* (the LLM picks the target, the scripted motor walks and aims, the model mines). The
+  fair live test was built: `rsg/policy_vpt/tick_loop.py` runs one model step per game tick at FOV 70 with no F3, and
+  gives 10 chop tries each to STEVE-1, VPT 2x and VPT 1x. The ROCKET bench was built too (`rsg bench run T1 --executor rocket`).
+- **Neither live test ever ran.** The Mac had too little free memory with the game open; the 10-07 reboot then wiped
+  the test driver; after that the project moved to LLM control with written guidance.
+- **Weights stay local** (VPT 2.1 GB, STEVE-1 961 MB, MineCLIP 605 MB, ROCKET-3 715 MB, SAM 2.1 149 MB) and are not
+  in the repo. The code (`rsg/policy_vpt`, `rsg/policy_rocket`), tests and the result JSONs are.
+
+### 5.3 Other components built and measured offline (not adopted)
+
+| Component | What it does | Measured result | Status |
+|---|---|---|---|
+| Learned hazard detector | YOLO-style detector for lava, fire and fireballs, trained on practice-mod labels (`rsg/training/detector_train.py`) | Never trained: the Mac ran out of memory with the game open | Pixel rules used instead: false lava/fire detections on 49 live frames went from 588 regions to 0, and the F3-mask fix raised the checked view from 4% to 29% |
+| Training tooling | Inverse-dynamics labelling (IDM), DAgger, VPT fine-tuning losses, a tick-stepped environment, label projection | Unit-tested; no training run | Parked |
+| Danger sentinel | Instant coded first aid (water clutch, step back), then freeze and tell the model | Sim ledge falls of 6-30 blocks: **9/13 landed unhurt** with it, **0/13** (3 deaths) without | Not adopted (safety moved to advice) |
+| Precise stronghold finder | Exact yaw from mouse counts + sub-pixel eye-of-ender tracking | Sim: exact stronghold chunk from 2 throws **100%** vs 82.5% | Needs a mouse-sensitivity change; never run live |
+| Coded long-range search | Spiral / frontier search for structures and biomes | Toy worlds: fortress **53% vs 28%**, village **61% vs 35%** | Never run live |
+| Spatial memory (MAP) | Compact explored-area map + loop detector | Tuned on 135 saved attempts: section 220 → ≤73 tokens; stuck episodes caught 2/4 → 3/4 | On in the pure arm |
+
+### 5.4 Prior art studied
+
+- **Design research** (`research/`, 3 reports and 20 notes, 10-03 to 10-06): other Minecraft agents and their claims
+  (for example, press reports of Vals AI's 141-hour GPT-6 "Astra" run, which got 6 blaze rods and 3 pearls and found a
+  warped forest), learned pixel agents (VPT, STEVE-1, ROCKET), scripted bots (Baritone, AltoClef), the RSG speedrun
+  route and safe-completion strategies.
+- **Mine-AI-MCP study** (10-08, `docs/research/MINE_AI_MCP.md`): another team's Opus 5 dragon kill. It is not a valid run
+  under our rules (chosen seed, Mineflayer reading loaded chunks, 1.21.4). Lessons adopted: resumable skills,
+  progress-based stopping, layered stuck detection, and turning every live failure into a sim fixture.
+
+## 6. Deaths and stalls
 
 | When | Attempt | What happened | Root cause | Harness or model | Status |
 |---|---|---|---|---|---|
@@ -209,7 +433,7 @@ Every attempt found lava only underground (Y 9-12). The fixes from this night ar
 | Pillar failing in water | trapped in its own cast | jump held until the feet clear a block (`059d9f9`) |
 | Mining bare-handed with a bucket held | 33 s IGT for one block | best hotbar tool (`3baa8a2`) |
 
-## 6. Fix log (by area)
+## 7. Fix log (by area)
 
 <details><summary>Perception and input</summary>
 
@@ -277,7 +501,7 @@ Every attempt found lava only underground (Y 9-12). The fixes from this night ar
 
 </details>
 
-## 7. Lessons
+## 8. Lessons
 
 1. **Interventions hurt more than they helped.** The first S1 passes came when guards, gates and interrupts were removed.
    Several deaths on 10-11 and 10-13 were survivable moments made fatal by an abort, a cancel or a released key.
@@ -291,10 +515,13 @@ Every attempt found lava only underground (Y 9-12). The fixes from this night ar
    are found by tunnelling, which is slow and risky.
 5. **Water handling is the weakest skill.** Both models leave cast water running, then get pushed by it.
 6. **Models differ in pace, not insight.** GPT-6-Sol is careful and slow (~19 s/step, 4 h for 25 min IGT). Opus is faster (5-8 s) and takes more risks near lava.
-7. **Notes and continuation matter.** CONTINUE runs resumed with the model's own last steps and notes (`overnight/carry.py`)
+7. **Pretrained Minecraft policies did not transfer offline.** VPT-family models were trained at FOV 70, no F3, one action
+   per tick and a small window; on our frames only STEVE-1 "chop a tree" showed useful aiming, and only as a finisher.
+   The live fair test was built but never run.
+8. **Notes and continuation matter.** CONTINUE runs resumed with the model's own last steps and notes (`overnight/carry.py`)
    pick up where the stuck run left off.
 
-## 8. Open problems and next steps
+## 9. Open problems and next steps
 
 - Faster lava search from a random spawn (look from height, read caves and ravines, then dig toward a seen target only).
 - Get a full random-spawn → lit portal run with the 10-13 fixes (crouch, fresh frames, bucket rule, step-by-step guide).
@@ -302,7 +529,7 @@ Every attempt found lava only underground (Y 9-12). The fixes from this night ar
 - Warped forest + pearl trading (never reached).
 - Decision latency: 200-800 steps per attempt at 5-19 s each.
 
-## 9. Reproduce
+## 10. Reproduce
 
 ```bash
 # fresh random spawn with the pre-portal kit, Opus deciding, game 1, spawn variant 4
