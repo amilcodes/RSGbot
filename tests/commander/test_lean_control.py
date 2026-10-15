@@ -167,8 +167,8 @@ async def test_bridge_runs_along_each_axis(yaw, ux, uz):
 
 
 async def test_a_move_lets_go_of_its_keys_before_the_read_that_follows_its_last_chunk():
-    """Live 2026-10-15: 105 crouched moves ran a median 9 ticks long, the keys held through the capture after the last
-    chunk."""
+    """Live 2026-10-15: 105 crouched moves ran a median 9 ticks long, then ~30 after the first fix: the keys were held
+    through ~0.6 s perception reads."""
     from types import SimpleNamespace
 
     import rsg.commander.direct_skill as ds
@@ -210,8 +210,7 @@ async def test_a_move_lets_go_of_its_keys_before_the_read_that_follows_its_last_
         await skill._one(ctx, MC(), PrimAction(do="move", keys=("forward",), ticks=8), p, {"ref": 20.0})
     finally:
         ds.poll_aborts = saved
-    assert log[:3] == [("keys", True), ("wait", 5), ("read", None)]  # a middle chunk reads with the keys held
-    assert log[3:6] == [("wait", 3), ("keys", False), ("read", None)]  # the last chunk lets go first
+    assert log == [("keys", True), ("wait", 8), ("keys", False), ("read", None)]  # one exact press, let go before the read
 
 
 def test_scan_views_stitch_into_labelled_grids():

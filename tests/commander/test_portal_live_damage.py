@@ -99,12 +99,12 @@ async def test_a_call_decided_while_burning_is_not_stopped_by_the_next_hit() -> 
     from rsg.commander.direct_skill import DirectPrims, PrimAction, PrimsParams
 
     clock = SimpleNamespace(t=0)
-    mc = _Mc(clock, [5.0, 3.0])  # one read per chunk
-    a = PrimAction(do="move", keys=("back",), ticks=10)
+    mc = _Mc(clock, [5.0, 3.0])  # one read per segment (an ungated move reads every 40 ticks)
+    a = PrimAction(do="move", keys=("back",), ticks=60)
     p = PrimsParams(actions=[a], hazard_gate=False, chunk_ticks=5, damage_stop=False)
     hp: dict[str, Any] = {"ref": 7.0}
     assert await DirectPrims(None)._one(_ctx(clock), mc, a, p, hp) is None  # type: ignore[arg-type]
-    assert clock.t == 10 and hp["lost"] == 4.0 and mc.released == 0
+    assert clock.t == 60 and hp["lost"] == 4.0 and mc.released == 0
 
 
 async def test_a_new_hit_still_stops_a_call_decided_unhurt() -> None:
@@ -112,7 +112,7 @@ async def test_a_new_hit_still_stops_a_call_decided_unhurt() -> None:
 
     clock = SimpleNamespace(t=0)
     mc = _Mc(clock, [20.0, 16.0])
-    a = PrimAction(do="move", keys=("forward",), ticks=10)
+    a = PrimAction(do="move", keys=("forward",), ticks=60)
     p = PrimsParams(actions=[a], hazard_gate=False, chunk_ticks=5)
     out = await DirectPrims(None)._one(_ctx(clock), mc, a, p, {"ref": 20.0})  # type: ignore[arg-type]
     assert out is not None and out.reason == "direct.damaged" and mc.released == 1

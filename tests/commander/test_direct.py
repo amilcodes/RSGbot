@@ -350,16 +350,20 @@ def _fake_ctx(clock: Any) -> Any:
     return SimpleNamespace(call=SimpleNamespace(call_id="c1", skill="direct.prims", abort_conditions=()), clock=SimpleNamespace(igt_ticks=lambda: clock.t), body=SimpleNamespace(capture=capture), views=SimpleNamespace(latest=lambda: None), predicates=None)
 
 
-async def test_timed_primitive_counts_game_ticks_not_chunks() -> None:
+async def test_a_move_holds_its_keys_for_exactly_the_ticks_asked() -> None:
+    """Live 2026-10-15: keys held through ~0.6 s reads made "ticks=16" run ~50 ticks. Ungated, a move up to 40 ticks is
+    one press; gated, it pauses (keys up) for the hazard read every chunk; either way the keys are down exactly ``ticks``."""
     from rsg.commander.direct_skill import DirectPrims, PrimAction, PrimsParams
 
     clock = SimpleNamespace(t=0)
     mc = _FakeMc(clock, [20.0], lag=3)
     a = PrimAction(do="move", keys=("forward",), ticks=20)
-    p = PrimsParams(actions=[a], hazard_gate=False, chunk_ticks=5)
     hp: dict[str, Any] = {"ref": 20.0}
-    assert await DirectPrims(None)._one(_fake_ctx(clock), mc, a, p, hp) is None  # type: ignore[arg-type]
-    assert clock.t == 23 and hp["held"] == 23  # 3 chunks; counting chunk sizes alone held 4 chunks = 32 ticks
+    assert await DirectPrims(None)._one(_fake_ctx(clock), mc, a, PrimsParams(actions=[a], hazard_gate=False, chunk_ticks=5), hp) is None  # type: ignore[arg-type]
+    assert mc.waits == [20] and hp["held"] == 20
+    mc = _FakeMc(clock, [20.0], lag=3)
+    assert await DirectPrims(None)._one(_fake_ctx(clock), mc, a, PrimsParams(actions=[a], hazard_gate=True, chunk_ticks=5), hp) is None  # type: ignore[arg-type]
+    assert mc.waits == [5, 5, 5, 5] and hp["held"] == 20 and not mc.keys_set.forward  # let go after every chunk
 
 
 async def test_damage_is_judged_against_the_previous_reading_not_the_start() -> None:
