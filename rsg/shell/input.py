@@ -641,14 +641,19 @@ class InputController:
 
     # -- batches ----------------------------------------------------------------------------------------
     @asynccontextmanager
-    async def batch(self, name: str) -> AsyncIterator["InputBatch"]:
-        """One event batch: focus checked first; any exception releases every key."""
+    async def batch(self, name: str, *, pins: bool = True) -> AsyncIterator["InputBatch"]:
+        """One event batch: focus checked first; any exception releases every key. Pinned keys are pressed again first;
+        ``pins=False`` (a click in a screen: the pinned crouch is left shift, which makes every click a shift-click)
+        lets go of them for this batch instead, and the next batch presses them again."""
         self._check_alive()
         await self._operator_wait(name)
         self.check_focus(name)
         b = InputBatch(self, name)
         for k in sorted(self.pinned):
-            b.reassert(k)
+            if pins:
+                b.reassert(k)
+            else:
+                b.release(k)
         try:
             yield b
         except BaseException as exc:

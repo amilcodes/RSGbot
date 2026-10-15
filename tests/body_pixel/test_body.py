@@ -211,6 +211,34 @@ async def test_the_camera_does_not_turn_with_a_screen_open(make_rig):
     assert (await r.body.close_screen()).detail == {"already": "in_game"}
 
 
+async def test_sneak_mode_pins_the_crouch_through_the_leased_body_and_screen_clicks_are_not_shift_clicks(make_rig):
+    """Live 2026-10-15: the leased body (what skills hold) had no hold_sneak, so sneak mode fell back to per-action holds
+    that the motor let go of between aim steps. Through the real chain the crouch stays down across looks, uses, moves
+    and the release between actions; a click in a screen lets go of it first (a held shift makes every click a
+    shift-click) and the next batch presses it again."""
+    from rsg.core.bodylock import BodyLock, Priority
+
+    r = await make_rig()
+    b = (await BodyLock(r.body).acquire("skill:t", Priority.SKILL)).body
+    assert (await b.hold_sneak(True)).ok and "left.shift" in r.client.keys_down
+    await b.look(10.0, 0.0, LookMode.REL)
+    await b.use(1)
+    await b.move(KeyState(forward=True), 2)
+    await b.release_all()
+    assert "left.shift" in r.client.keys_down
+    assert (await b.open_inventory()).ok
+    st = (await r.body.capture()).screen.value
+    slot = next(int(k.split(".")[1]) for k in st.widgets if k.startswith("slot."))
+    r.client.backend.clear()
+    assert (await b.gui_click(slot, MouseButton.LEFT, False)).ok
+    ev = r.client.backend.events
+    up = next(i for i, e in enumerate(ev) if e[0] == "key_up" and e[1][0] == "left.shift")
+    assert up < next(i for i, e in enumerate(ev) if e[0] == "mouse_down") and "left.shift" not in r.client.keys_down
+    assert (await b.close_screen()).ok
+    assert "left.shift" in r.client.keys_down  # pressed again by the next batch
+    assert (await b.hold_sneak(False)).ok and "left.shift" not in r.client.keys_down
+
+
 async def test_gui_click_goes_through_screenstate_geometry(make_rig):
     r = await make_rig()
     await r.body.open_inventory()

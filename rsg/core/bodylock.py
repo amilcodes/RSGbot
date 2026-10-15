@@ -204,3 +204,11 @@ class LeasedBody:
         if not self._lease.active:  # keys belong to whoever preempted us
             return PrimitiveResult.success(detail={"skipped": "lease inactive"})
         return await self._lease._lock.raw_body.release_all()
+
+    async def hold_sneak(self, on: bool) -> PrimitiveResult:
+        """Pin or release the crouch key (``ComposedBody.hold_sneak``); bodies without it fail, so the caller holds sneak
+        per action. Live 2026-10-15: this facade lacked it, so the pinned crouch never engaged."""
+        fn = getattr(self._b, "hold_sneak", None)
+        if fn is None:
+            return PrimitiveResult.failure("body.no_pinned_crouch")
+        return await fn(bool(on))

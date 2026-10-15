@@ -419,6 +419,14 @@ class ComposedBody:
     async def release_all(self) -> PrimitiveResult:
         return await self._actuator.release_all()
 
+    async def hold_sneak(self, on: bool) -> PrimitiveResult:
+        """Sneak mode on an actuator that can pin the crouch key across actions (the pixel body); a failure means the
+        caller holds sneak per action instead. Legal while paused: the crouch is held through think pauses by design."""
+        fn = getattr(self._actuator, "hold_sneak", None)
+        if fn is None:
+            return PrimitiveResult.failure("body.no_pinned_crouch")
+        return await fn(bool(on))
+
     async def pause(self, variant: PauseVariant) -> PrimitiveResult:
         if variant not in self._caps.pause_variants:
             raise ContractViolation(f"{self._kind.value} body does not support pause variant {variant.value}")

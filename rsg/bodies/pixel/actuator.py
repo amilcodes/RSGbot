@@ -538,7 +538,7 @@ class PixelActuator:
         key = self.keymap.physical(MOUSE_LOGICAL[button])
         shift_key = "left.shift"
         self.view.mark_input()  # (again below) a read right after the click must see its result
-        async with self.controller.batch(name) as b:
+        async with self.controller.batch(name, pins=False) as b:  # a pinned crouch is a held shift: no shift-click unless asked
             b.move_to(sx, sy)
             self.view.cursor_px = (px, py)
             self.view.cursor_centred = False
