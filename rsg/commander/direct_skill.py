@@ -35,8 +35,13 @@ outcome detail.
 Unverified columns do NOT block a move (that over-caution is what made walk_to sneak at 1.3 b/s).
 
 Exactness: timed primitives count the game clock's ticks, not the requested chunk sizes, so the
-captures between chunks (world running, keys held) do not stretch ``move ticks=20`` past 20 ticks
-by more than one chunk's capture latency; the outcome detail names the ticks actually held.
+captures between chunks (world running, keys held) do not stretch ``move ticks=20``; the keys are let
+go as soon as the last chunk's ticks are done, before its capture; the outcome detail names the ticks
+actually held.
+
+``pillar`` holds jump and use together (the game repeats a held use every 4 ticks) until F3's targeted
+block, straight down, is n blocks higher; ``bridge`` backs crouched to the edge, places against the edge
+block's side face and checks the targeted block moved one block out, n times.
 """
 
 from __future__ import annotations
@@ -69,6 +74,9 @@ REASONS = {
     "primitive_error": "the body refused or failed the primitive",
     "pillar_no_jump": "pillar: the feet never cleared one block after the jump",
     "pillar_missed": "pillar: the block was not placed under the feet (feet did not rise)",
+    "bridge_no_edge_target": "bridge: at the edge, the crosshair does not reach the side face of the block underfoot",
+    "bridge_missed": "bridge: the block did not appear in the gap (is a block held?)",
+    "bridge_dropped": "bridge: the feet went down during the bridge",
     "swap_failed": "swap_hands: the key press failed",
 }
 register_reason_codes("direct", REASONS)
@@ -78,7 +86,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "swap_hands"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "swap_hands"]
 
 
 class PrimAction(BaseModel):
@@ -248,7 +256,7 @@ class DirectPrims:
             pinned = await hold_sneak(ctx, bool(p.sneak_mode))
             for a in p.actions:
                 try:
-                    if hp.get("sneak") and not pinned and a.do not in ("move", "sneak", "pillar"):
+                    if hp.get("sneak") and not pinned and a.do not in ("move", "sneak", "pillar", "bridge"):
                         # crouched through looks, uses and mining too, not only moves (live 2026-10-13: a look + place
                         # right after a crouched walk stood the player up and the leftover slide dropped it into lava)
                         await mc.set_keys(KeyState(sneak=True))
@@ -288,45 +296,123 @@ class DirectPrims:
 
     # -- one primitive (None: done; an Outcome: stop the call with it) ----------------------------------------------
     async def _pillar(self, ctx: SkillContext, mc: Any, n: int) -> Outcome | None:
-        """Jump-place n times: face straight down, jump, place the held block the tick the feet clear one block, land,
-        and check the feet rose a block (live 2026-10-11: jump + use batches placed about half the time, the model
-        could not climb out of a pit after its pickaxe broke)."""
-        for k in range(n):
+        """Pillar n blocks: look straight down, hold jump and use together until F3's targeted block (the block under
+        the feet) is n blocks higher, let go, land, and check the feet rose n blocks. The game repeats a held use every
+        4 ticks, so a block goes in during each jump once the feet clear it (ticks 3-8). Live 2026-10-15: placing on an
+        F3 read of the jump missed 3 of 3 (the read came after the feet had fallen back below the block), while a held
+        jump + use built a 10-block tower."""
+        s = await mc.snap_motor()
+        if s.position is None or s.facing is None:
+            return Outcome.failed(ctx.call, "motor.f3_unreadable", "pillar: position or facing unknown")
+        y0 = s.position.y
+        if abs(s.facing.pitch - 90.0) > 1.0:
+            out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(s.facing.yaw), "pitch": 90.0, "tol_deg": 0.5})
+            if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                return out
             s = await mc.snap_motor()
-            if s.position is None or s.facing is None:
-                return Outcome.failed(ctx.call, "motor.f3_unreadable", f"pillar {k + 1}/{n}: position or facing unknown")
-            y0 = s.position.y
-            if abs(s.facing.pitch - 90.0) > 1.0:
-                out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(s.facing.yaw), "pitch": 90.0, "tol_deg": 0.5})
-                if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
-                    return out
-            await mc.ensure_running()
-            rose = False
-            # jump held until the feet clear one block: on land the 3rd tick, in water a slower swim up (live 2026-10-13
-            # 02:05: a one-tick jump never cleared a block in flowing water and the model was trapped by its own cast)
-            async with mc.holding(KeyState(jump=True)):
-                for _ in range(24):
-                    await mc.wait(1)
-                    s = await mc.snap_motor()
-                    if s.position is not None and s.position.y >= y0 + 0.98:
-                        rose = True
-                        break
-                if rose:
-                    await mc.set_keys(KeyState(jump=True, use=True))  # place under the feet while still rising
-                    await mc.wait(1)
-            if not rose:
-                return Outcome.failed(ctx.call, "direct.pillar_no_jump", f"pillar {k + 1}/{n}: the feet never cleared one block (a ceiling, or not on the ground?)")
-            prev_y = None
-            for _ in range(16):  # land on the placed block: the feet stop moving (one tick early is still falling)
+        tb0 = s.targeted_block
+        base = tb0.y if tb0 is not None else math.floor(y0 + 1e-6) - 1  # the block under the feet
+        placed = 0
+        await mc.ensure_running()
+        t0 = ctx.clock.igt_ticks()
+        async with mc.holding(KeyState(jump=True, use=True)):
+            while placed < n and ctx.clock.igt_ticks() - t0 < 16 * n + 20:
                 await mc.wait(1)
                 s = await mc.snap_motor()
-                y = s.position.y if s.position is not None else None
-                if y is not None and prev_y is not None and abs(y - prev_y) < 1e-3:
-                    break
-                prev_y = y
+                if s.targeted_block is not None:
+                    placed = max(placed, s.targeted_block.y - base)
+                stop = await poll_aborts(ctx)
+                if stop is not None:
+                    return stop
+        prev_y = None
+        y = s.position.y if s.position is not None else None
+        for _ in range(24):  # land on the top block: the feet stop moving (one tick early is still falling)
+            await mc.wait(1)
+            s = await mc.snap_motor()
             y = s.position.y if s.position is not None else None
-            if y is None or y < y0 + 0.9:
-                return Outcome.failed(ctx.call, "direct.pillar_missed", f"pillar {k + 1}/{n}: feet {y0:.2f} -> {y if y is None else round(y, 2)} (is a block held?)")
+            if y is not None and prev_y is not None and abs(y - prev_y) < 1e-3:
+                break
+            prev_y = y
+        if y is None or y < y0 + n - 0.1:
+            return Outcome.failed(ctx.call, "direct.pillar_missed", f"pillar: feet {y0:.2f} -> {y if y is None else round(y, 2)}, {max(0, placed)} of {n} blocks placed (is a block held? a ceiling?)")
+        return None
+
+    async def _bridge(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any]) -> Outcome | None:
+        """Bridge n blocks toward the cardinal the player faces: turn around, crouch, then per block back up until the
+        crouch stops the player at the edge, aim at the edge block's side face (pitch 80 first: at the edge the crouched
+        eye is ~0.3 block out over the gap), place, and check F3's targeted block moved one block out and the feet kept
+        their height. Ends early, without error, when the back-up finds ground instead of an edge."""
+        s = await mc.snap_motor()
+        if s.position is None or s.facing is None:
+            return Outcome.failed(ctx.call, "motor.f3_unreadable", "bridge: position or facing unknown")
+        travel = round(wrap_degrees(s.facing.yaw) / 90.0) * 90.0  # bridges run along an axis
+        r = math.radians(travel)
+        ux, uz = round(-math.sin(r)), round(math.cos(r))  # unit step of the bridge (F3 yaw 0 = +Z, 90 = -X)
+        face = wrap_degrees(travel + 180.0)
+        y0 = s.position.y
+        hp["sneak"] = True
+        await hold_sneak(ctx, True)  # crouched for the whole bridge, and after it (the planner's sneak mode follows)
+        along = lambda q: q.x * ux + q.z * uz  # noqa: E731 - distance along the bridge
+        built = 0
+        pitch = 80.0
+        for k in range(n):
+            out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": face, "pitch": pitch, "tol_deg": 0.5})
+            if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                return out
+            s = await mc.snap_motor()
+            if s.position is None:
+                return Outcome.failed(ctx.call, "motor.f3_unreadable", f"bridge {k + 1}/{n}: position unknown")
+            start = along(s.position)
+            last = start
+            reach = 3.2 if k == 0 else 1.6  # the first block may start a little way in from the edge
+            for _ in range(16 if k == 0 else 10):  # back up in 4-tick steps until the crouch holds the player at the edge
+                await mc.move(KeyState(back=True, sneak=True), 4)
+                s = await mc.snap_motor()
+                if s.position is None:
+                    continue
+                if abs(s.position.y - y0) > 0.3:
+                    return Outcome.failed(ctx.call, "direct.bridge_dropped", f"bridge {k + 1}/{n}: feet {y0:.2f} -> {s.position.y:.2f} while backing up ({built} placed)")
+                now = along(s.position)
+                if now - last < 0.02:
+                    break
+                last = now
+                if now - start > reach:
+                    hp["notes"].append(f"bridge: ground behind after {built} blocks, no edge to bridge from (stopped)")
+                    return None
+            out = await hurt(ctx, mc, s, hp, "bridge")
+            if out is not None:
+                return out
+            stop = await poll_aborts(ctx)
+            if stop is not None:
+                return stop
+            under = math.floor(y0 + 1e-6) - 1
+            tb = None
+            for p_try in (pitch, 78.0, 82.0, 76.0, 84.0):
+                if p_try != pitch:
+                    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": face, "pitch": p_try, "tol_deg": 0.5})
+                    if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                        return out
+                    s = await mc.snap_motor()
+                tb = s.targeted_block
+                # the block underfoot: its centre is ~0.8 block behind the player's centre at the edge (the block behind is ~1.8)
+                if tb is not None and tb.y == under and s.position is not None and abs((tb.x + 0.5) * ux + (tb.z + 0.5) * uz - along(s.position)) < 1.2:
+                    pitch = p_try
+                    break
+                tb = None
+            if tb is None:
+                return Outcome.failed(ctx.call, "direct.bridge_no_edge_target", f"bridge {k + 1}/{n}: no pitch 76-84 targets the block underfoot at the edge ({built} placed)")
+            out = await delegate(ctx, self.registry, "motor.use_item", {"hold_ticks": 1})
+            if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL, OutcomeStatus.UNVERIFIED):
+                return out
+            await mc.wait(2)
+            s = await mc.snap_motor()
+            nb = s.targeted_block
+            if nb is None or (nb.x, nb.y, nb.z) != (tb.x + ux, tb.y, tb.z + uz):
+                return Outcome.failed(ctx.call, "direct.bridge_missed", f"bridge {k + 1}/{n}: the targeted block stayed {tb.x},{tb.y},{tb.z} after the place ({built} placed; is a block held?)")
+            built += 1
+            if s.position is not None and abs(s.position.y - y0) > 0.3:
+                return Outcome.failed(ctx.call, "direct.bridge_dropped", f"bridge {k + 1}/{n}: feet {y0:.2f} -> {s.position.y:.2f} ({built} placed)")
+        hp["notes"].append(f"bridge: {built} blocks placed toward yaw {travel:g}; facing back (yaw {face:g}), crouch on, standing at the edge")
         return None
 
     async def _one(self, ctx: SkillContext, mc: Any, a: PrimAction, p: PrimsParams, hp: dict[str, Any]) -> Outcome | None:
@@ -353,6 +439,8 @@ class DirectPrims:
             return None
         if a.do == "pillar":
             return await self._pillar(ctx, mc, int(a.n or 1))
+        if a.do == "bridge":
+            return await self._bridge(ctx, mc, int(a.n or 1), hp)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()
@@ -379,6 +467,11 @@ class DirectPrims:
                     # the game clock, not the chunk sizes: the captures below run with the keys held
                     held = max(held + n, ctx.clock.igt_ticks() - t0)
                     hp["held"] = held
+                    if held >= want:
+                        # the last chunk: let go before the reads below, so the move lasts the ticks asked for (live
+                        # 2026-10-15: 105 crouched moves ran a median 9 ticks long, the capture after the last chunk;
+                        # "ticks=3" covered 0.8 blocks, a 4-tick walk 4.3, and jump+use 12 ticks built 10 blocks)
+                        await mc.set_keys(KeyState(sneak=True) if crouched else KeyState())
                     stop = await poll_aborts(ctx)
                     if stop is not None:
                         return stop

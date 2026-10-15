@@ -108,6 +108,112 @@ async def test_pillar_climbs_one_block_per_jump_in_the_sim():
     assert abs(w.player.y - (y0 + 3.0)) < 0.05, (y0, w.player.y)
 
 
+async def _sim_direct(w):
+    from rsg.bodies.sim import SimHarness
+    from rsg.commander.direct_skill import install_direct_skills
+    from rsg.core.ruleset import TimingTier
+    from rsg.core.skill import SkillRegistry
+    from rsg.knowledge.facts import load_fact_base
+    from rsg.motor import register_motor_skills
+
+    h = await SimHarness.create(w, tier=TimingTier.PAUSE)
+    h.facts = load_fact_base()
+    reg = SkillRegistry()
+    register_motor_skills(reg)
+    install_direct_skills(reg)
+    return h, reg
+
+
+async def test_bridge_builds_a_straight_crouched_bridge_over_a_pit_in_the_sim():
+    """The user 2026-10-15 ("it could just bridge for a while fairly safely"): one bridge action replaces ~5 decisions per
+    block. Facing a pit, bridge n=4 places 4 blocks in a line at floor height and the player never drops."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=3)
+    fill(w, -3, 55, 3, 3, 69, 14, "minecraft:air")  # a pit from z=3 on; the floor top is y=70
+    give(w, ("minecraft:cobblestone", 32))
+    place_player(w, 0.5, 70.0, 1.5, yaw=2.0, pitch=10.0)  # facing the pit (south, +Z), a block and a half from the edge
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bridge", "n": 4}], "hazard_gate": False})
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    row = [w.block_name(w.player.dim, 0, 69, z) for z in range(2, 8)]
+    assert row[1:5] == ["minecraft:cobblestone"] * 4 and row[5] == "minecraft:air", row
+    assert abs(w.player.y - 70.0) < 0.01 and 6.0 < w.player.z < 6.4  # at the new edge (the sim body has no pinned crouch)
+    assert "bridge: 4 blocks placed" in (out.detail or "")
+
+
+import pytest
+
+
+@pytest.mark.parametrize("yaw,ux,uz", [(0.0, 0, 1), (90.0, -1, 0), (180.0, 0, -1), (-90.0, 1, 0)])
+async def test_bridge_runs_along_each_axis(yaw, ux, uz):
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=5)
+    # a pit starting 2 blocks from the player's block in the facing direction
+    a, b = sorted((2 * ux, 12 * ux)) if ux else (-3, 3)
+    c, d = sorted((2 * uz, 12 * uz)) if uz else (-3, 3)
+    fill(w, a, 55, c, b, 69, d, "minecraft:air")
+    give(w, ("minecraft:netherrack", 16))
+    place_player(w, 0.5, 70.0, 0.5, yaw=yaw + 3.0, pitch=20.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bridge", "n": 3}], "hazard_gate": False})
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    got = [w.block_name(w.player.dim, k * ux, 69, k * uz) for k in range(2, 6)]
+    assert got == ["minecraft:netherrack"] * 3 + ["minecraft:air"], got
+    assert abs(w.player.y - 70.0) < 0.01
+
+
+async def test_a_move_lets_go_of_its_keys_before_the_read_that_follows_its_last_chunk():
+    """Live 2026-10-15: 105 crouched moves ran a median 9 ticks long, the keys held through the capture after the last
+    chunk."""
+    from types import SimpleNamespace
+
+    import rsg.commander.direct_skill as ds
+    from rsg.commander.direct_skill import DirectPrims, PrimAction, PrimsParams
+
+    log: list = []
+
+    class MC:
+        no_safety = True
+
+        async def set_keys(self, k):
+            log.append(("keys", bool(k.forward)))
+
+        async def wait(self, n):
+            log.append(("wait", n))
+
+        async def snap_motor(self):
+            log.append(("read", None))
+            return SimpleNamespace(health=20.0)
+
+        class _Hold:
+            async def __aenter__(self):
+                log.append(("keys", True))
+
+            async def __aexit__(self, *a):
+                return False
+
+        def holding(self, k):
+            return MC._Hold()
+
+    async def no_abort(_ctx):
+        return None
+
+    ctx = SimpleNamespace(clock=SimpleNamespace(igt_ticks=lambda: 0), body=None, call=SimpleNamespace(skill="direct.prims"), cancel_requested=lambda: False)
+    skill = DirectPrims.__new__(DirectPrims)
+    p = PrimsParams(actions=[PrimAction(do="move", keys=("forward",), ticks=8)], chunk_ticks=5)
+    saved, ds.poll_aborts = ds.poll_aborts, no_abort
+    try:
+        await skill._one(ctx, MC(), PrimAction(do="move", keys=("forward",), ticks=8), p, {"ref": 20.0})
+    finally:
+        ds.poll_aborts = saved
+    assert log[:3] == [("keys", True), ("wait", 5), ("read", None)]  # a middle chunk reads with the keys held
+    assert log[3:6] == [("wait", 3), ("keys", False), ("read", None)]  # the last chunk lets go first
+
+
 def test_scan_views_stitch_into_labelled_grids():
     import numpy as np
 

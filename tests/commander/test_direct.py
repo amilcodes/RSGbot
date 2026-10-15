@@ -327,6 +327,9 @@ class _FakeMc:
     async def release(self) -> None:
         self.released += 1
 
+    async def set_keys(self, keys: Any) -> None:
+        self.keys_set = keys  # the last chunk lets go of the move keys before its read
+
     async def ensure_running(self) -> None:
         return None
 

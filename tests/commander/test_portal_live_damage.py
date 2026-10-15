@@ -74,6 +74,9 @@ class _Mc:
     async def release(self) -> None:
         self.released += 1
 
+    async def set_keys(self, keys: Any) -> None:
+        return None
+
     def holding(self, keys: Any) -> Any:
         import contextlib
 

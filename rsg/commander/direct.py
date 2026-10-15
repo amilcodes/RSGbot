@@ -494,6 +494,8 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "sneak", "on": bool(g["on"])}
         if a.do == "pillar":
             return {"do": "pillar", "n": int(g.get("n", 1))}
+        if a.do == "bridge":
+            return {"do": "bridge", "n": int(g.get("n", 1))}
         if a.do == "swap_hands":
             return {"do": "swap_hands"}
         if a.do in ("attack", "use", "wait_ticks"):
@@ -516,6 +518,8 @@ class DirectPlanner(CommanderPlanner):
         ticks = min(2400, sum(PRIMS[a.do].max_ticks for a in actions) + 60)
         params = {"actions": dicts, "hazard_gate": self.dc.hazard_gate, "drop_limit": self.dc.drop_limit_blocks, "chunk_ticks": self.dc.chunk_ticks, "sneak_mode": self.sneak_mode}
         for a in actions:
+            if a.do == "bridge":
+                self.sneak_mode = True  # bridge crouches and leaves the crouch on
             if a.do == "sneak":
                 self.sneak_mode = bool(a.args.get("on"))
         if self._being_hurt(view):

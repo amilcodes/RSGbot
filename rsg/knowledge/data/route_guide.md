@@ -175,22 +175,24 @@ Moving in the Nether (most Nether deaths are falls and lava, not mobs):
   edges, lava, soul sand, gaps. Walk in bursts of 1-2 s (move ticks 20-40), then look again.
 - Basalt deltas and soul sand valleys are full of cliffs and holes; crimson/warped forests and nether wastes are easier.
   Edges with a drop of more than 3 blocks: sneak along them (sneak on=true: a crouched player never walks off), or place a block first.
-- To cross a gap or lava, bridge backwards, crouched (sneak on=true holds the crouch for the whole time, between
-  answers too):
-  1. Stand on the last solid block and turn your BACK to the gap (face where you came from).
-  2. move keys=back in short steps (ticks 10-20): the crouch stops you at the edge, it never lets you fall off.
-  3. Look down behind you: pitch about 75-80, so F3's targeted block is the block you stand on and the crosshair is on
-     its side face toward the gap. Place cobblestone or netherrack (use ticks=1): it appears in the gap.
-  4. Check the next frame shows the new block, then repeat from 2. One block per answer pair is fine; never jump,
-     never turn sneak off over a drop, and keep 16+ blocks in the hotbar.
+- To cross a gap, lava or a drop at your own height: face where you want to go, select a stack of blocks
+  (cobblestone, netherrack, basalt, blackstone) and bridge n=8 to 16. The action crouches, backs to the edge and
+  places each block itself, checking every one, and stops on anything odd (a drop, a missed block, ground behind);
+  it ends facing back, crouched, at the new edge. Bridge in long straight lines: a bridge over the lava sea
+  (Y 31-32) from Y 35 or higher is flat and safe. Keep 16+ blocks; netherrack and basalt break in one pickaxe hit.
   If a STEP shows "crouch check: ... walking speed", stop moving and look before the next step.
-  To go down, dig a staircase; to go up, pillar (jump and place below you).
-- Arriving in basalt deltas (spikes over a lava lake): do not cross it. Find the nearest solid ground at your own
-  level, build a 3x3 floor around the portal first, and leave the area along a ridge or by bridging, not over spikes.
+  To go down, dig a staircase; to go up, pillar n=3 (it climbs n blocks and checks).
+- Moving: moves last exactly the ticks asked for. On ground you have seen, walk the whole stretch in one move.
+  Scan, pick a direction (open terrain, another biome, a structure) and commit to it for 30-60 blocks before
+  re-planning; many one-block steps cost far more time than they save.
+- Basalt deltas (grey spikes, magma, small lava pools) are slow ground with no endermen, piglins or bastions. Do not
+  thread between the spikes: leave in a straight line, bridging over gaps at your own height, toward the nearest
+  other biome (nether wastes, warped or crimson forest, soul sand valley).
 Arrival:
 - Look around before moving. The portal may open over lava or in a wall; build a safe floor first. Note the Nether
   portal's coordinates (1 Nether block = 8 Overworld blocks).
 - Never place or sleep in a bed in the Nether: it explodes (deadly). Water evaporates here.
+- Gold boots (worn) keep adult piglins neutral: do not hit one or open a chest or break gold near them.
 - Biomes: nether wastes (open, ghasts), soul sand valley (slow ground, skeletons, ghasts), crimson forest (hoglins,
   piglins), warped forest (endermen, safe from hoglins), basalt deltas (very slow, magma cubes: avoid).
 - The lava sea is at Y 31-32. Cross gaps by placing blocks (bridge), never by jumping. Walk along edges crouched.

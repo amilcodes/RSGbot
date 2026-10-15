@@ -596,6 +596,9 @@ register(
     )
 )
 
+GOLD_BOOTS = "/replaceitem entity @p armor.feet minecraft:golden_boots"
+"""Worn gold boots: adult piglins stay neutral (the user 2026-10-15: part of the kit from now on, Overworld runs too)."""
+
 register(
     SegmentSpec(
         id="KIT_to_pearls",
@@ -615,13 +618,14 @@ register(
             "/replaceitem entity @p container.10 minecraft:oak_planks 8",
             "/replaceitem entity @p container.11 minecraft:crafting_table 1",
             "/replaceitem entity @p container.12 minecraft:stone_pickaxe 1",
+            GOLD_BOOTS,
         )),
         start_phase=PhaseId.PORTAL,
         declared_kit="scenario",
-        declared_extra={"main.9": ("minecraft:stick", 8), "main.10": ("minecraft:oak_planks", 8), "main.11": ("minecraft:crafting_table", 1), "main.12": ("minecraft:stone_pickaxe", 1)},
+        declared_extra={"main.9": ("minecraft:stick", 8), "main.10": ("minecraft:oak_planks", 8), "main.11": ("minecraft:crafting_table", 1), "main.12": ("minecraft:stone_pickaxe", 1), "armor.feet": ("minecraft:golden_boots", 1)},
         goal=SegmentGoal(
             objectives=_ms("portal.lava_found", "portal.frame_cast", "portal.lit", "portal.entered_nether", "nether.warped_forest_recorded", "pearls.pearls_12"),
-            rationale="You have the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, blocks, food, bed, a shield in the offhand). Find lava, bucket-cast and light a nether portal, enter the Nether, find a warped forest and collect 12 ender pearls (endermen drop them; bartering gold with piglins also works).",
+            rationale="You have the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, blocks, food, bed, a shield in the offhand, gold boots worn). Find lava, bucket-cast and light a nether portal, enter the Nether, find a warped forest and collect 12 ender pearls (endermen drop them; bartering gold with piglins also works).",
         ),
         exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
         igt_budget_s=2400.0,
@@ -647,7 +651,7 @@ register(
         declared_extra=CATALOGUE["KIT_to_pearls"].declared_extra,
         goal=SegmentGoal(
             objectives=_ms("portal.lava_found", "portal.frame_cast", "portal.lit", "portal.entered_nether", "nether.warped_forest_recorded", "pearls.pearls_12"),
-            rationale="You are standing a few blocks from a surface lava pool, facing it, with the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, blocks, food, bed, a shield in the offhand). Bucket-cast a nether portal at this pool, light it, enter the Nether, find a warped forest and collect 12 ender pearls.",
+            rationale="You are standing a few blocks from a surface lava pool, facing it, with the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, blocks, food, bed, a shield in the offhand, gold boots worn). Bucket-cast a nether portal at this pool, light it, enter the Nether, find a warped forest and collect 12 ender pearls.",
         ),
         exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
         igt_budget_s=2400.0,
@@ -656,6 +660,33 @@ register(
         notes="Natural pools only (the scenario refuses when no pool of >= 10 sources is within 12 chunks of the variant origin: try another variant).",
     )
 )
+
+register(
+    SegmentSpec(
+        id="NETHER_to_pearls",
+        title="From a fresh Nether arrival with the pre-portal kit and gold boots: find a warped forest, get 12 ender pearls",
+        # the user 2026-10-15: start in the Nether on a fresh spawn with the same kit plus worn gold boots, to see whether
+        # the bridge action, exact moves and the fixed pillar make Nether travel faster while staying safe.
+        # nether.structure_search = nether.arrival (an Overworld portal at the variant's spot, walked through: the Nether
+        # side is a vanilla arrival) plus scoring-only anchors for the nearest bastion and fortress. Variant 7 lands
+        # ~280 Nether blocks from the areas earlier runs explored.
+        setup=ScenarioSetup(scenario="nether.structure_search", variant=7, kit="portal_cast", settle_s=8.0, post_commands=tuple(
+            c for c in CATALOGUE["KIT_to_pearls"].setup.post_commands if c.startswith("/replaceitem"))),  # the extras and the boots
+        start_phase=PhaseId.NETHER_SEARCH,
+        declared_kit="scenario",
+        declared_extra=CATALOGUE["KIT_to_pearls"].declared_extra,
+        goal=SegmentGoal(
+            objectives=_ms("nether.warped_forest_recorded", "pearls.pearls_12"),
+            rationale="You have just come through a portal into the Nether with the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, cobblestone and dirt, food, bed, a shield in the offhand) and gold boots on. Find a warped forest and collect 12 ender pearls (endermen drop them; bartering gold with piglins also works). Note the portal's coordinates.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
+        igt_budget_s=1800.0,
+        wall_budget_s=4 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Fresh Nether arrival (variant 7), kit portal_cast + the KIT extras + worn golden boots. Scenario anchors 'bastion' / 'fortress' are scoring only.",
+    )
+)
+
 
 def _carry_note() -> str:
     """The previous attempt's own summary / notes (file named by RSG_CONTINUE_NOTE), carried into a CONTINUE goal."""
