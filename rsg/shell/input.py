@@ -403,6 +403,11 @@ class InputController:
         self.poll_s = poll_s
         self.max_relative_step = max(1, int(max_relative_step))
         self._held: dict[str, float] = {}
+        self.pinned: set[str] = set()
+        """Keys held for as long as they are pinned (the crouch of sneak mode): every batch sends their key-down again
+        (a client that dropped the key, e.g. on a screen change, is re-synced), the max-hold watchdog and ``hold_only``
+        leave them alone, and only the safety releases (operator pause, focus loss, kill, an exception) let go; the next
+        batch presses them again (live 2026-10-14: crouch mode on, yet moves at walking speed and two falls)."""
         self._tokens: list[Reservation] = []  # issued Escape reservations (identity-checked)
         self._lock = threading.RLock()
         self._killed: str | None = None
@@ -415,6 +420,22 @@ class InputController:
         """:class:`~rsg.shell.operator_pause.OperatorGate` (None: no operator pause). While it is
         closed every batch releases everything and waits, and a running batch aborts
         (``OperatorPaused``) before its next press or motion."""
+
+    # -- pinned keys ------------------------------------------------------------------------------------
+    def pin(self, key: str) -> None:
+        """Hold ``key`` until :meth:`unpin`; the next batch presses it."""
+        with self._lock:
+            self.pinned.add(key)
+
+    def unpin(self, key: str) -> None:
+        """Stop holding ``key`` and release it now if it is down. Never raises."""
+        with self._lock:
+            self.pinned.discard(key)
+            if key in self._held:
+                try:
+                    self._release_keys([key], self.focus_status().ok)
+                finally:
+                    self._held.pop(key, None)
 
     # -- operator pause ---------------------------------------------------------------------------------
     def operator_closed(self) -> bool:
@@ -534,14 +555,16 @@ class InputController:
             self.backend.key_up(key)
         self.events_sent += 1
 
-    def release_all(self, reason: str = "release_all", *, focused: bool | None = None, batch: str | None = None) -> list[str]:
+    def release_all(self, reason: str = "release_all", *, focused: bool | None = None, batch: str | None = None,
+                    keep_pinned: bool = False) -> list[str]:
         """Release every held key and button (reverse press order). Never raises.
 
         ``focused=False`` means the game may not have focus: ups go to the game process only
         (``release_to_target``) or are skipped (GLFW releases a window's keys on focus loss).
+        ``keep_pinned`` (the motor's release between actions) leaves pinned keys held; the safety paths release them too.
         """
         with self._lock:
-            keys = list(self._held)[::-1]
+            keys = [k for k in list(self._held)[::-1] if not (keep_pinned and k in self.pinned)]
             if not keys:
                 return []
             if focused is None:
@@ -549,7 +572,8 @@ class InputController:
             try:
                 self._release_keys(keys, focused)
             finally:
-                self._held.clear()
+                for k in keys:
+                    self._held.pop(k, None)
         if reason != "release_all":
             self._emit(InputAborted(reason=reason, released=keys, batch=batch))
         return keys
@@ -576,7 +600,7 @@ class InputController:
         """Release keys not re-asserted within ``max_hold_s``; returns the released keys."""
         t = self._wall() if now is None else now
         with self._lock:
-            stale = [k for k, since in self._held.items() if t - since > self.max_hold_s]
+            stale = [k for k, since in self._held.items() if t - since > self.max_hold_s and k not in self.pinned]
             if not stale:
                 return []
             held_s = max(t - self._held[k] for k in stale)
@@ -623,6 +647,8 @@ class InputController:
         await self._operator_wait(name)
         self.check_focus(name)
         b = InputBatch(self, name)
+        for k in sorted(self.pinned):
+            b.reassert(k)
         try:
             yield b
         except BaseException as exc:
@@ -687,10 +713,19 @@ class InputBatch:
 
     def hold_only(self, keys: frozenset[str] | set[str], managed: frozenset[str] | set[str]) -> None:
         """Make the held subset of ``managed`` exactly ``keys`` (releases first, then presses)."""
-        for k in sorted(set(managed) - set(keys)):
+        for k in sorted(set(managed) - set(keys) - self.c.pinned):
             self.release(k)
         for k in sorted(keys):
             self.press(k)
+
+    def reassert(self, key: str) -> None:
+        """Send ``key``'s down event even if it is recorded as held (a pinned key the client may have dropped)."""
+        c = self.c
+        with c._lock:
+            c._check_alive()
+            c._operator_check(self.name)
+            self._timed(lambda: c.backend.mouse_down(key) if is_mouse(key) else c.backend.key_down(key))
+            c._held[key] = c._wall()
 
     def chord(self, plan: ChordPlan, *, reservation: object | None = None) -> None:
         """Hold the plan's keys, tap its key, release the holds in reverse order."""

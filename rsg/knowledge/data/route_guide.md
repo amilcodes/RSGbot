@@ -175,8 +175,18 @@ Moving in the Nether (most Nether deaths are falls and lava, not mobs):
   edges, lava, soul sand, gaps. Walk in bursts of 1-2 s (move ticks 20-40), then look again.
 - Basalt deltas and soul sand valleys are full of cliffs and holes; crimson/warped forests and nether wastes are easier.
   Edges with a drop of more than 3 blocks: sneak along them (sneak on=true: a crouched player never walks off), or place a block first.
-- To cross a gap or lava, build a bridge: look down at the edge block's side face and place cobblestone/netherrack, step,
-  repeat, crouched. To go down, dig a staircase; to go up, pillar (jump and place below you).
+- To cross a gap or lava, bridge backwards, crouched (sneak on=true holds the crouch for the whole time, between
+  answers too):
+  1. Stand on the last solid block and turn your BACK to the gap (face where you came from).
+  2. move keys=back in short steps (ticks 10-20): the crouch stops you at the edge, it never lets you fall off.
+  3. Look down behind you: pitch about 75-80, so F3's targeted block is the block you stand on and the crosshair is on
+     its side face toward the gap. Place cobblestone or netherrack (use ticks=1): it appears in the gap.
+  4. Check the next frame shows the new block, then repeat from 2. One block per answer pair is fine; never jump,
+     never turn sneak off over a drop, and keep 16+ blocks in the hotbar.
+  If a STEP shows "crouch check: ... walking speed", stop moving and look before the next step.
+  To go down, dig a staircase; to go up, pillar (jump and place below you).
+- Arriving in basalt deltas (spikes over a lava lake): do not cross it. Find the nearest solid ground at your own
+  level, build a 3x3 floor around the portal first, and leave the area along a ridge or by bridging, not over spikes.
 Arrival:
 - Look around before moving. The portal may open over lava or in a wall; build a safe floor first. Note the Nether
   portal's coordinates (1 Nether block = 8 Overworld blocks).

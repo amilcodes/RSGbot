@@ -180,3 +180,40 @@ async def test_sneak_mode_keeps_the_player_crouched_through_looks_and_uses(monke
     await skill.run(SimpleNamespace(call=call, body=SimpleNamespace(lease_active=True), clock=SimpleNamespace(paused=False)))
     assert log[:4] == [("keys", True), ("do", "look"), ("keys", True), ("do", "use")]
     assert log[-2:] == [("release", None), ("keys", True)]
+
+
+async def test_sneak_mode_pins_the_crouch_on_the_body_and_a_walking_speed_move_is_reported(monkeypatch):
+    """With a body that pins the crouch (the pixel body), sneak mode holds it from the start of the call; `sneak on=false`
+    releases it; a crouched move that covers walking distance is reported and the crouch pressed again."""
+    from types import SimpleNamespace
+
+    import rsg.commander.direct_skill as ds
+
+    calls: list[bool] = []
+
+    class Body:
+        lease_active = True
+
+        async def hold_sneak(self, on):
+            calls.append(on)
+            return SimpleNamespace(ok=True)
+
+    ctx = SimpleNamespace(body=Body())
+    assert await ds.hold_sneak(ctx, True) is True and calls == [True]
+    hp = {"notes": []}
+
+    class MC:
+        async def snap_motor(self):
+            return SimpleNamespace(position=SimpleNamespace(x=3.0, y=64.0, z=0.0))
+
+    await ds.crouch_check(ctx, MC(), SimpleNamespace(x=0.0, y=64.0, z=0.0), 10, hp)  # 3 blocks in 10 ticks: walking
+    assert hp["notes"] and "walking speed" in hp["notes"][0] and calls == [True, True]
+    hp2 = {"notes": []}
+
+    class Slow(MC):
+        async def snap_motor(self):
+            return SimpleNamespace(position=SimpleNamespace(x=0.7, y=64.0, z=0.0))
+
+    await ds.crouch_check(ctx, Slow(), SimpleNamespace(x=0.0, y=64.0, z=0.0), 10, hp2)  # 0.7 in 10 ticks: crouched
+    assert hp2["notes"] == []
+    assert await ds.hold_sneak(SimpleNamespace(body=SimpleNamespace(lease_active=True)), True) is False  # no pinned crouch: fallback

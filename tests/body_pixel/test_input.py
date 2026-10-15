@@ -344,3 +344,28 @@ async def test_move_to_records_the_cursor():
     async with r.ctl.batch("cursor") as b:
         b.move_to(120.5, 300.0)
     assert r.ctl.cursor_pt == (120.5, 300.0)
+
+
+async def test_a_pinned_crouch_is_pressed_by_every_batch_and_only_safety_releases_it():
+    """Live 2026-10-14: crouch mode on, yet the game walked at full speed (two falls). A pinned key is re-sent by every
+    batch (re-syncing a client that dropped it), survives hold_only, the motor's release and the max-hold watchdog, and
+    is released only by the safety paths and unpin."""
+    r = rig(enforce=False)
+    r.ctl.pin("left.shift")
+    async with r.ctl.batch("first"):
+        pass
+    async with r.ctl.batch("second") as b:
+        b.hold_only({"w"}, {"w", "a", "s", "d", "left.shift"})
+    assert [e for e in r.backend.events if e == ("key_down", ("left.shift",))] == [("key_down", ("left.shift",))] * 2
+    assert "left.shift" in r.ctl.held and "left.shift" in r.backend.down
+    r.ctl.release_all(keep_pinned=True)
+    assert r.ctl.held == {"left.shift"}
+    r.wall.advance(60.0)
+    assert r.ctl.enforce_max_hold() == []
+    r.ctl.release_all("operator pause while keys were held")
+    assert r.ctl.held == frozenset() and "left.shift" not in r.backend.down
+    async with r.ctl.batch("after the pause"):
+        pass
+    assert "left.shift" in r.backend.down
+    r.ctl.unpin("left.shift")
+    assert "left.shift" not in r.backend.down and r.ctl.held == frozenset()

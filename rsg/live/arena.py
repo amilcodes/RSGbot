@@ -77,6 +77,9 @@ class OracleSample:
             "pitch": p.get("pitch"),
             "health": p.get("health"),
             "food": p.get("food"),
+            # evidence only (the oracle never reaches the agent): was the crouch key really held (live 2026-10-14)
+            "sneaking": p.get("sneaking"),
+            "on_ground": p.get("on_ground"),
             "screen": p.get("screen"),
             "inventory": self.inventory_counts(),
             "scenario_outcome": rec.get("outcome"),

@@ -41,6 +41,7 @@ by more than one chunk's capture latency; the outcome detail names the ticks act
 
 from __future__ import annotations
 
+import contextlib
 import math
 from typing import Any, Literal
 
@@ -244,9 +245,10 @@ class DirectPrims:
         try:
             s0 = await mc.snap_motor()
             hp: dict[str, Any] = {"ref": s0.health, "notes": notes, "start": s0.health, "sneak": p.sneak_mode}
+            pinned = await hold_sneak(ctx, bool(p.sneak_mode))
             for a in p.actions:
                 try:
-                    if hp.get("sneak") and a.do not in ("move", "sneak", "pillar"):
+                    if hp.get("sneak") and not pinned and a.do not in ("move", "sneak", "pillar"):
                         # crouched through looks, uses and mining too, not only moves (live 2026-10-13: a look + place
                         # right after a crouched walk stood the player up and the leftover slide dropped it into lava)
                         await mc.set_keys(KeyState(sneak=True))
@@ -269,7 +271,7 @@ class DirectPrims:
         finally:
             try:
                 await mc.release()
-                if hp.get("sneak") and ctx.body.lease_active and not ctx.clock.paused:
+                if hp.get("sneak") and not pinned and ctx.body.lease_active and not ctx.clock.paused:
                     await mc.set_keys(KeyState(sneak=True))  # stay crouched until the next call (the max-hold watchdog ends it)
             except Exception:  # noqa: BLE001 - a revoked lease: the keys belong to the new owner, who released them
                 pass
@@ -347,6 +349,7 @@ class DirectPrims:
             return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else out
         if a.do == "sneak":
             hp["sneak"] = bool(a.on)
+            await hold_sneak(ctx, bool(a.on))
             return None
         if a.do == "pillar":
             return await self._pillar(ctx, mc, int(a.n or 1))
@@ -364,6 +367,10 @@ class DirectPrims:
                 if blk is not None:
                     return Outcome.failed(ctx.call, blk[0], blk[1])
             held = 0
+            p0 = None
+            if crouched:
+                with contextlib.suppress(Exception):
+                    p0 = (await mc.snap_motor()).position
             async with mc.holding(keys):
                 t0 = ctx.clock.igt_ticks()
                 while held < want:
@@ -387,6 +394,8 @@ class DirectPrims:
                 if crouched:
                     await mc.set_keys(KeyState(sneak=True))  # the brake: forward off, still crouched while the slide stops
                     await mc.wait(SNEAK_BRAKE_TICKS)
+            if crouched and p0 is not None:
+                await crouch_check(ctx, mc, p0, held, hp)
             return None
         if a.do == "mine_target":
             s = await mc.snap_motor()
@@ -438,6 +447,35 @@ class DirectPrims:
             return Outcome.failed(ctx.call, "direct.primitive_error", f"{a.do}: {getattr(r, 'reason', '')}")
         await mc.wait(2)  # let the client apply it before the next primitive reads the frame
         return None
+
+
+CROUCH_MAX_BLOCKS_PER_TICK = 0.11
+"""A crouched walk covers about 0.065 block per tick (walking 0.216): over this plus a little slide, the crouch was not held."""
+
+
+async def hold_sneak(ctx: SkillContext, on: bool) -> bool:
+    """Pin (or release) the crouch key on a body that supports it (the pixel body); False when the body has no pinned
+    crouch, so the caller falls back to holding sneak per action."""
+    fn = getattr(ctx.body, "hold_sneak", None)
+    if fn is None or not getattr(ctx.body, "lease_active", True):
+        return False
+    with contextlib.suppress(Exception):
+        r = await fn(bool(on))
+        return bool(getattr(r, "ok", True))
+    return False
+
+
+async def crouch_check(ctx: SkillContext, mc: Any, p0: Any, held: int, hp: dict[str, Any]) -> None:
+    """After a crouched move on level ground: a walking-speed distance means the game did not crouch. Press the crouch
+    key again and tell the model (live 2026-10-14: two falls with crouch mode on)."""
+    with contextlib.suppress(Exception):
+        p1 = (await mc.snap_motor()).position
+        if p1 is None or held < 4 or abs(p1.y - p0.y) > 0.4:
+            return
+        d = math.hypot(p1.x - p0.x, p1.z - p0.z)
+        if d > CROUCH_MAX_BLOCKS_PER_TICK * held + 0.25:
+            hp["notes"].append(f"crouch check: moved {d:.1f} blocks in {held} ticks, walking speed with crouch on; the crouch key was pressed again (check the next move)")
+            await hold_sneak(ctx, True)
 
 
 def install_direct_skills(registry: SkillRegistry) -> list[str]:

@@ -69,6 +69,12 @@ ARM_VARIANTS["pure-sol"] = {
     **ARM_VARIANTS["pure"],
     "direct2": {"session_provider": "codex", "model": "gpt-6-sol", "effort": "high", "calls_per_attempt": 5000, "lean": True, "scan_thumb_px": 768, "scan_stitch": True, "summary_chars": 6000, "notes_chars": 3000, "story_chapters": 6, "step_timeout_s": 300.0},
 }
+# the same lean harness decided by OpenAI's GPT-6-Astra through the Codex CLI on the user's ChatGPT login (the user
+# 2026-10-15: "kick off a run with astra wired in as the model"; no API key: the subscription login only)
+ARM_VARIANTS["pure-astra"] = {
+    **ARM_VARIANTS["pure"],
+    "direct2": {**ARM_VARIANTS["pure-sol"]["direct2"], "model": "gpt-6-astra", "effort": "high", "step_timeout_s": 400.0},
+}
 """``<policy>@<variant>`` arms (e.g. ``direct2@advisory``): the same ``--arbiter`` with these CommanderConfig overrides
 merged over the run's ``commander_config`` (docs/ADVISORY_CONTROL.md section 6). A plain arm name is unchanged."""
 

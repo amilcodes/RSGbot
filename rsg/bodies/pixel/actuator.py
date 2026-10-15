@@ -702,8 +702,21 @@ class PixelActuator:
 
     # -- always legal -------------------------------------------------------------------------------------------
     async def release_all(self) -> PrimitiveResult:
-        released = self.controller.release_all()
+        # the crouch of sneak mode stays held between actions (hold_sneak); the safety paths still release it
+        released = self.controller.release_all(keep_pinned=True)
         return PrimitiveResult.success(detail={"released": released})
+
+    async def hold_sneak(self, on: bool) -> PrimitiveResult:
+        """Sneak mode: pin the crouch key (held across actions and decisions, pressed again by every batch) or unpin and
+        release it."""
+        key = self.keymap.physical("sneak")
+        if on:
+            self.controller.pin(key)
+            async with self.controller.batch("hold_sneak"):
+                pass  # the batch presses the pinned key now
+        else:
+            self.controller.unpin(key)
+        return PrimitiveResult.success(detail={"sneak_held": bool(on)})
 
     @_guard("pause")
     async def pause(self, variant: PauseVariant) -> PrimitiveResult:
