@@ -677,7 +677,7 @@ register(
         declared_extra=CATALOGUE["KIT_to_pearls"].declared_extra,
         goal=SegmentGoal(
             objectives=_ms("nether.warped_forest_recorded", "pearls.pearls_12"),
-            rationale="You have just come through a portal into the Nether with the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, cobblestone and dirt, food, bed, a shield in the offhand) and gold boots on. Find a warped forest and collect 12 ender pearls (endermen drop them; bartering gold with piglins also works). Note the portal's coordinates.",
+            rationale="You have just come through a portal into the Nether with the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, cobblestone and dirt, food, bed, a shield in the offhand) and gold boots on. Find a warped forest and collect 12 ender pearls (endermen drop them; bartering gold with piglins also works). Note the portal's coordinates. pie_scan shows whether a fortress spawner or bastion chests are loaded within ~110 blocks.",
         ),
         exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
         igt_budget_s=1800.0,

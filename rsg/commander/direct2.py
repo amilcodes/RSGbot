@@ -48,7 +48,7 @@ from .compile import FrameGeometry, PlannedCall, StepPlan, cell_key
 from .config import CommanderConfig
 from .direct import DirectPlanner, Item, step_config
 from .direct2_actions import CROSSHAIR, DIRECT2_LEAN_SYSTEM, DIRECT2_SYSTEM, LEAN_ACTIONS, SUMMARY_REQUEST, V2_ACTIONS, Direct2Answer, direct2_wire_schema, parse_direct2, skills_line
-from .direct2_skill import BLOCK_SKILL, SCAN_SKILL, ScanBuffer, ScanView
+from .direct2_skill import BLOCK_SKILL, PIE_SKILL, SCAN_SKILL, ScanBuffer, ScanView
 from .dsl import OPS, Step
 from .memory import clip, quote
 from .monitor import igt_s
@@ -763,6 +763,8 @@ class Direct2Planner(DirectPlanner):
         g = a.args
         if a.do == "scan":
             skill, params = SCAN_SKILL, {"views": int(g.get("views", 4)), "pitch": float(g.get("pitch", 0.0))}
+        elif a.do == "pie_scan":
+            skill, params = PIE_SKILL, {}
         else:
             yaw, pitch = (None, None) if g["target"] == CROSSHAIR else resolve_target(g["target"], geom)
             skill = BLOCK_SKILL
@@ -776,7 +778,7 @@ class Direct2Planner(DirectPlanner):
         except Exception:  # noqa: BLE001
             pass
         text = a.text()
-        plan = StepPlan(uid=uuid.uuid4().hex[:10], step=Step(op="direct", args={"actions": text}, why="", budget_s=ticks / 20.0), calls=[PlannedCall(skill, params, text)], guards=(), expects=(), budget_ticks=ticks, risky=False, critic_model=None, target=None, cell=cell, stationary=a.do == "scan")
+        plan = StepPlan(uid=uuid.uuid4().hex[:10], step=Step(op="direct", args={"actions": text}, why="", budget_s=ticks / 20.0), calls=[PlannedCall(skill, params, text)], guards=(), expects=(), budget_ticks=ticks, risky=False, critic_model=None, target=None, cell=cell, stationary=a.do in ("scan", "pie_scan"))
         return Item("v2", [a], plan, self.decisions)
 
     # -- installing and recording -----------------------------------------------------------------------------

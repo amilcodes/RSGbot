@@ -222,3 +222,24 @@ def _walk_alarms(node):
     elif isinstance(node, list):
         for v in node:
             yield from _walk_alarms(v)
+
+
+@pytest.mark.parametrize("kind", ["stone", "noise", "dark"])
+def test_pie_legend_reads_over_the_world_when_the_background_quad_is_transparent(ctx: OverlayContext, font: BitmapFont, kind: str) -> None:
+    """Live 2026-10-15: 1.16.1 draws the chart's background with alpha 0, so the legend sits on the world itself (daylight
+    stone); the max-channel threshold read nothing. The shadow-keyed band finds each line's colour. (Near-white snow
+    behind the white header is still unreadable.)"""
+    from rsg.perception.overlay.synth import DEFAULT_LAYOUT
+
+    clear = DEFAULT_LAYOUT.model_copy(update={"pie": DEFAULT_LAYOUT.pie.model_copy(update={"background_argb": 0x00000000})})
+    entries = [("unspecified", 82.04, 6.1), ("minecraft:mob_spawner", 11.65, 0.9), ("minecraft:chest", 6.31, 0.5)]
+    if kind == "stone":
+        px = np.random.default_rng(4).integers(110, 201, size=(720, 1280, 3), dtype=np.uint8)
+        render_pie(px, font, PATH, entries, layout=clear)
+        frame = Frame(1, px, 0.0, gui_scale=2)
+    else:
+        frame = _pie_frame(font, entries, kind=kind, seed=4, layout=clear)
+    rd = PieSource(ctx).read_frame(frame, STAMP)
+    assert rd.status is ReadingStatus.OK, rd.detail
+    assert [e.name for e in rd.value.entries] == [e[0] for e in entries]
+    assert rd.value.entries[1].pct_of_parent == pytest.approx(11.65)

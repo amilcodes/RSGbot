@@ -322,3 +322,26 @@ async def test_sneak_mode_pins_the_crouch_on_the_body_and_a_walking_speed_move_i
     await ds.crouch_check(ctx, Slow(), SimpleNamespace(x=0.0, y=64.0, z=0.0), 10, hp2)  # 0.7 in 10 ticks: crouched
     assert hp2["notes"] == []
     assert await ds.hold_sneak(SimpleNamespace(body=SimpleNamespace(lease_active=True)), True) is False  # no pinned crouch: fallback
+
+
+async def test_pie_scan_steps_into_the_tick_block_entities_and_lists_a_spawner_in_the_sim():
+    """The user 2026-10-15 ("pie ray ... discover where fortress and bastions are"): pie_scan opens the profiler chart,
+    steps root > tick > level > entities > blockEntities and reports the ticking block entities; F3 and the hotbar slot
+    are left as they were."""
+    from rsg.bodies.sim.scenarios import _set
+    from rsg.bodies.sim.chunks import BlockEntity
+    from rsg.bodies.sim.testkit import flat_world
+    from rsg.commander.direct2_skill import install_direct2_skills
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=7)
+    st = w.store(w.player.dim)
+    _set(w, w.player.dim, 20, 70, 30, "minecraft:spawner", 0)
+    st.put_entity(BlockEntity("spawner", (20, 70, 30), {"mob": "blaze", "delay": 40}))
+    h, reg = await _sim_direct(w)
+    install_direct2_skills(reg)
+    slot0 = w.player.inventory.selected
+    out = await h.run_skill(reg.get("direct.pie_scan"), {})
+    assert out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.UNVERIFIED), (out.reason, out.detail)
+    assert "mob_spawner" in (out.detail or "") and "fortress" in (out.detail or ""), out.detail
+    assert w.player.inventory.selected == slot0

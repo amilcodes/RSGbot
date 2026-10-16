@@ -199,6 +199,11 @@ Arrival:
 - Ghasts: fireball about every 3 s with line of sight (4 damage + a small blast that breaks netherrack). Cobblestone
   survives the blast: hide behind it. You can hit a fireball back. Break line of sight and keep moving.
 Finding structures:
+- Finding structures: the Nether is cut into 432 x 432-block regions (27 chunks) with one bastion (60%) or fortress
+  (40%) each; bastions never generate in basalt deltas. pie_scan lists what is loaded within ~110 blocks: a spawner
+  means a fortress (or a treasure bastion), chests mean a bastion, fortress or ruined portal. Use it on arrival and
+  after every ~100 blocks of travel. When something is listed, walk 30-50 blocks one way and pie_scan again (still
+  listed: keep going; gone: it is behind you), and scan: the E: count per view rises toward a bastion's piglins.
 - Bastions: big dark blackstone buildings; fortresses: dark red nether-brick bridges and towers (often running north-
   south or east-west). Get height or look along open areas; travel in straight lines, not circles.
 Gold and pearls (bastion):

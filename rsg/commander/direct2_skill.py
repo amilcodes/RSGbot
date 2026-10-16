@@ -42,6 +42,7 @@ from .macros import delegate, poll_aborts
 
 BLOCK_SKILL = "direct.block"
 SCAN_SKILL = "direct.scan"
+PIE_SKILL = "direct.pie_scan"
 SCAN_EXTRAS_KEY = "direct2.scan_buffer"
 
 REASONS = {
@@ -437,7 +438,7 @@ class DirectScan:
                     s = await mc.snap()
                     frame = getattr(ctx.body, "last_frame", None)
                     fac = s.facing
-                    views.append(ScanView(fac.yaw if fac else yaw, fac.pitch if fac else p.pitch, frame, f"{_short(s.targeted_block_id)}" if s.targeted_block_id else ""))
+                    views.append(ScanView(fac.yaw if fac else yaw, fac.pitch if fac else p.pitch, frame, _f3_line(s.f3() if callable(getattr(s, "f3", None)) else None) or (f"{_short(s.targeted_block_id)}" if s.targeted_block_id else "")))
                 await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(y0), "pitch": float(p0), "tol_deg": 1.0})
         except MotorAbort as abort:
             r = abort.result
@@ -461,21 +462,165 @@ class DirectScan:
 
 
 def _f3_line(f3: Any) -> str:
+    """The view's label extras: the targeted block, and F3's ``E: rendered/loaded`` (the E-ray: a bastion's piglins and
+    hoglins raise the rendered count in its direction)."""
     try:
         bid = getattr(f3, "targeted_block_id", None)
-        return _short(bid) if bid else ""
+        bits = [_short(bid)] if bid else []
+        er, el = getattr(f3, "entities_rendered", None), getattr(f3, "entities_loaded", None)
+        if er is not None and el is not None:
+            bits.append(f"E {er}/{el}")
+        return " ".join(bits)
     except Exception:  # noqa: BLE001
         return ""
+
+
+# --- pie_scan: which block entities tick in the loaded chunks --------------------------------------------------------
+PIE_TICK_PATH = ("tick", "level", "entities", "blockEntities")
+PIE_MEANING = {
+    "minecraft:mob_spawner": "a spawner: in the Nether a fortress blaze spawner (or a treasure bastion's magma-cube spawner)",
+    "minecraft:chest": "chests: in the Nether a bastion (many chests), a fortress or a ruined portal",
+    "minecraft:trapped_chest": "a trapped chest",
+    "minecraft:furnace": "a furnace",
+}
+"""How the model should read each ticking block-entity type the chart can list."""
+
+
+class PieScanParams(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    reads: int = Field(2, ge=1, le=4)
+
+
+class DirectPieScan:
+    """``pie_scan``: the speedrun pie-ray read. Shift+F3's profiler chart, stepped into tick > level > entities >
+    blockEntities, lists every block-entity type that ticks in the loaded chunks (about 7 chunks, ~110 blocks, around
+    the player at render distance 8): a ``mob_spawner`` entry means a spawner is loaded (a fortress in the Nether), a
+    ``chest`` entry means chests (a bastion holds many). Validated live 2026-10-15 against the oracle's block list (a
+    chest 125 blocks out was listed; spawners and chests near an overworld spawn too). The chart reopens on the page it
+    was left on and its entries reorder with their percentages, so every step is read back and retried. The digit keys
+    also select hotbar slots in 1.16.1: the slot is restored. F3 is left as it was (open, no chart)."""
+
+    spec = SkillSpec(
+        name=PIE_SKILL,
+        summary="pie-ray: which block entities (spawners, chests) tick in the loaded chunks, read from the Shift+F3 profiler chart",
+        params_model=PieScanParams,
+        default_tick_budget=300,
+        max_tick_budget=600,
+        risk=RiskClass.LOW,
+    )
+
+    def __init__(self, registry: SkillRegistry) -> None:
+        self.registry = registry
+
+    async def safe_idle(self, ctx: SkillContext) -> None:
+        await ctx.body.release_all()
+
+    async def run(self, ctx: SkillContext) -> Outcome:
+        from rsg.core.input_policy import PIE_DIGITS, Chord
+        from rsg.core.observation import ObsChannel
+        from rsg.motor.context import MotorAbort, MotorContext
+
+        p = PieScanParams(**ctx.call.params)
+        body = ctx.body
+        chords = getattr(getattr(body, "capabilities", None), "chords", ()) or ()
+        if Chord.SHIFT_F3 not in chords or Chord.F3 not in chords:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "pie_scan: this body has no Shift+F3 / F3 chord")
+        mc = MotorContext(ctx)
+        notes: list[str] = []
+        found: dict[str, float | None] = {}
+        reached = False
+        slot0 = None
+        try:
+            s0 = await mc.snap_motor()
+            slot0 = s0.selected_slot() if callable(getattr(s0, "selected_slot", None)) else None
+            f3_open = s0.f3() is not None if callable(getattr(s0, "f3", None)) else True
+            await mc.ensure_running()
+
+            async def chart() -> Any:
+                await mc.wait(3)
+                s = await mc.snap(ObsChannel.PIE_CHART)
+                return s.value(ObsChannel.PIE_CHART)
+
+            if f3_open:
+                await body.press_chord(Chord.F3)  # Shift+F3 toggles the debug screen: close it first, then open with the chart
+                await mc.wait(2)
+            await body.press_chord(Chord.SHIFT_F3)
+            pie = await chart()
+            for _ in range(6):  # the chart reopens on the page it was left on
+                if pie is not None and tuple(pie.path) == ("root",):
+                    break
+                await body.press_chord(PIE_DIGITS[0])
+                pie = await chart()
+            if pie is None:
+                notes.append("the profiler chart could not be read")
+            else:
+                for name in PIE_TICK_PATH:
+                    ok = False
+                    for _attempt in range(4):
+                        idx = next((e.index for e in pie.entries if e.index is not None and e.name.lower() == name.lower()), None) if pie is not None else None
+                        if idx is None or not 1 <= idx <= 9:
+                            pie = await chart()
+                            continue
+                        await body.press_chord(PIE_DIGITS[idx])
+                        pie = await chart()
+                        if pie is not None and pie.path and pie.path[-1].lower() == name.lower():
+                            ok = True
+                            break
+                        await body.press_chord(PIE_DIGITS[0])  # the order changed under us: back out and retry
+                        pie = await chart()
+                    if not ok:
+                        notes.append(f"could not step into '{name}'")
+                        break
+                else:
+                    reached = True
+                    for r in range(p.reads):
+                        if r:
+                            pie = await chart()
+                        if pie is None or not pie.path or pie.path[-1].lower() != "blockentities":
+                            continue
+                        for e in pie.entries:
+                            if e.name.lower() != "unspecified":
+                                found[e.name] = max(found.get(e.name) or 0.0, e.pct_of_parent or 0.0)
+        except MotorAbort as abort:
+            r = abort.result
+            if r.reason in ("core.cancelled", "core.aborted", "core.preempted"):
+                return Outcome.cancelled(ctx.call, r.reason, r.detail[:300])
+            notes.append(f"{r.reason}: {r.detail}"[:160])
+        finally:
+            try:
+                await body.press_chord(Chord.F3)  # debug off (chart off) ...
+                await mc.wait(2)
+                await body.press_chord(Chord.F3)  # ... and on again without the chart
+                if slot0 is not None:
+                    await body.select_slot(int(slot0))  # the digit keys also picked hotbar slots
+                await mc.release()
+            except Exception:  # noqa: BLE001
+                pass
+        if not reached:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "pie_scan: " + "; ".join(notes or ["no reading"]))
+        if found:
+            def meaning(k: str) -> str:
+                m = PIE_MEANING.get(k if ":" in k else f"minecraft:{k}")
+                return f" ({m})" if m else ""
+
+            parts = [f"{k} {v:.0f}%{meaning(k)}" for k, v in sorted(found.items(), key=lambda kv: -(kv[1] or 0))]
+            what = "pie_scan: ticking block entities in the loaded chunks (~7 chunks, ~110 blocks around you): " + "; ".join(parts)
+        else:
+            what = "pie_scan: no ticking block entity in the loaded chunks (~7 chunks, ~110 blocks around you): no spawner or chest nearby"
+        s = await mc.snap_motor()
+        ev = s.f3_evidence(what) or s.hud_evidence(what)
+        return Outcome.succeeded(ctx.call, [ev], detail=what) if ev is not None else Outcome.unverified(ctx.call, what)
 
 
 def install_direct2_skills(registry: SkillRegistry) -> list[str]:
     """Register ``direct.block`` and ``direct.scan`` (idempotent). Returns the names added."""
     added = []
-    for cls in (DirectBlock, DirectScan):
+    for cls in (DirectBlock, DirectScan, DirectPieScan):
         if cls.spec.name not in registry:
             registry.register(cls(registry))
             added.append(cls.spec.name)
     return added
 
 
-__all__ = ["BLOCK_SKILL", "SCAN_EXTRAS_KEY", "SCAN_SKILL", "BlockParams", "DirectBlock", "DirectScan", "ScanBuffer", "ScanParams", "ScanView", "best_tool", "install_direct2_skills", "instant_sweep_fn", "is_soft", "tool_kind"]
+__all__ = ["BLOCK_SKILL", "PIE_SKILL", "SCAN_EXTRAS_KEY", "SCAN_SKILL", "DirectPieScan", "BlockParams", "DirectBlock", "DirectScan", "ScanBuffer", "ScanParams", "ScanView", "best_tool", "install_direct2_skills", "instant_sweep_fn", "is_soft", "tool_kind"]

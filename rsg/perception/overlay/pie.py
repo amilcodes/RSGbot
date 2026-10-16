@@ -28,6 +28,7 @@ from rsg.core.stamp import Stamp
 from ..calibration.layout import PieLayout
 from ..calibration.store import CalibrationRecord, ThresholdLookup, pie_spawner_policy
 from ..text.decode import segments
+from ..text.font import FONT_ROWS, pack_columns
 from ..text.ink import GridSample, InkMode, InkSpec, sample_grid
 from ..text.reader import LineRead, TextReader
 from .base import OverlayContext, OverlaySource
@@ -46,6 +47,44 @@ class PieLegend:
     rows: list[tuple[LineRead, LineRead | None, LineRead | None]] = field(default_factory=list)
 
 
+def shadow_keyed_band(pixels: np.ndarray, x0: int, y0: int, n: int, *, rows: int = FONT_ROWS, tol: int = 3) -> GridSample | None:
+    """A legend line's ink by colour, whatever lies behind it (font scale 1).
+
+    1.16.1 draws the chart's background quad with alpha 0 (``color(200, 0, 0, 0)``), so the legend sits straight on the
+    world (live 2026-10-15: over daylight stone the max-channel threshold read nothing). Every text pixel has its shadow
+    one pixel down-right at a quarter of its value (``(c & 0xFCFCFC) >> 2``); the commonest colour with such a shadow is
+    the line's colour, and the ink is every pixel of that colour. None when no pixel has a matching shadow."""
+    if pixels.ndim != 3:
+        return None
+    h, w = pixels.shape[:2]
+    if x0 < 0 or y0 < 0 or x0 + n + 1 > w or y0 + rows + 1 > h:
+        return None
+    crop = pixels[y0 : y0 + rows, x0 : x0 + n].astype(np.int16)
+    shadow = pixels[y0 + 1 : y0 + rows + 1, x0 + 1 : x0 + n + 1].astype(np.int16)
+    bright = crop.max(axis=2) >= 0x40
+    shadowed = bright & (np.abs(shadow - (crop >> 2)).max(axis=2) <= 2)
+    if shadowed.sum() < 3:
+        return None
+    cols = crop[shadowed]
+    keys, counts = np.unique(cols, axis=0, return_counts=True)
+    colour = keys[int(np.argmax(counts))]
+    # a pixel of the line's colour is ink when the diagonal down-right from it runs through that colour into its shadow
+    # (the glyph is drawn over its own shadow, one pixel down-right); background that happens to match never ends in one
+    reach = 9
+    region = np.zeros((rows + reach, n + reach, 3), dtype=np.int16)
+    sub = pixels[y0 : min(h, y0 + rows + reach), x0 : min(w, x0 + n + reach)].astype(np.int16)
+    region[: sub.shape[0], : sub.shape[1]] = sub
+    same = np.abs(region - colour).max(axis=2) <= tol
+    shade = np.abs(region - (colour >> 2)).max(axis=2) <= 2
+    alive = same[:rows, :n].copy()
+    ink = np.zeros((rows, n), dtype=bool)
+    for k in range(1, reach):
+        ink |= alive & shade[k : k + rows, k : k + n]
+        alive &= same[k : k + rows, k : k + n]
+    codes = pack_columns(ink)
+    return GridSample(codes, x0, y0, 1, 0, ink, pixels[y0 : y0 + rows, x0 : x0 + n])
+
+
 class PieReader:
     """Reads the profiler legend at its fixed framebuffer layout."""
 
@@ -55,8 +94,13 @@ class PieReader:
 
     def _band(self, pixels: np.ndarray, x0: int, y: int, n: int) -> GridSample:
         lay = self.layout
+        if lay.font_scale == 1:
+            keyed = shadow_keyed_band(pixels, x0, y, n)
+            if keyed is not None:
+                return keyed
         spec = InkSpec(mode=InkMode.MAX, threshold=None, otsu_floor=lay.ink_floor, otsu_ceiling=lay.ink_ceiling)
         return sample_grid(pixels, x0 * lay.font_scale, y * lay.font_scale, n, lay.font_scale, spec)
+
 
     def _right_aligned(self, sample: GridSample, segs: list[tuple[int, int]], end: int) -> LineRead | None:
         """The segment whose last advance ends exactly at column ``end`` (relative to the band)."""

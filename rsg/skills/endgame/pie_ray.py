@@ -34,7 +34,7 @@ from rsg.motor.primitives.aim import pie_slice, screen_size, sweep
 from rsg.motor.fov import fov_in_force
 from rsg.motor.context import F3, run_primitive
 
-RENDER_PATH = ("gameRenderer", "level")
+RENDER_PATH = ("gameRenderer", "level", "entities")  # 1.16.1: blockentities sits under level > entities (live 2026-10-15)
 SLICE = "blockentities"
 
 
