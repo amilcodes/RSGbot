@@ -421,10 +421,9 @@ class DirectPrims:
             pitch0 = float(s.facing.pitch)
         yaw = float(s.facing.yaw)
         if abs(s.facing.pitch - PROBE_PITCH) > 2.0:
-            out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": yaw, "pitch": PROBE_PITCH, "tol_deg": 1.5})
-            if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+            s = await self._probe_look(ctx, mc, yaw, PROBE_PITCH, s)
+            if s.facing is None or abs(s.facing.pitch - PROBE_PITCH) > 4.0:
                 return None, pitch0, None
-            s = await frozen_snap(mc)
         feet = s.position.y if s.position is not None else None
         fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
         if fl is not None and "lava" in str(fl[1]):
@@ -454,17 +453,36 @@ class DirectPrims:
         return (f"DROP AHEAD: {edge}, then falls more than {PROBE_DROP} blocks ({far}). Bridge across (bridge n=8-16), go down by "
                 "digging a staircase, or turn"), pitch0, None
 
+    async def _probe_look(self, ctx: SkillContext, mc: Any, yaw: float, pitch: float, s: Any = None) -> Any:
+        """Point the camera for a look-ahead read: a direct relative turn with the world going (a tick or two), then a
+        frozen read, and one correction when it is more than 2 degrees off. The nested motor.look_to settled with the world
+        going: live 2026-10-16 run 14, one 40-tick move used 337 ticks while a skeleton and a ghast shot at the player."""
+        if s is None:
+            s = await frozen_snap(mc)
+        for _ in range(2):
+            fac = s.facing
+            if fac is None:
+                return s
+            dyaw, dpitch = wrap_degrees(yaw - fac.yaw), pitch - fac.pitch
+            if abs(dyaw) <= 2.0 and abs(dpitch) <= 2.0:
+                return s
+            await mc.ensure_running()
+            await ctx.body.look(float(dyaw), float(dpitch), LookMode.REL)
+            await mc.wait(1)  # one tick for the frame to show the turn
+            s = await frozen_snap(mc)
+        return s
+
     async def _near_ground(self, ctx: SkillContext, mc: Any, yaw: float, feet: float) -> tuple[float | None, str | None]:
         """How far along the path the ground is safe to walk onto (no more than PROBE_DROP below the feet), from looks at
         70, 50, 35 and 25 degrees down (level ground meets them ~0.6, 1.4, 2.3 and 3.5 blocks out), nearest first;
         (distance or None, lava position or None)."""
         near = None
         prev: tuple[float, int] | None = None
+        s = None
         for pt in (70.0, 50.0, 35.0, 25.0):
-            out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": yaw, "pitch": pt, "tol_deg": 1.5})
-            if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+            s = await self._probe_look(ctx, mc, yaw, pt, s)
+            if s.facing is None or abs(s.facing.pitch - pt) > 4.0:
                 break
-            s = await frozen_snap(mc)
             fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
             if fl is not None and "lava" in str(fl[1]):
                 return near, f"{fl[0].x},{fl[0].y},{fl[0].z}"
@@ -854,9 +872,9 @@ class DirectPrims:
                         await crouch_check(ctx, mc, p0, held, hp)
                 if pitch0 is not None:  # the probes looked along the path: give the model its pitch back
                     with contextlib.suppress(Exception):
-                        s = await mc.snap_motor()
+                        s = await frozen_snap(mc)
                         if s.facing is not None:
-                            await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(s.facing.yaw), "pitch": float(pitch0), "tol_deg": 2.0})
+                            await self._probe_look(ctx, mc, float(s.facing.yaw), float(pitch0), s)
                 return None
             async with mc.holding(keys):
                 t0 = ctx.clock.igt_ticks()
