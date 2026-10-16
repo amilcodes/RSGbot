@@ -143,6 +143,7 @@ PROBE_SEG_WALK = 26  # ~5.6 blocks walking
 PROBE_MIN_TICKS = 10
 PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
+LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
 PILLAR_PRESS_TICKS = 7
 PILLAR_CYCLE_TICKS = 14
 """Pillar timing: jump + use down for ticks 0-6 (the held use fires at 0 and 4; at 4 the feet are ~1.17 up, clear of
@@ -197,6 +198,18 @@ async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: s
     ref = hp.get("ref")
     hp["ref"] = h
     if ref is not None and h < ref - 0.25:
+        hud = s.hud() if callable(getattr(s, "hud", None)) else None
+        if hud is not None and (getattr(hud, "in_lava_overlay", None) or getattr(hud, "on_fire", None)) and not hp.get("lava_escaped"):
+            # lava contact: back out the way you came at once, also in the pure arm (live 2026-10-16 run 5: a walk met
+            # a spreading lavafall flow; the move went on and the player stood in lava until dead, 20 -> 0 in ~4 s,
+            # while a decision takes 10-40 s)
+            hp["lava_escaped"] = True
+            await mc.release()
+            with contextlib.suppress(Exception):
+                await mc.set_keys(KeyState(back=True, jump=True))
+                await mc.wait(LAVA_ESCAPE_TICKS)
+                await mc.release()
+            return Outcome.failed(ctx.call, "direct.damaged", f"health {ref:g} -> {h:g} during {during}: LAVA / FIRE contact, backed out {LAVA_ESCAPE_TICKS} ticks the way you came (still burning: get clear of fire, eat to heal)")
         if not stop:
             hp["lost"] = (hp.get("lost") or 0.0) + (ref - h)
             return None

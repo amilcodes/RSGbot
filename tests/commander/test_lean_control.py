@@ -361,3 +361,34 @@ async def test_an_uncrouched_walk_stops_before_a_drop_it_sees_along_the_path_in_
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert abs(w.player.y - 70.0) < 0.01 and w.player.z < 8.3, (w.player.y, w.player.z)
     assert "GAP AHEAD" in (out.detail or "") or "DROP AHEAD" in (out.detail or ""), out.detail
+
+
+def test_lava_contact_backs_out() -> None:
+    """Damage with the lava / fire overlay up: back + jump at once, once per call, and say so."""
+    import asyncio
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import LAVA_ESCAPE_TICKS, hurt
+
+    calls: list = []
+
+    class MC:
+        async def release(self) -> None:
+            calls.append("release")
+
+        async def set_keys(self, k) -> None:
+            calls.append(("keys", k.back, k.jump))
+
+        async def wait(self, n: int) -> None:
+            calls.append(("wait", n))
+
+    hud = SimpleNamespace(in_lava_overlay=True, on_fire=True)
+    snap = SimpleNamespace(health=14.0, hud=lambda: hud)
+    ctx = SimpleNamespace(call=SimpleNamespace(skill="direct.move", call_id="t", params={}))
+    hp = {"ref": 20.0}
+    out = asyncio.run(hurt(ctx, MC(), snap, hp, "move"))
+    assert out is not None and "LAVA" in (out.detail or "")
+    assert ("keys", True, True) in calls and ("wait", LAVA_ESCAPE_TICKS) in calls
+    calls.clear()
+    out2 = asyncio.run(hurt(ctx, MC(), SimpleNamespace(health=10.0, hud=lambda: hud), hp, "move"))
+    assert out2 is not None and ("keys", True, True) not in calls  # once per call
