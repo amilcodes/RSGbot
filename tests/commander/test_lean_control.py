@@ -345,3 +345,19 @@ async def test_pie_scan_steps_into_the_tick_block_entities_and_lists_a_spawner_i
     assert out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.UNVERIFIED), (out.reason, out.detail)
     assert "mob_spawner" in (out.detail or "") and "fortress" in (out.detail or ""), out.detail
     assert w.player.inventory.selected == slot0
+
+
+async def test_an_uncrouched_walk_stops_before_a_drop_it_sees_along_the_path_in_the_sim():
+    """Live 2026-10-16: Fable's first two runs ended in falls (28 and 36 blocks) from uncrouched walks on ground judged
+    from thumbnails. The walk looks along the path every ~6 blocks and stops before a drop."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=11)
+    fill(w, -4, 40, 8, 4, 69, 20, "minecraft:air")  # a 30-block pit from z=8 on
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)  # facing south (+Z), 7.5 blocks from the edge
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward", "sprint"], "ticks": 60}], "hazard_gate": False})
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - 70.0) < 0.01 and w.player.z < 8.3, (w.player.y, w.player.z)
+    assert "GAP AHEAD" in (out.detail or "") or "DROP AHEAD" in (out.detail or ""), out.detail
