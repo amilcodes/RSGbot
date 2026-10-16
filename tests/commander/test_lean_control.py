@@ -549,3 +549,19 @@ def test_cuts_dig_with_the_cheapest_pickaxe():
     assert dig_pickaxe([row("minecraft:iron_pickaxe"), row("minecraft:stone_pickaxe"), row("minecraft:dirt")]) == "minecraft:stone_pickaxe"
     assert dig_pickaxe([row("minecraft:golden_pickaxe"), row("minecraft:iron_pickaxe")]) == "minecraft:iron_pickaxe"
     assert dig_pickaxe([row("minecraft:dirt")]) is None
+
+
+async def test_reread_lists_where_each_stack_is_in_the_sim():
+    """Live 2026-10-16 barter practice: told only counts (and no frame while the inventory is open), Fable spent ~60
+    decisions moving main slots into the hotbar blind to find its gold blocks."""
+    from rsg.bodies.sim.testkit import flat_world, give
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.commander.macros import install_commander_skills
+
+    w = flat_world(seed=3)
+    give(w, ("minecraft:iron_pickaxe", 1), *([("minecraft:cobblestone", 64)] * 9), ("minecraft:gold_block", 4))
+    h, reg = await _sim_direct(w)
+    install_commander_skills(reg)
+    out = await h.run_skill(reg.get("commander.reread"), {"fields": ["inventory"]}, tick_budget=600)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert "gold_block 4" in out.detail and "slots (inventory screen ids" in out.detail, out.detail

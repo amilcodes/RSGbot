@@ -338,7 +338,22 @@ async def _read_open_inventory(mc: MotorContext, s: Snapshot, scr: ScreenState, 
     if unknown and not partial_ok:
         raise fail("motor.screen_unreadable", f"{len(unknown)} slots unreadable", data={"unknown_slots": unknown, "counts": counts})
     extra = {"complete": False, "unknown_slots": unknown} if unknown else {"complete": True}
-    return MotorResult.success([ev], detail=f"{len(unknown)} slots unreadable; counts are lower bounds" if unknown else "", data={"counts": counts, "worn": worn, "opened": opened, **extra})
+    detail = f"{len(unknown)} slots unreadable; counts are lower bounds. " if unknown else ""
+    return MotorResult.success([ev], detail=detail + slot_map(scr, lay), data={"counts": counts, "worn": worn, "opened": opened, **extra})
+
+
+def slot_map(screen: ScreenState, layout: ScreenLayout) -> str:
+    """Where each stack is, by inventory-screen slot id (main 9-35, hotbar 36-44): ``slots: 9 cobblestone 64, 12
+    gold_block 4, 36 iron_pickaxe``. Live 2026-10-16 (barter practice): told only counts, and seeing no frame while
+    the inventory is open, Fable spent ~60 decisions moving main slots into the hotbar blind to find its gold."""
+    cells: list[str] = []
+    for i in layout.player_ids():
+        sl = screen.slots.get(i)
+        if sl is None or sl.stack is None:
+            continue
+        name = sl.stack.item.removeprefix("minecraft:")
+        cells.append(f"{i} {name}" + (f" {sl.stack.count}" if sl.stack.count > 1 else ""))
+    return ("slots (inventory screen ids; hotbar 36-44): " + ", ".join(cells)) if cells else "slots: all empty"
 
 
 # --- opening block screens --------------------------------------------------------------------------------------------

@@ -18,7 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Iterable
 
-from .direct_actions import ACTION_NAMES, DIRECT_RULES, DirectAction, DirectAnswer, PrimSpec, _clauses, direct_reference, parse_action, parse_spec
+from .direct_actions import ACTION_NAMES, DIRECT_RULES, LEAN_PRIMS, DirectAction, DirectAnswer, PrimSpec, _clauses, direct_reference, parse_action, parse_spec
 from .dsl import Arg, DslError, TargetRef, load_json
 from .prompts import ROUTE
 
@@ -82,7 +82,7 @@ def _crosshair_args(do: str, args: Any) -> tuple[Any, bool]:
     return raw, True
 
 
-def parse_v2_action(do: str, args: Any, why: str = "", *, gather_budget_s: float | None = None) -> DirectAction:
+def parse_v2_action(do: str, args: Any, why: str = "", *, gather_budget_s: float | None = None, lean: bool = False) -> DirectAction:
     if do in V2_ACTIONS:
         args, crosshair = _crosshair_args(do, args)
         out = parse_spec(V2_ACTIONS[do], args)
@@ -105,6 +105,8 @@ def parse_v2_action(do: str, args: Any, why: str = "", *, gather_budget_s: float
         raw = dict(args) if isinstance(args, dict) else _clauses(args or "")
         raw["budget_s"] = str(gather_budget_s)
         return parse_action(do, raw, why)
+    if lean and do in LEAN_PRIMS:
+        return DirectAction(do, "prim", parse_spec(LEAN_PRIMS[do], args), why[:160])
     return parse_action(do, args, why)
 
 
@@ -154,7 +156,8 @@ def parse_direct2(text: str | dict[str, Any], *, max_actions: int = 4, notes_cha
             ans.errors.append(f"actions[{i}].do: unknown action {do!r}")
             continue
         try:
-            ans.actions.append(parse_v2_action(do, a.get("args", ""), str(a.get("why") or ""), gather_budget_s=gather_budget_s))
+            ans.actions.append(parse_v2_action(do, a.get("args", ""), str(a.get("why") or ""), gather_budget_s=gather_budget_s,
+                                               lean=actions is not None and set(actions) <= set(LEAN_ACTIONS)))  # the lean menu
         except DslError as exc:
             ans.errors.append(f"actions[{i}] {do}: {exc}")
     return ans
@@ -324,7 +327,7 @@ def lean_reference() -> str:
     from .dsl import OPS
 
     lines = ["ACTIONS (args; ticks are game ticks, 20 = 1 s):"]
-    specs = {**PRIMS, **V2_ACTIONS}
+    specs = {**PRIMS, **LEAN_PRIMS, **V2_ACTIONS}
     for name in LEAN_ACTIONS:
         p = specs.get(name)
         if p is not None:

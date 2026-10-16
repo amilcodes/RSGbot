@@ -53,14 +53,23 @@ PRIMS: dict[str, PrimSpec] = {
         PrimSpec("sneak", "crouch mode on or off: while on, every move is crouched (about 1.3 blocks/s; a crouched player never walks off an edge) until sneak on=false", {"on": Arg("bool", True)}, 1),
         PrimSpec("pillar", "climb n blocks: looks straight down, holds jump and use with a block selected until n blocks are under your feet, then checks the feet rose n blocks", {"n": Arg("int", default=1, lo=1, hi=8)}, 200),
         PrimSpec("bridge", "build n blocks out over a gap toward the direction you face (snapped to the nearest of N/E/S/W): turns around, crouches, backs to the edge, places the selected block against the edge and checks it, n times; stops if the feet drop, a block misses or it backs onto ground. Ends facing back, crouched, at the new edge", {"n": Arg("int", default=4, lo=1, hi=16)}, 1600),  # live 2026-10-16: ~60 ticks a block
-        PrimSpec("tunnel", "dig through solid ground n blocks toward the direction you face (snapped to the nearest of N/E/S/W), standing, at your feet level: a 2-wide cut whose left half has its floor one block lower so lava let out runs into it; breaks with the cheapest hotbar pickaxe, checks for lava after every block, fills 1-deep floor holes and stops on lava, a deeper hole or a fall", {"n": Arg("int", default=8, lo=1, hi=32)}, 2400),
-        PrimSpec("stairs", "dig a 1-wide staircase dy blocks up (dy>0) or down (dy<0) toward the direction you face (snapped to N/E/S/W), standing, with the cheapest hotbar pickaxe; never digs straight up or down, checks for lava after every block and stops on lava, water, an opening below or a missing step", {"dy": Arg("int", True, lo=-32, hi=32)}, 2400),
         PrimSpec("swap_hands", "swap the main-hand and offhand items (the F key)", {}, 2),
         PrimSpec("drop", "drop the held item (stack=true: the whole stack; code refuses irreplaceables)", {"stack": Arg("bool", default=False)}, 4),
         PrimSpec("wait_ticks", "do nothing for N ticks (the world runs; up to 60 s, e.g. a furnace smelting)", {"ticks": Arg("int", True, lo=1, hi=1200)}, 1200),
         PrimSpec("craft_item", "craft N of an item through the recipe book (2x2 in the inventory, or the open / adjacent crafting table)", {"item": Arg("item", True), "n": Arg("int", default=1, lo=1, hi=64)}, 400),
     )
 }
+LEAN_PRIMS: dict[str, PrimSpec] = {
+    p.name: p
+    for p in (
+        PrimSpec("tunnel", "dig through solid ground n blocks toward the direction you face (snapped to the nearest of N/E/S/W), standing, at your feet level: a 2-wide cut whose left half has its floor one block lower so lava let out runs into it; breaks with the cheapest hotbar pickaxe, checks for lava after every block, fills 1-deep floor holes and stops on lava, a deeper hole or a fall", {"n": Arg("int", default=8, lo=1, hi=32)}, 2400),
+        PrimSpec("stairs", "dig a 1-wide staircase dy blocks up (dy>0) or down (dy<0) toward the direction you face (snapped to N/E/S/W), standing, with the cheapest hotbar pickaxe; never digs straight up or down, checks for lava after every block and stops on lava, water, an opening below or a missing step", {"dy": Arg("int", True, lo=-32, hi=32)}, 2400),
+    )
+}
+"""Primitives of the lean menu only. ``tunnel`` is also a DSL routine of the v1 direct arm (heading=, with its pickaxe
+feasibility check); in PRIMS it shadowed that routine there (2026-10-16), so the lean parser looks these up first."""
+ALL_PRIMS: dict[str, PrimSpec] = {**PRIMS, **LEAN_PRIMS}
+
 PRIM_NAMES: tuple[str, ...] = tuple(PRIMS)
 SKILL_NAMES: tuple[str, ...] = tuple(n for n in OPS if n not in PRIMS)
 ACTION_NAMES: tuple[str, ...] = PRIM_NAMES + SKILL_NAMES

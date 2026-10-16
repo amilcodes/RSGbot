@@ -45,7 +45,7 @@ from rsg.llm.base import ContextBlock
 from .caller import CallResult, ModelCaller
 from .compile import FrameGeometry, PlannedCall, StepPlan, cell_key
 from .config import CommanderConfig, motor_safety
-from .direct_actions import DIRECT_SYSTEM, PRIMS, DirectAction, DirectAnswer, direct_wire_schema, parse_direct
+from .direct_actions import ALL_PRIMS, DIRECT_SYSTEM, PRIMS, DirectAction, DirectAnswer, direct_wire_schema, parse_direct
 from .direct_skill import SKILL as PRIMS_SKILL
 from .advisory import Advisory, danger_near
 from .dsl import OPS, Step
@@ -519,7 +519,7 @@ class DirectPlanner(CommanderPlanner):
         raise ValueError(f"unknown primitive {a.do}")
 
     def _prims_item(self, actions: list[DirectAction], dicts: list[dict[str, Any]], view: Any) -> Item:
-        ticks = min(2400, sum(PRIMS[a.do].max_ticks for a in actions) + 60)
+        ticks = min(2400, sum(ALL_PRIMS[a.do].max_ticks for a in actions) + 60)
         params = {"actions": dicts, "hazard_gate": self.dc.hazard_gate, "drop_limit": self.dc.drop_limit_blocks, "chunk_ticks": self.dc.chunk_ticks, "sneak_mode": self.sneak_mode}
         for a in actions:
             if a.do == "bridge":
@@ -747,7 +747,8 @@ class DirectPlanner(CommanderPlanner):
                 result = "UNVERIFIED"
         if interrupt and not ok:
             reason = f"interrupted ({interrupt})"
-        self._finish(result, reason, clip(outcome.detail or "", 200) + (f" verify: {verify}" if verify else ""), view)
+        keep = 700 if self.cur is not None and plan.step.op == "reread" else 200  # reread lists where each stack is
+        self._finish(result, reason, clip(outcome.detail or "", keep) + (f" verify: {verify}" if verify else ""), view)
 
     def _yield_why(self, outcome: Outcome, interrupt: str | None) -> str | None:
         """Advisory control: why the running item handed control back (not a failure), or None."""

@@ -308,6 +308,7 @@ class Reread(_Macro):
 
     async def run(self, ctx: SkillContext) -> Outcome:
         p = RereadParams(**ctx.call.params)
+        slots = ""
         if "inventory" in p.fields and "motor.read_full_inventory" in self.registry:
             try:
                 out = await delegate(ctx, self.registry, "motor.read_full_inventory", {})
@@ -320,9 +321,10 @@ class Reread(_Macro):
                     pass
             if out.status is OutcomeStatus.CANCELLED:
                 return out
+            slots = out.detail if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else ""
         await ctx.body.wait_ticks(2)
         ev = await _evidence(ctx, f"re-read {', '.join(p.fields)}")
-        return Outcome.succeeded(ctx.call, ev) if ev else Outcome.unverified(ctx.call, "no fresh reading")
+        return Outcome.succeeded(ctx.call, ev, detail=slots) if ev else Outcome.unverified(ctx.call, "no fresh reading" + (f"; {slots}" if slots else ""))
 
 
 class Wrapper(_Macro):
