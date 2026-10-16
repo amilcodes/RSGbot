@@ -86,7 +86,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "swap_hands"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "swap_hands"]
 
 
 class PrimAction(BaseModel):
@@ -107,11 +107,12 @@ class PrimAction(BaseModel):
     stack: bool = False
     item: str | None = None
     n: int | None = Field(None, ge=1, le=64)
+    dy: int | None = Field(None, ge=-64, le=64)  # stairs
     on: bool | None = None  # sneak
 
     def label(self) -> str:
         bits = [self.do]
-        for k in ("dyaw", "dpitch", "yaw", "pitch", "ticks", "slot", "action", "item", "n"):
+        for k in ("dyaw", "dpitch", "yaw", "pitch", "ticks", "slot", "action", "item", "n", "dy"):
             v = getattr(self, k)
             if v is not None:
                 bits.append(f"{k}={v:g}" if isinstance(v, float) else f"{k}={v}")
@@ -297,7 +298,7 @@ class DirectPrims:
             pinned = await hold_sneak(ctx, bool(p.sneak_mode))
             for a in p.actions:
                 try:
-                    if hp.get("sneak") and not pinned and a.do not in ("move", "sneak", "pillar", "bridge", "tunnel"):
+                    if hp.get("sneak") and not pinned and a.do not in ("move", "sneak", "pillar", "bridge", "tunnel", "stairs"):
                         # crouched through looks, uses and mining too, not only moves (live 2026-10-13: a look + place
                         # right after a crouched walk stood the player up and the leftover slide dropped it into lava)
                         await mc.set_keys(KeyState(sneak=True))
@@ -587,6 +588,36 @@ class DirectPrims:
             why += " (a hole deeper than one block, or no block to fill it: look down at it)"
         return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks{fill_note}, now{where}: {why}")
 
+    async def _stairs(self, ctx: SkillContext, mc: Any, dy: int, hp: dict[str, Any]) -> Outcome | None:
+        """``motor.staircase_up`` / ``motor.staircase_down`` to the feet level + dy toward the cardinal the player faces,
+        standing, with the best hotbar pickaxe. Live 2026-10-16 runs 6-8: walled into a netherrack mass, Fable climbed out
+        by hand (mine two blocks up, pillar) at ~2 blocks per decision, three times."""
+        if dy == 0:
+            return None
+        s = await mc.snap_motor()
+        if s.position is None or s.facing is None:
+            return Outcome.failed(ctx.call, "motor.f3_unreadable", "stairs: position or facing unknown")
+        travel = round(wrap_degrees(s.facing.yaw) / 90.0) * 90.0
+        heading = {0.0: "south", 90.0: "west", 180.0: "north", -180.0: "north", -90.0: "east"}[travel]
+        if hp.get("sneak"):
+            hp["sneak"] = False
+            await hold_sneak(ctx, False)
+        from .direct2_skill import best_tool
+
+        y0 = math.floor(s.position.y + 1e-6)
+        t0 = ctx.clock.igt_ticks()
+        tool = best_tool(getattr(s, "hotbar", None), "minecraft:netherrack")
+        skill = "motor.staircase_up" if dy > 0 else "motor.staircase_down"
+        out = await delegate(ctx, self.registry, skill, {"target_y": max(1, min(255, y0 + dy)), "heading": heading, **({"tool": tool} if tool else {})})
+        s = await mc.snap_motor()
+        where = f" at {s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}" if s.position is not None else ""
+        got = f"{math.floor(s.position.y + 1e-6) - y0:+d}" if s.position is not None else "?"
+        took = f"{(ctx.clock.igt_ticks() - t0) / 20:.0f} s"
+        if out.status is OutcomeStatus.SUCCEEDED:
+            hp["notes"].append(f"stairs: {got} blocks ({heading}), now{where}, standing ({took})")
+            return None
+        return Outcome.failed(ctx.call, out.reason, f"stairs {heading}: stopped at {got} of {dy:+d} blocks, now{where} ({took}): {out.detail or out.reason}")
+
     async def _one(self, ctx: SkillContext, mc: Any, a: PrimAction, p: PrimsParams, hp: dict[str, Any]) -> Outcome | None:
         body = ctx.body
         if a.do in ("look", "look_abs"):
@@ -615,6 +646,8 @@ class DirectPrims:
             return await self._bridge(ctx, mc, int(a.n or 1), hp)
         if a.do == "tunnel":
             return await self._tunnel(ctx, mc, int(a.n or 1), hp)
+        if a.do == "stairs":
+            return await self._stairs(ctx, mc, int(a.dy or 0), hp)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()

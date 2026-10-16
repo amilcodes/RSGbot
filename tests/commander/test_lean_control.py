@@ -488,3 +488,28 @@ async def test_tunnel_from_a_bridge_edge_does_not_walk_into_the_void_in_the_sim(
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "tunnel", "n": 6}], "hazard_gate": False}, tick_budget=2400)
     assert abs(w.player.y - 70.0) < 0.01, (w.player.y, w.player.z, out.detail)
     assert out.status is OutcomeStatus.FAILED and out.reason == "motor.no_support", (out.reason, out.detail)
+
+
+def test_stairs_parses_a_signed_dy():
+    ok = parse_direct2(_answer("stairs", "dy=-8"), actions=LEAN_ACTIONS)
+    assert not ok.errors and ok.actions[0].do == "stairs" and ok.actions[0].args.get("dy") == -8, (ok.errors, ok.actions)
+
+
+@pytest.mark.parametrize("dy", [5, -4])
+async def test_stairs_digs_up_out_of_a_mass_and_down_into_ground_in_the_sim(dy):
+    """Live 2026-10-16 runs 6-8: walled into netherrack, Fable climbed out by hand at ~2 blocks per decision."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=7)
+    fill(w, -6, 64, -6, 6, 66, 20, "minecraft:stone")  # close flat_world's air layer under the stone
+    if dy > 0:
+        fill(w, -6, 70, -1, 6, 80, 20, "minecraft:netherrack")  # a mass all around, the player in a 1x2 pocket
+        fill(w, 0, 70, 0, 0, 71, 0, "minecraft:air")
+    give(w, ("minecraft:dirt", 8), ("minecraft:iron_pickaxe", 1))
+    place_player(w, 0.5, 70.0, 0.5, yaw=2.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "stairs", "dy": dy}], "hazard_gate": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - (70.0 + dy)) < 0.01, (w.player.y, out.detail)
+    assert "stairs:" in (out.detail or ""), out.detail

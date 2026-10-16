@@ -498,6 +498,8 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "bridge", "n": int(g.get("n", 1))}
         if a.do == "tunnel":
             return {"do": "tunnel", "n": int(g.get("n", 8))}
+        if a.do == "stairs":
+            return {"do": "stairs", "dy": int(g["dy"])}
         if a.do == "swap_hands":
             return {"do": "swap_hands"}
         if a.do in ("attack", "use", "wait_ticks"):
@@ -522,8 +524,8 @@ class DirectPlanner(CommanderPlanner):
         for a in actions:
             if a.do == "bridge":
                 self.sneak_mode = True  # bridge crouches and leaves the crouch on
-            if a.do == "tunnel":
-                self.sneak_mode = False  # the tunnel is walked standing
+            if a.do in ("tunnel", "stairs"):
+                self.sneak_mode = False  # the cut is walked standing
             if a.do == "sneak":
                 self.sneak_mode = bool(a.args.get("on"))
         if self._being_hurt(view):
