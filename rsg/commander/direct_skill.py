@@ -192,6 +192,17 @@ def corridor_length(keys: tuple[str, ...], ticks: int) -> float:
     return speed * ticks / 20.0 + STOP_MARGIN_BLOCKS
 
 
+async def frozen_snap(mc: Any) -> Any:
+    """A read with the world frozen under the TRAINING tick freeze, resumed again at once (live 2026-10-16 run 7: a
+    100-tick sprint used 304 ticks of its budget, mostly standing still for the look-ahead reads). Only the read is
+    frozen: a nested skill run while the world stays frozen would find a pause it did not take."""
+    fr = getattr(mc, "frozen_reads", None)
+    if fr is None:
+        return await mc.snap_motor()
+    async with fr():
+        return await mc.snap_motor()
+
+
 async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: str, *, stop: bool = True) -> Outcome | None:
     """``direct.damaged`` (keys released) when health fell below the previous reading; else note the reading. With
     ``stop`` False the loss is only counted (``hp["lost"]``) and the call goes on."""
@@ -341,25 +352,29 @@ class DirectPrims:
         missing. Returns (reason or None, the pitch to restore, the verified distance along the path or None). Live 2026-10-16: Fable ran off the arrival ledge (28
         blocks) and sprinted 60 ticks off a cliff (36 blocks) in its first two runs, both on ground judged from
         thumbnails."""
-        s = await mc.snap_motor()
+        s = await frozen_snap(mc)
         if s.position is None or s.facing is None:
             return None, pitch0, None
         if pitch0 is None:
             pitch0 = float(s.facing.pitch)
+        yaw = float(s.facing.yaw)
         if abs(s.facing.pitch - PROBE_PITCH) > 2.0:
-            out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(s.facing.yaw), "pitch": PROBE_PITCH, "tol_deg": 1.5})
+            out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": yaw, "pitch": PROBE_PITCH, "tol_deg": 1.5})
             if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
                 return None, pitch0, None
-            s = await mc.snap_motor()
+            s = await frozen_snap(mc)
         feet = s.position.y if s.position is not None else None
         fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
         if fl is not None and "lava" in str(fl[1]):
             return f"LAVA AHEAD at {fl[0].x},{fl[0].y},{fl[0].z}", pitch0, None
         tb = s.targeted_block
         if tb is None:
-            return f"DROP AHEAD: no ground within reach along the path (looking {PROBE_PITCH:.0f} degrees down)", pitch0, None
+            edge = await self._edge(ctx, mc, yaw, feet)
+            return (f"DROP AHEAD: {edge}; beyond, looking {PROBE_PITCH:.0f} degrees down along the path meets no ground within 20 blocks, "
+                    "so the ground falls 4 or more blocks there. Bridge across (bridge n=8-16), go down by digging a staircase, or turn"), pitch0, None
         if feet is not None and tb.y < feet - 1 - PROBE_DROP:
-            return f"DROP AHEAD: the ground along the path is at Y {tb.y}, {feet - 1 - tb.y:.0f} blocks below your feet", pitch0, None
+            edge = await self._edge(ctx, mc, yaw, feet)
+            return f"DROP AHEAD: {edge}; beyond, the ground along the path is at Y {tb.y}, {feet - 1 - tb.y:.0f} blocks below your feet", pitch0, None
         dist = None
         if feet is not None and s.position is not None:
             # level ground meets the ray ~6 blocks out; a hit much farther AND lower means the ray passed over a gap
@@ -369,6 +384,22 @@ class DirectPrims:
                 return f"GAP AHEAD: no ground ~{level:.0f} blocks along the path (the ray met Y {tb.y} {dist:.0f} blocks away)", pitch0, None
             dist = min(dist, level)
         return None, pitch0, dist
+
+    async def _edge(self, ctx: SkillContext, mc: Any, yaw: float, feet: float | None) -> str:
+        """After a DROP stop: how far ground at the feet level runs along the path, from steeper looks (live 2026-10-16
+        run 7: told only "no ground within reach", Fable judged the ground flat from the frame and retried 4 times)."""
+        if feet is None:
+            return "the ground falls away ahead"
+        for pt in (30.0, 45.0, 65.0):  # level ground meets these rays ~2.8, ~1.6 and ~0.75 blocks out
+            out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": yaw, "pitch": pt, "tol_deg": 1.5})
+            if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                break
+            s = await frozen_snap(mc)
+            tb = s.targeted_block
+            if tb is not None and s.position is not None and tb.y >= feet - 2:
+                d = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
+                return f"ground at your level runs about {d:.0f} block{'s' if round(d) != 1 else ''} ahead, then falls away"
+        return "the ground falls away right in front of you"
 
     async def _pillar(self, ctx: SkillContext, mc: Any, n: int) -> Outcome | None:
         """Pillar n blocks: look straight down, then per block press jump and use together for PILLAR_PRESS_TICKS and
@@ -600,9 +631,7 @@ class DirectPrims:
                 while held < want:
                     seg = min(seg_cap, want - held)
                     if probe:
-                        async with (mc.frozen_reads() if hasattr(mc, "frozen_reads") else contextlib.nullcontext()):  # the look-ahead costs no game time (live 2026-10-16 run 7: a
-                            # 100-tick sprint used 304 ticks of its budget, mostly standing still for the reads)
-                            stop_why, pitch0, seen = await self._ground_ahead(ctx, mc, pitch0)
+                        stop_why, pitch0, seen = await self._ground_ahead(ctx, mc, pitch0)
                         if stop_why is not None:
                             hp["notes"].append(f"{stop_why}: stopped after {held} of {want} ticks; look at it before moving on")
                             break
