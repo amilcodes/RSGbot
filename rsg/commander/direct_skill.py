@@ -46,6 +46,7 @@ block's side face and checks the targeted block moved one block out, n times.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import math
 from typing import Any, Literal
@@ -145,6 +146,7 @@ PROBE_MIN_TICKS = 10
 PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
+DIG_WATCH_S = 0.25  # how often a running tunnel / stairs checks the live view for hits and lava
 TUNNEL_FILLS = 4  # floor holes one tunnel call fills before it gives up
 FILL_BLOCKS = frozenset({"minecraft:cobblestone", "minecraft:netherrack", "minecraft:blackstone", "minecraft:basalt", "minecraft:dirt", "minecraft:stone", "minecraft:cobbled_deepslate", "minecraft:end_stone"})
 MOVE_BLOCKED_BLOCKS = 0.15  # a probed stretch that covers less than this ran into something
@@ -353,7 +355,7 @@ class DirectPrims:
         notes: list[str] = []
         try:
             s0 = await mc.snap_motor()
-            hp: dict[str, Any] = {"ref": s0.health, "notes": notes, "start": s0.health, "sneak": p.sneak_mode}
+            hp: dict[str, Any] = {"ref": s0.health, "notes": notes, "start": s0.health, "sneak": p.sneak_mode, "damage_stop": p.damage_stop}
             pinned = await hold_sneak(ctx, bool(p.sneak_mode))
             for a in p.actions:
                 try:
@@ -624,7 +626,9 @@ class DirectPrims:
             # the plain 1x2 cut: every break that lets lava out is sealed again at once (motor break_target seal_lava),
             # and it breaks 2 blocks per block walked instead of the trench's ~5 (live 2026-10-16 run 11: the trench wore
             # out three pickaxes in ~90 blocks, and the model went on digging by hand)
-            out = await delegate(ctx, self.registry, "motor.tunnel_1x2", {"heading": heading, "n": left, **({"tool": tool} if tool else {})})
+            out = await self._guarded(ctx, mc, delegate(ctx, self.registry, "motor.tunnel_1x2", {"heading": heading, "n": left, **({"tool": tool} if tool else {})}), hp, "tunnel")
+            if out.reason == "direct.damaged":
+                return out
             s = await mc.snap_motor()
             if out.status is OutcomeStatus.SUCCEEDED or out.reason != "motor.no_support" or filled >= TUNNEL_FILLS or s.position is None:
                 break
@@ -655,6 +659,51 @@ class DirectPrims:
                     "iron one ~120; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle)")
         return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks{fill_note}, now{where}: {why}")
 
+    async def _guarded(self, ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], what: str) -> Outcome:
+        """Run a compound dig (a motor delegate) while watching the live view: a new hit, or lava / fire contact, cancels
+        it, lets go of every key and hands back; on lava or fire it backs out the way it came first (live 2026-10-16 run
+        13: a tunnel walked out of its cut into a lava flow and went on, 20 -> 3, dead). A dig started while already hurt
+        (damage_stop False) stops only on lava contact."""
+        task = asyncio.ensure_future(coro)
+        h0 = None
+        with contextlib.suppress(Exception):
+            hud0 = ctx.views.latest().hud
+            h0 = getattr(hud0.value_or_none(), "health", None) if hud0.known else None
+        stop_hits = bool(hp.get("damage_stop", True))
+        try:
+            while not task.done():
+                await asyncio.wait({task}, timeout=DIG_WATCH_S)
+                if task.done():
+                    break
+                hud = None
+                with contextlib.suppress(Exception):
+                    r = ctx.views.latest().hud
+                    hud = r.value_or_none() if r.known else None
+                if hud is None:
+                    continue
+                lava = bool(getattr(hud, "in_lava_overlay", False)) or (stop_hits and bool(getattr(hud, "on_fire", False)))
+                h = getattr(hud, "health", None)
+                hit = stop_hits and h0 is not None and h is not None and h < h0 - 0.25
+                if not (lava or hit):
+                    continue
+                task.cancel()
+                with contextlib.suppress(BaseException):
+                    await task
+                await mc.release()
+                if lava:
+                    with contextlib.suppress(Exception):
+                        await mc.set_keys(KeyState(back=True, jump=True))
+                        await mc.wait(LAVA_ESCAPE_TICKS)
+                        await mc.release()
+                what_hit = f"LAVA / FIRE contact: backed out {LAVA_ESCAPE_TICKS} ticks the way you came" if lava else "hit"
+                return Outcome.failed(ctx.call, "direct.damaged", f"{what} stopped: {what_hit} (health {h0 if h0 is not None else '?'} -> {h if h is not None else '?'})")
+        finally:
+            if not task.done():
+                task.cancel()
+                with contextlib.suppress(BaseException):
+                    await task
+        return task.result()
+
     async def _stairs(self, ctx: SkillContext, mc: Any, dy: int, hp: dict[str, Any]) -> Outcome | None:
         """``motor.staircase_up`` / ``motor.staircase_down`` to the feet level + dy toward the cardinal the player faces,
         standing, with the best hotbar pickaxe. Live 2026-10-16 runs 6-8: walled into a netherrack mass, Fable climbed out
@@ -675,7 +724,9 @@ class DirectPrims:
         t0 = ctx.clock.igt_ticks()
         tool = dig_pickaxe(getattr(s, "hotbar", None))
         skill = "motor.staircase_up" if dy > 0 else "motor.staircase_down"
-        out = await delegate(ctx, self.registry, skill, {"target_y": max(1, min(255, y0 + dy)), "heading": heading, **({"tool": tool} if tool else {})})
+        out = await self._guarded(ctx, mc, delegate(ctx, self.registry, skill, {"target_y": max(1, min(255, y0 + dy)), "heading": heading, **({"tool": tool} if tool else {})}), hp, "stairs")
+        if out.reason == "direct.damaged":
+            return out
         s = await mc.snap_motor()
         where = f" at {s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}" if s.position is not None else ""
         got = f"{math.floor(s.position.y + 1e-6) - y0:+d}" if s.position is not None else "?"

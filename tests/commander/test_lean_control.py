@@ -565,3 +565,44 @@ async def test_reread_lists_where_each_stack_is_in_the_sim():
     out = await h.run_skill(reg.get("commander.reread"), {"fields": ["inventory"]}, tick_budget=600)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert "gold_block 4" in out.detail and "slots (inventory screen ids" in out.detail, out.detail
+
+
+async def test_a_dig_stops_and_backs_out_on_lava_contact():
+    """Live 2026-10-16 run 13: a tunnel walked out of its cut into a lava flow and went on, 20 -> 3, dead."""
+    import asyncio
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import LAVA_ESCAPE_TICKS, DirectPrims
+
+    state = {"hud": SimpleNamespace(health=20.0, on_fire=False, in_lava_overlay=False)}
+    view = lambda: SimpleNamespace(hud=SimpleNamespace(known=True, value_or_none=lambda: state["hud"]))  # noqa: E731
+    ctx = SimpleNamespace(call=SimpleNamespace(skill="direct.prims", call_id="t", params={}), views=SimpleNamespace(latest=view))
+    calls: list = []
+
+    class MC:
+        async def release(self) -> None:
+            calls.append("release")
+
+        async def set_keys(self, k) -> None:
+            calls.append(("keys", k.back, k.jump))
+
+        async def wait(self, n: int) -> None:
+            calls.append(("wait", n))
+
+    cancelled = {"v": False}
+
+    async def dig():
+        try:
+            await asyncio.sleep(5)
+        except asyncio.CancelledError:
+            cancelled["v"] = True
+            raise
+
+    async def burn():
+        await asyncio.sleep(0.4)
+        state["hud"] = SimpleNamespace(health=14.0, on_fire=True, in_lava_overlay=True)
+
+    asyncio.ensure_future(burn())
+    out = await DirectPrims(None)._guarded(ctx, MC(), dig(), {"damage_stop": True}, "tunnel")
+    assert out.reason == "direct.damaged" and "LAVA" in out.detail, out
+    assert cancelled["v"] and ("keys", True, True) in calls and ("wait", LAVA_ESCAPE_TICKS) in calls
