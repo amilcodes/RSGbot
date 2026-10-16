@@ -117,6 +117,7 @@ class PixelBody(ComposedBody):
         anchors): a pause chord left the overlay closed mid-skill, the skill failed
         ``motor.f3_unreadable``, and every later F3+Esc pause went unconfirmed (the menu-free
         "Game paused" label over snow is not classified): the attempt froze for minutes."""
+        self._f3_heal_held: bool | None = None  # keep_f3_open saved while set_f3_heal(False) holds it off
         self.f3_heal_after_s = 0.25  # closed for at least this long (two or more captures) before a tap
         self.f3_heal_min_interval_s = 3.0  # at most one F3 tap per interval (a misread never toggles in a loop)
         self.f3_heals = 0
@@ -364,6 +365,18 @@ class PixelBody(ComposedBody):
         if self.keep_f3_open and await self._heal_f3(obs):
             return await self.capture()
         return obs
+
+    def set_f3_heal(self, on: bool) -> None:
+        """Hold the F3 auto-heal off (False) while a skill drives the debug screen itself, and give it back (True).
+        Live 2026-10-16: pie_scan's Shift+F3 closes an open debug screen for a moment before reopening it with the
+        chart, and the heal pressed F3 in between (debug back on, no chart): 0 of 2 scans read a chart."""
+        if not on:
+            if self._f3_heal_held is None:
+                self._f3_heal_held = self.keep_f3_open
+            self.keep_f3_open = False
+            self._f3_closed_since = None
+        elif self._f3_heal_held is not None:
+            self.keep_f3_open, self._f3_heal_held = self._f3_heal_held, None
 
     async def _heal_f3(self, obs: Observation) -> bool:
         """Tap F3 when the overlay has read "not visible" in game (no screen open, the world

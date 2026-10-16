@@ -609,7 +609,10 @@ class DirectPieScan:
                     return None
             return pie
 
+        heal = getattr(body, "set_f3_heal", None)  # the body's F3 auto-heal would reopen F3 without the chart
         try:
+            if heal is not None:
+                heal(False)
             s0 = await mc.snap_motor()
             slot0 = s0.selected_slot() if callable(getattr(s0, "selected_slot", None)) else None
             if s0.facing is not None:
@@ -673,6 +676,9 @@ class DirectPieScan:
                 await mc.release()
             except Exception:  # noqa: BLE001
                 pass
+            finally:
+                if heal is not None:
+                    heal(True)
         if not reached:
             return Outcome.failed(ctx.call, "direct.primitive_error", "pie_scan: " + "; ".join(notes or ["no reading"]))
 

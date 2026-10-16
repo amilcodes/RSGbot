@@ -205,6 +205,12 @@ class LeasedBody:
             return PrimitiveResult.success(detail={"skipped": "lease inactive"})
         return await self._lease._lock.raw_body.release_all()
 
+    def set_f3_heal(self, on: bool) -> None:
+        """``PixelBody.set_f3_heal`` (no-op on bodies without an F3 auto-heal)."""
+        fn = getattr(self._lease._lock.raw_body, "set_f3_heal", None)
+        if fn is not None:
+            fn(bool(on))
+
     async def hold_sneak(self, on: bool) -> PrimitiveResult:
         """Pin or release the crouch key (``ComposedBody.hold_sneak``); bodies without it fail, so the caller holds sneak
         per action. Live 2026-10-15: this facade lacked it, so the pinned crouch never engaged."""
