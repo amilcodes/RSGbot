@@ -144,6 +144,9 @@ PROBE_MIN_TICKS = 10
 PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
+TUNNEL_FILLS = 4  # floor holes one tunnel call fills before it gives up
+FILL_BLOCKS = frozenset({"minecraft:cobblestone", "minecraft:netherrack", "minecraft:blackstone", "minecraft:basalt", "minecraft:dirt", "minecraft:stone", "minecraft:cobbled_deepslate", "minecraft:end_stone"})
+MOVE_BLOCKED_BLOCKS = 0.15  # a probed stretch that covers less than this ran into something
 PILLAR_PRESS_TICKS = 7
 PILLAR_CYCLE_TICKS = 14
 """Pillar timing: jump + use down for ticks 0-6 (the held use fires at 0 and 4; at 4 the feet are ~1.17 up, clear of
@@ -492,14 +495,43 @@ class DirectPrims:
             hp["sneak"] = False
             await hold_sneak(ctx, False)  # the cut is walked standing
         p0 = s.position
-        out = await delegate(ctx, self.registry, "motor.tunnel", {"heading": heading, "n": int(n)})
+        r = math.radians(travel)
+        ux, uz = round(-math.sin(r)), round(math.cos(r))
+        along = lambda q: (q.x - p0.x) * ux + (q.z - p0.z) * uz  # noqa: E731
+        filled = 0
+        while True:
+            done = along(s.position) if s.position is not None else 0.0
+            left = n - int(round(done))
+            if left < 1:
+                out = None
+                break
+            out = await delegate(ctx, self.registry, "motor.tunnel", {"heading": heading, "n": left})
+            s = await mc.snap_motor()
+            if out.status is OutcomeStatus.SUCCEEDED or out.reason != "motor.no_support" or filled >= TUNNEL_FILLS or s.position is None:
+                break
+            # a hole in the floor ahead (live 2026-10-16 run 7: two cuts stopped on 1-deep holes and the model gave up
+            # on tunnelling): fill it from the block under it and cut on; a deeper hole fails the place and stops
+            fx, fy, fz = math.floor(s.position.x) + ux, math.floor(s.position.y + 1e-6) - 1, math.floor(s.position.z) + uz
+            item = next((str(getattr(getattr(r_, "stack", None), "item", "") or "") for r_ in (getattr(s, "hotbar", None) or ())
+                         if str(getattr(getattr(r_, "stack", None), "item", "") or "") in FILL_BLOCKS), None)
+            if item is None:
+                break
+            put = await delegate(ctx, self.registry, "motor.place_block", {"x": fx, "y": fy - 1, "z": fz, "face": "up", "item": item})
+            if put.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                break
+            filled += 1
+            s = await mc.snap_motor()
         s = await mc.snap_motor()
-        moved = f"{math.hypot(s.position.x - p0.x, s.position.z - p0.z):.0f}" if s.position is not None else "?"
+        moved = f"{along(s.position):.0f}" if s.position is not None else "?"
         where = f" at {s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}" if s.position is not None else ""
-        if out.status is OutcomeStatus.SUCCEEDED:
-            hp["notes"].append(f"tunnel: {n} blocks {heading}, now{where}, standing")
+        fill_note = f", {filled} floor hole{'s' if filled != 1 else ''} filled" if filled else ""
+        if out is None or out.status is OutcomeStatus.SUCCEEDED:
+            hp["notes"].append(f"tunnel: {n} blocks {heading}{fill_note}, now{where}, standing")
             return None
-        return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks, now{where}: {out.detail or out.reason}")
+        why = out.detail or out.reason
+        if out.reason == "motor.no_support":
+            why += " (a hole deeper than one block, or no block to fill it: look down at it)"
+        return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks{fill_note}, now{where}: {why}")
 
     async def _one(self, ctx: SkillContext, mc: Any, a: PrimAction, p: PrimsParams, hp: dict[str, Any]) -> Outcome | None:
         body = ctx.body
@@ -561,10 +593,16 @@ class DirectPrims:
                     seg_cap = min(seg_cap, PROBE_SEG_SPRINT if "sprint" in a.keys else PROBE_SEG_WALK)
                 pitch0 = None
                 speed = 0.36 if ("sprint" in a.keys and "jump" in a.keys) else 0.29 if "sprint" in a.keys else 0.23  # blocks / tick
+                last_pos = None
+                if probe:
+                    with contextlib.suppress(Exception):
+                        last_pos = (await mc.snap_motor()).position
                 while held < want:
                     seg = min(seg_cap, want - held)
                     if probe:
-                        stop_why, pitch0, seen = await self._ground_ahead(ctx, mc, pitch0)
+                        async with (mc.frozen_reads() if hasattr(mc, "frozen_reads") else contextlib.nullcontext()):  # the look-ahead costs no game time (live 2026-10-16 run 7: a
+                            # 100-tick sprint used 304 ticks of its budget, mostly standing still for the reads)
+                            stop_why, pitch0, seen = await self._ground_ahead(ctx, mc, pitch0)
                         if stop_why is not None:
                             hp["notes"].append(f"{stop_why}: stopped after {held} of {want} ticks; look at it before moving on")
                             break
@@ -584,6 +622,13 @@ class DirectPrims:
                     out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop and not getattr(mc, "no_safety", False))
                     if out is not None:
                         return out
+                    if probe and s.position is not None:
+                        if last_pos is not None and math.hypot(s.position.x - last_pos.x, s.position.z - last_pos.z) < MOVE_BLOCKED_BLOCKS and held < want:
+                            # live 2026-10-16 run 7: a sprint-jump into a wall went on in 3-tick stretches until the
+                            # call ran out of ticks, 0 blocks moved
+                            hp["notes"].append(f"BLOCKED: no progress after {held} of {want} ticks (a wall or a rise more than one block high ahead): go around, pillar or tunnel")
+                            break
+                        last_pos = s.position
                     if gated and held < want:
                         blk = hazard_block(s, mc, a.keys, min(want - held, p.chunk_ticks), p.drop_limit)
                         if blk is not None:

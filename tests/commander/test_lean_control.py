@@ -411,3 +411,36 @@ async def test_tunnel_digs_through_a_wall_standing_in_the_sim():
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert abs(w.player.y - 70.0) < 0.01 and 6.0 < w.player.z < 7.2, (w.player.y, w.player.z)
     assert "tunnel: 6 blocks south" in (out.detail or ""), out.detail
+
+
+async def test_tunnel_fills_a_one_deep_floor_hole_and_cuts_on_in_the_sim():
+    """Live 2026-10-16 run 7: two cuts stopped on 1-deep holes in the floor and the model gave up on tunnelling."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=7)
+    fill(w, -4, 70, 2, 4, 73, 14, "minecraft:netherrack")
+    fill(w, 0, 69, 5, 0, 69, 5, "minecraft:air")  # a 1-deep hole in the floor of the cut at z=5
+    give(w, ("minecraft:iron_pickaxe", 1), ("minecraft:cobblestone", 16))
+    place_player(w, 0.5, 70.0, 0.5, yaw=4.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "tunnel", "n": 8}], "hazard_gate": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - 70.0) < 0.01 and w.player.z > 8.0, (w.player.y, w.player.z)
+    assert w.block_name(w.player.dim, 0, 69, 5) != "minecraft:air"
+    assert "1 floor hole filled" in (out.detail or ""), out.detail
+
+
+async def test_a_sprint_into_a_wall_stops_as_blocked_in_the_sim():
+    """Live 2026-10-16 run 7: a sprint-jump into a wall went on in 3-tick stretches until the call ran out of ticks."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=7)
+    fill(w, -4, 70, 2, 4, 75, 6, "minecraft:netherrack")  # a 6-high wall 1.5 blocks ahead
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward", "sprint", "jump"], "ticks": 100}], "hazard_gate": False}, tick_budget=660)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert "BLOCKED" in (out.detail or ""), out.detail
+    assert (out.ticks_used or 0) < 200, out.ticks_used
