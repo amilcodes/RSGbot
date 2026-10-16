@@ -19,6 +19,14 @@ from pathlib import Path
 import nbtlib
 from nbtlib.tag import Byte, Int, Long, String
 
+VANILLA_RULES = {"doMobSpawning": "true", "doDaylightCycle": "true", "doWeatherCycle": "true", "doFireTick": "true", "mobGriefing": "true",
+                 "keepInventory": "false", "doImmediateRespawn": "false", "naturalRegeneration": "true", "doTileDrops": "true",
+                 "doMobLoot": "true", "doEntityDrops": "true", "doInsomnia": "true", "doPatrolSpawning": "true", "doTraderSpawning": "true",
+                 "randomTickSpeed": "3", "fallDamage": "true", "fireDamage": "true", "drowningDamage": "true", "disableRaids": "false",
+                 "doLimitedCrafting": "false", "spawnRadius": "10", "maxEntityCramming": "24", "forgiveDeadPlayers": "true",
+                 "universalAnger": "false"}
+"""1.16.1 defaults, written over whatever the template world carries."""
+
 DROP = ("Player", "DragonFight", "CustomBossEvents", "ScheduledEvents", "WanderingTraderSpawnDelay", "WanderingTraderSpawnChance")
 
 
@@ -48,6 +56,13 @@ def main() -> int:
             bs["seed"] = Long(seed)
     for k in DROP:
         d.pop(k, None)
+    # vanilla game rules (the user 2026-10-16: "we shouldn't be simulating a false world"): the practice template had
+    # doMobSpawning and doDaylightCycle off, and every clone inherited them
+    gr = d.get("GameRules")
+    if gr is not None:
+        for k, v in VANILLA_RULES.items():
+            if k in gr:
+                gr[k] = String(v)
     d["initialized"] = Byte(0)
     d["LevelName"] = String(a.name)
     d["Time"] = Long(0)
