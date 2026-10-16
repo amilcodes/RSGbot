@@ -421,10 +421,11 @@ async def test_tunnel_fills_a_one_deep_floor_hole_and_cuts_on_in_the_sim():
     w = flat_world(seed=7)
     fill(w, -4, 70, 2, 4, 73, 14, "minecraft:netherrack")
     fill(w, 0, 69, 5, 0, 69, 5, "minecraft:air")  # a 1-deep hole in the floor of the cut at z=5
-    give(w, ("minecraft:iron_pickaxe", 1), ("minecraft:cobblestone", 16))
+    give(w, ("minecraft:dirt", 16), ("minecraft:iron_pickaxe", 1), ("minecraft:cobblestone", 16))  # dirt held: the cut must still use the pickaxe
     place_player(w, 0.5, 70.0, 0.5, yaw=4.0, pitch=0.0)
     h, reg = await _sim_direct(w)
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "tunnel", "n": 8}], "hazard_gate": False}, tick_budget=2400)
+    assert (out.ticks_used or 0) < 700, out.ticks_used
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert abs(w.player.y - 70.0) < 0.01 and w.player.z > 8.0, (w.player.y, w.player.z)
     assert w.block_name(w.player.dim, 0, 69, 5) != "minecraft:air"

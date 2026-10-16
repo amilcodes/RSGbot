@@ -543,6 +543,7 @@ class DirectPrims:
             hp["sneak"] = False
             await hold_sneak(ctx, False)  # the cut is walked standing
         p0 = s.position
+        t0 = ctx.clock.igt_ticks()
         r = math.radians(travel)
         ux, uz = round(-math.sin(r)), round(math.cos(r))
         along = lambda q: (q.x - p0.x) * ux + (q.z - p0.z) * uz  # noqa: E731
@@ -553,7 +554,12 @@ class DirectPrims:
             if left < 1:
                 out = None
                 break
-            out = await delegate(ctx, self.registry, "motor.tunnel", {"heading": heading, "n": left})
+            from .direct2_skill import best_tool
+
+            # the best pickaxe, always (live 2026-10-16 run 8: after a hole fill selected dirt, the cut went on with dirt
+            # in hand: 120 s IGT for 3.8 blocks, and the model gave the action up)
+            tool = best_tool(getattr(s, "hotbar", None), "minecraft:netherrack")
+            out = await delegate(ctx, self.registry, "motor.tunnel", {"heading": heading, "n": left, **({"tool": tool} if tool else {})})
             s = await mc.snap_motor()
             if out.status is OutcomeStatus.SUCCEEDED or out.reason != "motor.no_support" or filled >= TUNNEL_FILLS or s.position is None:
                 break
@@ -574,7 +580,7 @@ class DirectPrims:
         where = f" at {s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}" if s.position is not None else ""
         fill_note = f", {filled} floor hole{'s' if filled != 1 else ''} filled" if filled else ""
         if out is None or out.status is OutcomeStatus.SUCCEEDED:
-            hp["notes"].append(f"tunnel: {n} blocks {heading}{fill_note}, now{where}, standing")
+            hp["notes"].append(f"tunnel: {n} blocks {heading}{fill_note}, now{where}, standing ({int(ctx.clock.igt_ticks() - t0) / 20:.0f} s)")
             return None
         why = out.detail or out.reason
         if out.reason == "motor.no_support":

@@ -2388,3 +2388,39 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   29/29 to the Nether (IGT mostly lower).
 - **Tests:** tests/skills_overworld/test_portal_live_v1_080804.py (the dump as data/s2_portal_v1_080804_blocks.json;
   both prepare_pool tests fail on 4546087 with the live error).
+
+## 2026-10-16 04:00 [fable-nether] Lean arm in the Nether: probed standing travel, lava back-out, a tunnel action
+- **Evidence:** NETHER_to_pearls with direct2@pure-fable, runs 1-6 (live/notes.md, "Iterations"). Runs 1-4 died
+  from falls: an uncrouched step off the arrival ledge, a sprint off a cliff, a jump off a shelf, and a sprint-jump
+  over a rise. Run 5 (569 s IGT) kept the Nether crouch on for the whole run and moved ~1 block per move (30 moves;
+  it never left a 30-block patch). It died standing in a lavafall's spreading flow: the move yielded on damage,
+  and the next decision came 10-40 s later. Run 6 was walled in by netherrack and dug a 1x2 by hand at ~2 blocks
+  per decision (~30 s wall each).
+- **Decision:**
+  - Standing forward moves look at the ground ahead every stretch (pitch 15) and stop before a drop of more than
+    3, a gap or lava, with each stretch capped at the verified distance. The contract and route guide now say to
+    travel standing in 100-200-tick sprints and to crouch only at edges, when bridging and when placing.
+  - On damage with the lava or fire overlay up, the call backs out (back + jump, 12 ticks) once and says so. This
+    applies in the pure arm too: it is a reflex, not a planner.
+  - `tunnel n=` joins the lean menu as a checked compound action, like bridge and pillar. It delegates to the
+    existing `motor.tunnel` trench cut (the left floor one lower, a lava check after every break). The lean menu
+    test now excludes only routines that plan for the model.
+- **Results:** sim tests: the drop probe, the lava back-out, and tunnel 16 blocks in 825 ticks in one action.
+  Live: pending, from Fable run 7.
+
+## 2026-10-16 05:15 [fable-nether] Run 7 lineage: the look-ahead and the tunnel as used live
+- **Evidence:** run 7, continued in place on new code as 7b and 7c (NETHER_continue, the user's 10-13 rule:
+  a stuck run is fixed generally and continued in the same world). The first live tunnel cut 11 blocks in one call
+  (49 s IGT); two cuts stopped on 1-deep floor holes. A 100-tick sprint used 304 ticks of budget on look-ahead reads.
+  A sprint into a wall looped in 3-tick stretches. "no ground within reach" was not trusted (4 retries). A 3-block
+  step down stopped every forward move as GAP, so Fable used unchecked back moves and fell to 7 health. In 7c the
+  near-ground profile walked step-downs and bridges crossed a void. Then tunnel, started at a bridge end with the
+  crouch off, centred the player in its floorless cell: a 45-block fall.
+- **Decision:**
+  - The look-ahead freezes only its reads. A stretch that makes no progress stops as BLOCKED.
+  - When the far 15-degree look fails, looks at 70/50/35/25 degrees build the near ground profile: ground no more
+    than 3 blocks down is walked (only just past a step), and a real drop stops the move with how far the ground runs.
+  - tunnel fills 1-deep floor holes from the hotbar (up to 4) and checks the floor under its own cell before
+    centring.
+  - Bridge budget 1600 ticks, move budget 600. The contract says back and side moves are unchecked.
+- **Results:** sim tests for each, plus motor, lean and Nether suites 513 passed. Live: run 8 (fresh, PieTest-4 v1).
