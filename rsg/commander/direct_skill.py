@@ -776,7 +776,10 @@ class DirectPrims:
                     if stop is not None:
                         return stop
                     s = await mc.snap_motor()
-                    out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop and not getattr(mc, "no_safety", False))
+                    # a new hit ends a move and hands back, also with no safety: walking on while hit leaves the model no turn (live
+                    # 2026-10-16 run 10c: angry piglins took 20 -> 4 during one 30-tick move; the world freezes while the model
+                    # thinks). A move decided while already hurt (damage_stop False: an escape from fire) still runs on.
+                    out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop)
                     if out is not None:
                         return out
                     if probe and s.position is not None:

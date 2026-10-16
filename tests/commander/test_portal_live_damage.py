@@ -157,3 +157,16 @@ def test_a_portal_step_at_its_pool_is_not_on_the_short_leash_for_the_pools_lava(
     assert danger_near(bus, 10.0) and not danger_near(bus, 10.0, expected=POOL_LAVA_MARKERS)
     bus.post(Advisory("alarm", "alarm.health_drop", "high", "health 20 -> 16 within 1 s", igt_s=100.0, last_s=100.0))
     assert danger_near(bus, 10.0, expected=POOL_LAVA_MARKERS)
+
+
+async def test_a_new_hit_stops_a_move_also_with_no_safety() -> None:
+    """Live 2026-10-16 run 10c: with motor safety 'none' a 30-tick move walked on while angry piglins took 20 -> 4."""
+    from rsg.commander.direct_skill import DirectPrims, PrimAction, PrimsParams
+
+    clock = SimpleNamespace(t=0)
+    mc = _Mc(clock, [20.0, 16.0])
+    mc.no_safety = True
+    a = PrimAction(do="move", keys=("forward",), ticks=60)
+    p = PrimsParams(actions=[a], hazard_gate=False, chunk_ticks=5)
+    out = await DirectPrims(None)._one(_ctx(clock), mc, a, p, {"ref": 20.0})  # type: ignore[arg-type]
+    assert out is not None and out.reason == "direct.damaged" and mc.released == 1
