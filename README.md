@@ -1,14 +1,15 @@
 # RSGbot
 
 An LLM agent that plays **Minecraft Java 1.16.1 Random Seed Glitchless** from rendered pixels with keyboard and mouse.
-Claude Opus 5.5 decides every step; GPT-6-Sol (through Codex), Fable, Sonnet, and learned controllers (VPT, STEVE-1,
-ROCKET-3) were tried as alternatives.
+Claude Opus 5.5 decided most runs through 10-15; Claude Fable 5.1 pilots the Nether runs since 10-16. GPT-6-Sol and
+GPT-6-Astra (through Codex), Sonnet, and learned controllers (VPT, STEVE-1, ROCKET-3) were tried as alternatives.
 
 - **Results and everything tried:** [docs/RESULTS_LOG.md](docs/RESULTS_LOG.md): tables, GIFs, model comparisons, deaths and fixes, every attempt.
 - **Run recordings:** the [`recordings` branch](../../tree/recordings): every recorded attempt video and the timelapses,
   kept off `main` so the code stays light (`git clone --single-branch` skips them).
 - **Best so far:** wood → stone tools 3/3; a random spawn with the pre-portal kit lit its own Nether portal twice
-  (once by hand with basic actions only); no Nether arrival survived yet.
+  (once by hand with basic actions only). From a Nether start it survived up to 27 min and once reached a bastion
+  234 blocks away (it died entering it); bartering works in practice (10 pearls). No blaze rods or 13 pearls yet.
 
 **Full system, as it runs today.** Thick arrows are the decision loop; dashed ones are side channels.
 
