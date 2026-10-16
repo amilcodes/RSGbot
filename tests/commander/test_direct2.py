@@ -221,7 +221,7 @@ async def _harness(world: Any) -> tuple[Any, Any]:
     h.facts = load_fact_base()
     reg = SkillRegistry()
     register_motor_skills(reg)
-    assert install_direct2_skills(reg) == ["direct.block", "direct.scan"] and install_direct2_skills(reg) == []
+    assert install_direct2_skills(reg) == ["direct.block", "direct.scan", "direct.pie_scan"] and install_direct2_skills(reg) == []
     return h, reg
 
 

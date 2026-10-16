@@ -171,8 +171,10 @@ each lava trip is a few steps, cast with water first, and never stand next to la
 
 == 11. THE NETHER ==
 Moving in the Nether (most Nether deaths are falls and lava, not mobs):
-- Never hold forward blind. Before each move, look at the ground ahead (pitch 30-50 down) and check the next 4-8 blocks:
-  edges, lava, soul sand, gaps. Walk in bursts of 1-2 s (move ticks 20-40), then look again.
+- Travel standing, not crouched (crouched is 1.3 blocks/s, sprinting 5.6). A standing forward move checks the ground
+  ahead about once a second and stops itself before a drop of more than 3, a gap or lava (DROP / GAP / LAVA AHEAD in the
+  result): on open ground sprint (keys=forward,sprint, or forward,sprint,jump over bumps) 100-200 ticks per move.
+  After a stop, look at what stopped you and go around, bridge or dig, rather than stepping forward one block at a time.
 - Basalt deltas and soul sand valleys are full of cliffs and holes; crimson/warped forests and nether wastes are easier.
   Edges with a drop of more than 3 blocks: sneak along them (sneak on=true: a crouched player never walks off), or place a block first.
 - To cross a gap, lava or a drop at your own height: face where you want to go, select a stack of blocks
@@ -182,7 +184,7 @@ Moving in the Nether (most Nether deaths are falls and lava, not mobs):
   (Y 31-32) from Y 35 or higher is flat and safe. Keep 16+ blocks; netherrack and basalt break in one pickaxe hit.
   If a STEP shows "crouch check: ... walking speed", stop moving and look before the next step.
   To go down, dig a staircase; to go up, pillar n=3 (it climbs n blocks and checks).
-- Moving: moves last exactly the ticks asked for. On ground you have seen, walk the whole stretch in one move.
+- Moves last exactly the ticks asked for (or until the ground check stops them). Walk the whole stretch in one move.
   Scan, pick a direction (open terrain, another biome, a structure) and commit to it for 30-60 blocks before
   re-planning; many one-block steps cost far more time than they save.
 - Basalt deltas (grey spikes, magma, small lava pools) are slow ground with no endermen, piglins or bastions. Do not
