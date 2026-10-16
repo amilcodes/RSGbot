@@ -605,7 +605,8 @@ class DirectPieScan:
                         await body.press_chord(PIE_DIGITS[0])
                         pie = await changed(wrong)
                 if not ok:
-                    notes.append(f"could not step into '{name}'")
+                    seen = "none" if pie is None else ".".join(pie.path) + ": " + ", ".join(f"[{e.index}] {e.name}" for e in pie.entries[:8])
+                    notes.append(f"could not step into '{name}' (chart: {seen}; {last_read[0] if last_read else ''})"[:300])
                     return None
             return pie
 
