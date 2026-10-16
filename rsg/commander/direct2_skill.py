@@ -490,8 +490,9 @@ class PieScanParams(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     reads: int = Field(2, ge=1, le=4)
-    directions: int = Field(8, ge=0, le=12)
-    """Directions for the bearing sweep (0: presence only)."""
+    directions: int = Field(0, ge=0, le=12)
+    """Directions for the bearing sweep (0: presence only, the default: live 2026-10-16 the sweep's step back to root
+    failed 2 of 3 times and its peak followed striders over a lava sea, while scan's per-view E counts are free)."""
     settle_ticks: int = Field(24, ge=8, le=60)
 
 
@@ -667,9 +668,12 @@ class DirectPieScan:
             notes.append(f"{r.reason}: {r.detail}"[:160])
         finally:
             try:
-                await body.press_chord(Chord.F3)  # debug off (chart off) ...
-                await mc.wait(2)
-                await body.press_chord(Chord.F3)  # ... and on again without the chart
+                for _ in range(3):  # F3 twice leaves debug on without the chart; check it is gone (live 2026-10-16: left on)
+                    await body.press_chord(Chord.F3)  # debug off (chart off) ...
+                    await mc.wait(2)
+                    await body.press_chord(Chord.F3)  # ... and on again without the chart
+                    if await changed(None, reads=2) is None:
+                        break
                 if slot0 is not None:
                     await body.select_slot(int(slot0))  # the digit keys also picked hotbar slots
                 if bearings and y0 is not None:

@@ -773,7 +773,7 @@ class Direct2Planner(DirectPlanner):
         if a.do == "scan":
             skill, params = SCAN_SKILL, {"views": int(g.get("views", 4)), "pitch": float(g.get("pitch", 0.0))}
         elif a.do == "pie_scan":
-            skill, params = PIE_SKILL, {"directions": int(g.get("directions", 8))}
+            skill, params = PIE_SKILL, {"directions": int(g.get("directions", 0))}
         else:
             yaw, pitch = (None, None) if g["target"] == CROSSHAIR else resolve_target(g["target"], geom)
             skill = BLOCK_SKILL

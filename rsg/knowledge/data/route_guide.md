@@ -200,11 +200,10 @@ Arrival:
   survives the blast: hide behind it. You can hit a fireball back. Break line of sight and keep moving.
 Finding structures:
 - Finding structures: the Nether is cut into 432 x 432-block regions (27 chunks) with one bastion (60%) or fortress
-  (40%) each; bastions never generate in basalt deltas. pie_scan lists what is loaded within ~110 blocks (a spawner:
-  a fortress or a treasure bastion; chests: a bastion, fortress or ruined portal) and its bearing sweep reports a PEAK
-  bearing where a crowd of mobs is drawn (a bastion's piglins, a fortress's blazes): turn to that yaw and travel that
-  way in long moves, then pie_scan again when you have covered ~60 blocks. Use it on arrival and after every ~100
-  blocks of travel. In scan views, E: rendered/loaded counts entities: 30-50 loaded means a bastion is in range.
+  (40%) each; bastions never generate in basalt deltas. pie_scan lists what is loaded within ~175 blocks (a spawner:
+  a fortress or a treasure bastion; chests: a bastion, fortress or ruined portal). Use it on arrival and after every
+  ~150 blocks of travel. For the direction use scan: each view's E: rendered/loaded count rises toward a crowd of mobs
+  (a bastion's piglins and hoglins; but striders over lava and ghasts count too, so look at the thumbnail as well).
 - Bastions: big dark blackstone buildings; fortresses: dark red nether-brick bridges and towers (often running north-
   south or east-west). Get height or look along open areas; travel in straight lines, not circles.
 Gold and pearls (bastion):
