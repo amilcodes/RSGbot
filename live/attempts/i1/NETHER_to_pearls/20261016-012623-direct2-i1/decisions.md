@@ -1,0 +1,78 @@
+# NETHER_to_pearls attempt 20261016-012623-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: From a fresh Nether arrival with the pre-portal kit and gold boots: 13 ender pearls or 7 blaze rods; IGT budget 2400s; variant 1
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   20.9s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   20.9s` **MILESTONE** ow.bucket (overworld_kit)
+- `   20.9s` **MILESTONE** ow.flint_and_steel (overworld_kit)
+- `   20.9s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   20.9s` **MILESTONE** ow.shield (overworld_kit)
+- `   20.9s` **MILESTONE** ow.bed (overworld_kit)
+- `   20.9s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   20.9s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   20.9s` **MILESTONE** portal.entered_nether (portal)
+- `   22.3s` SESSION chapter 1 opened in 0.8s
+- `   30.6s` COMMANDER.DIRECT2 [start] claude-fable-5-1 8.1s in 20.8k out 601, 1 img -> ok: Exit portal safely, scan 8 ways, pie_scan for bastion/fortress bearing, then travel in long moves. | sneak on=true ; move keys=forward ticks=15 ; scan views=8 pitch=10
+- `   30.6s` DECIDE #1 claude-fable-5-1 8.1s ~$0.104 ch1.1 saw "Standing inside the portal block (purple overlay), facing south at -22 73 -29. Full health and food, gold boots on. Nothing visible through the portal haze." why "Must step out of the portal before I can see anything. Crouched, one short step south (a crouched player cannot walk off an edge), then an 8-way scan to read..." -> sneak on=True; move keys=forward ticks=15 | scan views=8 pitch=10
+- `   30.6s` STEP #1 prims: sneak on=True; move keys=forward ticks=15
+- `   30.6s` DIRECTIVE d-3dea60bd642a from commander:direct2: accepted (ok)
+- `   30.8s` PICK [commander] direct.prims (ok, 41 ms)
+- `   30.8s` RUN direct.prims {"actions":[{"do":"sneak","on":true},{"do":"move","keys":["forward"],"ticks":15}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- `   33.5s` END direct.prims: succeeded core.ok (54 ticks)
+- `   33.5s` ACT #1 sneak on=True; move keys=forward ticks=15 -> OK | moved 1.0b (dy +0.0) to -22.0 73.0 -27.5; target nether_portal -> none; 2.6s IGT
+- `   33.5s` STEP #1 v2: scan views=8 pitch=10
+- `   33.5s` DIRECTIVE d-7aefdf5c8e87 from commander:direct2: accepted (ok)
+- `   33.5s` PICK [commander] direct.scan (ok, 1 ms)
+- `   33.5s` RUN direct.scan {"views":8,"pitch":10.0} (by arbiter)
+- `   36.4s` END direct.scan: succeeded core.ok (31 ticks)
+- `   36.4s` ACT #1 scan views=8 pitch=10 -> OK | did not move; 1.8s IGT
+- `   45.2s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-fable-5-1 8.7s in 27.8k out 624, 3 img -> ok: pie_scan; head toward the reported structure in long moves, checking ground ahead; bastion first for | pie_scan directions=8
+- `   45.2s` DECIDE #2 claude-fable-5-1 8.7s ~$0.178 ch1.2 saw "Out of the portal on netherrack at -22 73 -27. Nether wastes cave; lava falling to the SE (g2), dark area south with a possible fortress shape (mark A, beari..." why "Before committing to a direction, a pie_scan tells whether a fortress spawner or bastion chests are loaded and which bearing draws mobs. The detector's fortr..." -> pie_scan directions=8
+- `   45.3s` STEP #2 v2: pie_scan directions=8
+- `   45.3s` DIRECTIVE d-c9d80e86a427 from commander:direct2: accepted (ok)
+- `   45.3s` PICK [commander] direct.pie_scan (ok, 1 ms)
+- `   45.3s` RUN direct.pie_scan {"directions":8} (by arbiter)
+- `   46.0s` STUCK [L1 STEP_STALLED] direct actions=pie_scan directions=8: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   46.0s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=pie_scan directions=8: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   53.2s` STUCK [L1 STEP_STALLED] direct actions=pie_scan directions=8: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   57.7s` STUCK [L1 STEP_STALLED] direct actions=pie_scan directions=8: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT
+- `   65.2s` STUCK [L4 ANCHOR_STALL] 20s IGT within 1 b of -22,73,-27 with no gain and no block broken
+- `   65.2s` ADVISE [warn] stuck:L4: ANCHOR_STALL: 20s IGT within 1 b of -22,73,-27 with no gain and no block broken
+- `   71.6s` END direct.pie_scan: succeeded core.ok (527 ticks)
+- `   71.6s` ACT #2 pie_scan directions=8 -> OK | did not move; 26.4s IGT
+- `   84.2s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-fable-5-1 12.5s in 31.7k out 852, 1 img -> ok: Travel south in 2-3 s bursts checking ground; find the fortress or a bastion; pie_scan again after ~ | look dpitch=35 ; sneak on=false ; move keys=forward ticks=30 ; look dpitch=-20
+- `   84.2s` DECIDE #3 claude-fable-5-1 12.5s ~$0.127 ch1.3 saw "pie_scan gave no structure report (renderer error), 26s lost. Still at the portal facing south; flat netherrack ahead for a few blocks, then the cave opens s..." why "Dismiss the stall warnings (they just reflect the scan). Don't repeat pie_scan here. Head south toward the open cave / suspected fortress: first check the gr..." -> look dpitch=35 dyaw=0; sneak on=False; move keys=forward ticks=30 | look dpitch=-20 dyaw=0
+- `   84.2s` STEP #3 prims: look dpitch=35 dyaw=0; sneak on=False; move keys=forward ticks=30
+- `   84.2s` DIRECTIVE d-20d0a60942f3 from commander:direct2: accepted (ok)
+- `   84.4s` PICK [commander] direct.prims (ok, 4 ms)
+- `   84.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":35.0},{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":... (by arbiter)
+- `   88.5s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `   88.5s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 0.0 blocks (margin 2)
+- `   90.5s` END direct.prims: succeeded core.ok (77 ticks)
+- `   90.5s` ACT #3 look dpitch=35 dyaw=0; sneak on=False; move keys=forward ticks=30 -> OK | moved 5.8b (dy -5.0) to -22.0 68.0 -21.6; facing 0/0 -> 0/35; target none -> netherrack; 3.6s IGT
+- `   90.5s` STEP #3 prims: look dpitch=-20 dyaw=0
+- `   90.5s` DIRECTIVE d-4d6d275d1566 from commander:direct2: accepted (ok)
+- `   90.5s` ADVISE [high] alarm: alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.0 blocks (margin 2)
+- `   90.5s` PICK [commander] direct.prims (ok, 40 ms)
+- `   90.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":f... (by arbiter)
+- `   90.9s` ALARM alarm.falling -> pause: falling 7.0 blocks
+- `   90.9s` ADVISE [high] alarm: alarm.falling: falling 7.0 blocks
+- `   93.0s` END direct.prims: succeeded core.ok (15 ticks)
+- `   93.0s` ACT #3 look dpitch=-20 dyaw=0 -> OK | moved 0.0b (dy -2.0) to -22.0 66.0 -21.6; facing 0/35 -> 0/15; 0.7s IGT
+- `  103.6s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-fable-5-1 10.6s in 36.5k out 735, 2 img -> ok: Back away from the lava, assess health, find a route out (pillar back up if needed), then travel mor | sneak on=true ; move keys=back ticks=20 ; scan views=8 pitch=20
+- `  103.6s` DECIDE #4 claude-fable-5-1 10.6s ~$0.140 ch1.4 saw "Fell 7 blocks off the ledge into a narrow slot at -22 66 -22; a lava stream flows down right ahead (e4/f3), lava reported 0-1 blocks away at bearings 7-28. H..." why "Act on the lava alarm: do not go forward. Crouch and back off north, away from the lava, then look around with a scan to find a way out of this slot. Next fr..." -> sneak on=True; move keys=back ticks=20 | scan views=8 pitch=20
+- `  103.7s` STEP #4 prims: sneak on=True; move keys=back ticks=20
+- `  103.7s` DIRECTIVE d-b72ac0bb1fe5 from commander:direct2: accepted (ok)
+- `  103.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  103.7s` RUN direct.prims {"actions":[{"do":"sneak","on":true},{"do":"move","keys":["back"],"ticks":20}],"hazard_gate":true,"drop_limit":3,"chu... (by arbiter)
+- `  106.4s` END direct.prims: succeeded core.ok (54 ticks)
+- `  106.4s` ACT #4 sneak on=True; move keys=back ticks=20 -> OK | did not move; 2.5s IGT
+- `  106.4s` STEP #4 v2: scan views=8 pitch=20
+- `  106.4s` DIRECTIVE d-6629f5cbc3bf from commander:direct2: accepted (ok)
+- `  106.5s` PICK [commander] direct.scan (ok, 4 ms)
+- `  106.5s` RUN direct.scan {"views":8,"pitch":20.0} (by arbiter)
+- `  110.4s` END direct.scan: succeeded core.ok (48 ticks)
+- `  110.4s` ACT #4 scan views=8 pitch=20 -> OK | did not move; 2.5s IGT

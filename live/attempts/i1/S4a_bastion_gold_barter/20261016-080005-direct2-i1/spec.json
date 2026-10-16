@@ -1,0 +1,77 @@
+{
+ "id": "S4a_bastion_gold_barter",
+ "title": "S4a: barter 16 gold blocks with piglins for ender pearls",
+ "setup": {
+  "scenario": "pearls.barter_booth",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 8.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "pearls",
+ "declared_kit": "scenario",
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.booth_built",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_14",
+    "priority": 7
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Segment goal: build a barter booth next to the piglins, throw gold, collect at least 12 ender pearls (14 for the phase gate)."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 900.0,
+ "wall_budget_s": 10920.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Kit pearls_barter (gold boots on, 16 gold blocks). 3 adult piglins. Gate 12 pearls (the phase's 14 is reported from the final inventory)."
+}

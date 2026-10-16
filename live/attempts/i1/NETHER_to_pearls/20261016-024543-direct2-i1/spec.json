@@ -1,0 +1,120 @@
+{
+ "id": "NETHER_to_pearls",
+ "title": "From a fresh Nether arrival with the pre-portal kit and gold boots: 13 ender pearls or 7 blaze rods",
+ "setup": {
+  "scenario": "nether.structure_search",
+  "variant": 1,
+  "kit": "portal_cast",
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [
+   "/replaceitem entity @p container.9 minecraft:stick 8",
+   "/replaceitem entity @p container.10 minecraft:oak_planks 8",
+   "/replaceitem entity @p container.11 minecraft:crafting_table 1",
+   "/replaceitem entity @p container.12 minecraft:stone_pickaxe 1",
+   "/replaceitem entity @p armor.feet minecraft:golden_boots"
+  ],
+  "settle_s": 8.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "nether_search",
+ "declared_kit": "scenario",
+ "declared_extra": {
+  "main.9": [
+   "minecraft:stick",
+   8
+  ],
+  "main.10": [
+   "minecraft:oak_planks",
+   8
+  ],
+  "main.11": [
+   "minecraft:crafting_table",
+   1
+  ],
+  "main.12": [
+   "minecraft:stone_pickaxe",
+   1
+  ],
+  "armor.feet": [
+   "minecraft:golden_boots",
+   1
+  ]
+ },
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 7
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "You have just come through a portal into the Nether with the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, cobblestone and dirt, food, bed, a shield in the offhand) and gold boots on. Get EITHER 13 ender pearls (endermen in a warped forest drop them; bartering gold with piglins at a bastion also works) OR 7 blaze rods (blazes at a nether fortress). Craft a stone sword first (cobblestone, sticks, the crafting table). Note the portal's coordinates. pie_scan shows whether a fortress spawner or bastion chests are loaded within ~110 blocks and which way the mobs are."
+ },
+ "exit_gate": {
+  "all_of": [],
+  "any_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 13,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Fresh Nether arrival (variant 7), kit portal_cast + the KIT extras + worn golden boots. Scenario anchors 'bastion' / 'fortress' are scoring only."
+}

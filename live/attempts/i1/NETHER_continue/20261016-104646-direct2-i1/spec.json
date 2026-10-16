@@ -1,0 +1,93 @@
+{
+ "id": "NETHER_continue",
+ "title": "CONTINUE in the Nether: carry on where the last attempt stopped, for 13 ender pearls or 7 blaze rods",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "nether_search",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 7
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the Nether where it stopped (read your inventory and position first). Get EITHER 13 ender pearls (endermen in a warped forest drop them; bartering gold with piglins at a bastion also works) OR 7 blaze rods (blazes at a nether fortress). Craft a stone sword if you have none. pie_scan shows whether a fortress spawner or bastion chests are loaded nearby and which way the mobs are. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#15 saw: The sprint east did not move me: a 1-block step (the gold ore ledge) blocks plain walking. Fire patch 8 b east; piglins visible on a ridge SE/SW; cavern cont... | why: Add jump to climb the step and aim a bit south of the fire (bearing -80). Next frame should show me ~10-15 blocks east with the fire on my left.\n#16 saw: I am on fire (fire overlay, \\\"Player burns\\\"), health 19; I ran into a burning netherrack patch on the ledge at 88,67,-87. Magma also reported next to me. | why: Get out of the fire now: step back west the way I came (clear floor at 85,-88) and sideways off the burning block; fire on the player burns out in a few seco...\n#17 saw: Still burning at 85,66,-88, health 9: fire has spread over the floor around the tunnel mouth (burning netherrack 2-3 b ahead and the overlay fills the screen... | why: Standing in/near spreading fire keeps re-igniting me. Retreat into my 1-wide tunnel south (no fire there), then eat beef to regenerate. Next frame: inside th...\n#18 saw: Safe inside the tunnel at 85,66,-79, no fire overlay. Health 7, food 16, beef held (16). The eat was cut by a lag timeout (\\\"Eating\\\" sound heard). | why: Nothing threatens me here; eat twice to push hunger to 20 so regeneration runs. Next frame: beef count down by 1-2, food 20, health climbing.\n#19 saw: Ate: food 20, health 8 and rising. Beef 15. Safe in the tunnel, fire crackling far behind. | why: Hunger is full so natural regeneration works; wait here where nothing can reach me. Next frame: health around 14+.\n#20 saw: Health 16, food 20, safe in the tunnel at 85,66,-79. | why: A bit more regen, then cut a new exit east from here (8 blocks south of the burning area) toward the eastern cavern and the piglin crowd; tunnel stops on lav...\n#21 saw: Tunnel east failed: the block at 86,66,-80 did not break in 600 ticks and the selected slot ended on 6 (empty). Slot 7's item is still unidentified; earlier ... | why: I must know what slot 7 is before relying on it. Open the inventory, pick up and put back slot 7 (screen 43) so the cursor rests on it; the tooltip in the ne...\n#22 saw: Inventory screen is open; the clicks timed out before running. Tooltip still shows \\\"Netherrack\\\" from the old cursor spot. Hotbar slot 7 shows a pale grey too... | why: Retry the two clicks on slot 43 while the screen is open; the cursor ends on slot 7 and its tooltip names the item in the next frame.\n#23 saw: Inventory clicks keep timing out (screen lag). Slot 7 icon is a pale grey tool, unnamed. Health ~18, food 17. | why: Stop fighting the screen; test the tool directly: hold slot 7 and mine the netherrack ahead with mine_target. The EFFECTS time tells me: ~0.5 s means a picka...\n#24 saw: The block at 86,66,-80 broke (\\\"Block broken\\\"); target is now 87,66,-80. The code selected slot 6, which holds a faint tool (probably a worn stone pickaxe), s... | why: Breaking works now that the server is responsive, so continue the cut east with a short tunnel; if it stalls again I'll dig by hand. Next frame: several bloc...\n\nPINNED NOTES: Nether start 86,66,-66 (tunnel). Tunnelled north to a cavern at 85,66,-88: lava fall NW, fire NE, nether gold ore at 85,66,-89. pie_scan: chests loaded (bastion within 175b); piglins N/NE/E. Gold boots on, shield, iron pickaxe slot7, crafting table, ~9 stacks netherrack, 27 dirt, 6 sticks, buckets, F+S, 16 beef."
+ },
+ "exit_gate": {
+  "all_of": [],
+  "any_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 13,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code. The goal of NETHER_to_pearls, in place."
+}

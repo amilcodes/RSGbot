@@ -1,0 +1,93 @@
+{
+ "id": "NETHER_continue",
+ "title": "CONTINUE in the Nether: carry on where the last attempt stopped, for 13 ender pearls or 7 blaze rods",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "nether_search",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 7
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the Nether where it stopped (read your inventory and position first). Get EITHER 13 ender pearls (endermen in a warped forest drop them; bartering gold with piglins at a bastion also works) OR 7 blaze rods (blazes at a nether fortress). Craft a stone sword if you have none. pie_scan shows whether a fortress spawner or bastion chests are loaded nearby and which way the mobs are. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#109 saw: Facing north pitch 35 at 85.7 66 -60.5; the z=-62 column is cleared, crosshair now on 85 66 -63. Health 20, food 18. | why: Continue north with the cycle: level, step to z=-62, break eye block at -63, aim feet. Next frame at z\u2248-61.5 facing north.\n#110 saw: Moved to 85.7 66 -61.7 but the view drifted to yaw 166 pitch 16 (something nudged the camera); 85 67 -63 appears broken since the crosshair reaches 85 67 -64... | why: Re-align exactly north and level, then break the feet block 85 66 -63 at pitch 35 and level again. Next frame: facing 180/0 with the z=-63 column cleared, re...\n#111 saw: Facing north level at 85.7 66 -61.7; column z=-63 cleared, crosshair on 85 67 -64. Still solid. Health 20, food 18. | why: Reflection: the cut keeps advancing ~1 b/7 s toward N/NE counts of 45; no cheaper alternative exists without a pickaxe. Continue: step to z=-63, break eye -6...\n#112 saw: At 85.7 66 -62.7; the camera again drifted to 166/16 after the pitch look, but both z=-64 blocks are gone (crosshair reaches 85 66 -65). Health 20, food 18. | why: Re-square north and level, step into z=-64, then break the eye block at -65 and aim at feet level. Next frame at z\u2248-63.7 facing 180.\n#113 saw: Still at 85.7 66 -62.7 (the move did not take); facing 180/0; eye-level row is open to z=-66 (crosshair on 85 67 -67). Feet level open to -64 only. Health 20... | why: Walk 2 blocks forward to z\u2248-64.7 (feet row is clear to -64), then pitch 35 and break the feet block at -65. Next frame at z\u2248-64.7 with 85 66 -65 gone.\n#114 saw: Two forward moves did not move me from 85.7 66 -62.7; something at feet level ahead (85 66 -64?) is probably still solid \u2014 an earlier mine at the drifted ang... | why: Verify instead of guessing: try a short step, then look down 35 so the next frame's F3 target tells me which feet-level block is solid; mine it only with the...\n#115 saw: Now at 85.7 66 -63.7 (the step worked), pitch 35, crosshair on feet-level netherrack 85 66 -65. Eye row is open to -66. Health 20, food 18. | why: Break 85 66 -65, level, step to -65, pitch 35 again to show the next feet block (-66). Next frame at z\u2248-64.7 with F3 naming 85 66 -66.\n#116 saw: mine_target timed out after 65 s without breaking 85 66 -65 (server lagging: 5 fps, 31 ms ticks); still at 85.7 66 -63.7 pitch 35 on that block. Health 20, f... | why: Change tool: a plain attack hold (45 ticks \u2248 2.3 s, enough for hand-breaking netherrack) does not wait on acknowledgements the way mine_target does. Next fra...\n#117 saw: Attack held 45 ticks; \\\"Block broken\\\" sounded but F3 still names 85 66 -65 (server at 139 ms/tick, likely stale). Health 20, food 18. | why: Test by stepping: if the block is gone I reach z\u2248-64.7 and the pitch-35 crosshair lands on 85 66 -66; if not, the position stays and I attack again. Cheap ei...\n#118 saw: Step worked: at 85.7 66 -64.7, pitch 35, crosshair on feet-level netherrack 85 66 -66; eye row open to -66. Footsteps to the right/behind. Health 20, food 18. | why: Attack-hold proved reliable under lag where mine_target timed out. Break 85 66 -66 with attack 45, level, step to -66, then aim level at the eye block -67 fo...\n\nPINNED NOTES: Nether portal at -25 69 -10 (axis z; exit sideways E/W). Route: tunnel y66 (47,-42)->(74,-42); cobble bridge x61-66 over lava; tunnel y66 north (74,-45)->(74,-61); hand cut east (75..86,-61), then north along x=85 from z=-61. Scan at (86,-61): N45 NE45 E37 SE0 -> crowd NNE. NO PICKAXE; crafting table at 74 66 -61; GUI crafting times out - hand-dig netherrack: attack ticks=45 (reliable under lag; mine_target can time out 65 s), pitch+35 for feet, step 8 ticks. No iron: gold blocks unminable -> chests/ore/barter.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: find a bastion (pearls via chests/barter) or fortress (blaze rods) in the Nether; nothing seen yet at IGT 24:03. EVIDENCE: pie_scan says chests loaded within ~175 b; 8-view scan entity counts at (86,66,-61): N 45, NE 45, E 37, NW 17, SW 14, W 14, S 7, SE 0 (of 60) \u2014 earlier from (74,-61): N/NE/E 45 \u2014 so the crowd/structure lies NORTH-NORTHEAST of (86,66,-61), probably 40-100 b. Footsteps heard to the E/SE at times. POSITION: 85.7 66 -64.7 in a hand-dug 1x2 cut running north along x=85 (feet y66), facing north pitch 35; the eye row (y67) is open to z=-66, feet row to -65; last actions: attack 45 ticks on 85 66 -66, level, step north \u2014 check EFFECTS. KIT: NO PICKAXE (stone broke IGT 1113; iron long gone). Crafting table PLACED at 74 66 -61. cobblestone 52 (hotbar 6), dirt 27 (hotbar 3), sticks 6 (hotbar 4), netherrack 385 (junk), oak planks 16, cooked beef 16 (hotbar 8), bucket (1), water bucket (2), flint&steel (5), white bed (hotbar 7; NEVER use in Nether), quartz 2, gold boots worn, shield offhand. Health 20, food 18. ROUTE SO FAR: Nether portal -25 69 -10 (frame axis z: exit sideways E/W). Tunnel y67 (17,-40)->(47,-40) (cobble bridge x29-31); stairs at (47,67,-45) up to cavern floor (47,71,-50); lower cut (39..47,66,-42); tunnel y66 (47,-42)->(74,-42) with cobble bridge y65 x61-66 over a lava pool (lava y64, x58-66, z-35..-45); 2 b north to (74,-44), pit filled at 74 65 -45; tunnel y66 north (74,-46)->(74,-61); table at 74 66 -61; hand cut east y66 from (75,-61) to (86,-61); hand cut north along x=85 from (85,-62) to (85,-66). Lava pockets: 12 67 -33, 13 68 -39; lava fall SW of (74,66,-44). WHAT WORKS: hand-digging netherrack with no tool: attack ticks=45 breaks one block reliably (~2.5 s + lag); mine_target also works (~3 s) but under heavy server lag it can hang 65 s (tick budget 1300) \u2014 prefer attack. Cycle per column: level -> attack eye block, look dpitch=35 -> attack feet block, look dpitch=-35, move forward 8 ticks (~1 b). Camera sometimes drifts (e.g. to yaw 166) after a look: re-square with look_at bearing:180 before mining or a side block gets broken instead; verify the F3 targeted block before attacking. scan views=8 pitch=0 gives usable entity co"
+ },
+ "exit_gate": {
+  "all_of": [],
+  "any_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 13,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code. The goal of NETHER_to_pearls, in place."
+}

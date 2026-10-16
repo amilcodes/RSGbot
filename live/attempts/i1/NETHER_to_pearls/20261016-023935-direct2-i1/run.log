@@ -1,0 +1,3 @@
+2026-10-16 02:39:39,635 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-16 02:41:19,755 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-22.561, y=68.0, z=-10.0) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(1856, 600, 1896, 672) nearest=(1880, 670)
+2026-10-16 02:41:59,498 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-6.321, y=52.98917, z=-10.0) facing=Facing(yaw=-90.0, pitch=15.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 868, 32, 876) nearest=(16, 874)

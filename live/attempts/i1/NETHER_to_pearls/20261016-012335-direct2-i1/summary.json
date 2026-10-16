@@ -1,0 +1,534 @@
+{
+ "attempt_id": "20261016-012335-direct2-i1",
+ "segment": "NETHER_to_pearls",
+ "started": "2026-10-16T01:23:35",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "latency_s": 55.1,
+    "tokens_in": 160574,
+    "tokens_out": 3656
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/NETHER_to_pearls/20261016-012335-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/NETHER_to_pearls/20261016-012335-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "nether.structure_search",
+  "variant": 1,
+  "run_id": "sc-20261016-012341-nether.structure_search-v1"
+ },
+ "outcome": "failed",
+ "failure_cause": "death",
+ "detail": "death",
+ "exit_gate": {
+  "spec": "(>= 13 of minecraft:ender_pearl OR >= 7 of minecraft:blaze_rod)",
+  "watch": {
+   "passed": false,
+   "alive": false,
+   "igt_ticks": 8877,
+   "predicates": [
+    {
+     "predicate": ">= 13 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    },
+    {
+     "predicate": ">= 7 of minecraft:blaze_rod",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": false,
+   "igt_ticks": 8878,
+   "predicates": [
+    {
+     "predicate": ">= 13 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    },
+    {
+     "predicate": ">= 7 of minecraft:blaze_rod",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  }
+ },
+ "igt_s": 36.45,
+ "igt_budget_s": 2400.0,
+ "rta_s": 144.89,
+ "pauses": {
+  "count": 19,
+  "paused_s": 87.32,
+  "by_reason": {
+   "think_arbiter": 79.26,
+   "aim_check": 8.06
+  }
+ },
+ "agent_igt_estimate_s": 53.45,
+ "deaths": 1,
+ "supervisor": {
+  "phase": "nether_search",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.bed",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.food_hour",
+   "ow.iron_pickaxe",
+   "ow.shield",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 8,
+ "decisions": 7,
+ "skills": {
+  "direct.prims": 4,
+  "direct.scan": 2,
+  "direct.pie_scan": 1
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 4,
+  "direct.scan:succeeded:core.ok": 2,
+  "direct.pie_scan:failed:direct.primitive_error": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 412,
+  "violations": [],
+  "declared": [
+   "inventory: 15 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 141221.74,
+  "igt_ticks": 8878,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   -12.802974117000272,
+   39.0,
+   -24.902658273165535
+  ],
+  "yaw": -89.99993896484375,
+  "pitch": 19.950000762939453,
+  "health": 0.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": "failure",
+  "scenario_deaths": 1,
+  "error": null
+ },
+ "oracle_samples": 98,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/NETHER_to_pearls/20261016-012335-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 19,
+  "frozen_s": 87.33,
+  "oracle_calls": 38
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice",
+  "key": "1ebbae1c4d01ac44"
+ },
+ "commander": {
+  "programs": 5,
+  "steps": 7,
+  "verified": 0,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 4,
+   "action_failed": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 7,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-fable-5-1": {
+    "provider": "claude_code",
+    "calls": 5,
+    "outcomes": {
+     "ok": 5
+    },
+    "tokens_in": 18,
+    "cache_read": 134007,
+    "cache_write": 26549,
+    "tokens_out": 3656,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.7475,
+    "shadow_estimated": true,
+    "latency_p50_s": 11.44,
+    "latency_p90_s": 13.73
+   }
+  },
+  "calls_by_role": {
+   "direct2": 5
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.7475,
+  "think_wall_s": 79.8,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 5,
+  "prefix_sha": "bbfd52b781dbcd0a",
+  "mode": "commander",
+  "landmarks": 3,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 4,
+     "trail": 9
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 1,
+   "stats": {
+    "observations": 314,
+    "refused": 0,
+    "samples": 9,
+    "sightings": 538,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/NETHER_to_pearls/20261016-012335-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [],
+   "auto_landmarks": 1,
+   "retired_landmarks": 0,
+   "last_death_igt_s": 53.15,
+   "tree": {
+    "active": [
+     "run",
+     "nether_search",
+     "nether_secured"
+    ],
+    "done_milestones": [
+     "enter_nether",
+     "portal_lit"
+    ],
+    "ops_accepted": 0,
+    "ops_rejected": 0,
+    "stuck": 0,
+    "code_steers": 0,
+    "status_changes": 57,
+    "longest_same_reason_streak": 1,
+    "deaths": 1,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 10,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 4,
+   "refreshed": 12,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 1,
+    "alarm": 2,
+    "stuck:L4": 1
+   },
+   "by_severity": {
+    "warn": 3,
+    "high": 1
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.falling",
+     "severity": "high",
+     "what": "alarm.falling: falling 7.6 blocks",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "wait for the landing, then check health",
+      "use_skill skill=reflex.water_bucket_save (needs a water bucket)"
+     ],
+     "evidence": "",
+     "igt_s": 50.4,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.lava_in_view",
+     "severity": "high",
+     "what": "alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.1 blocks (margin 2)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "look_at the reported spot to check it",
+      "move away from it",
+      "continue: a pixel sighting can be a red flower"
+     ],
+     "evidence": "",
+     "igt_s": 20.4,
+     "count": 10,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=move keys=forward,sprint ticks=30: nothing changed (position, facing, F3 target, inventory) for 1.0s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 20, targeting False",
+     "igt_s": 19.4,
+     "count": 4,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "ANCHOR_STALL: 20s IGT within 1 b of -22,73,-27 with no gain and no block broken",
+     "why": "layered stuck detection, layer L4",
+     "options": [
+      "leave this spot: walk somewhere new (a frontier, another tree / hillside)",
+      "if digging, check the tool and the block"
+     ],
+     "evidence": "seconds 20.0, anchor -22,73,-27",
+     "igt_s": 40.0,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 6,
+   "opus_reasons": {},
+   "actions": {
+    "move": 3,
+    "scan": 2,
+    "pie_scan": 1,
+    "sneak": 2,
+    "look": 2,
+    "look_at": 1
+   },
+   "results": {
+    "OK": 6,
+    "FAILED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 4
+    },
+    "skill": {},
+    "v2": {
+     "OK": 2,
+     "FAILED": 1
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 5,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 237,
+   "notes": "Nether portal at -22 73 -29 (Nether), on a ledge in a large cavern; S of ledge is a 6-block cliff with lava stream; lava lake lower to the W. pie_scan FAILED (chart unreadable) - navigate visually. Entity counts highest E/SE from portal.",
+   "last_actions": [
+    "#2 pie_scan directions=8 -> FAILED (direct.primitive_error) [\"pie_scan: the profiler chart could not be read (unknown: profiler pie chart not visible)\"] | did not move; 22.5s IGT",
+    "#3 sneak on=True; move keys=forward ticks=30; look dpitch=45 dyaw=0 -> OK | moved 1.9b (dy +0.0) to -22.0 73.0 -24.9; facing 0/0 -> 0/45; target none -> netherrack; 2.6s IGT",
+    "#4 scan views=8 pitch=30 -> OK | did not move; 1.3s IGT",
+    "#5 sneak on=False; look_at target=bearing:-90; look dpitch=-25 dyaw=0 -> OK | did not move; facing 0/45 -> -90/20; target netherrack -> none; 0.4s IGT",
+    "#5 move keys=forward,sprint ticks=30 -> OK | moved 7.2b (dy -14.6) to -14.8 58.4 -24.9; 3.1s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.747,
+    "igt_s": 37.8,
+    "think_wall_s": 79.8,
+    "think_wall_s_per_decision": 13.3,
+    "usd_per_igt_min": 1.185,
+    "decisions_per_igt_min": 9.5,
+    "think_wall_s_per_igt_min": 126.5
+   }
+  },
+  "direct2": {
+   "turns": 5,
+   "step_turns": 5,
+   "summary_turns": 0,
+   "repair_turns": 0,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 44231,
+   "tokens": {
+    "input": 18,
+    "cache_read": 134007,
+    "cache_write": 26549,
+    "output": 3656
+   },
+   "images": 10,
+   "reflects": {
+    "start": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 2
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 11.44,
+   "latency_p90_s": 13.73,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 26801,
+    "cache_write": 5310,
+    "output": 731
+   },
+   "chapter_summaries": [],
+   "model": "claude-fable-5-1",
+   "effort": "medium",
+   "decisions_per_igt_min": 9.5,
+   "think_wall_s_per_igt_min": 126.5
+  },
+  "arbiter_tiers": {
+   "commander": 7
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/NETHER_to_pearls/20261016-012335-direct2-i1/video.mp4",
+  "bytes": 1390631,
+  "fps_out": 4.0,
+  "frames": 501,
+  "duplicates": 98,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 3,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    120.6,
+    3.405
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

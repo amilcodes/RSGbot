@@ -1,0 +1,64 @@
+# Objective tree (IGT 1:00, decision 8)
+
+active: run > nether_search > nether_secured
+
+- **run** (AND) You have just come through a portal into the Nether with the pre-portal kit (buc: active
+  - **overworld_kit** (AND) Overworld and kit: done; supervisor phase nether_search
+    - **logs** (LEAF) 3+ logs: pending; reopened: death
+    - **crafting_table** (LEAF) crafting table placed or held: pending; reopened: death
+    - **wooden_pickaxe** (LEAF) wooden pickaxe: pending; reopened: death
+    - **cobblestone_3** (OR) first 3 cobblestone: pending; reopened: death; route dig_here by code (default route)
+      - **cobblestone_3.dig_here** (LEAF) dig down where you stand: pending; reopened: death
+      - **cobblestone_3.exposed_stone** (LEAF) mine exposed stone in view: pending
+    - **stone_pickaxe** (LEAF) stone pickaxe: pending; reopened: death
+    - **cobblestone_16** (LEAF) cobblestone for furnace, axe and spare: pending; reopened: death
+    - **stone_axe** (LEAF) stone axe: pending
+    - **iron_ore** (OR) 8 iron (ore or ingots): pending; reopened: death; route cave_walls by code (default route)
+      - **iron_ore.cave_walls** (LEAF) cave and ravine walls below Y 63: pending; reopened: death
+      - **iron_ore.strip_mine** (LEAF) staircase to Y 40-50 and strip-mine: pending
+    - **furnace** (LEAF) furnace placed: pending; reopened: death
+    - **iron_ingots** (LEAF) 8 iron ingots: pending; reopened: death
+    - **bucket** (LEAF) bucket: pending; reopened: death
+    - **flint** (LEAF) flint: pending; reopened: death
+    - **flint_and_steel** (LEAF) flint and steel: pending; reopened: death
+    - **iron_pickaxe** (LEAF) iron pickaxe: pending; reopened: death
+    - **shield** (LEAF) shield: pending; reopened: death
+    - **boat** (LEAF) boat: pending
+    - **food** (LEAF) food for an hour: pending; reopened: death
+    - **bed** (LEAF) bed: pending; reopened: death
+    - **cobblestone_64** (LEAF) 64 cobblestone: pending; reopened: death
+  - **portal** (AND) Portal: done; supervisor phase nether_search
+    - **water_bucket** (LEAF) water bucket: pending; reopened: death
+    - **lava_found** (OR) lava pool found: pending; reopened: death; route surface_lava by code (default route)
+      - **lava_found.surface_lava** (LEAF) surface lava pool: pending; reopened: death
+      - **lava_found.cave_lava** (LEAF) cave lava at Y 10 or below: pending
+    - **portal_frame** (LEAF) obsidian frame cast: pending; reopened: death
+    - **portal_lit** (LEAF) portal lit: done; landmark nether_portal (-22 74 -29) @0:15 #1
+    - **respawn_set** (LEAF) respawn set at the portal: pending; reopened: death
+    - **enter_nether** (LEAF) in the Nether: done; dim the_nether @0:15 #1
+  - **nether_search** (AND) Nether search: active
+    - **nether_secured** (LEAF) arrival secured: active; 8 ok / 1 failed (death:fall x1)
+    - **gold_boots** (LEAF) gold boots on: pending; reopened: death
+    - **structure_bearing** (OR) bearing to a bastion or fortress: pending; route bastion_first by code (default route)
+      - **structure_bearing.bastion_first** (LEAF) bastion first (pearls are the long pole): pending
+      - **structure_bearing.fortress_first** (LEAF) fortress first: pending
+  - **pearls** (AND) Pearls: pending
+    - **pearls_12** (OR) 12 ender pearls: pending; route barter by code (default route)
+      - **pearls_12.barter** (LEAF) barter gold at a bastion booth: pending
+      - **pearls_12.warped_forest** (LEAF) endermen in a warped forest: pending
+      - **pearls_12.overworld_endermen** (LEAF) endermen in the Overworld at night: pending
+  - **fortress** (AND) Fortress: pending
+    - **blaze_rods_7** (LEAF) 7 blaze rods: pending
+  - **exit_locate** (AND) Exit and location: pending
+    - **eyes_12** (LEAF) 12+ eyes of ender: pending
+    - **back_overworld** (LEAF) back in the Overworld: pending
+    - **stronghold_estimate** (LEAF) stronghold located: pending
+  - **stronghold** (AND) Stronghold: pending
+    - **portal_room** (LEAF) portal room found: pending
+    - **in_the_end** (LEAF) in the End: pending
+  - **end_arrival** (AND) End arrival: pending
+    - **on_island** (LEAF) on the island inside the pillars: pending
+  - **dragon** (AND) Dragon: pending
+    - **dragon_killed** (LEAF) dragon killed: pending
+
+stats: ops_accepted 0, ops_rejected 0, stuck 0, code_steers 0, status_changes 57, longest_same_reason_streak 1, deaths 1, deadline_switches 0

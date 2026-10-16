@@ -1,0 +1,318 @@
+# NETHER_continue attempt 20261016-073656-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: CONTINUE in the Nether: carry on where the last attempt stopped, for 13 ender pearls or 7 blaze rods; IGT budget 2400s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `    9.8s` **MILESTONE** portal.entered_nether (portal)
+- `   11.3s` SESSION chapter 1 opened in 0.8s
+- `   20.2s` COMMANDER.DIRECT2 [start] claude-fable-5-1 8.7s in 22.1k out 629, 1 img -> ok: Read inventory, pie_scan, scan 8; then pick a direction toward a fortress/bastion or warped forest a | reread fields=inventory ; pie_scan directions=0 ; scan views=8 pitch=5
+- `   20.2s` DECIDE #1 claude-fable-5-1 8.7s ~$0.446 ch1.1 saw "Nether wastes, standing crouched on netherrack at 109,69,-142 facing west. Lava pools near (4b at bearing 69, right side of frame). Open cave ahead west. Inv..." why "First read the full inventory and check for nearby structures with pie_scan, and scan 8 ways so I can choose a direction. No movement yet since lava is 4 blo..." -> reread fields=inventory | pie_scan directions=0 | scan views=8 pitch=5
+- `   20.2s` STEP #1 skill: reread fields=inventory
+- `   20.2s` DIRECTIVE d-d4874327549a from commander:direct2: accepted (ok)
+- `   20.3s` PICK [commander] commander.reread (ok, 2 ms)
+- `   20.3s` RUN commander.reread {"fields":["inventory"]} (by arbiter)
+- `   26.3s` END commander.reread: succeeded core.ok (121 ticks)
+- `   26.4s` ACT #1 reread fields=inventory -> FAILED (verify:fields_ok) ["verify: fields_ok(inventory): FAILED (inventory unknown)"] | did not move; 6.2s IGT
+- `   33.1s` COMMANDER.DIRECT2 [action_failed{reread fields=inventory -> FAILED (verify:fields_ok); 2 queued action(s) dropped}] claude-fable-5-1 6.7s in 25.7k out 524, 1 img -> ok: Verify inventory via the screen; pie_scan; scan; then choose a travel direction. | inventory action=open ; inventory action=close ; pie_scan directions=0 ; scan views=8 pitch=5
+- `   33.1s` DECIDE #2 claude-fable-5-1 6.7s ~$0.104 ch1.2 saw "Same frame; reread failed (inventory unknown) and dropped the pie_scan and scan. Hotbar visible: bucket, water bucket, dirt 29, flint&steel, cobble 53, sword..." why "Open the inventory screen so the code can read the full inventory from pixels, close it, then pie_scan and scan 8 to pick a direction. Next frame should show..." -> inventory action=open; inventory action=close | pie_scan directions=0 | scan views=8 pitch=5
+- `   33.1s` STEP #2 prims: inventory action=open; inventory action=close
+- `   33.1s` DIRECTIVE d-ae985a159af0 from commander:direct2: accepted (ok)
+- `   33.2s` PICK [commander] direct.prims (ok, 4 ms)
+- `   33.2s` RUN direct.prims {"actions":[{"do":"inventory","action":"open"},{"do":"inventory","action":"close"}],"hazard_gate":true,"drop_limit":3... (by arbiter)
+- `   36.4s` END direct.prims: succeeded core.ok (64 ticks)
+- `   36.4s` ACT #2 inventory action=open; inventory action=close -> OK | did not move; 3.1s IGT
+- `   36.4s` STEP #2 v2: pie_scan directions=0
+- `   36.4s` DIRECTIVE d-178508e64a4b from commander:direct2: accepted (ok)
+- `   36.5s` PICK [commander] direct.pie_scan (ok, 34 ms)
+- `   36.5s` RUN direct.pie_scan {"directions":0} (by arbiter)
+- `   40.8s` STUCK [L1 STEP_STALLED] direct actions=pie_scan directions=0: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `   40.8s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=pie_scan directions=0: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `   44.0s` STUCK [L1 STEP_STALLED] direct actions=pie_scan directions=0: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `   44.6s` ALARM alarm.lava_in_view -> pause: lava at 1.8 blocks (margin 2)
+- `   44.6s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 1.8 blocks (margin 2)
+- `   56.1s` END direct.pie_scan: succeeded core.ok (393 ticks)
+- `   56.1s` ACT #2 pie_scan directions=0 -> OK | did not move; 19.7s IGT
+- `   56.2s` STEP #2 v2: scan views=8 pitch=5
+- `   56.2s` DIRECTIVE d-f7e1f0e5ff6c from commander:direct2: accepted (ok)
+- `   56.2s` ADVISE [high] alarm: alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 1.8 blocks (margin 2)
+- `   56.2s` PICK [commander] direct.scan (ok, 33 ms)
+- `   56.3s` RUN direct.scan {"views":8,"pitch":5.0} (by arbiter)
+- `   59.3s` END direct.scan: succeeded core.ok (37 ticks)
+- `   59.3s` ACT #2 scan views=8 pitch=5 -> OK | did not move; 2.0s IGT
+- `   74.5s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-fable-5-1 15.1s in 33.5k out 1.0k, 3 img -> ok: Travel east/north-east toward the mob crowd; pie_scan again after ~100 blocks; find the bastion for  | sneak on=false ; look_at target=bearing:-90 ; look dpitch=-13 ; move keys=forward,sprint ticks=40
+- `   74.5s` DECIDE #3 claude-fable-5-1 15.1s ~$0.211 ch1.3 saw "pie_scan: chests loaded within ~175b. Scan E-counts: W 5, NW 2, N 45, NE 58, E 58, S 3, SW 3 — a crowd of mobs lies east/north-east (likely a bastion). East ..." why "Heed the entity counts: the structure is east/north-east. Lava is 2.5b at bearing 68 (behind-left when facing east? bearing 68 is south-west-ish... yaw 68 = ..." -> sneak on=False; look_at target=bearing:-90; look dpitch=-13 dyaw=0 | move keys=forward,sprint ticks=40
+- `   74.5s` STEP #3 prims: sneak on=False; look_at target=bearing:-90; look dpitch=-13 dyaw=0
+- `   74.5s` DIRECTIVE d-a83c89696be0 from commander:direct2: accepted (ok)
+- `   74.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `   74.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"look_abs","yaw":-90.0},{"do":"look","dyaw":0.0,"dpitch":-13.0}],"hazard_... (by arbiter)
+- `   78.3s` END direct.prims: succeeded core.ok (12 ticks)
+- `   78.3s` ACT #3 sneak on=False; look_at target=bearing:-90; look dpitch=-13 dyaw=0 -> OK | did not move; facing 90/18 -> -90/5; target netherrack -> none; 0.3s IGT
+- `   78.3s` STEP #3 prims: move keys=forward,sprint ticks=40
+- `   78.3s` DIRECTIVE d-f0749bdbeb58 from commander:direct2: accepted (ok)
+- `   78.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `   78.3s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","sprint"],"ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"... (by arbiter)
+- `   79.2s` STUCK [L1 STEP_STALLED] direct actions=move keys=forward,sprint ticks=40: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   85.6s` END direct.prims: succeeded core.ok (67 ticks)
+- `   85.6s` ACT #3 move keys=forward,sprint ticks=40 -> OK | moved 0.6b (dy +0.0) to 109.7 69.0 -141.7; 3.5s IGT
+- `   93.9s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-fable-5-1 8.3s in 37.9k out 584, 2 img -> ok: Go east toward the mob crowd; pie_scan after ~100 blocks. | look_at target=cell:f3 ; move keys=forward,sprint,jump ticks=50
+- `   94.0s` DECIDE #4 claude-fable-5-1 8.3s ~$0.126 ch1.4 saw "Moved only 0.6b: a netherrack step/wall directly ahead (c2-d3); open floor east beyond it is one block higher (e3-h3), a lava fall far right (g2-h2)." why "The ground ahead is a step up; a jump-forward climbs it. Jump-sprint east 50 ticks; the next frame should show me on the higher floor with X ~ 120+." -> look_at target=cell:f3; move keys=forward,sprint,jump ticks=50
+- `   94.0s` STEP #4 prims: look_at target=cell:f3; move keys=forward,sprint,jump ticks=50
+- `   94.0s` DIRECTIVE d-d23830523de7 from commander:direct2: accepted (ok)
+- `   94.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `   94.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-47.33,"pitch":18.56},{"do":"move","keys":["forward","sprint","jump"],"ticks":50}]... (by arbiter)
+- `  103.3s` END direct.prims: succeeded core.ok (81 ticks)
+- `  103.3s` ACT #4 look_at target=cell:f3; move keys=forward,sprint,jump ticks=50 -> OK ["FIRE / LAVA AHEAD (seen in the frame): lava at ... go around it (if it is not fire or lava, a move under 10 ticks is not checked)"] | moved 7.8b (dy -1.0) to 114.7 68.0 -135.6; facing -90/5 -> -47/19; target none -> netherrack; 4.1s IGT
+- `  113.4s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-fable-5-1 10.0s in 42.0k out 668, 2 img -> ok: Check for lava right ahead, then route east around pools toward the crowd. | look dpitch=40 ; scan views=8 pitch=20
+- `  113.4s` DECIDE #5 claude-fable-5-1 10.0s ~$0.126 ch1.5 saw "Stopped: code says lava at 115,69,-135, 1.1b ahead, but the frame shows netherrack step ahead (e3) and lava pools further east (g3) and a lavafall (e1-e2). G..." why "I must verify the claimed lava at my feet before moving; look down-ahead and check the F3 target. Also scan 4 directions at pitch 20 to pick a safe way east ..." -> look dpitch=40 dyaw=0 | scan views=8 pitch=20
+- `  113.4s` STEP #5 prims: look dpitch=40 dyaw=0
+- `  113.4s` DIRECTIVE d-4886c06a44e3 from commander:direct2: accepted (ok)
+- `  113.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  113.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":fa... (by arbiter)
+- `  115.6s` END direct.prims: succeeded core.ok (7 ticks)
+- `  115.6s` ACT #5 look dpitch=40 dyaw=0 -> OK | did not move; facing -47/19 -> -47/59; 0.2s IGT
+- `  115.7s` STEP #5 v2: scan views=8 pitch=20
+- `  115.7s` DIRECTIVE d-09b0e2b84647 from commander:direct2: accepted (ok)
+- `  115.7s` PICK [commander] direct.scan (ok, 5 ms)
+- `  115.7s` RUN direct.scan {"views":8,"pitch":20.0} (by arbiter)
+- `  118.0s` END direct.scan: succeeded core.ok (29 ticks)
+- `  118.0s` ACT #5 scan views=8 pitch=20 -> OK | did not move; 1.4s IGT
+- `  129.5s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-fable-5-1 11.2s in 49.5k out 759, 3 img -> ok: Reach the bastion NE; stop 15b short, scan to identify its type and the piglins; then get gold (iron | look_at target=bearing:-137 ; look dpitch=-50 ; move keys=forward,sprint,jump ticks=60
+- `  129.5s` DECIDE #6 claude-fable-5-1 11.2s ~$0.197 ch1.6 saw "No lava ahead: only a netherrack step at feet level. The scan shows a dark blackstone structure — a bastion — to the N/NE/E (views 6-8, E counts 50-56), mayb..." why "Dismiss the stale lava alarm (F3 shows netherrack ahead). Head NE toward the bastion with a sprint-jump move; the ground check will stop me at any drop/lava...." -> look_at target=bearing:-137; look dpitch=-50 dyaw=0; move keys=forward,sprint,jump ticks=60
+- `  129.6s` STEP #6 prims: look_at target=bearing:-137; look dpitch=-50 dyaw=0; move keys=forward,sprint,jump ticks=60
+- `  129.6s` DIRECTIVE d-17c7c6175f63 from commander:direct2: accepted (ok)
+- `  129.9s` PICK [commander] direct.prims (ok, 4 ms)
+- `  129.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-137.0},{"do":"look","dyaw":0.0,"dpitch":-50.0},{"do":"move","keys":["forward","sp... (by arbiter)
+- `  142.2s` ALARM alarm.falling -> pause: falling 5.2 blocks
+- `  142.2s` ADVISE [high] alarm: alarm.falling: falling 5.2 blocks
+- `  143.5s` ALARM alarm.health_drop -> pause: health 20 -> 3 within 1 s
+- `  143.5s` ALARM alarm.low_health -> pause: health 3 < 10
+- `  143.5s` ALARM alarm.hit_taken -> pause: health 20 -> 3 within 1 s
+- `  143.5s` ADVISE [warn] alarm: alarm.health_drop: health 20 -> 3 within 1 s
+- `  143.5s` ADVISE [high] alarm: alarm.low_health: health 3 < 10
+- `  147.1s` ALARM alarm.low_health -> pause: health 4 < 10
+- `  150.8s` ALARM alarm.low_health -> pause: health 4 < 10
+- `  153.3s` END direct.prims: succeeded core.ok (320 ticks)
+- `  153.3s` ACT #6 look_at target=bearing:-137; look dpitch=-50 dyaw=0; move keys=forward,sprint,jump ticks=60 -> OK ["FIRE / LAVA AHEAD (seen in the frame): lava at ... 20 -> 5 during the call (already being hurt when it was decided: not stopped)"] | moved 23.4b (dy -23.0) to 125.7 45.0 -156.2; facing -47/59 -> -137/9; target netherrack -> blackstone; health 20 -> 5; 16.0s IGT
+- `  167.4s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] claude-fable-5-1 14.1s in 54.4k out 978, 2 img -> ok: Eat, scan; seal in with cobblestone if piglins approach; then regen to 18+ before dealing with the b | hotbar slot=9 ; use ticks=35 ; hotbar slot=6 ; scan views=8 pitch=10
+- `  167.4s` DECIDE #7 claude-fable-5-1 14.1s ~$0.161 ch1.7 saw "Sprint-jump carried me off a 23-block drop: health 5, now at Y45 at the base of the bastion's blackstone wall (gold blocks visible above at f1/g1). Piglin so..." why "Lesson: sprint,jump skips the ground check — never use jump for long moves near unknown terrain. Act on the low-health alarm: eat beef now (regen), then scan..." -> hotbar slot=9; use ticks=35; hotbar slot=6 | scan views=8 pitch=10
+- `  167.4s` STEP #7 prims: hotbar slot=9; use ticks=35; hotbar slot=6
+- `  167.4s` DIRECTIVE d-751aa2b7c51a from commander:direct2: accepted (ok)
+- `  167.4s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 4 < 10
+- `  167.4s` PICK [commander] direct.prims (ok, 2 ms)
+- `  167.4s` RUN direct.prims {"actions":[{"do":"hotbar","slot":9},{"do":"use","ticks":35},{"do":"hotbar","slot":6}],"hazard_gate":true,"drop_limit... (by arbiter)
+- `  169.8s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  170.7s` END direct.prims: succeeded core.ok (67 ticks)
+- `  170.7s` ACT #7 hotbar slot=9; use ticks=35; hotbar slot=6 -> OK | did not move; health 5 -> 6; 3.3s IGT
+- `  170.7s` STEP #7 v2: scan views=8 pitch=10
+- `  170.7s` DIRECTIVE d-85539c19746e from commander:direct2: accepted (ok)
+- `  170.8s` PICK [commander] direct.scan (ok, 8 ms)
+- `  170.8s` RUN direct.scan {"views":8,"pitch":10.0} (by arbiter)
+- `  173.6s` END direct.scan: succeeded core.ok (36 ticks)
+- `  173.6s` ACT #7 scan views=8 pitch=10 -> OK | did not move; health 6 -> 11; 1.8s IGT
+- `  185.5s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-fable-5-1 11.6s in 63.0k out 750, 3 img -> ok: Regen; identify slot 4; then climb/approach the gold blocks from outside, mining them with an iron p | hotbar slot=4 ; wait_ticks ticks=80
+- `  185.5s` DECIDE #8 claude-fable-5-1 11.6s ~$0.223 ch1.8 saw "Health 11 and regenerating, food 20. I'm in a corner at the bastion's outer wall; no piglins visible in any scan view (they're inside; snorts ahead). Gold bl..." why "Regen to 18+ before engaging; meanwhile identify slot 4 (an iron pickaxe would let me mine gold blocks). Select it and wait 80 ticks; the next frame should n..." -> hotbar slot=4; wait_ticks ticks=80
+- `  185.5s` STEP #8 prims: hotbar slot=4; wait_ticks ticks=80
+- `  185.5s` DIRECTIVE d-d1d8d262c614 from commander:direct2: accepted (ok)
+- `  185.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  185.6s` RUN direct.prims {"actions":[{"do":"hotbar","slot":4},{"do":"wait_ticks","ticks":80}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":... (by arbiter)
+- `  191.3s` END direct.prims: succeeded core.ok (114 ticks)
+- `  191.3s` ACT #8 hotbar slot=4; wait_ticks ticks=80 -> OK | did not move; health 11 -> 15; 5.7s IGT
+- `  205.6s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] claude-fable-5-1 14.3s in 67.7k out 1.0k, 1 img -> ok: Regen to 20, map the bastion from outside, find chests/gold ore reachable with few piglins; craft go | hotbar slot=7 ; wait_ticks ticks=100 ; scan views=8 pitch=-25
+- `  205.6s` DECIDE #9 claude-fable-5-1 14.3s ~$0.161 ch1.9 saw "Slot 4 is a crafting table. Health 15, regenerating. No iron pickaxe (stone only): gold blocks won't drop; need chests or nether gold ore. Piglin sounds to t..." why "Finish regen before touching the bastion, and look upward around to understand its layout (entrances, chests, gilded blocks). Wait 100 ticks then scan 8 at p..." -> hotbar slot=7; wait_ticks ticks=100 | scan views=8 pitch=-25
+- `  205.7s` STEP #9 prims: hotbar slot=7; wait_ticks ticks=100
+- `  205.7s` DIRECTIVE d-913e23bae2df from commander:direct2: accepted (ok)
+- `  205.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  205.8s` RUN direct.prims {"actions":[{"do":"hotbar","slot":7},{"do":"wait_ticks","ticks":100}],"hazard_gate":true,"drop_limit":3,"chunk_ticks"... (by arbiter)
+- `  213.2s` END direct.prims: succeeded core.ok (147 ticks)
+- `  213.2s` ACT #9 hotbar slot=7; wait_ticks ticks=100 -> OK | did not move; health 15 -> 16; 7.4s IGT
+- `  213.2s` STEP #9 v2: scan views=8 pitch=-25
+- `  213.2s` DIRECTIVE d-197135c6be9e from commander:direct2: accepted (ok)
+- `  213.2s` PICK [commander] direct.scan (ok, 2 ms)
+- `  213.2s` RUN direct.scan {"views":8,"pitch":-25.0} (by arbiter)
+- `  216.4s` END direct.scan: succeeded core.ok (39 ticks)
+- `  216.4s` ACT #9 scan views=8 pitch=-25 -> OK | did not move; 2.0s IGT
+- `  234.6s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] claude-fable-5-1 18.0s in 76.3k out 1.2k, 3 img -> ok: Eat; peep through the wall east; if a room with chests, enter carefully, loot gold, retreat, craft b | hotbar slot=9 ; use ticks=35 ; look_at target=bearing:-90 ; mine_at target=crosshair max_blocks=1
+- `  234.6s` DECIDE #10 claude-fable-5-1 18.0s ~$0.249 ch1.10 saw "The bastion is a massive blackstone wall; gold blocks only at its top (far above), gilded blackstone in the wall east of me. No piglins outside. Health 16, f..." why "Eat first (regen needs 18+ food). Then open a peephole into the wall at eye level east (the wall is likely 1-2 thick) to see whether a room with chests lies ..." -> hotbar slot=9; use ticks=35; look_at target=bearing:-90 | mine_at target=crosshair max_blocks=1
+- `  234.7s` STEP #10 prims: hotbar slot=9; use ticks=35; look_at target=bearing:-90
+- `  234.7s` DIRECTIVE d-5cc5d7c524b8 from commander:direct2: accepted (ok)
+- `  234.7s` ADVISE [warn] safety_screen: safety rule safety.eat: hungry: would pick survival.eat
+- `  234.7s` PICK [commander] direct.prims (ok, 2 ms)
+- `  234.7s` RUN direct.prims {"actions":[{"do":"hotbar","slot":9},{"do":"use","ticks":35},{"do":"look_abs","yaw":-90.0}],"hazard_gate":true,"drop_... (by arbiter)
+- `  241.0s` END direct.prims: succeeded core.ok (81 ticks)
+- `  241.0s` ACT #10 hotbar slot=9; use ticks=35; look_at target=bearing:-90 -> OK | did not move; facing -137/9 -> -90/9; health 16 -> 17; 3.9s IGT
+- `  241.0s` STEP #10 v2: mine_at target=crosshair max_blocks=1
+- `  241.0s` DIRECTIVE d-05354dcc5501 from commander:direct2: accepted (ok)
+- `  241.0s` PICK [commander] direct.block (ok, 3 ms)
+- `  241.0s` RUN direct.block {"mode":"mine","yaw":null,"pitch":null,"expect":null,"max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- `  245.1s` END direct.block: succeeded core.ok (38 ticks)
+- `  245.1s` ACT #10 mine_at target=crosshair max_blocks=1 -> OK | did not move; health 17 -> 20; 2.0s IGT
+- `  254.0s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] claude-fable-5-1 8.8s in 82.0k out 584, 2 img -> ok: Peep through the wall; if a room with chests, make a 1-wide door, loot gold, retreat; else circle th | mine_at target=crosshair max_blocks=1 ; wait_ticks ticks=5
+- `  254.0s` DECIDE #11 claude-fable-5-1 8.8s ~$0.162 ch1.11 saw "Health 20, food 20. The peephole shows a second blackstone block behind (128,46,-157); the wall is at least 2 thick. Piglin sounds ahead (east)." why "Mine one more block east at eye level to see if the interior opens behind; a 1x1 peephole keeps piglins out. If still solid, I'll stop tunneling blind and wa..." -> mine_at target=crosshair max_blocks=1 | wait_ticks ticks=5
+- `  254.1s` STEP #11 v2: mine_at target=crosshair max_blocks=1
+- `  254.1s` DIRECTIVE d-f5df6e2321aa from commander:direct2: accepted (ok)
+- `  254.2s` PICK [commander] direct.block (ok, 1 ms)
+- `  254.2s` RUN direct.block {"mode":"mine","yaw":null,"pitch":null,"expect":null,"max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- `  257.7s` END direct.block: succeeded core.ok (32 ticks)
+- `  257.8s` ACT #11 mine_at target=crosshair max_blocks=1 -> OK | did not move; 1.6s IGT
+- `  257.8s` STEP #11 prims: wait_ticks ticks=5
+- `  257.8s` DIRECTIVE d-a55cd623d216 from commander:direct2: accepted (ok)
+- `  257.9s` PICK [commander] direct.prims (ok, 1 ms)
+- `  257.9s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":5}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  259.4s` END direct.prims: succeeded core.ok (30 ticks)
+- `  259.4s` ACT #11 wait_ticks ticks=5 -> OK | did not move; 1.6s IGT
+- `  271.5s` COMMANDER.DIRECT2 [next{actions of decision #11 done}] claude-fable-5-1 12.1s in 86.5k out 806, 1 img -> ok: Circle the bastion north to find an entrance; peek in; loot gold from chests; craft gold boots. | look_at target=bearing:180 ; look dpitch=0 ; move keys=forward,sprint ticks=40 ; scan views=4 pitch=5
+- `  271.6s` TREE note nether_secured ok
+- `  271.6s` DECIDE #12 claude-fable-5-1 12.1s ~$0.151 ch1.12 saw "Third block is also blackstone (129,46,-157): the rampart is solid, at least 3 thick. Blind tunneling wastes the pickaxe. Earlier north view (step 8) showed ..." why "Change approach: walk north along the outside of the wall (standing, no jump, ground check active) to find an opening into the bastion. Next frame should sho..." -> look_at target=bearing:180; look dpitch=0 dyaw=0; move keys=forward,sprint ticks=40 | scan views=4 pitch=5
+- `  271.7s` STEP #12 prims: look_at target=bearing:180; look dpitch=0 dyaw=0; move keys=forward,sprint ticks=40
+- `  271.7s` DIRECTIVE d-811fbd063bf6 from commander:direct2: accepted (ok)
+- `  271.8s` PICK [commander] direct.prims (ok, 4 ms)
+- `  271.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0},{"do":"look","dyaw":0.0,"dpitch":0.0},{"do":"move","keys":["forward","spri... (by arbiter)
+- `  281.1s` END direct.prims: succeeded core.ok (62 ticks)
+- `  281.1s` ACT #12 look_at target=bearing:180; look dpitch=0 dyaw=0; move keys=forward,sprint ticks=40 -> OK | moved 0.5b (dy +0.0) to 125.7 45.0 -156.7; facing -90/9 -> 180/9; target blackstone -> netherrack; 3.0s IGT
+- `  281.1s` STEP #12 v2: scan views=4 pitch=5
+- `  281.1s` DIRECTIVE d-b22665085beb from commander:direct2: accepted (ok)
+- `  281.2s` PICK [commander] direct.scan (ok, 1 ms)
+- `  281.2s` RUN direct.scan {"views":4,"pitch":5.0} (by arbiter)
+- `  283.6s` END direct.scan: succeeded core.ok (34 ticks)
+- `  283.6s` ACT #12 scan views=4 pitch=5 -> OK | did not move; 1.7s IGT
+- `  297.3s` COMMANDER.DIRECT2 [next{actions of decision #12 done}] claude-fable-5-1 13.4s in 93.2k out 850, 2 img -> ok: Get along the bastion wall north to its entrance; loot gold; craft gold boots. | tunnel n=6 ; scan views=4 pitch=5
+- `  297.4s` DECIDE #13 claude-fable-5-1 13.4s ~$0.198 ch1.13 saw "North is blocked by a netherrack wall at 125,46,-160 (3b ahead), with a dark gap above it (d2/e2); bastion wall on the right. South is open netherrack ground..." why "Netherrack is cheap to dig; tunnel north 6 blocks along the bastion wall (stops on lava) to reach the opening seen earlier north of here. Next frame should s..." -> tunnel n=6 | scan views=4 pitch=5
+- `  297.4s` STEP #13 prims: tunnel n=6
+- `  297.4s` DIRECTIVE d-c45e3390d2a3 from commander:direct2: accepted (ok)
+- `  297.5s` PICK [commander] direct.prims (ok, 2 ms)
+- `  297.5s` RUN direct.prims {"actions":[{"do":"tunnel","n":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  341.7s` ALARM alarm.lava_in_view -> pause: lava at 1.8 blocks (margin 2)
+- `  356.5s` ALARM alarm.lava_in_view -> pause: lava at 1.4 blocks (margin 2)
+- `  378.8s` ALARM alarm.lava_in_view -> pause: lava at 1.8 blocks (margin 2)
+- `  390.2s` ALARM alarm.lava_in_view -> pause: lava at 1.7 blocks (margin 2)
+- `  394.7s` ALARM alarm.lava_in_view -> pause: lava at 0.8 blocks (margin 2)
+- `  406.3s` END direct.prims: succeeded core.ok (516 ticks)
+- `  406.3s` ACT #13 tunnel n=6 -> OK | moved 5.8b (dy +0.0) to 125.5 45.0 -162.5; facing 180/9 -> 180/30; 25.7s IGT
+- `  406.3s` STEP #13 v2: scan views=4 pitch=5
+- `  406.3s` DIRECTIVE d-4ab79ed7b418 from commander:direct2: accepted (ok)
+- `  406.3s` PICK [commander] direct.scan (ok, 1 ms)
+- `  406.3s` RUN direct.scan {"views":4,"pitch":5.0} (by arbiter)
+- `  407.0s` ALARM alarm.lava_in_view -> pause: lava at 1.6 blocks (margin 2)
+- `  408.2s` END direct.scan: succeeded core.ok (28 ticks)
+- `  408.2s` ACT #13 scan views=4 pitch=5 -> OK | did not move; 1.5s IGT
+- `  421.3s` COMMANDER.DIRECT2 [next{actions of decision #13 done}] claude-fable-5-1 13.0s in 100.5k out 775, 2 img -> ok: Find an entry into the bastion from here; else dig a 1x2 doorway through the wall where it is thinne | look_at target=bearing:-75 ; look dpitch=-30
+- `  421.3s` DECIDE #14 claude-fable-5-1 13.0s ~$0.208 ch1.14 saw "Out of the tunnel at 125,45,-163. Fire burns 2 blocks ahead (e3), a lava lake lies NW/W, lava flows down from the left. The bastion wall continues north on m..." why "Don't go north (fire + lava). Check the possible passage east: face east and look at the gap at level pitch; the next frame should show whether it's an openi..." -> look_at target=bearing:-75; look dpitch=-30 dyaw=0
+- `  421.3s` STEP #14 prims: look_at target=bearing:-75; look dpitch=-30 dyaw=0
+- `  421.3s` DIRECTIVE d-0d25bcc6feea from commander:direct2: accepted (ok)
+- `  421.4s` PICK [commander] direct.prims (ok, 1 ms)
+- `  421.4s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-75.0},{"do":"look","dyaw":0.0,"dpitch":-30.0}],"hazard_gate":true,"drop_limit":3,... (by arbiter)
+- `  425.1s` END direct.prims: succeeded core.ok (10 ticks)
+- `  425.1s` ACT #14 look_at target=bearing:-75; look dpitch=-30 dyaw=0 -> OK | did not move; facing 180/30 -> -75/0; target netherrack -> blackstone; 0.4s IGT
+- `  442.6s` COMMANDER.DIRECT2 [next{actions of decision #14 done}] claude-fable-5-1 17.5s in 105.5k out 1.1k, 2 img -> ok: Tunnel east into the bastion; if it opens into a room, peek for chests/piglins; loot gold; craft boo | look_at target=bearing:-90 ; tunnel n=8
+- `  442.7s` DECIDE #15 claude-fable-5-1 17.5s ~$0.179 ch1.15 saw "The 'gap' is only a recess: solid blackstone wall at 128,46,-162. No entrance visible from here; north is fire/lava, west is a lava lake." why "Circling is blocked by lava; the bastion interior lies east behind the rampart. Dig straight east through it with tunnel n=8 (stops on lava/holes, uses the s..." -> look_at target=bearing:-90; tunnel n=8
+- `  442.7s` STEP #15 prims: look_at target=bearing:-90; tunnel n=8
+- `  442.7s` DIRECTIVE d-b7e5cb635ab2 from commander:direct2: accepted (ok)
+- `  442.8s` PICK [commander] direct.prims (ok, 12 ms)
+- `  442.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.0},{"do":"tunnel","n":8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"s... (by arbiter)
+- `  442.9s` STUCK [L5 NO_MILESTONE] no milestone / exit-gate progress for 120s IGT
+- `  442.9s` ADVISE [warn] stuck:L5: NO_MILESTONE: no milestone / exit-gate progress for 120s IGT
+- `  456.7s` ALARM alarm.hostile.hoglin_growls -> pause: subtitle subtitles.entity.hoglin.ambient (left)
+- `  456.7s` ADVISE [warn] alarm: alarm.hostile.hoglin_growls: subtitle subtitles.entity.hoglin.ambient (left)
+- `  457.2s` ALARM alarm.hostile.hoglin_steps -> pause: subtitle subtitles.entity.hoglin.step (left)
+- `  457.2s` ADVISE [warn] alarm: alarm.hostile.hoglin_steps: subtitle subtitles.entity.hoglin.step (left)
+- `  460.5s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  487.0s` ALARM alarm.lava_in_view -> pause: lava at 1.8 blocks (margin 2)
+- `  534.8s` ALARM alarm.hostile.hoglin_growls -> pause: subtitle subtitles.entity.hoglin.ambient (none)
+- `  576.6s` ALARM alarm.hostile.hoglin_steps -> pause: subtitle subtitles.entity.hoglin.step (left)
+- `  592.0s` ALARM alarm.hostile.hoglin_growls -> pause: subtitle subtitles.entity.hoglin.ambient (left)
+- `  604.8s` END direct.prims: failed motor.no_support (960 ticks)
+- `  604.8s` MAP blocked noted near (131, -163) from motor.no_support
+- `  604.8s` ACT #15 look_at target=bearing:-90; tunnel n=8 -> FAILED (motor.no_support) ["tunnel n=8 -> motor.no_support (tunnel east: stopped after ~6 of 8 blocks, 4 floor holes filled, now at 131.4 45.0 ...: look_abs yaw=-90"] | moved 5.9b (dy +0.0) to 131.4 45.0 -162.5; facing -75/0 -> -90/55; 47.8s IGT
+- `  614.2s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:-90; tunnel n=8 -> FAILED (motor.no_support)}] claude-fable-5-1 9.4s in 111.4k out 583, 2 img -> ok: Inspect the interior cavity; if it's a bastion room with chests, descend safely (pillar/stairs) and  | look dpitch=-45 ; scan views=4 pitch=25
+- `  614.2s` DECIDE #16 claude-fable-5-1 9.4s ~$0.174 ch1.16 saw "Tunnel went 6 blocks east into the rampart and stopped at a deeper hole (no floor at 132,45,-163) — a cavity opens inside the bastion. Hoglin growls to the l..." why "Before stepping, see what the cavity is: look level east and down into it with a 4-way scan (interior rooms, chests, drop depth). Next frame shows the cavity..." -> look dpitch=-45 dyaw=0 | scan views=4 pitch=25
+- `  614.3s` STEP #16 prims: look dpitch=-45 dyaw=0
+- `  614.3s` DIRECTIVE d-9d5a80d5861b from commander:direct2: accepted (ok)
+- `  614.4s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: subtitle subtitles.entity.hoglin.ambient (left)
+- `  614.4s` PICK [commander] direct.prims (ok, 16 ms)
+- `  614.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":f... (by arbiter)
+- `  616.3s` END direct.prims: succeeded core.ok (6 ticks)
+- `  616.3s` ACT #16 look dpitch=-45 dyaw=0 -> OK | did not move; facing -90/55 -> -90/10; 0.2s IGT
+- `  616.3s` STEP #16 v2: scan views=4 pitch=25
+- `  616.3s` DIRECTIVE d-04d679c37fd3 from commander:direct2: accepted (ok)
+- `  616.3s` PICK [commander] direct.scan (ok, 1 ms)
+- `  616.3s` RUN direct.scan {"views":4,"pitch":25.0} (by arbiter)
+- `  618.6s` END direct.scan: succeeded core.ok (25 ticks)
+- `  618.6s` ACT #16 scan views=4 pitch=25 -> OK | did not move; 1.2s IGT
+- `  629.8s` COMMANDER.DIRECT2 [next{actions of decision #16 done}] claude-fable-5-1 11.1s in 118.0k out 688, 2 img -> ok: Judge the cavity; if a room below (2-3 deep), drop in with a dirt ladder back; otherwise keep tunnel | look dpitch=55 ; wait_ticks ticks=2
+- `  629.8s` DECIDE #17 claude-fable-5-1 11.1s ~$0.193 ch1.17 saw "East is still solid blackstone at eye level; a dark hole lies at the tunnel floor ahead (132,45,-163, deeper than 1). Lava and fire are visible back west/nor..." why "Find out how deep the hole is and what is under it before anything: look steeply down at it; F3 names the block the crosshair hits (depth from its Y). Next f..." -> look dpitch=55 dyaw=0; wait_ticks ticks=2
+- `  629.8s` STEP #17 prims: look dpitch=55 dyaw=0; wait_ticks ticks=2
+- `  629.8s` DIRECTIVE d-203cb1d4585d from commander:direct2: accepted (ok)
+- `  630.0s` PICK [commander] direct.prims (ok, 14 ms)
+- `  630.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":55.0},{"do":"wait_ticks","ticks":2}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- `  632.7s` END direct.prims: succeeded core.ok (23 ticks)
+- `  632.7s` ACT #17 look dpitch=55 dyaw=0; wait_ticks ticks=2 -> OK | did not move; facing -90/10 -> -90/65; target blackstone -> chiseled_polished_blackstone; 1.1s IGT
+- `  642.6s` COMMANDER.DIRECT2 [next{actions of decision #17 done}] claude-fable-5-1 9.9s in 122.9k out 698, 2 img -> ok: Push the tunnel east through the rampart into the bastion interior. | hotbar slot=3 ; use ticks=1 ; look dpitch=-60 ; tunnel n=8
+- `  642.6s` DECIDE #18 claude-fable-5-1 9.9s ~$0.163 ch1.18 saw "The hole ahead is a 1x1 pit only 2 deep (chiseled polished blackstone at 132,43,-163) — decoration in the rampart, not a room. Walls still solid." why "Fill the pit with a dirt block (place on the chiseled block's top face) so the tunnel action has a floor, then keep tunneling east 8 more blocks. Next frame:..." -> hotbar slot=3; use ticks=1; look dpitch=-60 dyaw=0 | tunnel n=8
+- `  642.6s` STEP #18 prims: hotbar slot=3; use ticks=1; look dpitch=-60 dyaw=0
+- `  642.6s` DIRECTIVE d-f54a40da4f6e from commander:direct2: accepted (ok)
+- `  642.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  642.7s` RUN direct.prims {"actions":[{"do":"hotbar","slot":3},{"do":"use","ticks":1},{"do":"look","dyaw":0.0,"dpitch":-60.0}],"hazard_gate":tr... (by arbiter)
+- `  646.0s` END direct.prims: succeeded core.ok (37 ticks)
+- `  646.0s` ACT #18 hotbar slot=3; use ticks=1; look dpitch=-60 dyaw=0 -> OK | did not move; facing -90/65 -> -90/5; target chiseled_polished_blackstone -> blackstone; 1.5s IGT
+- `  646.1s` STEP #18 prims: tunnel n=8
+- `  646.1s` DIRECTIVE d-5bb3b37f5654 from commander:direct2: accepted (ok)
+- `  646.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  646.1s` RUN direct.prims {"actions":[{"do":"tunnel","n":8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  679.8s` ALARM alarm.hostile.hoglin_steps -> pause: subtitle subtitles.entity.hoglin.step (left)
+- `  697.6s` ALARM alarm.hostile.hoglin_growls -> pause: subtitle subtitles.entity.hoglin.ambient (left)
+- `  732.0s` ALARM alarm.hostile.piglin_angry -> pause: subtitle subtitles.entity.piglin.angry (left)
+- `  732.0s` ADVISE [warn] alarm: alarm.hostile.piglin_angry: subtitle subtitles.entity.piglin.angry (left)
+- `  741.0s` ALARM alarm.hostile.piglin_angry -> pause: subtitle subtitles.entity.piglin.angry (left)
+- `  745.1s` ALARM alarm.hostile.hoglin_steps -> pause: subtitle subtitles.entity.hoglin.step (left)
+- `  755.4s` ALARM alarm.hostile.piglin_angry -> pause: subtitle subtitles.entity.piglin.angry (right)
+- `  763.6s` ALARM alarm.hostile.piglin_angry -> pause: subtitle subtitles.entity.piglin.angry (right)
+- `  773.3s` ALARM alarm.hostile.piglin_angry -> pause: subtitle subtitles.entity.piglin.angry (right)
+- `  788.3s` END direct.prims: succeeded core.ok (895 ticks)
+- `  788.3s` ACT #18 tunnel n=8 -> OK | moved 8.1b (dy +0.0) to 139.5 45.0 -162.5; facing -90/5 -> -90/30; 45.2s IGT
+- `  801.4s` COMMANDER.DIRECT2 [next{actions of decision #18 done}] claude-fable-5-1 13.0s in 128.4k out 834, 2 img -> ok: Stair up into the bastion interior; peek; loot chests for gold; craft gold boots; barter. | look dpitch=-30 ; stairs dy=10 ; scan views=4 pitch=0
+- `  801.5s` DECIDE #19 claude-fable-5-1 13.0s ~$0.183 ch1.19 saw "Tunnel now 14 blocks into the rampart at Y45, still solid blackstone ahead. Angry piglin snorts and hoglin steps nearby but nothing can reach me in the 1-wid..." why "This Y45 level is the solid base; bastion rooms sit higher. Dig a staircase up east (stairs dy=10, safe: never digs straight up, stops on openings) to break ..." -> look dpitch=-30 dyaw=0; stairs dy=10 | scan views=4 pitch=0
+- `  801.5s` STEP #19 prims: look dpitch=-30 dyaw=0; stairs dy=10
+- `  801.5s` DIRECTIVE d-6b88b4b118ed from commander:direct2: accepted (ok)
+- `  801.5s` PICK [commander] direct.prims (ok, 4 ms)
+- `  801.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-30.0},{"do":"stairs","dy":10}],"hazard_gate":true,"drop_limit":3,"chunk... (by arbiter)
+- `  803.1s` ALARM alarm.hostile.piglin_angry -> pause: subtitle subtitles.entity.piglin.angry (left)
+- `  822.9s` ALARM alarm.hostile.hoglin_steps -> pause: subtitle subtitles.entity.hoglin.step (none)
+- `  827.4s` ALARM alarm.hostile.hoglin_growls -> pause: subtitle subtitles.entity.hoglin.ambient (none)
+- `  868.1s` ALARM alarm.hostile.piglin_angry -> pause: subtitle subtitles.entity.piglin.angry (right)
+- `  869.4s` END direct.prims: failed motor.no_progress (377 ticks)
+- `  869.4s` MAP blocked noted near (144, -163) from motor.no_progress
+- `  869.4s` ACT #19 look dpitch=-30 dyaw=0; stairs dy=10 -> FAILED (motor.no_progress) ["stairs dy=10 -> motor.no_progress (stairs east: stopped at +3 of +10 blocks, now at 144.4 48.0 -162.5 (18 s): ...: look dyaw=0 dpitch=-30"] | moved 4.9b (dy +3.0) to 144.4 48.0 -162.5; target blackstone -> cracked_polished_blackstone_bricks; 18.8s IGT
+- `  881.9s` COMMANDER.DIRECT2 [action_failed{look dpitch=-30 dyaw=0; stairs dy=10 -> FAILED (motor.no_progress); 1 queued action(s) dropped}] claude-fable-5-1 12.4s in 133.9k out 757, 2 img -> ok: Locate a chest close to my tunnel; dash, loot, retreat into the 1-wide tunnel and seal; craft gold b | hotbar slot=7 ; scan views=8 pitch=10
+- `  882.0s` DECIDE #20 claude-fable-5-1 12.4s ~$0.180 ch1.20 saw "Broke into the bastion interior at 144,48,-163: a polished blackstone brick hall opens east with pillars, lanterns and netherrack. Angry piglin snorts to the..." why "Before stepping into the hall, see it all: scan 8 at pitch 10 to find chests, piglins and hoglins. Next frame: 8 views of the interior." -> hotbar slot=7 | scan views=8 pitch=10
+- `  882.0s` STEP #20 prims: hotbar slot=7
+- `  882.0s` DIRECTIVE d-824ee178491a from commander:direct2: accepted (ok)
+- `  882.1s` PICK [commander] direct.prims (ok, 5 ms)
+- `  882.1s` RUN direct.prims {"actions":[{"do":"hotbar","slot":7}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  882.7s` END direct.prims: succeeded core.ok (11 ticks)
+- `  882.7s` ACT #20 hotbar slot=7 -> OK | did not move; 0.5s IGT
+- `  882.7s` STEP #20 v2: scan views=8 pitch=10
+- `  882.7s` DIRECTIVE d-12e950c6e8aa from commander:direct2: accepted (ok)
+- `  882.7s` PICK [commander] direct.scan (ok, 1 ms)
+- `  882.7s` RUN direct.scan {"views":8,"pitch":10.0} (by arbiter)
+- `  885.4s` END direct.scan: succeeded core.ok (34 ticks)
+- `  885.4s` ACT #20 scan views=8 pitch=10 -> OK | did not move; 1.8s IGT
+- `  894.3s` COMMANDER.DIRECT2 [next{actions of decision #20 done}] claude-fable-5-1 8.7s in 142.6k out 552, 3 img -> ok: Find a chest near the tunnel, loot gold, retreat to the tunnel to craft gold boots. | look dpitch=-25 ; move keys=forward ticks=30 ; scan views=8 pitch=10
+- `  894.3s` DECIDE #21 claude-fable-5-1 8.7s ~$0.236 ch1.21 saw "Interior hall: brick floor east and a lantern-lit corridor to the N/NE; no chests or mobs visible yet, though angry piglin and hoglin sounds come from the le..." why "Explore cautiously toward the open east end (standing move with ground check, 30 ticks ≈ 6 blocks), then scan again to find chests. Next frame: further into ..." -> look dpitch=-25 dyaw=0; move keys=forward ticks=30 | scan views=8 pitch=10
+- `  894.3s` STEP #21 prims: look dpitch=-25 dyaw=0; move keys=forward ticks=30
+- `  894.3s` DIRECTIVE d-d185c43c8c7c from commander:direct2: accepted (ok)
+- `  894.4s` PICK [commander] direct.prims (ok, 3 ms)
+- `  894.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-25.0},{"do":"move","keys":["forward"],"ticks":30}],"hazard_gate":true,"... (by arbiter)
+- `  896.9s` ALARM alarm.hostile.piglin_angry -> pause: subtitle subtitles.entity.piglin.angry (right)
+- `  907.0s` ALARM alarm.hit_taken -> pause: health 20 -> 17 within 1 s
+- `  907.0s` ADVISE [warn] alarm: alarm.hit_taken: health 20 -> 17 within 1 s
+- `  908.3s` ALARM alarm.health_drop -> pause: health 20 -> 13 within 1 s
+- `  908.3s` ALARM alarm.lava_in_view -> pause: lava at 0.8 blocks (margin 2)
+- `  908.3s` ADVISE [warn] alarm: alarm.health_drop: health 20 -> 13 within 1 s
+- `  916.3s` ALARM alarm.low_health -> pause: health 8 < 10
+- `  916.3s` ALARM alarm.hostile.piglin_angry -> pause: subtitle subtitles.entity.piglin.angry (right)
+- `  916.3s` ADVISE [high] alarm: alarm.low_health, alarm.hostile.piglin_angry: health 8 < 10
+- `  917.5s` END direct.prims: cancelled core.preempted (101 ticks)
+- `  917.5s` STEP look dpitch=-25 dyaw=0; move keys=forward ticks=30: core.preempted while hurt (health 20 -> 4); not re-issued
+- `  917.5s` ACT #21 look dpitch=-25 dyaw=0; move keys=forward ticks=30 -> YIELDED (damaged (health 20 -> 4); not re-issued) ["body lease revoked"] | moved 1.3b (dy +0.0) to 144.9 48.0 -161.3; facing -90/30 -> -90/35; target cracked_polished_blackstone_bricks -> polished_blackstone_bricks; health 20 -> 4; 4.6s IGT

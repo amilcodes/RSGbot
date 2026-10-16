@@ -1,0 +1,8 @@
+2026-10-16 01:20:04,512 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-16 01:20:57,760 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (ok)
+2026-10-16 01:20:59,892 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-22.0, y=73.0, z=-26.82) facing=Facing(yaw=0.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1756, 1388, 1772, 1400) nearest=(1766, 1398)
+2026-10-16 01:21:01,542 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (ok)
+2026-10-16 01:21:17,321 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-22.0, y=73.0, z=-26.82) facing=Facing(yaw=0.0, pitch=45.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1700, 828, 1720, 836) nearest=(1710, 834)
+2026-10-16 01:21:18,717 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (ok)
+2026-10-16 01:21:21,991 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (ok)
+2026-10-16 01:21:36,661 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()

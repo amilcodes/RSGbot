@@ -1,0 +1,290 @@
+# NETHER_continue attempt 20261016-101937-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: CONTINUE in the Nether: carry on where the last attempt stopped, for 13 ender pearls or 7 blaze rods; IGT budget 2400s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   22.8s` **MILESTONE** portal.entered_nether (portal)
+- `   38.4s` SESSION chapter 1 opened in 10.3s
+- `   47.6s` COMMANDER.DIRECT2 [start] claude-fable-5-1 8.4s in 22.1k out 549, 1 img -> ok: Read inventory, scan surroundings, then pie_scan and head toward the fortress/warped forest seen at  | reread fields=inventory ; scan views=8 pitch=5
+- `   47.9s` DECIDE #1 claude-fable-5-1 8.4s ~$0.443 ch1.1 saw "Nether start, crouched, facing a netherrack wall (west). Health 20, food 18. Hotbar: bucket, water bucket, 27 dirt, 6 sticks, flint and steel, cooked beef 16..." why "Inventory counts are unknown and I face a wall; a reread plus an 8-way scan costs no game time and tells me what tools I have and where open ground / structu..." -> reread fields=inventory | scan views=8 pitch=5
+- `   48.0s` STEP #1 skill: reread fields=inventory
+- `   48.0s` DIRECTIVE d-e1c9e6275699 from commander:direct2: accepted (ok)
+- `   49.9s` PICK [commander] commander.reread (ok, 119 ms)
+- `   50.0s` RUN commander.reread {"fields":["inventory"]} (by arbiter)
+- `   57.3s` STUCK [L1 STEP_STALLED] reread fields=inventory: nothing changed (position, facing, F3 target, inventory) for 8.8s IGT
+- `   57.3s` ADVISE [warn] stuck:L1: STEP_STALLED: reread fields=inventory: nothing changed (position, facing, F3 target, inventory) for 8.8s IGT
+- `   61.2s` END commander.reread: failed core.timeout (224 ticks)
+- `   61.5s` ACT #1 reread fields=inventory -> FAILED (core.timeout) ["tick budget 200 exceeded"] | did not move; 12.5s IGT
+- `   70.9s` COMMANDER.DIRECT2 [action_failed{reread fields=inventory -> FAILED (core.timeout); 1 queued action(s) dropped}] claude-fable-5-1 8.8s in 25.4k out 579, 1 img -> ok: See inventory via the screen, scan, then pie_scan and move toward the fortress/warped forest sightin | inventory action=open ; wait_ticks ticks=2 ; inventory action=close ; scan views=8 pitch=5
+- `   70.9s` DECIDE #2 claude-fable-5-1 8.8s ~$0.099 ch1.2 saw "Same spot, still crouched facing a netherrack wall. Reread timed out and the scan was dropped. Subtitle: \"Fire crackles\" (portal/fire nearby). Hotbar unchanged." why "Avoid reread (it timed out). Opening the inventory screen shows every slot in the frame, which is what I need (pickaxe? sword? cobblestone?). Then close it a..." -> inventory action=open; wait_ticks ticks=2; inventory action=close | scan views=8 pitch=5
+- `   71.0s` STEP #2 prims: inventory action=open; wait_ticks ticks=2; inventory action=close
+- `   71.0s` DIRECTIVE d-b83303ada9e6 from commander:direct2: accepted (ok)
+- `   71.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `   71.2s` RUN direct.prims {"actions":[{"do":"inventory","action":"open"},{"do":"wait_ticks","ticks":2},{"do":"inventory","action":"close"}],"ha... (by arbiter)
+- `   78.4s` STUCK [L4 ANCHOR_STALL] 21s IGT within 1 b of 86,66,-66 with no gain and no block broken
+- `   78.4s` ADVISE [warn] stuck:L4: ANCHOR_STALL: 21s IGT within 1 b of 86,66,-66 with no gain and no block broken
+- `   81.1s` STUCK [L1 STEP_STALLED] direct actions=inventory action=open; wait_ticks ticks=2; in: nothing changed (position, facing, F3 target, inventory) for 10.0s IGT
+- `   82.8s` END direct.prims: succeeded core.ok (232 ticks)
+- `   82.8s` ACT #2 inventory action=open; wait_ticks ticks=2; inventory action=close -> OK | did not move; 11.1s IGT
+- `   82.8s` STEP #2 v2: scan views=8 pitch=5
+- `   82.8s` DIRECTIVE d-3284d0c0d70e from commander:direct2: accepted (ok)
+- `   84.5s` PICK [commander] direct.scan (ok, 67 ms)
+- `   84.7s` RUN direct.scan {"views":8,"pitch":5.0} (by arbiter)
+- `   91.1s` END direct.scan: succeeded core.ok (96 ticks)
+- `   91.1s` ACT #2 scan views=8 pitch=5 -> OK | did not move; 6.9s IGT
+- `  101.9s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-fable-5-1 10.7s in 32.6k out 794, 3 img -> ok: Read inventory from the open screen; pie_scan; head toward the N/E crowd (bastion?) or follow the tu | inventory action=open
+- `  101.9s` DECIDE #3 claude-fable-5-1 10.7s ~$0.190 ch1.3 saw "I'm in a 1-wide netherrack tunnel heading south/SE; walls on W, N, E. Scan views N/NE/E show E 45/50 rendered entities (crowd that way: likely a bastion, \"pi..." why "I still don't know whether I have a pickaxe, sword or cobblestone, which decides everything. Open the inventory and end the turn with it open so the next fra..." -> inventory action=open
+- `  101.9s` STEP #3 prims: inventory action=open
+- `  101.9s` DIRECTIVE d-aabe5f7db03c from commander:direct2: accepted (ok)
+- `  102.0s` PICK [commander] direct.prims (ok, 4 ms)
+- `  102.0s` RUN direct.prims {"actions":[{"do":"inventory","action":"open"}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  105.3s` END direct.prims: succeeded core.ok (65 ticks)
+- `  105.3s` ACT #3 inventory action=open -> OK | did not move; 2.4s IGT
+- `  105.3s` STUCK [L5 NO_EFFECT_DECISIONS] 3 decisions in a row changed nothing observable
+- `  105.3s` ADVISE [warn] stuck:L5: NO_EFFECT_DECISIONS: 3 decisions in a row changed nothing observable
+- `  123.1s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-fable-5-1 17.7s in 36.5k out 1.3k, 1 img -> ok: Identify tools, close inventory, pie_scan, head toward the N/E crowd (bastion) via the tunnel. | click_slot slot=9 button=left ; click_slot slot=41 button=left
+- `  123.1s` DECIDE #4 claude-fable-5-1 17.7s ~$0.151 ch1.4 saw "Inventory open: gold boots worn, crafting table, ~9 stacks of netherrack (64s), dirt 27, sticks 6, bucket + water bucket, flint and steel, cooked beef 16. A ..." why "I need to know whether I have a pickaxe/sword. Move the unknown item from main slot 9 into empty hotbar slot 6 (screen 41); the cursor rests there so the too..." -> click_slot slot=9 button=left shift=False; click_slot slot=41 button=left shift=False
+- `  123.1s` STEP #4 prims: click_slot slot=9 button=left shift=False; click_slot slot=41 button=left shift=False
+- `  123.1s` DIRECTIVE d-71e5e836c92c from commander:direct2: accepted (ok)
+- `  123.2s` PICK [commander] direct.prims (ok, 2 ms)
+- `  123.2s` RUN direct.prims {"actions":[{"do":"click_slot","slot":9,"button":"left","shift":false},{"do":"click_slot","slot":41,"button":"left","... (by arbiter)
+- `  126.5s` END direct.prims: succeeded core.ok (65 ticks)
+- `  126.5s` ACT #4 click_slot slot=9 button=left shift=False; click_slot slot=41 button=left shift=False -> OK | did not move; 3.4s IGT
+- `  138.3s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-fable-5-1 11.7s in 40.8k out 906, 1 img -> ok: Identify slot 7 from the hand view; pie_scan; then leave the tunnel toward the N/E crowd. | inventory action=close ; hotbar slot=7 ; pie_scan directions=0
+- `  138.3s` DECIDE #5 claude-fable-5-1 11.7s ~$0.141 ch1.5 saw "Main slot 9 was empty (nothing moved). Offhand has a shield. Row 1: crafting table, netherrack 8, several netherrack 64, a 51 stack, a white item x2. Hotbar ..." why "Stop burning time on the screen. Close it, select slot 7 so the held item shows in the hand on the next frame, and pie_scan to learn whether a structure is l..." -> inventory action=close; hotbar slot=7 | pie_scan directions=0
+- `  138.3s` STEP #5 prims: inventory action=close; hotbar slot=7
+- `  138.3s` DIRECTIVE d-f4072fd7d50e from commander:direct2: accepted (ok)
+- `  138.4s` PICK [commander] direct.prims (ok, 4 ms)
+- `  138.4s` RUN direct.prims {"actions":[{"do":"inventory","action":"close"},{"do":"hotbar","slot":7}],"hazard_gate":true,"drop_limit":3,"chunk_ti... (by arbiter)
+- `  141.3s` END direct.prims: succeeded core.ok (59 ticks)
+- `  141.3s` ACT #5 inventory action=close; hotbar slot=7 -> OK | did not move; 3.0s IGT
+- `  141.3s` STEP #5 v2: pie_scan directions=0
+- `  141.3s` DIRECTIVE d-b10d90bb8a68 from commander:direct2: accepted (ok)
+- `  141.4s` PICK [commander] direct.pie_scan (ok, 2 ms)
+- `  141.4s` RUN direct.pie_scan {"directions":0} (by arbiter)
+- `  145.9s` STUCK [L1 STEP_STALLED] direct actions=pie_scan directions=0: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT
+- `  149.9s` STUCK [L1 STEP_STALLED] direct actions=pie_scan directions=0: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  165.3s` STUCK [L4 ANCHOR_STALL] 20s IGT within 1 b of 86,66,-66 with no gain and no block broken
+- `  167.1s` STUCK [L1 STEP_STALLED] direct actions=pie_scan directions=0: nothing changed (position, facing, F3 target, inventory) for 8.8s IGT
+- `  170.0s` END direct.pie_scan: succeeded core.ok (572 ticks)
+- `  170.0s` ACT #5 pie_scan directions=0 -> OK | did not move; 28.2s IGT
+- `  183.8s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-fable-5-1 13.7s in 45.3k out 906, 1 img -> ok: Exit the tunnel south, scan for the bastion (N/E crowd), approach for gold/barter. | hotbar slot=7 ; sneak on=false ; look_at target=bearing:0 ; move keys=forward ticks=40
+- `  183.8s` DECIDE #6 claude-fable-5-1 13.7s ~$0.145 ch1.6 saw "pie_scan: chests 21% loaded -> a bastion (most likely) within ~175 blocks. Piglin sounds from the north/east side. Hotbar reset to slot 3 (dirt). Tunnel exit..." why "A bastion is in range and piglins are heard N/E; I wear gold boots already. First see slot 7 in hand (select it and end turn with a frame), then walk the tun..." -> hotbar slot=7; sneak on=False; look_at target=bearing:0 | move keys=forward ticks=40
+- `  183.9s` STEP #6 prims: hotbar slot=7; sneak on=False; look_at target=bearing:0
+- `  183.9s` DIRECTIVE d-90008edc5109 from commander:direct2: accepted (ok)
+- `  184.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `  184.0s` RUN direct.prims {"actions":[{"do":"hotbar","slot":7},{"do":"sneak","on":false},{"do":"look_abs","yaw":0.0}],"hazard_gate":true,"drop_... (by arbiter)
+- `  188.6s` END direct.prims: succeeded core.ok (40 ticks)
+- `  188.6s` ACT #6 hotbar slot=7; sneak on=False; look_at target=bearing:0 -> OK | did not move; facing 90/18 -> 0/18; 1.6s IGT
+- `  188.6s` STEP #6 prims: move keys=forward ticks=40
+- `  188.6s` DIRECTIVE d-706fcc5c2bb5 from commander:direct2: accepted (ok)
+- `  188.6s` PICK [commander] direct.prims (ok, 5 ms)
+- `  188.6s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `  202.5s` END direct.prims: succeeded core.ok (175 ticks)
+- `  202.5s` ACT #6 move keys=forward ticks=40 -> OK | moved 5.4b (dy +0.0) to 85.7 66.0 -60.3; 9.1s IGT
+- `  213.5s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] claude-fable-5-1 10.9s in 49.9k out 771, 2 img -> ok: Find the open way out, head toward the N/E crowd (bastion), gold/barter. | scan views=8 pitch=0
+- `  213.5s` DECIDE #7 claude-fable-5-1 10.9s ~$0.142 ch1.7 saw "Slot 7 is a pickaxe (iron-looking, held now). Moved 5.4 b south and stopped at a netherrack wall; the tunnel must bend here. Footsteps ahead." why "I have a pickaxe, so I can cut through if needed, but first find the tunnel's continuation cheaply: a 4-way scan at level pitch shows which way is open. Next..." -> scan views=8 pitch=0
+- `  213.5s` STEP #7 v2: scan views=8 pitch=0
+- `  213.5s` DIRECTIVE d-aa4c2196c151 from commander:direct2: accepted (ok)
+- `  213.6s` PICK [commander] direct.scan (ok, 1 ms)
+- `  213.6s` RUN direct.scan {"views":8,"pitch":0.0} (by arbiter)
+- `  216.2s` END direct.scan: succeeded core.ok (27 ticks)
+- `  216.2s` ACT #7 scan views=8 pitch=0 -> OK | did not move; 1.3s IGT
+- `  227.9s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-fable-5-1 11.5s in 57.6k out 816, 3 img -> ok: Follow the north passage toward the piglin crowd; scan when it opens up; find the bastion for gold/b | look_at target=bearing:180 ; look dpitch=-18 ; move keys=forward,sprint ticks=100
+- `  227.9s` DECIDE #8 claude-fable-5-1 11.5s ~$0.207 ch1.8 saw "Scan: open passages west (long tunnel with something at its end), north (1-wide passage) and NW. Entity counts peak N/NE (45/50) where piglins were heard. So..." why "The bastion crowd is N/NE and a passage runs north from here, so take it: sprint north 100 ticks (the move stops itself before drops/lava). Next frame should..." -> look_at target=bearing:180; look dpitch=-18 dyaw=0; move keys=forward,sprint ticks=100
+- `  227.9s` STEP #8 prims: look_at target=bearing:180; look dpitch=-18 dyaw=0; move keys=forward,sprint ticks=100
+- `  227.9s` DIRECTIVE d-6bf309256c5a from commander:direct2: accepted (ok)
+- `  228.1s` PICK [commander] direct.prims (ok, 3 ms)
+- `  228.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0},{"do":"look","dyaw":0.0,"dpitch":-18.0},{"do":"move","keys":["forward","sp... (by arbiter)
+- `  250.3s` END direct.prims: succeeded core.ok (145 ticks)
+- `  250.4s` ACT #8 look_at target=bearing:180; look dpitch=-18 dyaw=0; move keys=forward,sprint ticks=100 -> OK | moved 5.4b (dy +0.0) to 85.7 66.0 -65.7; facing 0/18 -> 180/0; 7.2s IGT
+- `  263.2s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] claude-fable-5-1 12.8s in 61.9k out 874, 2 img -> ok: Tunnel north toward the piglin crowd, scan when it opens; find the bastion for gold/barter. | tunnel n=16
+- `  263.2s` DECIDE #9 claude-fable-5-1 12.8s ~$0.145 ch1.9 saw "Back at the dead end (85,66,-66): the \"north passage\" was only the 5-block stretch I started in. Wall north. Entities still 45/50 toward N/NE; footsteps righ..." why "The crowd (bastion piglins) is north through netherrack and a bastion is within 175 b. Rather than walk unknown tunnels, cut straight north with tunnel n=16 ..." -> tunnel n=16
+- `  263.3s` STEP #9 prims: tunnel n=16
+- `  263.3s` DIRECTIVE d-df22713975c7 from commander:direct2: accepted (ok)
+- `  263.3s` PICK [commander] direct.prims (ok, 2 ms)
+- `  263.3s` RUN direct.prims {"actions":[{"do":"tunnel","n":16}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  296.3s` STUCK [L1 STEP_STALLED] direct actions=tunnel n=16: nothing changed (position, facing, F3 target, inventory) for 7.7s IGT
+- `  298.9s` END direct.prims: failed core.exception (427 ticks)
+- `  298.9s` ACT #9 tunnel n=16 -> FAILED (core.exception) ["FocusLost('remote input: remote input heartbeat_timeout')"] | moved 0.4b (dy +0.0) to 85.4 66.0 -65.4; facing 180/0 -> -172/11; 21.1s IGT
+- `  309.6s` COMMANDER.DIRECT2 [action_failed{tunnel n=16 -> FAILED (core.exception)}] claude-fable-5-1 10.1s in 66.3k out 474, 1 img -> ok: Tunnel north toward the piglin crowd; scan when it opens; find the bastion for gold/barter. | look_at target=bearing:180 ; tunnel n=16
+- `  309.7s` DECIDE #10 claude-fable-5-1 10.1s ~$0.127 ch1.10 saw "tunnel failed on an input heartbeat timeout (server lagging: 7 fps, 1522 ms ticks); only one block broke (target now netherrack at Z -68). Still at the dead ..." why "The failure was a transport glitch, not the world; re-issue the same tunnel north. Next frame should show me several blocks further north (Z below -70)." -> look_at target=bearing:180; tunnel n=16
+- `  310.1s` STEP #10 prims: look_at target=bearing:180; tunnel n=16
+- `  310.1s` DIRECTIVE d-20bdf9b70674 from commander:direct2: accepted (ok)
+- `  310.3s` PICK [commander] direct.prims (ok, 11 ms)
+- `  310.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0},{"do":"tunnel","n":16}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,... (by arbiter)
+- `  415.0s` END direct.prims: failed motor.no_progress (712 ticks)
+- `  415.0s` MAP blocked noted near (85, -70) from motor.no_progress
+- `  415.1s` ACT #10 look_at target=bearing:180; tunnel n=16 -> FAILED (motor.no_progress) ["tunnel n=16 -> motor.no_progress (tunnel north: stopped after ~4 of 16 blocks, now at 85.5 66.0 -69.7: feet in ...: look_abs yaw=-180"] | moved 4.3b (dy +0.0) to 85.5 66.0 -69.7; facing -172/11 -> 180/30; 35.3s IGT
+- `  415.1s` ADVISE [warn] stuck:L5 watchdog: no milestone / exit-gate progress for 147s IGT (1x this attempt)
+- `  429.8s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:180; tunnel n=16 -> FAILED (motor.no_progress)}] claude-fable-5-1 14.5s in 70.9k out 871, 2 img -> ok: Tunnel north toward the piglin crowd; scan when it opens; find the bastion for gold/barter. | look dpitch=-30 ; tunnel n=8
+- `  429.9s` TREE note nether_secured ok
+- `  429.9s` DECIDE #11 claude-fable-5-1 14.5s ~$0.151 ch1.11 saw "Tunnel advanced 4 blocks north (now 85,66,-70) then stopped on a lag-induced no_progress; server is back to 12 ms ticks / 50 fps. Netherrack wall ahead at -71." why "Both stops were lag, not the world (4 blocks dug fine). The skill record says not to retry unchanged, so I change it: a shorter cut (n=8) now that the tick r..." -> look dpitch=-30 dyaw=0; tunnel n=8
+- `  429.9s` STEP #11 prims: look dpitch=-30 dyaw=0; tunnel n=8
+- `  429.9s` DIRECTIVE d-701a2fbe6bba from commander:direct2: accepted (ok)
+- `  430.8s` PICK [commander] direct.prims (ok, 20 ms)
+- `  430.9s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-30.0},{"do":"tunnel","n":8}],"hazard_gate":true,"drop_limit":3,"chunk_t... (by arbiter)
+- `  588.3s` END direct.prims: succeeded core.ok (1110 ticks)
+- `  588.3s` ACT #11 look dpitch=-30 dyaw=0; tunnel n=8 -> OK | moved 7.8b (dy +0.0) to 85.5 66.0 -77.5; 55.8s IGT
+- `  599.3s` COMMANDER.DIRECT2 [next{actions of decision #11 done}] claude-fable-5-1 11.0s in 75.4k out 696, 2 img -> ok: Tunnel north toward the piglin crowd; scan when it opens; find the bastion for gold/barter. | look dpitch=-30 ; tunnel n=16
+- `  599.4s` DECIDE #12 claude-fable-5-1 11.0s ~$0.143 ch1.12 saw "The 8-block cut north worked: now at 85,66,-78, still inside netherrack, nothing open yet. Server responsive." why "Progress works with tunnel while the server is responsive; continue north 16 more blocks toward the crowd. If it breaks into a cave the skill stops and I sca..." -> look dpitch=-30 dyaw=0; tunnel n=16
+- `  599.4s` STEP #12 prims: look dpitch=-30 dyaw=0; tunnel n=16
+- `  599.4s` DIRECTIVE d-4bc0dc98ce53 from commander:direct2: accepted (ok)
+- `  599.5s` PICK [commander] direct.prims (ok, 12 ms)
+- `  599.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-30.0},{"do":"tunnel","n":16}],"hazard_gate":true,"drop_limit":3,"chunk_... (by arbiter)
+- `  791.3s` STUCK [L1 STEP_STALLED] direct actions=look dpitch=-30 dyaw=0; tunnel n=16: nothing changed (position, facing, F3 target, inventory) for 9.2s IGT
+- `  791.3s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=look dpitch=-30 dyaw=0; tunnel n=16: nothing changed (position, facing, F3 target, inventory) for 9.2s IGT
+- `  802.3s` STUCK [L4 ANCHOR_STALL] 20s IGT within 1 b of 86,66,-87 with no gain and no block broken
+- `  802.3s` ADVISE [warn] stuck:L4: ANCHOR_STALL: 20s IGT within 1 b of 86,66,-87 with no gain and no block broken
+- `  843.8s` END direct.prims: failed core.timeout (2402 ticks)
+- `  843.8s` ACT #12 look dpitch=-30 dyaw=0; tunnel n=16 -> FAILED (core.timeout) ["tick budget 2400 exceeded"] | moved 10.0b (dy +0.0) to 85.5 66.0 -87.6; target netherrack -> nether_gold_ore; 119.0s IGT
+- `  843.8s` ADVISE [warn] stuck:L5 watchdog: no milestone / exit-gate progress for 176s IGT (2x this attempt)
+- `  854.3s` COMMANDER.DIRECT2 [action_failed{look dpitch=-30 dyaw=0; tunnel n=16 -> FAILED (core.timeout)}] claude-fable-5-1 10.4s in 80.3k out 706, 2 img -> ok: Locate the bastion from the cavern; approach, get gold blocks with the iron pickaxe, barter. | look dpitch=-30 ; scan views=8 pitch=0
+- `  854.4s` DECIDE #13 claude-fable-5-1 10.4s ~$0.152 ch1.13 saw "Broke into a big open cavern: lava fall NW (~15 b, bearing -45 lava too), fire NE, nether gold ore at my feet level ahead (85,66,-89). Piglin sounds to the r..." why "Open space at last: scan 8 ways at level pitch for the bastion (blackstone) and the piglin crowd before stepping out; a scan is free. I won't mine the gold o..." -> look dpitch=-30 dyaw=0 | scan views=8 pitch=0
+- `  854.4s` STEP #13 prims: look dpitch=-30 dyaw=0
+- `  854.4s` DIRECTIVE d-7dbe0ce7aef6 from commander:direct2: accepted (ok)
+- `  854.6s` PICK [commander] direct.prims (ok, 12 ms)
+- `  854.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-30.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":f... (by arbiter)
+- `  857.5s` ALARM alarm.lava_in_view -> pause: lava at 1.3 blocks (margin 2)
+- `  857.5s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 1.3 blocks (margin 2)
+- `  858.8s` END direct.prims: succeeded core.ok (19 ticks)
+- `  858.8s` ACT #13 look dpitch=-30 dyaw=0 -> OK | did not move; facing 180/30 -> 180/0; target nether_gold_ore -> netherrack; 0.5s IGT
+- `  858.8s` STEP #13 v2: scan views=8 pitch=0
+- `  858.8s` DIRECTIVE d-749ce318a19f from commander:direct2: accepted (ok)
+- `  858.9s` ADVISE [high] alarm: alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 1.3 blocks (margin 2)
+- `  858.9s` PICK [commander] direct.scan (ok, 53 ms)
+- `  858.9s` RUN direct.scan {"views":8,"pitch":0.0} (by arbiter)
+- `  863.7s` END direct.scan: succeeded core.ok (66 ticks)
+- `  863.7s` ACT #13 scan views=8 pitch=0 -> OK | did not move; 3.4s IGT
+- `  876.1s` COMMANDER.DIRECT2 [next{actions of decision #13 done}] claude-fable-5-1 12.1s in 88.6k out 768, 3 img -> ok: Cross the cavern east toward the piglin crowd, scan for blackstone, approach the bastion. | look_at target=bearing:-100 ; move keys=forward,sprint ticks=60 ; scan views=8 pitch=0
+- `  876.1s` DECIDE #14 claude-fable-5-1 12.1s ~$0.225 ch1.14 saw "Large cavern. Lava fall NW/W, fires N, NE, E (burning netherrack patches ~10 b away). East view: the cavern continues wide eastward with E 45/50 entities; no..." why "The crowd is N/NE/E; the eastward cavern is the open way toward it. Sprint east 60 ticks (the move stops before drops/lava), slightly south of east to pass t..." -> look_at target=bearing:-100; move keys=forward,sprint ticks=60 | scan views=8 pitch=0
+- `  876.1s` STEP #14 prims: look_at target=bearing:-100; move keys=forward,sprint ticks=60
+- `  876.1s` DIRECTIVE d-bf902213f839 from commander:direct2: accepted (ok)
+- `  876.1s` PICK [commander] direct.prims (ok, 2 ms)
+- `  876.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-100.0},{"do":"move","keys":["forward","sprint"],"ticks":60}],"hazard_gate":true,"... (by arbiter)
+- `  889.3s` END direct.prims: succeeded core.ok (117 ticks)
+- `  889.3s` ACT #14 look_at target=bearing:-100; move keys=forward,sprint ticks=60 -> OK | did not move; facing 180/0 -> -100/0; 5.2s IGT
+- `  889.3s` STEP #14 v2: scan views=8 pitch=0
+- `  889.3s` DIRECTIVE d-ebe9e95a34f5 from commander:direct2: accepted (ok)
+- `  889.4s` PICK [commander] direct.scan (ok, 1 ms)
+- `  889.4s` RUN direct.scan {"views":8,"pitch":0.0} (by arbiter)
+- `  895.8s` END direct.scan: succeeded core.ok (92 ticks)
+- `  895.8s` ACT #14 scan views=8 pitch=0 -> OK | did not move; 4.8s IGT
+- `  907.1s` COMMANDER.DIRECT2 [next{actions of decision #14 done}] claude-fable-5-1 11.1s in 97.0k out 682, 3 img -> ok: Cross the cavern east toward the piglin crowd, scan for blackstone, approach the bastion. | look_at target=bearing:-80 ; move keys=forward,sprint,jump ticks=60
+- `  907.2s` DECIDE #15 claude-fable-5-1 11.1s ~$0.223 ch1.15 saw "The sprint east did not move me: a 1-block step (the gold ore ledge) blocks plain walking. Fire patch 8 b east; piglins visible on a ridge SE/SW; cavern cont..." why "Add jump to climb the step and aim a bit south of the fire (bearing -80). Next frame should show me ~10-15 blocks east with the fire on my left." -> look_at target=bearing:-80; move keys=forward,sprint,jump ticks=60
+- `  907.2s` STEP #15 prims: look_at target=bearing:-80; move keys=forward,sprint,jump ticks=60
+- `  907.2s` DIRECTIVE d-e64f666a80d9 from commander:direct2: accepted (ok)
+- `  907.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  907.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-80.0},{"do":"move","keys":["forward","sprint","jump"],"ticks":60}],"hazard_gate":... (by arbiter)
+- `  919.1s` END direct.prims: failed direct.damaged (117 ticks)
+- `  919.1s` ACT #15 look_at target=bearing:-80; move keys=forward,sprint,jump ticks=60 -> FAILED (direct.damaged) ["move ticks=60 keys=forward,sprint,jump -> direct.damaged (health 20 -> 17 during move); done before: look_abs yaw=-80"] | moved 2.6b (dy +1.6) to 88.2 67.6 -87.0; facing -100/0 -> -80/15; health 20 -> 19; 5.8s IGT
+- `  929.4s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:-80; move keys=forward,sprint,jump ticks=60 -> FAILED (direct.damaged)}] claude-fable-5-1 10.2s in 102.1k out 620, 2 img -> ok: Get off the fire, let it burn out, then route around the fire patches (north side) toward the east c | move keys=back ticks=15 ; move keys=left ticks=10 ; wait_ticks ticks=20
+- `  929.4s` DECIDE #16 claude-fable-5-1 10.2s ~$0.157 ch1.16 saw "I am on fire (fire overlay, \"Player burns\"), health 19; I ran into a burning netherrack patch on the ledge at 88,67,-87. Magma also reported next to me." why "Get out of the fire now: step back west the way I came (clear floor at 85,-88) and sideways off the burning block; fire on the player burns out in a few seco..." -> move keys=back ticks=15; move keys=left ticks=10; wait_ticks ticks=20
+- `  929.4s` STEP #16 prims: move keys=back ticks=15; move keys=left ticks=10; wait_ticks ticks=20
+- `  929.4s` DIRECTIVE d-06d9180c4a16 from commander:direct2: accepted (ok)
+- `  929.5s` ALARM alarm.hit_taken -> pause: health 20 -> 17 within 1 s
+- `  929.5s` ADVISE [warn] alarm: alarm.hit_taken: health 20 -> 17 within 1 s
+- `  929.6s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 17 within 1 s
+- `  929.6s` PICK [commander] direct.prims (ok, 23 ms)
+- `  929.6s` RUN direct.prims {"actions":[{"do":"move","keys":["back"],"ticks":15},{"do":"move","keys":["left"],"ticks":10},{"do":"wait_ticks","tic... (by arbiter)
+- `  932.1s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  938.4s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  942.3s` ALARM alarm.low_health -> pause: health 9 < 10
+- `  942.4s` ADVISE [high] alarm: alarm.low_health: health 9 < 10
+- `  944.0s` END direct.prims: succeeded core.ok (289 ticks)
+- `  944.0s` ACT #16 move keys=back ticks=15; move keys=left ticks=10; wait_ticks ticks=20 -> OK | moved 3.2b (dy -1.0) to 85.6 66.0 -87.7; health 17 -> 9; 12.8s IGT
+- `  959.7s` COMMANDER.DIRECT2 [next{actions of decision #16 done}] claude-fable-5-1 14.7s in 106.9k out 906, 2 img -> ok: Escape the fire into the tunnel, eat to full, then exit the cavern by a different route away from fi | look_at target=bearing:0 ; move keys=forward,sprint ticks=30 ; hotbar slot=8 ; use ticks=35
+- `  960.6s` DECIDE #17 claude-fable-5-1 14.7s ~$0.168 ch1.17 saw "Still burning at 85,66,-88, health 9: fire has spread over the floor around the tunnel mouth (burning netherrack 2-3 b ahead and the overlay fills the screen..." why "Standing in/near spreading fire keeps re-igniting me. Retreat into my 1-wide tunnel south (no fire there), then eat beef to regenerate. Next frame: inside th..." -> look_at target=bearing:0; move keys=forward,sprint ticks=30; hotbar slot=8 | use ticks=35
+- `  962.1s` STEP #17 prims: look_at target=bearing:0; move keys=forward,sprint ticks=30; hotbar slot=8
+- `  962.2s` DIRECTIVE d-625579c36c90 from commander:direct2: accepted (ok)
+- `  962.2s` ALARM alarm.low_health -> pause: health 7 < 10
+- `  962.3s` PICK [commander] direct.prims (ok, 13 ms)
+- `  962.4s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":0.0},{"do":"move","keys":["forward","sprint"],"ticks":30},{"do":"hotbar","slot":8}... (by arbiter)
+- `  969.7s` ALARM alarm.low_health -> pause: health 7 < 10
+- `  973.4s` ALARM alarm.low_health -> pause: health 7 < 10
+- `  976.3s` END direct.prims: succeeded core.ok (170 ticks)
+- `  976.3s` ACT #17 look_at target=bearing:0; move keys=forward,sprint ticks=30; hotbar slot=8 -> OK | moved 8.7b (dy +0.0) to 85.6 66.0 -79.0; facing -80/15 -> 0/15; 8.7s IGT
+- `  976.3s` STEP #17 prims: use ticks=35
+- `  976.3s` DIRECTIVE d-d5722b11c48d from commander:direct2: accepted (ok)
+- `  976.3s` PICK [commander] direct.prims (ok, 16 ms)
+- `  976.3s` RUN direct.prims {"actions":[{"do":"use","ticks":35}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"damage_sto... (by arbiter)
+- `  979.1s` ALARM alarm.low_health -> pause: health 7 < 10
+- `  983.1s` ALARM alarm.low_health -> pause: health 7 < 10
+- `  984.4s` END direct.prims: failed core.timeout (161 ticks)
+- `  984.4s` ACT #17 use ticks=35 -> FAILED (core.timeout) ["tick budget 160 exceeded"] | did not move; 6.9s IGT
+- `  992.3s` COMMANDER.DIRECT2 [action_failed{use ticks=35 -> FAILED (core.timeout)}] claude-fable-5-1 7.5s in 112.2k out 461, 2 img -> ok: Eat, wait for health, then plan a route out of the cavern away from the fire. | use ticks=40 ; use ticks=40
+- `  992.4s` DECIDE #18 claude-fable-5-1 7.5s ~$0.155 ch1.18 saw "Safe inside the tunnel at 85,66,-79, no fire overlay. Health 7, food 16, beef held (16). The eat was cut by a lag timeout (\"Eating\" sound heard)." why "Nothing threatens me here; eat twice to push hunger to 20 so regeneration runs. Next frame: beef count down by 1-2, food 20, health climbing." -> use ticks=40; use ticks=40
+- `  992.4s` STEP #18 prims: use ticks=40; use ticks=40
+- `  992.4s` DIRECTIVE d-60c0eab616a5 from commander:direct2: accepted (ok)
+- `  992.5s` PICK [commander] direct.prims (ok, 3 ms)
+- `  992.6s` RUN direct.prims {"actions":[{"do":"use","ticks":40},{"do":"use","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak... (by arbiter)
+- `  994.7s` ALARM alarm.low_health -> pause: health 7 < 10
+- `  997.8s` ALARM alarm.low_health -> pause: health 7 < 10
+- ` 1001.5s` STUCK [L1 STEP_STALLED] direct actions=use ticks=40; use ticks=40: nothing changed (position, facing, F3 target, inventory) for 9.1s IGT
+- ` 1001.5s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=use ticks=40; use ticks=40: nothing changed (position, facing, F3 target, inventory) for 9.1s IGT
+- ` 1001.5s` ALARM alarm.low_health -> pause: health 7 < 10
+- ` 1002.4s` END direct.prims: succeeded core.ok (197 ticks)
+- ` 1002.4s` ACT #18 use ticks=40; use ticks=40 -> OK | did not move; health 7 -> 8; 9.7s IGT
+- ` 1010.9s` COMMANDER.DIRECT2 [next{actions of decision #18 done}] claude-fable-5-1 8.4s in 116.7k out 589, 1 img -> ok: Regenerate to 18+, then dig a fresh side cut out of the cavern away from the burning area (east wall | wait_ticks ticks=120
+- ` 1010.9s` DECIDE #19 claude-fable-5-1 8.4s ~$0.148 ch1.19 saw "Ate: food 20, health 8 and rising. Beef 15. Safe in the tunnel, fire crackling far behind." why "Hunger is full so natural regeneration works; wait here where nothing can reach me. Next frame: health around 14+." -> wait_ticks ticks=120
+- ` 1010.9s` STEP #19 prims: wait_ticks ticks=120
+- ` 1010.9s` DIRECTIVE d-cc7709b8264e from commander:direct2: accepted (ok)
+- ` 1011.0s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 1011.1s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":120}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 1012.7s` STUCK [L4 ANCHOR_STALL] 20s IGT within 1 b of 86,66,-79 with no gain and no block broken
+- ` 1019.9s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=120: nothing changed (position, facing, F3 target, inventory) for 8.9s IGT
+- ` 1020.5s` END direct.prims: succeeded core.ok (188 ticks)
+- ` 1020.5s` ACT #19 wait_ticks ticks=120 -> OK | did not move; health 10 -> 16; 9.4s IGT
+- ` 1029.7s` COMMANDER.DIRECT2 [next{actions of decision #19 done}] claude-fable-5-1 9.2s in 121.2k out 640, 1 img -> ok: Regen, tunnel east to the cavern south of the fire, scan for the bastion. | wait_ticks ticks=60 ; hotbar slot=7 ; look_at target=bearing:-90 ; tunnel n=12
+- ` 1029.7s` DECIDE #20 claude-fable-5-1 9.2s ~$0.151 ch1.20 saw "Health 16, food 20, safe in the tunnel at 85,66,-79." why "A bit more regen, then cut a new exit east from here (8 blocks south of the burning area) toward the eastern cavern and the piglin crowd; tunnel stops on lav..." -> wait_ticks ticks=60; hotbar slot=7; look_at target=bearing:-90 | tunnel n=12
+- ` 1029.7s` STEP #20 prims: wait_ticks ticks=60; hotbar slot=7; look_at target=bearing:-90
+- ` 1029.8s` DIRECTIVE d-c9bbaa84e08d from commander:direct2: accepted (ok)
+- ` 1029.9s` PICK [commander] direct.prims (ok, 8 ms)
+- ` 1029.9s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":60},{"do":"hotbar","slot":7},{"do":"look_abs","yaw":-90.0}],"hazard_gate":true... (by arbiter)
+- ` 1038.3s` END direct.prims: succeeded core.ok (121 ticks)
+- ` 1038.3s` ACT #20 wait_ticks ticks=60; hotbar slot=7; look_at target=bearing:-90 -> OK | did not move; facing 0/15 -> -90/15; health 16 -> 18; 5.7s IGT
+- ` 1038.4s` STEP #20 prims: tunnel n=12
+- ` 1038.4s` DIRECTIVE d-cf94d4f557e2 from commander:direct2: accepted (ok)
+- ` 1038.5s` ADVISE [warn] safety_screen: safety rule safety.eat: hungry: would pick survival.eat
+- ` 1038.5s` PICK [commander] direct.prims (ok, 4 ms)
+- ` 1038.5s` RUN direct.prims {"actions":[{"do":"tunnel","n":12}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 1062.5s` STUCK [L1 STEP_STALLED] direct actions=tunnel n=12: nothing changed (position, facing, F3 target, inventory) for 8.9s IGT
+- ` 1075.0s` STUCK [L4 ANCHOR_STALL] 21s IGT within 1 b of 86,66,-79 with no gain and no block broken
+- ` 1145.6s` END direct.prims: failed motor.break_timeout (1941 ticks)
+- ` 1145.6s` ACT #20 tunnel n=12 -> FAILED (motor.break_timeout) ["tunnel n=12 -> motor.break_timeout (tunnel east: ... minecraft:netherrack at BlockPos(x=86, y=66, z=-80) still there after 600 ticks)"] | moved 0.5b (dy +0.0) to 85.5 66.0 -79.5; facing -90/15 -> -88/32; 96.9s IGT
+- ` 1145.6s` ADVISE [warn] stuck:L5 watchdog: no milestone / exit-gate progress for 177s IGT (3x this attempt)
+- ` 1161.1s` COMMANDER.DIRECT2 [action_failed{tunnel n=12 -> FAILED (motor.break_timeout)}] claude-fable-5-1 15.4s in 126.4k out 998, 2 img -> ok: Identify slot 7; if no pickaxe, use the existing opening and route around the fire on foot; else dig | inventory action=open ; click_slot slot=43 button=left ; click_slot slot=43 button=left
+- ` 1161.2s` DECIDE #21 claude-fable-5-1 15.4s ~$0.184 ch1.21 saw "Tunnel east failed: the block at 86,66,-80 did not break in 600 ticks and the selected slot ended on 6 (empty). Slot 7's item is still unidentified; earlier ..." why "I must know what slot 7 is before relying on it. Open the inventory, pick up and put back slot 7 (screen 43) so the cursor rests on it; the tooltip in the ne..." -> inventory action=open; click_slot slot=43 button=left shift=False; click_slot slot=43 button=left shift=False
+- ` 1161.2s` STEP #21 prims: inventory action=open; click_slot slot=43 button=left shift=False; click_slot slot=43 button=left shift=False
+- ` 1161.2s` DIRECTIVE d-9139acda3b92 from commander:direct2: accepted (ok)
+- ` 1161.4s` ADVISE [warn] safety_screen: safety rule safety.eat: hungry: would pick survival.eat
+- ` 1161.4s` PICK [commander] direct.prims (ok, 13 ms)
+- ` 1161.4s` RUN direct.prims {"actions":[{"do":"inventory","action":"open"},{"do":"click_slot","slot":43,"button":"left","shift":false},{"do":"cli... (by arbiter)
+- ` 1165.5s` END direct.prims: failed core.timeout (83 ticks)
+- ` 1165.5s` ACT #21 inventory action=open; click_slot slot=43 button=left shift=False; click_slot slot=43 button=left shift=False -> FAILED (core.timeout) ["tick budget 82 exceeded"] | did not move; 3.4s IGT
+- ` 1176.1s` COMMANDER.DIRECT2 [action_failed{inventory action=open; click_slot slot=43 button=left shift=False; click_slot slot=43 button=left shift=False -> FAILED (core.timeout)}] claude-fable-5-1 10.5s in 131.5k out 726, 1 img -> ok: Identify slot 7; then either dig east or route around the fire on foot. | click_slot slot=43 button=left ; click_slot slot=43 button=left
+- ` 1176.1s` DECIDE #22 claude-fable-5-1 10.5s ~$0.170 ch1.22 saw "Inventory screen is open; the clicks timed out before running. Tooltip still shows \"Netherrack\" from the old cursor spot. Hotbar slot 7 shows a pale grey too..." why "Retry the two clicks on slot 43 while the screen is open; the cursor ends on slot 7 and its tooltip names the item in the next frame." -> click_slot slot=43 button=left shift=False; click_slot slot=43 button=left shift=False
+- ` 1176.1s` STEP #22 prims: click_slot slot=43 button=left shift=False; click_slot slot=43 button=left shift=False
+- ` 1176.2s` DIRECTIVE d-85aad1b244c9 from commander:direct2: accepted (ok)
+- ` 1176.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1176.4s` RUN direct.prims {"actions":[{"do":"click_slot","slot":43,"button":"left","shift":false},{"do":"click_slot","slot":43,"button":"left",... (by arbiter)
+- ` 1177.5s` STUCK [L1 STEP_STALLED] direct actions=click_slot slot=43 button=left shift=False; c: nothing changed (position, facing, F3 target, inventory) for 1.2s IGT
+- ` 1180.1s` END direct.prims: failed core.timeout (73 ticks)
+- ` 1180.1s` ACT #22 click_slot slot=43 button=left shift=False; click_slot slot=43 button=left shift=False -> FAILED (core.timeout) ["tick budget 72 exceeded"] | 3.9s IGT
+- ` 1190.8s` COMMANDER.DIRECT2 [action_failed{click_slot slot=43 button=left shift=False; click_slot slot=43 button=left shift=False -> FAILED (core.timeout)}] claude-fable-5-1 10.7s in 136.2k out 704, 1 img -> ok: Test slot 7 by mining one block; then dig east by hand (mine head, mine feet, step) or route on foot | inventory action=close ; hotbar slot=7 ; mine_target expect=netherrack
+- ` 1190.8s` DECIDE #23 claude-fable-5-1 10.7s ~$0.162 ch1.23 saw "Inventory clicks keep timing out (screen lag). Slot 7 icon is a pale grey tool, unnamed. Health ~18, food 17." why "Stop fighting the screen; test the tool directly: hold slot 7 and mine the netherrack ahead with mine_target. The EFFECTS time tells me: ~0.5 s means a picka..." -> inventory action=close; hotbar slot=7; mine_target expect=minecraft:netherrack
+- ` 1191.0s` STEP #23 prims: inventory action=close; hotbar slot=7; mine_target expect=minecraft:netherrack
+- ` 1191.0s` DIRECTIVE d-df265341642e from commander:direct2: accepted (ok)
+- ` 1191.0s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 1191.0s` RUN direct.prims {"actions":[{"do":"inventory","action":"close"},{"do":"hotbar","slot":7},{"do":"mine_target","expect":"minecraft:neth... (by arbiter)
+- ` 1191.8s` STUCK [L1 STEP_STALLED] direct actions=inventory action=close; hotbar slot=7; mine_t: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT
+- ` 1198.5s` END direct.prims: succeeded core.ok (107 ticks)
+- ` 1198.5s` ACT #23 inventory action=close; hotbar slot=7; mine_target expect=minecraft:netherrack -> OK | 5.1s IGT
+- ` 1212.8s` COMMANDER.DIRECT2 [next{actions of decision #23 done}] claude-fable-5-1 14.3s in 141.1k out 930, 1 img -> ok: Tunnel east to the cavern south of the fire; scan for the bastion. | look dpitch=-32 ; tunnel n=8
+- ` 1212.9s` DECIDE #24 claude-fable-5-1 14.3s ~$0.178 ch1.24 saw "The block at 86,66,-80 broke (\"Block broken\"); target is now 87,66,-80. The code selected slot 6, which holds a faint tool (probably a worn stone pickaxe), s..." why "Breaking works now that the server is responsive, so continue the cut east with a short tunnel; if it stalls again I'll dig by hand. Next frame: several bloc..." -> look dpitch=-32 dyaw=0; tunnel n=8
+- ` 1212.9s` STEP #24 prims: look dpitch=-32 dyaw=0; tunnel n=8
+- ` 1212.9s` DIRECTIVE d-28e04d8914df from commander:direct2: accepted (ok)
+- ` 1213.0s` PICK [commander] direct.prims (ok, 6 ms)
+- ` 1213.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-32.0},{"do":"tunnel","n":8}],"hazard_gate":true,"drop_limit":3,"chunk_t... (by arbiter)

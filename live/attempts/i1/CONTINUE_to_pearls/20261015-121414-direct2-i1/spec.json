@@ -1,0 +1,91 @@
+{
+ "id": "CONTINUE_to_pearls",
+ "title": "CONTINUE to 12 ender pearls: carry on in the world as the last attempt left it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "portal",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "portal.lava_found",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.frame_cast",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.entered_nether",
+    "priority": 6
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 5
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 4
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the world as it is (read your inventory and position first): get into the Nether (find lava, bucket-cast and light a portal if you have none), find a warped forest and collect 12 ender pearls. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#84 saw: F3 verifies the top of north retaining dirt (-1205,71,731). Dirt is selected; both filled buckets are retained, and health and food are full. | why: Raise this end-stop one block, then inspect its new top before extending it farther. Remain stationary near the pool. Dismiss the cave-lava advisory: this su...\n#85 saw: The north end-stop now reaches Y72; F3 targets its dirt top. Both buckets remain filled, and health and food are full. Lava remains separated from our statio... | why: Place the next end-stop block on the verified top, then inspect upward. Its new top will be above eye level, so another identical placement would be unsafe t...\n#86 saw: The north end-stop successfully reaches Y73. Its top is above eye level, and its front face now blocks the casting view. Both filled buckets remain available. | why: The last two placements worked, but further stacking needs a higher position. Shift to casting the lower upright blocks now; inspect the basin route before m...\n#87 saw: The basin ahead has a continuous sand floor, with both base obsidian visible beside the back wall. F3 confirms sand at (-1204,70,732); no lava lies along the... | why: A short southward step descends one block onto the verified basin floor and clears the north end-stop. Temporarily release sneak to allow that descent, then ...\n#88 saw: The four-tick move traveled 4.3 blocks, reaching the south basin wall at Y71. Health remains full. Movement timing is unreliable, but the retaining wall stop... | why: Stay stationary and use this position to cast the south upright first. Aim at the back-wall face behind its Y72 water cell and verify F3 before pouring. This...\n#89 saw: F3 confirms the intended back-wall block (-1206,72,735), but the frame still shows dirt held despite the hotbar command. Position is unchanged and safe. | why: The water placement target is correct, but the selected item is not yet verified. Re-select water and allow a brief update before using it; the next frame sh...\n\nPINNED NOTES: Two base obsidian complete X=-1205,Y70,Z733/734. Back wall X=-1206,Z732..735,Y71..74. Low U rim Y71 complete: Z731 and736 across X=-1205..-1203; front X=-1203,Z732..735. North end-stop X=-1205,Z731 reachesY73; Y74 remains. CURRENT feet(-1203.488,71,735.700), south basin end. Move4 plus wait4 traveled4.3 blocks! Avoid further movement until needed. Cast south upright first: lavaY71,Z735 with waterY72,Z735, frameX=-1205. Slot1 lava,2 water. Spawn/banking outstanding.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Goal: beat Minecraft safely. Currently building a bucket-cast Nether portal at the starting desert surface pool. IGT194s, health20/food20, no armor, day. ONLY JSON basic game actions, no tools/commands. This chapter completed SECOND base obsidian, recovered water, built a complete low retaining basin, and fetched THIRD lava bucket. No upright obsidian yet, portal unlit, bed spawn/banking not done.\nCURRENT exact F3 feet(-1203.487,72.000,731.382), on north dirt rim, facing yaw83.4 pitch57.9, SNEAK OFF for stationary precise placement. Target dirt(-1205,71,731), its top. This answer queues use1 to place dirt(-1205,72,731), then look dpitch=-26.6 to pitch31.3 to inspect its top. CHECK next EFFECTS/F3 before placing more. Purpose: raise the north end-stop at X=-1205,Z731 through Y74 to prevent upper casting water spilling north toward pool. Current low rim alone only contains ground-level runoff. First extra Y72 is queued, Y73/Y74 still needed. Standing eyeY73.62, so further vertical stacking may require aiming a side face or working from greater height; do not blindly repeat top placements above eye height.\nINVENTORY: hotbar1 lava_bucket (third scoop, not yet spent),2 water_bucket,3 dirt6 before queued placement,4 iron_pickaxe,5 flintsteel,6 cobble64,7 white bed visually,8 chest visually,9 cooked_beef16; shield offhand. Also table, stone pick,8 planks,8 sticks. Need bank irreplaceables beside bed spawn before risky Nether leg.\nEXACT SITE: Back wall X=-1206, Z732..735, Y71..74 complete. Frame plane X=-1205, east/front of wall. BOTH base obsidian verified Y70,Z733 and734. Remaining sides Z732 and735,Y71..73 (six blocks), top Y74,Z733 and734 (two blocks). Corners Y74,Z732/735 can hold casting water, no obsidian needed. Third trench cell X=-1205,Y70,Z735 remains empty, sand floorY69. North-side corner ground X=-1205,Y70,Z732 remains sand.\nLOW BASIN built this chapter, ALL Y71: north Z731,X=-1205,-1204,-1203; east/front X=-1203,Z732..735; south Z736,X=-1203,-1204,-1205. Back wall closes west. Interior X=-1205/-1204,Z732..735 stays clear except intended base and ground. Ten dirt blocks used with F3-verified placements, all succeeded. Ground-level water should stay inside. Need upper end-stops X=-1205,Z731 and736 up throughY74 to stop supported upper source spreading outward. Six dirt remaining before current queued first north extension; other 3 could raise south stop later. Watch actual water behavior: source first falls straight down; once lava below turns obsidian, source can spread sideways at its own elevation. Recover source promptly after each cast, never fetch lava with source deployed.\nNEXT: finish north raised end-stop, then position for first upright cast L1 at(-1205,71,732) with water L2(-1205,72,732), using back-wall east face behind each cell. Current position on NORTH rim may have its ray to wall blocked by the new raised end-stop; do not force it. Could move east along north rim to front rim X=-1203 then south to near Z733, standingY72 on rim outside flowing water, after inspecting every route and using short moves. Or descend safely into basin, though flow may push player. Do not step toward pool. All bucket placements require verified F3 block/face and water-first. Cast sides order L1<-L2, L2<-L3, L3<-TL; R1<-R2,R2<-R3,R3<-TR; tops T1<-T2,T2<-TR. Eight lava buckets remain to place including held third.\nTHIS CHAPTER SECOND BASE DETAI"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code."
+}

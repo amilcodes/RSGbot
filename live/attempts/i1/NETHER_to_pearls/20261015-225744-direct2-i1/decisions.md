@@ -1,0 +1,3339 @@
+# NETHER_to_pearls attempt 20261015-225744-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: From a fresh Nether arrival with the pre-portal kit and gold boots: find a warped forest, get 12 ender pearls; IGT budget 1800s; variant 1
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   49.6s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   49.6s` **MILESTONE** ow.bucket (overworld_kit)
+- `   49.6s` **MILESTONE** ow.flint_and_steel (overworld_kit)
+- `   49.6s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   49.6s` **MILESTONE** ow.shield (overworld_kit)
+- `   49.6s` **MILESTONE** ow.bed (overworld_kit)
+- `   49.6s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   49.6s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   49.6s` **MILESTONE** portal.entered_nether (portal)
+- `   49.8s` SESSION chapter 1 opened
+- `  338.2s` COMMANDER.DIRECT2 [start] gpt-6-astra 288.4s in 0 out 0, 1 img -> provider_error: 
+  > (codex exited -15 without an answer)
+- `  338.2s` SESSION restart 1/3 in 20 steps (1 in all): crash: codex exited -15 without an answer
+- `  338.3s` SESSION chapter 2 opened (SEED)
+- `  357.0s` COMMANDER.DIRECT2 [start] gpt-6-astra 18.8s in 29.3k out 265, 1 img -> ok: Inspect the portal surroundings, then leave onto solid ground and find a warped forest or useful str | scan views=8 pitch=35
+- `  357.1s` DECIDE #1 gpt-6-astra 18.8s ~$0.000 ch2.1 saw "Inside the Nether portal at (-41,65,-3.5); portal distortion obscures nearby terrain. Health and food read full. Fire crackles to the right or behind." why "There is no prior movement to assess. I need to see the landing and surrounding terrain before leaving the portal; a downward scan costs no game time and sho..." -> scan views=8 pitch=35
+- `  357.1s` STEP #1 v2: scan views=8 pitch=35
+- `  357.1s` DIRECTIVE d-77965fe33897 from commander:direct2: accepted (ok)
+- `  358.6s` PICK [commander] direct.scan (ok, 995 ms)
+- `  358.6s` RUN direct.scan {"views":8,"pitch":35.0} (by arbiter)
+- `  359.5s` END direct.scan: failed core.exception (18 ticks)
+- `  359.5s` ACT #1 scan views=8 pitch=35 -> FAILED (core.exception) ["FocusLost('remote input: remote input heartbeat_timeout')"] | did not move; 1.4s IGT
+- `  370.6s` COMMANDER.DIRECT2 [action_failed{scan views=8 pitch=35 -> FAILED (core.exception)}] gpt-6-astra 11.0s in 35.7k out 148, 1 img -> ok: Inspect the ground directly outside the portal before taking a short exit step. | sneak on=true ; look dpitch=55
+- `  370.6s` DECIDE #2 gpt-6-astra 11.0s ~$0.000 ch2.2 saw "The scan failed from an input heartbeat timeout; position and view are unchanged. Portal distortion still obscures the ground." why "A direct downward look is a simpler way to inspect the exit after the scan failure. Crouching will guard against stepping off an unseen edge when movement be..." -> sneak on=True; look dpitch=55 dyaw=0
+- `  370.6s` STEP #2 prims: sneak on=True; look dpitch=55 dyaw=0
+- `  370.6s` DIRECTIVE d-b1eacd80931f from commander:direct2: accepted (ok)
+- `  370.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  370.6s` RUN direct.prims {"actions":[{"do":"sneak","on":true},{"do":"look","dyaw":0.0,"dpitch":55.0}],"hazard_gate":true,"drop_limit":3,"chunk... (by arbiter)
+- `  373.1s` END direct.prims: succeeded core.ok (19 ticks)
+- `  373.1s` ACT #2 sneak on=True; look dpitch=55 dyaw=0 -> OK | did not move; facing 0/0 -> 0/55; 0.8s IGT
+- `  387.4s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] gpt-6-astra 14.2s in 39.6k out 221, 2 img -> ok: Exit the portal cautiously and survey the Nether landing. | move keys=forward ticks=16 ; scan views=8 pitch=25
+- `  387.4s` DECIDE #3 gpt-6-astra 14.2s ~$0.000 ch2.3 saw "Looking down reveals the obsidian portal base and terrain beyond through the purple overlay. Crouch is on; position is unchanged, with no visible lava ahead." why "A short crouched step south should clear the portal overlay while preventing a walk off an edge. Then a scan should expose the surrounding terrain and let me..." -> move keys=forward ticks=16 | scan views=8 pitch=25
+- `  387.4s` STEP #3 prims: move keys=forward ticks=16
+- `  387.4s` DIRECTIVE d-9d244c211d3c from commander:direct2: accepted (ok)
+- `  387.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  387.5s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":16}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `  389.9s` STUCK [L1 STEP_STALLED] direct actions=move keys=forward ticks=16: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  389.9s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=move keys=forward ticks=16: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  390.1s` END direct.prims: succeeded core.ok (50 ticks)
+- `  390.1s` ACT #3 move keys=forward ticks=16 -> OK | moved 0.8b (dy +0.0) to -41.0 65.0 -2.7; target nether_portal -> none; 2.5s IGT
+- `  390.1s` STEP #3 v2: scan views=8 pitch=25
+- `  390.1s` DIRECTIVE d-8d7863cb3702 from commander:direct2: accepted (ok)
+- `  390.1s` PICK [commander] direct.scan (ok, 1 ms)
+- `  390.1s` RUN direct.scan {"views":8,"pitch":25.0} (by arbiter)
+- `  390.6s` STUCK [L1 STEP_STALLED] direct actions=scan views=8 pitch=25: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  390.9s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  390.9s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 0.0 blocks (margin 2)
+- `  393.0s` STUCK [L1 STEP_STALLED] direct actions=scan views=8 pitch=25: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT
+- `  393.1s` END direct.scan: succeeded core.ok (40 ticks)
+- `  397.0s` ACT #3 scan views=8 pitch=25 -> OK | did not move; 2.1s IGT
+- `  397.0s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  414.4s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] gpt-6-astra 17.2s in 49.8k out 276, 3 img -> ok: Find a safe connection from the portal ledge to the western netherrack terrain. | look dyaw=90 dpitch=15 ; hotbar slot=6
+- `  414.5s` DECIDE #4 gpt-6-astra 17.2s ~$0.000 ch2.4 saw "The portal opens on an exposed obsidian ledge above lava. South and east are open drops; netherrack terrain lies west. The marked structures are not visually..." why "The lava warning warrants staying crouched, but its reported zero distance does not match the visible lava below. The scan succeeded despite the stall adviso..." -> look dyaw=90 dpitch=15; hotbar slot=6
+- `  414.5s` STEP #4 prims: look dyaw=90 dpitch=15; hotbar slot=6
+- `  414.5s` DIRECTIVE d-9b57023ee4df from commander:direct2: accepted (ok)
+- `  414.6s` ADVISE [high] alarm: alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.0 blocks (margin 2)
+- `  414.6s` PICK [commander] direct.prims (ok, 27 ms)
+- `  414.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":90.0,"dpitch":15.0},{"do":"hotbar","slot":6}],"hazard_gate":true,"drop_limit":3,"chun... (by arbiter)
+- `  416.8s` END direct.prims: succeeded core.ok (14 ticks)
+- `  416.8s` ACT #4 look dyaw=90 dpitch=15; hotbar slot=6 -> OK | did not move; facing 0/55 -> 90/70; 0.5s IGT
+- `  434.8s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] gpt-6-astra 17.9s in 54.1k out 272, 2 img -> ok: Verify the hotbar and inspect the north side before choosing a bridge direction. | reread fields=inventory ; look dyaw=90 dpitch=-40
+- `  434.8s` DECIDE #5 gpt-6-astra 17.9s ~$0.000 ch2.5 saw "The west side also overlooks a deep drop and lava; no walkable connection is confirmed. The hand still appears to hold a bucket despite the hotbar action." why "I will keep crouching in response to the ledge warning. Before bridging, I must verify the selected blocks. Looking north may reveal terrain behind the porta..." -> reread fields=inventory | look dyaw=90 dpitch=-40
+- `  434.8s` STEP #5 skill: reread fields=inventory
+- `  434.8s` DIRECTIVE d-7a86a9820b7f from commander:direct2: accepted (ok)
+- `  434.8s` PICK [commander] commander.reread (ok, 1 ms)
+- `  434.8s` RUN commander.reread {"fields":["inventory"]} (by arbiter)
+- `  435.5s` STUCK [L1 STEP_STALLED] reread fields=inventory: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT
+- `  439.8s` END commander.reread: failed core.timeout (101 ticks)
+- `  439.8s` ACT #5 reread fields=inventory -> FAILED (core.timeout) ["tick budget 100 exceeded"] | did not move; 5.0s IGT
+- `  453.2s` COMMANDER.DIRECT2 [action_failed{reread fields=inventory -> FAILED (core.timeout); 1 queued action(s) dropped}] gpt-6-astra 13.3s in 57.1k out 146, 1 img -> ok: Inspect north, then establish a safe route off the portal platform. | look dyaw=90 dpitch=-40
+- `  453.2s` DECIDE #6 gpt-6-astra 13.3s ~$0.000 ch2.6 saw "The reread timed out and cancelled the turn north. Inventory and the visible hand now agree: 64 cobblestone selected. Position remains on the portal ledge." why "The item uncertainty is resolved, so no repeat reread is needed. I will perform the cancelled look alone to inspect the northern exit, remaining crouched abo..." -> look dyaw=90 dpitch=-40
+- `  453.3s` STEP #6 prims: look dyaw=90 dpitch=-40
+- `  453.3s` DIRECTIVE d-f33b83214fdf from commander:direct2: accepted (ok)
+- `  453.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  453.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":90.0,"dpitch":-40.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":... (by arbiter)
+- `  467.4s` STUCK [L1 STEP_STALLED] direct actions=look dyaw=90 dpitch=-40: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  473.3s` END direct.prims: failed motor.aim_not_converged (11 ticks)
+- `  473.3s` ACT #6 look dyaw=90 dpitch=-40 -> FAILED (motor.aim_not_converged) ["look dyaw=90 dpitch=-40 -> motor.aim_not_converged ... 12 turns refused by the body (pixel.not_in_game); 8 stale reads re-read)"] | did not move; 0.6s IGT
+- `  490.6s` COMMANDER.DIRECT2 [action_failed{look dyaw=90 dpitch=-40 -> FAILED (motor.aim_not_converged)}] gpt-6-astra 17.1s in 62.4k out 237 -> ok: Restore a current view before any movement or block placement. | inventory action=close ; scan views=4 pitch=30
+- `  490.6s` DECIDE #7 gpt-6-astra 17.1s ~$0.000 ch2.7 saw "The turn failed because inputs were rejected as not in-game; no fresh frame is available. Position and facing remain unchanged on the ledge." why "The repeated lack of change now points to an interface/input problem. Closing any inventory screen may restore game control. I will avoid movement and reques..." -> inventory action=close | scan views=4 pitch=30
+- `  490.6s` STEP #7 prims: inventory action=close
+- `  490.6s` DIRECTIVE d-35e7350a89ee from commander:direct2: accepted (ok)
+- `  490.7s` PICK [commander] direct.prims (ok, 2 ms)
+- `  490.7s` RUN direct.prims {"actions":[{"do":"inventory","action":"close"}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  491.8s` STUCK [L1 STEP_STALLED] direct actions=inventory action=close: nothing changed (position, facing, F3 target, inventory) for 1.2s IGT
+- `  492.2s` END direct.prims: succeeded core.ok (30 ticks)
+- `  492.2s` ACT #7 inventory action=close -> OK | did not move; 1.2s IGT
+- `  492.2s` STEP #7 v2: scan views=4 pitch=30
+- `  492.2s` DIRECTIVE d-d89836f0598b from commander:direct2: accepted (ok)
+- `  492.3s` PICK [commander] direct.scan (ok, 2 ms)
+- `  492.3s` RUN direct.scan {"views":4,"pitch":30.0} (by arbiter)
+- `  492.3s` ALARM alarm.lava_in_view -> pause: lava at 0.1 blocks (margin 2)
+- `  492.3s` STUCK [L1 STEP_STALLED] direct actions=scan views=4 pitch=30: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  494.0s` END direct.scan: succeeded core.ok (35 ticks)
+- `  494.0s` ACT #7 scan views=4 pitch=30 -> OK | did not move; facing 90/70 -> 0/30; 2.0s IGT
+- `  509.6s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] gpt-6-astra 15.4s in 68.4k out 271, 2 img -> ok: Build a short westward bridge, then inspect its connection to the netherrack cliff. | look_at target=bearing:90 ; bridge n=8
+- `  509.6s` DECIDE #8 gpt-6-astra 15.4s ~$0.000 ch2.8 saw "Control and fresh images are restored. The portal stands above lava, with netherrack terrain west and open drops south/east. Cobblestone is confirmed selected." why "Most delay came from failed input and inspection; another scan will not establish a route. I will build west toward the visible terrain. The lava warning rei..." -> look_at target=bearing:90; bridge n=8
+- `  509.7s` STEP #8 prims: look_at target=bearing:90; bridge n=8
+- `  509.7s` DIRECTIVE d-638203b5e39b from commander:direct2: accepted (ok)
+- `  509.7s` PICK [commander] direct.prims (ok, 1 ms)
+- `  509.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"bridge","n":8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sn... (by arbiter)
+- `  511.1s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:90; bridge n=8: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  513.2s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  514.0s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:90; bridge n=8: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  522.7s` END direct.prims: failed direct.bridge_no_edge_target (77 ticks)
+- `  522.7s` ACT #8 look_at target=bearing:90; bridge n=8 -> FAILED (direct.bridge_no_edge_target) ["bridge n=8 -> direct.bridge_no_edge_target (bridge 1/8: no pitch 76-84 targets the block underfoot at the edge (0 ...: look_abs yaw=90"] | moved 0.7b (dy +0.0) to -41.7 65.0 -2.7; facing 90/70 -> -90/84; 3.8s IGT
+- `  555.2s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:90; bridge n=8 -> FAILED (direct.bridge_no_edge_target)}] gpt-6-astra 32.5s in 71.8k out 605, 2 img -> ok: Target the portal base and widen its landing with cobblestone. | look dyaw=-90 dpitch=-14
+- `  555.2s` TREE note nether_secured ok
+- `  555.2s` DECIDE #9 gpt-6-astra 32.5s ~$0.000 ch2.9 saw "The bridge placed no blocks: it could not target the supporting edge. We remain at Y=65, crouched, now at (-41.7,65,-2.7), facing east." why "The failed bridge suggests we are too far out on the portal's south lip for its placement angles. I will inspect the obsidian base facing north and establish..." -> look dyaw=-90 dpitch=-14
+- `  555.2s` STEP #9 prims: look dyaw=-90 dpitch=-14
+- `  555.2s` DIRECTIVE d-5fdf6f6ff485 from commander:direct2: accepted (ok)
+- `  555.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  555.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":-90.0,"dpitch":-14.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode"... (by arbiter)
+- `  556.4s` ALARM alarm.lava_in_view -> pause: lava at 0.1 blocks (margin 2)
+- `  556.4s` STUCK [L1 STEP_STALLED] direct actions=look dyaw=-90 dpitch=-14: nothing changed (position, facing, F3 target, inventory) for 1.1s IGT
+- `  560.2s` END direct.prims: succeeded core.ok (30 ticks)
+- `  560.2s` ACT #9 look dyaw=-90 dpitch=-14 -> OK | did not move; facing -90/84 -> 180/70; target none -> obsidian; 1.2s IGT
+- `  588.0s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] gpt-6-astra 27.7s in 79.3k out 432, 2 img -> ok: Place one landing block against the obsidian base, then verify it. | look dpitch=10 ; use ticks=1
+- `  588.0s` DECIDE #10 gpt-6-astra 27.7s ~$0.000 ch2.10 saw "F3 confirms obsidian at (-42,64,-4), directly beside our footing. Cobblestone is held; crouch remains on above the lava." why "The portal base is now identified. A slightly steeper aim should hit its outer side rather than its top, allowing one cobblestone block to widen the landing ..." -> look dpitch=10 dyaw=0; use ticks=1
+- `  588.1s` STEP #10 prims: look dpitch=10 dyaw=0; use ticks=1
+- `  588.1s` DIRECTIVE d-18f0b63cb059 from commander:direct2: accepted (ok)
+- `  589.9s` PICK [commander] direct.prims (ok, 6 ms)
+- `  590.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":10.0},{"do":"use","ticks":1}],"hazard_gate":true,"drop_limit":3,"chunk_t... (by arbiter)
+- `  592.0s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  600.4s` END direct.prims: succeeded core.ok (100 ticks)
+- `  600.4s` ACT #10 look dpitch=10 dyaw=0; use ticks=1 -> OK | did not move; facing 180/70 -> 180/80; target obsidian -> cobblestone; inventory cobblestone -1; 5.8s IGT
+- `  620.9s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] gpt-6-astra 19.9s in 82.7k out 250, 1 img -> ok: Extend the new foothold west toward land, then inspect the bridge endpoint. | look_at target=bearing:90 ; bridge n=8
+- `  620.9s` DECIDE #11 gpt-6-astra 19.9s ~$0.000 ch2.11 saw "The foothold succeeded: F3 targets cobblestone at (-42,64,-3), and placement sound confirms it. We remain crouched at Y=65. The count is flagged suspect desp..." why "The new block fixes the unsupported aiming position that stopped the first bridge. I will look west first, refreshing the view as TRUST requests, then extend..." -> look_at target=bearing:90; bridge n=8
+- `  620.9s` STEP #11 prims: look_at target=bearing:90; bridge n=8
+- `  621.0s` DIRECTIVE d-24844c190c1e from commander:direct2: accepted (ok)
+- `  621.0s` PICK [commander] direct.prims (ok, 2 ms)
+- `  621.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"bridge","n":8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sn... (by arbiter)
+- `  627.8s` END direct.prims: failed direct.bridge_missed (74 ticks)
+- `  627.8s` ACT #11 look_at target=bearing:90; bridge n=8 -> FAILED (direct.bridge_missed) ["bridge n=8 -> direct.bridge_missed (bridge 1/8: the targeted block stayed -42,64,-3 after the place (0 placed; is a ...: look_abs yaw=90"] | did not move; facing 180/80 -> -90/80; 3.5s IGT
+- `  649.1s` COMMANDER.DIRECT2 [action_failed{look_at target=bearing:90; bridge n=8 -> FAILED (direct.bridge_missed)}] gpt-6-astra 21.2s in 86.1k out 312, 2 img -> ok: Crouch to the foothold's western edge, verify the target, then place the next block manually. | move keys=back ticks=12
+- `  649.1s` DECIDE #12 gpt-6-astra 21.2s ~$0.000 ch2.12 saw "The bridge again placed nothing and did not move. Cobblestone remains targeted underfoot; the attempted placement likely hit its top while we occupied that s..." why "I will switch to manual edge positioning instead of repeating the failed bridge. Facing east, a short crouched backward move goes west across the confirmed f..." -> move keys=back ticks=12
+- `  649.2s` STEP #12 prims: move keys=back ticks=12
+- `  649.2s` DIRECTIVE d-84638fb74b6f from commander:direct2: accepted (ok)
+- `  649.6s` PICK [commander] direct.prims (ok, 18 ms)
+- `  649.6s` RUN direct.prims {"actions":[{"do":"move","keys":["back"],"ticks":12}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":... (by arbiter)
+- `  652.4s` END direct.prims: succeeded core.ok (56 ticks)
+- `  652.6s` ACT #12 move keys=back ticks=12 -> OK | did not move; 2.8s IGT
+- `  676.1s` COMMANDER.DIRECT2 [next{actions of decision #12 done}] gpt-6-astra 23.2s in 89.1k out 413, 1 img -> ok: Reposition toward the portal base, then reassess the western edge from firmer footing. | move keys=left ticks=8
+- `  676.1s` DECIDE #13 gpt-6-astra 23.2s ~$0.000 ch2.13 saw "The backward move produced no displacement. We remain crouched at (-41.7,65,-2.7), with the placed cobblestone still targeted." why "Two attempts have now failed to extend west, so I will change alignment instead of repeating them. A short northward sidestep goes toward the visible obsidia..." -> move keys=left ticks=8
+- `  676.1s` STEP #13 prims: move keys=left ticks=8
+- `  676.1s` DIRECTIVE d-69e58e8f4dd4 from commander:direct2: accepted (ok)
+- `  676.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  676.1s` RUN direct.prims {"actions":[{"do":"move","keys":["left"],"ticks":8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- `  677.8s` END direct.prims: succeeded core.ok (33 ticks)
+- `  677.8s` ACT #13 move keys=left ticks=8 -> OK | moved 0.5b (dy +0.0) to -41.7 65.0 -3.2; target cobblestone -> obsidian; 1.7s IGT
+- `  706.5s` COMMANDER.DIRECT2 [next{actions of decision #13 done}] gpt-6-astra 28.7s in 93.6k out 538, 1 img -> ok: Clear the portal upright using the added foothold, then resume westward construction. | move keys=right ticks=13 ; move keys=back ticks=12
+- `  706.5s` DECIDE #14 gpt-6-astra 28.7s ~$0.000 ch2.14 saw "The northward sidestep worked, placing us partly inside the portal at (-41.7,65,-3.2). Portal noise intensifies. The added cobblestone lies immediately south." why "The portal's upright likely blocked westward movement at the previous alignment. I will move south onto the added foothold, clear the upright, then creep wes..." -> move keys=right ticks=13; move keys=back ticks=12
+- `  706.5s` STEP #14 prims: move keys=right ticks=13; move keys=back ticks=12
+- `  706.5s` DIRECTIVE d-d6ee5e5fece3 from commander:direct2: accepted (ok)
+- `  706.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  706.5s` RUN direct.prims {"actions":[{"do":"move","keys":["right"],"ticks":13},{"do":"move","keys":["back"],"ticks":12}],"hazard_gate":true,"d... (by arbiter)
+- `  710.0s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  710.3s` END direct.prims: succeeded core.ok (75 ticks)
+- `  710.3s` ACT #14 move keys=right ticks=13; move keys=back ticks=12 -> OK | moved 1.2b (dy +0.0) to -42.3 65.0 -2.1; target obsidian -> cobblestone; 3.6s IGT
+- `  725.5s` COMMANDER.DIRECT2 [next{actions of decision #14 done}] gpt-6-astra 15.2s in 97.3k out 263, 2 img -> ok: Add the western bridge block and inspect the route toward netherrack. | use ticks=1 ; look dyaw=180 dpitch=-45
+- `  725.5s` DECIDE #15 gpt-6-astra 15.2s ~$0.000 ch2.15 saw "Repositioning succeeded: we cleared the upright and reached (-42.3,65,-2.1) without losing height. F3 targets the cobblestone foothold at (-42,64,-3)." why "We are now beyond the foothold's west edge, aiming at its side, so placement should extend the floor west. I will place once and turn toward land to verify t..." -> use ticks=1; look dyaw=180 dpitch=-45
+- `  725.5s` STEP #15 prims: use ticks=1; look dyaw=180 dpitch=-45
+- `  725.5s` DIRECTIVE d-c404e26b6ba5 from commander:direct2: accepted (ok)
+- `  725.6s` PICK [commander] direct.prims (ok, 2 ms)
+- `  725.6s` RUN direct.prims {"actions":[{"do":"use","ticks":1},{"do":"look","dyaw":180.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"chun... (by arbiter)
+- `  729.3s` END direct.prims: succeeded core.ok (33 ticks)
+- `  729.3s` ACT #15 use ticks=1; look dyaw=180 dpitch=-45 -> OK | did not move; facing -90/80 -> 90/35; target cobblestone -> netherrack; inventory cobblestone -1; 1.7s IGT
+- `  745.3s` COMMANDER.DIRECT2 [next{actions of decision #15 done}] gpt-6-astra 16.0s in 104.7k out 242, 2 img -> ok: Extend west four blocks, preserving height, then inspect access to the adjacent netherrack ledge. | look dpitch=15 ; bridge n=4
+- `  745.4s` DECIDE #16 gpt-6-astra 16.0s ~$0.000 ch2.16 saw "A second cobblestone block was placed successfully. The portal upright is now behind-right; netherrack ledges lie ahead-right, with a drop directly west. Fee..." why "The placement confirms the upright was the obstruction. With that cleared and a new supporting block established, a short bridge retry has different starting..." -> look dpitch=15 dyaw=0; bridge n=4
+- `  745.4s` STEP #16 prims: look dpitch=15 dyaw=0; bridge n=4
+- `  745.4s` DIRECTIVE d-5d6dfd047a19 from commander:direct2: accepted (ok)
+- `  745.5s` PICK [commander] direct.prims (ok, 4 ms)
+- `  745.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":15.0},{"do":"bridge","n":4}],"hazard_gate":true,"drop_limit":3,"chunk_ti... (by arbiter)
+- `  753.2s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  759.2s` ALARM alarm.lava_in_view -> pause: lava at 0.1 blocks (margin 2)
+- `  772.9s` END direct.prims: succeeded core.ok (425 ticks)
+- `  772.9s` ACT #16 look dpitch=15 dyaw=0; bridge n=4 -> OK | moved 4.0b (dy +0.0) to -46.3 65.0 -2.1; facing 90/35 -> -90/80; target netherrack -> cobblestone; inventory cobblestone -4; 20.2s IGT
+- `  791.5s` COMMANDER.DIRECT2 [next{actions of decision #16 done}] gpt-6-astra 18.6s in 108.3k out 261, 2 img -> ok: Inspect the northern ledge for a safe step onto land, then search for structures and warped forest. | look dyaw=-90 dpitch=-45
+- `  791.5s` DECIDE #17 gpt-6-astra 18.6s ~$0.000 ch2.17 saw "The bridge succeeded: four blocks placed and feet moved west to (-46.3,65,-2.1), retaining height. Netherrack borders the bridge on the north side; lava rema..." why "We now have a working return path and adjacent terrain to inspect. I will look north at the ledge before stepping onto it. This also refreshes the view after..." -> look dyaw=-90 dpitch=-45
+- `  791.6s` STEP #17 prims: look dyaw=-90 dpitch=-45
+- `  791.6s` DIRECTIVE d-4d1d1f4c66a2 from commander:direct2: accepted (ok)
+- `  791.6s` PICK [commander] direct.prims (ok, 7 ms)
+- `  791.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":-90.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode"... (by arbiter)
+- `  794.1s` END direct.prims: succeeded core.ok (11 ticks)
+- `  794.1s` ACT #17 look dyaw=-90 dpitch=-45 -> OK | did not move; facing -90/80 -> 180/35; target cobblestone -> netherrack; 0.4s IGT
+- `  812.9s` COMMANDER.DIRECT2 [next{actions of decision #17 done}] gpt-6-astra 18.6s in 111.8k out 225, 2 img -> ok: Step onto netherrack, survey the route, and check for nearby structure block entities. | move keys=forward ticks=18 ; scan views=8 pitch=20 ; pie_scan 
+- `  812.9s` DECIDE #18 gpt-6-astra 18.6s ~$0.000 ch2.18 saw "F3 confirms the adjoining northern ledge is netherrack at (-47,64,-4), level with the bridge floor. The route onto it is clear; fires are higher on the wall." why "The confirmed floor allows a short crouched move north onto land, away from the exposed bridge edge. Then a scan and profiler check can establish a useful se..." -> move keys=forward ticks=18 | scan views=8 pitch=20 | pie_scan
+- `  812.9s` STEP #18 prims: move keys=forward ticks=18
+- `  812.9s` DIRECTIVE d-0d4d175033ac from commander:direct2: accepted (ok)
+- `  813.0s` PICK [commander] direct.prims (ok, 6 ms)
+- `  813.1s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":18}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `  815.7s` END direct.prims: succeeded core.ok (53 ticks)
+- `  815.8s` ACT #18 move keys=forward ticks=18 -> OK | moved 1.1b (dy +0.0) to -46.3 65.0 -3.2; 2.3s IGT
+- `  815.8s` STEP #18 v2: scan views=8 pitch=20
+- `  815.8s` DIRECTIVE d-85124ac78670 from commander:direct2: accepted (ok)
+- `  815.8s` PICK [commander] direct.scan (ok, 1 ms)
+- `  815.8s` RUN direct.scan {"views":8,"pitch":20.0} (by arbiter)
+- `  819.1s` END direct.scan: succeeded core.ok (67 ticks)
+- `  819.1s` ACT #18 scan views=8 pitch=20 -> OK | did not move; 3.5s IGT
+- `  819.1s` STEP #18 v2: pie_scan
+- `  819.2s` DIRECTIVE d-8b14d8dc92d6 from commander:direct2: accepted (ok)
+- `  819.2s` PICK [commander] direct.pie_scan (ok, 1 ms)
+- `  819.2s` RUN direct.pie_scan  (by arbiter)
+- `  828.1s` STUCK [L1 STEP_STALLED] direct actions=pie_scan: nothing changed (position, facing, F3 target, inventory) for 9.2s IGT
+- `  832.0s` END direct.pie_scan: succeeded core.ok (255 ticks)
+- `  832.0s` ACT #18 pie_scan -> OK | did not move; 13.2s IGT
+- `  853.4s` COMMANDER.DIRECT2 [next{actions of decision #18 done}] gpt-6-astra 21.0s in 120.0k out 390, 3 img -> ok: Follow the western ledge away from the portal, checking terrain before longer travel. | move keys=forward ticks=14 ; look_at target=bearing:90 ; move keys=forward ticks=30
+- `  853.5s` DECIDE #19 gpt-6-astra 21.0s ~$0.000 ch2.19 saw "We reached netherrack safely. The profiler found no nearby ticking spawner or chest. Scans show a narrow westward ledge beside the wall; the marked fortress ..." why "The profiler produced useful information despite the stall warning; repeating it here would waste time. I will move inward from the cliff edge, face west, an..." -> move keys=forward ticks=14; look_at target=bearing:90; move keys=forward ticks=30
+- `  853.5s` STEP #19 prims: move keys=forward ticks=14; look_at target=bearing:90; move keys=forward ticks=30
+- `  853.5s` DIRECTIVE d-0b7df64f2f0b from commander:direct2: accepted (ok)
+- `  853.7s` PICK [commander] direct.prims (ok, 2 ms)
+- `  853.7s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":14},{"do":"look_abs","yaw":90.0},{"do":"move","keys":["forward"],... (by arbiter)
+- `  866.2s` END direct.prims: succeeded core.ok (181 ticks)
+- `  866.3s` ACT #19 move keys=forward ticks=14; look_at target=bearing:90; move keys=forward ticks=30 -> OK | moved 2.8b (dy +0.0) to -48.0 65.0 -5.5; facing 180/35 -> 90/35; 8.4s IGT
+- `  900.4s` COMMANDER.DIRECT2 [next{actions of decision #19 done}] gpt-6-astra 34.0s in 127.6k out 446, 2 img -> ok: Climb the adjacent netherrack step and inspect the continuation around the wall. | look_at target=bearing:135 ; move keys=forward,jump ticks=12
+- `  900.5s` DECIDE #20 gpt-6-astra 34.0s ~$0.000 ch2.20 saw "We advanced along the ledge to (-48,65,-5.5). A raised netherrack shelf hugs the wall ahead-right; the left side drops away. No structure is visually confirmed." why "The shelf offers a route upward along solid terrain. I will face northwest toward its visible top and take a short climbing step, keeping away from the expos..." -> look_at target=bearing:135; move keys=forward,jump ticks=12
+- `  900.6s` STEP #20 prims: look_at target=bearing:135; move keys=forward,jump ticks=12
+- `  900.6s` DIRECTIVE d-43ce8977d048 from commander:direct2: accepted (ok)
+- `  900.9s` PICK [commander] direct.prims (ok, 2 ms)
+- `  900.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":135.0},{"do":"move","keys":["forward","jump"],"ticks":12}],"hazard_gate":true,"dro... (by arbiter)
+- `  910.7s` END direct.prims: succeeded core.ok (68 ticks)
+- `  910.7s` ACT #20 look_at target=bearing:135; move keys=forward,jump ticks=12 -> OK | moved 0.3b (dy +0.0) to -48.3 65.0 -5.7; facing 90/35 -> 135/35; 3.0s IGT
+- `  933.1s` COMMANDER.DIRECT2 [next{actions of decision #20 done}] gpt-6-astra 22.3s in 131.2k out 359, 2 img -> ok: Complete the one-block climb, then check footing and the route west. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true
+- `  933.1s` DECIDE #21 gpt-6-astra 22.3s ~$0.000 ch2.21 saw "The short crouched jump moved only 0.3 blocks and did not gain height. F3 confirms the step ahead is netherrack at (-49,65,-7), with a visible top and wall b..." why "Crouched movement did not carry us onto the step. A brief normal-speed jump toward the solid shelf should complete the climb; I will immediately restore crou..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- `  933.1s` STEP #21 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- `  933.1s` DIRECTIVE d-eed05225577a from commander:direct2: accepted (ok)
+- `  933.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  933.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- `  934.8s` END direct.prims: succeeded core.ok (34 ticks)
+- `  934.8s` ACT #21 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.4b (dy +2.0) to -49.6 67.0 -6.5; 1.2s IGT
+- `  952.1s` COMMANDER.DIRECT2 [next{actions of decision #21 done}] gpt-6-astra 17.2s in 134.8k out 220, 2 img -> ok: Confirm footing on the higher shelf and find its westward continuation. | look dyaw=-45 dpitch=20
+- `  952.1s` DECIDE #22 gpt-6-astra 17.2s ~$0.000 ch2.22 saw "The jump gained height: feet now read (-49.6,67,-6.5), with crouch restored. A netherrack wall fills the front-right; lower terrain and lava are visible left." why "The climb worked, but the higher view does not yet confirm the next landing or whether the jump has fully settled. I will inspect west and downward before mo..." -> look dyaw=-45 dpitch=20
+- `  952.1s` STEP #22 prims: look dyaw=-45 dpitch=20
+- `  952.1s` DIRECTIVE d-a1880db6bc20 from commander:direct2: accepted (ok)
+- `  952.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  952.2s` RUN direct.prims {"actions":[{"do":"look","dyaw":-45.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":... (by arbiter)
+- `  955.1s` END direct.prims: succeeded core.ok (15 ticks)
+- `  955.1s` ACT #22 look dyaw=-45 dpitch=20 -> OK | did not move; facing 135/35 -> 90/55; 0.4s IGT
+- `  970.4s` COMMANDER.DIRECT2 [next{actions of decision #22 done}] gpt-6-astra 15.2s in 138.3k out 170, 2 img -> ok: Follow the shelf west and inspect its end before crossing or descending. | move keys=forward ticks=30
+- `  970.4s` DECIDE #23 gpt-6-astra 15.2s ~$0.000 ch2.23 saw "Feet settled at (-50.2,66,-6.7). F3 confirms netherrack ahead at (-52,65,-7), forming a narrow level shelf beside the wall. Lava is visible beyond the ledge." why "The climb is complete and the immediate westward floor is confirmed. I will follow this shelf crouched in a short burst, respecting the exposed left edge and..." -> move keys=forward ticks=30
+- `  970.4s` STEP #23 prims: move keys=forward ticks=30
+- `  970.4s` DIRECTIVE d-7f12e4fd9aeb from commander:direct2: accepted (ok)
+- `  970.5s` PICK [commander] direct.prims (ok, 2 ms)
+- `  970.5s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":30}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `  973.4s` END direct.prims: succeeded core.ok (58 ticks)
+- `  973.4s` ACT #23 move keys=forward ticks=30 -> OK | moved 1.9b (dy +0.0) to -52.1 66.0 -6.7; 2.9s IGT
+- `  991.4s` COMMANDER.DIRECT2 [next{actions of decision #23 done}] gpt-6-astra 18.0s in 143.0k out 262, 2 img -> ok: Bridge past the shelf's end at Y=66, then inspect the terrain connection. | hotbar slot=6 ; bridge n=8
+- `  991.4s` DECIDE #24 gpt-6-astra 18.0s ~$0.000 ch2.24 saw "We moved west to (-52.1,66,-6.7) without losing height. The narrow shelf ends ahead, with lower terrain beyond and a wall on the right." why "Despite the milestone stall flag, recent actions established a return bridge and advanced safely along the cliff. Walking farther risks a drop; I will extend..." -> hotbar slot=6; bridge n=8
+- `  991.4s` STEP #24 prims: hotbar slot=6; bridge n=8
+- `  991.4s` DIRECTIVE d-35c87eba8e92 from commander:direct2: accepted (ok)
+- `  991.5s` PICK [commander] direct.prims (ok, 2 ms)
+- `  991.5s` RUN direct.prims {"actions":[{"do":"hotbar","slot":6},{"do":"bridge","n":8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_... (by arbiter)
+- ` 1030.0s` END direct.prims: succeeded core.ok (628 ticks)
+- ` 1030.0s` ACT #24 hotbar slot=6; bridge n=8 -> OK | moved 8.2b (dy +0.0) to -60.3 66.0 -6.7; facing 90/55 -> -90/80; target netherrack -> cobblestone; inventory cobblestone -8; 31.2s IGT
+- ` 1047.4s` COMMANDER.DIRECT2 [next{actions of decision #24 done}] gpt-6-astra 17.3s in 150.6k out 161, 2 img -> ok: Inspect the bridge endpoint and choose a safe connection onto broader terrain. | look dyaw=180 dpitch=-45
+- ` 1047.4s` DECIDE #25 gpt-6-astra 17.3s ~$0.000 ch2.25 saw "The eight-block bridge succeeded, reaching (-60.3,66,-6.7) without losing height. Lower netherrack terrain and crimson vegetation are visible beside it; heal..." why "The bridge preserved a safe return route, but we must inspect its far end before extending or descending. Turning west and looking less steeply down will rev..." -> look dyaw=180 dpitch=-45
+- ` 1047.5s` STEP #25 prims: look dyaw=180 dpitch=-45
+- ` 1047.5s` DIRECTIVE d-0f8891773a6a from commander:direct2: accepted (ok)
+- ` 1047.5s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 1047.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":180.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode"... (by arbiter)
+- ` 1051.5s` END direct.prims: succeeded core.ok (29 ticks)
+- ` 1051.5s` ACT #25 look dyaw=180 dpitch=-45 -> OK | did not move; facing -90/80 -> 90/35; target cobblestone -> netherrack; 0.6s IGT
+- ` 1124.5s` COMMANDER.DIRECT2 [next{actions of decision #25 done}] gpt-6-astra 72.9s in 154.0k out 1.6k, 2 img -> ok: Find a nearby terrain connection, descend safely if needed, then travel toward new terrain and searc | scan views=8 pitch=35
+- ` 1124.5s` SUMMARY chapter 2: Chapter 2 began already in the Nether with the pre-portal kit, full health/food, gold boots worn and shield offhand. General goal remains beat Minecraft safely; MEMORY's segment objective is truncated after 'Find a warped forest and c...'. No pearls or rods acquired. Current subgoal: get safely off the exposed portal/cliff system onto terrain suitable for exploration, then locate warped forest/structures.
+
+Current state before pending action: IGT 169s, segment time remaining 1631s. Feet (-60.3,66,-6.7), yaw90 west, pitch35.1, SNEAK ON. On tip of a cobblestone bridge above lo
+- ` 1124.5s` DECIDE #26 gpt-6-astra 72.9s ~$0.000 ch2.26 saw "At (-60.3,66,-6.7), the westward bridge still ends above lower terrain. F3 targets netherrack at (-74,57,-7). A lava stream is visible left; no safe descent ..." why "Continuing west would consume blocks without resolving the height difference. I will survey adjacent directions for a closer wall or ledge where a protected ..." -> scan views=8 pitch=35
+- ` 1124.5s` STEP #26 v2: scan views=8 pitch=35
+- ` 1124.5s` DIRECTIVE d-a2b7ab58c596 from commander:direct2: accepted (ok)
+- ` 1124.6s` PICK [commander] direct.scan (ok, 3 ms)
+- ` 1124.6s` RUN direct.scan {"views":8,"pitch":35.0} (by arbiter)
+- ` 1126.7s` END direct.scan: succeeded core.ok (40 ticks)
+- ` 1126.7s` ACT #26 scan views=8 pitch=35 -> OK | did not move; facing 90/35 -> 45/35; 1.8s IGT
+- ` 1126.7s` SESSION chapter 2 closed: 26 steps / 155648 tokens
+- ` 1126.7s` SESSION chapter 3 opened (SEED)
+- ` 1144.6s` COMMANDER.DIRECT2 [next{actions of decision #26 done}] gpt-6-astra 17.8s in 37.6k out 315, 9 img -> ok: Check the northern wall for a reachable connection, then establish a safe descent onto broader terra | look_at target=bearing:180 ; look dpitch=20
+- ` 1144.6s` DECIDE #27 gpt-6-astra 17.8s ~$0.000 ch3.1 saw "The scan shows lower terrain west and south, a netherrack wall north, and the return bridge east. Feet remain (-60.3,66,-6.7). No structure is visually confi..." why "The northern wall may offer a protected staircase down, avoiding the exposed drop and southern lava. I will inspect it before placing or moving. The old lava..." -> look_at target=bearing:180; look dpitch=20 dyaw=0
+- ` 1144.6s` STEP #27 prims: look_at target=bearing:180; look dpitch=20 dyaw=0
+- ` 1144.6s` DIRECTIVE d-de483b80d58e from commander:direct2: accepted (ok)
+- ` 1144.7s` PICK [commander] direct.prims (ok, 4 ms)
+- ` 1144.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0},{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,... (by arbiter)
+- ` 1153.0s` END direct.prims: succeeded core.ok (35 ticks)
+- ` 1153.0s` ACT #27 look_at target=bearing:180; look dpitch=20 dyaw=0 -> OK | did not move; facing 90/35 -> 180/55; 1.0s IGT
+- ` 1175.5s` COMMANDER.DIRECT2 [next{actions of decision #27 done}] gpt-6-astra 22.5s in 41.2k out 408, 2 img -> ok: Locate a reachable wall beside the bridge and use solid terrain for a protected descent. | look_at target=px:1075/360
+- ` 1175.5s` DECIDE #28 gpt-6-astra 22.5s ~$0.000 ch3.2 saw "Northward ground is far below: F3 targets netherrack (-61,50,-19). A nearer wall stands beside the bridge to the right. No magma is visibly touching our cobb..." why "The northern opening cannot be entered directly. The wall beside the return bridge looks closer and may support a staircase; aiming at its lower face will es..." -> look_at target=px:1075/360
+- ` 1175.6s` STEP #28 prims: look_at target=px:1075/360
+- ` 1175.6s` DIRECTIVE d-6bb922907d5c from commander:direct2: accepted (ok)
+- ` 1175.6s` PICK [commander] direct.prims (ok, 8 ms)
+- ` 1175.6s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-111.89,"pitch":23.8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mo... (by arbiter)
+- ` 1178.6s` END direct.prims: succeeded core.ok (16 ticks)
+- ` 1178.6s` ACT #28 look_at target=px:1075/360 -> OK | did not move; facing 180/55 -> -112/24; 0.2s IGT
+- ` 1194.9s` COMMANDER.DIRECT2 [next{actions of decision #28 done}] gpt-6-astra 16.2s in 48.6k out 283, 2 img -> ok: Move beside the wall, inspect its blocks, and establish a staircase into solid netherrack. | look_at target=bearing:-90 ; move keys=forward ticks=60 ; look_at target=bearing:180
+- ` 1194.9s` DECIDE #29 gpt-6-astra 16.2s ~$0.000 ch3.3 saw "F3 locates the nearer wall at (-56,65,-9), beside the intact return bridge. We remain at (-60.3,66,-6.7), crouched, with full health at the last reading." why "Moving east along the verified cobblestone bridge will bring that wall within reach without losing height. Then I will face north to inspect an entrance. The..." -> look_at target=bearing:-90; move keys=forward ticks=60; look_at target=bearing:180
+- ` 1195.0s` STEP #29 prims: look_at target=bearing:-90; move keys=forward ticks=60; look_at target=bearing:180
+- ` 1195.0s` DIRECTIVE d-24f4711ba57d from commander:direct2: accepted (ok)
+- ` 1195.2s` PICK [commander] direct.prims (ok, 6 ms)
+- ` 1195.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.0},{"do":"move","keys":["forward"],"ticks":60},{"do":"look_abs","yaw":-180.0}]... (by arbiter)
+- ` 1205.9s` END direct.prims: succeeded core.ok (142 ticks)
+- ` 1205.9s` ACT #29 look_at target=bearing:-90; move keys=forward ticks=60; look_at target=bearing:180 -> OK | moved 4.1b (dy +0.0) to -56.2 66.0 -6.7; facing -112/24 -> 180/24; 7.1s IGT
+- ` 1225.3s` COMMANDER.DIRECT2 [next{actions of decision #29 done}] gpt-6-astra 19.4s in 53.3k out 358, 2 img -> ok: Align with the wall, then carve a checked entrance and descending staircase. | look_at target=bearing:-90 ; move keys=forward ticks=10 ; look_at target=bearing:180
+- ` 1225.3s` DECIDE #30 gpt-6-astra 19.4s ~$0.000 ch3.4 saw "The bridge carried us safely to (-56.2,66,-6.7). The wall is immediately right of the northward crosshair, which still targets distant netherrack (-57,64,-14..." why "We are beside the wall's western edge rather than directly opposite its face. A short eastward adjustment on the existing bridge should align us with solid n..." -> look_at target=bearing:-90; move keys=forward ticks=10; look_at target=bearing:180
+- ` 1225.3s` STEP #30 prims: look_at target=bearing:-90; move keys=forward ticks=10; look_at target=bearing:180
+- ` 1225.3s` DIRECTIVE d-eba9a3adc288 from commander:direct2: accepted (ok)
+- ` 1225.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1225.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.0},{"do":"move","keys":["forward"],"ticks":10},{"do":"look_abs","yaw":-180.0}]... (by arbiter)
+- ` 1233.5s` END direct.prims: succeeded core.ok (61 ticks)
+- ` 1233.5s` ACT #30 look_at target=bearing:-90; move keys=forward ticks=10; look_at target=bearing:180 -> OK | moved 1.6b (dy +0.0) to -54.6 66.0 -6.7; 2.8s IGT
+- ` 1255.7s` COMMANDER.DIRECT2 [next{actions of decision #30 done}] gpt-6-astra 22.1s in 56.9k out 457, 2 img -> ok: Open the wall entrance, verify solid footing, then descend through netherrack in checked steps. | hotbar slot=4 ; mine_target expect=netherrack ; look dpitch=40
+- ` 1255.7s` DECIDE #31 gpt-6-astra 22.1s ~$0.000 ch3.5 saw "Now at (-54.6,66,-6.7), directly facing reachable netherrack (-55,67,-8). The short move travelled farther than expected, but stayed on the bridge. No curren..." why "The confirmed head-height block can be removed while standing safely on cobblestone. Then I will aim down to identify the feet-height block and eventual land..." -> hotbar slot=4; mine_target expect=minecraft:netherrack; look dpitch=40 dyaw=0
+- ` 1255.7s` STEP #31 prims: hotbar slot=4; mine_target expect=minecraft:netherrack; look dpitch=40 dyaw=0
+- ` 1255.7s` DIRECTIVE d-e9b14bfc8569 from commander:direct2: accepted (ok)
+- ` 1255.7s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 1255.8s` RUN direct.prims {"actions":[{"do":"hotbar","slot":4},{"do":"mine_target","expect":"minecraft:netherrack"},{"do":"look","dyaw":0.0,"dp... (by arbiter)
+- ` 1265.2s` STUCK [L1 STEP_STALLED] direct actions=hotbar slot=4; mine_target expect=minecraft:n: nothing changed (position, facing, F3 target, inventory) for 8.9s IGT
+- ` 1269.9s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 90s in nether_search
+- ` 1276.7s` STUCK [L4 ANCHOR_STALL] 21s IGT within 1 b of -55,66,-7 with no gain and no block broken
+- ` 1276.8s` ADVISE [warn] stuck:L4: ANCHOR_STALL: 21s IGT within 1 b of -55,66,-7 with no gain and no block broken
+- ` 1292.1s` END direct.prims: failed core.timeout (714 ticks)
+- ` 1292.1s` ACT #31 hotbar slot=4; mine_target expect=minecraft:netherrack; look dpitch=40 dyaw=0 -> FAILED (core.timeout) ["tick budget 704 exceeded"] | did not move; 34.9s IGT
+- ` 1311.2s` COMMANDER.DIRECT2 [action_failed{hotbar slot=4; mine_target expect=minecraft:netherrack; look dpitch=40 dyaw=0 -> FAILED (core.timeout)}] gpt-6-astra 18.9s in 64.5k out 260, 1 img -> ok: Test direct mining briefly, then verify the entrance and its floor before moving. | attack ticks=4
+- ` 1311.2s` DECIDE #32 gpt-6-astra 18.9s ~$0.000 ch3.6 saw "The mining sequence timed out after 34.9 seconds with no block removed. We remain safely on the bridge at (-54.6,66,-6.7), holding the iron pickaxe; health a..." why "Positioning found a reachable entrance, but the mining action stalled. I will change to a brief direct attack on the confirmed head-height netherrack and ins..." -> attack ticks=4
+- ` 1311.2s` STEP #32 prims: attack ticks=4
+- ` 1311.3s` DIRECTIVE d-37efd972d038 from commander:direct2: accepted (ok)
+- ` 1311.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1311.3s` RUN direct.prims {"actions":[{"do":"attack","ticks":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 1314.0s` END direct.prims: succeeded core.ok (53 ticks)
+- ` 1314.0s` ACT #32 attack ticks=4 -> OK | did not move; 2.4s IGT
+- ` 1326.9s` COMMANDER.DIRECT2 [next{actions of decision #32 done}] gpt-6-astra 12.8s in 68.9k out 175, 1 img -> ok: Clear the lower entrance block and inspect its supporting floor. | attack ticks=4 ; look dpitch=40
+- ` 1327.0s` DECIDE #33 gpt-6-astra 12.8s ~$0.000 ch3.7 saw "The head-height block is visibly gone, with a Block broken sound. F3 now targets the feet-height netherrack at (-55,66,-8). Position and full vitals are unch..." why "The short direct attack worked despite the stale stall advisory. Another brief attack will clear the confirmed feet-height block; looking down afterward shou..." -> attack ticks=4; look dpitch=40 dyaw=0
+- ` 1327.0s` STEP #33 prims: attack ticks=4; look dpitch=40 dyaw=0
+- ` 1327.0s` DIRECTIVE d-bbae1f75f92a from commander:direct2: accepted (ok)
+- ` 1327.0s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 1327.0s` RUN direct.prims {"actions":[{"do":"attack","ticks":4},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_limit":3,"chun... (by arbiter)
+- ` 1329.9s` END direct.prims: succeeded core.ok (30 ticks)
+- ` 1329.9s` ACT #33 attack ticks=4; look dpitch=40 dyaw=0 -> OK | did not move; facing 180/24 -> 180/64; 1.3s IGT
+- ` 1351.3s` COMMANDER.DIRECT2 [next{actions of decision #33 done}] gpt-6-astra 21.3s in 72.3k out 317, 2 img -> ok: Cut the first stair tread, verify the block below it, then step down safely. | attack ticks=4
+- ` 1351.3s` DECIDE #34 gpt-6-astra 21.3s ~$0.000 ch3.8 saw "Both entrance blocks are cleared. F3 confirms netherrack (-55,65,-8) directly ahead beneath the opening; our own footing remains cobblestone at the bridge. N..." why "Removing this block ahead will form the first downward step without mining beneath us. I will inspect the newly exposed support before moving. Recent block-b..." -> attack ticks=4
+- ` 1351.3s` STEP #34 prims: attack ticks=4
+- ` 1351.3s` DIRECTIVE d-396e3d06c3cc from commander:direct2: accepted (ok)
+- ` 1351.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1351.4s` RUN direct.prims {"actions":[{"do":"attack","ticks":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 1352.4s` END direct.prims: succeeded core.ok (21 ticks)
+- ` 1352.4s` ACT #34 attack ticks=4 -> OK | did not move; 0.8s IGT
+- ` 1380.6s` COMMANDER.DIRECT2 [next{actions of decision #34 done}] gpt-6-astra 28.1s in 75.4k out 322, 1 img -> ok: Finish cutting the first downward step and check its landing. | attack ticks=8
+- ` 1380.6s` DECIDE #35 gpt-6-astra 28.1s ~$0.000 ch3.9 saw "The last four-tick attack did not change the targeted block: netherrack (-55,65,-8) remains. We have not moved, and no new breaking sound was reported." why "The brief input may have ended during the mining cooldown. An eight-tick attack should allow that delay and one netherrack break. The target is ahead of the ..." -> attack ticks=8
+- ` 1380.6s` STEP #35 prims: attack ticks=8
+- ` 1380.6s` DIRECTIVE d-944467bb68ec from commander:direct2: accepted (ok)
+- ` 1380.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1380.6s` RUN direct.prims {"actions":[{"do":"attack","ticks":8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 1382.7s` END direct.prims: succeeded core.ok (42 ticks)
+- ` 1382.7s` ACT #35 attack ticks=8 -> OK | did not move; 2.0s IGT
+- ` 1401.1s` COMMANDER.DIRECT2 [next{actions of decision #35 done}] gpt-6-astra 18.4s in 78.7k out 368, 1 img -> ok: Confirm the immediate landing, then move into the staircase and continue toward the lower cavern. | look dpitch=10
+- ` 1401.2s` DECIDE #36 gpt-6-astra 18.4s ~$0.000 ch3.10 saw "The stair block broke, and F3 now targets netherrack (-55,64,-9). The opening is deeper, but the support directly inside at z=-8 is not yet confirmed. We rem..." why "Direct mining has opened the entrance, so the stall report misses real terrain changes. However, the new target is beyond the intended landing. A steeper loo..." -> look dpitch=10 dyaw=0
+- ` 1401.2s` STEP #36 prims: look dpitch=10 dyaw=0
+- ` 1401.2s` DIRECTIVE d-594cd4648bfa from commander:direct2: accepted (ok)
+- ` 1401.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1401.2s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":10.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 1403.5s` END direct.prims: succeeded core.ok (11 ticks)
+- ` 1403.5s` ACT #36 look dpitch=10 dyaw=0 -> OK | did not move; facing 180/64 -> 180/74; 0.2s IGT
+- ` 1423.5s` COMMANDER.DIRECT2 [next{actions of decision #36 done}] gpt-6-astra 20.0s in 82.0k out 333, 1 img -> ok: Raise the landing one block, then enter the protected descent. | hotbar slot=6 ; use ticks=1
+- ` 1423.5s` DECIDE #37 gpt-6-astra 20.0s ~$0.000 ch3.11 saw "F3 confirms the immediate floor at (-55,63,-8), giving a two-block drop from the bridge. The opening is clear and no hazard is visible." why "The attack removed more depth than intended. Placing cobblestone on the confirmed floor will raise the landing to a one-block step and preserve an easy retur..." -> hotbar slot=6; use ticks=1
+- ` 1423.5s` STEP #37 prims: hotbar slot=6; use ticks=1
+- ` 1423.5s` DIRECTIVE d-4f6a08d32ef8 from commander:direct2: accepted (ok)
+- ` 1423.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1423.6s` RUN direct.prims {"actions":[{"do":"hotbar","slot":6},{"do":"use","ticks":1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak... (by arbiter)
+- ` 1425.1s` END direct.prims: succeeded core.ok (32 ticks)
+- ` 1425.2s` ACT #37 hotbar slot=6; use ticks=1 -> OK | did not move; target netherrack -> cobblestone; inventory cobblestone -1; 1.4s IGT
+- ` 1442.6s` COMMANDER.DIRECT2 [next{actions of decision #37 done}] gpt-6-astra 17.4s in 89.3k out 263, 1 img -> ok: Enter the first stair step, then inspect the next blocks toward the lower cavern. | sneak on=false ; move keys=forward ticks=8 ; sneak on=true ; look dpitch=-45
+- ` 1442.6s` DECIDE #38 gpt-6-astra 17.4s ~$0.000 ch3.12 saw "Cobblestone placement succeeded at (-55,64,-8), providing a landing one block below the bridge. Health and food remain full. The opening ahead is clear." why "The confirmed tread makes this descent safe and returnable. Briefly releasing crouch allows stepping down; the intact wall beyond limits forward travel. I wi..." -> sneak on=False; move keys=forward ticks=8; sneak on=True | look dpitch=-45 dyaw=0
+- ` 1442.8s` STEP #38 prims: sneak on=False; move keys=forward ticks=8; sneak on=True
+- ` 1442.9s` DIRECTIVE d-2ece809665f5 from commander:direct2: accepted (ok)
+- ` 1443.1s` PICK [commander] direct.prims (ok, 9 ms)
+- ` 1443.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":8},{"do":"sneak","on":true}],"hazard_ga... (by arbiter)
+- ` 1445.1s` END direct.prims: succeeded core.ok (40 ticks)
+- ` 1445.1s` ACT #38 sneak on=False; move keys=forward ticks=8; sneak on=True -> OK | moved 1.0b (dy -1.0) to -54.6 65.0 -7.7; target cobblestone -> netherrack; 2.2s IGT
+- ` 1445.1s` STEP #38 prims: look dpitch=-45 dyaw=0
+- ` 1445.1s` DIRECTIVE d-88230ba30aa3 from commander:direct2: accepted (ok)
+- ` 1445.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1445.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 1448.1s` END direct.prims: succeeded core.ok (15 ticks)
+- ` 1448.1s` ACT #38 look dpitch=-45 dyaw=0 -> OK | did not move; facing 180/74 -> 180/29; 0.2s IGT
+- ` 1473.4s` COMMANDER.DIRECT2 [next{actions of decision #38 done}] gpt-6-astra 25.2s in 92.8k out 529, 2 img -> ok: Continue the protected staircase north toward the lower cavern, checking each landing before movemen | hotbar slot=4 ; attack ticks=4 ; look dpitch=35
+- ` 1473.4s` DECIDE #39 gpt-6-astra 25.2s ~$0.000 ch3.13 saw "We descended safely onto the cobblestone tread at (-54.6,65,-7.7). F3 confirms the next head-height netherrack at (-55,66,-9). No hazards are visible." why "The first step and return route now work. I will clear the next head-height block, then aim at the lower face while remaining on the tread. The next frame sh..." -> hotbar slot=4; attack ticks=4; look dpitch=35 dyaw=0
+- ` 1473.4s` STEP #39 prims: hotbar slot=4; attack ticks=4; look dpitch=35 dyaw=0
+- ` 1473.4s` DIRECTIVE d-11751b79c053 from commander:direct2: accepted (ok)
+- ` 1473.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1473.4s` RUN direct.prims {"actions":[{"do":"hotbar","slot":4},{"do":"attack","ticks":4},{"do":"look","dyaw":0.0,"dpitch":35.0}],"hazard_gate":... (by arbiter)
+- ` 1477.0s` END direct.prims: succeeded core.ok (34 ticks)
+- ` 1477.0s` ACT #39 hotbar slot=4; attack ticks=4; look dpitch=35 dyaw=0 -> OK | did not move; facing 180/29 -> 180/64; 1.5s IGT
+- ` 1501.2s` COMMANDER.DIRECT2 [next{actions of decision #39 done}] gpt-6-astra 24.1s in 97.9k out 431, 2 img -> ok: Clear the next lower block and verify the depth and headroom of the second step. | attack ticks=4 ; look dpitch=10
+- ` 1501.2s` DECIDE #40 gpt-6-astra 24.1s ~$0.000 ch3.14 saw "We remain on the protected tread at (-54.6,65,-7.7). F3 now targets netherrack (-55,65,-9), the lower face ahead. Health and food are full; no new sounds con..." why "I will remove the confirmed lower block with a short input, then inspect more steeply downward. This keeps mining away from our supporting cobblestone and wi..." -> attack ticks=4; look dpitch=10 dyaw=0
+- ` 1501.2s` STEP #40 prims: attack ticks=4; look dpitch=10 dyaw=0
+- ` 1501.2s` DIRECTIVE d-127cc5dafc6a from commander:direct2: accepted (ok)
+- ` 1501.2s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 1501.2s` RUN direct.prims {"actions":[{"do":"attack","ticks":4},{"do":"look","dyaw":0.0,"dpitch":10.0}],"hazard_gate":true,"drop_limit":3,"chun... (by arbiter)
+- ` 1505.0s` END direct.prims: succeeded core.ok (42 ticks)
+- ` 1505.0s` ACT #40 attack ticks=4; look dpitch=10 dyaw=0 -> OK | did not move; facing 180/64 -> 180/74; 1.9s IGT
+- ` 1527.9s` COMMANDER.DIRECT2 [next{actions of decision #40 done}] gpt-6-astra 22.8s in 101.3k out 367, 1 img -> ok: Take the second stair step and inspect the next wall face. | sneak on=false ; move keys=forward ticks=8 ; sneak on=true ; look dpitch=-45
+- ` 1527.9s` DECIDE #41 gpt-6-astra 22.8s ~$0.000 ch3.15 saw "The lower opening is clear, with block-break sounds and a dropped netherrack item. F3 confirms solid landing netherrack at (-55,63,-9), one step below our cu..." why "The next landing is verified and contains no visible hazard. A short northward move should descend to Y64; intact terrain beyond limits travel. If headroom s..." -> sneak on=False; move keys=forward ticks=8; sneak on=True | look dpitch=-45 dyaw=0
+- ` 1527.9s` STEP #41 prims: sneak on=False; move keys=forward ticks=8; sneak on=True
+- ` 1527.9s` DIRECTIVE d-de0ec74a5bfa from commander:direct2: accepted (ok)
+- ` 1528.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1528.0s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":8},{"do":"sneak","on":true}],"hazard_ga... (by arbiter)
+- ` 1529.6s` END direct.prims: succeeded core.ok (32 ticks)
+- ` 1529.6s` ACT #41 sneak on=False; move keys=forward ticks=8; sneak on=True -> OK | did not move; 1.3s IGT
+- ` 1529.6s` STEP #41 prims: look dpitch=-45 dyaw=0
+- ` 1529.6s` DIRECTIVE d-6cd5bd858750 from commander:direct2: accepted (ok)
+- ` 1529.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1529.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 1531.5s` END direct.prims: succeeded core.ok (9 ticks)
+- ` 1531.5s` ACT #41 look dpitch=-45 dyaw=0 -> OK | did not move; facing 180/74 -> 180/29; 0.7s IGT
+- ` 1543.5s` COMMANDER.DIRECT2 [next{actions of decision #41 done}] gpt-6-astra 12.0s in 104.8k out 155, 2 img -> ok: Remove the headroom obstruction, then descend onto the verified second tread. | attack ticks=4
+- ` 1543.5s` DECIDE #42 gpt-6-astra 12.0s ~$0.000 ch3.16 saw "Movement was blocked; feet remain (-54.6,65,-7.7). F3 confirms the head-height obstruction at (-55,66,-9). The lower opening and previously verified landing ..." why "The earlier head-height attack did not remove this block. Clear that specific obstruction before retrying movement. A short attack should open headroom while..." -> attack ticks=4
+- ` 1543.5s` STEP #42 prims: attack ticks=4
+- ` 1543.6s` DIRECTIVE d-2d8747ee732a from commander:direct2: accepted (ok)
+- ` 1543.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1543.6s` RUN direct.prims {"actions":[{"do":"attack","ticks":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 1544.7s` END direct.prims: succeeded core.ok (21 ticks)
+- ` 1544.7s` ACT #42 attack ticks=4 -> OK | did not move; 0.9s IGT
+- ` 1561.0s` COMMANDER.DIRECT2 [next{actions of decision #42 done}] gpt-6-astra 16.3s in 111.7k out 275, 1 img -> ok: Clear the obstructing headroom with a longer input and recheck the descent. | attack ticks=8 ; look dpitch=45
+- ` 1561.0s` DECIDE #43 gpt-6-astra 16.3s ~$0.000 ch3.17 saw "The head-height netherrack at (-55,66,-9) remains intact after the short attack. Position and vitals are unchanged; no breaking sound was reported." why "Four-tick attacks have been unreliable, and movement cannot pass this obstruction. I will lengthen the input to eight ticks, which previously broke netherrac..." -> attack ticks=8; look dpitch=45 dyaw=0
+- ` 1561.0s` STEP #43 prims: attack ticks=8; look dpitch=45 dyaw=0
+- ` 1561.0s` DIRECTIVE d-aa281b8db5e2 from commander:direct2: accepted (ok)
+- ` 1561.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1561.1s` RUN direct.prims {"actions":[{"do":"attack","ticks":8},{"do":"look","dyaw":0.0,"dpitch":45.0}],"hazard_gate":true,"drop_limit":3,"chun... (by arbiter)
+- ` 1564.5s` END direct.prims: succeeded core.ok (41 ticks)
+- ` 1564.5s` ACT #43 attack ticks=8; look dpitch=45 dyaw=0 -> OK | did not move; facing 180/29 -> 180/74; 1.9s IGT
+- ` 1576.7s` COMMANDER.DIRECT2 [next{actions of decision #43 done}] gpt-6-astra 12.1s in 116.4k out 205, 2 img -> ok: Descend onto the second tread and continue the checked staircase. | sneak on=false ; move keys=forward ticks=8 ; sneak on=true ; look dpitch=-45
+- ` 1576.7s` DECIDE #44 gpt-6-astra 12.1s ~$0.000 ch3.18 saw "The headroom obstruction is visibly gone, with a Block broken sound. F3 still confirms the landing at (-55,63,-9). We remain on the first tread at Y65." why "The longer attack cleared the actual obstruction without changing the landing. The previously blocked movement can now be retried safely; expect one block no..." -> sneak on=False; move keys=forward ticks=8; sneak on=True | look dpitch=-45 dyaw=0
+- ` 1576.8s` STEP #44 prims: sneak on=False; move keys=forward ticks=8; sneak on=True
+- ` 1576.8s` DIRECTIVE d-453fe8ac6696 from commander:direct2: accepted (ok)
+- ` 1576.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1576.8s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":8},{"do":"sneak","on":true}],"hazard_ga... (by arbiter)
+- ` 1578.0s` END direct.prims: succeeded core.ok (24 ticks)
+- ` 1578.0s` ACT #44 sneak on=False; move keys=forward ticks=8; sneak on=True -> OK | moved 1.0b (dy -0.5) to -54.6 64.5 -8.7; 0.8s IGT
+- ` 1578.0s` STEP #44 prims: look dpitch=-45 dyaw=0
+- ` 1578.0s` DIRECTIVE d-1bf9588e5a6c from commander:direct2: accepted (ok)
+- ` 1578.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1578.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 1579.8s` END direct.prims: succeeded core.ok (10 ticks)
+- ` 1579.8s` ACT #44 look dpitch=-45 dyaw=0 -> OK | moved 0.0b (dy -0.5) to -54.6 64.0 -8.7; facing 180/74 -> 180/29; 0.6s IGT
+- ` 1599.2s` COMMANDER.DIRECT2 [next{actions of decision #44 done}] gpt-6-astra 19.2s in 119.9k out 268, 2 img -> ok: Extend the staircase north, checking the next landing before descending. | attack ticks=8 ; look dpitch=45
+- ` 1599.3s` DECIDE #45 gpt-6-astra 19.2s ~$0.000 ch3.19 saw "The descent succeeded: feet are now (-54.6,64,-8.7). Headroom ahead is open, and F3 targets netherrack (-55,64,-10). No hazards are visible." why "We have gained a safe second step despite the stall counter. Longer attacks cleared the obstruction reliably; I will clear the next feet-height block and ins..." -> attack ticks=8; look dpitch=45 dyaw=0
+- ` 1599.3s` STEP #45 prims: attack ticks=8; look dpitch=45 dyaw=0
+- ` 1599.3s` DIRECTIVE d-2bca15b55aaf from commander:direct2: accepted (ok)
+- ` 1599.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1599.4s` RUN direct.prims {"actions":[{"do":"attack","ticks":8},{"do":"look","dyaw":0.0,"dpitch":45.0}],"hazard_gate":true,"drop_limit":3,"chun... (by arbiter)
+- ` 1605.2s` END direct.prims: succeeded core.ok (85 ticks)
+- ` 1605.2s` ACT #45 attack ticks=8; look dpitch=45 dyaw=0 -> OK | did not move; facing 180/29 -> 180/74; 4.2s IGT
+- ` 1623.1s` COMMANDER.DIRECT2 [next{actions of decision #45 done}] gpt-6-astra 17.9s in 127.2k out 274, 2 img -> ok: Cut the next downward tread, verify its support, then descend. | attack ticks=4
+- ` 1623.2s` DECIDE #46 gpt-6-astra 17.9s ~$0.000 ch3.20 saw "The block ahead was removed. F3 now identifies netherrack (-55,63,-10), directly ahead at our current floor level. The passage remains enclosed, with no visi..." why "Removing this block will lower the next tread while preserving the block beneath our feet at z=-9. A short attack limits excavation depth; I will check the e..." -> attack ticks=4
+- ` 1623.3s` STEP #46 prims: attack ticks=4
+- ` 1623.3s` DIRECTIVE d-b84894f85a12 from commander:direct2: accepted (ok)
+- ` 1623.3s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 1623.3s` RUN direct.prims {"actions":[{"do":"attack","ticks":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 1625.9s` END direct.prims: succeeded core.ok (53 ticks)
+- ` 1625.9s` ACT #46 attack ticks=4 -> OK | did not move; 2.3s IGT
+- ` 1642.6s` COMMANDER.DIRECT2 [next{actions of decision #46 done}] gpt-6-astra 16.6s in 131.7k out 268, 1 img -> ok: Remove one stair block precisely, verify the landing, then continue down. | mine_at target=crosshair expect=netherrack max_blo
+- ` 1642.6s` DECIDE #47 gpt-6-astra 16.6s ~$0.000 ch3.21 saw "The four-tick attack left netherrack (-55,63,-10) intact. We remain on solid footing at (-54.6,64,-8.7), with no new breaking sound or visible hazard." why "Short attacks repeatedly miss, while longer ones can over-excavate. I will try targeted mining with a one-block limit to remove this specific tread more reli..." -> mine_at target=crosshair expect=minecraft:netherrack max_blocks=1
+- ` 1642.6s` STEP #47 v2: mine_at target=crosshair expect=minecraft:netherrack max_blocks=1
+- ` 1642.6s` DIRECTIVE d-aa4f51f574b5 from commander:direct2: accepted (ok)
+- ` 1642.6s` PICK [commander] direct.block (ok, 1 ms)
+- ` 1642.6s` RUN direct.block {"mode":"mine","yaw":null,"pitch":null,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 1645.1s` END direct.block: succeeded core.ok (14 ticks)
+- ` 1645.1s` ACT #47 mine_at target=crosshair expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.7s IGT
+- ` 1667.4s` COMMANDER.DIRECT2 [next{actions of decision #47 done}] gpt-6-astra 22.3s in 134.8k out 395, 1 img -> ok: Build a supported step across the cavity, or turn the staircase into thicker terrain if no suitable  | look_at target=px:790/360
+- ` 1667.4s` DECIDE #48 gpt-6-astra 22.3s ~$0.000 ch3.22 saw "Verified mining removed (-55,63,-10), exposing a cavern drop: F3 now targets distant netherrack (-55,48,-14). There is no confirmed landing immediately ahead..." why "The staircase reached a hollow overhang, so advancing would risk a large fall. I will inspect the right wall beside the opening for a reachable face that can..." -> look_at target=px:790/360
+- ` 1667.4s` STEP #48 prims: look_at target=px:790/360
+- ` 1667.4s` DIRECTIVE d-54969e067374 from commander:direct2: accepted (ok)
+- ` 1667.5s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 1667.5s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-123.48,"pitch":54.48}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_m... (by arbiter)
+- ` 1670.5s` END direct.prims: succeeded core.ok (16 ticks)
+- ` 1670.5s` ACT #48 look_at target=px:790/360 -> OK | did not move; facing 180/74 -> -123/54; 0.8s IGT
+- ` 1702.8s` COMMANDER.DIRECT2 [next{actions of decision #48 done}] gpt-6-astra 32.2s in 138.4k out 300, 2 img -> ok: Locate a lower wall attachment, place a cobblestone tread, and verify it before crossing. | look dpitch=20
+- ` 1702.8s` DECIDE #49 gpt-6-astra 32.2s ~$0.000 ch3.23 saw "The right wall is reachable: F3 identifies netherrack (-54,64,-10). The cavity remains open below the next step; feet are safely at (-54.6,64,-8.7)." why "The descent made progress but encountered a hollow section. I will switch from excavating to constructing a supported tread. The current wall target is too h..." -> look dpitch=20 dyaw=0
+- ` 1702.8s` STEP #49 prims: look dpitch=20 dyaw=0
+- ` 1702.8s` DIRECTIVE d-f894ccf80f58 from commander:direct2: accepted (ok)
+- ` 1702.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1702.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 1705.0s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 1705.0s` ACT #49 look dpitch=20 dyaw=0 -> OK | did not move; facing -123/54 -> -123/74; 0.2s IGT
+- ` 1726.3s` COMMANDER.DIRECT2 [next{actions of decision #49 done}] gpt-6-astra 21.2s in 141.6k out 367, 1 img -> ok: Aim through the opening to identify a lower side-wall face for a safe tread. | look_at target=bearing:-150 ; look dpitch=-4.4
+- ` 1726.3s` DECIDE #50 gpt-6-astra 21.2s ~$0.000 ch3.24 saw "The steeper view targets our own supporting netherrack (-55,63,-9), not the side wall. The hole ahead remains open; no movement or mining occurred." why "The current ray is blocked by our footing. Turning slightly north while reducing the downward angle should look through the opening toward the lower side wal..." -> look_at target=bearing:-150; look dpitch=-4.4 dyaw=0
+- ` 1726.3s` STEP #50 prims: look_at target=bearing:-150; look dpitch=-4.4 dyaw=0
+- ` 1726.3s` DIRECTIVE d-545a211287ae from commander:direct2: accepted (ok)
+- ` 1726.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1726.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-150.0},{"do":"look","dyaw":0.0,"dpitch":-4.4}],"hazard_gate":true,"drop_limit":3,... (by arbiter)
+- ` 1730.2s` END direct.prims: succeeded core.ok (13 ticks)
+- ` 1730.3s` ACT #50 look_at target=bearing:-150; look dpitch=-4.4 dyaw=0 -> OK | did not move; facing -123/74 -> -150/70; 0.5s IGT
+- ` 1761.4s` COMMANDER.DIRECT2 [next{actions of decision #50 done}] gpt-6-astra 31.1s in 148.8k out 582, 1 img -> ok: Bridge the opening at Y64, then seek thicker terrain north for a safe descent. | look_at target=bearing:180 ; hotbar slot=6 ; bridge n=1
+- ` 1761.4s` DECIDE #51 gpt-6-astra 31.1s ~$0.000 ch3.25 saw "The lower wall search instead targets distant floor at (-52,48,-14). This is a hollow overhang, with no reachable lower support confirmed. Our current footin..." why "Further downward excavation cannot provide a safe staircase here. I will change to crossing the opening at our current height, restoring a level floor with o..." -> look_at target=bearing:180; hotbar slot=6; bridge n=1
+- ` 1761.5s` STEP #51 prims: look_at target=bearing:180; hotbar slot=6; bridge n=1
+- ` 1761.5s` DIRECTIVE d-90c998603376 from commander:direct2: accepted (ok)
+- ` 1761.6s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 1761.6s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0},{"do":"hotbar","slot":6},{"do":"bridge","n":1}],"hazard_gate":true,"drop_l... (by arbiter)
+- ` 1772.3s` END direct.prims: succeeded core.ok (121 ticks)
+- ` 1772.3s` ACT #51 look_at target=bearing:180; hotbar slot=6; bridge n=1 -> OK | moved 0.6b (dy +0.0) to -54.6 64.0 -9.3; facing -150/70 -> 0/80; target netherrack -> cobblestone; inventory cobblestone -1; 5.8s IGT
+- ` 1839.3s` COMMANDER.DIRECT2 [next{actions of decision #51 done}] gpt-6-astra 66.9s in 154.2k out 1.7k, 2 img -> ok: Inspect north, continue across the overhang on verified footing, and find thicker terrain or a safe  | look dyaw=180 dpitch=-45
+- ` 1839.3s` SUMMARY chapter 3: Chapter 3 ends at STEP52, IGT260s, segment remaining1540s. Goal remains safely beat Minecraft; segment goal text is truncated after 'Find a warped forest and c...'. No pearls or rods acquired, no visually confirmed structures or warped forest. Immediate subgoal: leave the exposed portal/overhang system onto terrain allowing exploration. Current feet (-54.6,64,-9.3), crouched, on newly placed cobblestone (-55,63,-10). Current facing south yaw0 pitch80; pending final action is look dyaw180 dpitch-45, which should face north pitch35 and show the onward passage. Health20 food20 
+- ` 1839.4s` DECIDE #52 gpt-6-astra 66.9s ~$0.000 ch3.26 saw "The bridge action placed cobblestone at (-55,63,-10) and advanced us to (-54.6,64,-9.3) without falling. We face south at pitch80, crouched. Health and food ..." why "The gap is now safely covered. Turn north and inspect the passage before continuing at this height; the hollow overhang prevented further descent here. This ..." -> look dyaw=180 dpitch=-45
+- ` 1839.4s` STEP #52 prims: look dyaw=180 dpitch=-45
+- ` 1839.5s` DIRECTIVE d-17522cb8d575 from commander:direct2: accepted (ok)
+- ` 1840.0s` PICK [commander] direct.prims (ok, 5 ms)
+- ` 1840.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":180.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode"... (by arbiter)
+- ` 1844.5s` END direct.prims: succeeded core.ok (26 ticks)
+- ` 1844.5s` ACT #52 look dyaw=180 dpitch=-45 -> OK | did not move; facing 0/80 -> 180/35; target cobblestone -> none; 1.2s IGT
+- ` 1844.7s` SESSION chapter 3 closed: 26 steps / 155837 tokens
+- ` 1845.0s` SESSION chapter 4 opened (SEED)
+- ` 1864.2s` COMMANDER.DIRECT2 [next{actions of decision #52 done}] gpt-6-astra 18.9s in 37.9k out 202, 8 img -> ok: Verify the northward floor, then advance through the passage without further downward excavation. | look dpitch=25
+- ` 1864.2s` DECIDE #53 gpt-6-astra 18.9s ~$0.000 ch4.1 saw "Facing north in a narrow netherrack passage, with cobblestone underfoot. F3 has no target; health and food are full. No lava or mobs visible; SOUND is quiet." why "The floor beyond our restored bridge needs verification because the previous excavation exposed a deep cavity. Looking down should identify the next tread. O..." -> look dpitch=25 dyaw=0
+- ` 1864.2s` STEP #53 prims: look dpitch=25 dyaw=0
+- ` 1864.2s` DIRECTIVE d-5becd9e0bdfe from commander:direct2: accepted (ok)
+- ` 1864.3s` PICK [commander] direct.prims (ok, 5 ms)
+- ` 1864.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":25.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 1866.1s` END direct.prims: succeeded core.ok (10 ticks)
+- ` 1866.1s` ACT #53 look dpitch=25 dyaw=0 -> OK | did not move; facing 180/35 -> 180/60; target none -> netherrack; 0.3s IGT
+- ` 1881.7s` COMMANDER.DIRECT2 [next{actions of decision #53 done}] gpt-6-astra 15.5s in 42.3k out 179, 1 img -> ok: Cross onto the verified northward tread and inspect the passage beyond. | move keys=forward ticks=16 ; look dpitch=-25
+- ` 1881.8s` DECIDE #54 gpt-6-astra 15.5s ~$0.000 ch4.2 saw "F3 confirms netherrack floor at (-55,63,-11), directly beyond the cobblestone tread. The narrow passage remains quiet with no visible mobs or lava." why "The next tread is solid and level with our support. Advance crouched onto it, stopping before the unverified continuation, then raise the view to inspect ahe..." -> move keys=forward ticks=16; look dpitch=-25 dyaw=0
+- ` 1881.8s` STEP #54 prims: move keys=forward ticks=16; look dpitch=-25 dyaw=0
+- ` 1881.8s` DIRECTIVE d-0f996f9f2443 from commander:direct2: accepted (ok)
+- ` 1882.0s` PICK [commander] direct.prims (ok, 7 ms)
+- ` 1882.0s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":16},{"do":"look","dyaw":0.0,"dpitch":-25.0}],"hazard_gate":true,"... (by arbiter)
+- ` 1903.6s` END direct.prims: succeeded core.ok (237 ticks)
+- ` 1903.6s` ACT #54 move keys=forward ticks=16; look dpitch=-25 dyaw=0 -> OK | moved 1.4b (dy +0.0) to -54.6 64.0 -10.7; facing 180/60 -> 180/35; 10.8s IGT
+- ` 1923.0s` COMMANDER.DIRECT2 [next{actions of decision #54 done}] gpt-6-astra 18.8s in 49.6k out 173, 2 img -> ok: Clear the head obstruction, then inspect the floor or a bridge attachment beyond it. | mine_at target=crosshair expect=minecraft:netherra
+- ` 1923.0s` DECIDE #55 gpt-6-astra 18.8s ~$0.000 ch4.3 saw "Advanced 1.4 blocks north without losing height. F3 targets a netherrack head obstruction at (-55,65,-12); a cavity is visible below it. Health and food rema..." why "Remove only the confirmed head obstruction to reveal the onward terrain, keeping our floor intact. No movement follows mining because the opening below may l..." -> mine_at target=crosshair expect=minecraft:netherrack max_blocks=1
+- ` 1923.1s` STEP #55 v2: mine_at target=crosshair expect=minecraft:netherrack max_blocks=1
+- ` 1923.1s` DIRECTIVE d-ddbb0767bde8 from commander:direct2: accepted (ok)
+- ` 1923.2s` PICK [commander] direct.block (ok, 3 ms)
+- ` 1923.2s` RUN direct.block {"mode":"mine","yaw":null,"pitch":null,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 1928.7s` END direct.block: succeeded core.ok (38 ticks)
+- ` 1928.7s` ACT #55 mine_at target=crosshair expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/35 -> -172/-19; 2.0s IGT
+- ` 1942.5s` COMMANDER.DIRECT2 [next{actions of decision #55 done}] gpt-6-astra 13.7s in 54.5k out 166, 2 img -> ok: Inspect footing beneath the cleared opening; bridge if it is missing. | look dyaw=-8 dpitch=79.2
+- ` 1942.5s` DECIDE #56 gpt-6-astra 13.7s ~$0.000 ch4.4 saw "Mining removed the head block at (-55,65,-12), with no movement or damage. The mining action turned the camera upward; F3 now targets (-55,65,-13)." why "Headroom is cleared for the next cell, but its footing is still unknown. Turn due north and look down to check for a solid tread or exposed drop before movin..." -> look dyaw=-8 dpitch=79.2
+- ` 1942.5s` STEP #56 prims: look dyaw=-8 dpitch=79.2
+- ` 1942.5s` DIRECTIVE d-c3f12022bc1e from commander:direct2: accepted (ok)
+- ` 1942.6s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 1942.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":-8.0,"dpitch":79.2}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 1946.1s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 1946.1s` ACT #56 look dyaw=-8 dpitch=79.2 -> OK | did not move; facing -172/-19 -> 180/60; 0.3s IGT
+- ` 1960.0s` COMMANDER.DIRECT2 [next{actions of decision #56 done}] gpt-6-astra 13.9s in 57.7k out 240, 2 img -> ok: Bridge the next missing tread, then inspect the continuation before advancing further. | hotbar slot=6 ; bridge n=1 ; look dyaw=180 dpitch=-45
+- ` 1960.0s` DECIDE #57 gpt-6-astra 13.9s ~$0.000 ch4.5 saw "The opening ahead has no level floor: F3 looks through it to netherrack at (-55,49,-20). We remain crouched at Y64 on the last solid tread; no mobs or lava a..." why "Walking forward would risk a deep fall. One bridge block will extend the floor into the cleared cell while preserving our height and return route. Then turn ..." -> hotbar slot=6; bridge n=1; look dyaw=180 dpitch=-45
+- ` 1960.1s` STEP #57 prims: hotbar slot=6; bridge n=1; look dyaw=180 dpitch=-45
+- ` 1960.1s` DIRECTIVE d-e9aa490a07be from commander:direct2: accepted (ok)
+- ` 1960.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1960.1s` RUN direct.prims {"actions":[{"do":"hotbar","slot":6},{"do":"bridge","n":1},{"do":"look","dyaw":180.0,"dpitch":-45.0}],"hazard_gate":t... (by arbiter)
+- ` 1973.8s` END direct.prims: succeeded core.ok (197 ticks)
+- ` 1973.9s` ACT #57 hotbar slot=6; bridge n=1; look dyaw=180 dpitch=-45 -> OK | moved 0.6b (dy +0.0) to -54.6 64.0 -11.3; facing 180/60 -> 180/35; inventory cobblestone -1; 8.9s IGT
+- ` 1996.9s` COMMANDER.DIRECT2 [next{actions of decision #57 done}] gpt-6-astra 22.9s in 65.0k out 382, 1 img -> ok: Open the northward passage, checking headroom and floor separately before stepping through. | mine_at target=crosshair expect=minecraft:netherra ; look_at target=px:640/240
+- ` 1997.0s` DECIDE #58 gpt-6-astra 22.9s ~$0.000 ch4.6 saw "The bridge advanced us safely to (-54.6,64,-11.3). A netherrack wall blocks the route at (-55,64,-13). Cobblestone count is flagged suspect; health and food ..." why "Clear the confirmed foot-height obstruction without moving, then aim at the upper wall to check headroom. This preserves the support below and refreshes the ..." -> mine_at target=crosshair expect=minecraft:netherrack max_blocks=1 | look_at target=px:640/240
+- ` 1997.1s` STEP #58 v2: mine_at target=crosshair expect=minecraft:netherrack max_blocks=1
+- ` 1997.1s` DIRECTIVE d-300affea9f0d from commander:direct2: accepted (ok)
+- ` 1997.7s` PICK [commander] direct.block (ok, 10 ms)
+- ` 1997.7s` RUN direct.block {"mode":"mine","yaw":null,"pitch":null,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 1999.1s` TREE deadline nether.step_out_432 passed (advice only: the route is not switched)
+- ` 1999.1s` ADVISE [warn] supervisor.clock: nether.step_out_432: stall level 2: no ledger progress for 181 s in nether_search
+- ` 2008.0s` END direct.block: succeeded core.ok (117 ticks)
+- ` 2008.0s` ACT #58 mine_at target=crosshair expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/35 -> -171/9; 6.2s IGT
+- ` 2008.0s` STEP #58 prims: look_at target=px:640/240
+- ` 2008.0s` DIRECTIVE d-ea8660b025d3 from commander:direct2: accepted (ok)
+- ` 2008.0s` ADVISE [warn] stall: nether.step_out_432 recommends nether.search_step_out: stall level 2: no ledger progress for 181 s in nether_search
+- ` 2008.0s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 2008.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0,"pitch":6.73}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 2011.1s` END direct.prims: succeeded core.ok (15 ticks)
+- ` 2011.1s` ACT #58 look_at target=px:640/240 -> OK | did not move; facing -171/9 -> 180/7; 0.7s IGT
+- ` 2037.5s` COMMANDER.DIRECT2 [next{actions of decision #58 done}] gpt-6-astra 26.2s in 68.7k out 297, 1 img -> ok: Clear the remaining lower obstruction, verify support, and continue north toward explorable terrain. | mine_at target=px:640/520 expect=minecraft:netherr
+- ` 2037.7s` TREE order nether_search structure_bearing ok
+- ` 2037.8s` DECIDE #59 gpt-6-astra 26.2s ~$0.000 ch4.7 saw "EFFECTS reports removal of (-55,65,-13), the head block, rather than the intended foot block. The lower obstruction remains visible. We have not moved; healt..." why "Correct the mining aim explicitly onto the lower obstruction; do not assume the previous target was removed. The stall advisory is valid at the route level, ..." -> mine_at target=px:640/520 expect=minecraft:netherrack max_blocks=1
+- ` 2037.8s` STEP #59 v2: mine_at target=px:640/520 expect=minecraft:netherrack max_blocks=1
+- ` 2037.8s` DIRECTIVE d-b1d672c26d9a from commander:direct2: accepted (ok)
+- ` 2038.0s` PICK [commander] direct.block (ok, 6 ms)
+- ` 2038.0s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":33.4,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limi... (by arbiter)
+- ` 2043.6s` END direct.block: succeeded core.ok (31 ticks)
+- ` 2043.6s` ACT #59 mine_at target=px:640/520 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/7 -> 180/34; 1.6s IGT
+- ` 2068.2s` COMMANDER.DIRECT2 [next{actions of decision #59 done}] gpt-6-astra 24.5s in 72.1k out 418, 1 img -> ok: Fill the gap north, inspect the next cell, then travel onto connected solid terrain. | hotbar slot=6 ; bridge n=1 ; look dyaw=180 dpitch=-20
+- ` 2068.3s` DECIDE #60 gpt-6-astra 24.5s ~$0.000 ch4.8 saw "The foot obstruction at (-55,64,-13) is now verified removed. A gap remains ahead of our cobblestone; F3 targets netherrack beyond it at (-55,63,-14). No dam..." why "Bridge the missing tread to connect toward the confirmed floor beyond. This advances our exploration route while avoiding the cavern below. The stall advice ..." -> hotbar slot=6; bridge n=1; look dyaw=180 dpitch=-20
+- ` 2068.3s` STEP #60 prims: hotbar slot=6; bridge n=1; look dyaw=180 dpitch=-20
+- ` 2068.3s` DIRECTIVE d-56081ecebedc from commander:direct2: accepted (ok)
+- ` 2068.8s` PICK [commander] direct.prims (ok, 8 ms)
+- ` 2068.8s` RUN direct.prims {"actions":[{"do":"hotbar","slot":6},{"do":"bridge","n":1},{"do":"look","dyaw":180.0,"dpitch":-20.0}],"hazard_gate":t... (by arbiter)
+- ` 2079.3s` END direct.prims: succeeded core.ok (119 ticks)
+- ` 2079.3s` ACT #60 hotbar slot=6; bridge n=1; look dyaw=180 dpitch=-20 -> OK | moved 1.0b (dy +0.0) to -54.6 64.0 -12.3; facing 180/34 -> 180/60; inventory cobblestone -1; 5.9s IGT
+- ` 2095.2s` COMMANDER.DIRECT2 [next{actions of decision #60 done}] gpt-6-astra 15.9s in 76.0k out 227, 2 img -> ok: Advance onto the next solid tread and inspect onward headroom. | move keys=forward ticks=16 ; look dpitch=-60
+- ` 2095.2s` DECIDE #61 gpt-6-astra 15.9s ~$0.000 ch4.9 saw "The bridge filled the gap and advanced us to (-54.6,64,-12.3). F3 confirms the next floor at (-55,63,-14). Health and food remain full; cobblestone count nee..." why "Move crouched across the connected floor, then inspect the wall ahead at eye level. This continues toward new terrain as the stall advisory recommends, witho..." -> move keys=forward ticks=16; look dpitch=-60 dyaw=0
+- ` 2095.3s` STEP #61 prims: move keys=forward ticks=16; look dpitch=-60 dyaw=0
+- ` 2095.3s` DIRECTIVE d-7bacb83e707d from commander:direct2: accepted (ok)
+- ` 2095.3s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 2095.3s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":16},{"do":"look","dyaw":0.0,"dpitch":-60.0}],"hazard_gate":true,"... (by arbiter)
+- ` 2101.6s` END direct.prims: succeeded core.ok (78 ticks)
+- ` 2101.6s` ACT #61 move keys=forward ticks=16; look dpitch=-60 dyaw=0 -> OK | moved 0.4b (dy +0.0) to -54.6 64.0 -12.7; facing 180/60 -> 180/-0; 2.8s IGT
+- ` 2118.9s` COMMANDER.DIRECT2 [next{actions of decision #61 done}] gpt-6-astra 17.1s in 79.5k out 179, 2 img -> ok: Clear headroom over the verified tread and inspect the passage beyond. | mine_at target=px:640/385 expect=minecraft:netherr
+- ` 2118.9s` DECIDE #62 gpt-6-astra 17.1s ~$0.000 ch4.10 saw "Movement stopped after 0.4 blocks at (-54.6,64,-12.7). F3 confirms a head-height obstruction at (-55,65,-14). The floor beneath that cell was verified; no ha..." why "The short advance was blocked by headroom, not a failed movement command. Remove the confirmed obstruction, then inspect what remains before moving. Continui..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2119.0s` STEP #62 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2119.0s` DIRECTIVE d-947cccb1f684 from commander:direct2: accepted (ok)
+- ` 2119.1s` PICK [commander] direct.block (ok, 5 ms)
+- ` 2119.1s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-0.1,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limi... (by arbiter)
+- ` 2132.9s` END direct.block: succeeded core.ok (59 ticks)
+- ` 2133.1s` ACT #62 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 2.8s IGT
+- ` 2158.9s` COMMANDER.DIRECT2 [next{actions of decision #62 done}] gpt-6-astra 25.4s in 82.9k out 270, 1 img -> ok: Step into the cleared cell and check the next floor before further excavation. | move keys=forward ticks=12 ; look dpitch=60
+- ` 2159.1s` DECIDE #63 gpt-6-astra 25.4s ~$0.000 ch4.11 saw "The head block at (-55,65,-14) was removed successfully. F3 now targets the next head block at (-55,65,-15). Our position and full health are unchanged." why "The next cell now has cleared headroom above its previously verified floor. Advance only into that cell, then inspect its onward footing. This makes measured..." -> move keys=forward ticks=12; look dpitch=60 dyaw=0
+- ` 2159.2s` STEP #63 prims: move keys=forward ticks=12; look dpitch=60 dyaw=0
+- ` 2159.2s` DIRECTIVE d-743b845f4c0e from commander:direct2: accepted (ok)
+- ` 2159.3s` PICK [commander] direct.prims (ok, 7 ms)
+- ` 2159.3s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":12},{"do":"look","dyaw":0.0,"dpitch":60.0}],"hazard_gate":true,"d... (by arbiter)
+- ` 2164.0s` END direct.prims: succeeded core.ok (64 ticks)
+- ` 2164.0s` ACT #63 move keys=forward ticks=12; look dpitch=60 dyaw=0 -> OK | moved 0.8b (dy +0.0) to -54.6 64.0 -13.5; facing 180/-0 -> 180/60; 3.1s IGT
+- ` 2191.6s` COMMANDER.DIRECT2 [next{actions of decision #63 done}] gpt-6-astra 27.6s in 87.7k out 486, 2 img -> ok: Clear foot and head obstructions together, inspect support, then advance only if safe. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/180 expect=minecraft:netherr ; look_at target=px:640/385
+- ` 2191.6s` DECIDE #64 gpt-6-astra 27.6s ~$0.000 ch4.12 saw "We advanced safely to (-54.6,64,-13.5), but another netherrack obstruction at (-55,64,-15) blocks north. Recent steps gained ground without damage, yet no op..." why "The stall warning is valid: clearing one obstruction per decision is slow. Change to clearing both visible passage blocks together, preserving the floor, the..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1 | look_at target=px:640/385
+- ` 2191.6s` STEP #64 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2191.6s` DIRECTIVE d-641af45b4c17 from commander:direct2: accepted (ok)
+- ` 2191.6s` PICK [commander] direct.block (ok, 3 ms)
+- ` 2191.6s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":59.9,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limi... (by arbiter)
+- ` 2194.4s` END direct.block: succeeded core.ok (16 ticks)
+- ` 2194.4s` ACT #64 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.8s IGT
+- ` 2194.4s` STEP #64 v2: mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1
+- ` 2194.4s` DIRECTIVE d-7c751732d14a from commander:direct2: accepted (ok)
+- ` 2194.4s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2194.4s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":22.65,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 2198.0s` END direct.block: succeeded core.ok (15 ticks)
+- ` 2198.0s` ACT #64 mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/60 -> 180/23; 0.7s IGT
+- ` 2198.0s` STEP #64 prims: look_at target=px:640/385
+- ` 2198.0s` DIRECTIVE d-023c7100854c from commander:direct2: accepted (ok)
+- ` 2198.2s` PICK [commander] direct.prims (ok, 18 ms)
+- ` 2198.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0,"pitch":59.9}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 2200.3s` END direct.prims: succeeded core.ok (13 ticks)
+- ` 2200.3s` ACT #64 look_at target=px:640/385 -> OK | did not move; facing 180/23 -> 180/60; 0.6s IGT
+- ` 2217.8s` COMMANDER.DIRECT2 [next{actions of decision #64 done}] gpt-6-astra 17.2s in 91.4k out 306, 1 img -> ok: Advance north through the cleared cell; seek open terrain and a genuine structure bearing. | move keys=forward ticks=14
+- ` 2217.8s` TREE choose structure_bearing fortress_first ok
+- ` 2217.8s` DECIDE #65 gpt-6-astra 17.2s ~$0.000 ch4.13 saw "Both intended blocks at (-55,64,-15) and (-55,65,-15) were removed in 2.1 seconds. F3 confirms intact floor at (-55,63,-15). The faster clearing method worke..." why "Recent excavation now makes reliable progress, although structure evidence is still absent. Advance onto the verified floor and retain the paired-block metho..." -> move keys=forward ticks=14
+- ` 2217.8s` STEP #65 prims: move keys=forward ticks=14
+- ` 2217.8s` DIRECTIVE d-2339c10962c8 from commander:direct2: accepted (ok)
+- ` 2217.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2217.8s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":14}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 2220.5s` END direct.prims: succeeded core.ok (53 ticks)
+- ` 2220.5s` ACT #65 move keys=forward ticks=14 -> OK | moved 1.0b (dy +0.0) to -54.6 64.0 -14.6; 2.7s IGT
+- ` 2233.0s` COMMANDER.DIRECT2 [next{actions of decision #65 done}] gpt-6-astra 12.4s in 95.0k out 224, 2 img -> ok: Extend the passage north one cell and verify its floor. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/180 expect=minecraft:netherr ; look_at target=px:640/385
+- ` 2233.0s` DECIDE #66 gpt-6-astra 12.4s ~$0.000 ch4.14 saw "Advanced one block north at Y64. F3 targets the next foot obstruction at (-55,64,-16). The passage remains enclosed and quiet, with full health and food." why "Paired explicit-pixel mining cleared the last cell correctly and quickly. Repeat it here without moving or removing support, then inspect the exposed floor. ..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1 | look_at target=px:640/385
+- ` 2233.0s` STEP #66 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2233.0s` DIRECTIVE d-a3583c617ba5 from commander:direct2: accepted (ok)
+- ` 2233.0s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2233.0s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":59.9,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limi... (by arbiter)
+- ` 2235.5s` END direct.block: succeeded core.ok (14 ticks)
+- ` 2235.5s` ACT #66 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.7s IGT
+- ` 2235.5s` STEP #66 v2: mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1
+- ` 2235.5s` DIRECTIVE d-9faf304f0a20 from commander:direct2: accepted (ok)
+- ` 2235.5s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2235.5s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":22.65,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 2239.8s` END direct.block: succeeded core.ok (15 ticks)
+- ` 2239.8s` ACT #66 mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/60 -> 180/23; 0.8s IGT
+- ` 2239.8s` STEP #66 prims: look_at target=px:640/385
+- ` 2239.8s` DIRECTIVE d-53303584fc4a from commander:direct2: accepted (ok)
+- ` 2239.8s` PICK [commander] direct.prims (ok, 5 ms)
+- ` 2239.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0,"pitch":59.9}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 2241.7s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 2241.7s` ACT #66 look_at target=px:640/385 -> OK | did not move; facing 180/23 -> 180/60; 0.2s IGT
+- ` 2254.9s` COMMANDER.DIRECT2 [next{actions of decision #66 done}] gpt-6-astra 13.2s in 98.4k out 203, 1 img -> ok: Advance north onto verified floor, continuing toward an opening beyond the overhang. | move keys=forward ticks=14
+- ` 2255.0s` DECIDE #67 gpt-6-astra 13.2s ~$0.000 ch4.15 saw "Both passage blocks at z=-16 were removed successfully. F3 confirms intact netherrack support at (-55,63,-16). Health and food remain full; fire is heard beh..." why "The cleared cell has solid support, so advance one block while crouched. Recent effects show steady progress despite the older stall advisory. Keep the downw..." -> move keys=forward ticks=14
+- ` 2255.0s` STEP #67 prims: move keys=forward ticks=14
+- ` 2255.0s` DIRECTIVE d-58257cd44e38 from commander:direct2: accepted (ok)
+- ` 2255.0s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 2255.2s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":14}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 2257.1s` END direct.prims: succeeded core.ok (39 ticks)
+- ` 2257.1s` ACT #67 move keys=forward ticks=14 -> OK | moved 0.8b (dy +0.0) to -54.6 64.0 -15.4; 1.9s IGT
+- ` 2278.8s` COMMANDER.DIRECT2 [next{actions of decision #67 done}] gpt-6-astra 21.7s in 105.5k out 225, 1 img -> ok: Clear the next passage cell north and verify its landing. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/180 expect=minecraft:netherr ; look_at target=px:640/385
+- ` 2278.8s` DECIDE #68 gpt-6-astra 21.7s ~$0.000 ch4.16 saw "Advanced safely to (-54.6,64,-15.4). F3 identifies the next netherrack foot obstruction at (-55,64,-17). No hazards are visible or heard; health and food rem..." why "Continue the successful paired-block excavation, leaving support untouched and inspecting before movement. Recent actions are changing terrain and position, ..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1 | look_at target=px:640/385
+- ` 2278.8s` STEP #68 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2278.8s` DIRECTIVE d-548a821d5f6f from commander:direct2: accepted (ok)
+- ` 2278.8s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2278.8s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":59.9,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limi... (by arbiter)
+- ` 2282.7s` END direct.block: succeeded core.ok (19 ticks)
+- ` 2282.7s` ACT #68 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.9s IGT
+- ` 2282.7s` STEP #68 v2: mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1
+- ` 2282.7s` DIRECTIVE d-3b35bc88388a from commander:direct2: accepted (ok)
+- ` 2282.7s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2282.7s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":22.65,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 2286.8s` END direct.block: succeeded core.ok (14 ticks)
+- ` 2286.8s` ACT #68 mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/60 -> 180/22; 0.8s IGT
+- ` 2286.8s` STEP #68 prims: look_at target=px:640/385
+- ` 2286.8s` DIRECTIVE d-72994f40f772 from commander:direct2: accepted (ok)
+- ` 2286.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2286.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0,"pitch":59.9}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 2290.5s` END direct.prims: succeeded core.ok (18 ticks)
+- ` 2290.5s` ACT #68 look_at target=px:640/385 -> OK | did not move; facing 180/22 -> 180/60; 0.5s IGT
+- ` 2313.1s` COMMANDER.DIRECT2 [next{actions of decision #68 done}] gpt-6-astra 22.6s in 108.9k out 339, 1 img -> ok: Test a staircase toward the lower cavern; stop and reassess if the next tread opens onto a deep drop | mine_at target=px:640/385 expect=minecraft:netherr
+- ` 2313.2s` DECIDE #69 gpt-6-astra 22.6s ~$0.000 ch4.17 saw "Both blocks at z=-17 are cleared, and F3 confirms floor at (-55,63,-17). We remain at (-54.6,64,-15.5). Excavation progresses, but the level tunnel still off..." why "The stall review is fair: extending a blind level tunnel is not finding structures. Change to testing a descending step now that consecutive solid treads hav..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2313.2s` STEP #69 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2313.2s` DIRECTIVE d-f8979b8e31f3 from commander:direct2: accepted (ok)
+- ` 2313.2s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2313.2s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":60.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limi... (by arbiter)
+- ` 2318.7s` END direct.block: succeeded core.ok (28 ticks)
+- ` 2318.7s` ACT #69 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; target netherrack -> crimson_nylium; 1.4s IGT
+- ` 2352.0s` COMMANDER.DIRECT2 [next{actions of decision #69 done}] gpt-6-astra 33.2s in 112.3k out 638, 1 img -> ok: Restore the missing tread, then climb through the overhang toward its upper surface. | hotbar slot=6 ; bridge n=1 ; look dyaw=180 dpitch=-80
+- ` 2352.0s` DECIDE #70 gpt-6-astra 33.2s ~$0.000 ch4.18 saw "Removing the next tread exposed another deep cavity: F3 now targets crimson nylium at (-55,49,-25). There is no safe lower landing. We remain crouched at Y64..." why "This confirms the overhang is still thin; another downward attempt would repeat the earlier failure. Restore the gap, then change to an ascending staircase n..." -> hotbar slot=6; bridge n=1; look dyaw=180 dpitch=-80
+- ` 2352.0s` STEP #70 prims: hotbar slot=6; bridge n=1; look dyaw=180 dpitch=-80
+- ` 2352.0s` DIRECTIVE d-0a5ea2dee5b7 from commander:direct2: accepted (ok)
+- ` 2352.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2352.0s` RUN direct.prims {"actions":[{"do":"hotbar","slot":6},{"do":"bridge","n":1},{"do":"look","dyaw":180.0,"dpitch":-80.0}],"hazard_gate":t... (by arbiter)
+- ` 2362.7s` END direct.prims: succeeded core.ok (146 ticks)
+- ` 2362.8s` ACT #70 hotbar slot=6; bridge n=1; look dyaw=180 dpitch=-80 -> OK | moved 0.8b (dy +0.0) to -54.6 64.0 -16.3; facing 180/60 -> 180/0; target crimson_nylium -> netherrack; inventory cobblestone -1; 6.9s IGT
+- ` 2392.2s` COMMANDER.DIRECT2 [next{actions of decision #70 done}] gpt-6-astra 29.4s in 116.4k out 556, 2 img -> ok: Carve clearance for one upward step, verify the retained tread, then climb. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/200 expect=minecraft:netherr ; mine_at target=px:640/50 expect=minecraft:netherra ; look_at target=px:640/600
+- ` 2392.3s` DECIDE #71 gpt-6-astra 29.4s ~$0.000 ch4.19 saw "The gap was restored and we advanced to (-54.6,64,-16.3). F3 targets netherrack at (-55,65,-18). We face north at eye level; health and food remain full." why "Begin the ascending route by removing the front head block and higher clearance while leaving the low front block as a stair. Clear overhead room for jumping..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/200 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 | look_at target=px:64
+- ` 2392.3s` STEP #71 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2392.3s` DIRECTIVE d-c1627e93d8a5 from commander:direct2: accepted (ok)
+- ` 2392.3s` PICK [commander] direct.block (ok, 2 ms)
+- ` 2392.3s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 2396.9s` END direct.block: succeeded core.ok (40 ticks)
+- ` 2396.9s` ACT #71 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 1.8s IGT
+- ` 2396.9s` STEP #71 v2: mine_at target=px:640/200 expect=minecraft:netherrack max_blocks=1
+- ` 2396.9s` DIRECTIVE d-e49f58172af2 from commander:direct2: accepted (ok)
+- ` 2396.9s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2396.9s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-34.46,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 2401.7s` END direct.block: succeeded core.ok (20 ticks)
+- ` 2401.7s` ACT #71 mine_at target=px:640/200 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/-34; 1.2s IGT
+- ` 2401.7s` STEP #71 v2: mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1
+- ` 2401.7s` DIRECTIVE d-7a3e84a0d524 from commander:direct2: accepted (ok)
+- ` 2401.8s` PICK [commander] direct.block (ok, 4 ms)
+- ` 2401.8s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-51.18,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 2415.2s` END direct.block: succeeded core.ok (111 ticks)
+- ` 2415.2s` ACT #71 mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/-34 -> 180/-51; 5.2s IGT
+- ` 2415.2s` STEP #71 prims: look_at target=px:640/600
+- ` 2415.2s` DIRECTIVE d-41217ed9f099 from commander:direct2: accepted (ok)
+- ` 2415.4s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 2415.4s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0,"pitch":38.57}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mo... (by arbiter)
+- ` 2418.8s` END direct.prims: succeeded core.ok (11 ticks)
+- ` 2418.8s` ACT #71 look_at target=px:640/600 -> OK | did not move; facing 180/-51 -> 180/38; 0.8s IGT
+- ` 2436.4s` COMMANDER.DIRECT2 [next{actions of decision #71 done}] gpt-6-astra 17.4s in 120.6k out 242, 2 img -> ok: Climb the verified upward step, then inspect the next section. | sneak on=false ; move keys=forward,jump ticks=10 ; sneak on=true ; look dpitch=-38.4
+- ` 2436.4s` DECIDE #72 gpt-6-astra 17.4s ~$0.000 ch4.20 saw "All three clearance blocks were removed as intended. F3 confirms the retained stair at (-55,64,-18), with clear space above it. We remain at Y64 with full he..." why "The upward tread and headroom are verified. Briefly release sneak and jump forward onto it, then crouch again. The next frame should show feet at Y65; check ..." -> sneak on=False; move keys=forward,jump ticks=10; sneak on=True | look dpitch=-38.4 dyaw=0
+- ` 2436.4s` STEP #72 prims: sneak on=False; move keys=forward,jump ticks=10; sneak on=True
+- ` 2436.4s` DIRECTIVE d-0f8ef5f45a98 from commander:direct2: accepted (ok)
+- ` 2436.5s` PICK [commander] direct.prims (ok, 12 ms)
+- ` 2436.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":10},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 2437.7s` END direct.prims: succeeded core.ok (23 ticks)
+- ` 2437.7s` ACT #72 sneak on=False; move keys=forward,jump ticks=10; sneak on=True -> OK | moved 0.4b (dy +0.0) to -54.6 64.0 -16.7; 0.9s IGT
+- ` 2437.7s` STEP #72 prims: look dpitch=-38.4 dyaw=0
+- ` 2437.7s` DIRECTIVE d-5316c34213c7 from commander:direct2: accepted (ok)
+- ` 2437.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2437.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-38.4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2441.2s` END direct.prims: succeeded core.ok (20 ticks)
+- ` 2441.2s` ACT #72 look dpitch=-38.4 dyaw=0 -> OK | did not move; facing 180/38 -> 180/0; 0.7s IGT
+- ` 2461.4s` COMMANDER.DIRECT2 [next{actions of decision #72 done}] gpt-6-astra 19.9s in 125.4k out 328, 2 img -> ok: Climb the cleared stair from its base, then verify the landing height. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true
+- ` 2461.4s` DECIDE #73 gpt-6-astra 19.9s ~$0.000 ch4.21 saw "The jump moved us only 0.4 blocks to (-54.6,64,-16.7), with no height gain. The stair remains ahead, and the cleared passage is visible. Health and food are ..." why "The first jump may have clipped the ceiling behind our starting position. We are now against the stair and beneath the cleared overhead cell. Retry once from..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 2461.4s` STEP #73 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 2461.4s` DIRECTIVE d-f8a26293f993 from commander:direct2: accepted (ok)
+- ` 2461.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2461.4s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 2463.0s` END direct.prims: succeeded core.ok (31 ticks)
+- ` 2463.0s` ACT #73 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.0b (dy +1.8) to -54.6 65.8 -17.7; 1.3s IGT
+- ` 2480.4s` COMMANDER.DIRECT2 [next{actions of decision #73 done}] gpt-6-astra 17.3s in 129.0k out 247, 2 img -> ok: Confirm the landing and inspect upper clearance for the next ascending step. | look dpitch=-30
+- ` 2480.4s` DECIDE #74 gpt-6-astra 17.3s ~$0.000 ch4.22 saw "The second jump gained height and reached (-54.6,65.1,-17.7). We are still settling onto the Y65 tread; F3 targets netherrack at (-55,67,-19). Health remains..." why "The ascent worked, but the frame and movement endpoint reflect different moments of the jump. Refresh the view before mining so the next clearance targets ar..." -> look dpitch=-30 dyaw=0
+- ` 2480.4s` STEP #74 prims: look dpitch=-30 dyaw=0
+- ` 2480.4s` DIRECTIVE d-7d2dfa0c50d5 from commander:direct2: accepted (ok)
+- ` 2480.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2480.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-30.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2482.4s` END direct.prims: succeeded core.ok (11 ticks)
+- ` 2482.5s` ACT #74 look dpitch=-30 dyaw=0 -> OK | did not move; facing 180/0 -> 180/-30; 0.3s IGT
+- ` 2508.5s` COMMANDER.DIRECT2 [next{actions of decision #74 done}] gpt-6-astra 26.0s in 136.2k out 493, 2 img -> ok: Prepare and verify the next upward step north. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/180 expect=minecraft:netherr ; mine_at target=px:640/65 expect=minecraft:netherra ; look_at target=px:640/760
+- ` 2508.5s` DECIDE #75 gpt-6-astra 26.0s ~$0.000 ch4.23 saw "Settled safely at (-54.6,65,-17.7). F3 confirms netherrack at (-55,66,-19), obstructing the next ascent. No hazards are visible or heard; health and food rem..." why "Clear the front obstruction and higher headroom, including overhead jump clearance, while preserving the prospective stair below. Then inspect the tread befo..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/65 expect=minecraft:netherrack max_blocks=1 | look_at targe
+- ` 2508.5s` STEP #75 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2508.5s` DIRECTIVE d-744f01825543 from commander:direct2: accepted (ok)
+- ` 2508.6s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2508.6s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-30.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 2511.9s` END direct.block: succeeded core.ok (15 ticks)
+- ` 2511.9s` ACT #75 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/-30 -> -172/-19; 0.7s IGT
+- ` 2511.9s` STEP #75 v2: mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1
+- ` 2511.9s` DIRECTIVE d-14d23d5e8b6f from commander:direct2: accepted (ok)
+- ` 2512.0s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2512.0s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-67.25,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 2515.5s` END direct.block: succeeded core.ok (12 ticks)
+- ` 2515.5s` ACT #75 mine_at target=px:640/180 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing -172/-19 -> 180/-67; 0.7s IGT
+- ` 2515.5s` STEP #75 v2: mine_at target=px:640/65 expect=minecraft:netherrack max_blocks=1
+- ` 2515.5s` DIRECTIVE d-d59cbb98fd42 from commander:direct2: accepted (ok)
+- ` 2515.5s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2515.5s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-79.89,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 2518.9s` END direct.block: succeeded core.ok (19 ticks)
+- ` 2518.9s` ACT #75 mine_at target=px:640/65 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/-67 -> 180/-80; 1.0s IGT
+- ` 2518.9s` STEP #75 prims: look_at target=px:640/760
+- ` 2518.9s` DIRECTIVE d-3d466d57805a from commander:direct2: accepted (ok)
+- ` 2519.0s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 2519.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0,"pitch":24.29}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mo... (by arbiter)
+- ` 2520.6s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 2520.6s` ACT #75 look_at target=px:640/760 -> OK | did not move; facing 180/-80 -> 180/24; 0.3s IGT
+- ` 2537.7s` COMMANDER.DIRECT2 [next{actions of decision #75 done}] gpt-6-astra 17.0s in 140.2k out 243, 2 img -> ok: Verify the intervening floor, advance to the next stair, then finish its clearance. | look dpitch=35.7
+- ` 2537.7s` DECIDE #76 gpt-6-astra 17.0s ~$0.000 ch4.24 saw "Mining cleared (-55,66,-19), (-55,67,-19), and (-55,68,-19). The last block was farther ahead than intended. F3 now targets (-55,65,-20); the intervening flo..." why "The intended next stair appears farther ahead, so jumping now would assume unverified support. Look down to identify the intervening floor before advancing. ..." -> look dpitch=35.7 dyaw=0
+- ` 2537.7s` STEP #76 prims: look dpitch=35.7 dyaw=0
+- ` 2537.7s` DIRECTIVE d-e34f97fe8394 from commander:direct2: accepted (ok)
+- ` 2537.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2537.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":35.7}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 2539.6s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 2539.6s` ACT #76 look dpitch=35.7 dyaw=0 -> OK | did not move; facing 180/24 -> 180/60; 0.2s IGT
+- ` 2552.7s` COMMANDER.DIRECT2 [next{actions of decision #76 done}] gpt-6-astra 13.1s in 144.8k out 177, 2 img -> ok: Cross the cleared level cell and inspect the next upward step. | move keys=forward ticks=14 ; look dpitch=-60
+- ` 2552.8s` DECIDE #77 gpt-6-astra 13.1s ~$0.000 ch4.25 saw "F3 confirms solid level floor at (-55,64,-19), beneath the cleared passage. We are settled at Y65 with full health and food; no hazards are visible or heard." why "The intervening cell is safe to enter without jumping. Advance crouched to the next stair, then inspect its headroom. This uses the verified floor and contin..." -> move keys=forward ticks=14; look dpitch=-60 dyaw=0
+- ` 2552.8s` STEP #77 prims: move keys=forward ticks=14; look dpitch=-60 dyaw=0
+- ` 2552.8s` DIRECTIVE d-70e11041c192 from commander:direct2: accepted (ok)
+- ` 2552.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2552.8s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":14},{"do":"look","dyaw":0.0,"dpitch":-60.0}],"hazard_gate":true,"... (by arbiter)
+- ` 2556.1s` END direct.prims: succeeded core.ok (39 ticks)
+- ` 2556.1s` ACT #77 move keys=forward ticks=14; look dpitch=-60 dyaw=0 -> OK | moved 0.9b (dy +0.0) to -54.6 65.0 -18.6; facing 180/60 -> 180/0; 1.8s IGT
+- ` 2628.7s` COMMANDER.DIRECT2 [next{actions of decision #77 done}] gpt-6-astra 72.6s in 148.3k out 2.0k, 2 img -> ok: Prepare the next upward step; climb after verification and seek an opening onto the upper surface. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/50 expect=minecraft:netherra ; look_at target=px:640/600
+- ` 2628.7s` SUMMARY chapter 4: Chapter 4 ends at STEP78, IGT353s, segment remaining1447s. General goal safely beat Minecraft; current immediate subgoal escape the portal-area hollow overhang and reach open explorable terrain, then find structures/warped forest. Still no pearls, rods, confirmed structures or warped forest. Tree reordered structure_bearing before nether_secured and switched to fortress_first after repeated STUCK prompts. This is only a search priority; no real bearing exists. SURROUNDINGS marks remain hallucinated labels on plain netherrack and should not be trusted.
+Current feet (-54.6,65,
+- ` 2628.7s` DECIDE #78 gpt-6-astra 72.6s ~$0.000 ch4.26 saw "Advanced to (-54.6,65,-18.6), facing north at pitch0. F3 targets the next head obstruction at (-55,66,-20). Health and food remain full; no hazards are visib..." why "Review: the ascent gained one level and moved us north, but structures remain unlocated. Continue the changed ascent approach rather than return to the hollo..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 | look_at target=px:640/600
+- ` 2628.7s` STEP #78 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2628.7s` DIRECTIVE d-cd4ff2157c3c from commander:direct2: accepted (ok)
+- ` 2628.8s` PICK [commander] direct.block (ok, 5 ms)
+- ` 2628.8s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 2631.1s` END direct.block: succeeded core.ok (16 ticks)
+- ` 2631.1s` ACT #78 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.8s IGT
+- ` 2631.2s` STEP #78 v2: mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1
+- ` 2631.2s` DIRECTIVE d-60e04e67513b from commander:direct2: accepted (ok)
+- ` 2631.2s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2631.2s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-51.18,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 2634.4s` END direct.block: succeeded core.ok (17 ticks)
+- ` 2634.4s` ACT #78 mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/-51; 0.9s IGT
+- ` 2634.4s` STEP #78 prims: look_at target=px:640/600
+- ` 2634.4s` DIRECTIVE d-9a95f5507ef8 from commander:direct2: accepted (ok)
+- ` 2634.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2634.4s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0,"pitch":38.57}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mo... (by arbiter)
+- ` 2636.0s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 2636.0s` ACT #78 look_at target=px:640/600 -> OK | did not move; facing 180/-51 -> 180/39; 0.2s IGT
+- ` 2636.0s` SESSION chapter 4 closed: 26 steps / 150294 tokens
+- ` 2636.0s` SESSION chapter 5 opened (SEED)
+- ` 2655.6s` COMMANDER.DIRECT2 [next{actions of decision #78 done}] gpt-6-astra 19.5s in 39.6k out 327, 8 img -> ok: Climb the verified northward stair, confirm landing, then continue toward an opening. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; look dpitch=-38.6
+- ` 2655.6s` DECIDE #79 gpt-6-astra 19.5s ~$0.000 ch5.1 saw "Both headroom blocks at (-55,66,-20) and (-55,67,-20) were removed. F3 confirms the retained netherrack tread at (-55,65,-20). Health and food remain full; n..." why "The tread and clearance are now verified, so a short forward jump should reach feet Y66. Re-enable crouching and inspect the landing before further mining. H..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | look dpitch=-38.6 dyaw=0
+- ` 2655.6s` STEP #79 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 2655.6s` DIRECTIVE d-14e844dd9493 from commander:direct2: accepted (ok)
+- ` 2655.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2655.6s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 2657.1s` END direct.prims: succeeded core.ok (30 ticks)
+- ` 2657.1s` ACT #79 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.1b (dy +1.0) to -54.6 66.0 -19.7; 1.3s IGT
+- ` 2657.1s` STEP #79 prims: look dpitch=-38.6 dyaw=0
+- ` 2657.1s` DIRECTIVE d-4391f8ede60d from commander:direct2: accepted (ok)
+- ` 2657.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2657.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-38.6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2658.8s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 2658.8s` ACT #79 look dpitch=-38.6 dyaw=0 -> OK | did not move; facing 180/39 -> 180/-0; 0.3s IGT
+- ` 2691.2s` COMMANDER.DIRECT2 [next{actions of decision #79 done}] gpt-6-astra 32.3s in 44.5k out 586, 2 img -> ok: Clear the next stair's headroom and inspect overhead jump clearance before moving. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/50 expect=minecraft:netherra ; look dpitch=-90
+- ` 2691.2s` DECIDE #80 gpt-6-astra 32.3s ~$0.000 ch5.2 saw "The jump succeeded: feet are (-54.6,66,-19.7), safely on the retained tread. F3 targets netherrack at (-55,67,-21). The passage remains enclosed; health and ..." why "Continue preparing the ascending passage by clearing the front head block and upper clearance. Then inspect overhead before another jump, since a low ceiling..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 | look dpitch=-90 dyaw=0
+- ` 2691.2s` STEP #80 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2691.2s` DIRECTIVE d-3f7aa501a819 from commander:direct2: accepted (ok)
+- ` 2691.3s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2691.3s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-0.1,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limi... (by arbiter)
+- ` 2693.7s` END direct.block: succeeded core.ok (13 ticks)
+- ` 2693.7s` ACT #80 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.5s IGT
+- ` 2693.7s` STEP #80 v2: mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1
+- ` 2693.7s` DIRECTIVE d-bb2f8610a8c5 from commander:direct2: accepted (ok)
+- ` 2693.8s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2693.8s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-51.28,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 2697.3s` END direct.block: succeeded core.ok (16 ticks)
+- ` 2697.3s` ACT #80 mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/-0 -> 180/-51; 1.0s IGT
+- ` 2697.3s` STEP #80 prims: look dpitch=-90 dyaw=0
+- ` 2697.3s` DIRECTIVE d-26f85c2b3cac from commander:direct2: accepted (ok)
+- ` 2697.3s` PICK [commander] direct.prims (ok, 9 ms)
+- ` 2697.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2699.2s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 2699.2s` ACT #80 look dpitch=-90 dyaw=0 -> OK | did not move; facing 180/-51 -> 180/-90; 0.3s IGT
+- ` 2709.6s` COMMANDER.DIRECT2 [next{actions of decision #80 done}] gpt-6-astra 10.3s in 48.4k out 185, 2 img -> ok: Finish overhead clearance, verify the next tread, then climb north. | mine_at target=px:640/385 expect=minecraft:netherr ; look dpitch=130
+- ` 2709.6s` REPAIR actions[1] look: look.dpitch=130 out of range [-90, 90]
+- ` 2722.0s` COMMANDER.DIRECT2 [next{actions of decision #80 done}] gpt-6-astra 12.4s in 52.5k out 203 -> ok: Finish overhead clearance, verify the next tread, then climb north. | mine_at target=px:640/385 expect=minecraft:netherr ; look dpitch=90 ; look dpitch=40
+- ` 2722.0s` DECIDE #81 gpt-6-astra 12.4s ~$0.000 ch5.3 saw "Front clearance at (-55,67,-21) and (-55,68,-21) is confirmed. F3 identifies the low ceiling directly overhead at (-55,68,-20). No hazards are visible or heard." why "Remove the overhead block that would obstruct a jump, then turn down in two valid increments to inspect the retained tread. Keep mining and movement separate..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 2722.0s` STEP #81 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2722.1s` DIRECTIVE d-711b80bd74f8 from commander:direct2: accepted (ok)
+- ` 2722.1s` PICK [commander] direct.block (ok, 3 ms)
+- ` 2722.1s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-90.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 2725.8s` END direct.block: succeeded core.ok (21 ticks)
+- ` 2725.8s` ACT #81 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 1.0s IGT
+- ` 2725.8s` STEP #81 prims: look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 2725.9s` DIRECTIVE d-289e12c086df from commander:direct2: accepted (ok)
+- ` 2725.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2725.9s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":90.0},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_l... (by arbiter)
+- ` 2730.1s` END direct.prims: succeeded core.ok (16 ticks)
+- ` 2730.1s` ACT #81 look dpitch=90 dyaw=0; look dpitch=40 dyaw=0 -> OK | did not move; facing 180/-90 -> 180/40; 0.8s IGT
+- ` 2743.7s` COMMANDER.DIRECT2 [next{actions of decision #81 done}] gpt-6-astra 13.6s in 56.0k out 223, 2 img -> ok: Climb the prepared stair and inspect forward terrain for an opening. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; look dpitch=-40.1
+- ` 2743.8s` DECIDE #82 gpt-6-astra 13.6s ~$0.000 ch5.4 saw "Overhead obstruction (-55,68,-20) is cleared. F3 confirms the next tread at (-55,66,-21). Health and food remain full. Fire crackles to the right or behind-r..." why "Review: recent actions gained height and cleared a usable stair, though structure search has not advanced. Complete this verified climb, then reassess the ro..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | look dpitch=-40.1 dyaw=0
+- ` 2743.8s` STEP #82 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 2743.8s` DIRECTIVE d-d3ace61dc1f1 from commander:direct2: accepted (ok)
+- ` 2743.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2743.8s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 2746.0s` END direct.prims: succeeded core.ok (44 ticks)
+- ` 2746.0s` ACT #82 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.0b (dy +1.2) to -54.6 67.2 -20.7; 2.1s IGT
+- ` 2746.0s` STEP #82 prims: look dpitch=-40.1 dyaw=0
+- ` 2746.0s` DIRECTIVE d-2ae3ec5a9c41 from commander:direct2: accepted (ok)
+- ` 2746.0s` PICK [commander] direct.prims (ok, 4 ms)
+- ` 2746.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-40.1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2750.4s` END direct.prims: succeeded core.ok (29 ticks)
+- ` 2750.4s` ACT #82 look dpitch=-40.1 dyaw=0 -> OK | did not move; facing 180/40 -> 180/-0; 0.4s IGT
+- ` 2774.5s` COMMANDER.DIRECT2 [next{actions of decision #82 done}] gpt-6-astra 24.1s in 59.5k out 368, 2 img -> ok: Extend the ascending passage north until it opens onto visible terrain. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/50 expect=minecraft:netherra ; look dpitch=-90
+- ` 2774.5s` DECIDE #83 gpt-6-astra 24.1s ~$0.000 ch5.5 saw "The climb reached a settled Y67 at (-54.6,67,-20.7). F3 targets netherrack at (-55,68,-22); the route remains enclosed. Health and food are full." why "The ascent is producing verified movement, so continue clearing one stair at a time while preserving support. Clear the front and upper obstruction, then ins..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 | look dpitch=-90 dyaw=0
+- ` 2774.5s` STEP #83 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2774.5s` DIRECTIVE d-cd1814e16d14 from commander:direct2: accepted (ok)
+- ` 2774.6s` PICK [commander] direct.block (ok, 3 ms)
+- ` 2774.6s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-0.1,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limi... (by arbiter)
+- ` 2777.2s` END direct.block: succeeded core.ok (17 ticks)
+- ` 2777.2s` ACT #83 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.8s IGT
+- ` 2777.2s` STEP #83 v2: mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1
+- ` 2777.2s` DIRECTIVE d-30bae52a094e from commander:direct2: accepted (ok)
+- ` 2777.2s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2777.2s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-51.28,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 2781.1s` END direct.block: succeeded core.ok (18 ticks)
+- ` 2781.1s` ACT #83 mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/-0 -> 180/-51; 0.8s IGT
+- ` 2781.1s` STEP #83 prims: look dpitch=-90 dyaw=0
+- ` 2781.1s` DIRECTIVE d-f561e3ebfd53 from commander:direct2: accepted (ok)
+- ` 2781.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2781.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2783.0s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 2783.0s` ACT #83 look dpitch=-90 dyaw=0 -> OK | did not move; facing 180/-51 -> 180/-90; 0.3s IGT
+- ` 2795.0s` COMMANDER.DIRECT2 [next{actions of decision #83 done}] gpt-6-astra 11.9s in 64.5k out 194, 2 img -> ok: Finish this stair's clearance and verify its support before climbing. | mine_at target=px:640/385 expect=minecraft:netherr ; look dpitch=90 ; look dpitch=40
+- ` 2795.0s` DECIDE #84 gpt-6-astra 11.9s ~$0.000 ch5.6 saw "Mining cleared (-55,68,-22) and (-55,69,-22). F3 identifies the remaining overhead obstruction at (-55,69,-21). We remain safely at Y67; no hazards are visib..." why "Clear the confirmed ceiling block, then inspect the retained stair before moving. This preserves the return staircase and prevents another jump from clipping..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 2795.0s` STEP #84 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2795.0s` DIRECTIVE d-396060515856 from commander:direct2: accepted (ok)
+- ` 2795.0s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2795.0s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-90.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 2797.4s` END direct.block: succeeded core.ok (11 ticks)
+- ` 2797.4s` ACT #84 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.5s IGT
+- ` 2797.4s` STEP #84 prims: look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 2797.4s` DIRECTIVE d-e846207dd240 from commander:direct2: accepted (ok)
+- ` 2797.4s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 2797.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":90.0},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_l... (by arbiter)
+- ` 2804.7s` END direct.prims: succeeded core.ok (19 ticks)
+- ` 2804.7s` ACT #84 look dpitch=90 dyaw=0; look dpitch=40 dyaw=0 -> OK | did not move; facing 180/-90 -> 180/40; 0.7s IGT
+- ` 2824.0s` COMMANDER.DIRECT2 [next{actions of decision #84 done}] gpt-6-astra 19.2s in 71.8k out 209, 2 img -> ok: Climb one level north and inspect the onward passage. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; look dpitch=-40.1
+- ` 2824.1s` DECIDE #85 gpt-6-astra 19.2s ~$0.000 ch5.7 saw "Overhead clearance is complete. F3 confirms solid netherrack tread (-55,67,-22), with its two headroom blocks removed. Health and food remain full; no hazard..." why "The next ascent has verified support and clearance. A short jump should reach feet Y68; crouch afterward and inspect the landing. Continue toward an opening ..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | look dpitch=-40.1 dyaw=0
+- ` 2824.1s` STEP #85 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 2824.1s` DIRECTIVE d-64613c80a3d9 from commander:direct2: accepted (ok)
+- ` 2824.1s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 2824.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 2825.5s` END direct.prims: succeeded core.ok (28 ticks)
+- ` 2825.5s` ACT #85 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.0b (dy +1.1) to -54.6 68.1 -21.7; 1.1s IGT
+- ` 2825.5s` STEP #85 prims: look dpitch=-40.1 dyaw=0
+- ` 2825.5s` DIRECTIVE d-ac386406f5ce from commander:direct2: accepted (ok)
+- ` 2825.5s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 2825.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-40.1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2828.3s` END direct.prims: succeeded core.ok (15 ticks)
+- ` 2828.3s` ACT #85 look dpitch=-40.1 dyaw=0 -> OK | did not move; facing 180/40 -> 180/0; 0.8s IGT
+- ` 2848.6s` COMMANDER.DIRECT2 [next{actions of decision #85 done}] gpt-6-astra 20.3s in 76.5k out 478, 2 img -> ok: Prepare the next northward stair. Seek an opening by Y75; otherwise continue horizontally. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/50 expect=minecraft:netherra ; look dpitch=-90
+- ` 2848.6s` DECIDE #86 gpt-6-astra 20.3s ~$0.000 ch5.8 saw "Reached settled feet (-54.6,68,-21.7), another level gained. F3 targets netherrack (-55,69,-23). The passage remains enclosed, with full health and food and ..." why "Review: three recent climbs succeeded without damage; this is movement progress despite no structure discovery. Continue the ascent only to Y75, then switch ..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 | look dpitch=-90 dyaw=0
+- ` 2848.7s` STEP #86 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2848.7s` DIRECTIVE d-f50f20ce33f8 from commander:direct2: accepted (ok)
+- ` 2849.1s` PICK [commander] direct.block (ok, 17 ms)
+- ` 2849.1s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 2851.7s` END direct.block: succeeded core.ok (17 ticks)
+- ` 2851.7s` ACT #86 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 1.2s IGT
+- ` 2851.8s` STEP #86 v2: mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1
+- ` 2851.8s` DIRECTIVE d-fe1805cee6ec from commander:direct2: accepted (ok)
+- ` 2851.8s` PICK [commander] direct.block (ok, 3 ms)
+- ` 2851.8s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-51.18,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 2854.8s` END direct.block: succeeded core.ok (11 ticks)
+- ` 2854.8s` ACT #86 mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/-51; 0.6s IGT
+- ` 2854.8s` STEP #86 prims: look dpitch=-90 dyaw=0
+- ` 2854.8s` DIRECTIVE d-a2ce9bbdd900 from commander:direct2: accepted (ok)
+- ` 2854.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2854.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2856.7s` END direct.prims: succeeded core.ok (10 ticks)
+- ` 2856.7s` ACT #86 look dpitch=-90 dyaw=0 -> OK | did not move; facing 180/-51 -> 180/-90; 0.3s IGT
+- ` 2872.6s` COMMANDER.DIRECT2 [next{actions of decision #86 done}] gpt-6-astra 15.9s in 80.4k out 203, 2 img -> ok: Finish clearance and inspect the next stair, then climb after verification. | mine_at target=px:640/385 expect=minecraft:netherr ; look dpitch=90 ; look dpitch=40
+- ` 2872.6s` DECIDE #87 gpt-6-astra 15.9s ~$0.000 ch5.9 saw "Cleared (-55,69,-23) and (-55,70,-23). F3 now targets the overhead netherrack at (-55,70,-22). Feet remain at Y68; no hazards are visible or heard." why "Remove the low ceiling before jumping, then verify the retained tread. The ascent is still making safe progress; the planned Y75 limit prevents extending it ..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 2872.6s` STEP #87 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2872.6s` DIRECTIVE d-6461ea8a6de0 from commander:direct2: accepted (ok)
+- ` 2872.7s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2872.7s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-90.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 2875.0s` END direct.block: succeeded core.ok (16 ticks)
+- ` 2875.0s` ACT #87 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.8s IGT
+- ` 2875.0s` STEP #87 prims: look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 2875.0s` DIRECTIVE d-98fd1bf4736e from commander:direct2: accepted (ok)
+- ` 2875.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2875.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":90.0},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_l... (by arbiter)
+- ` 2878.8s` END direct.prims: succeeded core.ok (13 ticks)
+- ` 2878.8s` ACT #87 look dpitch=90 dyaw=0; look dpitch=40 dyaw=0 -> OK | did not move; facing 180/-90 -> 180/40; 0.6s IGT
+- ` 2890.6s` COMMANDER.DIRECT2 [next{actions of decision #87 done}] gpt-6-astra 11.8s in 83.8k out 207, 2 img -> ok: Climb north toward an opening, with ascent capped at Y75. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; look dpitch=-40.1
+- ` 2890.6s` DECIDE #88 gpt-6-astra 11.8s ~$0.000 ch5.10 saw "Ceiling block (-55,70,-22) was removed. F3 confirms the retained tread at (-55,68,-23); its headroom is clear. Health and food remain full, with no visible h..." why "Support and jump clearance are verified. Climb this single step and crouch on landing; expect settled feet Y69. Inspect the next wall before further excavation." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | look dpitch=-40.1 dyaw=0
+- ` 2890.6s` STEP #88 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 2890.6s` DIRECTIVE d-22ce9f751275 from commander:direct2: accepted (ok)
+- ` 2890.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2890.7s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 2892.1s` END direct.prims: succeeded core.ok (29 ticks)
+- ` 2892.1s` ACT #88 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.0b (dy +1.0) to -54.6 69.0 -22.7; 1.3s IGT
+- ` 2892.1s` STEP #88 prims: look dpitch=-40.1 dyaw=0
+- ` 2892.1s` DIRECTIVE d-d5d78655ff99 from commander:direct2: accepted (ok)
+- ` 2892.1s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 2892.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-40.1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2894.3s` END direct.prims: succeeded core.ok (10 ticks)
+- ` 2894.3s` ACT #88 look dpitch=-40.1 dyaw=0 -> OK | did not move; facing 180/40 -> 180/0; 0.4s IGT
+- ` 2908.8s` COMMANDER.DIRECT2 [next{actions of decision #88 done}] gpt-6-astra 14.4s in 91.2k out 226, 2 img -> ok: Prepare the next northward stair; switch to horizontal exploration at Y75 if still enclosed. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/50 expect=minecraft:netherra ; look dpitch=-90
+- ` 2908.8s` DECIDE #89 gpt-6-astra 14.4s ~$0.000 ch5.11 saw "Reached (-54.6,69,-22.7) safely. F3 targets netherrack (-55,70,-24); the passage is still enclosed. Health and food remain full, with no visible hazards." why "Continue the bounded ascent toward an opening. Clear only headroom, preserving the next tread, then inspect overhead. The structure labels remain unsupported..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 | look dpitch=-90 dyaw=0
+- ` 2908.8s` STEP #89 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2908.8s` DIRECTIVE d-fd44169add53 from commander:direct2: accepted (ok)
+- ` 2908.8s` PICK [commander] direct.block (ok, 2 ms)
+- ` 2908.8s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 2911.3s` END direct.block: succeeded core.ok (15 ticks)
+- ` 2911.3s` ACT #89 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.6s IGT
+- ` 2911.3s` STEP #89 v2: mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1
+- ` 2911.3s` DIRECTIVE d-43c7be1bc322 from commander:direct2: accepted (ok)
+- ` 2911.4s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2911.4s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-51.18,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 2915.0s` END direct.block: succeeded core.ok (11 ticks)
+- ` 2915.0s` ACT #89 mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/-51; 0.6s IGT
+- ` 2915.0s` STEP #89 prims: look dpitch=-90 dyaw=0
+- ` 2915.0s` DIRECTIVE d-4fb3b27a8892 from commander:direct2: accepted (ok)
+- ` 2915.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2915.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2916.8s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 2916.8s` ACT #89 look dpitch=-90 dyaw=0 -> OK | did not move; facing 180/-51 -> 180/-90; 0.3s IGT
+- ` 2930.8s` COMMANDER.DIRECT2 [next{actions of decision #89 done}] gpt-6-astra 14.0s in 96.0k out 214, 2 img -> ok: Finish this stair, climb after verification, and stop ascending at Y75 if still enclosed. | mine_at target=px:640/385 expect=minecraft:netherr ; look dpitch=90 ; look dpitch=40
+- ` 2930.9s` DECIDE #90 gpt-6-astra 14.0s ~$0.000 ch5.12 saw "Front headroom at (-55,70,-24) and (-55,71,-24) is cleared. F3 targets the remaining overhead block (-55,71,-23). No hazards are visible or heard." why "Review: ascent has gained four levels since chapter start without damage, but has not exposed open terrain or structures. Keep the bounded Y75 plan rather th..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 2930.9s` STEP #90 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2930.9s` DIRECTIVE d-0cefe5c78391 from commander:direct2: accepted (ok)
+- ` 2930.9s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2930.9s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-90.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 2932.3s` ADVISE [warn] stuck:L4 supervisor.stall: level 3: no ledger progress for 271s in nether_search
+- ` 2932.3s` TREE deadline core.route_change passed (advice only: the route is not switched)
+- ` 2932.3s` ADVISE [warn] supervisor.clock: core.route_change: stall level 3: no ledger progress for 271 s in nether_search
+- ` 2933.0s` END direct.block: succeeded core.ok (14 ticks)
+- ` 2933.0s` ACT #90 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.7s IGT
+- ` 2933.0s` STEP #90 prims: look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 2933.0s` DIRECTIVE d-920b146323f8 from commander:direct2: accepted (ok)
+- ` 2933.0s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 2933.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":90.0},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_l... (by arbiter)
+- ` 2936.2s` END direct.prims: succeeded core.ok (10 ticks)
+- ` 2936.2s` ACT #90 look dpitch=90 dyaw=0; look dpitch=40 dyaw=0 -> OK | did not move; facing 180/-90 -> 180/40; 0.4s IGT
+- ` 2950.8s` COMMANDER.DIRECT2 [next{actions of decision #90 done}] gpt-6-astra 14.6s in 99.5k out 214, 2 img -> ok: Climb the prepared step and inspect ahead; seek open terrain before the Y75 cutoff. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; look dpitch=-40.1
+- ` 2950.8s` DECIDE #91 gpt-6-astra 14.6s ~$0.000 ch5.13 saw "The ceiling obstruction is removed, and F3 confirms the retained tread (-55,69,-24). Health and food remain full. A new stall advisory reports prolonged lack..." why "The advisory correctly flags slow exploration, but recent climbs are succeeding. Finish this verified step to Y70; retain the Y75 cutoff for switching to hor..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | look dpitch=-40.1 dyaw=0
+- ` 2950.8s` STEP #91 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 2950.8s` DIRECTIVE d-1052cd19182d from commander:direct2: accepted (ok)
+- ` 2951.0s` PICK [commander] direct.prims (ok, 5 ms)
+- ` 2951.0s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 2953.9s` END direct.prims: succeeded core.ok (58 ticks)
+- ` 2953.9s` ACT #91 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.0b (dy +1.0) to -54.6 70.0 -23.7; 2.9s IGT
+- ` 2953.9s` STEP #91 prims: look dpitch=-40.1 dyaw=0
+- ` 2953.9s` DIRECTIVE d-6bb9894b83d2 from commander:direct2: accepted (ok)
+- ` 2954.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 2954.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-40.1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2958.0s` END direct.prims: succeeded core.ok (22 ticks)
+- ` 2958.0s` ACT #91 look dpitch=-40.1 dyaw=0 -> OK | did not move; facing 180/40 -> 180/0; 1.1s IGT
+- ` 2972.2s` COMMANDER.DIRECT2 [next{actions of decision #91 done}] gpt-6-astra 14.2s in 106.7k out 242, 2 img -> ok: Seek an opening north; cap ascent at Y75, then explore horizontally if enclosed. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/50 expect=minecraft:netherra ; look dpitch=-90
+- ` 2972.2s` DECIDE #92 gpt-6-astra 14.2s ~$0.000 ch5.14 saw "Reached (-54.6,70,-23.7), and F3 now reports crimson_forest. The view remains solid netherrack, targeting (-55,71,-25). Health and food remain full; no mobs ..." why "The biome change confirms new terrain, though no opening is visible yet. Continue the bounded ascent while retaining each tread. Clear front headroom and ins..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 | look dpitch=-90 dyaw=0
+- ` 2972.2s` STEP #92 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2972.2s` DIRECTIVE d-a12f6efe9d65 from commander:direct2: accepted (ok)
+- ` 2972.3s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2972.3s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 2977.8s` END direct.block: succeeded core.ok (51 ticks)
+- ` 2977.8s` ACT #92 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 2.4s IGT
+- ` 2977.8s` STEP #92 v2: mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1
+- ` 2977.8s` DIRECTIVE d-d64eb9071f49 from commander:direct2: accepted (ok)
+- ` 2977.8s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2977.8s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-51.18,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 2981.6s` END direct.block: succeeded core.ok (14 ticks)
+- ` 2981.6s` ACT #92 mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/-51; 0.7s IGT
+- ` 2981.6s` STEP #92 prims: look dpitch=-90 dyaw=0
+- ` 2981.6s` DIRECTIVE d-2553d06b1330 from commander:direct2: accepted (ok)
+- ` 2981.6s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 2981.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 2983.3s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 2983.3s` ACT #92 look dpitch=-90 dyaw=0 -> OK | did not move; facing 180/-51 -> 180/-90; 0.2s IGT
+- ` 2997.0s` COMMANDER.DIRECT2 [next{actions of decision #92 done}] gpt-6-astra 13.6s in 111.6k out 201, 2 img -> ok: Finish jump clearance and verify the next stair. | mine_at target=px:640/385 expect=minecraft:netherr ; look dpitch=90 ; look dpitch=40
+- ` 2997.0s` DECIDE #93 gpt-6-astra 13.6s ~$0.000 ch5.15 saw "Front blocks (-55,71,-25) and (-55,72,-25) are cleared. F3 targets the overhead obstruction (-55,72,-24). Still enclosed in crimson_forest at Y70; no visible..." why "Remove the confirmed low ceiling, then check the retained tread before climbing. Keep the bounded ascent plan despite the stall advisory: movement is succeed..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 2997.0s` STEP #93 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 2997.0s` DIRECTIVE d-20f811ae5869 from commander:direct2: accepted (ok)
+- ` 2997.0s` PICK [commander] direct.block (ok, 1 ms)
+- ` 2997.0s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-90.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 2998.7s` END direct.block: succeeded core.ok (12 ticks)
+- ` 2998.7s` ACT #93 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.6s IGT
+- ` 2998.7s` STEP #93 prims: look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 2998.7s` DIRECTIVE d-742cea306a5c from commander:direct2: accepted (ok)
+- ` 2998.7s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 2998.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":90.0},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_l... (by arbiter)
+- ` 3001.4s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 3001.4s` ACT #93 look dpitch=90 dyaw=0; look dpitch=40 dyaw=0 -> OK | did not move; facing 180/-90 -> 180/40; 0.2s IGT
+- ` 3017.5s` COMMANDER.DIRECT2 [next{actions of decision #93 done}] gpt-6-astra 16.1s in 115.0k out 230, 2 img -> ok: Climb the prepared stair, inspect ahead, and seek an opening before Y75. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; look dpitch=-40.1
+- ` 3017.5s` DECIDE #94 gpt-6-astra 16.1s ~$0.000 ch5.16 saw "Overhead clearance is complete. F3 confirms the retained netherrack tread (-55,70,-25). We remain at Y70 in crimson_forest, with full health and food and no ..." why "Review: the ascent has gained five levels safely and crossed a biome boundary, but structures remain unlocated. Complete the prepared climb to Y71; the Y75 c..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | look dpitch=-40.1 dyaw=0
+- ` 3017.6s` STEP #94 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 3017.6s` DIRECTIVE d-01d71fb30943 from commander:direct2: accepted (ok)
+- ` 3017.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3017.6s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 3018.8s` END direct.prims: succeeded core.ok (25 ticks)
+- ` 3018.8s` ACT #94 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.0b (dy +1.1) to -54.6 71.1 -24.7; 1.1s IGT
+- ` 3018.8s` STEP #94 prims: look dpitch=-40.1 dyaw=0
+- ` 3018.8s` DIRECTIVE d-ac293278c731 from commander:direct2: accepted (ok)
+- ` 3018.8s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 3018.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-40.1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3020.4s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 3020.4s` ACT #94 look dpitch=-40.1 dyaw=0 -> OK | did not move; facing 180/40 -> 180/0; 0.3s IGT
+- ` 3035.6s` COMMANDER.DIRECT2 [next{actions of decision #94 done}] gpt-6-astra 15.2s in 118.4k out 254, 2 img -> ok: Open the next cell and verify whether the route continues upward or level. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/50 expect=minecraft:netherra ; look dpitch=-90
+- ` 3035.6s` DECIDE #95 gpt-6-astra 15.2s ~$0.000 ch5.17 saw "Settled at (-54.6,71,-24.7). F3 targets netherrack (-55,72,-26). The passage remains enclosed, with no visible hazards; health and food are full." why "Clear the confirmed obstruction and upper headroom, then inspect overhead. Check the resulting floor before assuming another upward tread: the lower wall loo..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 | look dpitch=-90 dyaw=0
+- ` 3035.6s` STEP #95 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3035.6s` DIRECTIVE d-d251c6aab599 from commander:direct2: accepted (ok)
+- ` 3035.6s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3035.6s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 3037.5s` END direct.block: succeeded core.ok (14 ticks)
+- ` 3037.5s` ACT #95 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.6s IGT
+- ` 3037.5s` STEP #95 v2: mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1
+- ` 3037.5s` DIRECTIVE d-1a0e2a0029a5 from commander:direct2: accepted (ok)
+- ` 3037.5s` PICK [commander] direct.block (ok, 0 ms)
+- ` 3037.5s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-51.18,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 3040.6s` END direct.block: succeeded core.ok (15 ticks)
+- ` 3040.6s` ACT #95 mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/-51; 0.7s IGT
+- ` 3040.6s` STEP #95 prims: look dpitch=-90 dyaw=0
+- ` 3040.6s` DIRECTIVE d-352eeff199e9 from commander:direct2: accepted (ok)
+- ` 3040.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3040.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3042.1s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 3042.1s` ACT #95 look dpitch=-90 dyaw=0 -> OK | did not move; facing 180/-51 -> 180/-90; 0.4s IGT
+- ` 3055.5s` COMMANDER.DIRECT2 [next{actions of decision #95 done}] gpt-6-astra 13.4s in 121.9k out 193, 2 img -> ok: Finish clearance and verify the next landing surface. | mine_at target=px:640/385 expect=minecraft:netherr ; look dpitch=90 ; look dpitch=40
+- ` 3055.5s` DECIDE #96 gpt-6-astra 13.4s ~$0.000 ch5.18 saw "Cleared (-55,72,-26) and (-55,73,-26). F3 targets the low ceiling at (-55,73,-25). Feet remain safely at Y71; no visible hazards or threatening sounds." why "Clear this overhead obstruction and inspect the floor ahead before choosing a jump or level movement. The ascent remains bounded at Y75; no structure bearing..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 3055.5s` STEP #96 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3055.5s` DIRECTIVE d-b6cac427906b from commander:direct2: accepted (ok)
+- ` 3055.5s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3055.5s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-90.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 3057.3s` END direct.block: succeeded core.ok (12 ticks)
+- ` 3057.3s` ACT #96 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.6s IGT
+- ` 3057.3s` STEP #96 prims: look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 3057.3s` DIRECTIVE d-4ce0c88000f9 from commander:direct2: accepted (ok)
+- ` 3057.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3057.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":90.0},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_l... (by arbiter)
+- ` 3059.9s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 3059.9s` ACT #96 look dpitch=90 dyaw=0; look dpitch=40 dyaw=0 -> OK | did not move; facing 180/-90 -> 180/40; 0.2s IGT
+- ` 3073.0s` COMMANDER.DIRECT2 [next{actions of decision #96 done}] gpt-6-astra 13.1s in 129.1k out 167, 2 img -> ok: Verify the intervening floor, then advance to the next obstruction. | look dpitch=20
+- ` 3073.0s` DECIDE #97 gpt-6-astra 13.1s ~$0.000 ch5.19 saw "Overhead block (-55,73,-25) is cleared. F3 now targets (-55,71,-27), beyond the next cell. The nearer passage looks level rather than stepped; no hazards are..." why "The next upward tread is farther away than expected. Inspect the intervening floor instead of jumping on an assumed stair. A steeper downward view should ide..." -> look dpitch=20 dyaw=0
+- ` 3073.0s` STEP #97 prims: look dpitch=20 dyaw=0
+- ` 3073.0s` DIRECTIVE d-f96a2b6b52d6 from commander:direct2: accepted (ok)
+- ` 3073.0s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 3073.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 3074.5s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 3074.5s` ACT #97 look dpitch=20 dyaw=0 -> OK | did not move; facing 180/40 -> 180/60; 0.2s IGT
+- ` 3088.4s` COMMANDER.DIRECT2 [next{actions of decision #97 done}] gpt-6-astra 13.9s in 133.4k out 166, 1 img -> ok: Cross the cleared level cell, then inspect the onward route. | move keys=forward ticks=14 ; look dpitch=-60
+- ` 3088.5s` DECIDE #98 gpt-6-astra 13.9s ~$0.000 ch5.20 saw "F3 confirms solid level floor at (-55,70,-26), beneath the cleared passage. Feet remain at Y71. No hazards are visible and nothing is heard." why "The intervening cell is verified safe, so walk into it without jumping. Recent excavation gained height but no structure bearing; this level section allows f..." -> move keys=forward ticks=14; look dpitch=-60 dyaw=0
+- ` 3088.5s` STEP #98 prims: move keys=forward ticks=14; look dpitch=-60 dyaw=0
+- ` 3088.5s` DIRECTIVE d-c546408a97af from commander:direct2: accepted (ok)
+- ` 3088.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3088.5s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":14},{"do":"look","dyaw":0.0,"dpitch":-60.0}],"hazard_gate":true,"... (by arbiter)
+- ` 3091.4s` END direct.prims: succeeded core.ok (34 ticks)
+- ` 3091.4s` ACT #98 move keys=forward ticks=14; look dpitch=-60 dyaw=0 -> OK | moved 0.9b (dy +0.0) to -54.6 71.0 -25.6; facing 180/60 -> 180/0; 1.6s IGT
+- ` 3107.7s` COMMANDER.DIRECT2 [next{actions of decision #98 done}] gpt-6-astra 16.3s in 136.7k out 250, 2 img -> ok: Prepare and verify the next northward step; retain the Y75 ascent cutoff. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/50 expect=minecraft:netherra ; look_at target=px:640/600
+- ` 3107.7s` DECIDE #99 gpt-6-astra 16.3s ~$0.000 ch5.21 saw "Advanced safely to (-54.6,71,-25.6) on the level floor. F3 targets netherrack (-55,72,-27). Current overhead clearance was already mined; no hazards are visi..." why "Clear the two blocks above the next prospective tread, then inspect its support. The current cell already has jump clearance, so no additional overhead excav..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 | look_at target=px:640/600
+- ` 3107.7s` STEP #99 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3107.7s` DIRECTIVE d-dd41c028ef27 from commander:direct2: accepted (ok)
+- ` 3107.7s` PICK [commander] direct.block (ok, 3 ms)
+- ` 3107.7s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 3109.7s` END direct.block: succeeded core.ok (10 ticks)
+- ` 3109.7s` ACT #99 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.4s IGT
+- ` 3109.7s` STEP #99 v2: mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1
+- ` 3109.7s` DIRECTIVE d-167052a78a0c from commander:direct2: accepted (ok)
+- ` 3109.7s` PICK [commander] direct.block (ok, 0 ms)
+- ` 3109.7s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-51.18,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 3112.3s` END direct.block: succeeded core.ok (12 ticks)
+- ` 3112.3s` ACT #99 mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/-51; 0.6s IGT
+- ` 3112.3s` STEP #99 prims: look_at target=px:640/600
+- ` 3112.3s` DIRECTIVE d-44d94fcf1798 from commander:direct2: accepted (ok)
+- ` 3112.3s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 3112.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0,"pitch":38.57}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mo... (by arbiter)
+- ` 3113.6s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 3113.6s` ACT #99 look_at target=px:640/600 -> OK | did not move; facing 180/-51 -> 180/39; 0.1s IGT
+- ` 3126.6s` COMMANDER.DIRECT2 [next{actions of decision #99 done}] gpt-6-astra 12.9s in 140.2k out 229, 2 img -> ok: Climb the prepared northward stair and inspect ahead; ascent remains capped at Y75. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; look dpitch=-38.6
+- ` 3126.6s` DECIDE #100 gpt-6-astra 12.9s ~$0.000 ch5.22 saw "Both headroom blocks at (-55,72,-27) and (-55,73,-27) were cleared. F3 confirms the retained tread (-55,71,-27). Fire crackles left or behind-left, but no fi..." why "The tread and jump clearance are verified. Climb one level, then crouch and inspect; expect feet Y72 without damage. Do not divert toward unseen fire. The bo..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | look dpitch=-38.6 dyaw=0
+- ` 3126.6s` STEP #100 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 3126.6s` DIRECTIVE d-95dc3205ddae from commander:direct2: accepted (ok)
+- ` 3126.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3126.6s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 3128.0s` END direct.prims: succeeded core.ok (27 ticks)
+- ` 3128.0s` ACT #100 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.1b (dy +1.1) to -54.6 72.1 -26.7; 1.1s IGT
+- ` 3128.0s` STEP #100 prims: look dpitch=-38.6 dyaw=0
+- ` 3128.0s` DIRECTIVE d-48cc03511e9f from commander:direct2: accepted (ok)
+- ` 3128.0s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 3128.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-38.6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3129.8s` END direct.prims: succeeded core.ok (9 ticks)
+- ` 3129.8s` ACT #100 look dpitch=-38.6 dyaw=0 -> OK | did not move; facing 180/39 -> 180/0; 0.6s IGT
+- ` 3143.7s` COMMANDER.DIRECT2 [next{actions of decision #100 done}] gpt-6-astra 13.9s in 143.6k out 221, 2 img -> ok: Continue the bounded northward ascent, checking each landing before movement. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/50 expect=minecraft:netherra ; look dpitch=-90
+- ` 3143.8s` DECIDE #101 gpt-6-astra 13.9s ~$0.000 ch5.23 saw "Reached settled feet (-54.6,72,-26.7). F3 targets netherrack (-55,73,-28). The passage remains enclosed in crimson_forest; health and food are full, with no ..." why "The climb succeeded. Prepare the next stair while preserving support, then inspect overhead clearance. Only three more levels remain before the planned switc..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 | look dpitch=-90 dyaw=0
+- ` 3143.8s` STEP #101 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3143.8s` DIRECTIVE d-11c4c2ad4d79 from commander:direct2: accepted (ok)
+- ` 3143.8s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3143.8s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 3145.6s` END direct.block: succeeded core.ok (12 ticks)
+- ` 3145.6s` ACT #101 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.6s IGT
+- ` 3145.6s` STEP #101 v2: mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1
+- ` 3145.6s` DIRECTIVE d-d593a497796e from commander:direct2: accepted (ok)
+- ` 3145.6s` PICK [commander] direct.block (ok, 2 ms)
+- ` 3145.6s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-51.18,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 3148.4s` END direct.block: succeeded core.ok (15 ticks)
+- ` 3148.4s` ACT #101 mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/-51; 0.8s IGT
+- ` 3148.4s` STEP #101 prims: look dpitch=-90 dyaw=0
+- ` 3148.4s` DIRECTIVE d-3f4ee9c1964c from commander:direct2: accepted (ok)
+- ` 3148.4s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 3148.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3149.7s` END direct.prims: succeeded core.ok (4 ticks)
+- ` 3149.7s` ACT #101 look dpitch=-90 dyaw=0 -> OK | did not move; facing 180/-51 -> 180/-90; 0.1s IGT
+- ` 3165.1s` COMMANDER.DIRECT2 [next{actions of decision #101 done}] gpt-6-astra 15.4s in 147.1k out 218, 2 img -> ok: Complete jump clearance and inspect the next tread; horizontal exploration starts at Y75 if enclosed | mine_at target=px:640/385 expect=minecraft:netherr ; look dpitch=90 ; look dpitch=40
+- ` 3165.2s` DECIDE #102 gpt-6-astra 15.4s ~$0.000 ch5.24 saw "Cleared (-55,73,-28) and (-55,74,-28). F3 identifies overhead netherrack (-55,74,-27). Feet remain at Y72; health and food are full, with no hazards visible ..." why "Review: movement and mining are succeeding, but the tunnel still offers no structure evidence. Finish this prepared stair; keep the firm Y75 cutoff rather th..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 3165.2s` STEP #102 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3165.2s` DIRECTIVE d-1d7c70a4e39f from commander:direct2: accepted (ok)
+- ` 3165.2s` PICK [commander] direct.block (ok, 4 ms)
+- ` 3165.2s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-90.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 3166.9s` END direct.block: succeeded core.ok (11 ticks)
+- ` 3166.9s` ACT #102 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.6s IGT
+- ` 3166.9s` STEP #102 prims: look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 3166.9s` DIRECTIVE d-dcb397a03418 from commander:direct2: accepted (ok)
+- ` 3166.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3166.9s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":90.0},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_l... (by arbiter)
+- ` 3169.9s` END direct.prims: succeeded core.ok (10 ticks)
+- ` 3169.9s` ACT #102 look dpitch=90 dyaw=0; look dpitch=40 dyaw=0 -> OK | did not move; facing 180/-90 -> 180/40; 0.3s IGT
+- ` 3231.6s` COMMANDER.DIRECT2 [next{actions of decision #102 done}] gpt-6-astra 61.7s in 154.4k out 1.7k, 2 img -> ok: Climb the prepared stair; seek an opening, with ascent capped at Y75. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; look dpitch=-40.1
+- ` 3231.6s` SUMMARY chapter 5: Chapter 5 ends at STEP103, IGT401s, segment remaining1399s. Goal safely beat Minecraft; immediate subgoal still escape enclosed portal-area terrain onto open explorable terrain, then find structures/warped forest. No pearls, rods, confirmed structure, or warped forest. Tree fortress_first, structure_bearing active; no real bearing exists. Detection marks label plain netherrack as structures/biomes and are NOT reliable. Current F3 biome crimson_forest, first changed from nether_wastes at feet(-54.6,70,-23.7). No mobs or lava seen this chapter. Occasional fire crackles left/ri
+- ` 3231.6s` DECIDE #103 gpt-6-astra 61.7s ~$0.000 ch5.25 saw "Overhead obstruction (-55,74,-27) is cleared. F3 confirms the retained tread (-55,72,-28), with headroom cleared above it. Health and food remain full; no ha..." why "The next jump has verified support and clearance. Climb to Y73, crouch, and inspect the landing. The ascent has made steady physical progress but found no op..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | look dpitch=-40.1 dyaw=0
+- ` 3231.7s` STEP #103 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 3231.7s` DIRECTIVE d-b2556e8ed270 from commander:direct2: accepted (ok)
+- ` 3231.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3231.8s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 3234.0s` END direct.prims: succeeded core.ok (43 ticks)
+- ` 3234.0s` ACT #103 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.0b (dy +1.0) to -54.6 73.0 -27.7; 2.1s IGT
+- ` 3234.0s` STEP #103 prims: look dpitch=-40.1 dyaw=0
+- ` 3234.0s` DIRECTIVE d-eb3cbb521d7b from commander:direct2: accepted (ok)
+- ` 3234.0s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 3234.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-40.1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3236.5s` END direct.prims: succeeded core.ok (12 ticks)
+- ` 3236.5s` ACT #103 look dpitch=-40.1 dyaw=0 -> OK | did not move; facing 180/40 -> 180/0; 0.6s IGT
+- ` 3236.6s` SESSION chapter 5 closed: 25 steps / 156129 tokens
+- ` 3236.6s` SESSION chapter 6 opened (SEED)
+- ` 3251.1s` COMMANDER.DIRECT2 [next{actions of decision #103 done}] gpt-6-astra 14.4s in 38.1k out 280, 8 img -> ok: Prepare the next northward stair. Ascend only to Y75, then explore horizontally if still enclosed. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/50 expect=minecraft:netherra ; look dpitch=-90
+- ` 3251.1s` DECIDE #104 gpt-6-astra 14.4s ~$0.000 ch6.1 saw "Climb succeeded: feet (-54.6,73,-27.7), facing north level. F3 targets netherrack (-55,74,-29). Health and food remain full; passage is enclosed, with only f..." why "Clear the next two headroom blocks and inspect current overhead before jumping. The stall warning is valid for structure progress; retain the firm Y75 cutoff..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 | look dpitch=-90 dyaw=0
+- ` 3251.1s` STEP #104 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3251.1s` DIRECTIVE d-a69f747d5bba from commander:direct2: accepted (ok)
+- ` 3251.1s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3251.2s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 3254.0s` END direct.block: succeeded core.ok (15 ticks)
+- ` 3254.0s` ACT #104 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.8s IGT
+- ` 3254.0s` STEP #104 v2: mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1
+- ` 3254.0s` DIRECTIVE d-f14e00e7f1c2 from commander:direct2: accepted (ok)
+- ` 3254.0s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3254.0s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-51.18,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_li... (by arbiter)
+- ` 3258.5s` END direct.block: succeeded core.ok (28 ticks)
+- ` 3258.5s` ACT #104 mine_at target=px:640/50 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/-51; 1.3s IGT
+- ` 3258.5s` STEP #104 prims: look dpitch=-90 dyaw=0
+- ` 3258.5s` DIRECTIVE d-183207c8cc51 from commander:direct2: accepted (ok)
+- ` 3258.6s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 3258.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3260.4s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 3260.4s` ACT #104 look dpitch=-90 dyaw=0 -> OK | did not move; facing 180/-51 -> 180/-90; 0.4s IGT
+- ` 3274.7s` COMMANDER.DIRECT2 [next{actions of decision #104 done}] gpt-6-astra 14.3s in 41.7k out 208, 2 img -> ok: Finish clearance and verify support for the next stair. | mine_at target=px:640/385 expect=minecraft:netherr ; look dpitch=90 ; look dpitch=40
+- ` 3274.8s` DECIDE #105 gpt-6-astra 14.3s ~$0.000 ch6.2 saw "Cleared netherrack (-55,74,-29) and (-55,75,-29). F3 now targets current overhead (-55,75,-28). Feet remain Y73; no hazards seen, only mining sounds." why "Remove the confirmed ceiling obstruction, then inspect the retained tread before moving. Expect solid support at (-55,73,-29). The structure stall still warr..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 3274.8s` STEP #105 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3274.8s` DIRECTIVE d-51fa925b1c0a from commander:direct2: accepted (ok)
+- ` 3274.8s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3274.8s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-90.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 3277.5s` END direct.block: succeeded core.ok (16 ticks)
+- ` 3277.5s` ACT #105 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.7s IGT
+- ` 3277.5s` STEP #105 prims: look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 3277.5s` DIRECTIVE d-d1abf1c42075 from commander:direct2: accepted (ok)
+- ` 3277.5s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 3277.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":90.0},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_l... (by arbiter)
+- ` 3281.3s` END direct.prims: succeeded core.ok (11 ticks)
+- ` 3281.3s` ACT #105 look dpitch=90 dyaw=0; look dpitch=40 dyaw=0 -> OK | did not move; facing 180/-90 -> 180/40; 0.4s IGT
+- ` 3297.8s` COMMANDER.DIRECT2 [next{actions of decision #105 done}] gpt-6-astra 16.5s in 45.1k out 225, 2 img -> ok: Climb to Y74 and inspect ahead. Stop ascending at Y75. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; look dpitch=-40.1
+- ` 3297.9s` DECIDE #106 gpt-6-astra 16.5s ~$0.000 ch6.3 saw "Overhead (-55,75,-28) is cleared; F3 confirms retained tread (-55,73,-29). Health and food remain full. No opening or hazard is visible; sounds are mining dr..." why "Recent actions successfully prepared a supported stair but found no structure. Climb this verified step to Y74; only one further level is allowed before swit..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | look dpitch=-40.1 dyaw=0
+- ` 3297.9s` STEP #106 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 3297.9s` DIRECTIVE d-10a63a290edf from commander:direct2: accepted (ok)
+- ` 3297.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3297.9s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 3299.1s` END direct.prims: succeeded core.ok (24 ticks)
+- ` 3299.1s` ACT #106 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.0b (dy +1.2) to -54.6 74.2 -28.7; 1.1s IGT
+- ` 3299.1s` STEP #106 prims: look dpitch=-40.1 dyaw=0
+- ` 3299.1s` DIRECTIVE d-443237b9fac0 from commander:direct2: accepted (ok)
+- ` 3299.1s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 3299.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-40.1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3301.2s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 3301.2s` ACT #106 look dpitch=-40.1 dyaw=0 -> OK | did not move; facing 180/40 -> 180/0; 0.5s IGT
+- ` 3313.7s` COMMANDER.DIRECT2 [next{actions of decision #106 done}] gpt-6-astra 12.5s in 48.5k out 188, 2 img -> ok: Verify the floor immediately north, then advance through the clear recess. | look dpitch=60
+- ` 3313.7s` DECIDE #107 gpt-6-astra 12.5s ~$0.000 ch6.4 saw "Settled at (-54.6,74,-28.7). F3 targets netherrack (-55,75,-31), beyond the intervening cell. A short clear recess is visible; health and food remain full." why "The wall is farther ahead than on previous stairs, so another jump is not yet justified. Inspect the intervening floor first; expect a solid level landing or..." -> look dpitch=60 dyaw=0
+- ` 3313.8s` STEP #107 prims: look dpitch=60 dyaw=0
+- ` 3313.8s` DIRECTIVE d-c5bb700510f9 from commander:direct2: accepted (ok)
+- ` 3313.9s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 3313.9s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":60.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 3315.8s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 3315.8s` ACT #107 look dpitch=60 dyaw=0 -> OK | did not move; facing 180/0 -> 180/60; 0.3s IGT
+- ` 3330.6s` COMMANDER.DIRECT2 [next{actions of decision #107 done}] gpt-6-astra 14.8s in 51.7k out 237, 2 img -> ok: Check clearance above the final upward tread. | look dpitch=-90
+- ` 3330.6s` DECIDE #108 gpt-6-astra 14.8s ~$0.000 ch6.5 saw "F3 confirms netherrack (-55,74,-30): an upward tread, not a level floor. Feet remain Y74. No hazards are visible or heard." why "This tread would reach the Y75 cutoff, but its upper clearance has not been verified. Look above it before jumping; expect either clear headroom or a specifi..." -> look dpitch=-90 dyaw=0
+- ` 3330.6s` STEP #108 prims: look dpitch=-90 dyaw=0
+- ` 3330.6s` DIRECTIVE d-6ddca14c52b1 from commander:direct2: accepted (ok)
+- ` 3330.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3330.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3333.0s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 3333.0s` ACT #108 look dpitch=-90 dyaw=0 -> OK | did not move; facing 180/60 -> 180/-30; 0.1s IGT
+- ` 3354.4s` COMMANDER.DIRECT2 [next{actions of decision #108 done}] gpt-6-astra 21.4s in 58.9k out 306, 2 img -> ok: Verify current overhead, then finish the last rise and switch to horizontal exploration. | look dpitch=-60
+- ` 3354.4s` DECIDE #109 gpt-6-astra 21.4s ~$0.000 ch6.6 saw "The upward view reaches netherrack (-55,76,-31), beyond the next tread, showing clearance through the intervening cell. No hazards or sounds; feet remain Y74." why "The final stair has support and forward headroom. Check the ceiling directly overhead, which can still obstruct the jump. Avoid mining the farther wall unnec..." -> look dpitch=-60 dyaw=0
+- ` 3354.4s` STEP #109 prims: look dpitch=-60 dyaw=0
+- ` 3354.4s` DIRECTIVE d-e0ab8039615d from commander:direct2: accepted (ok)
+- ` 3354.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3354.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-60.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3356.4s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 3356.4s` ACT #109 look dpitch=-60 dyaw=0 -> OK | did not move; facing 180/-30 -> 180/-90; 0.2s IGT
+- ` 3369.1s` COMMANDER.DIRECT2 [next{actions of decision #109 done}] gpt-6-astra 12.7s in 63.5k out 199, 2 img -> ok: Clear the last jump obstruction and inspect the landing. | mine_at target=px:640/385 expect=minecraft:netherr ; look dpitch=90 ; look dpitch=40
+- ` 3369.1s` DECIDE #110 gpt-6-astra 12.7s ~$0.000 ch6.7 saw "F3 identifies the remaining overhead obstruction at (-55,76,-29). The next tread and forward headroom are verified. Feet remain Y74; no hazards or sounds." why "The recent looks established clearance rather than movement. Remove this ceiling block and recheck the tread, then climb to the firm Y75 limit. The stall war..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 3369.1s` STEP #110 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3369.1s` DIRECTIVE d-74a09c62a32d from commander:direct2: accepted (ok)
+- ` 3369.2s` PICK [commander] direct.block (ok, 2 ms)
+- ` 3369.2s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-90.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 3371.5s` END direct.block: succeeded core.ok (10 ticks)
+- ` 3371.5s` ACT #110 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.4s IGT
+- ` 3371.5s` STEP #110 prims: look dpitch=90 dyaw=0; look dpitch=40 dyaw=0
+- ` 3371.5s` DIRECTIVE d-7121aacd1efe from commander:direct2: accepted (ok)
+- ` 3371.5s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 3371.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":90.0},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_l... (by arbiter)
+- ` 3374.8s` END direct.prims: succeeded core.ok (10 ticks)
+- ` 3374.8s` ACT #110 look dpitch=90 dyaw=0; look dpitch=40 dyaw=0 -> OK | did not move; facing 180/-90 -> 180/40; 0.4s IGT
+- ` 3387.1s` COMMANDER.DIRECT2 [next{actions of decision #110 done}] gpt-6-astra 12.3s in 66.9k out 216, 2 img -> ok: Reach Y75, then hold that elevation while seeking an opening north. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; look dpitch=-39.9
+- ` 3387.1s` DECIDE #111 gpt-6-astra 12.3s ~$0.000 ch6.8 saw "Overhead (-55,76,-29) was removed. F3 confirms solid tread (-55,74,-30); forward headroom is clear. Health and food remain full, with only mining sounds." why "Support and jump clearance are verified. Climb to Y75 and inspect north at eye level. This completes the bounded ascent; the persistent search stall now call..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | look dpitch=-39.9 dyaw=0
+- ` 3387.1s` STEP #111 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 3387.1s` DIRECTIVE d-768c4145c284 from commander:direct2: accepted (ok)
+- ` 3387.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3387.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 3388.6s` END direct.prims: succeeded core.ok (26 ticks)
+- ` 3388.6s` ACT #111 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.0b (dy +1.1) to -54.6 75.1 -29.7; 1.1s IGT
+- ` 3388.6s` STEP #111 prims: look dpitch=-39.9 dyaw=0
+- ` 3388.6s` DIRECTIVE d-d89f0bb1c4d6 from commander:direct2: accepted (ok)
+- ` 3388.6s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 3388.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-39.9}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3390.5s` END direct.prims: succeeded core.ok (9 ticks)
+- ` 3390.5s` ACT #111 look dpitch=-39.9 dyaw=0 -> OK | did not move; facing 180/40 -> 180/0; 0.4s IGT
+- ` 3413.7s` COMMANDER.DIRECT2 [next{actions of decision #111 done}] gpt-6-astra 23.1s in 70.2k out 567, 2 img -> ok: Tunnel horizontally north at feet Y75 until an opening permits terrain exploration. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/600 expect=minecraft:netherr ; look dpitch=20
+- ` 3413.7s` DECIDE #112 gpt-6-astra 23.1s ~$0.000 ch6.9 saw "Reached settled feet (-54.6,75,-29.7). F3 targets netherrack (-55,76,-31); the passage remains enclosed. Health and food are full. Fire crackles left or behi..." why "The ascent cutoff is reached. Address the stall by opening a level northward passage: remove head and foot obstructions while retaining the floor below Y75. ..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1 | look dpitch=20 dyaw=0
+- ` 3413.7s` STEP #112 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3413.7s` DIRECTIVE d-c3531da45adc from commander:direct2: accepted (ok)
+- ` 3413.7s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3413.8s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 3415.9s` END direct.block: succeeded core.ok (15 ticks)
+- ` 3415.9s` ACT #112 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.8s IGT
+- ` 3415.9s` STEP #112 v2: mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1
+- ` 3415.9s` DIRECTIVE d-27a9aaf2f01b from commander:direct2: accepted (ok)
+- ` 3415.9s` PICK [commander] direct.block (ok, 3 ms)
+- ` 3415.9s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":38.57,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 3419.6s` END direct.block: succeeded core.ok (17 ticks)
+- ` 3419.6s` ACT #112 mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/39; 0.8s IGT
+- ` 3419.6s` STEP #112 prims: look dpitch=20 dyaw=0
+- ` 3419.6s` DIRECTIVE d-7b2353d64609 from commander:direct2: accepted (ok)
+- ` 3419.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3419.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 3421.5s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 3421.5s` ACT #112 look dpitch=20 dyaw=0 -> OK | did not move; facing 180/39 -> 180/59; 0.2s IGT
+- ` 3433.6s` COMMANDER.DIRECT2 [next{actions of decision #112 done}] gpt-6-astra 12.1s in 74.1k out 179, 2 img -> ok: Advance north through the cleared cell, then continue level excavation toward open terrain. | move keys=forward ticks=14 ; look dpitch=-58.7
+- ` 3433.6s` DECIDE #113 gpt-6-astra 12.1s ~$0.000 ch6.10 saw "Cleared head and foot blocks at (-55,76,-31) and (-55,75,-31). F3 confirms retained floor (-55,74,-31). Health and food remain full; only mining sounds." why "The next level cell has verified support and clearance. Advance into it and inspect the next wall. Horizontal travel now replaces the unsuccessful ascent sea..." -> move keys=forward ticks=14; look dpitch=-58.7 dyaw=0
+- ` 3433.6s` STEP #113 prims: move keys=forward ticks=14; look dpitch=-58.7 dyaw=0
+- ` 3433.6s` DIRECTIVE d-9584cf643dc8 from commander:direct2: accepted (ok)
+- ` 3433.7s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 3433.7s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":14},{"do":"look","dyaw":0.0,"dpitch":-58.7}],"hazard_gate":true,"... (by arbiter)
+- ` 3437.4s` END direct.prims: succeeded core.ok (45 ticks)
+- ` 3437.4s` ACT #113 move keys=forward ticks=14; look dpitch=-58.7 dyaw=0 -> OK | moved 0.9b (dy +0.0) to -54.6 75.0 -30.6; facing 180/59 -> 180/-0; 2.1s IGT
+- ` 3451.9s` COMMANDER.DIRECT2 [next{actions of decision #113 done}] gpt-6-astra 14.4s in 81.3k out 235, 2 img -> ok: Extend the level passage north and check its floor before advancing. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/600 expect=minecraft:netherr ; look dpitch=20
+- ` 3452.0s` DECIDE #114 gpt-6-astra 14.4s ~$0.000 ch6.11 saw "Moved north to (-54.6,75,-30.6) without changing elevation. F3 targets netherrack (-55,76,-32). The tunnel remains enclosed; health and food are full, with n..." why "Level travel succeeded. Structure progress is still absent, but the approach has changed from climbing to horizontal exploration. Clear the next head and foo..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1 | look dpitch=20 dyaw=0
+- ` 3452.0s` STEP #114 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3452.0s` DIRECTIVE d-9230810ced2a from commander:direct2: accepted (ok)
+- ` 3452.0s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3452.0s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":-0.1,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limi... (by arbiter)
+- ` 3454.4s` END direct.block: succeeded core.ok (11 ticks)
+- ` 3454.4s` ACT #114 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.5s IGT
+- ` 3454.4s` STEP #114 v2: mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1
+- ` 3454.4s` DIRECTIVE d-77814e9fb3d5 from commander:direct2: accepted (ok)
+- ` 3454.4s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3454.4s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":38.47,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 3457.9s` END direct.block: succeeded core.ok (22 ticks)
+- ` 3457.9s` ACT #114 mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/-0 -> 180/39; 1.1s IGT
+- ` 3457.9s` STEP #114 prims: look dpitch=20 dyaw=0
+- ` 3457.9s` DIRECTIVE d-6235232cadda from commander:direct2: accepted (ok)
+- ` 3458.0s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 3458.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 3460.9s` END direct.prims: succeeded core.ok (9 ticks)
+- ` 3460.9s` ACT #114 look dpitch=20 dyaw=0 -> OK | did not move; facing 180/39 -> 180/58; 0.2s IGT
+- ` 3471.5s` COMMANDER.DIRECT2 [next{actions of decision #114 done}] gpt-6-astra 10.6s in 86.0k out 172, 2 img -> ok: Move north into the cleared cell and inspect the next obstruction. | move keys=forward ticks=15 ; look dpitch=-58.5
+- ` 3471.5s` DECIDE #115 gpt-6-astra 10.6s ~$0.000 ch6.12 saw "Both passage blocks at (-55,76,-32) and (-55,75,-32) were cleared. F3 confirms solid floor (-55,74,-32). Health and food remain full; only mining sounds." why "Support and clearance are verified, so advance one cell while retaining Y75. The search stall remains unresolved; continue gaining horizontal distance instea..." -> move keys=forward ticks=15; look dpitch=-58.5 dyaw=0
+- ` 3471.5s` STEP #115 prims: move keys=forward ticks=15; look dpitch=-58.5 dyaw=0
+- ` 3471.5s` DIRECTIVE d-804732bf080a from commander:direct2: accepted (ok)
+- ` 3471.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3471.6s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":15},{"do":"look","dyaw":0.0,"dpitch":-58.5}],"hazard_gate":true,"... (by arbiter)
+- ` 3475.7s` END direct.prims: succeeded core.ok (50 ticks)
+- ` 3475.7s` ACT #115 move keys=forward ticks=15; look dpitch=-58.5 dyaw=0 -> OK | moved 1.0b (dy +0.0) to -54.6 75.0 -31.6; facing 180/58 -> 180/0; 2.3s IGT
+- ` 3500.6s` COMMANDER.DIRECT2 [next{actions of decision #115 done}] gpt-6-astra 24.9s in 89.3k out 283, 2 img -> ok: Extend north at Y75, checking each cleared section for an opening and solid floor. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/600 expect=minecraft:netherr ; look dpitch=20
+- ` 3500.7s` DECIDE #116 gpt-6-astra 24.9s ~$0.000 ch6.13 saw "Advanced to (-54.6,75,-31.6) at constant height. F3 targets netherrack (-55,76,-33); a low recess is visible beneath it. Health and food remain full; item dr..." why "Continue the new horizontal route while preserving support. Clear the confirmed head block and the lower obstruction, then inspect the floor. The stall warni..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1 | look dpitch=20 dyaw=0
+- ` 3500.7s` STEP #116 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3500.7s` DIRECTIVE d-da2c3e2c5a82 from commander:direct2: accepted (ok)
+- ` 3500.7s` PICK [commander] direct.block (ok, 2 ms)
+- ` 3500.7s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 3503.0s` END direct.block: succeeded core.ok (19 ticks)
+- ` 3503.0s` ACT #116 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.9s IGT
+- ` 3503.0s` STEP #116 v2: mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1
+- ` 3503.0s` DIRECTIVE d-16f94b08cd85 from commander:direct2: accepted (ok)
+- ` 3503.0s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3503.0s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":38.57,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 3506.0s` END direct.block: succeeded core.ok (14 ticks)
+- ` 3506.0s` ACT #116 mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/39; 0.8s IGT
+- ` 3506.0s` STEP #116 prims: look dpitch=20 dyaw=0
+- ` 3506.0s` DIRECTIVE d-b8ea52b84de0 from commander:direct2: accepted (ok)
+- ` 3506.0s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 3506.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 3507.4s` END direct.prims: succeeded core.ok (4 ticks)
+- ` 3507.4s` ACT #116 look dpitch=20 dyaw=0 -> OK | did not move; facing 180/39 -> 180/58; 0.1s IGT
+- ` 3519.6s` COMMANDER.DIRECT2 [next{actions of decision #116 done}] gpt-6-astra 12.1s in 93.1k out 180, 2 img -> ok: Advance one cell north at Y75 and inspect the farther obstruction. | move keys=forward ticks=15 ; look dpitch=-58.5
+- ` 3519.6s` DECIDE #117 gpt-6-astra 12.1s ~$0.000 ch6.14 saw "Cleared head block (-55,76,-33); the lower mining ray reached (-55,75,-34), confirming a recess at z=-33. F3 verifies floor (-55,74,-33). No hazards; mining ..." why "The immediate cell has clearance and solid support. Advance only into that verified cell; farther headroom remains unchecked. Horizontal progress is succeedi..." -> move keys=forward ticks=15; look dpitch=-58.5 dyaw=0
+- ` 3519.6s` STEP #117 prims: move keys=forward ticks=15; look dpitch=-58.5 dyaw=0
+- ` 3519.6s` DIRECTIVE d-afed5eec7c6e from commander:direct2: accepted (ok)
+- ` 3519.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3519.6s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":15},{"do":"look","dyaw":0.0,"dpitch":-58.5}],"hazard_gate":true,"... (by arbiter)
+- ` 3522.5s` END direct.prims: succeeded core.ok (35 ticks)
+- ` 3522.5s` ACT #117 move keys=forward ticks=15; look dpitch=-58.5 dyaw=0 -> OK | moved 0.9b (dy +0.0) to -54.6 75.0 -32.5; facing 180/58 -> 180/0; 1.6s IGT
+- ` 3536.3s` COMMANDER.DIRECT2 [next{actions of decision #117 done}] gpt-6-astra 13.8s in 96.4k out 231, 2 img -> ok: Expose the opening ahead and verify its landing before moving. | mine_at target=px:640/385 expect=minecraft:netherr ; look dpitch=55
+- ` 3536.4s` DECIDE #118 gpt-6-astra 13.8s ~$0.000 ch6.15 saw "Advanced safely to (-54.6,75,-32.5). F3 targets head obstruction (-55,76,-34); its foot block was already removed. A small opening is visible lower-left. Hea..." why "Horizontal travel has revealed a possible opening, though no structure is confirmed. Clear only the remaining head block, then inspect the floor and opening...." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | look dpitch=55 dyaw=0
+- ` 3536.4s` STEP #118 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3536.4s` DIRECTIVE d-dc6899adc400 from commander:direct2: accepted (ok)
+- ` 3536.4s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3536.4s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 3538.1s` END direct.block: succeeded core.ok (11 ticks)
+- ` 3538.1s` ACT #118 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.6s IGT
+- ` 3538.1s` STEP #118 prims: look dpitch=55 dyaw=0
+- ` 3538.2s` DIRECTIVE d-dede5fa9cb77 from commander:direct2: accepted (ok)
+- ` 3538.2s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 3538.2s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":55.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 3539.6s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 3539.6s` ACT #118 look dpitch=55 dyaw=0 -> OK | did not move; facing 180/0 -> 180/55; 0.2s IGT
+- ` 3554.2s` COMMANDER.DIRECT2 [next{actions of decision #118 done}] gpt-6-astra 14.6s in 99.8k out 223, 2 img -> ok: Reach the opening and survey routes before further excavation or movement. | move keys=forward ticks=15 ; scan views=8 pitch=25
+- ` 3554.2s` DECIDE #119 gpt-6-astra 14.6s ~$0.000 ch6.16 saw "Head obstruction (-55,76,-34) is cleared; F3 confirms floor (-55,74,-34). An opening with a descending wall is visible to the left. Health and food are full;..." why "Enter the supported cell while crouched, then scan from the opening. The visible cavity offers a useful change from tunneling, addressing the stall warning. ..." -> move keys=forward ticks=15 | scan views=8 pitch=25
+- ` 3554.2s` STEP #119 prims: move keys=forward ticks=15
+- ` 3554.2s` DIRECTIVE d-a6fb4ff0e1ae from commander:direct2: accepted (ok)
+- ` 3554.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3554.3s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":15}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 3556.1s` END direct.prims: succeeded core.ok (35 ticks)
+- ` 3556.1s` ACT #119 move keys=forward ticks=15 -> OK | moved 1.0b (dy +0.0) to -54.6 75.0 -33.4; 1.8s IGT
+- ` 3556.1s` STEP #119 v2: scan views=8 pitch=25
+- ` 3556.1s` DIRECTIVE d-39ab7597e078 from commander:direct2: accepted (ok)
+- ` 3556.1s` PICK [commander] direct.scan (ok, 0 ms)
+- ` 3556.1s` RUN direct.scan {"views":8,"pitch":25.0} (by arbiter)
+- ` 3558.1s` END direct.scan: succeeded core.ok (40 ticks)
+- ` 3558.1s` ACT #119 scan views=8 pitch=25 -> OK | did not move; 1.9s IGT
+- ` 3574.6s` COMMANDER.DIRECT2 [next{actions of decision #119 done}] gpt-6-astra 16.3s in 106.5k out 227, 3 img -> ok: Inspect west for a connected ledge or a short bridge route at Y75. | look dyaw=-90 dpitch=-35.1
+- ` 3574.6s` DECIDE #120 gpt-6-astra 16.3s ~$0.000 ch6.17 saw "Reached (-54.6,75,-33.4). Scan shows a steep cavity west and northwest, walls north/east, and the return tunnel south. No structures or mobs are visually con..." why "The western cavity offers visibility beyond the tunnel, but its ledges and drops need closer inspection. Turn west without moving and keep crouch held. This ..." -> look dyaw=-90 dpitch=-35.1
+- ` 3574.6s` STEP #120 prims: look dyaw=-90 dpitch=-35.1
+- ` 3574.6s` DIRECTIVE d-2061c2bc3246 from commander:direct2: accepted (ok)
+- ` 3574.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3574.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":-90.0,"dpitch":-35.1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode"... (by arbiter)
+- ` 3576.0s` END direct.prims: succeeded core.ok (4 ticks)
+- ` 3576.0s` ACT #120 look dyaw=-90 dpitch=-35.1 -> OK | did not move; facing 180/55 -> 90/20; 0.1s IGT
+- ` 3596.0s` COMMANDER.DIRECT2 [next{actions of decision #120 done}] gpt-6-astra 19.9s in 109.8k out 365, 2 img -> ok: Bridge west toward the verified Y74 ledge; inspect before stepping onto natural terrain. | hotbar slot=6 ; bridge n=4
+- ` 3596.0s` DECIDE #121 gpt-6-astra 19.9s ~$0.000 ch6.18 saw "West opens across a steep drop toward a netherrack ledge. F3 identifies (-60,74,-34), matching floor height for feet Y75. Cobblestone 45; full health and foo..." why "The visible same-height ledge offers a short crossing without descending into the cavity. Build four blocks west while crouched, then inspect the endpoint be..." -> hotbar slot=6; bridge n=4
+- ` 3596.0s` STEP #121 prims: hotbar slot=6; bridge n=4
+- ` 3596.0s` DIRECTIVE d-7c930463461d from commander:direct2: accepted (ok)
+- ` 3596.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3596.0s` RUN direct.prims {"actions":[{"do":"hotbar","slot":6},{"do":"bridge","n":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_... (by arbiter)
+- ` 3611.7s` END direct.prims: failed direct.bridge_missed (266 ticks)
+- ` 3611.7s` ACT #121 hotbar slot=6; bridge n=4 -> FAILED (direct.bridge_missed) ["bridge n=4 -> direct.bridge_missed (bridge 4/4: the targeted block stayed -60,74,-34 after the place (3 placed; is a ...: hotbar slot=6"] | moved 4.9b (dy +0.0) to -59.5 75.0 -33.4; facing 90/20 -> -90/80; inventory cobblestone -3; 13.3s IGT
+- ` 3633.8s` COMMANDER.DIRECT2 [action_failed{hotbar slot=6; bridge n=4 -> FAILED (direct.bridge_missed)}] gpt-6-astra 22.0s in 117.5k out 355, 2 img -> ok: Inspect the western landing and choose a supported onward route. | look dyaw=180 dpitch=-60
+- ` 3633.8s` TREE choose structure_bearing bastion_first ok
+- ` 3633.8s` DECIDE #122 gpt-6-astra 22.0s ~$0.000 ch6.19 saw "Bridge placed three blocks and moved 4.9 blocks west without losing height or health. Feet are now (-59.5,75,-33.4), above natural netherrack (-60,74,-34). F..." why "The crossing appears to have reached the natural ledge, so repeating the bridge is unnecessary. Turn west to inspect onward terrain and refresh the suspect r..." -> look dyaw=180 dpitch=-60
+- ` 3633.8s` STEP #122 prims: look dyaw=180 dpitch=-60
+- ` 3633.8s` DIRECTIVE d-ae1cbefbf3aa from commander:direct2: accepted (ok)
+- ` 3633.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3633.9s` RUN direct.prims {"actions":[{"do":"look","dyaw":180.0,"dpitch":-60.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode"... (by arbiter)
+- ` 3639.8s` END direct.prims: succeeded core.ok (93 ticks)
+- ` 3639.9s` ACT #122 look dyaw=180 dpitch=-60 -> OK | did not move; facing -90/80 -> 90/20; 0.8s IGT
+- ` 3661.7s` COMMANDER.DIRECT2 [next{actions of decision #122 done}] gpt-6-astra 21.7s in 121.0k out 228, 2 img -> ok: Survey north and south along the western wall for a supported route. | scan views=4 pitch=25
+- ` 3661.7s` DECIDE #123 gpt-6-astra 21.7s ~$0.000 ch6.20 saw "The western landing is secure, but netherrack (-61,76,-34) blocks westward travel. Feet remain Y75, health and food full. Cobblestone is refreshed at 42; no ..." why "The bridge reached land rather than failing over the gap. Before digging into another wall, survey along this side of the cavity for a usable ledge. This fav..." -> scan views=4 pitch=25
+- ` 3661.7s` STEP #123 v2: scan views=4 pitch=25
+- ` 3661.7s` DIRECTIVE d-c5aeff81bc06 from commander:direct2: accepted (ok)
+- ` 3661.7s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 3661.8s` RUN direct.scan {"views":4,"pitch":25.0} (by arbiter)
+- ` 3662.4s` END direct.scan: failed core.exception (13 ticks)
+- ` 3662.4s` ACT #123 scan views=4 pitch=25 -> FAILED (core.exception) ["FocusLost('remote input: remote input heartbeat_timeout')"] | did not move; 0.7s IGT
+- ` 3680.8s` COMMANDER.DIRECT2 [action_failed{scan views=4 pitch=25 -> FAILED (core.exception)}] gpt-6-astra 18.4s in 125.4k out 155, 1 img -> ok: Inspect north directly and identify safe footing along the cavity. | look dyaw=90 dpitch=15
+- ` 3680.8s` DECIDE #124 gpt-6-astra 18.4s ~$0.000 ch6.21 saw "Scan failed with a remote-input heartbeat timeout; position and facing did not change. Still crouched on the western landing at (-59.5,75,-33.4). No hazards ..." why "The failed scan supplied no terrain evidence. Use a direct look north, which previously worked after scan failures. Stay stationary until the view confirms c..." -> look dyaw=90 dpitch=15
+- ` 3680.9s` STEP #124 prims: look dyaw=90 dpitch=15
+- ` 3680.9s` DIRECTIVE d-cf4168dfeab2 from commander:direct2: accepted (ok)
+- ` 3680.9s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 3680.9s` RUN direct.prims {"actions":[{"do":"look","dyaw":90.0,"dpitch":15.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3683.4s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 3683.4s` ACT #124 look dyaw=90 dpitch=15 -> OK | did not move; facing 90/20 -> 180/35; 0.2s IGT
+- ` 3697.8s` COMMANDER.DIRECT2 [next{actions of decision #124 done}] gpt-6-astra 14.4s in 128.6k out 228, 2 img -> ok: Identify the ahead-right opening's landing and assess a safe connection. | look_at target=px:874/268
+- ` 3697.8s` DECIDE #125 gpt-6-astra 14.4s ~$0.000 ch6.22 saw "Direct look recovered control. North is a deep cleft: F3 targets (-60,67,-46), below current feet Y75. An opening and ledge are visible ahead-right. Health a..." why "Do not walk north into the drop. Inspect the visible ledge ahead-right to establish its exact height and position before choosing a bridge or approach. This ..." -> look_at target=px:874/268
+- ` 3697.9s` STEP #125 prims: look_at target=px:874/268
+- ` 3697.9s` DIRECTIVE d-1815c3dd7cff from commander:direct2: accepted (ok)
+- ` 3697.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3697.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-140.9,"pitch":9.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode... (by arbiter)
+- ` 3699.6s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 3699.6s` ACT #125 look_at target=px:874/268 -> OK | did not move; facing 180/35 -> -141/9; 0.2s IGT
+- ` 3730.2s` COMMANDER.DIRECT2 [next{actions of decision #125 done}] gpt-6-astra 30.6s in 135.5k out 625, 2 img -> ok: Return to the tunnel mouth and extend north toward the observed opening at z=-40. | look dyaw=51 dpitch=26 ; move keys=forward ticks=75 ; look dyaw=-90 dpitch=-35
+- ` 3730.3s` DECIDE #126 gpt-6-astra 30.6s ~$0.000 ch6.23 saw "F3 locates the visible opening's ledge at (-55,74,-40), level with our route and directly north of the original tunnel. The cobblestone return crossing is vi..." why "The opening lies on the existing tunnel's northward line. Return across the verified bridge and approach it through the remaining wall, avoiding a longer exp..." -> look dyaw=51 dpitch=26; move keys=forward ticks=75; look dyaw=-90 dpitch=-35
+- ` 3730.3s` STEP #126 prims: look dyaw=51 dpitch=26; move keys=forward ticks=75; look dyaw=-90 dpitch=-35
+- ` 3730.3s` DIRECTIVE d-61989f88f429 from commander:direct2: accepted (ok)
+- ` 3730.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3730.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":51.0,"dpitch":26.0},{"do":"move","keys":["forward"],"ticks":75},{"do":"look","dyaw":-... (by arbiter)
+- ` 3738.2s` END direct.prims: succeeded core.ok (110 ticks)
+- ` 3738.2s` ACT #126 look dyaw=51 dpitch=26; move keys=forward ticks=75; look dyaw=-90 dpitch=-35 -> OK | moved 4.9b (dy +0.0) to -54.6 75.0 -33.4; facing -141/9 -> 180/0; 5.4s IGT
+- ` 3757.8s` COMMANDER.DIRECT2 [next{actions of decision #126 done}] gpt-6-astra 19.5s in 140.6k out 311, 2 img -> ok: Extend the level passage north toward the opening at z=-40. | hotbar slot=4 ; mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/600 expect=minecraft:netherr ; look dpitch=20
+- ` 3757.8s` DECIDE #127 gpt-6-astra 19.5s ~$0.000 ch6.24 saw "Returned safely to (-54.6,75,-33.4), facing north. F3 targets netherrack (-55,76,-35). The observed opening is farther north at (-55,74,-40). Health and food..." why "The return crossing succeeded. Clear the next head and foot blocks toward the now-observed opening, preserving floor Y74. Inspect support before advancing; t..." -> hotbar slot=4 | mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1 | look dpitch=20 dyaw=0
+- ` 3757.8s` STEP #127 prims: hotbar slot=4
+- ` 3757.8s` DIRECTIVE d-8ba351434028 from commander:direct2: accepted (ok)
+- ` 3757.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3757.8s` RUN direct.prims {"actions":[{"do":"hotbar","slot":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 3758.1s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 3758.1s` ACT #127 hotbar slot=4 -> OK | did not move; 0.1s IGT
+- ` 3758.1s` STEP #127 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3758.1s` DIRECTIVE d-2995ed127822 from commander:direct2: accepted (ok)
+- ` 3758.1s` PICK [commander] direct.block (ok, 0 ms)
+- ` 3758.1s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 3760.3s` END direct.block: succeeded core.ok (14 ticks)
+- ` 3760.3s` ACT #127 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.7s IGT
+- ` 3760.3s` STEP #127 v2: mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1
+- ` 3760.3s` DIRECTIVE d-ab69771bd293 from commander:direct2: accepted (ok)
+- ` 3760.3s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3760.3s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":38.57,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 3763.4s` END direct.block: succeeded core.ok (16 ticks)
+- ` 3763.4s` ACT #127 mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/39; 1.0s IGT
+- ` 3763.4s` STEP #127 prims: look dpitch=20 dyaw=0
+- ` 3763.4s` DIRECTIVE d-5ffb0e19dcfd from commander:direct2: accepted (ok)
+- ` 3763.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3763.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 3765.0s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 3765.0s` ACT #127 look dpitch=20 dyaw=0 -> OK | did not move; facing 180/39 -> 180/58; 0.2s IGT
+- ` 3783.3s` COMMANDER.DIRECT2 [next{actions of decision #127 done}] gpt-6-astra 18.2s in 144.4k out 195, 2 img -> ok: Advance one cell toward the opening at z=-40, preserving the level return route. | move keys=forward ticks=15 ; look dpitch=-58.5
+- ` 3783.3s` DECIDE #128 gpt-6-astra 18.2s ~$0.000 ch6.25 saw "Cleared (-55,76,-35) and (-55,75,-35). F3 confirms solid floor (-55,74,-35). The cleft remains open on the left; health and food are full, with only mining s..." why "The next cell has verified support and clearance. Advance crouched beside the exposed edge, then inspect north. Expect feet to remain Y75 while approaching t..." -> move keys=forward ticks=15; look dpitch=-58.5 dyaw=0
+- ` 3783.3s` STEP #128 prims: move keys=forward ticks=15; look dpitch=-58.5 dyaw=0
+- ` 3783.3s` DIRECTIVE d-872f1d124c4c from commander:direct2: accepted (ok)
+- ` 3783.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3783.3s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":15},{"do":"look","dyaw":0.0,"dpitch":-58.5}],"hazard_gate":true,"... (by arbiter)
+- ` 3786.5s` END direct.prims: succeeded core.ok (36 ticks)
+- ` 3786.5s` ACT #128 move keys=forward ticks=15; look dpitch=-58.5 dyaw=0 -> OK | moved 1.0b (dy +0.0) to -54.6 75.0 -34.4; facing 180/58 -> 180/0; 1.6s IGT
+- ` 3852.9s` COMMANDER.DIRECT2 [next{actions of decision #128 done}] gpt-6-astra 66.4s in 147.9k out 2.0k, 2 img -> ok: Extend north at Y75 toward the observed opening at (-55,74,-40); inspect support before advancing. | mine_at target=px:640/385 expect=minecraft:netherr ; mine_at target=px:640/600 expect=minecraft:netherr ; look dpitch=20
+- ` 3852.9s` SUMMARY chapter 6: Chapter 6 ends at STEP129, IGT460s, segment remaining1340s. Goal safely beat Minecraft; immediate subgoal reach a VISUALLY OBSERVED opening on the same-height ledge at F3(-55,74,-40), then explore open terrain for structures/warped forest. No pearls, rods, confirmed structures, or warped forest. Tree switched from fortress_first to bastion_first at STEP122 after STUCK prompt; this is search priority only, not evidence of a bastion. Detection marks repeatedly label plain walls as structures/biomes: ignore these unsupported labels.
+
+CURRENT before pending actions: feet(-54.6,7
+- ` 3852.9s` DECIDE #129 gpt-6-astra 66.4s ~$0.000 ch6.26 saw "Advanced safely to (-54.6,75,-34.4). F3 targets netherrack (-55,76,-36). The cleft is exposed left; health and food remain full. Only item drops are heard." why "The recent survey located a concrete opening, and movement toward it is succeeding. Continue this bounded approach despite the structure stall: clear head an..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1 | look dpitch=20 dyaw=0
+- ` 3852.9s` STEP #129 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 3852.9s` DIRECTIVE d-9c17f6a20aff from commander:direct2: accepted (ok)
+- ` 3853.0s` PICK [commander] direct.block (ok, 1 ms)
+- ` 3853.0s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 3854.9s` END direct.block: succeeded core.ok (13 ticks)
+- ` 3854.9s` ACT #129 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; target netherrack -> none; 0.6s IGT
+- ` 3854.9s` STEP #129 v2: mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1
+- ` 3854.9s` DIRECTIVE d-8663707b6e77 from commander:direct2: accepted (ok)
+- ` 3854.9s` PICK [commander] direct.block (ok, 0 ms)
+- ` 3854.9s` RUN direct.block {"mode":"mine","yaw":-180.0,"pitch":38.57,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_lim... (by arbiter)
+- ` 3858.1s` END direct.block: succeeded core.ok (19 ticks)
+- ` 3858.1s` ACT #129 mine_at target=px:640/600 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 180/0 -> 180/39; target none -> netherrack; 1.0s IGT
+- ` 3858.1s` STEP #129 prims: look dpitch=20 dyaw=0
+- ` 3858.1s` DIRECTIVE d-e9b41769aba3 from commander:direct2: accepted (ok)
+- ` 3858.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3858.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 3859.7s` END direct.prims: succeeded core.ok (10 ticks)
+- ` 3859.7s` ACT #129 look dpitch=20 dyaw=0 -> OK | did not move; facing 180/39 -> 180/59; 0.4s IGT
+- ` 3859.7s` SESSION chapter 6 closed: 26 steps / 149823 tokens
+- ` 3859.7s` SESSION chapter 7 opened (SEED)
+- ` 3873.2s` COMMANDER.DIRECT2 [next{actions of decision #129 done}] gpt-6-astra 13.5s in 39.2k out 229, 8 img -> ok: Reach the observed opening near z=-40 along the supported north ledge, then survey beyond it. | move keys=forward ticks=15 ; look dpitch=-58.7
+- ` 3873.2s` DECIDE #130 gpt-6-astra 13.5s ~$0.000 ch7.1 saw "Head and foot blocks at (-55,76,-36) and (-55,75,-36) were removed. F3 confirms retained netherrack floor (-55,74,-36). Health and hunger are full; only mini..." why "Support and clearance are verified for the next cell. Advance crouched beside the left-hand drop, then inspect ahead. Continue the bounded approach to the ob..." -> move keys=forward ticks=15; look dpitch=-58.7 dyaw=0
+- ` 3873.2s` STEP #130 prims: move keys=forward ticks=15; look dpitch=-58.7 dyaw=0
+- ` 3873.2s` DIRECTIVE d-6a061aeb620e from commander:direct2: accepted (ok)
+- ` 3873.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3873.2s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":15},{"do":"look","dyaw":0.0,"dpitch":-58.7}],"hazard_gate":true,"... (by arbiter)
+- ` 3876.2s` END direct.prims: succeeded core.ok (35 ticks)
+- ` 3876.2s` ACT #130 move keys=forward ticks=15; look dpitch=-58.7 dyaw=0 -> OK | moved 1.0b (dy +0.0) to -54.6 75.0 -35.4; facing 180/59 -> 180/-0; target netherrack -> none; 1.6s IGT
+- ` 3889.5s` COMMANDER.DIRECT2 [next{actions of decision #130 done}] gpt-6-astra 13.2s in 46.5k out 202, 2 img -> ok: Verify the north ledge's footing, then follow it into the opening while crouched. | look dpitch=40
+- ` 3889.5s` DECIDE #131 gpt-6-astra 13.2s ~$0.000 ch7.2 saw "Advanced to (-54.6,75,-35.4) without losing height. The northward opening is now visible through a low overhang; a narrow ledge borders the drop on the left...." why "There is no confirmed obstruction to mine. Look down to identify the next floor and check whether the ledge stays level before advancing. The opening is clos..." -> look dpitch=40 dyaw=0
+- ` 3889.5s` STEP #131 prims: look dpitch=40 dyaw=0
+- ` 3889.5s` DIRECTIVE d-95b7f6bfef1d from commander:direct2: accepted (ok)
+- ` 3889.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3889.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 3891.0s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 3891.0s` ACT #131 look dpitch=40 dyaw=0 -> OK | did not move; facing 180/-0 -> 180/40; target none -> netherrack; 0.2s IGT
+- ` 3904.4s` COMMANDER.DIRECT2 [next{actions of decision #131 done}] gpt-6-astra 13.4s in 51.1k out 233, 2 img -> ok: Follow the ledge north into the observed opening, then inspect the terrain beyond. | move keys=forward ticks=30
+- ` 3904.4s` DECIDE #132 gpt-6-astra 13.4s ~$0.000 ch7.3 saw "F3 confirms netherrack floor (-55,74,-37), level with our support. The narrow ledge continues ahead beside the right wall, with an exposed drop left. Health ..." why "The visible ledge provides a clear northward stretch without further mining. Follow it crouched for about two blocks, keeping the downward view to check the ..." -> move keys=forward ticks=30
+- ` 3904.4s` STEP #132 prims: move keys=forward ticks=30
+- ` 3904.4s` DIRECTIVE d-60c895182fbf from commander:direct2: accepted (ok)
+- ` 3904.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3904.4s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":30}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 3906.8s` END direct.prims: succeeded core.ok (49 ticks)
+- ` 3906.8s` ACT #132 move keys=forward ticks=30 -> OK | moved 1.9b (dy +0.0) to -54.6 75.0 -37.3; 2.3s IGT
+- ` 3920.0s` COMMANDER.DIRECT2 [next{actions of decision #132 done}] gpt-6-astra 13.2s in 54.4k out 195, 2 img -> ok: Reach the opening near z=-40 and survey onward routes. | move keys=forward ticks=30 ; look dpitch=-20
+- ` 3920.0s` DECIDE #133 gpt-6-astra 13.2s ~$0.000 ch7.4 saw "Moved 1.9 blocks north safely to (-54.6,75,-37.3). F3 confirms floor (-55,74,-39). The ledge widens ahead toward the opening, with grey terrain beyond. No so..." why "Recent actions have advanced along supported terrain without damage; the ledger stall does not mean movement failed. Continue across the visible floor, then ..." -> move keys=forward ticks=30; look dpitch=-20 dyaw=0
+- ` 3920.0s` STEP #133 prims: move keys=forward ticks=30; look dpitch=-20 dyaw=0
+- ` 3920.1s` DIRECTIVE d-b57a4ff4450c from commander:direct2: accepted (ok)
+- ` 3920.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3920.1s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":30},{"do":"look","dyaw":0.0,"dpitch":-20.0}],"hazard_gate":true,"... (by arbiter)
+- ` 3922.0s` ADVISE [warn] stuck:L4 supervisor.stall: level 3: no ledger progress for 361s in nether_search
+- ` 3922.0s` TREE deadline core.route_change passed (advice only: the route is not switched)
+- ` 3922.0s` ADVISE [warn] supervisor.clock: core.route_change: stall level 3: no ledger progress for 361 s in nether_search
+- ` 3923.4s` END direct.prims: succeeded core.ok (48 ticks)
+- ` 3923.4s` ACT #133 move keys=forward ticks=30; look dpitch=-20 dyaw=0 -> OK | moved 1.9b (dy +0.0) to -54.6 75.0 -39.3; facing 180/40 -> 180/20; 2.2s IGT
+- ` 3939.9s` COMMANDER.DIRECT2 [next{actions of decision #133 done}] gpt-6-astra 16.5s in 57.7k out 160, 2 img -> ok: Survey the opening and choose an open, supported route for Nether exploration. | scan views=4 pitch=25
+- ` 3940.0s` DECIDE #134 gpt-6-astra 16.5s ~$0.000 ch7.5 saw "Reached (-54.6,75,-39.3) safely. The opening leads toward broader grey-brown terrain ahead-right; a netherrack block at (-55,75,-43) obstructs straight north..." why "The bounded approach succeeded. Act on the stall warning by switching from excavation to surveying this newly accessible terrain. A stationary scan should re..." -> scan views=4 pitch=25
+- ` 3940.0s` STEP #134 v2: scan views=4 pitch=25
+- ` 3940.0s` DIRECTIVE d-84d903546ecc from commander:direct2: accepted (ok)
+- ` 3940.0s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 3940.0s` RUN direct.scan {"views":4,"pitch":25.0} (by arbiter)
+- ` 3941.7s` END direct.scan: succeeded core.ok (36 ticks)
+- ` 3941.7s` ACT #134 scan views=4 pitch=25 -> OK | did not move; 1.7s IGT
+- ` 3970.3s` COMMANDER.DIRECT2 [next{actions of decision #134 done}] gpt-6-astra 28.5s in 62.5k out 207, 2 img -> ok: Check the northeast floor, then leave the narrow ledge for the broader cavern. | look dyaw=45 dpitch=15
+- ` 3970.4s` DECIDE #135 gpt-6-astra 28.5s ~$0.000 ch7.6 saw "Scan succeeded. South returns along the ledge, west faces the cleft, and east is partly blocked by the wall. Broader grey-brown ground opens northeast. No vi..." why "Northeast offers visible terrain beyond the confined approach. Face that opening and inspect its footing before moving around the wall. The scan does not cor..." -> look dyaw=45 dpitch=15
+- ` 3970.4s` STEP #135 prims: look dyaw=45 dpitch=15
+- ` 3970.4s` DIRECTIVE d-de5c1648e617 from commander:direct2: accepted (ok)
+- ` 3970.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 3970.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":45.0,"dpitch":15.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 3971.8s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 3971.8s` ACT #135 look dyaw=45 dpitch=15 -> OK | did not move; facing 180/20 -> -135/35; 0.1s IGT
+- ` 3986.1s` COMMANDER.DIRECT2 [next{actions of decision #135 done}] gpt-6-astra 14.3s in 69.6k out 194, 2 img -> ok: Pass through the northeast opening, then travel across inspected open terrain. | move keys=forward ticks=30
+- ` 3986.2s` DECIDE #136 gpt-6-astra 14.3s ~$0.000 ch7.7 saw "Northeast view confirms solid netherrack floor at (-54,74,-41), level with our route. The opening has clear footing between the left block and right wall, wi..." why "The entrance is supported and unobstructed. Advance through it crouched until clear of the exposed ledge, retaining the downward view. Expect to move northea..." -> move keys=forward ticks=30
+- ` 3986.2s` STEP #136 prims: move keys=forward ticks=30
+- ` 3986.2s` DIRECTIVE d-4ba5b43bceec from commander:direct2: accepted (ok)
+- ` 3986.2s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 3986.2s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":30}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 3988.4s` END direct.prims: succeeded core.ok (44 ticks)
+- ` 3988.4s` ACT #136 move keys=forward ticks=30 -> OK | moved 1.9b (dy +0.0) to -53.3 75.0 -40.6; 2.2s IGT
+- ` 4003.5s` COMMANDER.DIRECT2 [next{actions of decision #136 done}] gpt-6-astra 15.0s in 74.2k out 255, 2 img -> ok: Travel northeast across the visible cavern floor; inspect after each short burst. | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 4003.5s` DECIDE #137 gpt-6-astra 15.0s ~$0.000 ch7.8 saw "Reached (-53.3,75,-40.6) without a height change. F3 now confirms soul_sand_valley. Broad brown ground extends ahead past the netherrack entrance; no mobs or..." why "The approach has reached a new biome and open ground, despite unchanged ledger progress. Switch from ledge crawling to a short walking burst across the visib..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 4003.5s` STEP #137 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 4003.5s` DIRECTIVE d-4e21197639c5 from commander:direct2: accepted (ok)
+- ` 4003.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4003.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4005.4s` END direct.prims: succeeded core.ok (37 ticks)
+- ` 4005.4s` ACT #137 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 3.8b (dy +0.0) to -50.5 75.0 -43.3; 1.6s IGT
+- ` 4022.1s` COMMANDER.DIRECT2 [next{actions of decision #137 done}] gpt-6-astra 16.7s in 77.5k out 267, 2 img -> ok: Continue northeast over the visible terraces, checking each descent before committing. | sneak on=false ; move keys=forward ticks=16 ; sneak on=true
+- ` 4022.1s` DECIDE #138 gpt-6-astra 16.7s ~$0.000 ch7.9 saw "Moved 3.8 blocks onto open terrain at (-50.5,75,-43.3). F3 confirms soul soil (-49,73,-46), a one-block-lower landing ahead. The broad slope is visible, with..." why "The next stretch has a verified shallow descent rather than an unseen cliff. Walk briefly onto that terrace and stop before the farther uneven ground. Expect..." -> sneak on=False; move keys=forward ticks=16; sneak on=True
+- ` 4022.1s` STEP #138 prims: sneak on=False; move keys=forward ticks=16; sneak on=True
+- ` 4022.1s` DIRECTIVE d-d91f81aae4f1 from commander:direct2: accepted (ok)
+- ` 4022.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4022.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":16},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4024.3s` END direct.prims: succeeded core.ok (42 ticks)
+- ` 4024.3s` ACT #138 sneak on=False; move keys=forward ticks=16; sneak on=True -> OK | moved 3.2b (dy +0.0) to -47.7 74.0 -46.2; 1.9s IGT
+- ` 4039.1s` COMMANDER.DIRECT2 [next{actions of decision #138 done}] gpt-6-astra 14.8s in 80.9k out 248, 2 img -> ok: Continue northeast across the clear floor, then assess the approaching terrace edges. | sneak on=false ; move keys=forward ticks=16 ; sneak on=true
+- ` 4039.1s` DECIDE #139 gpt-6-astra 14.8s ~$0.000 ch7.10 saw "F3 shows feet (-47.7,74,-46.2), confirming the shallow descent succeeded. Soul soil at (-47,73,-48) supports the next stretch. The broad floor continues towa..." why "The near ground is clear and level, so another short walking burst can advance the search safely. Stop before the more broken terraces and inspect again. Exp..." -> sneak on=False; move keys=forward ticks=16; sneak on=True
+- ` 4039.1s` STEP #139 prims: sneak on=False; move keys=forward ticks=16; sneak on=True
+- ` 4039.1s` DIRECTIVE d-34793d4fb6ff from commander:direct2: accepted (ok)
+- ` 4039.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4039.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":16},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4040.9s` END direct.prims: succeeded core.ok (36 ticks)
+- ` 4040.9s` ACT #139 sneak on=False; move keys=forward ticks=16; sneak on=True -> OK | moved 2.8b (dy -0.1) to -45.5 73.9 -48.3; target soul_soil -> soul_sand; 1.4s IGT
+- ` 4056.4s` COMMANDER.DIRECT2 [next{actions of decision #139 done}] gpt-6-astra 15.4s in 84.3k out 260, 2 img -> ok: Follow the shallow northeast terraces toward new terrain, keeping clear of the outer cliff. | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 4056.4s` DECIDE #140 gpt-6-astra 15.4s ~$0.000 ch7.11 saw "Now at (-45.5,73.9,-48.3) on soul sand. F3 identifies the next terrace at (-44,72,-51), one block lower. Visible steps continue northeast; the far right fall..." why "The next landing is solid and the descent is shallow. Continue a short distance northeast, away from the right-hand edge, then reassess. Soul sand slows trav..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 4056.4s` STEP #140 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 4056.4s` DIRECTIVE d-fbbbd55b0aeb from commander:direct2: accepted (ok)
+- ` 4056.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4056.4s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4058.0s` END direct.prims: succeeded core.ok (33 ticks)
+- ` 4058.0s` ACT #140 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 2.5b (dy +0.0) to -43.4 72.9 -50.4; target soul_sand -> soul_soil; 1.4s IGT
+- ` 4072.9s` COMMANDER.DIRECT2 [next{actions of decision #140 done}] gpt-6-astra 14.8s in 87.7k out 223, 2 img -> ok: Find a supported northward route around the cleft, then resume travel. | look dyaw=-45 dpitch=5
+- ` 4072.9s` DECIDE #141 gpt-6-astra 14.8s ~$0.000 ch7.12 saw "Reached (-43.4,72.9,-50.4). The northeast slope now borders a deep cleft, and F3 targets lower soul soil at (-39,69,-55). Higher terraces remain visible to t..." why "Travel has succeeded, but the next northeast stretch is no longer a verified shallow step. Stay crouched and inspect north along the higher shelf instead of ..." -> look dyaw=-45 dpitch=5
+- ` 4072.9s` STEP #141 prims: look dyaw=-45 dpitch=5
+- ` 4072.9s` DIRECTIVE d-57ec6e4bc9aa from commander:direct2: accepted (ok)
+- ` 4073.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4073.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":-45.0,"dpitch":5.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 4074.4s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 4074.4s` ACT #141 look dyaw=-45 dpitch=5 -> OK | did not move; facing -135/35 -> 180/40; target soul_soil -> soul_sand; 0.2s IGT
+- ` 4091.0s` COMMANDER.DIRECT2 [next{actions of decision #141 done}] gpt-6-astra 16.3s in 91.0k out 207, 2 img -> ok: Follow the upper shelf north around the cleft, preserving a safe return route. | move keys=forward ticks=40
+- ` 4091.0s` DECIDE #142 gpt-6-astra 16.3s ~$0.000 ch7.13 saw "North has a continuous soul-sand shelf; F3 confirms (-44,72,-52) at our support level. The deep cleft lies immediately right, while the wall and higher groun..." why "The north shelf avoids the uncertain northeast descent. Follow its visible length crouched because of the adjacent cleft. Expect northward progress at roughl..." -> move keys=forward ticks=40
+- ` 4091.0s` STEP #142 prims: move keys=forward ticks=40
+- ` 4091.0s` DIRECTIVE d-9bc2c95305f6 from commander:direct2: accepted (ok)
+- ` 4091.0s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 4091.2s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 4094.0s` END direct.prims: succeeded core.ok (56 ticks)
+- ` 4094.0s` ACT #142 move keys=forward ticks=40 -> OK | moved 1.5b (dy +0.0) to -43.4 72.9 -52.0; 2.6s IGT
+- ` 4106.5s` COMMANDER.DIRECT2 [next{actions of decision #142 done}] gpt-6-astra 12.5s in 94.3k out 201, 2 img -> ok: Reach the wall's corner along the upper shelf and inspect the route around it. | move keys=forward ticks=60
+- ` 4106.5s` DECIDE #143 gpt-6-astra 12.5s ~$0.000 ch7.14 saw "Advanced 1.5 blocks north to (-43.4,72.9,-52.0), maintaining height. F3 confirms continued shelf support at (-44,72,-54). The wall is ahead-left and the stee..." why "The shelf remains continuous and movement is succeeding; soul sand explains the slow pace. Continue crouched across the visible stretch toward the wall's cor..." -> move keys=forward ticks=60
+- ` 4106.5s` STEP #143 prims: move keys=forward ticks=60
+- ` 4106.5s` DIRECTIVE d-92ab5e93f3a2 from commander:direct2: accepted (ok)
+- ` 4106.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4106.5s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 4111.1s` END direct.prims: succeeded core.ok (93 ticks)
+- ` 4111.2s` ACT #143 move keys=forward ticks=60 -> OK | moved 2.2b (dy +0.0) to -43.4 72.9 -54.2; 4.3s IGT
+- ` 4128.6s` COMMANDER.DIRECT2 [next{actions of decision #143 done}] gpt-6-astra 17.4s in 97.6k out 266, 2 img -> ok: Approach the wall's corner and find a safe continuation around it. | move keys=forward ticks=60 ; look dpitch=-15
+- ` 4128.7s` DECIDE #144 gpt-6-astra 17.4s ~$0.000 ch7.15 saw "Advanced 2.2 blocks north to (-43.4,72.9,-54.2) without losing height. F3 confirms soul-sand support at (-44,72,-56). The shelf continues toward the wall, wi..." why "The visible northward shelf remains supported, and recent movement is steady. Continue crouched to approach the corner, then raise the view slightly to asses..." -> move keys=forward ticks=60; look dpitch=-15 dyaw=0
+- ` 4128.7s` STEP #144 prims: move keys=forward ticks=60; look dpitch=-15 dyaw=0
+- ` 4128.7s` DIRECTIVE d-41fde4578f0a from commander:direct2: accepted (ok)
+- ` 4128.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4128.7s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":60},{"do":"look","dyaw":0.0,"dpitch":-15.0}],"hazard_gate":true,"... (by arbiter)
+- ` 4134.3s` END direct.prims: succeeded core.ok (89 ticks)
+- ` 4134.3s` ACT #144 move keys=forward ticks=60; look dpitch=-15 dyaw=0 -> OK | moved 2.3b (dy +0.0) to -43.4 72.9 -56.6; facing 180/40 -> 180/25; 4.2s IGT
+- ` 4150.3s` COMMANDER.DIRECT2 [next{actions of decision #144 done}] gpt-6-astra 16.0s in 101.0k out 283, 2 img -> ok: Cross the widened shelf, then follow supported ground around the wall. | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 4150.3s` DECIDE #145 gpt-6-astra 16.0s ~$0.000 ch7.16 saw "Reached (-43.4,72.9,-56.6), maintaining height. F3 confirms level soul sand at (-44,72,-60). The shelf has widened near the wall, with a possible continuatio..." why "Recent steps have made steady travel progress, though no structure is found. The widened, visible floor permits a short normal walk toward the wall instead o..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 4150.3s` STEP #145 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 4150.3s` DIRECTIVE d-4d32e9164031 from commander:direct2: accepted (ok)
+- ` 4150.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4150.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4152.1s` END direct.prims: succeeded core.ok (36 ticks)
+- ` 4152.1s` ACT #145 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 2.3b (dy +0.0) to -43.4 72.9 -59.0; 1.6s IGT
+- ` 4170.6s` COMMANDER.DIRECT2 [next{actions of decision #145 done}] gpt-6-astra 18.5s in 108.3k out 240, 2 img -> ok: Check the northeast shelf and route around the recessed gap. | look dyaw=45 dpitch=15
+- ` 4170.6s` DECIDE #146 gpt-6-astra 18.5s ~$0.000 ch7.17 saw "Moved safely to (-43.4,72.9,-59.0). A recessed gap interrupts the route straight north; F3 targets the far side at (-44,72,-65). A shelf continues to the rig..." why "Do not mistake the distant targeted block for continuous footing. Stay crouched and inspect the right-hand shelf before rounding the gap. The footsteps could..." -> look dyaw=45 dpitch=15
+- ` 4170.6s` STEP #146 prims: look dyaw=45 dpitch=15
+- ` 4170.6s` DIRECTIVE d-3e10ae6ecb1d from commander:direct2: accepted (ok)
+- ` 4170.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4170.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":45.0,"dpitch":15.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 4172.3s` END direct.prims: succeeded core.ok (9 ticks)
+- ` 4172.3s` ACT #146 look dyaw=45 dpitch=15 -> OK | did not move; facing 180/25 -> -135/40; target netherrack -> soul_soil; 0.2s IGT
+- ` 4187.6s` COMMANDER.DIRECT2 [next{actions of decision #146 done}] gpt-6-astra 15.3s in 112.8k out 191, 2 img -> ok: Round the recessed gap via the northeast shelf, then inspect north beyond the wall. | move keys=forward ticks=40
+- ` 4187.6s` DECIDE #147 gpt-6-astra 15.3s ~$0.000 ch7.18 saw "Northeast reveals a continuous shelf around the gap. F3 confirms soul soil (-42,72,-61), at the same block level as our support. The recess lies left and the..." why "The checked shelf offers a route around the recess without jumping or bridging. Move northeast crouched until established on the broader soul-soil section. E..." -> move keys=forward ticks=40
+- ` 4187.6s` STEP #147 prims: move keys=forward ticks=40
+- ` 4187.6s` DIRECTIVE d-6578e8ed7962 from commander:direct2: accepted (ok)
+- ` 4187.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4187.6s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 4190.4s` END direct.prims: succeeded core.ok (55 ticks)
+- ` 4190.4s` ACT #147 move keys=forward ticks=40 -> OK | moved 1.6b (dy +0.1) to -42.3 73.0 -60.3; 2.5s IGT
+- ` 4204.3s` COMMANDER.DIRECT2 [next{actions of decision #147 done}] gpt-6-astra 13.9s in 116.1k out 218, 2 img -> ok: Finish bypassing the recess and inspect north for continued exploration. | move keys=forward ticks=30 ; look dyaw=-45 dpitch=-10
+- ` 4204.4s` DECIDE #148 gpt-6-astra 13.9s ~$0.000 ch7.19 saw "Moved onto soul soil at (-42.3,73.0,-60.3). F3 confirms level support (-41,72,-62). The recess remains left, while the shelf ahead is broad and clear. No sou..." why "The bypass is working without height loss. Continue northeast across the visible shelf to clear the recess, then face north to inspect around the wall. Keep ..." -> move keys=forward ticks=30; look dyaw=-45 dpitch=-10
+- ` 4204.4s` STEP #148 prims: move keys=forward ticks=30; look dyaw=-45 dpitch=-10
+- ` 4204.4s` DIRECTIVE d-3416144a7768 from commander:direct2: accepted (ok)
+- ` 4204.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4204.4s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":30},{"do":"look","dyaw":-45.0,"dpitch":-10.0}],"hazard_gate":true... (by arbiter)
+- ` 4207.8s` END direct.prims: succeeded core.ok (47 ticks)
+- ` 4207.8s` ACT #148 move keys=forward ticks=30; look dyaw=-45 dpitch=-10 -> OK | moved 1.9b (dy +0.0) to -40.8 73.0 -61.7; facing -135/40 -> 180/30; 2.2s IGT
+- ` 4228.9s` COMMANDER.DIRECT2 [next{actions of decision #148 done}] gpt-6-astra 21.1s in 119.5k out 352, 2 img -> ok: Advance to the next corner on verified floor, then inspect the continuation. | sneak on=false ; move keys=forward ticks=12 ; sneak on=true
+- ` 4229.0s` DECIDE #149 gpt-6-astra 21.1s ~$0.000 ch7.20 saw "The bypass succeeded: feet (-40.8,73,-61.7), with level soul soil confirmed at (-41,72,-64). The recess is behind-left, and clear floor continues north towar..." why "Recent actions have reached new ground safely, so the ledger warning does not indicate a movement loop. Walk the short clear northward stretch, stopping befo..." -> sneak on=False; move keys=forward ticks=12; sneak on=True
+- ` 4229.0s` STEP #149 prims: sneak on=False; move keys=forward ticks=12; sneak on=True
+- ` 4229.0s` DIRECTIVE d-96cf18750153 from commander:direct2: accepted (ok)
+- ` 4229.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4229.0s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":12},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4230.4s` END direct.prims: succeeded core.ok (29 ticks)
+- ` 4230.4s` ACT #149 sneak on=False; move keys=forward ticks=12; sneak on=True -> OK | moved 2.1b (dy +0.0) to -40.8 73.0 -63.8; 1.1s IGT
+- ` 4243.6s` COMMANDER.DIRECT2 [next{actions of decision #149 done}] gpt-6-astra 13.1s in 122.9k out 200, 2 img -> ok: Inspect the shelf around the wall's eastern side and continue toward open terrain. | look dyaw=45 dpitch=5
+- ` 4243.6s` DECIDE #150 gpt-6-astra 13.1s ~$0.000 ch7.21 saw "Advanced to (-40.8,73,-63.8). Straight north now meets raised soul soil at (-41,73,-67) against the wall. Level ground appears to continue right. Footsteps a..." why "Avoid climbing into the wall when an open shelf may go around it. Inspect northeast before choosing the next movement. Recent travel is progressing, so conti..." -> look dyaw=45 dpitch=5
+- ` 4243.6s` STEP #150 prims: look dyaw=45 dpitch=5
+- ` 4243.6s` DIRECTIVE d-aceb4dab96ca from commander:direct2: accepted (ok)
+- ` 4243.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4243.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":45.0,"dpitch":5.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 4245.4s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 4245.4s` ACT #150 look dyaw=45 dpitch=5 -> OK | did not move; facing 180/30 -> -135/35; 0.3s IGT
+- ` 4258.3s` COMMANDER.DIRECT2 [next{actions of decision #150 done}] gpt-6-astra 12.8s in 126.2k out 199, 2 img -> ok: Round the wall northeast, then survey the newly exposed terrain. | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 4258.3s` DECIDE #151 gpt-6-astra 12.8s ~$0.000 ch7.22 saw "Northeast has a broad, clear soul-soil shelf beside the wall. F3 confirms level support at (-40,72,-66). Feet remain Y73; no sounds, mobs, or confirmed struc..." why "The inspected shelf permits normal travel around the wall. Walk a short northeast stretch and stop before the distant edge. Expect about four blocks of progr..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 4258.3s` STEP #151 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 4258.3s` DIRECTIVE d-6b43d3ae2f2b from commander:direct2: accepted (ok)
+- ` 4258.3s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 4258.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4259.9s` END direct.prims: succeeded core.ok (31 ticks)
+- ` 4259.9s` ACT #151 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 3.8b (dy +0.0) to -38.1 73.0 -66.8; 1.4s IGT
+- ` 4272.6s` COMMANDER.DIRECT2 [next{actions of decision #151 done}] gpt-6-astra 12.7s in 129.5k out 213, 2 img -> ok: Continue northeast around the wall and survey once the view opens. | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 4272.6s` DECIDE #152 gpt-6-astra 12.7s ~$0.000 ch7.23 saw "Advanced 3.8 blocks to (-38.1,73,-66.8), retaining height. F3 confirms level soul soil (-37,72,-69). Clear ground continues northeast beside the wall; no sou..." why "The broad shelf remains traversable, and the last walking burst matched expectations. Continue briefly toward the wall's end, then reassess before the farthe..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 4272.6s` STEP #152 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 4272.6s` DIRECTIVE d-c3b3b7cfe281 from commander:direct2: accepted (ok)
+- ` 4272.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4272.7s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4274.5s` END direct.prims: succeeded core.ok (37 ticks)
+- ` 4274.5s` ACT #152 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 3.2b (dy +0.0) to -35.1 73.0 -68.7; 1.6s IGT
+- ` 4289.6s` COMMANDER.DIRECT2 [next{actions of decision #152 done}] gpt-6-astra 15.1s in 132.9k out 185, 2 img -> ok: Survey the newly opened cavern and choose the next sustained travel direction. | scan views=4 pitch=20
+- ` 4289.6s` DECIDE #153 gpt-6-astra 15.1s ~$0.000 ch7.24 saw "Reached (-35.1,73,-68.7) safely. F3 confirms level soul soil (-34,72,-71). The wall is falling behind-left and the cavern view is opening; no sounds or visib..." why "Travel has advanced substantially beyond the tunnel, despite no ledger milestone. Now reassess the wider terrain rather than keep tracing the wall automatica..." -> scan views=4 pitch=20
+- ` 4289.6s` STEP #153 v2: scan views=4 pitch=20
+- ` 4289.6s` DIRECTIVE d-059e462e4132 from commander:direct2: accepted (ok)
+- ` 4289.6s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 4289.6s` RUN direct.scan {"views":4,"pitch":20.0} (by arbiter)
+- ` 4290.7s` END direct.scan: succeeded core.ok (22 ticks)
+- ` 4290.7s` ACT #153 scan views=4 pitch=20 -> OK | did not move; facing -135/35 -> 45/20; 0.9s IGT
+- ` 4307.9s` COMMANDER.DIRECT2 [next{actions of decision #153 done}] gpt-6-astra 17.1s in 137.7k out 284, 2 img -> ok: Check nearby structure signals, then continue northeast across inspected terrain. | look_at target=bearing:-135 ; look dpitch=15 ; pie_scan 
+- ` 4307.9s` DECIDE #154 gpt-6-astra 17.1s ~$0.000 ch7.25 saw "Scan shows open soul-soil terraces northeast and southeast, the return shelf southwest, and the wall northwest. No structures or mobs are visually confirmed...." why "Restore the intended northeast heading to avoid retracing our route. We have moved well beyond the original empty pie scan, so check for newly loaded chests ..." -> look_at target=bearing:-135; look dpitch=15 dyaw=0 | pie_scan
+- ` 4307.9s` STEP #154 prims: look_at target=bearing:-135; look dpitch=15 dyaw=0
+- ` 4307.9s` DIRECTIVE d-742436cde2c8 from commander:direct2: accepted (ok)
+- ` 4307.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4307.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-135.0},{"do":"look","dyaw":0.0,"dpitch":15.0}],"hazard_gate":true,"drop_limit":3,... (by arbiter)
+- ` 4309.8s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 4309.8s` ACT #154 look_at target=bearing:-135; look dpitch=15 dyaw=0 -> OK | did not move; facing -135/35 -> -135/50; 0.3s IGT
+- ` 4309.8s` STEP #154 v2: pie_scan
+- ` 4309.8s` DIRECTIVE d-feeedf07ee29 from commander:direct2: accepted (ok)
+- ` 4309.8s` PICK [commander] direct.pie_scan (ok, 1 ms)
+- ` 4309.8s` RUN direct.pie_scan  (by arbiter)
+- ` 4315.5s` END direct.pie_scan: succeeded core.ok (113 ticks)
+- ` 4315.5s` ACT #154 pie_scan -> OK | did not move; 5.8s IGT
+- ` 4335.3s` COMMANDER.DIRECT2 [next{actions of decision #154 done}] gpt-6-astra 19.8s in 141.2k out 299, 2 img -> ok: Continue northeast into new terrain; repeat structure detection after substantial travel. | look dpitch=-15 ; sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 4335.3s` DECIDE #155 gpt-6-astra 19.8s ~$0.000 ch7.26 saw "Pie scan found no ticking chest or spawner within roughly 110 blocks of (-34.8,73,-68.7). F3 confirms nearby soul-soil support. Health and food remain full. ..." why "The empty scan supports moving onward rather than searching this spot or following the unsupported structure marks. Restore pitch35 and walk the next visible..." -> look dpitch=-15 dyaw=0; sneak on=False; move keys=forward ticks=20 | sneak on=True
+- ` 4335.3s` STEP #155 prims: look dpitch=-15 dyaw=0; sneak on=False; move keys=forward ticks=20
+- ` 4335.3s` DIRECTIVE d-d19831a354fc from commander:direct2: accepted (ok)
+- ` 4335.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4335.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-15.0},{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks"... (by arbiter)
+- ` 4338.3s` END direct.prims: succeeded core.ok (39 ticks)
+- ` 4338.3s` ACT #155 look dpitch=-15 dyaw=0; sneak on=False; move keys=forward ticks=20 -> OK | moved 3.9b (dy +0.0) to -31.9 73.0 -71.3; facing -135/50 -> -135/35; 1.8s IGT
+- ` 4338.3s` STEP #155 prims: sneak on=True
+- ` 4338.3s` DIRECTIVE d-116553b5c786 from commander:direct2: accepted (ok)
+- ` 4338.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4338.3s` RUN direct.prims {"actions":[{"do":"sneak","on":true}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 4338.5s` END direct.prims: succeeded core.ok (3 ticks)
+- ` 4338.5s` ACT #155 sneak on=True -> OK | did not move; 0.4s IGT
+- ` 4352.1s` COMMANDER.DIRECT2 [next{actions of decision #155 done}] gpt-6-astra 13.5s in 144.6k out 237, 2 img -> ok: Approach the next terrace edge, verify its landing, and continue northeast safely. | sneak on=false ; move keys=forward ticks=16 ; sneak on=true
+- ` 4352.1s` DECIDE #156 gpt-6-astra 13.5s ~$0.000 ch7.27 saw "Reached (-31.7,73,-71.5) without losing height. F3 confirms level soul soil (-31,72,-74). The wall is behind us; fossils and lower terraces are visible ahead..." why "The next short stretch is clear, but the terrain beyond begins descending. Walk only across the inspected near floor, then check the terrace edge. Expect nor..." -> sneak on=False; move keys=forward ticks=16; sneak on=True
+- ` 4352.1s` STEP #156 prims: sneak on=False; move keys=forward ticks=16; sneak on=True
+- ` 4352.1s` DIRECTIVE d-f8c0b013d63f from commander:direct2: accepted (ok)
+- ` 4352.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4352.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":16},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4353.9s` END direct.prims: succeeded core.ok (35 ticks)
+- ` 4353.9s` ACT #156 sneak on=False; move keys=forward ticks=16; sneak on=True -> OK | moved 3.2b (dy +0.0) to -29.4 73.0 -73.8; target soul_soil -> soul_sand; 1.6s IGT
+- ` 4425.0s` COMMANDER.DIRECT2 [next{actions of decision #156 done}] gpt-6-astra 71.1s in 148.1k out 2.1k, 2 img -> ok: Inspect the immediate northeast descent, then choose shallow steps or a supported bypass. Continue a | look dpitch=30
+- ` 4425.0s` SUMMARY chapter 7: Chapter7 ends at STEP157, IGT518s, segment remaining1282s. Goal safely beat Minecraft; immediate subgoal inspect the descent ahead and continue exploration away from the latest empty structure scan. This chapter finally escaped the confined portal terrain onto open soul-sand-valley shelves. No pearls, rods, confirmed structures, or warped forest. Health20 food20 armor1 throughout; gold boots worn, shield offhand. No damage or combat.
+
+CURRENT BEFORE PENDING ACTION: feet(-29.4,73,-73.8), yaw-135 northeast, pitch35, SNEAK ON, held iron pick slot4. F3 now targets distant soul_s
+- ` 4425.0s` DECIDE #157 gpt-6-astra 71.1s ~$0.000 ch7.28 saw "Reached (-29.4,73,-73.8) safely, but F3 now targets distant soul sand (-21,65,-83), well below our feet. The foreground ends at a descending slope whose imme..." why "Travel has made real progress despite the ledger stall, and the latest pie scan was empty. The sudden lower target means another walking burst is unsafe unti..." -> look dpitch=30 dyaw=0
+- ` 4425.0s` STEP #157 prims: look dpitch=30 dyaw=0
+- ` 4425.0s` DIRECTIVE d-4d8c964019ec from commander:direct2: accepted (ok)
+- ` 4425.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4425.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":30.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 4426.6s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 4426.6s` ACT #157 look dpitch=30 dyaw=0 -> OK | did not move; facing -135/35 -> -135/65; 0.2s IGT
+- ` 4426.6s` SESSION chapter 7 closed: 28 steps / 150176 tokens
+- ` 4426.6s` SESSION chapter 8 opened (SEED)
+- ` 4441.3s` COMMANDER.DIRECT2 [next{actions of decision #157 done}] gpt-6-astra 14.7s in 42.6k out 244, 8 img -> ok: Approach the terrace lip cautiously and identify a shallow descent or level bypass. | move keys=forward ticks=14 ; look dpitch=-15
+- ` 4441.3s` DECIDE #158 gpt-6-astra 14.7s ~$0.000 ch8.1 saw "F3 confirms immediate soul-sand support at (-29,72,-75), beside our feet at Y73. The farther terrain descends. Health and food are full; no hazards seen or s..." why "The nearest step is supported, but the deeper descent remains unverified. Advance crouched to inspect the lip without walking off it, then raise the view sli..." -> move keys=forward ticks=14; look dpitch=-15 dyaw=0
+- ` 4441.3s` STEP #158 prims: move keys=forward ticks=14; look dpitch=-15 dyaw=0
+- ` 4441.3s` DIRECTIVE d-5d3c23ba7026 from commander:direct2: accepted (ok)
+- ` 4441.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4441.3s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":14},{"do":"look","dyaw":0.0,"dpitch":-15.0}],"hazard_gate":true,"... (by arbiter)
+- ` 4444.1s` END direct.prims: succeeded core.ok (36 ticks)
+- ` 4444.1s` ACT #158 move keys=forward ticks=14; look dpitch=-15 dyaw=0 -> OK | moved 0.5b (dy -0.1) to -28.9 72.9 -74.4; facing -135/65 -> -135/50; 1.6s IGT
+- ` 4458.4s` COMMANDER.DIRECT2 [next{actions of decision #158 done}] gpt-6-astra 14.3s in 47.1k out 208, 1 img -> ok: Descend one verified terrace, inspect the next, and continue northeast. | sneak on=false ; move keys=forward ticks=10 ; sneak on=true
+- ` 4458.4s` DECIDE #159 gpt-6-astra 14.3s ~$0.000 ch8.2 saw "Advanced 0.5 blocks onto soul sand. F3 now confirms the next tread at (-28,71,-76), one block lower. The foreground shows a stepped slope; no hazards or sounds." why "The immediate descent is now verified as shallow. Briefly release crouch and walk onto that tread, then crouch again before the next drop. Expect roughly one..." -> sneak on=False; move keys=forward ticks=10; sneak on=True
+- ` 4458.5s` STEP #159 prims: sneak on=False; move keys=forward ticks=10; sneak on=True
+- ` 4458.5s` DIRECTIVE d-7513800ab99c from commander:direct2: accepted (ok)
+- ` 4458.5s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 4458.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":10},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4459.6s` END direct.prims: succeeded core.ok (23 ticks)
+- ` 4459.6s` ACT #159 sneak on=False; move keys=forward ticks=10; sneak on=True -> OK | moved 1.3b (dy +0.0) to -27.9 72.9 -75.3; 0.9s IGT
+- ` 4471.1s` COMMANDER.DIRECT2 [next{actions of decision #159 done}] gpt-6-astra 11.4s in 50.4k out 172, 2 img -> ok: Verify the immediate landing; use a sideways route if the northeast drop is too steep. | look dpitch=25
+- ` 4471.1s` DECIDE #160 gpt-6-astra 11.4s ~$0.000 ch8.3 saw "Moved 1.3 blocks but stayed at Y72.9, so the expected descent did not occur. F3 now targets soul sand at (-24,65,-81), far below. No damage or sounds." why "We reached the lip rather than the lower tread. The distant target cannot establish a safe landing. Stay crouched and look steeply down to distinguish a near..." -> look dpitch=25 dyaw=0
+- ` 4471.1s` STEP #160 prims: look dpitch=25 dyaw=0
+- ` 4471.1s` DIRECTIVE d-98b18b74a42c from commander:direct2: accepted (ok)
+- ` 4471.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4471.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":25.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 4472.5s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 4472.5s` ACT #160 look dpitch=25 dyaw=0 -> OK | did not move; facing -135/50 -> -135/75; 0.2s IGT
+- ` 4486.7s` COMMANDER.DIRECT2 [next{actions of decision #160 done}] gpt-6-astra 14.1s in 53.6k out 211, 1 img -> ok: Find a broad onward shelf, then resume longer walking bursts on verified ground. | scan views=4 pitch=40
+- ` 4486.7s` DECIDE #161 gpt-6-astra 14.1s ~$0.000 ch8.4 saw "F3 now shows feet Y71.9: the previous step settled onto the intended lower soul-sand tread without damage. The crosshair points at our support. No sounds or ..." why "The descent succeeded after settling, but repeated checks along this steep diagonal slow exploration. Act on the stall warning by surveying for a broader rou..." -> scan views=4 pitch=40
+- ` 4486.7s` STEP #161 v2: scan views=4 pitch=40
+- ` 4486.7s` DIRECTIVE d-fb68bf368bae from commander:direct2: accepted (ok)
+- ` 4486.7s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 4486.7s` RUN direct.scan {"views":4,"pitch":40.0} (by arbiter)
+- ` 4487.8s` END direct.scan: succeeded core.ok (21 ticks)
+- ` 4487.8s` ACT #161 scan views=4 pitch=40 -> OK | did not move; 1.0s IGT
+- ` 4500.5s` COMMANDER.DIRECT2 [next{actions of decision #161 done}] gpt-6-astra 12.6s in 58.4k out 204, 2 img -> ok: Check the eastward terrace for a safe route around the steep descent. | look_at target=bearing:-90 ; look dpitch=-25
+- ` 4500.5s` DECIDE #162 gpt-6-astra 12.6s ~$0.000 ch8.5 saw "The scan shows a broad lower basin northeast, stepped terrain southeast, and the higher return slope southwest. No structure or mob is visually confirmed. Fe..." why "East lies between the steep northeast descent and the southeast terraces and may provide a gentler traverse. Inspect that direction before moving; expect a n..." -> look_at target=bearing:-90; look dpitch=-25 dyaw=0
+- ` 4500.5s` STEP #162 prims: look_at target=bearing:-90; look dpitch=-25 dyaw=0
+- ` 4500.5s` DIRECTIVE d-da97c80237a2 from commander:direct2: accepted (ok)
+- ` 4500.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4500.5s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.0},{"do":"look","dyaw":0.0,"dpitch":-25.0}],"hazard_gate":true,"drop_limit":3,... (by arbiter)
+- ` 4503.2s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 4503.2s` ACT #162 look_at target=bearing:-90; look dpitch=-25 dyaw=0 -> OK | did not move; facing -135/75 -> -90/50; 0.3s IGT
+- ` 4517.4s` COMMANDER.DIRECT2 [next{actions of decision #162 done}] gpt-6-astra 14.2s in 61.7k out 224, 2 img -> ok: Descend east onto the verified terrace, then follow the gentler slope into new terrain. | sneak on=false ; move keys=forward ticks=12 ; sneak on=true ; wait_ticks ticks=6
+- ` 4517.4s` DECIDE #163 gpt-6-astra 14.2s ~$0.000 ch8.6 saw "Eastward F3 targets soul sand (-26,69,-76), two levels below our current support. Visible terraces connect toward it, with higher ground on the right. No haz..." why "This eastward descent is shallower than the northeast drop. A short walk should reach the nearby lower terrace without a damaging fall; crouch afterward and ..." -> sneak on=False; move keys=forward ticks=12; sneak on=True | wait_ticks ticks=6
+- ` 4517.4s` STEP #163 prims: sneak on=False; move keys=forward ticks=12; sneak on=True
+- ` 4517.4s` DIRECTIVE d-5d2c467cc250 from commander:direct2: accepted (ok)
+- ` 4517.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4517.4s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":12},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4518.7s` END direct.prims: succeeded core.ok (25 ticks)
+- ` 4518.7s` ACT #163 sneak on=False; move keys=forward ticks=12; sneak on=True -> OK | moved 1.7b (dy -0.5) to -26.1 71.4 -75.4; 1.1s IGT
+- ` 4518.7s` STEP #163 prims: wait_ticks ticks=6
+- ` 4518.7s` DIRECTIVE d-3c3c0a91e684 from commander:direct2: accepted (ok)
+- ` 4518.7s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 4518.7s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 4519.5s` END direct.prims: succeeded core.ok (16 ticks)
+- ` 4519.5s` ACT #163 wait_ticks ticks=6 -> OK | moved 0.1b (dy -0.5) to -26.0 70.9 -75.4; 0.8s IGT
+- ` 4533.2s` COMMANDER.DIRECT2 [next{actions of decision #163 done}] gpt-6-astra 13.7s in 68.9k out 239, 2 img -> ok: Follow the eastward steps down to broader ground, then resume sustained exploration. | sneak on=false ; move keys=forward ticks=12 ; sneak on=true ; wait_ticks ticks=6
+- ` 4533.2s` DECIDE #164 gpt-6-astra 13.7s ~$0.000 ch8.7 saw "Descended safely to (-26.0,70.9,-75.4). F3 confirms the next eastward soul-sand tread at (-24,68,-76). The stepped route continues beside higher terrain on t..." why "The eastward approach worked, losing only one level after settling. Continue another short burst across the visible steps, stopping near the confirmed lower ..." -> sneak on=False; move keys=forward ticks=12; sneak on=True | wait_ticks ticks=6
+- ` 4533.2s` STEP #164 prims: sneak on=False; move keys=forward ticks=12; sneak on=True
+- ` 4533.2s` DIRECTIVE d-f6521cdb97bb from commander:direct2: accepted (ok)
+- ` 4533.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4533.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":12},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4534.7s` END direct.prims: succeeded core.ok (28 ticks)
+- ` 4534.7s` ACT #164 sneak on=False; move keys=forward ticks=12; sneak on=True -> OK | moved 1.5b (dy -1.0) to -24.6 69.9 -75.4; 1.2s IGT
+- ` 4534.7s` STEP #164 prims: wait_ticks ticks=6
+- ` 4534.7s` DIRECTIVE d-5c281a73b9d5 from commander:direct2: accepted (ok)
+- ` 4534.7s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 4534.7s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 4536.0s` END direct.prims: succeeded core.ok (26 ticks)
+- ` 4536.0s` ACT #164 wait_ticks ticks=6 -> OK | moved 0.5b (dy -1.0) to -24.1 68.9 -75.4; 1.4s IGT
+- ` 4550.8s` COMMANDER.DIRECT2 [next{actions of decision #164 done}] gpt-6-astra 14.7s in 73.6k out 215, 2 img -> ok: Check the basin approach, reach broad ground, then continue east-northeast. | look dyaw=-25 dpitch=-10
+- ` 4550.8s` DECIDE #165 gpt-6-astra 14.7s ~$0.000 ch8.8 saw "Reached (-24.1,68.9,-75.4), descending two levels without damage. The eastward slope now meets raised blocks; open lower ground is visible ahead-left. No sou..." why "Recent moves made safe terrain progress despite the unchanged milestone. Rather than climb the ridge again, inspect east-northeast toward the open basin. Its..." -> look dyaw=-25 dpitch=-10
+- ` 4550.8s` STEP #165 prims: look dyaw=-25 dpitch=-10
+- ` 4550.8s` DIRECTIVE d-c816415c43df from commander:direct2: accepted (ok)
+- ` 4550.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4550.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":-25.0,"dpitch":-10.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode"... (by arbiter)
+- ` 4552.1s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 4552.1s` ACT #165 look dyaw=-25 dpitch=-10 -> OK | did not move; facing -90/50 -> -115/40; 0.1s IGT
+- ` 4564.4s` COMMANDER.DIRECT2 [next{actions of decision #165 done}] gpt-6-astra 12.2s in 76.7k out 226, 1 img -> ok: Reach the broad basin floor and continue east-northeast away from the last empty structure scan. | sneak on=false ; move keys=forward ticks=18 ; sneak on=true ; wait_ticks ticks=6
+- ` 4564.4s` DECIDE #166 gpt-6-astra 12.2s ~$0.000 ch8.9 saw "F3 confirms soul sand at (-21,66,-78) along the east-northeast approach. Broad terrain lies beyond the shallow foreground steps. Health and food remain full;..." why "The basin approach has a confirmed landing two levels below our support and no visible gap. Walk a short stretch toward it, then crouch and settle. Expect sa..." -> sneak on=False; move keys=forward ticks=18; sneak on=True | wait_ticks ticks=6
+- ` 4564.4s` STEP #166 prims: sneak on=False; move keys=forward ticks=18; sneak on=True
+- ` 4564.4s` DIRECTIVE d-ef6001de3c52 from commander:direct2: accepted (ok)
+- ` 4564.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4564.4s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":18},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4566.0s` END direct.prims: succeeded core.ok (31 ticks)
+- ` 4566.0s` ACT #166 sneak on=False; move keys=forward ticks=18; sneak on=True -> OK | moved 2.2b (dy -0.8) to -22.1 68.1 -76.4; 1.4s IGT
+- ` 4566.0s` STEP #166 prims: wait_ticks ticks=6
+- ` 4566.0s` DIRECTIVE d-c97ec0d9711d from commander:direct2: accepted (ok)
+- ` 4566.0s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 4566.0s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 4567.2s` END direct.prims: succeeded core.ok (24 ticks)
+- ` 4567.2s` ACT #166 wait_ticks ticks=6 -> OK | did not move; 1.4s IGT
+- ` 4580.2s` COMMANDER.DIRECT2 [next{actions of decision #166 done}] gpt-6-astra 13.0s in 80.1k out 204, 2 img -> ok: Finish the shallow descent and traverse the basin toward new search terrain. | sneak on=false ; move keys=forward ticks=24 ; sneak on=true
+- ` 4580.2s` DECIDE #167 gpt-6-astra 13.0s ~$0.000 ch8.10 saw "Reached (-22.0,67.9,-76.4) safely. F3 confirms the next soul-sand floor at (-20,66,-78), one level lower. Broad, clear terrain continues ahead; no sounds or ..." why "The descent is becoming gentler and the next landing is verified. Continue across the visible shallow step with a slightly longer walking burst. Expect east-..." -> sneak on=False; move keys=forward ticks=24; sneak on=True
+- ` 4580.2s` STEP #167 prims: sneak on=False; move keys=forward ticks=24; sneak on=True
+- ` 4580.2s` DIRECTIVE d-da5f1fc011c9 from commander:direct2: accepted (ok)
+- ` 4580.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4580.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":24},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4581.9s` END direct.prims: succeeded core.ok (34 ticks)
+- ` 4581.9s` ACT #167 sneak on=False; move keys=forward ticks=24; sneak on=True -> OK | moved 3.0b (dy -1.0) to -19.3 66.9 -77.7; 1.5s IGT
+- ` 4595.2s` COMMANDER.DIRECT2 [next{actions of decision #167 done}] gpt-6-astra 13.3s in 83.4k out 208, 2 img -> ok: Traverse the basin east-northeast, checking terrain between walking bursts. | sneak on=false ; move keys=forward ticks=40 ; sneak on=true
+- ` 4595.2s` DECIDE #168 gpt-6-astra 13.3s ~$0.000 ch8.11 saw "Reached broad ground at (-19.3,66.9,-77.7). F3 confirms level soul sand (-18,66,-79); the visible onward stretch is clear. Full health and food, no sounds or..." why "The descent is complete and the near basin floor is continuous. Increase the walking burst across this inspected stretch while retaining the east-northeast h..." -> sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 4595.2s` STEP #168 prims: sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 4595.2s` DIRECTIVE d-04b6a91416c0 from commander:direct2: accepted (ok)
+- ` 4595.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4595.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":40},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4598.2s` END direct.prims: succeeded core.ok (58 ticks)
+- ` 4598.2s` ACT #168 sneak on=False; move keys=forward ticks=40; sneak on=True -> OK | moved 5.0b (dy +0.0) to -14.8 66.9 -79.8; 2.8s IGT
+- ` 4613.5s` COMMANDER.DIRECT2 [next{actions of decision #168 done}] gpt-6-astra 15.2s in 86.8k out 201, 2 img -> ok: Continue east-northeast across the basin; inspect again near its far edge. | sneak on=false ; move keys=forward ticks=40 ; sneak on=true
+- ` 4613.5s` DECIDE #169 gpt-6-astra 15.2s ~$0.000 ch8.12 saw "Advanced 5 blocks to (-14.8,66.9,-79.8) with no height loss or damage. F3 confirms level soul sand ahead, transitioning visually to soul soil. No mobs or sou..." why "The longer burst worked and exploration is progressing despite the milestone warning. Continue across the broad visible floor rather than change direction wi..." -> sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 4613.5s` STEP #169 prims: sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 4613.5s` DIRECTIVE d-7aa53fa58ce0 from commander:direct2: accepted (ok)
+- ` 4613.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4613.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":40},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4616.3s` END direct.prims: succeeded core.ok (55 ticks)
+- ` 4616.3s` ACT #169 sneak on=False; move keys=forward ticks=40; sneak on=True -> OK | moved 5.1b (dy -1.0) to -10.1 65.9 -82.0; 2.5s IGT
+- ` 4627.6s` COMMANDER.DIRECT2 [next{actions of decision #169 done}] gpt-6-astra 11.2s in 90.1k out 208, 2 img -> ok: Continue east-northeast across the clear basin and reassess its far edge. | sneak on=false ; move keys=forward ticks=40 ; sneak on=true
+- ` 4627.6s` DECIDE #170 gpt-6-astra 11.2s ~$0.000 ch8.13 saw "Advanced 5.1 blocks with a safe one-level descent to (-10.1,65.9,-82.0). F3 confirms level soul sand ahead. The near floor remains broad and clear; no sounds..." why "The route continues to produce safe progress into new terrain. Walk the next visible stretch, stopping before the distant boundary. Expect level travel or a ..." -> sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 4627.6s` STEP #170 prims: sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 4627.6s` DIRECTIVE d-a3fe3c5c098b from commander:direct2: accepted (ok)
+- ` 4627.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4627.6s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":40},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4630.3s` END direct.prims: succeeded core.ok (54 ticks)
+- ` 4630.3s` ACT #170 sneak on=False; move keys=forward ticks=40; sneak on=True -> OK | moved 5.0b (dy +0.0) to -5.5 65.9 -84.1; 2.5s IGT
+- ` 4642.0s` COMMANDER.DIRECT2 [next{actions of decision #170 done}] gpt-6-astra 11.7s in 93.5k out 176, 2 img -> ok: Inspect the basin edge and choose a supported onward route. | look dpitch=25
+- ` 4642.0s` DECIDE #171 gpt-6-astra 11.7s ~$0.000 ch8.14 saw "Advanced 5 blocks safely to (-5.5,65.9,-84.1). F3 confirms nearby soul sand at (-5,65,-85), but the visible ground ends ahead against open cavern space. No s..." why "The basin's far edge is now close, so another normal walking burst is unjustified. Stay crouched and inspect below the lip. Expect to identify either a lower..." -> look dpitch=25 dyaw=0
+- ` 4642.0s` STEP #171 prims: look dpitch=25 dyaw=0
+- ` 4642.0s` DIRECTIVE d-45a710ea351c from commander:direct2: accepted (ok)
+- ` 4642.1s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 4642.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":25.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 4643.6s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 4643.6s` ACT #171 look dpitch=25 dyaw=0 -> OK | did not move; facing -115/40 -> -115/65; 0.2s IGT
+- ` 4657.5s` COMMANDER.DIRECT2 [next{actions of decision #171 done}] gpt-6-astra 13.8s in 96.6k out 194, 1 img -> ok: Reach a safe viewpoint at the lip, then choose a descent or rim traverse. | move keys=forward ticks=30
+- ` 4657.5s` DECIDE #172 gpt-6-astra 13.8s ~$0.000 ch8.15 saw "The steep look still targets level soul sand (-5,65,-85). Ground continues immediately ahead, but the area beyond the lip remains hidden. Feet are stable at ..." why "We need a closer crouched viewpoint to see below the edge. Advance slowly on the confirmed floor while keeping sneak held; it should stop us at an unsupporte..." -> move keys=forward ticks=30
+- ` 4657.5s` STEP #172 prims: move keys=forward ticks=30
+- ` 4657.5s` DIRECTIVE d-9a7ee241495f from commander:direct2: accepted (ok)
+- ` 4657.6s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 4657.6s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":30}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 4659.8s` END direct.prims: succeeded core.ok (44 ticks)
+- ` 4659.8s` ACT #172 move keys=forward ticks=30 -> OK | moved 1.1b (dy +0.0) to -4.4 65.9 -84.5; 2.1s IGT
+- ` 4674.5s` COMMANDER.DIRECT2 [next{actions of decision #172 done}] gpt-6-astra 14.7s in 99.9k out 195, 2 img -> ok: Find a safe route along the rim that continues into unexplored terrain. | scan views=8 pitch=30
+- ` 4674.5s` DECIDE #173 gpt-6-astra 14.7s ~$0.000 ch8.16 saw "Crouched advance reached (-4.4,65.9,-84.5). A much lower cavern floor is now visible beyond the shelf; no shallow landing is established. Nearby F3 still tar..." why "The basin crossing succeeded, but this heading now meets a cliff. Change approach as the stall advisory suggests: survey along the rim instead of creeping to..." -> scan views=8 pitch=30
+- ` 4674.5s` STEP #173 v2: scan views=8 pitch=30
+- ` 4674.5s` DIRECTIVE d-57a68b8a4834 from commander:direct2: accepted (ok)
+- ` 4674.6s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 4674.6s` RUN direct.scan {"views":8,"pitch":30.0} (by arbiter)
+- ` 4676.5s` END direct.scan: succeeded core.ok (38 ticks)
+- ` 4676.5s` ACT #173 scan views=8 pitch=30 -> OK | did not move; 1.9s IGT
+- ` 4692.0s` COMMANDER.DIRECT2 [next{actions of decision #173 done}] gpt-6-astra 15.4s in 106.4k out 226, 3 img -> ok: Follow the northward rim into new terrain, staying inland from the cliff. | look_at target=bearing:180 ; look dpitch=-30
+- ` 4692.1s` DECIDE #174 gpt-6-astra 15.4s ~$0.000 ch8.17 saw "Scan confirms a steep drop east and northeast. A shelf continues north beside basalt columns, while west leads back across the basin. No structures or mobs a..." why "The direct eastward route ends at a cliff. Turn north along the existing shelf to keep exploring without an exposed bridge or blind descent. Inspect its near..." -> look_at target=bearing:180; look dpitch=-30 dyaw=0
+- ` 4692.1s` STEP #174 prims: look_at target=bearing:180; look dpitch=-30 dyaw=0
+- ` 4692.1s` DIRECTIVE d-7e6e6d3713e4 from commander:direct2: accepted (ok)
+- ` 4692.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4692.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0},{"do":"look","dyaw":0.0,"dpitch":-30.0}],"hazard_gate":true,"drop_limit":3... (by arbiter)
+- ` 4694.7s` END direct.prims: succeeded core.ok (10 ticks)
+- ` 4694.7s` ACT #174 look_at target=bearing:180; look dpitch=-30 dyaw=0 -> OK | did not move; facing -115/65 -> 180/35; 0.4s IGT
+- ` 4710.4s` COMMANDER.DIRECT2 [next{actions of decision #174 done}] gpt-6-astra 15.7s in 109.8k out 223, 2 img -> ok: Move inland on the north shelf, then follow it past the basalt column. | move keys=forward,left ticks=40
+- ` 4710.4s` DECIDE #175 gpt-6-astra 15.7s ~$0.000 ch8.18 saw "Northward F3 confirms level soul sand (-5,65,-87). The shelf continues ahead, with a basalt column near the outer edge and a deep drop on the right. No mobs ..." why "The north route is supported, but moving slightly inland provides clearance from both the cliff and column. Advance diagonally forward-left while crouched. E..." -> move keys=forward,left ticks=40
+- ` 4710.4s` STEP #175 prims: move keys=forward,left ticks=40
+- ` 4710.4s` DIRECTIVE d-cb0e10c7253f from commander:direct2: accepted (ok)
+- ` 4710.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4710.5s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","left"],"ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sn... (by arbiter)
+- ` 4713.6s` END direct.prims: succeeded core.ok (62 ticks)
+- ` 4713.6s` ACT #175 move keys=forward,left ticks=40 -> OK | moved 2.1b (dy +0.0) to -5.9 65.9 -86.0; 3.1s IGT
+- ` 4728.1s` COMMANDER.DIRECT2 [next{actions of decision #175 done}] gpt-6-astra 14.5s in 113.1k out 209, 2 img -> ok: Keep inland while rounding the narrowing north rim; inspect any raised step before climbing. | move keys=forward,left ticks=40
+- ` 4728.1s` DECIDE #176 gpt-6-astra 14.5s ~$0.000 ch8.19 saw "Moved 2.1 blocks northwest to (-5.9,65.9,-86.0), retaining height. F3 confirms level soul sand (-6,65,-88). The shelf narrows ahead near the columns; higher ..." why "The diagonal move increased cliff clearance successfully. Continue crouched northwest across the visible floor toward the inland side of the narrowing shelf...." -> move keys=forward,left ticks=40
+- ` 4728.1s` STEP #176 prims: move keys=forward,left ticks=40
+- ` 4728.1s` DIRECTIVE d-0cb34bcae691 from commander:direct2: accepted (ok)
+- ` 4728.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4728.2s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","left"],"ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sn... (by arbiter)
+- ` 4731.1s` END direct.prims: succeeded core.ok (59 ticks)
+- ` 4731.1s` ACT #176 move keys=forward,left ticks=40 -> OK | moved 2.1b (dy +0.0) to -7.4 65.9 -87.5; 2.9s IGT
+- ` 4745.9s` COMMANDER.DIRECT2 [next{actions of decision #176 done}] gpt-6-astra 14.7s in 116.5k out 201, 2 img -> ok: Verify and climb the inland terrace, then continue north on broader ground. | look_at target=px:500/225
+- ` 4745.9s` DECIDE #177 gpt-6-astra 14.7s ~$0.000 ch8.20 saw "Reached (-7.4,65.9,-87.5) without damage. The northward floor is supported, but the rim narrows beside a raised inland terrace. No sounds or visible mobs." why "The rim traverse is advancing, though slowly. The raised terrace offers a way farther inland and potentially faster travel. Inspect its top before climbing r..." -> look_at target=px:500/225
+- ` 4745.9s` STEP #177 prims: look_at target=px:500/225
+- ` 4745.9s` DIRECTIVE d-5419076c5e89 from commander:direct2: accepted (ok)
+- ` 4745.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4745.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":155.87,"pitch":3.93}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 4747.3s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 4747.3s` ACT #177 look_at target=px:500/225 -> OK | did not move; facing 180/35 -> 156/4; 0.1s IGT
+- ` 4765.2s` COMMANDER.DIRECT2 [next{actions of decision #177 done}] gpt-6-astra 17.8s in 119.8k out 318, 2 img -> ok: Approach the verified raised terrace, climb it next, and continue north inland. | look dpitch=31.2 ; sneak on=false ; move keys=forward ticks=16 ; sneak on=true
+- ` 4765.2s` DECIDE #178 gpt-6-astra 17.8s ~$0.000 ch8.21 saw "F3 identifies the raised terrace as soul sand (-9,66,-91), one block above our support. Its top and headroom are clear, and the approach lies inland from the..." why "The terrace is suitable for a climb, but we are not yet at its base. Walk a short distance toward it, then stop crouched with the camera angled down. Expect ..." -> look dpitch=31.2 dyaw=0; sneak on=False; move keys=forward ticks=16 | sneak on=True
+- ` 4765.2s` STEP #178 prims: look dpitch=31.2 dyaw=0; sneak on=False; move keys=forward ticks=16
+- ` 4765.2s` DIRECTIVE d-f271cd90d03d from commander:direct2: accepted (ok)
+- ` 4765.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4765.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":31.2},{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":... (by arbiter)
+- ` 4767.8s` END direct.prims: succeeded core.ok (29 ticks)
+- ` 4767.8s` ACT #178 look dpitch=31.2 dyaw=0; sneak on=False; move keys=forward ticks=16 -> OK | moved 2.0b (dy +0.0) to -8.2 65.9 -89.3; facing 156/4 -> 156/35; 1.4s IGT
+- ` 4767.8s` STEP #178 prims: sneak on=True
+- ` 4767.8s` DIRECTIVE d-a18e1572446b from commander:direct2: accepted (ok)
+- ` 4767.8s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 4767.8s` RUN direct.prims {"actions":[{"do":"sneak","on":true}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 4768.0s` END direct.prims: succeeded core.ok (3 ticks)
+- ` 4768.0s` ACT #178 sneak on=True -> OK | did not move; 0.2s IGT
+- ` 4783.8s` COMMANDER.DIRECT2 [next{actions of decision #178 done}] gpt-6-astra 15.8s in 123.2k out 233, 2 img -> ok: Climb the inland terrace and inspect the northward continuation. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; wait_ticks ticks=6
+- ` 4783.8s` DECIDE #179 gpt-6-astra 15.8s ~$0.000 ch8.22 saw "At (-8.2,65.9,-89.3), now near the raised terrace. F3 confirms soul sand (-9,66,-91); the landing surface and headroom are visibly clear. No sounds or hazards." why "The approach succeeded and the verified one-block step is now close enough to climb. Make a short forward jump, then crouch and settle. Expect feet near Y66...." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | wait_ticks ticks=6
+- ` 4783.8s` STEP #179 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 4783.8s` DIRECTIVE d-a12b42508e57 from commander:direct2: accepted (ok)
+- ` 4783.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4783.8s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 4785.5s` END direct.prims: succeeded core.ok (33 ticks)
+- ` 4785.5s` ACT #179 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.1b (dy +1.8) to -8.7 67.6 -90.4; target soul_sand -> none; 1.5s IGT
+- ` 4785.5s` STEP #179 prims: wait_ticks ticks=6
+- ` 4785.5s` DIRECTIVE d-99be8954dbd3 from commander:direct2: accepted (ok)
+- ` 4785.5s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 4785.5s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 4786.7s` END direct.prims: succeeded core.ok (24 ticks)
+- ` 4786.7s` ACT #179 wait_ticks ticks=6 -> OK | moved 0.3b (dy -0.6) to -8.8 67.0 -90.6; target none -> soul_soil; 1.3s IGT
+- ` 4801.4s` COMMANDER.DIRECT2 [next{actions of decision #179 done}] gpt-6-astra 14.7s in 130.5k out 221, 2 img -> ok: Find a continuous inland tread around the cliff, then continue north. | look dyaw=-20 dpitch=15
+- ` 4801.5s` DECIDE #180 gpt-6-astra 14.7s ~$0.000 ch8.23 saw "Climbed successfully to (-8.8,67.0,-90.6) without damage. Ahead, F3 targets lower soul soil (-11,64,-95); the cliff remains right, while terraces rise inland..." why "The climb worked, but the forward line crosses another descending edge. Angle farther northwest toward the inland terraces and inspect their immediate suppor..." -> look dyaw=-20 dpitch=15
+- ` 4801.5s` STEP #180 prims: look dyaw=-20 dpitch=15
+- ` 4801.5s` DIRECTIVE d-dc62b3d042c5 from commander:direct2: accepted (ok)
+- ` 4801.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4801.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":-20.0,"dpitch":15.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":... (by arbiter)
+- ` 4802.8s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 4802.8s` ACT #180 look dyaw=-20 dpitch=15 -> OK | did not move; facing 156/35 -> 136/50; 0.1s IGT
+- ` 4827.6s` COMMANDER.DIRECT2 [next{actions of decision #180 done}] gpt-6-astra 24.8s in 134.9k out 169, 1 img -> ok: Follow the inland terrace northwest around the cliff, then reassess the northward route. | move keys=forward ticks=35
+- ` 4827.6s` DECIDE #181 gpt-6-astra 24.8s ~$0.000 ch8.24 saw "F3 confirms level soul soil (-10,66,-92) northwest of our feet at Y67. The near terrace is continuous, with higher terrain left and the cliff right. No sound..." why "The inland turn found same-height support. Recent travel has progressed despite no structure milestone, so continue this supported route rather than reverse ..." -> move keys=forward ticks=35
+- ` 4827.6s` STEP #181 prims: move keys=forward ticks=35
+- ` 4827.6s` DIRECTIVE d-904f5abfaa2e from commander:direct2: accepted (ok)
+- ` 4827.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4827.6s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":35}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 4830.2s` END direct.prims: succeeded core.ok (51 ticks)
+- ` 4830.2s` ACT #181 move keys=forward ticks=35 -> OK | moved 2.0b (dy +0.0) to -10.2 67.0 -92.0; 2.4s IGT
+- ` 4851.2s` COMMANDER.DIRECT2 [next{actions of decision #181 done}] gpt-6-astra 21.0s in 138.1k out 325, 2 img -> ok: Follow the verified northwest steps around the cliff, checking each narrowing section. | sneak on=false ; move keys=forward ticks=12 ; sneak on=true ; wait_ticks ticks=6
+- ` 4851.2s` DECIDE #182 gpt-6-astra 21.0s ~$0.000 ch8.25 saw "Advanced 2 blocks to (-10.2,67,-92) without damage. F3 confirms soul soil (-13,65,-94), one level below the current support. Visible steps continue northwest..." why "The next northwest tread is solid and the visible descent is shallow. Take a short walking step onto it, then crouch and settle before following the narrower..." -> sneak on=False; move keys=forward ticks=12; sneak on=True | wait_ticks ticks=6
+- ` 4851.2s` STEP #182 prims: sneak on=False; move keys=forward ticks=12; sneak on=True
+- ` 4851.2s` DIRECTIVE d-463f650a6298 from commander:direct2: accepted (ok)
+- ` 4851.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4851.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":12},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 4852.5s` END direct.prims: succeeded core.ok (25 ticks)
+- ` 4852.5s` ACT #182 sneak on=False; move keys=forward ticks=12; sneak on=True -> OK | moved 1.9b (dy -1.0) to -11.5 66.0 -93.4; 1.0s IGT
+- ` 4852.5s` STEP #182 prims: wait_ticks ticks=6
+- ` 4852.5s` DIRECTIVE d-79e82dfaa2f3 from commander:direct2: accepted (ok)
+- ` 4852.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4852.5s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 4853.8s` END direct.prims: succeeded core.ok (26 ticks)
+- ` 4853.8s` ACT #182 wait_ticks ticks=6 -> OK | moved 0.6b (dy -1.0) to -11.7 65.0 -94.0; 1.5s IGT
+- ` 4868.9s` COMMANDER.DIRECT2 [next{actions of decision #182 done}] gpt-6-astra 15.0s in 141.5k out 241, 2 img -> ok: Traverse the narrow ledge crouched and check its continuation before any further descent. | move keys=forward ticks=20
+- ` 4868.9s` DECIDE #183 gpt-6-astra 15.0s ~$0.000 ch8.26 saw "The move descended two levels to (-11.7,65,-94), without damage. A narrow soul-soil ledge continues ahead-left; lava is visibly far below on the right despit..." why "The descent exceeded the expected one level, so normal walking is unsuitable on this exposed section. Keep crouch held and advance only onto the confirmed le..." -> move keys=forward ticks=20
+- ` 4868.9s` STEP #183 prims: move keys=forward ticks=20
+- ` 4868.9s` DIRECTIVE d-8963004b0e1c from commander:direct2: accepted (ok)
+- ` 4868.9s` PICK [commander] direct.prims (ok, 9 ms)
+- ` 4868.9s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":20}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 4870.6s` END direct.prims: succeeded core.ok (34 ticks)
+- ` 4870.6s` ACT #183 move keys=forward ticks=20 -> OK | moved 0.3b (dy +0.0) to -11.7 65.0 -94.3; 1.6s IGT
+- ` 4891.7s` COMMANDER.DIRECT2 [next{actions of decision #183 done}] gpt-6-astra 21.1s in 144.5k out 381, 1 img -> ok: Inspect the inland obstruction and make a supported passage rather than step outward over lava. | look_at target=bearing:90 ; look dpitch=-50
+- ` 4891.8s` DECIDE #184 gpt-6-astra 21.1s ~$0.000 ch8.27 saw "Only 0.3 blocks of northward movement occurred; X stayed -11.7. A wall crowds the left side and lava lies far below the exposed right edge. F3 targets level ..." why "The diagonal route appears blocked on its inland side, so repeating movement will not help. Inspect the west-facing obstruction at head height while staying ..." -> look_at target=bearing:90; look dpitch=-50 dyaw=0
+- ` 4891.8s` STEP #184 prims: look_at target=bearing:90; look dpitch=-50 dyaw=0
+- ` 4891.8s` DIRECTIVE d-9c536add0a96 from commander:direct2: accepted (ok)
+- ` 4891.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4891.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-50.0}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- ` 4892.0s` STUCK [L5 NO_MILESTONE] no milestone / exit-gate progress for 120s IGT
+- ` 4892.0s` ADVISE [warn] stuck:L5: NO_MILESTONE: no milestone / exit-gate progress for 120s IGT
+- ` 4894.5s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 4894.5s` ACT #184 look_at target=bearing:90; look dpitch=-50 dyaw=0 -> OK | did not move; facing 136/50 -> 90/0; 0.2s IGT
+- ` 4971.1s` COMMANDER.DIRECT2 [next{actions of decision #184 done}] gpt-6-astra 76.6s in 151.9k out 2.1k, 2 img -> ok: Verify the westward step, climb inland if supported, then resume exploration beyond this cliff-bound | look dpitch=40
+- ` 4971.1s` SUMMARY chapter 8: Chapter8 ends STEP185, IGT565s, segment remaining1235s. Goal safely beat Minecraft; still nether_search, no pearls/rods, confirmed structure, or warped forest. Immediate subgoal: escape the narrow cliff-side shelf by inspecting/climbing the low step WEST (inland), then continue into genuinely new terrain. CURRENT feet(-11.7,65,-94.3), yaw90 west pitch0, SNEAK ON. F3 targets soul_soil(-16,66,-95) at head height, showing immediate headroom is open. Foreground has a low soul-soil block obstructing westward movement; likely a one-block step, not a full wall. PENDING ACTION is lo
+- ` 4971.1s` DECIDE #185 gpt-6-astra 76.6s ~$0.000 ch8.28 saw "Westward head-height view is clear to soul soil (-16,66,-95). The immediate obstruction appears to be a low step, not a full wall. Feet remain (-11.7,65,-94...." why "The limited movement came from a raised inland step. Inspect its top before climbing; mining may be unnecessary. The progress warning is valid about the lack..." -> look dpitch=40 dyaw=0
+- ` 4971.2s` STEP #185 prims: look dpitch=40 dyaw=0
+- ` 4971.2s` DIRECTIVE d-45f85ccfcd62 from commander:direct2: accepted (ok)
+- ` 4971.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4971.2s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 4972.5s` END direct.prims: succeeded core.ok (4 ticks)
+- ` 4972.5s` ACT #185 look dpitch=40 dyaw=0 -> OK | did not move; facing 90/0 -> 90/40; 0.1s IGT
+- ` 4972.5s` SESSION chapter 8 closed: 28 steps / 154019 tokens
+- ` 4972.5s` SESSION chapter 9 opened (SEED)
+- ` 4988.6s` COMMANDER.DIRECT2 [next{actions of decision #185 done}] gpt-6-astra 16.1s in 41.0k out 317, 8 img -> ok: Climb the inland step, inspect the broader shelf, then commit to new terrain west or north. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; wait_ticks ticks=6
+- ` 4988.6s` DECIDE #186 gpt-6-astra 16.1s ~$0.000 ch9.1 saw "F3 confirms westward soul soil at (-14,65,-95), a one-block-up tread. Headroom was clear in the previous view. Feet remain (-11.7,65,-94.3), health and food ..." why "Climbing west takes us inland from the exposed rim onto solid terrain. Use a short jump, then crouch and settle; expect feet Y66 without damage. The stall wa..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | wait_ticks ticks=6
+- ` 4988.6s` STEP #186 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 4988.6s` DIRECTIVE d-923cd704ebec from commander:direct2: accepted (ok)
+- ` 4988.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 4988.7s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 4990.4s` END direct.prims: succeeded core.ok (34 ticks)
+- ` 4990.4s` ACT #186 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.3b (dy +1.4) to -13.0 66.4 -94.3; 1.4s IGT
+- ` 4990.4s` STEP #186 prims: wait_ticks ticks=6
+- ` 4990.4s` DIRECTIVE d-241186d3f5ec from commander:direct2: accepted (ok)
+- ` 4990.4s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 4990.4s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 4991.7s` END direct.prims: succeeded core.ok (25 ticks)
+- ` 4991.7s` ACT #186 wait_ticks ticks=6 -> OK | moved 1.1b (dy -0.4) to -14.1 66.0 -94.3; 1.5s IGT
+- ` 5004.6s` COMMANDER.DIRECT2 [next{actions of decision #186 done}] gpt-6-astra 12.9s in 44.4k out 232, 2 img -> ok: Climb the second inland step, then scan for a continuous route into new terrain. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; wait_ticks ticks=6
+- ` 5004.6s` DECIDE #187 gpt-6-astra 12.9s ~$0.000 ch9.2 saw "Climbed inland to (-14.1,66,-94.3) without damage. Another broad soul-soil step rises west; F3 identifies its block at (-16,66,-95). Its top and open headroo..." why "The first climb worked and the next one-block rise leads farther from the cliff. Repeat the short controlled climb, then settle crouched. Expect feet Y67 on ..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | wait_ticks ticks=6
+- ` 5004.6s` STEP #187 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 5004.6s` DIRECTIVE d-9c20c2049ae6 from commander:direct2: accepted (ok)
+- ` 5004.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5004.6s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 5006.0s` END direct.prims: succeeded core.ok (28 ticks)
+- ` 5006.0s` ACT #187 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.7b (dy +2.0) to -15.8 68.0 -94.3; target soul_soil -> soul_sand; 1.4s IGT
+- ` 5006.0s` STEP #187 prims: wait_ticks ticks=6
+- ` 5006.0s` DIRECTIVE d-7bdfeb0dc4c8 from commander:direct2: accepted (ok)
+- ` 5006.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5006.0s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5007.2s` END direct.prims: succeeded core.ok (25 ticks)
+- ` 5007.2s` ACT #187 wait_ticks ticks=6 -> OK | moved 0.8b (dy -1.0) to -16.6 67.0 -94.3; 1.1s IGT
+- ` 5019.0s` COMMANDER.DIRECT2 [next{actions of decision #187 done}] gpt-6-astra 11.8s in 47.8k out 167, 2 img -> ok: Scan the surrounding terrain and choose a supported route away from the explored basin. | scan views=8 pitch=25
+- ` 5019.0s` DECIDE #188 gpt-6-astra 11.8s ~$0.000 ch9.3 saw "Reached (-16.6,67,-94.3) safely. A broad terrace extends west to soul sand (-19,66,-95), with raised terrain beyond and the cliff still right. Health and foo..." why "Both inland climbs succeeded. A scan from this broader shelf can reveal a continuous route beyond the rim without spending game time. Prefer new westward or ..." -> scan views=8 pitch=25
+- ` 5019.0s` STEP #188 v2: scan views=8 pitch=25
+- ` 5019.0s` DIRECTIVE d-a08f7c9e0ab3 from commander:direct2: accepted (ok)
+- ` 5019.0s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 5019.0s` RUN direct.scan {"views":8,"pitch":25.0} (by arbiter)
+- ` 5021.2s` END direct.scan: succeeded core.ok (44 ticks)
+- ` 5021.2s` ACT #188 scan views=8 pitch=25 -> OK | did not move; 2.1s IGT
+- ` 5039.2s` COMMANDER.DIRECT2 [next{actions of decision #188 done}] gpt-6-astra 17.9s in 54.3k out 260, 3 img -> ok: Commit west across inland terraces; check each rise and repeat the structure scan after substantial  | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 5039.3s` DECIDE #189 gpt-6-astra 17.9s ~$0.000 ch9.4 saw "Scan shows broad ground west, rising terraces beyond, and a deep opening north/east. No visible structures or mobs. Current westward floor is soul sand (-19,..." why "Recent climbs improved safety but found no resources. Change from tracing the north cliff to sustained westward exploration across the broad inland terrace. ..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 5039.3s` STEP #189 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 5039.3s` DIRECTIVE d-d505f0d91a13 from commander:direct2: accepted (ok)
+- ` 5039.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5039.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 5040.9s` END direct.prims: succeeded core.ok (32 ticks)
+- ` 5040.9s` ACT #189 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 2.8b (dy -0.1) to -19.5 66.9 -94.3; 1.4s IGT
+- ` 5053.4s` COMMANDER.DIRECT2 [next{actions of decision #189 done}] gpt-6-astra 12.3s in 57.6k out 243, 2 img -> ok: Continue west to the next terrace, then inspect and climb its rise. | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 5053.4s` DECIDE #190 gpt-6-astra 12.3s ~$0.000 ch9.5 saw "Moved 2.8 blocks west to (-19.5,66.9,-94.3), safely on soul sand. F3 confirms continuing floor at (-22,66,-95). A raised terrace lies beyond; no mobs or sounds." why "The westward route remains supported and is moving us inland. Cross the remaining level floor before attempting the next rise. Expect another short westward ..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 5053.4s` STEP #190 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 5053.4s` DIRECTIVE d-bf5c76d3b350 from commander:direct2: accepted (ok)
+- ` 5053.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5053.4s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 5055.0s` END direct.prims: succeeded core.ok (32 ticks)
+- ` 5055.0s` ACT #190 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 2.2b (dy +0.0) to -21.7 66.9 -94.3; 1.4s IGT
+- ` 5068.8s` COMMANDER.DIRECT2 [next{actions of decision #190 done}] gpt-6-astra 13.8s in 64.9k out 227, 2 img -> ok: Climb the next westward tread and inspect the terrace beyond. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; wait_ticks ticks=6
+- ` 5068.9s` DECIDE #191 gpt-6-astra 13.8s ~$0.000 ch9.6 saw "At (-21.7,66.9,-94.3), facing a confirmed soul-sand step at (-23,67,-95). Its tread is visible with open space above; another rise stands behind it. No damag..." why "The walk reached the next one-block rise as expected. A short westward jump should land on this tread near Y67.9. Stop and settle there before addressing the..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | wait_ticks ticks=6
+- ` 5068.9s` STEP #191 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 5068.9s` DIRECTIVE d-0a7493808de6 from commander:direct2: accepted (ok)
+- ` 5068.9s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 5068.9s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 5070.5s` END direct.prims: succeeded core.ok (32 ticks)
+- ` 5070.5s` ACT #191 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 0.7b (dy +1.8) to -22.4 68.6 -94.3; 1.3s IGT
+- ` 5070.5s` STEP #191 prims: wait_ticks ticks=6
+- ` 5070.5s` DIRECTIVE d-0d6487eba143 from commander:direct2: accepted (ok)
+- ` 5070.5s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 5070.5s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5071.8s` END direct.prims: succeeded core.ok (27 ticks)
+- ` 5071.8s` ACT #191 wait_ticks ticks=6 -> OK | moved 0.3b (dy -0.8) to -22.7 67.9 -94.3; 1.6s IGT
+- ` 5089.8s` COMMANDER.DIRECT2 [next{actions of decision #191 done}] gpt-6-astra 17.9s in 69.3k out 366, 1 img -> ok: Climb west onto the fossil terrace, then inspect the passage beyond. | sneak on=false ; move keys=forward ticks=8 ; move keys=forward,jump ticks=12 ; sneak on=true
+- ` 5089.8s` DECIDE #192 gpt-6-astra 17.9s ~$0.000 ch9.7 saw "The climb succeeded: feet (-22.7,67.9,-94.3), full health. F3 identifies the next raised soul-sand block at (-25,68,-95). The intervening tread is broad and ..." why "The next rise is farther ahead, so approach briefly before jumping to avoid landing short on slow soul sand. Expect westward movement and a landing near Y68...." -> sneak on=False; move keys=forward ticks=8; move keys=forward,jump ticks=12 | sneak on=True
+- ` 5089.8s` STEP #192 prims: sneak on=False; move keys=forward ticks=8; move keys=forward,jump ticks=12
+- ` 5089.8s` DIRECTIVE d-15a4474011b9 from commander:direct2: accepted (ok)
+- ` 5089.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5089.8s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":8},{"do":"move","keys":["forward","jump... (by arbiter)
+- ` 5092.1s` END direct.prims: succeeded core.ok (45 ticks)
+- ` 5092.1s` ACT #192 sneak on=False; move keys=forward ticks=8; move keys=forward,jump ticks=12 -> OK | moved 1.7b (dy +1.4) to -24.4 69.3 -94.3; 2.1s IGT
+- ` 5092.1s` STEP #192 prims: sneak on=True
+- ` 5092.1s` DIRECTIVE d-375151eb3857 from commander:direct2: accepted (ok)
+- ` 5092.1s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 5092.1s` RUN direct.prims {"actions":[{"do":"sneak","on":true}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 5092.4s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 5092.4s` ACT #192 sneak on=True -> OK | moved 0.2b (dy +0.8) to -24.5 70.1 -94.3; target soul_sand -> bone_block; 0.4s IGT
+- ` 5108.2s` COMMANDER.DIRECT2 [next{actions of decision #192 done}] gpt-6-astra 15.7s in 72.8k out 230, 2 img -> ok: Settle on the terrace and inspect the left-hand bypass, preserving an overall westward route. | wait_ticks ticks=8 ; look dyaw=-30 dpitch=-10
+- ` 5108.2s` DECIDE #193 gpt-6-astra 15.7s ~$0.000 ch9.8 saw "Advanced to (-24.5,70.1,-94.3), apparently still airborne above the fossil terrace. Bone blocks and a basalt column obstruct straight west; open ground appea..." why "Westward travel has succeeded, though structure progress remains absent. Settle before judging height, then inspect a southwest bypass around the fossils rat..." -> wait_ticks ticks=8; look dyaw=-30 dpitch=-10
+- ` 5108.2s` STEP #193 prims: wait_ticks ticks=8; look dyaw=-30 dpitch=-10
+- ` 5108.2s` DIRECTIVE d-8020a3d5d764 from commander:direct2: accepted (ok)
+- ` 5108.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5108.3s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":8},{"do":"look","dyaw":-30.0,"dpitch":-10.0}],"hazard_gate":true,"drop_limit":... (by arbiter)
+- ` 5111.0s` END direct.prims: succeeded core.ok (29 ticks)
+- ` 5111.0s` ACT #193 wait_ticks ticks=8; look dyaw=-30 dpitch=-10 -> OK | did not move; facing 90/40 -> 60/30; 1.4s IGT
+- ` 5133.6s` COMMANDER.DIRECT2 [next{actions of decision #193 done}] gpt-6-astra 22.6s in 76.1k out 312, 2 img -> ok: Pass left of the fossils, then turn west again toward unexplored terrain. | look_at target=bearing:40 ; sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 5133.6s` DECIDE #194 gpt-6-astra 22.6s ~$0.000 ch9.9 saw "Settled safely at (-24.7,68.9,-94.3). F3 confirms level soul sand (-27,68,-94). Fossil pillars obstruct the direct line, while a visible floor strip passes t..." why "Angle slightly farther southwest to pass left of the fossil pillars on the broad near floor. A short walk should retain roughly the same height and bring the..." -> look_at target=bearing:40; sneak on=False; move keys=forward ticks=20 | sneak on=True
+- ` 5133.7s` STEP #194 prims: look_at target=bearing:40; sneak on=False; move keys=forward ticks=20
+- ` 5133.7s` DIRECTIVE d-a8e2c31bcf0f from commander:direct2: accepted (ok)
+- ` 5133.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5133.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":40.0},{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20}],"haza... (by arbiter)
+- ` 5136.6s` END direct.prims: succeeded core.ok (33 ticks)
+- ` 5136.6s` ACT #194 look_at target=bearing:40; sneak on=False; move keys=forward ticks=20 -> OK | moved 2.3b (dy +0.0) to -26.2 68.9 -92.5; facing 60/30 -> 40/30; 1.6s IGT
+- ` 5136.6s` STEP #194 prims: sneak on=True
+- ` 5136.6s` DIRECTIVE d-11b19509ad3d from commander:direct2: accepted (ok)
+- ` 5136.6s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 5136.6s` RUN direct.prims {"actions":[{"do":"sneak","on":true}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 5136.8s` END direct.prims: succeeded core.ok (4 ticks)
+- ` 5136.8s` ACT #194 sneak on=True -> OK | did not move; 0.2s IGT
+- ` 5149.0s` COMMANDER.DIRECT2 [next{actions of decision #194 done}] gpt-6-astra 12.1s in 79.6k out 195, 2 img -> ok: Resume westward exploration beyond the fossil terrace. | look_at target=bearing:90
+- ` 5149.0s` DECIDE #195 gpt-6-astra 12.1s ~$0.000 ch9.10 saw "Moved safely around the fossil to (-26.2,68.9,-92.4). Level soul sand continues ahead at (-28,68,-91); a large bone pillar is immediately right. No damage or..." why "The southwest bypass worked. Turn west now to inspect the route past the pillar before moving, avoiding further drift south toward previously explored ground..." -> look_at target=bearing:90
+- ` 5149.0s` STEP #195 prims: look_at target=bearing:90
+- ` 5149.0s` DIRECTIVE d-6510efa2759f from commander:direct2: accepted (ok)
+- ` 5149.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5149.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5150.6s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 5150.6s` ACT #195 look_at target=bearing:90 -> OK | did not move; facing 40/30 -> 90/30; target soul_sand -> bone_block; 0.2s IGT
+- ` 5166.4s` COMMANDER.DIRECT2 [next{actions of decision #195 done}] gpt-6-astra 15.8s in 82.7k out 244, 2 img -> ok: Sidestep past the pillar, then continue west along the terrace. | sneak on=false ; move keys=left ticks=12 ; sneak on=true
+- ` 5166.5s` DECIDE #196 gpt-6-astra 15.8s ~$0.000 ch9.11 saw "The westward view reveals a bone pillar blocking the route at (-28,69,-93). Clear soul-sand floor extends to its left. Feet remain (-26.3,68.9,-92.4); no dam..." why "We turned west before fully clearing the pillar. A short left strafe across the visible floor should move south past its edge without excavation. Expect unch..." -> sneak on=False; move keys=left ticks=12; sneak on=True
+- ` 5166.5s` STEP #196 prims: sneak on=False; move keys=left ticks=12; sneak on=True
+- ` 5166.5s` DIRECTIVE d-2cd68e43c859 from commander:direct2: accepted (ok)
+- ` 5166.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5166.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["left"],"ticks":12},{"do":"sneak","on":true}],"hazard_gate... (by arbiter)
+- ` 5167.7s` END direct.prims: succeeded core.ok (24 ticks)
+- ` 5167.7s` ACT #196 sneak on=False; move keys=left ticks=12; sneak on=True -> OK | moved 1.5b (dy +0.0) to -26.3 68.9 -90.9; target bone_block -> soul_sand; 0.9s IGT
+- ` 5181.2s` COMMANDER.DIRECT2 [next{actions of decision #196 done}] gpt-6-astra 13.5s in 86.1k out 220, 2 img -> ok: Advance west beyond the fossils; inspect the next terrace and keep clear of soul fire. | sneak on=false ; move keys=forward ticks=30 ; sneak on=true
+- ` 5181.2s` DECIDE #197 gpt-6-astra 13.5s ~$0.000 ch9.12 saw "Sidestepped successfully to (-26.3,68.9,-90.9). The fossil now lies right of a clear westward floor; F3 confirms soul sand (-29,68,-92). Blue soul fire is vi..." why "The obstruction is cleared. Recent movement improved access but has not found a structure, so continue the committed westward search instead of circling the ..." -> sneak on=False; move keys=forward ticks=30; sneak on=True
+- ` 5181.2s` STEP #197 prims: sneak on=False; move keys=forward ticks=30; sneak on=True
+- ` 5181.2s` DIRECTIVE d-6053fc2693b0 from commander:direct2: accepted (ok)
+- ` 5181.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5181.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":30},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 5183.6s` END direct.prims: succeeded core.ok (47 ticks)
+- ` 5183.6s` ACT #197 sneak on=False; move keys=forward ticks=30; sneak on=True -> OK | moved 3.7b (dy +0.0) to -30.0 68.9 -90.7; target soul_sand -> soul_soil; 2.1s IGT
+- ` 5196.4s` COMMANDER.DIRECT2 [next{actions of decision #197 done}] gpt-6-astra 12.8s in 89.4k out 203, 2 img -> ok: Continue west along the supported floor and inspect the next rise. | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 5196.4s` DECIDE #198 gpt-6-astra 12.8s ~$0.000 ch9.13 saw "Advanced west to (-30.0,68.9,-90.7) without damage. F3 confirms level soul soil (-33,68,-91), with a raised wall beyond. The floor ahead is clear; small depr..." why "The westward floor remains continuous along our line. Walk to the next rise without entering the left-hand depressions. Expect another level advance, ending ..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 5196.4s` STEP #198 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 5196.4s` DIRECTIVE d-a74ab6e5d58d from commander:direct2: accepted (ok)
+- ` 5196.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5196.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 5198.5s` END direct.prims: succeeded core.ok (40 ticks)
+- ` 5198.5s` ACT #198 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 2.5b (dy +0.1) to -32.5 69.0 -90.7; 1.7s IGT
+- ` 5215.4s` COMMANDER.DIRECT2 [next{actions of decision #198 done}] gpt-6-astra 16.8s in 92.7k out 301, 2 img -> ok: Climb the westward step and inspect the next rise or opening. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; wait_ticks ticks=6
+- ` 5215.4s` DECIDE #199 gpt-6-astra 16.8s ~$0.000 ch9.14 saw "Reached (-32.5,69,-90.7) safely. F3 confirms a raised soul-soil tread at (-35,69,-91). Its top is visible, with higher terrain behind it and shallow depressi..." why "The next westward tread is one block above our support and has room to land. A short jump should climb to Y70, stopping against the higher terrain if necessa..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | wait_ticks ticks=6
+- ` 5215.4s` STEP #199 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 5215.4s` DIRECTIVE d-c797a32e0bf4 from commander:direct2: accepted (ok)
+- ` 5215.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5215.4s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 5216.7s` END direct.prims: succeeded core.ok (25 ticks)
+- ` 5216.7s` ACT #199 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.6b (dy +1.8) to -34.5 70.8 -90.7; 1.1s IGT
+- ` 5216.7s` STEP #199 prims: wait_ticks ticks=6
+- ` 5216.7s` DIRECTIVE d-4d70fbaf1660 from commander:direct2: accepted (ok)
+- ` 5216.7s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 5216.7s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5218.0s` END direct.prims: succeeded core.ok (25 ticks)
+- ` 5218.0s` ACT #199 wait_ticks ticks=6 -> OK | moved 1.0b (dy +0.2) to -35.5 71.0 -90.7; 1.4s IGT
+- ` 5230.6s` COMMANDER.DIRECT2 [next{actions of decision #199 done}] gpt-6-astra 12.6s in 96.1k out 233, 2 img -> ok: Inspect the westward obstruction and choose a supported continuation. | look dyaw=0 dpitch=-30
+- ` 5230.6s` DECIDE #200 gpt-6-astra 12.6s ~$0.000 ch9.15 saw "The move gained two levels, reaching (-35.5,71,-90.7) without damage. A close soul-soil wall now fills the westward view; F3 targets (-37,71,-91). No sounds." why "The climb rose farther than expected, and the next obstruction is not a verified open step. Inspect at head height before jumping or mining. Expect to distin..." -> look dyaw=0 dpitch=-30
+- ` 5230.6s` STEP #200 prims: look dyaw=0 dpitch=-30
+- ` 5230.6s` DIRECTIVE d-01e7a94a983f from commander:direct2: accepted (ok)
+- ` 5230.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5230.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-30.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 5232.0s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 5232.0s` ACT #200 look dyaw=0 dpitch=-30 -> OK | did not move; facing 90/30 -> 90/0; 0.1s IGT
+- ` 5254.9s` COMMANDER.DIRECT2 [next{actions of decision #200 done}] gpt-6-astra 22.9s in 103.3k out 300, 2 img -> ok: Cut a small westward step, verify clearance and support, then climb if safe. | mine_at target=px:640/385 expect=soul_soil max_blo ; look dyaw=0 dpitch=40
+- ` 5254.9s` DECIDE #201 gpt-6-astra 22.9s ~$0.000 ch9.16 saw "West is blocked at head height by soul soil (-37,72,-91), above the previously confirmed step at Y71. Feet remain (-35.5,71,-90.7), health full. No sounds." why "Natural climbing has reached a taller obstruction. Clear the single head-height block to form a step while preserving its support, then inspect the opening b..." -> mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1 | look dyaw=0 dpitch=40
+- ` 5254.9s` STEP #201 v2: mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1
+- ` 5254.9s` DIRECTIVE d-ab032c779dc0 from commander:direct2: accepted (ok)
+- ` 5254.9s` PICK [commander] direct.block (ok, 1 ms)
+- ` 5254.9s` RUN direct.block {"mode":"mine","yaw":89.9,"pitch":0.0,"expect":"minecraft:soul_soil","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 5257.3s` END direct.block: succeeded core.ok (24 ticks)
+- ` 5257.3s` ACT #201 mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1 -> OK | did not move; 1.1s IGT
+- ` 5257.3s` STEP #201 prims: look dyaw=0 dpitch=40
+- ` 5257.3s` DIRECTIVE d-ffa97fef8101 from commander:direct2: accepted (ok)
+- ` 5257.3s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 5257.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5258.7s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 5258.7s` ACT #201 look dyaw=0 dpitch=40 -> OK | did not move; facing 90/0 -> 90/40; 0.3s IGT
+- ` 5280.7s` COMMANDER.DIRECT2 [next{actions of decision #201 done}] gpt-6-astra 22.0s in 108.0k out 378, 2 img -> ok: Verify upper clearance, then climb the retained westward step. | look dyaw=0 dpitch=-90
+- ` 5280.7s` DECIDE #202 gpt-6-astra 22.0s ~$0.000 ch9.17 saw "Removed soul soil (-37,72,-91); the retained tread at (-37,71,-91) is confirmed. The opening is narrow, and upper clearance is not yet verified. Sounds are o..." why "Support is intact, but climbing requires space above the cleared block. Inspect the upper lip before jumping; if it remains solid, remove that obstruction se..." -> look dyaw=0 dpitch=-90
+- ` 5280.7s` STEP #202 prims: look dyaw=0 dpitch=-90
+- ` 5280.7s` DIRECTIVE d-2ac9a92a1ede from commander:direct2: accepted (ok)
+- ` 5280.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5280.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 5282.1s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 5282.1s` ACT #202 look dyaw=0 dpitch=-90 -> OK | did not move; facing 90/40 -> 90/-50; target soul_soil -> none; 0.1s IGT
+- ` 5298.5s` COMMANDER.DIRECT2 [next{actions of decision #202 done}] gpt-6-astra 16.3s in 111.4k out 271, 2 img -> ok: Climb into the prepared notch, then inspect the terrain beyond. | look dyaw=0 dpitch=80 ; sneak on=false ; move keys=forward,jump ticks=8 ; sneak on=true
+- ` 5298.5s` DECIDE #203 gpt-6-astra 16.3s ~$0.000 ch9.18 saw "The upward view shows open space above the cut step, with no nearby targeted block. Feet remain (-35.5,71,-90.7). The retained soul-soil tread was confirmed ..." why "The tread is intact and the upper view shows clearance. Restore the ground view and make a shorter jump into the notch to limit overshoot. Expect a westward ..." -> look dyaw=0 dpitch=80; sneak on=False; move keys=forward,jump ticks=8 | sneak on=True
+- ` 5298.5s` STEP #203 prims: look dyaw=0 dpitch=80; sneak on=False; move keys=forward,jump ticks=8
+- ` 5298.5s` DIRECTIVE d-d9338d180772 from commander:direct2: accepted (ok)
+- ` 5298.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5298.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":80.0},{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"... (by arbiter)
+- ` 5300.6s` END direct.prims: succeeded core.ok (21 ticks)
+- ` 5300.6s` ACT #203 look dyaw=0 dpitch=80; sneak on=False; move keys=forward,jump ticks=8 -> OK | moved 0.2b (dy +1.0) to -35.7 72.0 -90.7; facing 90/-50 -> 90/30; target none -> soul_soil; 1.0s IGT
+- ` 5300.6s` STEP #203 prims: sneak on=True
+- ` 5300.6s` DIRECTIVE d-63591cff0603 from commander:direct2: accepted (ok)
+- ` 5300.6s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 5300.6s` RUN direct.prims {"actions":[{"do":"sneak","on":true}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 5300.8s` END direct.prims: succeeded core.ok (4 ticks)
+- ` 5300.8s` ACT #203 sneak on=True -> OK | moved 0.0b (dy -0.5) to -35.7 71.5 -90.7; 0.3s IGT
+- ` 5319.8s` COMMANDER.DIRECT2 [next{actions of decision #203 done}] gpt-6-astra 19.0s in 114.8k out 362, 2 img -> ok: Center on the cut step and recheck clearance before another climb. | move keys=left ticks=4 ; look dyaw=0 dpitch=-30
+- ` 5319.8s` DECIDE #204 gpt-6-astra 19.0s ~$0.000 ch9.19 saw "The jump advanced only 0.2 blocks and is settling back near the step; the climb did not succeed. A tall block borders the notch on the right. Health remains ..." why "Our position is close to the notch's north edge, so the adjacent wall may catch the player's width. Shift slightly left while crouched to center the approach..." -> move keys=left ticks=4; look dyaw=0 dpitch=-30
+- ` 5319.8s` STEP #204 prims: move keys=left ticks=4; look dyaw=0 dpitch=-30
+- ` 5319.9s` DIRECTIVE d-c3cfa42bcbeb from commander:direct2: accepted (ok)
+- ` 5319.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5319.9s` RUN direct.prims {"actions":[{"do":"move","keys":["left"],"ticks":4},{"do":"look","dyaw":0.0,"dpitch":-30.0}],"hazard_gate":true,"drop... (by arbiter)
+- ` 5322.5s` END direct.prims: succeeded core.ok (32 ticks)
+- ` 5322.5s` ACT #204 move keys=left ticks=4; look dyaw=0 dpitch=-30 -> OK | did not move; facing 90/30 -> 90/0; 1.5s IGT
+- ` 5348.0s` COMMANDER.DIRECT2 [next{actions of decision #204 done}] gpt-6-astra 25.5s in 122.1k out 442, 2 img -> ok: Widen the notch once, verify clearance, then retry the westward climb. | mine_at target=px:850/385 expect=soul_soil max_blo ; look_at target=bearing:90
+- ` 5348.0s` DECIDE #205 gpt-6-astra 25.5s ~$0.000 ch9.20 saw "Settled at (-35.7,71,-90.7); the left strafe made negligible progress. The cleared notch is bordered closely by solid soul soil on the right. F3 sees the dee..." why "The jump and centering attempt both failed to advance, so change the geometry instead of repeating them. Remove one visible right-hand shoulder block to wide..." -> mine_at target=px:850/385 expect=minecraft:soul_soil max_blocks=1 | look_at target=bearing:90
+- ` 5348.1s` STEP #205 v2: mine_at target=px:850/385 expect=minecraft:soul_soil max_blocks=1
+- ` 5348.1s` DIRECTIVE d-983a20eb131f from commander:direct2: accepted (ok)
+- ` 5348.1s` PICK [commander] direct.block (ok, 1 ms)
+- ` 5348.1s` RUN direct.block {"mode":"mine","yaw":127.82,"pitch":0.0,"expect":"minecraft:soul_soil","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 5351.1s` END direct.block: succeeded core.ok (26 ticks)
+- ` 5351.1s` ACT #205 mine_at target=px:850/385 expect=minecraft:soul_soil max_blocks=1 -> OK | did not move; facing 90/0 -> 128/0; 1.2s IGT
+- ` 5351.1s` STEP #205 prims: look_at target=bearing:90
+- ` 5351.1s` DIRECTIVE d-8da2e084caad from commander:direct2: accepted (ok)
+- ` 5351.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5351.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5352.5s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 5352.5s` ACT #205 look_at target=bearing:90 -> OK | did not move; facing 128/0 -> 90/0; 0.1s IGT
+- ` 5368.3s` COMMANDER.DIRECT2 [next{actions of decision #205 done}] gpt-6-astra 15.8s in 126.7k out 292, 1 img -> ok: Climb the widened step, then reassess the westward route. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; wait_ticks ticks=6
+- ` 5368.3s` DECIDE #206 gpt-6-astra 15.8s ~$0.000 ch9.21 saw "Widening removed soul soil (-37,72,-92), beside the earlier cleared block. The tread remains intact; the visible floor of the notch now spans both cells. Hea..." why "The right-hand obstruction has changed, so a controlled retry is justified. Jump west onto the retained tread and settle before proceeding. Expect a clear ad..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | wait_ticks ticks=6
+- ` 5368.3s` STEP #206 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 5368.3s` DIRECTIVE d-2501e899b3eb from commander:direct2: accepted (ok)
+- ` 5368.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5368.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 5369.5s` END direct.prims: succeeded core.ok (24 ticks)
+- ` 5369.5s` ACT #206 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.0b (dy +1.8) to -36.7 72.8 -90.7; 1.0s IGT
+- ` 5369.5s` STEP #206 prims: wait_ticks ticks=6
+- ` 5369.5s` DIRECTIVE d-ebeb0c718847 from commander:direct2: accepted (ok)
+- ` 5369.6s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 5369.6s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5370.9s` END direct.prims: succeeded core.ok (26 ticks)
+- ` 5370.9s` ACT #206 wait_ticks ticks=6 -> OK | moved 0.0b (dy -0.8) to -36.7 72.0 -90.7; 1.5s IGT
+- ` 5384.4s` COMMANDER.DIRECT2 [next{actions of decision #206 done}] gpt-6-astra 13.5s in 130.2k out 271, 2 img -> ok: Center on the tread and verify the next westward step. | move keys=left ticks=4 ; look dyaw=0 dpitch=40
+- ` 5384.4s` DECIDE #207 gpt-6-astra 13.5s ~$0.000 ch9.22 saw "The widened climb succeeded: feet (-36.7,72,-90.7), no damage. The next head-height wall is farther west at (-39,73,-91); the right side remains close. No so..." why "Removing the side block resolved the obstruction. Now that we stand on the full tread, shift slightly left to center within the passage and inspect the next ..." -> move keys=left ticks=4; look dyaw=0 dpitch=40
+- ` 5384.4s` STEP #207 prims: move keys=left ticks=4; look dyaw=0 dpitch=40
+- ` 5384.4s` DIRECTIVE d-64f1f7f7f117 from commander:direct2: accepted (ok)
+- ` 5384.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5384.5s` RUN direct.prims {"actions":[{"do":"move","keys":["left"],"ticks":4},{"do":"look","dyaw":0.0,"dpitch":40.0}],"hazard_gate":true,"drop_... (by arbiter)
+- ` 5384.9s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 91s in nether_search
+- ` 5386.8s` END direct.prims: succeeded core.ok (23 ticks)
+- ` 5386.8s` ACT #207 move keys=left ticks=4; look dyaw=0 dpitch=40 -> OK | did not move; facing 90/0 -> 90/40; 1.0s IGT
+- ` 5403.7s` COMMANDER.DIRECT2 [next{actions of decision #207 done}] gpt-6-astra 16.9s in 133.6k out 236, 2 img -> ok: Climb one step west, then inspect for an open route beyond the hillside. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; wait_ticks ticks=6
+- ` 5403.7s` DECIDE #208 gpt-6-astra 16.9s ~$0.000 ch9.23 saw "Centered at (-36.7,72,-90.4). F3 confirms the next soul-soil tread at (-38,72,-91); the previous level view showed headroom clear to the farther wall. Health..." why "Centering succeeded despite EFFECTS rounding the movement away. The next supported rise is ready for a short climb. Stall advisories correctly note no struct..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | wait_ticks ticks=6
+- ` 5403.7s` STEP #208 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 5403.7s` DIRECTIVE d-1e8c18e5ec44 from commander:direct2: accepted (ok)
+- ` 5403.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5403.8s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 5405.2s` END direct.prims: succeeded core.ok (29 ticks)
+- ` 5405.2s` ACT #208 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 0.9b (dy +1.4) to -37.6 73.4 -90.4; 1.2s IGT
+- ` 5405.2s` STEP #208 prims: wait_ticks ticks=6
+- ` 5405.2s` DIRECTIVE d-65d987120fe3 from commander:direct2: accepted (ok)
+- ` 5405.2s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 5405.2s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5406.6s` END direct.prims: succeeded core.ok (26 ticks)
+- ` 5406.6s` ACT #208 wait_ticks ticks=6 -> OK | moved 0.9b (dy +0.6) to -38.5 74.0 -90.4; 1.6s IGT
+- ` 5419.5s` COMMANDER.DIRECT2 [next{actions of decision #208 done}] gpt-6-astra 12.9s in 137.1k out 184, 2 img -> ok: Scan from the higher shelf and select a route that leaves the hillside. | scan views=8 pitch=25
+- ` 5419.5s` DECIDE #209 gpt-6-astra 12.9s ~$0.000 ch9.24 saw "Reached (-38.5,74,-90.4) without damage, gaining two levels again. A narrow shelf continues beside the wall; F3 confirms soul soil (-40,73,-91). Soul fire li..." why "The climb worked, but repeated rises have kept us on the same hillside without structure progress. Act on the stall advisory by surveying from this higher sh..." -> scan views=8 pitch=25
+- ` 5419.5s` STEP #209 v2: scan views=8 pitch=25
+- ` 5419.5s` DIRECTIVE d-bdc1866cf267 from commander:direct2: accepted (ok)
+- ` 5419.5s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 5419.5s` RUN direct.scan {"views":8,"pitch":25.0} (by arbiter)
+- ` 5421.3s` END direct.scan: succeeded core.ok (34 ticks)
+- ` 5421.3s` ACT #209 scan views=8 pitch=25 -> OK | did not move; 1.6s IGT
+- ` 5437.6s` COMMANDER.DIRECT2 [next{actions of decision #209 done}] gpt-6-astra 16.2s in 143.6k out 228, 3 img -> ok: Follow the westward shelf around the hillside and inspect beyond the bend. | move keys=forward ticks=30
+- ` 5437.6s` DECIDE #210 gpt-6-astra 16.2s ~$0.000 ch9.25 saw "Scan shows a westward shelf following the hillside, rising ground northwest, and the explored fossil basin east/south. No structures or mobs are visible. F3 ..." why "The scan offers no clear northward corridor. Follow the existing westward shelf without further excavation or climbing for now. Stay crouched beside its down..." -> move keys=forward ticks=30
+- ` 5437.6s` STEP #210 prims: move keys=forward ticks=30
+- ` 5437.6s` DIRECTIVE d-c7f3f0184b63 from commander:direct2: accepted (ok)
+- ` 5437.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5437.7s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":30}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 5440.0s` END direct.prims: succeeded core.ok (47 ticks)
+- ` 5440.0s` ACT #210 move keys=forward ticks=30 -> OK | moved 1.9b (dy +0.0) to -40.4 74.0 -90.4; 2.2s IGT
+- ` 5459.1s` COMMANDER.DIRECT2 [next{actions of decision #210 done}] gpt-6-astra 19.0s in 147.0k out 331, 2 img -> ok: Climb the visible shelf rise and continue west around the hillside. | sneak on=false ; move keys=forward,jump ticks=10 ; sneak on=true ; wait_ticks ticks=6
+- ` 5459.1s` DECIDE #211 gpt-6-astra 19.0s ~$0.000 ch9.26 saw "Advanced along the shelf to (-40.4,74,-90.4), without damage. A one-block soul-soil rise at (-42,74,-91) interrupts the level route; its top and open space a..." why "The shelf remains supported but requires another natural step. Climbing this visible rise is safer than dropping onto the uneven outer slope. Use a short jum..." -> sneak on=False; move keys=forward,jump ticks=10; sneak on=True | wait_ticks ticks=6
+- ` 5459.1s` STEP #211 prims: sneak on=False; move keys=forward,jump ticks=10; sneak on=True
+- ` 5459.1s` DIRECTIVE d-7cd54f66c0a0 from commander:direct2: accepted (ok)
+- ` 5459.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5459.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":10},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 5461.1s` END direct.prims: succeeded core.ok (40 ticks)
+- ` 5461.1s` ACT #211 sneak on=False; move keys=forward,jump ticks=10; sneak on=True -> OK | moved 1.5b (dy +1.0) to -41.9 75.0 -90.4; 1.8s IGT
+- ` 5461.1s` STEP #211 prims: wait_ticks ticks=6
+- ` 5461.1s` DIRECTIVE d-7b5421df0aad from commander:direct2: accepted (ok)
+- ` 5461.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5461.1s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5462.3s` END direct.prims: succeeded core.ok (25 ticks)
+- ` 5462.3s` ACT #211 wait_ticks ticks=6 -> OK | did not move; 1.2s IGT
+- ` 5525.5s` COMMANDER.DIRECT2 [next{actions of decision #211 done}] gpt-6-astra 63.1s in 150.5k out 2.0k, 2 img -> ok: Follow the supported shelf west; inspect the next obstruction and seek an open continuation. | move keys=forward ticks=25
+- ` 5525.5s` SUMMARY chapter 9: Chapter9 ends STEP212, IGT614s, segment remaining1186s. Overall goal beat Minecraft safely; still nether_search with no pearls, rods, confirmed structure, or warped forest. Current immediate subgoal: follow the supported WESTWARD shelf around the hillside and seek an open continuation. Tree remains fortress_first, structure_bearing; this is search priority only, no real bearing. Detection marks label ordinary terrain as fortress/warped/basalt and remain unreliable.
+CURRENT BEFORE PENDING ACTION: feet(-41.9,75,-90.4), yaw90 west, pitch40.1, SNEAK ON, grounded. F3 target soul_
+- ` 5525.5s` DECIDE #212 gpt-6-astra 63.1s ~$0.000 ch9.27 saw "Climbed successfully to (-41.9,75,-90.4). F3 confirms level soul soil (-44,74,-91) along the narrow westward shelf, with another rise beyond. Health and food..." why "The latest climb gained exactly one level. Continue crouched across the confirmed level shelf, stopping at the next obstruction. Expect westward movement at ..." -> move keys=forward ticks=25
+- ` 5525.5s` STEP #212 prims: move keys=forward ticks=25
+- ` 5525.5s` DIRECTIVE d-0734a4a5aded from commander:direct2: accepted (ok)
+- ` 5525.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5525.5s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":25}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 5527.6s` END direct.prims: succeeded core.ok (42 ticks)
+- ` 5527.6s` ACT #212 move keys=forward ticks=25 -> OK | moved 1.6b (dy +0.0) to -43.4 75.0 -90.4; 2.0s IGT
+- ` 5527.6s` SESSION chapter 9 closed: 27 steps / 152571 tokens
+- ` 5527.6s` SESSION chapter 10 opened (SEED)
+- ` 5543.9s` COMMANDER.DIRECT2 [next{actions of decision #212 done}] gpt-6-astra 16.3s in 41.2k out 287, 8 img -> ok: Inspect west at head height; seek a level continuation around or through the immediate obstruction. | look dpitch=-40.1
+- ` 5543.9s` DECIDE #213 gpt-6-astra 16.3s ~$0.000 ch10.1 saw "Moved west 1.6 blocks to (-43.4,75,-90.4), remaining on the shelf. Soul soil (-45,75,-91) forms another rise ahead. Health and food are full; no sounds. Mark..." why "Travel is succeeding, but repeated climbs have not opened a useful search route. Act on the stall warning by assessing a level westward passage instead of au..." -> look dpitch=-40.1 dyaw=0
+- ` 5543.9s` STEP #213 prims: look dpitch=-40.1 dyaw=0
+- ` 5543.9s` DIRECTIVE d-d4850d2e3d2e from commander:direct2: accepted (ok)
+- ` 5544.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5544.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-40.1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 5545.4s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 5545.4s` ACT #213 look dpitch=-40.1 dyaw=0 -> OK | did not move; facing 90/40 -> 90/-0; 0.1s IGT
+- ` 5560.1s` COMMANDER.DIRECT2 [next{actions of decision #213 done}] gpt-6-astra 14.7s in 44.6k out 316, 2 img -> ok: Cut a bounded level notch west at feet Y75, then inspect retained support. | mine_at target=px:640/385 expect=soul_soil max_blo ; mine_at target=px:640/550 expect=soul_soil max_blo ; look dpitch=20
+- ` 5560.1s` DECIDE #214 gpt-6-astra 14.7s ~$0.000 ch10.2 saw "The level view shows a solid rising hillside west, with soul soil (-46,76,-91) at head height and a lower obstruction in front. No opening, mobs, or lava are..." why "A short level notch can continue west without gaining more height. Clear the visible head obstruction and foreground foot block, keeping support below Y75 in..." -> mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1 | mine_at target=px:640/550 expect=minecraft:soul_soil max_blocks=1 | look dpitch=20 dyaw=0
+- ` 5560.1s` STEP #214 v2: mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1
+- ` 5560.1s` DIRECTIVE d-2a6fd98c1ff3 from commander:direct2: accepted (ok)
+- ` 5560.1s` PICK [commander] direct.block (ok, 1 ms)
+- ` 5560.1s` RUN direct.block {"mode":"mine","yaw":90.0,"pitch":-0.1,"expect":"minecraft:soul_soil","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 5563.3s` END direct.block: succeeded core.ok (31 ticks)
+- ` 5563.3s` ACT #214 mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1 -> OK | did not move; target soul_soil -> netherrack; 1.5s IGT
+- ` 5563.3s` STEP #214 v2: mine_at target=px:640/550 expect=minecraft:soul_soil max_blocks=1
+- ` 5563.3s` DIRECTIVE d-02c144c3e8de from commander:direct2: accepted (ok)
+- ` 5563.3s` PICK [commander] direct.block (ok, 1 ms)
+- ` 5563.3s` RUN direct.block {"mode":"mine","yaw":90.0,"pitch":31.37,"expect":"minecraft:soul_soil","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 5567.0s` END direct.block: succeeded core.ok (30 ticks)
+- ` 5567.0s` ACT #214 mine_at target=px:640/550 expect=minecraft:soul_soil max_blocks=1 -> OK | did not move; facing 90/-0 -> 90/31; target netherrack -> soul_soil; 1.5s IGT
+- ` 5567.0s` STEP #214 prims: look dpitch=20 dyaw=0
+- ` 5567.0s` DIRECTIVE d-bee1696ae138 from commander:direct2: accepted (ok)
+- ` 5567.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5567.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5568.6s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 5568.6s` ACT #214 look dpitch=20 dyaw=0 -> OK | did not move; facing 90/31 -> 90/52; 0.1s IGT
+- ` 5579.1s` COMMANDER.DIRECT2 [next{actions of decision #214 done}] gpt-6-astra 10.4s in 48.2k out 177, 2 img -> ok: Enter the cleared cell; continue the four-block maximum westward notch trial. | move keys=forward ticks=18 ; look dpitch=-51.5
+- ` 5579.2s` DECIDE #215 gpt-6-astra 10.4s ~$0.000 ch10.3 saw "Both intended blocks were removed. F3 confirms retained soul-soil floor (-45,74,-91), supporting travel at Y75. Health remains full; sounds are mining and it..." why "The first cell of the level notch is clear and supported. Advance crouched into it, then restore the level view to inspect the next obstruction. Expect westw..." -> move keys=forward ticks=18; look dpitch=-51.5 dyaw=0
+- ` 5579.2s` STEP #215 prims: move keys=forward ticks=18; look dpitch=-51.5 dyaw=0
+- ` 5579.2s` DIRECTIVE d-0c2c8a2b7421 from commander:direct2: accepted (ok)
+- ` 5579.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5579.2s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":18},{"do":"look","dyaw":0.0,"dpitch":-51.5}],"hazard_gate":true,"... (by arbiter)
+- ` 5582.3s` END direct.prims: succeeded core.ok (40 ticks)
+- ` 5582.3s` ACT #215 move keys=forward ticks=18; look dpitch=-51.5 dyaw=0 -> OK | moved 1.2b (dy +0.0) to -44.7 75.0 -90.4; facing 90/52 -> 90/-0; target soul_soil -> netherrack; 1.9s IGT
+- ` 5594.4s` COMMANDER.DIRECT2 [next{actions of decision #215 done}] gpt-6-astra 12.0s in 51.6k out 232, 2 img -> ok: Clear the second level cell west and verify its support before advancing. | mine_at target=px:640/385 expect=netherrack max_bl ; mine_at target=px:640/550 expect=soul_soil max_blo ; look dpitch=25
+- ` 5594.4s` DECIDE #216 gpt-6-astra 12.0s ~$0.000 ch10.4 saw "Advanced to (-44.7,75,-90.4) on level support. The next head-height block is netherrack (-47,76,-91); soul soil obstructs the feet ahead. Fire crackles left/..." why "The notch remains supported and has advanced one cell. Clear the next visible obstructions and inspect the floor again. Continue only within the four-block t..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/550 expect=minecraft:soul_soil max_blocks=1 | look dpitch=25 dyaw=0
+- ` 5594.4s` STEP #216 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 5594.4s` DIRECTIVE d-5755e39bdec0 from commander:direct2: accepted (ok)
+- ` 5594.4s` PICK [commander] direct.block (ok, 1 ms)
+- ` 5594.4s` RUN direct.block {"mode":"mine","yaw":90.0,"pitch":-0.1,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 5596.4s` END direct.block: succeeded core.ok (11 ticks)
+- ` 5596.4s` ACT #216 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.6s IGT
+- ` 5596.4s` STEP #216 v2: mine_at target=px:640/550 expect=minecraft:soul_soil max_blocks=1
+- ` 5596.4s` DIRECTIVE d-7ac89894a492 from commander:direct2: accepted (ok)
+- ` 5596.4s` PICK [commander] direct.block (ok, 0 ms)
+- ` 5596.4s` RUN direct.block {"mode":"mine","yaw":90.0,"pitch":31.37,"expect":"minecraft:soul_soil","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 5599.7s` END direct.block: succeeded core.ok (26 ticks)
+- ` 5599.7s` ACT #216 mine_at target=px:640/550 expect=minecraft:soul_soil max_blocks=1 -> OK | did not move; facing 90/-0 -> 90/31; 1.3s IGT
+- ` 5599.7s` STEP #216 prims: look dpitch=25 dyaw=0
+- ` 5599.7s` DIRECTIVE d-ddc26b8f0868 from commander:direct2: accepted (ok)
+- ` 5599.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5599.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":25.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5601.2s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 5601.2s` ACT #216 look dpitch=25 dyaw=0 -> OK | did not move; facing 90/31 -> 90/56; 0.3s IGT
+- ` 5613.0s` COMMANDER.DIRECT2 [next{actions of decision #216 done}] gpt-6-astra 11.8s in 55.1k out 175, 2 img -> ok: Advance into the second cleared cell and inspect west; stop the notch trial at x=-48. | move keys=forward ticks=15 ; look dpitch=-56.4
+- ` 5613.0s` DECIDE #217 gpt-6-astra 11.8s ~$0.000 ch10.5 saw "The second cell is cleared, with solid netherrack support at (-46,74,-91). No damage or hostile sounds; the view still shows enclosed terrain west." why "Mining is working, but the stall warning correctly distinguishes excavation from useful exploration. Finish this bounded trial only through column x=-48, the..." -> move keys=forward ticks=15; look dpitch=-56.4 dyaw=0
+- ` 5613.0s` STEP #217 prims: move keys=forward ticks=15; look dpitch=-56.4 dyaw=0
+- ` 5613.0s` DIRECTIVE d-933e608b207d from commander:direct2: accepted (ok)
+- ` 5613.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5613.0s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":15},{"do":"look","dyaw":0.0,"dpitch":-56.4}],"hazard_gate":true,"... (by arbiter)
+- ` 5616.1s` END direct.prims: succeeded core.ok (40 ticks)
+- ` 5616.1s` ACT #217 move keys=forward ticks=15; look dpitch=-56.4 dyaw=0 -> OK | moved 1.0b (dy +0.0) to -45.6 75.0 -90.4; facing 90/56 -> 90/0; 1.8s IGT
+- ` 5627.8s` COMMANDER.DIRECT2 [next{actions of decision #217 done}] gpt-6-astra 11.7s in 58.5k out 252, 2 img -> ok: Prepare the third level cell; retain the firm excavation limit at x=-48. | mine_at target=px:640/385 expect=netherrack max_bl ; mine_at target=px:640/550 expect=netherrack max_bl ; look dpitch=25
+- ` 5627.8s` DECIDE #218 gpt-6-astra 11.7s ~$0.000 ch10.6 saw "Reached (-45.6,75,-90.4) without changing height. The notch remains enclosed by netherrack; F3 targets (-48,76,-91). No sounds or visible hazards." why "Two cells remain within the bounded trial. Clear the visible head and foot obstructions, then verify support. If the wall continues beyond x=-48, end this ex..." -> mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/550 expect=minecraft:netherrack max_blocks=1 | look dpitch=25 dyaw=0
+- ` 5627.8s` STEP #218 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 5627.8s` DIRECTIVE d-733980040cbb from commander:direct2: accepted (ok)
+- ` 5627.8s` PICK [commander] direct.block (ok, 3 ms)
+- ` 5627.8s` RUN direct.block {"mode":"mine","yaw":90.0,"pitch":0.0,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 5629.8s` END direct.block: succeeded core.ok (12 ticks)
+- ` 5629.8s` ACT #218 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; 0.4s IGT
+- ` 5629.8s` STEP #218 v2: mine_at target=px:640/550 expect=minecraft:netherrack max_blocks=1
+- ` 5629.8s` DIRECTIVE d-eade864c7ece from commander:direct2: accepted (ok)
+- ` 5629.8s` PICK [commander] direct.block (ok, 0 ms)
+- ` 5629.8s` RUN direct.block {"mode":"mine","yaw":90.0,"pitch":31.47,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit... (by arbiter)
+- ` 5632.6s` END direct.block: succeeded core.ok (14 ticks)
+- ` 5632.6s` ACT #218 mine_at target=px:640/550 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 90/0 -> 90/32; 0.8s IGT
+- ` 5632.6s` STEP #218 prims: look dpitch=25 dyaw=0
+- ` 5632.6s` DIRECTIVE d-4e8ac9d1a89c from commander:direct2: accepted (ok)
+- ` 5632.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5632.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":25.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5634.0s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 5634.0s` ACT #218 look dpitch=25 dyaw=0 -> OK | did not move; facing 90/32 -> 90/56; 0.1s IGT
+- ` 5645.0s` COMMANDER.DIRECT2 [next{actions of decision #218 done}] gpt-6-astra 10.9s in 62.1k out 172, 2 img -> ok: Enter the third cell; inspect the final cell at x=-48 before ending the trial. | move keys=forward ticks=15 ; look dpitch=-56.4
+- ` 5645.0s` DECIDE #219 gpt-6-astra 10.9s ~$0.000 ch10.7 saw "The intended head and foot blocks broke. Solid netherrack floor remains at (-47,74,-91). Health and food are full; only mining sounds are present." why "The third cell is safe to enter at Y75. Advance one cell and inspect the final part of the trial. The surrounding netherrack still gives no evidence of a nea..." -> move keys=forward ticks=15; look dpitch=-56.4 dyaw=0
+- ` 5645.0s` STEP #219 prims: move keys=forward ticks=15; look dpitch=-56.4 dyaw=0
+- ` 5645.0s` DIRECTIVE d-7a081e7d1d6a from commander:direct2: accepted (ok)
+- ` 5645.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5645.0s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":15},{"do":"look","dyaw":0.0,"dpitch":-56.4}],"hazard_gate":true,"... (by arbiter)
+- ` 5647.8s` END direct.prims: succeeded core.ok (33 ticks)
+- ` 5647.8s` ACT #219 move keys=forward ticks=15; look dpitch=-56.4 dyaw=0 -> OK | moved 1.0b (dy +0.0) to -46.7 75.0 -90.4; facing 90/56 -> 90/0; 1.6s IGT
+- ` 5664.2s` COMMANDER.DIRECT2 [next{actions of decision #219 done}] gpt-6-astra 16.3s in 65.4k out 340, 2 img -> ok: Leave the unproductive notch and inspect exterior routes from its entrance. | look dyaw=180 dpitch=30 ; move keys=forward ticks=48 ; scan views=8 pitch=25
+- ` 5664.2s` DECIDE #220 gpt-6-astra 16.3s ~$0.000 ch10.8 saw "Reached (-46.7,75,-90.4). Solid netherrack continues at (-49,76,-91), beyond the trial limit. The notch has revealed no opening; health and food remain full." why "The bounded excavation has established that this is a continuous hillside. Stop digging now, addressing the stall advisory. Return along the verified level f..." -> look dyaw=180 dpitch=30; move keys=forward ticks=48 | scan views=8 pitch=25
+- ` 5664.2s` STEP #220 prims: look dyaw=180 dpitch=30; move keys=forward ticks=48
+- ` 5664.2s` DIRECTIVE d-aa1e3df0c871 from commander:direct2: accepted (ok)
+- ` 5664.3s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 5664.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":180.0,"dpitch":30.0},{"do":"move","keys":["forward"],"ticks":48}],"hazard_gate":true,... (by arbiter)
+- ` 5668.9s` END direct.prims: succeeded core.ok (73 ticks)
+- ` 5668.9s` ACT #220 look dyaw=180 dpitch=30; move keys=forward ticks=48 -> OK | moved 3.1b (dy +0.0) to -43.6 75.0 -90.4; facing 90/0 -> -90/30; target netherrack -> soul_soil; 3.6s IGT
+- ` 5668.9s` STEP #220 v2: scan views=8 pitch=25
+- ` 5668.9s` DIRECTIVE d-f273ce98bace from commander:direct2: accepted (ok)
+- ` 5668.9s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 5668.9s` RUN direct.scan {"views":8,"pitch":25.0} (by arbiter)
+- ` 5670.7s` END direct.scan: succeeded core.ok (35 ticks)
+- ` 5670.7s` ACT #220 scan views=8 pitch=25 -> OK | did not move; 1.8s IGT
+- ` 5683.0s` COMMANDER.DIRECT2 [next{actions of decision #220 done}] gpt-6-astra 12.2s in 72.3k out 207, 3 img -> ok: Check the southward shelf, then follow the hillside around its obstruction if the descent is shallow | look dyaw=90 dpitch=25
+- ` 5683.0s` DECIDE #221 gpt-6-astra 12.2s ~$0.000 ch10.9 saw "Returned safely to (-43.6,75,-90.4). Scan shows walls north/west, the explored slope east, and a descending exterior shelf south along the hillside. No struc..." why "The westward notch failed to expose a route, so stop that approach. The southern shelf offers a visible way around the wall; inspect its immediate landing be..." -> look dyaw=90 dpitch=25
+- ` 5683.0s` STEP #221 prims: look dyaw=90 dpitch=25
+- ` 5683.0s` DIRECTIVE d-7a4deafd4ca4 from commander:direct2: accepted (ok)
+- ` 5683.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5683.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":90.0,"dpitch":25.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 5684.5s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 5684.5s` ACT #221 look dyaw=90 dpitch=25 -> OK | did not move; facing -90/30 -> 0/55; 0.1s IGT
+- ` 5696.5s` COMMANDER.DIRECT2 [next{actions of decision #221 done}] gpt-6-astra 12.0s in 75.6k out 220, 2 img -> ok: Descend onto the verified southern shelf and follow it around the hillside. | sneak on=false ; move keys=forward ticks=10 ; sneak on=true ; wait_ticks ticks=6
+- ` 5696.5s` DECIDE #222 gpt-6-astra 12.0s ~$0.000 ch10.10 saw "Southward footing is visible: F3 confirms soul soil (-44,73,-89), one level below our current support. The hillside remains on the right, with the broader sl..." why "The immediate descent has solid support and only a one-block height difference. Take a short normal step south, then crouch and settle before assessing furth..." -> sneak on=False; move keys=forward ticks=10; sneak on=True | wait_ticks ticks=6
+- ` 5696.5s` STEP #222 prims: sneak on=False; move keys=forward ticks=10; sneak on=True
+- ` 5696.5s` DIRECTIVE d-a0edcaa6a888 from commander:direct2: accepted (ok)
+- ` 5696.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5696.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":10},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 5697.8s` END direct.prims: succeeded core.ok (26 ticks)
+- ` 5697.8s` ACT #222 sneak on=False; move keys=forward ticks=10; sneak on=True -> OK | moved 1.6b (dy -1.0) to -43.6 74.0 -88.8; 1.1s IGT
+- ` 5697.8s` STEP #222 prims: wait_ticks ticks=6
+- ` 5697.8s` DIRECTIVE d-b1ea03398c54 from commander:direct2: accepted (ok)
+- ` 5697.8s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 5697.8s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5698.7s` END direct.prims: succeeded core.ok (19 ticks)
+- ` 5698.7s` ACT #222 wait_ticks ticks=6 -> OK | moved 0.5b (dy +0.0) to -43.6 74.0 -88.3; 1.0s IGT
+- ` 5713.3s` COMMANDER.DIRECT2 [next{actions of decision #222 done}] gpt-6-astra 14.5s in 79.0k out 233, 2 img -> ok: Continue south along the exterior shelf toward a route around the wall. | move keys=forward ticks=35 ; look dpitch=-20
+- ` 5713.3s` DECIDE #223 gpt-6-astra 14.5s ~$0.000 ch10.11 saw "Descended exactly one level to (-43.6,74,-88.3) without damage. F3 confirms level soul-soil support ahead at (-44,73,-88). The southern shelf continues besid..." why "The descent worked as expected. Follow the visible shelf crouched so any further drop stops movement, then raise the view to inspect the bend. Expect a short..." -> move keys=forward ticks=35; look dpitch=-20 dyaw=0
+- ` 5713.3s` STEP #223 prims: move keys=forward ticks=35; look dpitch=-20 dyaw=0
+- ` 5713.3s` DIRECTIVE d-7a973dbc1e80 from commander:direct2: accepted (ok)
+- ` 5713.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5713.3s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":35},{"do":"look","dyaw":0.0,"dpitch":-20.0}],"hazard_gate":true,"... (by arbiter)
+- ` 5717.1s` END direct.prims: succeeded core.ok (52 ticks)
+- ` 5717.2s` ACT #223 move keys=forward ticks=35; look dpitch=-20 dyaw=0 -> OK | moved 1.6b (dy +0.0) to -43.6 74.0 -86.7; facing 0/55 -> 0/35; 2.5s IGT
+- ` 5728.2s` COMMANDER.DIRECT2 [next{actions of decision #223 done}] gpt-6-astra 11.1s in 82.4k out 168, 2 img -> ok: Verify the next southern landing and keep clear of the soul fire. | look dpitch=30
+- ` 5728.3s` DECIDE #224 gpt-6-astra 11.1s ~$0.000 ch10.12 saw "Moved south to (-43.6,74,-86.7), stopping short of a descending section. F3 targets distant floor at Y67; blue soul fire is visible farther down the slope. H..." why "The distant target does not verify the immediate landing, and the visible fire contradicts the hazard packet's reassurance. Stay crouched and inspect directl..." -> look dpitch=30 dyaw=0
+- ` 5728.3s` STEP #224 prims: look dpitch=30 dyaw=0
+- ` 5728.3s` DIRECTIVE d-cb30c2d8e216 from commander:direct2: accepted (ok)
+- ` 5728.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5728.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":30.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5729.6s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 5729.6s` ACT #224 look dpitch=30 dyaw=0 -> OK | did not move; facing 0/35 -> 0/65; 0.1s IGT
+- ` 5742.9s` COMMANDER.DIRECT2 [next{actions of decision #224 done}] gpt-6-astra 13.3s in 85.5k out 227, 1 img -> ok: Descend one step south, then inspect for a westward turn around the hillside. | sneak on=false ; move keys=forward ticks=6 ; sneak on=true ; wait_ticks ticks=6
+- ` 5742.9s` DECIDE #225 gpt-6-astra 13.3s ~$0.000 ch10.13 saw "F3 confirms immediate soul-soil landing (-44,72,-86), one step below. Soul fire remains farther ahead down the slope, outside this landing. Health and food a..." why "A short descent is supported and keeps us away from the fire. Use fewer movement ticks than the previous descent, which drifted farther during settling. The ..." -> sneak on=False; move keys=forward ticks=6; sneak on=True | wait_ticks ticks=6
+- ` 5742.9s` STEP #225 prims: sneak on=False; move keys=forward ticks=6; sneak on=True
+- ` 5743.0s` DIRECTIVE d-2def8d8288c4 from commander:direct2: accepted (ok)
+- ` 5743.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5743.0s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":6},{"do":"sneak","on":true}],"hazard_ga... (by arbiter)
+- ` 5743.8s` END direct.prims: succeeded core.ok (16 ticks)
+- ` 5743.8s` ACT #225 sneak on=False; move keys=forward ticks=6; sneak on=True -> OK | moved 0.7b (dy -1.0) to -43.6 73.0 -86.0; 0.6s IGT
+- ` 5743.8s` STEP #225 prims: wait_ticks ticks=6
+- ` 5743.8s` DIRECTIVE d-1d1b2fddc4d0 from commander:direct2: accepted (ok)
+- ` 5743.8s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 5743.8s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5745.4s` END direct.prims: succeeded core.ok (30 ticks)
+- ` 5745.4s` ACT #225 wait_ticks ticks=6 -> OK | did not move; 1.7s IGT
+- ` 5758.2s` COMMANDER.DIRECT2 [next{actions of decision #225 done}] gpt-6-astra 12.8s in 88.7k out 163, 1 img -> ok: Inspect southwest for supported terrain around the hillside. | look dyaw=60 dpitch=-30
+- ` 5758.2s` DECIDE #226 gpt-6-astra 12.8s ~$0.000 ch10.14 saw "Settled safely at (-43.6,73,-85.7), exactly one level lower. Soul fire remains downhill ahead. A raised shoulder is visible to the right; only footsteps were..." why "The shorter descent stayed controlled. Inspect southwest around the shoulder before continuing toward the fire. A usable contour route would let us resume we..." -> look dyaw=60 dpitch=-30
+- ` 5758.2s` STEP #226 prims: look dyaw=60 dpitch=-30
+- ` 5758.2s` DIRECTIVE d-772af6165b9b from commander:direct2: accepted (ok)
+- ` 5758.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5758.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":60.0,"dpitch":-30.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":... (by arbiter)
+- ` 5759.7s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 5759.7s` ACT #226 look dyaw=60 dpitch=-30 -> OK | did not move; facing 0/65 -> 60/35; 0.1s IGT
+- ` 5773.1s` COMMANDER.DIRECT2 [next{actions of decision #226 done}] gpt-6-astra 13.3s in 92.0k out 201, 2 img -> ok: Follow the southwest shelf around the shoulder and inspect beyond it. | move keys=forward ticks=30
+- ` 5773.1s` DECIDE #227 gpt-6-astra 13.3s ~$0.000 ch10.15 saw "Southwest view reveals a shelf around the shoulder. F3 confirms soul soil (-46,72,-85), supporting feet Y73. Soul fire lies below-left, while the wall border..." why "This offers a supported westward continuation outside the failed tunnel. Advance crouched along the shelf, stopping before the shoulder hides further footing..." -> move keys=forward ticks=30
+- ` 5773.1s` STEP #227 prims: move keys=forward ticks=30
+- ` 5773.1s` DIRECTIVE d-122a8f34c290 from commander:direct2: accepted (ok)
+- ` 5773.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5773.1s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":30}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 5775.3s` END direct.prims: succeeded core.ok (44 ticks)
+- ` 5775.3s` ACT #227 move keys=forward ticks=30 -> OK | moved 1.5b (dy +0.0) to -44.7 73.0 -84.8; target soul_soil -> netherrack; 2.1s IGT
+- ` 5789.1s` COMMANDER.DIRECT2 [next{actions of decision #227 done}] gpt-6-astra 13.8s in 99.2k out 217, 2 img -> ok: Check footing around the shoulder, keeping the fire below-left outside the route. | look dpitch=30
+- ` 5789.1s` DECIDE #228 gpt-6-astra 13.8s ~$0.000 ch10.16 saw "Advanced to (-44.7,73,-84.8) without damage. A netherrack shoulder blocks the view ahead; F3 targets (-47,73,-85). Soul fire is now visibly below-left near t..." why "The shelf narrows beside the shoulder, and further footing is obscured. Inspect the immediate southwest support before moving; do not descend toward the fire..." -> look dpitch=30 dyaw=0
+- ` 5789.1s` STEP #228 prims: look dpitch=30 dyaw=0
+- ` 5789.1s` DIRECTIVE d-3d55c8f57e1a from commander:direct2: accepted (ok)
+- ` 5789.2s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 5789.2s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":30.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5790.7s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 5790.7s` ACT #228 look dpitch=30 dyaw=0 -> OK | did not move; facing 60/35 -> 60/65; target netherrack -> soul_soil; 0.2s IGT
+- ` 5806.1s` COMMANDER.DIRECT2 [next{actions of decision #228 done}] gpt-6-astra 15.4s in 103.6k out 266, 1 img -> ok: Advance west along the supported shelf and inspect the shoulder at head height. | look dyaw=30 dpitch=0 ; move keys=forward ticks=15 ; look dpitch=-65.1
+- ` 5806.1s` DECIDE #229 gpt-6-astra 15.4s ~$0.000 ch10.17 saw "F3 confirms level support at (-46,72,-85). Two soul-fire patches lie below-left; the shelf beside the netherrack shoulder is clear. Health and food remain full." why "Turn due west to stay on the confirmed shelf row rather than drift south toward fire. A short crouched advance should maintain Y73 and bring the shoulder wit..." -> look dyaw=30 dpitch=0; move keys=forward ticks=15; look dpitch=-65.1 dyaw=0
+- ` 5806.1s` STEP #229 prims: look dyaw=30 dpitch=0; move keys=forward ticks=15; look dpitch=-65.1 dyaw=0
+- ` 5806.1s` DIRECTIVE d-9b29c750cf59 from commander:direct2: accepted (ok)
+- ` 5806.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5806.2s` RUN direct.prims {"actions":[{"do":"look","dyaw":30.0,"dpitch":0.0},{"do":"move","keys":["forward"],"ticks":15},{"do":"look","dyaw":0.... (by arbiter)
+- ` 5810.2s` END direct.prims: succeeded core.ok (37 ticks)
+- ` 5810.2s` ACT #229 look dyaw=30 dpitch=0; move keys=forward ticks=15; look dpitch=-65.1 dyaw=0 -> OK | did not move; facing 60/65 -> 90/0; target soul_soil -> netherrack; 1.7s IGT
+- ` 5827.3s` COMMANDER.DIRECT2 [next{actions of decision #229 done}] gpt-6-astra 17.0s in 107.0k out 290, 2 img -> ok: Center on the shelf and test westward clearance once. | move keys=left ticks=4 ; move keys=forward ticks=12 ; look dpitch=55
+- ` 5827.3s` DECIDE #230 gpt-6-astra 17.0s ~$0.000 ch10.18 saw "The westward move made no progress; feet remain (-44.7,73,-84.8). A raised soul-soil block crowds the right side, while the head-height netherrack wall is fa..." why "The right shoulder may be catching our width near the block boundary, as happened earlier. Shift slightly south within the current supported cell, then retry..." -> move keys=left ticks=4; move keys=forward ticks=12; look dpitch=55 dyaw=0
+- ` 5827.3s` STEP #230 prims: move keys=left ticks=4; move keys=forward ticks=12; look dpitch=55 dyaw=0
+- ` 5827.3s` DIRECTIVE d-a698baebdac3 from commander:direct2: accepted (ok)
+- ` 5827.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5827.3s` RUN direct.prims {"actions":[{"do":"move","keys":["left"],"ticks":4},{"do":"move","keys":["forward"],"ticks":12},{"do":"look","dyaw":0... (by arbiter)
+- ` 5831.0s` END direct.prims: succeeded core.ok (50 ticks)
+- ` 5831.0s` ACT #230 move keys=left ticks=4; move keys=forward ticks=12; look dpitch=55 dyaw=0 -> OK | moved 0.8b (dy +0.0) to -45.5 73.0 -84.5; facing 90/0 -> 90/55; 2.4s IGT
+- ` 5852.0s` COMMANDER.DIRECT2 [next{actions of decision #230 done}] gpt-6-astra 20.9s in 110.5k out 386, 2 img -> ok: Open one cell through the exposed shoulder and inspect the continuation. | mine_at target=px:640/100 expect=netherrack max_bl ; mine_at target=px:640/385 expect=netherrack max_bl ; look dpitch=15
+- ` 5852.0s` DECIDE #231 gpt-6-astra 20.9s ~$0.000 ch10.19 saw "Centering resolved the collision: reached (-45.5,73,-84.5). A netherrack column now blocks the shelf at (-47,73,-85), with open cavern visible beside it. Fir..." why "This visible shoulder can be tested with a single two-block opening while preserving the floor. Clear its head and foot blocks, then inspect what lies behind..." -> mine_at target=px:640/100 expect=minecraft:netherrack max_blocks=1 | mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 | look dpitch=15 dyaw=0
+- ` 5852.0s` STEP #231 v2: mine_at target=px:640/100 expect=minecraft:netherrack max_blocks=1
+- ` 5852.0s` DIRECTIVE d-f1331c280260 from commander:direct2: accepted (ok)
+- ` 5852.0s` PICK [commander] direct.block (ok, 1 ms)
+- ` 5852.0s` RUN direct.block {"mode":"mine","yaw":90.0,"pitch":8.31,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 5854.8s` END direct.block: succeeded core.ok (13 ticks)
+- ` 5854.8s` ACT #231 mine_at target=px:640/100 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 90/55 -> 90/8; 0.7s IGT
+- ` 5854.8s` STEP #231 v2: mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1
+- ` 5854.8s` DIRECTIVE d-ae36714f35cd from commander:direct2: accepted (ok)
+- ` 5854.8s` PICK [commander] direct.block (ok, 0 ms)
+- ` 5854.8s` RUN direct.block {"mode":"mine","yaw":90.0,"pitch":54.9,"expect":"minecraft:netherrack","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 5857.4s` END direct.block: succeeded core.ok (14 ticks)
+- ` 5857.4s` ACT #231 mine_at target=px:640/385 expect=minecraft:netherrack max_blocks=1 -> OK | did not move; facing 90/8 -> 90/55; 0.6s IGT
+- ` 5857.4s` STEP #231 prims: look dpitch=15 dyaw=0
+- ` 5857.4s` DIRECTIVE d-48c803d06102 from commander:direct2: accepted (ok)
+- ` 5857.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5857.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":15.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 5858.8s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 5858.8s` ACT #231 look dpitch=15 dyaw=0 -> OK | did not move; facing 90/55 -> 90/70; target netherrack -> soul_soil; 0.2s IGT
+- ` 5874.7s` COMMANDER.DIRECT2 [next{actions of decision #231 done}] gpt-6-astra 15.9s in 114.0k out 247, 1 img -> ok: Verify the floor inside the shoulder opening before entering. | look dpitch=-25
+- ` 5874.7s` DECIDE #232 gpt-6-astra 15.9s ~$0.000 ch10.20 saw "Both intended shoulder blocks at (-47,74,-85) and (-47,73,-85) were removed. The current downward ray still targets our nearer soul-soil support (-46,72,-85)..." why "The opening is clear, but its landing has not yet been confirmed by F3. Raise the view slightly to target the exposed netherrack floor ahead. Expect support ..." -> look dpitch=-25 dyaw=0
+- ` 5874.7s` STEP #232 prims: look dpitch=-25 dyaw=0
+- ` 5874.7s` DIRECTIVE d-5c9f41e4a566 from commander:direct2: accepted (ok)
+- ` 5874.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5874.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-25.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 5876.3s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 5876.3s` ACT #232 look dpitch=-25 dyaw=0 -> OK | did not move; facing 90/70 -> 90/45; target soul_soil -> netherrack; 0.1s IGT
+- ` 5888.9s` COMMANDER.DIRECT2 [next{actions of decision #232 done}] gpt-6-astra 12.6s in 121.0k out 173, 1 img -> ok: Enter the shoulder notch and inspect its open southwest side. | move keys=forward ticks=16 ; look dyaw=-45 dpitch=-10
+- ` 5888.9s` DECIDE #233 gpt-6-astra 12.6s ~$0.000 ch10.21 saw "F3 confirms solid netherrack floor (-47,72,-85) inside the cleared shoulder. Health and food remain full. The wall continues ahead; open cavern remains to th..." why "The landing is now verified. Enter this single cleared cell, then inspect southwest around the wall instead of extending the excavation. This follows the sta..." -> move keys=forward ticks=16; look dyaw=-45 dpitch=-10
+- ` 5888.9s` STEP #233 prims: move keys=forward ticks=16; look dyaw=-45 dpitch=-10
+- ` 5888.9s` DIRECTIVE d-d5f1f2af2a8d from commander:direct2: accepted (ok)
+- ` 5889.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5889.0s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":16},{"do":"look","dyaw":-45.0,"dpitch":-10.0}],"hazard_gate":true... (by arbiter)
+- ` 5892.1s` END direct.prims: succeeded core.ok (40 ticks)
+- ` 5892.1s` ACT #233 move keys=forward ticks=16; look dyaw=-45 dpitch=-10 -> OK | moved 1.0b (dy +0.0) to -46.5 73.0 -84.5; facing 90/45 -> 45/35; 1.9s IGT
+- ` 5906.5s` COMMANDER.DIRECT2 [next{actions of decision #233 done}] gpt-6-astra 14.4s in 125.6k out 232, 2 img -> ok: Inspect the southern side of the shoulder for a safe exterior bypass. | look dyaw=-45 dpitch=20
+- ` 5906.5s` DECIDE #234 gpt-6-astra 14.4s ~$0.000 ch10.22 saw "Entered the cleared cell at (-46.5,73,-84.5) safely. Southwest remains blocked by netherrack, while a low soul-soil overhang borders the open side. Fire is v..." why "The single-cell cut did not pass the shoulder, so do not extend it blindly. Inspect due south for a supported bypass or a place to bridge above the fire. The..." -> look dyaw=-45 dpitch=20
+- ` 5906.5s` STEP #234 prims: look dyaw=-45 dpitch=20
+- ` 5906.5s` DIRECTIVE d-24e3768fb830 from commander:direct2: accepted (ok)
+- ` 5906.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5906.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":-45.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":... (by arbiter)
+- ` 5907.9s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 5907.9s` ACT #234 look dyaw=-45 dpitch=20 -> OK | did not move; facing 45/35 -> 0/55; target netherrack -> soul_soil; 0.2s IGT
+- ` 5925.1s` COMMANDER.DIRECT2 [next{actions of decision #234 done}] gpt-6-astra 17.2s in 128.8k out 280, 2 img -> ok: Check southern headroom, then build a short elevated bypass if clearance permits. | look dpitch=-54.9
+- ` 5925.2s` DECIDE #235 gpt-6-astra 17.2s ~$0.000 ch10.23 saw "South opens above lower terrain, but F3 targets soul soil (-47,69,-82), three levels below our feet. Two soul fires occupy that slope, and a low overhang blo..." why "Descending toward the fires is unnecessary. A short bridge at Y73 could bypass them, but its headroom must be checked first. Inspect the overhang at eye leve..." -> look dpitch=-54.9 dyaw=0
+- ` 5925.2s` STEP #235 prims: look dpitch=-54.9 dyaw=0
+- ` 5925.2s` DIRECTIVE d-796ce16a5427 from commander:direct2: accepted (ok)
+- ` 5925.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5925.2s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-54.9}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 5926.6s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 5926.6s` ACT #235 look dpitch=-54.9 dyaw=0 -> OK | did not move; facing 0/55 -> 0/0; target soul_soil -> soul_sand; 0.1s IGT
+- ` 5939.7s` COMMANDER.DIRECT2 [next{actions of decision #235 done}] gpt-6-astra 13.0s in 136.0k out 162, 2 img -> ok: Clear southern headroom and inspect before bridging above the lower slope. | mine_at target=px:640/385 expect=soul_sand max_blo
+- ` 5939.7s` DECIDE #236 gpt-6-astra 13.0s ~$0.000 ch10.24 saw "F3 identifies the southern headroom obstruction as soul sand (-47,74,-84). We remain safely on netherrack at Y73; fire burns on the lower slope beyond." why "Remove the confirmed head-height obstruction while standing beside it, then inspect the revealed corridor. This prepares an elevated bypass without dropping ..." -> mine_at target=px:640/385 expect=minecraft:soul_sand max_blocks=1
+- ` 5939.7s` STEP #236 v2: mine_at target=px:640/385 expect=minecraft:soul_sand max_blocks=1
+- ` 5939.7s` DIRECTIVE d-f89804d2696b from commander:direct2: accepted (ok)
+- ` 5939.7s` PICK [commander] direct.block (ok, 1 ms)
+- ` 5939.7s` RUN direct.block {"mode":"mine","yaw":0.0,"pitch":0.0,"expect":"minecraft:soul_sand","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 5942.1s` END direct.block: succeeded core.ok (23 ticks)
+- ` 5942.1s` ACT #236 mine_at target=px:640/385 expect=minecraft:soul_sand max_blocks=1 -> OK | did not move; 1.1s IGT
+- ` 5956.7s` COMMANDER.DIRECT2 [next{actions of decision #236 done}] gpt-6-astra 14.5s in 140.3k out 187, 1 img -> ok: Bridge four blocks south above the fire, then inspect for a westward continuation. | hotbar slot=6 ; bridge n=4
+- ` 5956.7s` DECIDE #237 gpt-6-astra 14.5s ~$0.000 ch10.25 saw "The soul-sand obstruction broke, revealing clear southern headroom to the distant block at (-47,74,-71). Lower terrain and soul fire remain beneath the route..." why "The cleared corridor permits an elevated bypass. Build four blocks south at the current height, staying above the fire, then inspect from the new edge. This ..." -> hotbar slot=6; bridge n=4
+- ` 5956.7s` STEP #237 prims: hotbar slot=6; bridge n=4
+- ` 5956.7s` DIRECTIVE d-9513812b3dda from commander:direct2: accepted (ok)
+- ` 5956.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5956.7s` RUN direct.prims {"actions":[{"do":"hotbar","slot":6},{"do":"bridge","n":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_... (by arbiter)
+- ` 5971.2s` END direct.prims: succeeded core.ok (241 ticks)
+- ` 5971.2s` ACT #237 hotbar slot=6; bridge n=4 -> OK | moved 3.8b (dy +0.0) to -46.5 73.0 -80.7; facing 0/0 -> 180/80; target soul_sand -> cobblestone; inventory cobblestone -4; 12.1s IGT
+- ` 5988.1s` COMMANDER.DIRECT2 [next{actions of decision #237 done}] gpt-6-astra 16.8s in 147.8k out 260, 2 img -> ok: Inspect west and survey from the bridge tip for an open continuation. | look dyaw=-90 dpitch=-45 ; scan views=8 pitch=25
+- ` 5988.1s` DECIDE #238 gpt-6-astra 16.8s ~$0.000 ch10.26 saw "The four-block bridge succeeded, reaching (-46.5,73,-80.7) without damage or height loss. Fire remains below the bridge. Cobblestone consumption matches four..." why "The bridge provides a safe return path and a viewpoint beyond the shoulder. Survey from here before extending it, prioritizing a westward exit into new terra..." -> look dyaw=-90 dpitch=-45 | scan views=8 pitch=25
+- ` 5988.1s` STEP #238 prims: look dyaw=-90 dpitch=-45
+- ` 5988.1s` DIRECTIVE d-e7b239b78f19 from commander:direct2: accepted (ok)
+- ` 5988.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 5988.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":-90.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode"... (by arbiter)
+- ` 5989.5s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 5989.5s` ACT #238 look dyaw=-90 dpitch=-45 -> OK | did not move; facing 180/80 -> 90/35; target cobblestone -> none; 0.2s IGT
+- ` 5989.5s` STEP #238 v2: scan views=8 pitch=25
+- ` 5989.5s` DIRECTIVE d-ef0efa33646b from commander:direct2: accepted (ok)
+- ` 5989.5s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 5989.5s` RUN direct.scan {"views":8,"pitch":25.0} (by arbiter)
+- ` 5990.0s` STUCK [L1 STEP_STALLED] direct actions=scan views=8 pitch=25: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT
+- ` 5990.0s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=scan views=8 pitch=25: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT
+- ` 5991.5s` END direct.scan: succeeded core.ok (39 ticks)
+- ` 5991.5s` ACT #238 scan views=8 pitch=25 -> OK | did not move; 2.1s IGT
+- ` 6056.0s` COMMANDER.DIRECT2 [next{actions of decision #238 done}] gpt-6-astra 64.4s in 155.8k out 2.0k, 3 img -> ok: Verify the nearest western landing, then leave the hillside toward new western terrain. | look dpitch=30
+- ` 6056.0s` SUMMARY chapter 10: Chapter10 ends STEP239, IGT671s, segment remaining1129s. Overall goal safely beat Minecraft; still nether_search with no pearls, rods, confirmed structures, or warped forest. Immediate goal: verify the WESTERN landing from the new bridge tip and leave the repeatedly explored hillside toward new western terrain. CURRENT BEFORE PENDING ACTION: feet(-46.5,73,-80.7), yaw90 west pitch35, SNEAK ON, standing on cobble(-47,72,-81). Held cobblestone slot6. PENDING action look dpitch30 => pitch65; inspect returned F3 support before choosing descent/bridge. Current F3 target none, so 
+- ` 6056.0s` DECIDE #239 gpt-6-astra 64.4s ~$0.000 ch10.27 saw "At (-46.5,73,-80.7), the bridge tip overlooks open western cavern and lower soul-terrain shelves. North is the return bridge; east is the explored basin. No ..." why "The bridge finally provides an unobstructed westward view, but no immediate landing is verified. Look down before choosing a descent or short bridge. Dismiss..." -> look dpitch=30 dyaw=0
+- ` 6056.0s` STEP #239 prims: look dpitch=30 dyaw=0
+- ` 6056.0s` DIRECTIVE d-c02fde18997a from commander:direct2: accepted (ok)
+- ` 6056.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6056.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":30.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6057.6s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 6057.6s` ACT #239 look dpitch=30 dyaw=0 -> OK | did not move; facing 90/35 -> 90/65; target none -> soul_soil; 0.1s IGT
+- ` 6057.6s` SESSION chapter 10 closed: 27 steps / 157827 tokens
+- ` 6057.6s` SESSION chapter 11 opened (SEED)
+- ` 6070.1s` COMMANDER.DIRECT2 [next{actions of decision #239 done}] gpt-6-astra 12.5s in 43.8k out 248, 8 img -> ok: Bridge four blocks west, then inspect western terrain from the new tip. | bridge n=4 ; look dyaw=180 dpitch=-45
+- ` 6070.1s` DECIDE #240 gpt-6-astra 12.5s ~$0.000 ch11.1 saw "Western target is soul soil (-49,68,-81), four blocks below our standing height. Cobblestone bridge supports us at Y73; soul fire is below-left. Health and f..." why "The lower target does not establish a safe walking descent. Extend west at our current height through the visible clear space, then inspect the next landing...." -> bridge n=4; look dyaw=180 dpitch=-45
+- ` 6070.1s` STEP #240 prims: bridge n=4; look dyaw=180 dpitch=-45
+- ` 6070.1s` DIRECTIVE d-919297a4f7b9 from commander:direct2: accepted (ok)
+- ` 6070.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6070.1s` RUN direct.prims {"actions":[{"do":"bridge","n":4},{"do":"look","dyaw":180.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"chunk... (by arbiter)
+- ` 6085.6s` END direct.prims: succeeded core.ok (242 ticks)
+- ` 6085.6s` ACT #240 bridge n=4; look dyaw=180 dpitch=-45 -> OK | moved 3.8b (dy +0.0) to -50.3 73.0 -80.7; facing 90/65 -> 90/35; target soul_soil -> none; inventory cobblestone -4; 12.0s IGT
+- ` 6095.3s` COMMANDER.DIRECT2 [next{actions of decision #240 done}] gpt-6-astra 9.7s in 47.5k out 157, 2 img -> ok: Verify the western landing and choose a controlled descent or supported extension. | look dpitch=35
+- ` 6095.4s` DECIDE #241 gpt-6-astra 9.7s ~$0.000 ch11.2 saw "Bridge advanced west to (-50.3,73,-80.7) without losing height or health. Open terrain lies below; no landing is targeted. Cobblestone count is flagged suspe..." why "Inspect directly below the western edge before spending more blocks or descending. The look should identify the nearest floor height and refresh the flagged ..." -> look dpitch=35 dyaw=0
+- ` 6095.4s` STEP #241 prims: look dpitch=35 dyaw=0
+- ` 6095.4s` DIRECTIVE d-24e78d9535d5 from commander:direct2: accepted (ok)
+- ` 6095.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6095.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":35.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6097.2s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 6097.2s` ACT #241 look dpitch=35 dyaw=0 -> OK | did not move; facing 90/35 -> 90/70; target none -> cobblestone; 0.2s IGT
+- ` 6109.3s` COMMANDER.DIRECT2 [next{actions of decision #241 done}] gpt-6-astra 12.1s in 51.9k out 242, 2 img -> ok: Approach the supported bridge lip and inspect the landing below. | move keys=forward ticks=12
+- ` 6109.3s` DECIDE #242 gpt-6-astra 12.1s ~$0.000 ch11.3 saw "The downward ray hits our bridge block (-51,72,-81), so the landing remains hidden behind its edge. Cobblestone count is refreshed at 34. No damage or sounds." why "Advance only to the bridge lip while remaining crouched; crouching prevents stepping into the drop. From there the downward view should reveal the ground imm..." -> move keys=forward ticks=12
+- ` 6109.3s` STEP #242 prims: move keys=forward ticks=12
+- ` 6109.3s` DIRECTIVE d-81dc0e214f81 from commander:direct2: accepted (ok)
+- ` 6109.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6109.4s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":12}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 6110.9s` END direct.prims: succeeded core.ok (30 ticks)
+- ` 6110.9s` ACT #242 move keys=forward ticks=12 -> OK | moved 0.8b (dy +0.0) to -51.1 73.0 -80.7; target cobblestone -> none; 1.4s IGT
+- ` 6123.8s` COMMANDER.DIRECT2 [next{actions of decision #242 done}] gpt-6-astra 12.9s in 55.1k out 224, 1 img -> ok: Identify the near shelf and establish a safe way down from the bridge. | look_at target=px:640/465
+- ` 6123.8s` DECIDE #243 gpt-6-astra 12.9s ~$0.000 ch11.4 saw "Reached the bridge lip at (-51.1,73,-80.7), still crouched and unharmed. The crosshair has no block target; a nearer soul-terrain shelf is visible just beyon..." why "The current ray passes beyond the near shelf. Aim directly at its visible top to obtain an exact F3 height before descending or placing a step. No movement i..." -> look_at target=px:640/465
+- ` 6123.8s` STEP #243 prims: look_at target=px:640/465
+- ` 6123.8s` DIRECTIVE d-5efc8d5c2204 from commander:direct2: accepted (ok)
+- ` 6123.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6123.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0,"pitch":86.43}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode... (by arbiter)
+- ` 6125.0s` END direct.prims: succeeded core.ok (4 ticks)
+- ` 6125.1s` ACT #243 look_at target=px:640/465 -> OK | did not move; facing 90/70 -> 90/86; target none -> soul_soil; 0.1s IGT
+- ` 6141.2s` COMMANDER.DIRECT2 [next{actions of decision #243 done}] gpt-6-astra 16.1s in 58.2k out 397, 1 img -> ok: Drop onto the verified soil, settle, then inspect the westward ground route. | sneak on=false ; move keys=forward ticks=4 ; sneak on=true ; wait_ticks ticks=16
+- ` 6141.2s` DECIDE #244 gpt-6-astra 16.1s ~$0.000 ch11.5 saw "F3 confirms solid soul soil directly below at (-52,66,-81): a six-block descent to feet Y67. The landing is clear of visible fire and lava. Health and food a..." why "A short step onto this verified landing should cost about three health points, a bounded fall we can recover from with full hunger. Stop horizontal movement ..." -> sneak on=False; move keys=forward ticks=4; sneak on=True | wait_ticks ticks=16
+- ` 6141.2s` STEP #244 prims: sneak on=False; move keys=forward ticks=4; sneak on=True
+- ` 6141.2s` DIRECTIVE d-b954ffe61ac6 from commander:direct2: accepted (ok)
+- ` 6141.2s` PICK [commander] direct.prims (ok, 4 ms)
+- ` 6141.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":4},{"do":"sneak","on":true}],"hazard_ga... (by arbiter)
+- ` 6142.1s` END direct.prims: succeeded core.ok (18 ticks)
+- ` 6142.1s` ACT #244 sneak on=False; move keys=forward ticks=4; sneak on=True -> OK | moved 0.5b (dy -0.1) to -51.6 72.9 -80.7; 0.6s IGT
+- ` 6142.1s` STEP #244 prims: wait_ticks ticks=16
+- ` 6142.1s` DIRECTIVE d-fb9e87b423dc from commander:direct2: accepted (ok)
+- ` 6142.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6142.1s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":16}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6142.7s` ALARM alarm.health_drop -> pause: health 20 -> 16 within 1 s
+- ` 6142.7s` ALARM alarm.falling -> pause: falling 7.0 blocks
+- ` 6142.7s` ALARM alarm.hit_taken -> pause: health 20 -> 16 within 1 s
+- ` 6142.7s` ADVISE [warn] alarm: alarm.health_drop: health 20 -> 16 within 1 s
+- ` 6142.7s` ADVISE [high] alarm: alarm.falling: falling 7.0 blocks
+- ` 6143.7s` END direct.prims: succeeded core.ok (31 ticks)
+- ` 6143.7s` ACT #244 wait_ticks ticks=16 -> OK | moved 1.0b (dy -6.9) to -52.6 66.0 -80.7; health 20 -> 17; 1.8s IGT
+- ` 6153.8s` COMMANDER.DIRECT2 [next{actions of decision #244 done}] gpt-6-astra 10.1s in 65.9k out 172, 2 img -> ok: Inspect west from the landing, then follow supported terrain while health recovers. | look dpitch=-46.4
+- ` 6153.8s` DECIDE #245 gpt-6-astra 10.1s ~$0.000 ch11.6 saw "Landed at (-52.6,66,-80.7), one level lower than intended because airborne drift continued west. Health is 17 and food 20; solid soul soil is underfoot. Hurt..." why "The fall alarm reflects the completed descent; water cannot help in the Nether. Drift exceeded my prediction, so avoid further deliberate drops and inspect t..." -> look dpitch=-46.4 dyaw=0
+- ` 6153.9s` STEP #245 prims: look dpitch=-46.4 dyaw=0
+- ` 6153.9s` DIRECTIVE d-45c07fea8bf5 from commander:direct2: accepted (ok)
+- ` 6154.0s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 6154.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-46.4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 6155.4s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 6155.4s` ACT #245 look dpitch=-46.4 dyaw=0 -> OK | did not move; facing 90/86 -> 90/40; target soul_soil -> none; 0.1s IGT
+- ` 6184.2s` COMMANDER.DIRECT2 [next{actions of decision #245 done}] gpt-6-astra 28.8s in 70.6k out 207, 2 img -> ok: Verify the next western tread; use shallow steps rather than another substantial fall. | look dpitch=25
+- ` 6184.2s` DECIDE #246 gpt-6-astra 28.8s ~$0.000 ch11.7 saw "Health has regenerated to 18 with food 20. We are stationary on soil at Y66. The western view opens over lower terrain, but F3 has no target; no new sounds o..." why "The fall is over and health is recovering, so the old alarms need no emergency action. The western slope may contain another sharp drop. Inspect its immediat..." -> look dpitch=25 dyaw=0
+- ` 6184.3s` STEP #246 prims: look dpitch=25 dyaw=0
+- ` 6184.3s` DIRECTIVE d-485ac4667f14 from commander:direct2: accepted (ok)
+- ` 6184.3s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 6184.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":25.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6185.6s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 6185.6s` ACT #246 look dpitch=25 dyaw=0 -> OK | did not move; facing 90/40 -> 90/65; target none -> soul_sand; health 18 -> 19; 0.1s IGT
+- ` 6205.2s` COMMANDER.DIRECT2 [next{actions of decision #246 done}] gpt-6-astra 19.6s in 73.8k out 203, 1 img -> ok: Find a lateral staircase of natural terrain toward the western basin. | scan views=4 pitch=45
+- ` 6205.3s` DECIDE #247 gpt-6-astra 19.6s ~$0.000 ch11.8 saw "The western ray reaches soul sand (-60,52,-81), far below our feet at Y66. Health has recovered to 19; food remains 20. No new sounds or visible mobs." why "Straight west is a steep descent, so do not step forward. Survey the sides from this lower shelf for a shallow route down. This scan answers a new terrain qu..." -> scan views=4 pitch=45
+- ` 6205.3s` STEP #247 v2: scan views=4 pitch=45
+- ` 6205.3s` DIRECTIVE d-ca9070089618 from commander:direct2: accepted (ok)
+- ` 6205.3s` PICK [commander] direct.scan (ok, 3 ms)
+- ` 6205.3s` RUN direct.scan {"views":4,"pitch":45.0} (by arbiter)
+- ` 6206.6s` END direct.scan: succeeded core.ok (25 ticks)
+- ` 6206.6s` ACT #247 scan views=4 pitch=45 -> OK | did not move; 1.2s IGT
+- ` 6219.9s` COMMANDER.DIRECT2 [next{actions of decision #247 done}] gpt-6-astra 13.2s in 78.8k out 257, 2 img -> ok: Follow the southern shelf to find a shallow descent into new western terrain. | look dyaw=-90 dpitch=-20 ; move keys=forward ticks=25
+- ` 6219.9s` DECIDE #248 gpt-6-astra 13.2s ~$0.000 ch11.9 saw "Scan shows a narrow soil shelf south along the wall, a steeper northern slope, and the deep western basin. East rises back toward the bridge. Health 19, food..." why "The southern shelf offers supported lateral travel around the cliff. Turn south and follow it briefly while crouched, which prevents walking off its lip. Exp..." -> look dyaw=-90 dpitch=-20; move keys=forward ticks=25
+- ` 6219.9s` STEP #248 prims: look dyaw=-90 dpitch=-20; move keys=forward ticks=25
+- ` 6219.9s` DIRECTIVE d-2641dd506d3c from commander:direct2: accepted (ok)
+- ` 6220.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6220.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":-90.0,"dpitch":-20.0},{"do":"move","keys":["forward"],"ticks":25}],"hazard_gate":true... (by arbiter)
+- ` 6223.5s` END direct.prims: succeeded core.ok (44 ticks)
+- ` 6223.5s` ACT #248 look dyaw=-90 dpitch=-20; move keys=forward ticks=25 -> OK | moved 1.6b (dy +0.0) to -52.6 66.0 -79.1; facing 90/65 -> 0/45; target soul_sand -> soul_soil; 2.1s IGT
+- ` 6236.9s` COMMANDER.DIRECT2 [next{actions of decision #248 done}] gpt-6-astra 13.3s in 82.4k out 272, 2 img -> ok: Clear the southern shelf obstruction, verify its floor, then continue along the wall. | mine_at target=px:640/385 expect=minecraft:soul_so ; look dpitch=15
+- ` 6236.9s` DECIDE #249 gpt-6-astra 13.3s ~$0.000 ch11.10 saw "Advanced 1.6 blocks south at Y66 without damage. A soul-soil block (-53,66,-78) obstructs the narrow shelf at foot height; the wall is left and the cliff rig..." why "Travel succeeded despite the milestone-stall warning. Remove this single foot-height obstruction to continue along the existing shelf without climbing again...." -> mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1 | look dpitch=15 dyaw=0
+- ` 6236.9s` STEP #249 v2: mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1
+- ` 6236.9s` DIRECTIVE d-35315a742f6c from commander:direct2: accepted (ok)
+- ` 6236.9s` PICK [commander] direct.block (ok, 1 ms)
+- ` 6236.9s` RUN direct.block {"mode":"mine","yaw":0.0,"pitch":45.0,"expect":"minecraft:soul_soil","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 6239.6s` END direct.block: succeeded core.ok (28 ticks)
+- ` 6239.6s` ACT #249 mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1 -> OK | did not move; health 19 -> 20; 1.3s IGT
+- ` 6239.6s` STEP #249 prims: look dpitch=15 dyaw=0
+- ` 6239.6s` DIRECTIVE d-08e0bc61b4e0 from commander:direct2: accepted (ok)
+- ` 6239.6s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 6239.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":15.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6241.2s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 6241.3s` ACT #249 look dpitch=15 dyaw=0 -> OK | did not move; facing 0/45 -> 0/60; 0.2s IGT
+- ` 6253.6s` COMMANDER.DIRECT2 [next{actions of decision #249 done}] gpt-6-astra 12.2s in 85.9k out 164, 1 img -> ok: Advance along the cleared southern shelf and inspect its continuation. | move keys=forward ticks=20
+- ` 6253.6s` DECIDE #250 gpt-6-astra 12.2s ~$0.000 ch11.11 saw "Removed soul soil (-53,66,-78). F3 confirms the nearer shelf floor (-53,65,-79), level with our current support. Health is fully restored; food 19. Sounds ar..." why "The next cell has verified support and clear space. Advance crouched along it, stopping before committing beyond the cleared obstruction. The next view shoul..." -> move keys=forward ticks=20
+- ` 6253.6s` STEP #250 prims: move keys=forward ticks=20
+- ` 6253.6s` DIRECTIVE d-7a5a1db8d9db from commander:direct2: accepted (ok)
+- ` 6253.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6253.6s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":20}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 6254.3s` ADVISE [warn] stuck:L4 supervisor.stall: level 2: no ledger progress for 182s in nether_search
+- ` 6254.3s` TREE deadline nether.step_out_432 passed (advice only: the route is not switched)
+- ` 6254.3s` ADVISE [warn] supervisor.clock: nether.step_out_432: stall level 2: no ledger progress for 182 s in nether_search
+- ` 6255.5s` END direct.prims: succeeded core.ok (38 ticks)
+- ` 6255.5s` ACT #250 move keys=forward ticks=20 -> OK | moved 1.4b (dy +0.0) to -52.6 66.0 -77.7; 1.8s IGT
+- ` 6278.5s` COMMANDER.DIRECT2 [next{actions of decision #250 done}] gpt-6-astra 23.0s in 89.4k out 456, 2 img -> ok: Open the next southern cell and inspect whether it permits a shallow descending stair. | mine_at target=px:640/240 expect=minecraft:soul_so ; look dpitch=20
+- ` 6278.5s` DECIDE #251 gpt-6-astra 23.0s ~$0.000 ch11.12 saw "Moved south to (-52.6,66,-77.7) on intact soil. Another raised soil block blocks the shelf ahead; the western cliff remains exposed. Health is full, food 19,..." why "The stall warning correctly calls for reaching new terrain. Continue this exterior passage while seeking a supported downward stair, rather than climbing bac..." -> mine_at target=px:640/240 expect=minecraft:soul_soil max_blocks=1 | look dpitch=20 dyaw=0
+- ` 6278.6s` STEP #251 v2: mine_at target=px:640/240 expect=minecraft:soul_soil max_blocks=1
+- ` 6278.6s` DIRECTIVE d-d8a14142b2d6 from commander:direct2: accepted (ok)
+- ` 6278.6s` ADVISE [warn] stall: nether.step_out_432 recommends nether.search_step_out: stall level 2: no ledger progress for 182 s in nether_search
+- ` 6278.6s` PICK [commander] direct.block (ok, 2 ms)
+- ` 6278.6s` RUN direct.block {"mode":"mine","yaw":0.0,"pitch":31.73,"expect":"minecraft:soul_soil","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 6282.3s` END direct.block: succeeded core.ok (33 ticks)
+- ` 6282.3s` ACT #251 mine_at target=px:640/240 expect=minecraft:soul_soil max_blocks=1 -> OK | did not move; facing 0/60 -> 0/32; 1.5s IGT
+- ` 6282.3s` STEP #251 prims: look dpitch=20 dyaw=0
+- ` 6282.3s` DIRECTIVE d-31e1289d2cf8 from commander:direct2: accepted (ok)
+- ` 6282.3s` ADVISE [warn] safety_screen: safety rule safety.eat: hungry: would pick survival.eat
+- ` 6282.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6282.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6283.8s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 6283.9s` ACT #251 look dpitch=20 dyaw=0 -> OK | did not move; facing 0/32 -> 0/52; 0.3s IGT
+- ` 6298.3s` COMMANDER.DIRECT2 [next{actions of decision #251 done}] gpt-6-astra 14.4s in 93.1k out 314, 1 img -> ok: Eat, excavate one downward step south, and verify the landing before moving. | hotbar slot=9 ; use ticks=35 ; mine_at target=px:640/385 expect=minecraft:soul_so ; look dpitch=10
+- ` 6298.3s` DECIDE #252 gpt-6-astra 14.4s ~$0.000 ch11.13 saw "Cleared (-53,66,-77); its floor is confirmed soul soil (-53,65,-77), ahead of our current support. Health 20, food 17. Gold ore is exposed in the left wall; ..." why "Act on the hunger warning, then begin a controlled downward stair in the forward cell. Mining that floor leaves our own support intact; inspect underneath be..." -> hotbar slot=9; use ticks=35 | mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1 | look dpitch=10 dyaw=0
+- ` 6298.3s` STEP #252 prims: hotbar slot=9; use ticks=35
+- ` 6298.3s` DIRECTIVE d-d6543720dccb from commander:direct2: accepted (ok)
+- ` 6298.3s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 6298.3s` RUN direct.prims {"actions":[{"do":"hotbar","slot":9},{"do":"use","ticks":35}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"snea... (by arbiter)
+- ` 6301.1s` END direct.prims: succeeded core.ok (56 ticks)
+- ` 6301.1s` ACT #252 hotbar slot=9; use ticks=35 -> OK | did not move; inventory cooked_beef -1; 2.8s IGT
+- ` 6301.1s` STEP #252 v2: mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1
+- ` 6301.1s` DIRECTIVE d-8398c3c5e72e from commander:direct2: accepted (ok)
+- ` 6301.1s` PICK [commander] direct.block (ok, 1 ms)
+- ` 6301.1s` RUN direct.block {"mode":"mine","yaw":0.0,"pitch":51.8,"expect":"minecraft:soul_soil","max_blocks":1,"hazard_gate":true,"drop_limit":3} (by arbiter)
+- ` 6303.4s` END direct.block: succeeded core.ok (23 ticks)
+- ` 6303.4s` ACT #252 mine_at target=px:640/385 expect=minecraft:soul_soil max_blocks=1 -> OK | did not move; 1.2s IGT
+- ` 6303.4s` STEP #252 prims: look dpitch=10 dyaw=0
+- ` 6303.4s` DIRECTIVE d-b118946e851d from commander:direct2: accepted (ok)
+- ` 6303.4s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 6303.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":10.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6304.8s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 6304.8s` ACT #252 look dpitch=10 dyaw=0 -> OK | did not move; facing 0/52 -> 0/62; 0.1s IGT
+- ` 6317.2s` COMMANDER.DIRECT2 [next{actions of decision #252 done}] gpt-6-astra 12.3s in 100.9k out 237, 1 img -> ok: Verify the excavated stair's lower support, then descend one level. | look_at target=px:620/355
+- ` 6317.2s` DECIDE #253 gpt-6-astra 12.3s ~$0.000 ch11.14 saw "Food and health are now full. The forward soil block (-53,65,-77) was removed, but the crosshair now hits our current support (-53,65,-78). The new recess ex..." why "Do not mine the current target: it supports us. Aim into the forward recess to identify the lower tread before stepping. This look also refreshes the suspect..." -> look_at target=px:620/355
+- ` 6317.2s` STEP #253 prims: look_at target=px:620/355
+- ` 6317.2s` DIRECTIVE d-0f0153c2505b from commander:direct2: accepted (ok)
+- ` 6317.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6317.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-7.41,"pitch":55.23}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 6318.6s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 6318.6s` ACT #253 look_at target=px:620/355 -> OK | did not move; facing 0/62 -> -7/55; target soul_soil -> netherrack; 0.1s IGT
+- ` 6332.6s` COMMANDER.DIRECT2 [next{actions of decision #253 done}] gpt-6-astra 14.0s in 105.5k out 313, 1 img -> ok: Descend the prepared step, then inspect the next southern or western continuation. | look_at target=bearing:0 ; sneak on=false ; move keys=forward ticks=8 ; sneak on=true
+- ` 6332.6s` DECIDE #254 gpt-6-astra 14.0s ~$0.000 ch11.15 saw "F3 confirms netherrack (-53,64,-77) beneath the excavated cell, providing a one-block-down landing at feet Y65. Health and food are full; no sounds." why "Both blocks above this tread are cleared, so the descent is now verified. Align due south and take a short step into the recess, then crouch again. Expect fe..." -> look_at target=bearing:0; sneak on=False; move keys=forward ticks=8 | sneak on=True
+- ` 6332.6s` STEP #254 prims: look_at target=bearing:0; sneak on=False; move keys=forward ticks=8
+- ` 6332.6s` DIRECTIVE d-98186546f98a from commander:direct2: accepted (ok)
+- ` 6332.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6332.6s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":0.0},{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":8}],"hazard... (by arbiter)
+- ` 6334.9s` END direct.prims: succeeded core.ok (23 ticks)
+- ` 6334.9s` ACT #254 look_at target=bearing:0; sneak on=False; move keys=forward ticks=8 -> OK | moved 1.3b (dy -0.1) to -52.6 65.9 -76.5; facing -7/55 -> 0/55; target netherrack -> soul_soil; 1.1s IGT
+- ` 6334.9s` STEP #254 prims: sneak on=True
+- ` 6334.9s` DIRECTIVE d-8a48a3cda614 from commander:direct2: accepted (ok)
+- ` 6334.9s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 6334.9s` RUN direct.prims {"actions":[{"do":"sneak","on":true}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 6335.1s` END direct.prims: succeeded core.ok (3 ticks)
+- ` 6335.1s` ACT #254 sneak on=True -> OK | did not move; 0.0s IGT
+- ` 6346.6s` COMMANDER.DIRECT2 [next{actions of decision #254 done}] gpt-6-astra 11.5s in 109.2k out 217, 2 img -> ok: Settle at Y65 and check the western slope from the new step. | wait_ticks ticks=6 ; look dyaw=90 dpitch=10
+- ` 6346.6s` DECIDE #255 gpt-6-astra 11.5s ~$0.000 ch11.16 saw "Entered the prepared cell at (-52.6,65.9,-76.5), still partway through the one-block descent. No health loss; only footsteps. The next southern soil obstruct..." why "Let the short fall finish before mining or moving again. Then inspect west from the lower tread for a natural continuation, avoiding unnecessary excavation s..." -> wait_ticks ticks=6; look dyaw=90 dpitch=10
+- ` 6346.6s` STEP #255 prims: wait_ticks ticks=6; look dyaw=90 dpitch=10
+- ` 6346.6s` DIRECTIVE d-5b7bf84d5360 from commander:direct2: accepted (ok)
+- ` 6346.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6346.7s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6},{"do":"look","dyaw":90.0,"dpitch":10.0}],"hazard_gate":true,"drop_limit":3,... (by arbiter)
+- ` 6349.3s` END direct.prims: succeeded core.ok (29 ticks)
+- ` 6349.3s` ACT #255 wait_ticks ticks=6; look dyaw=90 dpitch=10 -> OK | did not move; facing 0/55 -> 90/65; 1.3s IGT
+- ` 6363.5s` COMMANDER.DIRECT2 [next{actions of decision #255 done}] gpt-6-astra 14.2s in 112.8k out 288, 2 img -> ok: Step west onto the verified lower tread, then inspect the next descent. | sneak on=false ; move keys=forward ticks=6 ; sneak on=true ; wait_ticks ticks=6
+- ` 6363.5s` DECIDE #256 gpt-6-astra 14.2s ~$0.000 ch11.17 saw "Settled safely at (-52.6,65,-76.3). West now has a confirmed soul-soil tread (-54,63,-77), a one-block descent to Y64. Health and food are full. Fire crackle..." why "This lower viewpoint reveals a shallow westward step, so leave the southern excavation and follow it. A short movement followed by settling should reach Y64 ..." -> sneak on=False; move keys=forward ticks=6; sneak on=True | wait_ticks ticks=6
+- ` 6363.5s` STEP #256 prims: sneak on=False; move keys=forward ticks=6; sneak on=True
+- ` 6363.5s` DIRECTIVE d-8307fcc7ef27 from commander:direct2: accepted (ok)
+- ` 6363.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6363.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":6},{"do":"sneak","on":true}],"hazard_ga... (by arbiter)
+- ` 6364.4s` END direct.prims: succeeded core.ok (17 ticks)
+- ` 6364.4s` ACT #256 sneak on=False; move keys=forward ticks=6; sneak on=True -> OK | moved 1.0b (dy -0.1) to -53.6 64.9 -76.3; target soul_soil -> soul_sand; 0.7s IGT
+- ` 6364.4s` STEP #256 prims: wait_ticks ticks=6
+- ` 6364.4s` DIRECTIVE d-242a08924fd0 from commander:direct2: accepted (ok)
+- ` 6364.4s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 6364.4s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6365.9s` END direct.prims: succeeded core.ok (28 ticks)
+- ` 6365.9s` ACT #256 wait_ticks ticks=6 -> OK | moved 0.7b (dy -0.9) to -54.3 64.0 -76.3; 1.5s IGT
+- ` 6378.6s` COMMANDER.DIRECT2 [next{actions of decision #256 done}] gpt-6-astra 12.7s in 116.5k out 224, 2 img -> ok: Verify the next western tread and continue down only in shallow, checked steps. | look dpitch=15
+- ` 6378.6s` DECIDE #257 gpt-6-astra 12.7s ~$0.000 ch11.18 saw "Descended west safely to (-54.3,64,-76.3), with another 0.7 blocks of drift while landing. Health and food remain full. The crosshair reaches distant soul sa..." why "The shallow step worked, but movement continued after release. Keep crouch on and inspect nearer ground before another descent. A steeper view should disting..." -> look dpitch=15 dyaw=0
+- ` 6378.6s` STEP #257 prims: look dpitch=15 dyaw=0
+- ` 6378.6s` DIRECTIVE d-6d22fbcd7cd0 from commander:direct2: accepted (ok)
+- ` 6378.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6378.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":15.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6380.0s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 6380.0s` ACT #257 look dpitch=15 dyaw=0 -> OK | did not move; facing 90/65 -> 90/80; target soul_sand -> soul_soil; 0.1s IGT
+- ` 6392.8s` COMMANDER.DIRECT2 [next{actions of decision #257 done}] gpt-6-astra 12.7s in 119.9k out 201, 1 img -> ok: Check the northern terraces for a shallow route down around the western cliff. | look dyaw=90 dpitch=-25
+- ` 6392.8s` DECIDE #258 gpt-6-astra 12.7s ~$0.000 ch11.19 saw "The nearer western target is soul soil (-56,55,-77), an eight-block drop to its top from Y64. We remain crouched, healthy and fed. No sounds or visible mobs." why "West is still too steep for another direct descent. The visible terraces to the right may provide smaller steps northward. Inspect that side while stationary..." -> look dyaw=90 dpitch=-25
+- ` 6392.8s` STEP #258 prims: look dyaw=90 dpitch=-25
+- ` 6392.8s` DIRECTIVE d-12d908effa51 from commander:direct2: accepted (ok)
+- ` 6392.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6392.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":90.0,"dpitch":-25.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":... (by arbiter)
+- ` 6394.2s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 6394.2s` ACT #258 look dyaw=90 dpitch=-25 -> OK | did not move; facing 90/80 -> 180/55; 0.1s IGT
+- ` 6414.4s` COMMANDER.DIRECT2 [next{actions of decision #258 done}] gpt-6-astra 20.2s in 127.2k out 413, 2 img -> ok: Center on the wall-side shelf, then identify a shallow northern step. | move keys=right ticks=8 ; look dpitch=10
+- ` 6414.4s` DECIDE #259 gpt-6-astra 20.2s ~$0.000 ch11.20 saw "North also overlooks much lower terrain: F3 targets soil (-55,52,-85). A narrow soil shelf hugs the wall to our right, while our current line lies along its ..." why "Move inward while crouched to center on the visible shelf before attempting northward travel. This avoids another drop and should reveal nearby support rathe..." -> move keys=right ticks=8; look dpitch=10 dyaw=0
+- ` 6414.4s` STEP #259 prims: move keys=right ticks=8; look dpitch=10 dyaw=0
+- ` 6414.4s` DIRECTIVE d-0ae520e48311 from commander:direct2: accepted (ok)
+- ` 6414.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6414.5s` RUN direct.prims {"actions":[{"do":"move","keys":["right"],"ticks":8},{"do":"look","dyaw":0.0,"dpitch":10.0}],"hazard_gate":true,"drop... (by arbiter)
+- ` 6417.1s` END direct.prims: succeeded core.ok (29 ticks)
+- ` 6417.1s` ACT #259 move keys=right ticks=8; look dpitch=10 dyaw=0 -> OK | moved 0.5b (dy +0.0) to -53.8 64.0 -76.3; facing 180/55 -> 180/65; 1.3s IGT
+- ` 6431.4s` COMMANDER.DIRECT2 [next{actions of decision #259 done}] gpt-6-astra 14.2s in 130.9k out 243, 1 img -> ok: Follow the lower northern shelf to its next change in terrain. | move keys=right ticks=4 ; move keys=forward ticks=25
+- ` 6431.4s` DECIDE #260 gpt-6-astra 14.2s ~$0.000 ch11.21 saw "Shifted inward to (-53.8,64,-76.3) without losing height. F3 confirms soil support (-54,63,-77); a narrow shelf continues north beside the wall. Health and f..." why "Recent steps gained a lower foothold but have not escaped the cliff. Center slightly farther inward, then traverse the visible northern shelf crouched. Expec..." -> move keys=right ticks=4; move keys=forward ticks=25
+- ` 6431.4s` STEP #260 prims: move keys=right ticks=4; move keys=forward ticks=25
+- ` 6431.4s` DIRECTIVE d-b9d123a4baae from commander:direct2: accepted (ok)
+- ` 6431.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6431.4s` RUN direct.prims {"actions":[{"do":"move","keys":["right"],"ticks":4},{"do":"move","keys":["forward"],"ticks":25}],"hazard_gate":true,... (by arbiter)
+- ` 6434.3s` END direct.prims: succeeded core.ok (57 ticks)
+- ` 6434.3s` ACT #260 move keys=right ticks=4; move keys=forward ticks=25 -> OK | moved 1.6b (dy +0.0) to -53.5 64.0 -77.9; 2.8s IGT
+- ` 6451.0s` COMMANDER.DIRECT2 [next{actions of decision #260 done}] gpt-6-astra 16.6s in 135.7k out 362, 2 img -> ok: Descend one step north and inspect the continuation toward the basin. | sneak on=false ; move keys=forward ticks=3 ; sneak on=true ; wait_ticks ticks=8
+- ` 6451.1s` DECIDE #261 gpt-6-astra 16.6s ~$0.000 ch11.22 saw "Advanced north to (-53.5,64,-77.9) without damage. F3 confirms the next soil tread (-54,62,-79), one level lower. The shelf hugs the right-hand wall; no soun..." why "The centered route now offers a verified shallow descent. Use a shorter movement pulse to account for the airborne drift seen earlier, then settle crouched. ..." -> sneak on=False; move keys=forward ticks=3; sneak on=True | wait_ticks ticks=8
+- ` 6451.1s` STEP #261 prims: sneak on=False; move keys=forward ticks=3; sneak on=True
+- ` 6451.1s` DIRECTIVE d-ed5420246037 from commander:direct2: accepted (ok)
+- ` 6451.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6451.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":3},{"do":"sneak","on":true}],"hazard_ga... (by arbiter)
+- ` 6452.0s` END direct.prims: succeeded core.ok (19 ticks)
+- ` 6452.0s` ACT #261 sneak on=False; move keys=forward ticks=3; sneak on=True -> OK | did not move; 0.7s IGT
+- ` 6452.0s` STEP #261 prims: wait_ticks ticks=8
+- ` 6452.0s` DIRECTIVE d-5a7a6abaa4d0 from commander:direct2: accepted (ok)
+- ` 6452.0s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 6452.0s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6453.4s` END direct.prims: succeeded core.ok (27 ticks)
+- ` 6453.4s` ACT #261 wait_ticks ticks=8 -> OK | moved 0.7b (dy -1.0) to -53.5 63.0 -78.7; 1.6s IGT
+- ` 6465.2s` COMMANDER.DIRECT2 [next{actions of decision #261 done}] gpt-6-astra 11.8s in 139.3k out 222, 1 img -> ok: Continue down the verified northern staircase toward the lower basin. | sneak on=false ; move keys=forward ticks=4 ; sneak on=true ; wait_ticks ticks=8
+- ` 6465.3s` DECIDE #262 gpt-6-astra 11.8s ~$0.000 ch11.23 saw "The short pulse descended safely to (-53.5,63,-78.7). Next tread is confirmed soil (-54,61,-80), another one-block descent. Health and food remain full; only..." why "The shorter pulse controlled the descent successfully. Repeat with one extra tick to cross the slightly farther lip, then settle crouched. Expect Y62 without..." -> sneak on=False; move keys=forward ticks=4; sneak on=True | wait_ticks ticks=8
+- ` 6465.3s` STEP #262 prims: sneak on=False; move keys=forward ticks=4; sneak on=True
+- ` 6465.3s` DIRECTIVE d-8e2c101178eb from commander:direct2: accepted (ok)
+- ` 6465.3s` PICK [commander] direct.prims (ok, 3 ms)
+- ` 6465.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":4},{"do":"sneak","on":true}],"hazard_ga... (by arbiter)
+- ` 6466.8s` END direct.prims: succeeded core.ok (28 ticks)
+- ` 6466.8s` ACT #262 sneak on=False; move keys=forward ticks=4; sneak on=True -> OK | moved 0.6b (dy +0.0) to -53.5 63.0 -79.3; 1.2s IGT
+- ` 6466.8s` STEP #262 prims: wait_ticks ticks=8
+- ` 6466.8s` DIRECTIVE d-37d0881e00de from commander:direct2: accepted (ok)
+- ` 6466.8s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 6466.8s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":8}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6468.2s` END direct.prims: succeeded core.ok (28 ticks)
+- ` 6468.2s` ACT #262 wait_ticks ticks=8 -> OK | moved 0.4b (dy -1.0) to -53.5 62.0 -79.7; 1.5s IGT
+- ` 6480.9s` COMMANDER.DIRECT2 [next{actions of decision #262 done}] gpt-6-astra 12.6s in 143.0k out 166, 2 img -> ok: Check the immediate northern step before continuing toward the basin. | look dpitch=15
+- ` 6480.9s` DECIDE #263 gpt-6-astra 12.6s ~$0.000 ch11.24 saw "Reached (-53.5,62,-79.7) without damage. The current ray skips to soil (-54,54,-84), so the next northern landing is not confirmed. Health and food remain fu..." why "The last two shallow descents worked, but the new distant target means we must not repeat movement automatically. Aim at the nearer visible tread to establis..." -> look dpitch=15 dyaw=0
+- ` 6480.9s` STEP #263 prims: look dpitch=15 dyaw=0
+- ` 6480.9s` DIRECTIVE d-a438c9e3b781 from commander:direct2: accepted (ok)
+- ` 6480.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6480.9s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":15.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6482.3s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 6482.3s` ACT #263 look dpitch=15 dyaw=0 -> OK | did not move; facing 180/65 -> 180/80; 0.1s IGT
+- ` 6494.7s` COMMANDER.DIRECT2 [next{actions of decision #263 done}] gpt-6-astra 12.4s in 146.2k out 222, 1 img -> ok: Identify the next northern landing and continue the shallow descent if confirmed. | look_at target=px:640/350
+- ` 6494.7s` DECIDE #264 gpt-6-astra 12.4s ~$0.000 ch11.25 saw "The steeper view hits our current support (-54,61,-80), not the next tread. A smaller soil surface is visible just beyond it. We remain at Y62 with full heal..." why "Recent movement descended two levels safely, so this is terrain progress despite no structure milestone. The next landing still needs identification. Aim jus..." -> look_at target=px:640/350
+- ` 6494.7s` STEP #264 prims: look_at target=px:640/350
+- ` 6494.7s` DIRECTIVE d-684f476a4bd3 from commander:direct2: accepted (ok)
+- ` 6494.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6494.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0,"pitch":72.9}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 6496.8s` END direct.prims: succeeded core.ok (13 ticks)
+- ` 6496.8s` ACT #264 look_at target=px:640/350 -> OK | did not move; facing 180/80 -> 180/73; 0.5s IGT
+- ` 6555.3s` COMMANDER.DIRECT2 [next{actions of decision #264 done}] gpt-6-astra 58.4s in 149.6k out 2.2k, 1 img -> ok: Descend onto the verified northern tread, then inspect the next step toward the basin. | sneak on=false ; move keys=forward ticks=4 ; sneak on=true ; wait_ticks ticks=10
+- ` 6555.3s` SUMMARY chapter 11: Chapter11 ends STEP265, IGT719s, segment remaining1081s. Overall goal safely beat Minecraft; still nether_search, no pearls/rods, confirmed structures or warped forest. Current subgoal: finish a natural shallow descent down the cliff into the open western basin, then commit west across genuinely new terrain rather than loop around the hillside. Tree fortress_first only a priority, no real bearing. Marks A/B/C still falsely label ordinary soil/fossils as structures/biomes; ignore them.
+CURRENT BEFORE PENDING ACTION: feet(-53.5,62,-79.7), yaw180 NORTH pitch72.9, SNEAK ON. F3 
+- ` 6555.3s` DECIDE #265 gpt-6-astra 58.4s ~$0.000 ch11.26 saw "F3 confirms the next northern landing as soul soil (-54,59,-81), two blocks below our feet at Y62. The tread is clear of visible hazards. Health and food rem..." why "This verified two-block descent is within the damage-free range. Use a short pulse and settle crouched, accounting for continued airborne drift. Expect feet ..." -> sneak on=False; move keys=forward ticks=4; sneak on=True | wait_ticks ticks=10
+- ` 6555.3s` STEP #265 prims: sneak on=False; move keys=forward ticks=4; sneak on=True
+- ` 6555.3s` DIRECTIVE d-0ca7c94b5b29 from commander:direct2: accepted (ok)
+- ` 6555.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6555.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":4},{"do":"sneak","on":true}],"hazard_ga... (by arbiter)
+- ` 6556.4s` END direct.prims: succeeded core.ok (23 ticks)
+- ` 6556.4s` ACT #265 sneak on=False; move keys=forward ticks=4; sneak on=True -> OK | moved 0.4b (dy +0.0) to -53.5 62.0 -80.2; 0.8s IGT
+- ` 6556.4s` STEP #265 prims: wait_ticks ticks=10
+- ` 6556.4s` DIRECTIVE d-002350d44bfa from commander:direct2: accepted (ok)
+- ` 6556.4s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 6556.4s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":10}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6558.0s` END direct.prims: succeeded core.ok (30 ticks)
+- ` 6558.0s` ACT #265 wait_ticks ticks=10 -> OK | moved 0.7b (dy -2.0) to -53.5 60.0 -80.8; 1.8s IGT
+- ` 6558.0s` SESSION chapter 11 closed: 26 steps / 151789 tokens
+- ` 6558.0s` SESSION chapter 12 opened (SEED)
+- ` 6573.4s` COMMANDER.DIRECT2 [next{actions of decision #265 done}] gpt-6-astra 15.4s in 41.4k out 270, 8 img -> ok: Identify the next shallow northern tread, then continue down toward the western basin. | look_at target=px:640/410
+- ` 6573.4s` DECIDE #266 gpt-6-astra 15.4s ~$0.000 ch12.1 saw "Landed safely at (-53.5,60,-80.8), with full health and food. The ray now hits soil (-54,55,-83), four levels lower. Fire crackles right or behind; no fire i..." why "The two-block descent worked. The next distant target does not establish a safe immediate landing, so inspect nearer ground before moving. Old fall and hunge..." -> look_at target=px:640/410
+- ` 6573.4s` STEP #266 prims: look_at target=px:640/410
+- ` 6573.4s` DIRECTIVE d-c27b69264bcd from commander:direct2: accepted (ok)
+- ` 6573.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6573.4s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0,"pitch":78.2}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 6574.8s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 6574.8s` ACT #266 look_at target=px:640/410 -> OK | did not move; facing 180/73 -> 180/78; 0.1s IGT
+- ` 6590.5s` COMMANDER.DIRECT2 [next{actions of decision #266 done}] gpt-6-astra 15.7s in 44.8k out 307, 1 img -> ok: Descend the verified northern step, then inspect the route into the basin. | sneak on=false ; move keys=forward ticks=3 ; sneak on=true ; wait_ticks ticks=12
+- ` 6590.5s` DECIDE #267 gpt-6-astra 15.7s ~$0.000 ch12.2 saw "F3 identifies the immediate northern tread as soul soil (-54,56,-82), a three-block descent to feet Y57. Health and food remain full; no sounds or visible ha..." why "This landing is within the damage-free drop range, but narrow. A three-tick pulse limits forward momentum; then settle crouched before inspecting again. Expe..." -> sneak on=False; move keys=forward ticks=3; sneak on=True | wait_ticks ticks=12
+- ` 6590.5s` STEP #267 prims: sneak on=False; move keys=forward ticks=3; sneak on=True
+- ` 6590.5s` DIRECTIVE d-c5695ff836a5 from commander:direct2: accepted (ok)
+- ` 6590.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6590.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":3},{"do":"sneak","on":true}],"hazard_ga... (by arbiter)
+- ` 6591.5s` END direct.prims: succeeded core.ok (20 ticks)
+- ` 6591.6s` ACT #267 sneak on=False; move keys=forward ticks=3; sneak on=True -> OK | moved 0.4b (dy +0.0) to -53.5 60.0 -81.2; 0.8s IGT
+- ` 6591.6s` STEP #267 prims: wait_ticks ticks=12
+- ` 6591.6s` DIRECTIVE d-5f55afe8ed63 from commander:direct2: accepted (ok)
+- ` 6591.6s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 6591.6s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":12}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6593.0s` END direct.prims: succeeded core.ok (28 ticks)
+- ` 6593.0s` ACT #267 wait_ticks ticks=12 -> OK | moved 0.4b (dy -3.0) to -53.5 57.0 -81.6; 1.6s IGT
+- ` 6603.3s` COMMANDER.DIRECT2 [next{actions of decision #267 done}] gpt-6-astra 10.3s in 48.3k out 169, 1 img -> ok: Check whether the lower western basin is now safely accessible. | look dyaw=-90 dpitch=-23.2
+- ` 6603.3s` DECIDE #268 gpt-6-astra 10.3s ~$0.000 ch12.3 saw "Reached (-53.5,57,-81.6) safely, exactly three levels down. Health and food remain full. The crosshair hits our current support; lower terrain opens to the l..." why "Recent steps have descended five levels without damage, despite no structure milestone. We are closer to the basin; inspect west now for an exit from the wal..." -> look dyaw=-90 dpitch=-23.2
+- ` 6603.3s` STEP #268 prims: look dyaw=-90 dpitch=-23.2
+- ` 6603.3s` DIRECTIVE d-4340516c2238 from commander:direct2: accepted (ok)
+- ` 6603.4s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 6603.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":-90.0,"dpitch":-23.2}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode"... (by arbiter)
+- ` 6604.8s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 6604.8s` ACT #268 look dyaw=-90 dpitch=-23.2 -> OK | did not move; facing 180/78 -> 90/55; target soul_soil -> soul_sand; 0.1s IGT
+- ` 6622.0s` COMMANDER.DIRECT2 [next{actions of decision #268 done}] gpt-6-astra 17.2s in 51.8k out 183, 2 img -> ok: Verify the first western foothold, then descend onto the broad basin. | look dpitch=15
+- ` 6622.0s` DECIDE #269 gpt-6-astra 17.2s ~$0.000 ch12.4 saw "West opens onto a broad soul-sand basin, with a deep cleft to the right. F3 targets (-58,52,-82), below our Y57 shelf. No mobs or fire are visible along the ..." why "The basin offers new terrain, but the distant floor is too low for an unchecked step. Look more steeply down to identify the immediate western landing. Expec..." -> look dpitch=15 dyaw=0
+- ` 6622.0s` STEP #269 prims: look dpitch=15 dyaw=0
+- ` 6622.0s` DIRECTIVE d-8763510ec5fb from commander:direct2: accepted (ok)
+- ` 6622.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6622.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":15.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6623.6s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 6623.6s` ACT #269 look dpitch=15 dyaw=0 -> OK | did not move; facing 90/55 -> 90/70; target soul_sand -> soul_soil; 0.2s IGT
+- ` 6639.7s` COMMANDER.DIRECT2 [next{actions of decision #269 done}] gpt-6-astra 16.1s in 55.1k out 272, 1 img -> ok: Expose the western landing from the edge without stepping off. | move keys=forward ticks=6 ; look dpitch=-5
+- ` 6639.7s` DECIDE #270 gpt-6-astra 16.1s ~$0.000 ch12.5 saw "The steeper ray hits our current support (-54,56,-82), so the next western landing remains unverified. The basin is visible beyond the lip; health and food a..." why "Our own block obscures the near descent. Shift toward its western edge while crouched, then inspect again from that better viewpoint. Crouching should retain..." -> move keys=forward ticks=6; look dpitch=-5 dyaw=0
+- ` 6639.7s` STEP #270 prims: move keys=forward ticks=6; look dpitch=-5 dyaw=0
+- ` 6639.7s` DIRECTIVE d-8791c5338eb2 from commander:direct2: accepted (ok)
+- ` 6639.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6639.7s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":6},{"do":"look","dyaw":0.0,"dpitch":-5.0}],"hazard_gate":true,"dr... (by arbiter)
+- ` 6642.9s` END direct.prims: succeeded core.ok (38 ticks)
+- ` 6642.9s` ACT #270 move keys=forward ticks=6; look dpitch=-5 dyaw=0 -> OK | moved 0.8b (dy +0.0) to -54.3 57.0 -81.6; facing 90/70 -> 90/65; target soul_soil -> soul_sand; 1.8s IGT
+- ` 6654.3s` COMMANDER.DIRECT2 [next{actions of decision #270 done}] gpt-6-astra 11.4s in 58.5k out 192, 1 img -> ok: Measure the immediate western descent before stepping off. | look dpitch=15
+- ` 6654.3s` DECIDE #271 gpt-6-astra 11.4s ~$0.000 ch12.6 saw "Moved west to (-54.3,57,-81.6) while retaining height. The ray still reaches the basin at (-57,52,-82); the immediate lower ledge is visible beneath us. No t..." why "We have reached the crouched edge, so further forward movement needs a verified landing. A steeper view from here should identify the block directly below an..." -> look dpitch=15 dyaw=0
+- ` 6654.3s` STEP #271 prims: look dpitch=15 dyaw=0
+- ` 6654.3s` DIRECTIVE d-18712e347cf5 from commander:direct2: accepted (ok)
+- ` 6654.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6654.3s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":15.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6655.7s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 6655.7s` ACT #271 look dpitch=15 dyaw=0 -> OK | did not move; facing 90/65 -> 90/80; target soul_sand -> soul_soil; 0.2s IGT
+- ` 6677.4s` COMMANDER.DIRECT2 [next{actions of decision #271 done}] gpt-6-astra 21.6s in 61.8k out 398, 1 img -> ok: Check directly below the lip and establish a safe final descent into the basin. | look dpitch=10
+- ` 6677.4s` DECIDE #272 gpt-6-astra 21.6s ~$0.000 ch12.7 saw "At the western lip, F3 now hits soil (-56,52,-82), four blocks below our feet. Full health and food; no threats. The block directly below our overhanging pos..." why "The descent has made real progress, but the westward landing still needs checking. Look straight down to identify the nearer foothold that the angled ray ski..." -> look dpitch=10 dyaw=0
+- ` 6677.4s` STEP #272 prims: look dpitch=10 dyaw=0
+- ` 6677.4s` DIRECTIVE d-998f16417af3 from commander:direct2: accepted (ok)
+- ` 6677.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6677.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":10.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6678.9s` END direct.prims: succeeded core.ok (6 ticks)
+- ` 6678.9s` ACT #272 look dpitch=10 dyaw=0 -> OK | did not move; facing 90/80 -> 90/90; 0.2s IGT
+- ` 6695.2s` COMMANDER.DIRECT2 [next{actions of decision #272 done}] gpt-6-astra 16.3s in 69.2k out 314, 1 img -> ok: Drop onto the verified western foothold, then walk out into the basin after checking its edge. | sneak on=false ; move keys=forward ticks=2 ; sneak on=true ; wait_ticks ticks=12
+- ` 6695.2s` DECIDE #273 gpt-6-astra 16.3s ~$0.000 ch12.8 saw "Straight down confirms soul soil (-55,53,-82), providing a three-block descent to feet Y54 directly beneath the lip. Health and food are full; no sounds." why "The nearer foothold makes the western descent safe without placing blocks. We are already at the edge, so use only a two-tick pulse and allow the fall to set..." -> sneak on=False; move keys=forward ticks=2; sneak on=True | wait_ticks ticks=12
+- ` 6695.2s` STEP #273 prims: sneak on=False; move keys=forward ticks=2; sneak on=True
+- ` 6695.2s` DIRECTIVE d-acc8e32b5dcf from commander:direct2: accepted (ok)
+- ` 6695.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6695.2s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":2},{"do":"sneak","on":true}],"hazard_ga... (by arbiter)
+- ` 6696.1s` END direct.prims: succeeded core.ok (17 ticks)
+- ` 6696.1s` ACT #273 sneak on=False; move keys=forward ticks=2; sneak on=True -> OK | moved 0.7b (dy -1.6) to -55.0 55.4 -81.6; 0.9s IGT
+- ` 6696.1s` STEP #273 prims: wait_ticks ticks=12
+- ` 6696.1s` DIRECTIVE d-54d9338ff820 from commander:direct2: accepted (ok)
+- ` 6696.1s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 6696.1s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":12}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 6697.5s` END direct.prims: succeeded core.ok (29 ticks)
+- ` 6697.5s` ACT #273 wait_ticks ticks=12 -> OK | moved 0.3b (dy -1.4) to -55.3 54.0 -81.6; 1.4s IGT
+- ` 6711.6s` COMMANDER.DIRECT2 [next{actions of decision #273 done}] gpt-6-astra 14.0s in 74.0k out 308, 1 img -> ok: Leave the cliff staircase and begin westward travel across the basin. | look dpitch=-55 ; sneak on=false ; move keys=forward ticks=10 ; sneak on=true
+- ` 6711.6s` DECIDE #274 gpt-6-astra 14.0s ~$0.000 ch12.9 saw "Landed at (-55.3,54,-81.6) without damage. Soil (-56,52,-82) is directly below the lip, and the previously inspected western basin continues across soul sand..." why "Only a one-block step remains onto the broad basin. Raise the view and walk a short westward stretch across the verified soil and sand, then crouch to reasse..." -> look dpitch=-55 dyaw=0; sneak on=False; move keys=forward ticks=10 | sneak on=True
+- ` 6711.6s` STEP #274 prims: look dpitch=-55 dyaw=0; sneak on=False; move keys=forward ticks=10
+- ` 6711.6s` DIRECTIVE d-3f59d7f38934 from commander:direct2: accepted (ok)
+- ` 6711.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6711.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-55.0},{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks"... (by arbiter)
+- ` 6714.3s` END direct.prims: succeeded core.ok (26 ticks)
+- ` 6714.3s` ACT #274 look dpitch=-55 dyaw=0; sneak on=False; move keys=forward ticks=10 -> OK | moved 1.2b (dy -1.1) to -56.4 52.9 -81.6; facing 90/90 -> 90/35; target soul_soil -> soul_sand; 1.1s IGT
+- ` 6714.3s` STEP #274 prims: sneak on=True
+- ` 6714.3s` DIRECTIVE d-8f8b4b4f64be from commander:direct2: accepted (ok)
+- ` 6714.3s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 6714.3s` RUN direct.prims {"actions":[{"do":"sneak","on":true}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 6714.4s` END direct.prims: succeeded core.ok (3 ticks)
+- ` 6714.4s` ACT #274 sneak on=True -> OK | did not move; 0.4s IGT
+- ` 6726.5s` COMMANDER.DIRECT2 [next{actions of decision #274 done}] gpt-6-astra 12.0s in 77.7k out 204, 2 img -> ok: Commit west across the basin, checking terrain between travel bursts. | sneak on=false ; move keys=forward ticks=40 ; sneak on=true
+- ` 6726.5s` DECIDE #275 gpt-6-astra 12.0s ~$0.000 ch12.10 saw "Reached the broad basin at (-56.5,52.9,-81.6). Level soul sand extends west; the cleft stays to the right. Health and food are full. Only footsteps are heard." why "The cliff descent is complete. Clear, level ground now supports a longer westward walk into new terrain, addressing the stall advisory. Expect westward progr..." -> sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6726.5s` STEP #275 prims: sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6726.5s` DIRECTIVE d-ea413d5a2833 from commander:direct2: accepted (ok)
+- ` 6726.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6726.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":40},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 6729.1s` END direct.prims: succeeded core.ok (53 ticks)
+- ` 6729.1s` ACT #275 sneak on=False; move keys=forward ticks=40; sneak on=True -> OK | moved 4.9b (dy +0.0) to -61.4 52.9 -81.6; 2.5s IGT
+- ` 6740.2s` COMMANDER.DIRECT2 [next{actions of decision #275 done}] gpt-6-astra 11.0s in 81.4k out 207, 2 img -> ok: Continue west into new terrain; scan for structures after substantial travel. | sneak on=false ; move keys=forward ticks=40 ; sneak on=true
+- ` 6740.2s` DECIDE #276 gpt-6-astra 11.0s ~$0.000 ch12.11 saw "Advanced 4.9 blocks west to (-61.4,52.9,-81.6), with no height loss or damage. Broad, level soul sand continues ahead; fossils and the cleft remain right. On..." why "The switch from cliff negotiation to basin travel is working. Continue west across the visible clear ground instead of changing direction because the structu..." -> sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6740.2s` STEP #276 prims: sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6740.2s` DIRECTIVE d-5b29088efdb2 from commander:direct2: accepted (ok)
+- ` 6740.3s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6740.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":40},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 6742.9s` END direct.prims: succeeded core.ok (53 ticks)
+- ` 6742.9s` ACT #276 sneak on=False; move keys=forward ticks=40; sneak on=True -> OK | moved 4.9b (dy +0.0) to -66.4 52.9 -81.6; 2.5s IGT
+- ` 6754.4s` COMMANDER.DIRECT2 [next{actions of decision #276 done}] gpt-6-astra 11.5s in 85.0k out 203, 2 img -> ok: Continue west across the basin toward new search ground. | sneak on=false ; move keys=forward ticks=40 ; sneak on=true
+- ` 6754.4s` DECIDE #277 gpt-6-astra 11.5s ~$0.000 ch12.12 saw "Another 4.9-block westward advance reached (-66.4,52.9,-81.6), with full health and food. Level ground remains clear ahead. Fossils stand right; a distant la..." why "The western route remains broad and unobstructed. Continue one bounded walking burst, keeping the distant lavafall to the right and checking its approach eac..." -> sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6754.4s` STEP #277 prims: sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6754.4s` DIRECTIVE d-0fe13c43847a from commander:direct2: accepted (ok)
+- ` 6754.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6754.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":40},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 6757.1s` END direct.prims: succeeded core.ok (52 ticks)
+- ` 6757.1s` ACT #277 sneak on=False; move keys=forward ticks=40; sneak on=True -> OK | moved 4.9b (dy +0.0) to -71.4 52.9 -81.6; 2.4s IGT
+- ` 6768.3s` COMMANDER.DIRECT2 [next{actions of decision #277 done}] gpt-6-astra 11.2s in 88.5k out 202, 2 img -> ok: Continue west on the broad floor, keeping clear of the cleft and lavafall. | sneak on=false ; move keys=forward ticks=40 ; sneak on=true
+- ` 6768.3s` DECIDE #278 gpt-6-astra 11.2s ~$0.000 ch12.13 saw "Reached (-71.4,52.9,-81.6) safely. Flat soul sand continues west, with the fossil cleft right and lavafall farther ahead-right. Full health and food; footste..." why "The next western stretch is visibly supported and clear. Another bounded walk advances the search without approaching the right-hand cleft. Expect the same e..." -> sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6768.3s` STEP #278 prims: sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6768.3s` DIRECTIVE d-5644800366f0 from commander:direct2: accepted (ok)
+- ` 6768.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6768.4s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":40},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 6771.0s` END direct.prims: succeeded core.ok (53 ticks)
+- ` 6771.0s` ACT #278 sneak on=False; move keys=forward ticks=40; sneak on=True -> OK | moved 5.0b (dy +0.0) to -76.5 52.9 -81.6; 2.5s IGT
+- ` 6783.2s` COMMANDER.DIRECT2 [next{actions of decision #278 done}] gpt-6-astra 12.1s in 92.1k out 203, 2 img -> ok: Continue west past the fossil area on clear ground. | sneak on=false ; move keys=forward ticks=40 ; sneak on=true
+- ` 6783.2s` DECIDE #279 gpt-6-astra 12.1s ~$0.000 ch12.14 saw "At (-76.5,52.9,-81.6), the western floor remains level and clear. The lavafall is ahead-right, outside the immediate walking line. Full health and food; foot..." why "Westward travel continues safely and is taking us beyond the old search area. Walk another short stretch, then reassess the lavafall and terrain. No current ..." -> sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6783.2s` STEP #279 prims: sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6783.2s` DIRECTIVE d-83c7f1db0b79 from commander:direct2: accepted (ok)
+- ` 6783.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6783.2s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":40},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 6785.8s` END direct.prims: succeeded core.ok (51 ticks)
+- ` 6785.8s` ACT #279 sneak on=False; move keys=forward ticks=40; sneak on=True -> OK | moved 5.0b (dy +0.0) to -81.5 52.9 -81.6; 2.4s IGT
+- ` 6797.9s` COMMANDER.DIRECT2 [next{actions of decision #279 done}] gpt-6-astra 12.1s in 95.7k out 230, 2 img -> ok: Continue west past the lava mound with frequent ground checks. | sneak on=false ; move keys=forward ticks=40 ; sneak on=true
+- ` 6798.0s` DECIDE #280 gpt-6-astra 12.1s ~$0.000 ch12.15 saw "At (-81.5,52.9,-81.6), still healthy and on level ground. Lava spreads down a mound ahead-right; the western walking line remains clear. Only footsteps are h..." why "The last five bursts gained about 25 blocks west without damage, so exploration is progressing despite the milestone warning. Continue across the clear floor..." -> sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6798.0s` STEP #280 prims: sneak on=False; move keys=forward ticks=40; sneak on=True
+- ` 6798.0s` DIRECTIVE d-1736dab96d7f from commander:direct2: accepted (ok)
+- ` 6798.0s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 6798.0s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":40},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 6800.6s` END direct.prims: succeeded core.ok (52 ticks)
+- ` 6800.6s` ACT #280 sneak on=False; move keys=forward ticks=40; sneak on=True -> OK | moved 5.0b (dy +0.0) to -86.6 52.9 -81.6; target soul_sand -> soul_soil; 2.4s IGT
+- ` 6813.0s` COMMANDER.DIRECT2 [next{actions of decision #280 done}] gpt-6-astra 12.4s in 99.3k out 224, 2 img -> ok: Pass west along the clear side of the lava mound. | sneak on=false ; move keys=forward ticks=25 ; sneak on=true
+- ` 6813.0s` DECIDE #281 gpt-6-astra 12.4s ~$0.000 ch12.16 saw "Reached (-86.6,52.9,-81.6). The floor ahead changes to level soul soil; lava remains on the mound to the right of our route. Health and food are full; only f..." why "The western corridor is still clear. Soul soil permits faster movement than soul sand, so shorten this burst to preserve the same inspection spacing near the..." -> sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 6813.0s` STEP #281 prims: sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 6813.0s` DIRECTIVE d-93ee2eb86a06 from commander:direct2: accepted (ok)
+- ` 6813.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6813.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":25},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 6815.0s` END direct.prims: succeeded core.ok (38 ticks)
+- ` 6815.0s` ACT #281 sneak on=False; move keys=forward ticks=25; sneak on=True -> OK | moved 4.3b (dy +0.1) to -90.9 53.0 -81.6; 1.8s IGT
+- ` 6827.0s` COMMANDER.DIRECT2 [next{actions of decision #281 done}] gpt-6-astra 11.9s in 102.9k out 210, 2 img -> ok: Follow the clear western corridor beyond the lava mound. | sneak on=false ; move keys=forward ticks=25 ; sneak on=true
+- ` 6827.0s` DECIDE #282 gpt-6-astra 11.9s ~$0.000 ch12.17 saw "Reached (-90.9,53,-81.6) on soul soil, with full health and food. The level westward corridor remains clear between the left hillside and right lava mound. O..." why "The shorter burst handled the faster surface safely. Continue along the clear western line while watching the lava boundary. Expect another level advance, wi..." -> sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 6827.0s` STEP #282 prims: sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 6827.0s` DIRECTIVE d-b3d39b2c4c03 from commander:direct2: accepted (ok)
+- ` 6827.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6827.0s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":25},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 6829.3s` END direct.prims: succeeded core.ok (47 ticks)
+- ` 6829.4s` ACT #282 sneak on=False; move keys=forward ticks=25; sneak on=True -> OK | moved 4.9b (dy +0.0) to -95.9 53.0 -81.6; 2.1s IGT
+- ` 6842.7s` COMMANDER.DIRECT2 [next{actions of decision #282 done}] gpt-6-astra 13.3s in 106.6k out 265, 2 img -> ok: Widen clearance from the lava, then continue through the western corridor. | move keys=forward,left ticks=25
+- ` 6842.7s` DECIDE #283 gpt-6-astra 13.3s ~$0.000 ch12.18 saw "At (-95.9,53,-81.6), lava is now reported 4.6 blocks away and visible to the right. Clear ground continues west and ahead-left. Health and food remain full; ..." why "Act on the nearby lava warning by keeping sneak on and angling slightly left across visible solid ground. This should increase clearance from the lava while ..." -> move keys=forward,left ticks=25
+- ` 6842.8s` STEP #283 prims: move keys=forward,left ticks=25
+- ` 6842.8s` DIRECTIVE d-e1716a66cc3b from commander:direct2: accepted (ok)
+- ` 6842.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6842.8s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","left"],"ticks":25}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sn... (by arbiter)
+- ` 6845.1s` END direct.prims: succeeded core.ok (47 ticks)
+- ` 6845.1s` ACT #283 move keys=forward,left ticks=25 -> OK | moved 2.2b (dy +0.0) to -98.0 53.0 -80.0; target soul_soil -> soul_sand; 2.2s IGT
+- ` 6861.0s` COMMANDER.DIRECT2 [next{actions of decision #283 done}] gpt-6-astra 15.8s in 110.3k out 221, 2 img -> ok: Inspect the lava boundary and western continuation before further travel. | scan views=8 pitch=25
+- ` 6861.0s` DECIDE #284 gpt-6-astra 15.8s ~$0.000 ch12.19 saw "Moved southwest to (-98,53,-80) without damage. The western corridor remains visible, with lava on the right. The hazard report worsened despite the attempte..." why "The last move did not clearly improve clearance, so stop advancing and inspect all directions. We have escaped the cliff and gained substantial western groun..." -> scan views=8 pitch=25
+- ` 6861.0s` STEP #284 v2: scan views=8 pitch=25
+- ` 6861.0s` DIRECTIVE d-a4c4293b9494 from commander:direct2: accepted (ok)
+- ` 6861.0s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 6861.0s` RUN direct.scan {"views":8,"pitch":25.0} (by arbiter)
+- ` 6862.9s` END direct.scan: succeeded core.ok (38 ticks)
+- ` 6862.9s` ACT #284 scan views=8 pitch=25 -> OK | did not move; 1.8s IGT
+- ` 6877.5s` COMMANDER.DIRECT2 [next{actions of decision #284 done}] gpt-6-astra 14.5s in 117.2k out 222, 3 img -> ok: Pass the lava mound westward, then perform a fresh structure search farther along. | move keys=forward ticks=40
+- ` 6877.5s` DECIDE #285 gpt-6-astra 14.5s ~$0.000 ch12.20 saw "Scan confirms a clear western corridor, lava to the north/right, and the explored basin behind. No structures or mobs are identifiable. We remain at (-98,53,..." why "The scan supports continuing straight west while staying south of the lava. Keep crouched through this nearby hazard rather than turning toward the mound. Ex..." -> move keys=forward ticks=40
+- ` 6877.5s` STEP #285 prims: move keys=forward ticks=40
+- ` 6877.5s` DIRECTIVE d-13970e715811 from commander:direct2: accepted (ok)
+- ` 6877.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6877.6s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 6880.4s` END direct.prims: succeeded core.ok (56 ticks)
+- ` 6880.4s` ACT #285 move keys=forward ticks=40 -> OK | moved 1.5b (dy -0.1) to -99.5 52.9 -80.0; 2.5s IGT
+- ` 6897.9s` COMMANDER.DIRECT2 [next{actions of decision #285 done}] gpt-6-astra 17.5s in 120.9k out 244, 2 img -> ok: Finish passing the lava mound while staying on the clear western floor. | move keys=forward ticks=60
+- ` 6897.9s` DECIDE #286 gpt-6-astra 17.5s ~$0.000 ch12.21 saw "Advanced safely to (-99.5,52.9,-80). Level soul sand continues west, and the lava remains off to the right. Health and food are full; no sounds." why "The crouched passage is working, with no damage or unexpected drop. Continue along the same inspected line until the lava falls behind. The slow movement is ..." -> move keys=forward ticks=60
+- ` 6898.0s` STEP #286 prims: move keys=forward ticks=60
+- ` 6898.0s` DIRECTIVE d-783f13c7f9f9 from commander:direct2: accepted (ok)
+- ` 6898.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6898.0s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 6902.1s` END direct.prims: succeeded core.ok (82 ticks)
+- ` 6902.1s` ACT #286 move keys=forward ticks=60 -> OK | moved 2.3b (dy +0.0) to -101.8 52.9 -80.0; 3.9s IGT
+- ` 6914.9s` COMMANDER.DIRECT2 [next{actions of decision #286 done}] gpt-6-astra 12.8s in 124.5k out 206, 2 img -> ok: Clear the lava mound and resume westward exploration. | move keys=forward ticks=60
+- ` 6914.9s` DECIDE #287 gpt-6-astra 12.8s ~$0.000 ch12.22 saw "Reached (-101.8,52.9,-80) safely. The lava is receding toward the far right of the view; the western floor remains level and unobstructed. Full health and fo..." why "The inspected route continues past the lava without turning toward it. Maintain crouching for one more clear stretch, then reassess whether normal travel can..." -> move keys=forward ticks=60
+- ` 6914.9s` STEP #287 prims: move keys=forward ticks=60
+- ` 6914.9s` DIRECTIVE d-20573ccc95e8 from commander:direct2: accepted (ok)
+- ` 6914.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6914.9s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":60}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 6919.3s` END direct.prims: succeeded core.ok (89 ticks)
+- ` 6919.4s` ACT #287 move keys=forward ticks=60 -> OK | moved 2.3b (dy +0.0) to -104.1 52.9 -80.0; 4.3s IGT
+- ` 6935.6s` COMMANDER.DIRECT2 [next{actions of decision #287 done}] gpt-6-astra 16.2s in 128.2k out 246, 2 img -> ok: Move clear of the lava, then check for newly loaded structures. | sneak on=false ; move keys=forward ticks=25 ; sneak on=true
+- ` 6935.6s` DECIDE #288 gpt-6-astra 16.2s ~$0.000 ch12.23 saw "At (-104.1,52.9,-80), lava has moved to the far right edge; its sound is right or behind-right. The western corridor is clear and level. Health and food rema..." why "The cautious passage succeeded. Resume a short normal walk directly away from the lava across inspected ground. Recent travel has gained substantial new grou..." -> sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 6935.6s` STEP #288 prims: sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 6935.6s` DIRECTIVE d-fecaefad71cd from commander:direct2: accepted (ok)
+- ` 6935.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6935.6s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":25},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 6937.5s` END direct.prims: succeeded core.ok (37 ticks)
+- ` 6937.5s` ACT #288 sneak on=False; move keys=forward ticks=25; sneak on=True -> OK | moved 3.0b (dy +0.1) to -107.0 53.0 -80.0; target soul_sand -> netherrack; 1.6s IGT
+- ` 6948.9s` COMMANDER.DIRECT2 [next{actions of decision #288 done}] gpt-6-astra 11.4s in 131.8k out 159, 2 img -> ok: Check for nearby structures, then continue west or investigate a positive result. | pie_scan 
+- ` 6948.9s` DECIDE #289 gpt-6-astra 11.4s ~$0.000 ch12.24 saw "Reached (-107,53,-80) safely, beyond the visible lava. Netherrack terrain lies ahead, slightly lower. Full health and food; only footsteps. No confirmed stru..." why "We are now substantially west of the last empty scan and stationary on solid ground, with no visible mobs. A fresh pie scan can test for newly loaded chests ..." -> pie_scan
+- ` 6948.9s` STEP #289 v2: pie_scan
+- ` 6948.9s` DIRECTIVE d-e834158df20e from commander:direct2: accepted (ok)
+- ` 6948.9s` PICK [commander] direct.pie_scan (ok, 1 ms)
+- ` 6948.9s` RUN direct.pie_scan  (by arbiter)
+- ` 6954.3s` END direct.pie_scan: succeeded core.ok (108 ticks)
+- ` 6954.3s` ACT #289 pie_scan -> OK | did not move; 5.4s IGT
+- ` 6981.4s` COMMANDER.DIRECT2 [next{actions of decision #289 done}] gpt-6-astra 27.1s in 139.2k out 651, 1 img -> ok: Continue west beyond the empty scan area, checking terrain after each burst. | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 6981.4s` DECIDE #290 gpt-6-astra 27.1s ~$0.000 ch12.25 saw "Pie scan is empty at (-107.2,53,-80): no ticking chest or spawner detected nearby. Full health and food; dirt is now selected. A broad netherrack floor lies ..." why "The empty scan supports continuing west into new terrain rather than searching this basin. The visible shallow descent leads onto continuous netherrack; a sh..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 6981.4s` STEP #290 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 6981.4s` DIRECTIVE d-ef2fed6fbf1f from commander:direct2: accepted (ok)
+- ` 6981.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6981.4s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 6983.1s` END direct.prims: succeeded core.ok (33 ticks)
+- ` 6983.1s` ACT #290 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 4.0b (dy -1.0) to -111.2 52.0 -80.0; 1.6s IGT
+- ` 6995.0s` COMMANDER.DIRECT2 [next{actions of decision #290 done}] gpt-6-astra 11.9s in 144.5k out 195, 2 img -> ok: Explore west through the nether wastes beyond the latest empty scan. | sneak on=false ; move keys=forward ticks=25 ; sneak on=true
+- ` 6995.1s` DECIDE #291 gpt-6-astra 11.9s ~$0.000 ch12.26 saw "Descended safely to (-111.2,52,-80) and entered nether_wastes. Broad netherrack continues west toward a low rise. Health and food are full; only footsteps." why "The shallow descent worked and the biome has changed. Continue across the visible flat netherrack, stopping near the upcoming rise to inspect its continuatio..." -> sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 6995.1s` STEP #291 prims: sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 6995.1s` DIRECTIVE d-96183ea601a6 from commander:direct2: accepted (ok)
+- ` 6995.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 6995.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":25},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 6997.2s` END direct.prims: succeeded core.ok (41 ticks)
+- ` 6997.2s` ACT #291 sneak on=False; move keys=forward ticks=25; sneak on=True -> OK | moved 5.4b (dy +0.0) to -116.6 52.0 -80.0; 1.9s IGT
+- ` 7048.1s` COMMANDER.DIRECT2 [next{actions of decision #291 done}] gpt-6-astra 50.9s in 148.1k out 1.6k, 2 img -> ok: Approach the western rise, then follow the open terrain around the hillside. | sneak on=false ; move keys=forward ticks=15 ; sneak on=true
+- ` 7048.1s` SUMMARY chapter 12: Chapter12 ends STEP292, IGT778s, segment remaining1022s. Overall goal safely beat Minecraft; still nether_search, no pearls/rods, confirmed structures or warped forest. Immediate subgoal: continue WEST through newly reached nether wastes, following open terrain around the hillside rather than returning to the explored soul-sand basin. CURRENT BEFORE PENDING ACTION: feet(-116.6,52,-80), yaw90 WEST pitch34.9, SNEAK ON, held dirt slot3. F3 target netherrack(-119,51,-80), same-height support. Broad floor ahead ends at a low rise around the left hillside; no immediate gap/lava/m
+- ` 7048.1s` DECIDE #292 gpt-6-astra 50.9s ~$0.000 ch12.27 saw "Reached (-116.6,52,-80) safely in nether_wastes. Clear netherrack extends west to a low rise beside the hillside. Health and food are full; footsteps and lav..." why "Recent movement has escaped the basin and entered new terrain, despite no structure milestone. Approach the low rise with a shorter walk, then inspect before..." -> sneak on=False; move keys=forward ticks=15; sneak on=True
+- ` 7048.1s` STEP #292 prims: sneak on=False; move keys=forward ticks=15; sneak on=True
+- ` 7048.1s` DIRECTIVE d-747049861ae1 from commander:direct2: accepted (ok)
+- ` 7048.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7048.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":15},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 7050.3s` END direct.prims: succeeded core.ok (43 ticks)
+- ` 7050.3s` ACT #292 sneak on=False; move keys=forward ticks=15; sneak on=True -> OK | moved 3.2b (dy +0.0) to -120.1 52.0 -80.0; 2.0s IGT
+- ` 7050.3s` SESSION chapter 12 closed: 27 steps / 149753 tokens
+- ` 7050.3s` SESSION chapter 13 opened (SEED)
+- ` 7065.8s` COMMANDER.DIRECT2 [next{actions of decision #292 done}] gpt-6-astra 15.5s in 41.3k out 240, 8 img -> ok: Find an open continuation around the western shoulder, then resume travel beyond the empty scan area | scan views=8 pitch=30
+- ` 7065.8s` DECIDE #293 gpt-6-astra 15.5s ~$0.000 ch13.1 saw "At (-120.1,52,-80), full health and food. A netherrack shoulder obstructs the western route; open terrain appears to its right. Only footsteps are heard." why "The approach succeeded safely. Inspect around the shoulder before choosing a bypass, avoiding another blind hillside tunnel. Hunger advice is stale; the stal..." -> scan views=8 pitch=30
+- ` 7065.8s` STEP #293 v2: scan views=8 pitch=30
+- ` 7065.8s` DIRECTIVE d-50a983063ad3 from commander:direct2: accepted (ok)
+- ` 7065.9s` PICK [commander] direct.scan (ok, 1 ms)
+- ` 7065.9s` RUN direct.scan {"views":8,"pitch":30.0} (by arbiter)
+- ` 7067.9s` END direct.scan: succeeded core.ok (41 ticks)
+- ` 7067.9s` ACT #293 scan views=8 pitch=30 -> OK | did not move; 1.9s IGT
+- ` 7079.5s` COMMANDER.DIRECT2 [next{actions of decision #293 done}] gpt-6-astra 11.5s in 48.1k out 214, 3 img -> ok: Round the shoulder northwest, then inspect the westward continuation. | look_at target=bearing:135 ; sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 7079.6s` DECIDE #294 gpt-6-astra 11.5s ~$0.000 ch13.2 saw "Scan shows a broad netherrack corridor northwest around the shoulder. Lava lies northeast on the opposite mound; south and southwest are walled. No structure..." why "The northwest corridor offers visible supported ground into new terrain while keeping away from the lava. Take a short normal walk around the shoulder; expec..." -> look_at target=bearing:135; sneak on=False; move keys=forward ticks=20 | sneak on=True
+- ` 7079.6s` STEP #294 prims: look_at target=bearing:135; sneak on=False; move keys=forward ticks=20
+- ` 7079.6s` DIRECTIVE d-feda3c5ddcee from commander:direct2: accepted (ok)
+- ` 7079.6s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7079.6s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":135.0},{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20}],"haz... (by arbiter)
+- ` 7082.3s` END direct.prims: succeeded core.ok (33 ticks)
+- ` 7082.3s` ACT #294 look_at target=bearing:135; sneak on=False; move keys=forward ticks=20 -> OK | moved 3.9b (dy +0.0) to -122.9 52.0 -82.8; facing 90/35 -> 135/35; 1.5s IGT
+- ` 7082.3s` STEP #294 prims: sneak on=True
+- ` 7082.3s` DIRECTIVE d-66a0b9a1f12b from commander:direct2: accepted (ok)
+- ` 7082.3s` PICK [commander] direct.prims (ok, 0 ms)
+- ` 7082.3s` RUN direct.prims {"actions":[{"do":"sneak","on":true}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- ` 7082.5s` END direct.prims: succeeded core.ok (3 ticks)
+- ` 7082.5s` ACT #294 sneak on=True -> OK | did not move; 0.3s IGT
+- ` 7094.8s` COMMANDER.DIRECT2 [next{actions of decision #294 done}] gpt-6-astra 12.3s in 51.6k out 204, 2 img -> ok: Approach the northwest step and inspect its upper landing. | sneak on=false ; move keys=forward ticks=15 ; sneak on=true
+- ` 7094.8s` DECIDE #295 gpt-6-astra 12.3s ~$0.000 ch13.3 saw "Reached (-123,52,-82.9) safely. The northwest corridor remains solid, with a low netherrack step ahead and clear overhead space. Full health and food; footst..." why "Continue toward the visible step without jumping prematurely. A short walk should bring us near its base at Y52, allowing the tread beyond to be checked befo..." -> sneak on=False; move keys=forward ticks=15; sneak on=True
+- ` 7094.8s` STEP #295 prims: sneak on=False; move keys=forward ticks=15; sneak on=True
+- ` 7094.8s` DIRECTIVE d-1044aaa10973 from commander:direct2: accepted (ok)
+- ` 7094.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7094.8s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":15},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 7096.3s` END direct.prims: succeeded core.ok (30 ticks)
+- ` 7096.3s` ACT #295 sneak on=False; move keys=forward ticks=15; sneak on=True -> OK | moved 3.0b (dy +0.0) to -125.2 52.0 -85.0; 1.2s IGT
+- ` 7109.3s` COMMANDER.DIRECT2 [next{actions of decision #295 done}] gpt-6-astra 13.0s in 55.0k out 222, 2 img -> ok: Climb onto the northwest terrace and continue exploring open terrain. | sneak on=false ; move keys=forward,jump ticks=12 ; sneak on=true ; wait_ticks ticks=6
+- ` 7109.3s` DECIDE #296 gpt-6-astra 13.0s ~$0.000 ch13.4 saw "At (-125.2,52,-85), the targeted netherrack (-127,52,-86) forms a one-block rise with a broad upper surface and open headroom. Health and food remain full." why "Recent moves gained new ground without damage; the missing milestone reflects an unsuccessful structure search, not a movement loop. Climb this verified low ..." -> sneak on=False; move keys=forward,jump ticks=12; sneak on=True | wait_ticks ticks=6
+- ` 7109.3s` STEP #296 prims: sneak on=False; move keys=forward,jump ticks=12; sneak on=True
+- ` 7109.4s` DIRECTIVE d-29a018fff304 from commander:direct2: accepted (ok)
+- ` 7109.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7109.4s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":12},{"do":"sneak","on":true}],"h... (by arbiter)
+- ` 7111.0s` END direct.prims: succeeded core.ok (33 ticks)
+- ` 7111.0s` ACT #296 sneak on=False; move keys=forward,jump ticks=12; sneak on=True -> OK | moved 1.6b (dy +1.8) to -126.5 53.8 -86.3; 1.5s IGT
+- ` 7111.0s` STEP #296 prims: wait_ticks ticks=6
+- ` 7111.0s` DIRECTIVE d-1c26dfb87ab1 from commander:direct2: accepted (ok)
+- ` 7111.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7111.1s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 7112.3s` END direct.prims: succeeded core.ok (25 ticks)
+- ` 7112.3s` ACT #296 wait_ticks ticks=6 -> OK | moved 1.0b (dy -0.8) to -127.2 53.0 -87.0; 1.2s IGT
+- ` 7122.5s` COMMANDER.DIRECT2 [next{actions of decision #296 done}] gpt-6-astra 10.1s in 58.4k out 186, 2 img -> ok: Continue northwest through the open corridor toward unexplored terrain. | sneak on=false ; move keys=forward ticks=25 ; sneak on=true
+- ` 7122.5s` DECIDE #297 gpt-6-astra 10.1s ~$0.000 ch13.5 saw "Landed safely at (-127.2,53,-87). Continuous netherrack extends northwest between a shallow depression on the left and soul terrain on the right. Full health..." why "The climb reached Y53 as intended. Follow the clear central strip northwest, avoiding the depression and distant fire on the left. A normal walking burst sho..." -> sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 7122.5s` STEP #297 prims: sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 7122.5s` DIRECTIVE d-c97555104e07 from commander:direct2: accepted (ok)
+- ` 7122.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7122.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":25},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 7124.5s` END direct.prims: succeeded core.ok (40 ticks)
+- ` 7124.5s` ACT #297 sneak on=False; move keys=forward ticks=25; sneak on=True -> OK | moved 4.9b (dy +0.0) to -130.6 53.0 -90.5; 1.7s IGT
+- ` 7138.4s` COMMANDER.DIRECT2 [next{actions of decision #297 done}] gpt-6-astra 13.8s in 61.6k out 228, 2 img -> ok: Follow the supported northwest strip past the depression. | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 7138.4s` DECIDE #298 gpt-6-astra 13.8s ~$0.000 ch13.6 saw "At (-130.6,53,-90.5), health and food remain full. F3 confirms same-height netherrack ahead. The depression stays left of the route; soul terrain lies right...." why "The northwest strip remains visibly supported. Shorten the next burst as the depression bends alongside it, then inspect again. Expect continued northwest mo..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 7138.4s` STEP #298 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 7138.4s` DIRECTIVE d-104448e1b969 from commander:direct2: accepted (ok)
+- ` 7138.4s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 7138.4s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 7140.3s` END direct.prims: succeeded core.ok (38 ticks)
+- ` 7140.3s` ACT #298 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 3.8b (dy -0.2) to -133.6 52.8 -93.5; 1.6s IGT
+- ` 7152.7s` COMMANDER.DIRECT2 [next{actions of decision #298 done}] gpt-6-astra 12.3s in 64.9k out 223, 2 img -> ok: Verify footing at the fissure, then choose a supported crossing or bypass. | look dpitch=35 ; wait_ticks ticks=6
+- ` 7152.7s` DECIDE #299 gpt-6-astra 12.3s ~$0.000 ch13.7 saw "At (-133.6,52.8,-93.5), the floor has begun dropping into a fissure. F3 now targets distant netherrack at Y49, so the next landing is unverified. Health rema..." why "The last move did not maintain Y53; the depression crosses our route. Stop forward travel, retain crouching, and inspect directly below while settling. The n..." -> look dpitch=35 dyaw=0; wait_ticks ticks=6
+- ` 7152.7s` STEP #299 prims: look dpitch=35 dyaw=0; wait_ticks ticks=6
+- ` 7152.7s` DIRECTIVE d-63d6ccc44861 from commander:direct2: accepted (ok)
+- ` 7152.7s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 7152.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":35.0},{"do":"wait_ticks","ticks":6}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- ` 7155.5s` END direct.prims: succeeded core.ok (33 ticks)
+- ` 7155.5s` ACT #299 look dpitch=35 dyaw=0; wait_ticks ticks=6 -> OK | did not move; facing 135/35 -> 135/70; 1.6s IGT
+- ` 7169.0s` COMMANDER.DIRECT2 [next{actions of decision #299 done}] gpt-6-astra 13.5s in 68.2k out 225, 2 img -> ok: Check overhead clearance, pillar back to terrace height, then cross with verified support. | look dpitch=-100
+- ` 7169.0s` REPAIR actions[0] look: look.dpitch=-100 out of range [-90, 90]
+- ` 7178.5s` COMMANDER.DIRECT2 [next{actions of decision #299 done}] gpt-6-astra 9.4s in 68.5k out 160 -> ok: Check overhead clearance, pillar back to terrace height, then cross with verified support. | look dpitch=-90
+- ` 7178.5s` DECIDE #300 gpt-6-astra 9.4s ~$0.000 ch13.8 saw "F3 shows we settled at (-134.3,50,-93.7), three blocks below the terrace, despite EFFECTS saying no movement. Health remains full. Netherrack encloses the fi..." why "The crossing was misread and airborne drift carried us into the hollow. Trust the updated F3 position. Inspect overhead before using a short dirt pillar to r..." -> look dpitch=-90 dyaw=0
+- ` 7178.5s` STEP #300 prims: look dpitch=-90 dyaw=0
+- ` 7178.5s` DIRECTIVE d-e048ae12873e from commander:direct2: accepted (ok)
+- ` 7178.5s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7178.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":t... (by arbiter)
+- ` 7179.9s` END direct.prims: succeeded core.ok (4 ticks)
+- ` 7179.9s` ACT #300 look dpitch=-90 dyaw=0 -> OK | did not move; facing 135/70 -> 135/-20; 0.1s IGT
+- ` 7191.4s` COMMANDER.DIRECT2 [next{actions of decision #300 done}] gpt-6-astra 11.5s in 75.5k out 171, 2 img -> ok: Pillar out of the fissure, then establish a supported route onward. | pillar n=3 ; look dpitch=-45
+- ` 7191.4s` DECIDE #301 gpt-6-astra 11.5s ~$0.000 ch13.9 saw "Stable at (-134.3,50,-93.7), with open space above the fissure and a distant cavern ceiling. Dirt is held; health and food are full. No sounds or visible mobs." why "There is clearance to regain the terrace height directly. Three dirt blocks should raise feet from Y50 to Y53 without lateral movement. Inspect the surroundi..." -> pillar n=3; look dpitch=-45 dyaw=0
+- ` 7191.4s` STEP #301 prims: pillar n=3; look dpitch=-45 dyaw=0
+- ` 7191.4s` DIRECTIVE d-464f90561dae from commander:direct2: accepted (ok)
+- ` 7191.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7191.4s` RUN direct.prims {"actions":[{"do":"pillar","n":3},{"do":"look","dyaw":0.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"chunk_t... (by arbiter)
+- ` 7197.0s` END direct.prims: succeeded core.ok (68 ticks)
+- ` 7197.0s` ACT #301 pillar n=3; look dpitch=-45 dyaw=0 -> OK | moved 0.0b (dy +3.0) to -134.3 53.0 -93.7; facing 135/-20 -> 135/45; inventory dirt -3; 3.3s IGT
+- ` 7210.8s` COMMANDER.DIRECT2 [next{actions of decision #301 done}] gpt-6-astra 13.9s in 80.3k out 217, 2 img -> ok: Inspect the western terrace and bridge the remaining gap at our current height. | look_at target=bearing:90
+- ` 7210.9s` DECIDE #302 gpt-6-astra 13.9s ~$0.000 ch13.10 saw "The dirt pillar raised us safely to (-134.3,53,-93.7); dirt decreased to29. The fissure still interrupts the northwest route. Broad netherrack appears west/l..." why "Recovery worked. Inspect due west from the pillar before selecting a short bridge to the broad terrace. Staying crouched prevents another unplanned step into..." -> look_at target=bearing:90
+- ` 7210.9s` STEP #302 prims: look_at target=bearing:90
+- ` 7210.9s` DIRECTIVE d-c2dca508c650 from commander:direct2: accepted (ok)
+- ` 7210.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7210.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 7212.5s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 7212.5s` ACT #302 look_at target=bearing:90 -> OK | did not move; facing 135/45 -> 90/45; 0.3s IGT
+- ` 7224.6s` COMMANDER.DIRECT2 [next{actions of decision #302 done}] gpt-6-astra 12.0s in 83.5k out 203, 2 img -> ok: Bridge west onto the terrace, then inspect before resuming travel. | bridge n=4
+- ` 7224.6s` DECIDE #303 gpt-6-astra 12.0s ~$0.000 ch13.11 saw "Facing west from the dirt pillar at Y53. A short fissure separates us from broad netherrack; F3 targets its wall at (-138,51,-94). Fire is farther left on ra..." why "A short westward bridge will supply continuous support across the hollow without another drop. Dirt is selected and no mobs are visible. Expect placed blocks..." -> bridge n=4
+- ` 7224.6s` STEP #303 prims: bridge n=4
+- ` 7224.6s` DIRECTIVE d-84b917e9b76c from commander:direct2: accepted (ok)
+- ` 7224.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7224.7s` RUN direct.prims {"actions":[{"do":"bridge","n":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 7235.7s` END direct.prims: failed direct.bridge_missed (184 ticks)
+- ` 7235.7s` ACT #303 bridge n=4 -> FAILED (direct.bridge_missed) ["bridge n=4 -> direct.bridge_missed (bridge 3/4: the targeted block stayed -138,52,-94 after the place (2 placed; is a block held?))"] | moved 3.4b (dy +0.0) to -137.7 53.0 -93.7; facing 90/45 -> -90/80; inventory dirt -2; 9.2s IGT
+- ` 7248.7s` COMMANDER.DIRECT2 [action_failed{bridge n=4 -> FAILED (direct.bridge_missed)}] gpt-6-astra 12.9s in 91.0k out 247, 2 img -> ok: Inspect westward ground, then resume exploration from the natural terrace. | look_at target=bearing:90 ; look dpitch=-45
+- ` 7248.7s` TREE note structure_bearing.fortress_first ok
+- ` 7248.7s` DECIDE #304 gpt-6-astra 12.9s ~$0.000 ch13.12 saw "Reached natural netherrack at (-137.7,53,-93.7), with no height loss or damage. Two dirt blocks span back to the pillar. Bridge reported a missed placement a..." why "The crossing succeeded: F3 confirms solid natural support beneath us. Do not repeat the bridge. Turn west and inspect the terrace; this look also refreshes t..." -> look_at target=bearing:90; look dpitch=-45 dyaw=0
+- ` 7248.7s` STEP #304 prims: look_at target=bearing:90; look dpitch=-45 dyaw=0
+- ` 7248.7s` DIRECTIVE d-691c273fc23b from commander:direct2: accepted (ok)
+- ` 7248.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7248.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-45.0}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- ` 7251.6s` END direct.prims: succeeded core.ok (8 ticks)
+- ` 7251.6s` ACT #304 look_at target=bearing:90; look dpitch=-45 dyaw=0 -> OK | did not move; facing -90/80 -> 90/35; 0.3s IGT
+- ` 7263.8s` COMMANDER.DIRECT2 [next{actions of decision #304 done}] gpt-6-astra 12.2s in 95.6k out 202, 2 img -> ok: Resume westward exploration across the terrace. | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 7263.8s` DECIDE #305 gpt-6-astra 12.2s ~$0.000 ch13.13 saw "At (-137.7,53,-93.7), solid netherrack continues west between depressions. F3 confirms support at (-140,52,-94). Fire is off to the left; no mobs or sounds. ..." why "The bridge delivered us onto the intended terrace. Walk the visible central strip west in a bounded burst, keeping clear of the holes on either side. Expect ..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 7263.8s` STEP #305 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 7263.8s` DIRECTIVE d-7afe54b7b27c from commander:direct2: accepted (ok)
+- ` 7263.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7263.8s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 7265.5s` END direct.prims: succeeded core.ok (34 ticks)
+- ` 7265.5s` ACT #305 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 3.8b (dy +0.0) to -141.5 53.0 -93.7; 1.6s IGT
+- ` 7278.6s` COMMANDER.DIRECT2 [next{actions of decision #305 done}] gpt-6-astra 13.1s in 99.0k out 235, 2 img -> ok: Clear the nearby depressions, then resume normal westward travel. | move keys=forward ticks=40
+- ` 7278.6s` DECIDE #306 gpt-6-astra 13.1s ~$0.000 ch13.14 saw "Reached (-141.5,53,-93.7) safely. A narrow supported strip continues west with holes beside it, then broadens ahead. Full health and food; footsteps only." why "Stay crouched through the remaining uneven strip to prevent another fall. Expect a short westward advance at Y53. The tree's portal-security detour follows a..." -> move keys=forward ticks=40
+- ` 7278.6s` STEP #306 prims: move keys=forward ticks=40
+- ` 7278.7s` DIRECTIVE d-6e1e9a4e8f37 from commander:direct2: accepted (ok)
+- ` 7278.7s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7278.7s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- ` 7281.6s` END direct.prims: succeeded core.ok (59 ticks)
+- ` 7281.6s` ACT #306 move keys=forward ticks=40 -> OK | moved 2.1b (dy +0.0) to -144.3 53.0 -93.7; 2.9s IGT
+- ` 7297.0s` COMMANDER.DIRECT2 [next{actions of decision #306 done}] gpt-6-astra 15.3s in 102.3k out 269, 2 img -> ok: Check the immediate opening and cross or skirt it safely before normal travel. | look dpitch=30
+- ` 7297.0s` DECIDE #307 gpt-6-astra 15.3s ~$0.000 ch13.15 saw "At (-144.3,53,-93.7), still unharmed and crouched. A small opening is visible immediately ahead beneath the near edge, although the farther F3 target remains..." why "The distant target does not prove continuous support across the foreground opening. Inspect more steeply before releasing crouch; this avoids repeating the e..." -> look dpitch=30 dyaw=0
+- ` 7297.0s` STEP #307 prims: look dpitch=30 dyaw=0
+- ` 7297.0s` DIRECTIVE d-e0543a0accc8 from commander:direct2: accepted (ok)
+- ` 7297.0s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7297.0s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":30.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 7298.4s` END direct.prims: succeeded core.ok (5 ticks)
+- ` 7298.4s` ACT #307 look dpitch=30 dyaw=0 -> OK | did not move; facing 90/35 -> 90/65; 0.1s IGT
+- ` 7315.2s` COMMANDER.DIRECT2 [next{actions of decision #307 done}] gpt-6-astra 16.7s in 105.5k out 274, 1 img -> ok: Sidestep north around the hole and resume west across broad ground. | move keys=right ticks=16 ; look dpitch=-30
+- ` 7315.2s` DECIDE #308 gpt-6-astra 16.7s ~$0.000 ch13.16 saw "The steep view confirms a hole directly ahead-left, with an intact netherrack strip immediately right. F3 hits the far lip at (-146,52,-94). We remain safely..." why "Skirt the hole on its visibly solid north side rather than stepping across the unsupported near cell. A short right strafe while facing west should shift us ..." -> move keys=right ticks=16; look dpitch=-30 dyaw=0
+- ` 7315.2s` STEP #308 prims: move keys=right ticks=16; look dpitch=-30 dyaw=0
+- ` 7315.2s` DIRECTIVE d-4bb20e1cfaf4 from commander:direct2: accepted (ok)
+- ` 7315.2s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7315.2s` RUN direct.prims {"actions":[{"do":"move","keys":["right"],"ticks":16},{"do":"look","dyaw":0.0,"dpitch":-30.0}],"hazard_gate":true,"dr... (by arbiter)
+- ` 7326.4s` END direct.prims: succeeded core.ok (185 ticks)
+- ` 7326.5s` ACT #308 move keys=right ticks=16; look dpitch=-30 dyaw=0 -> OK | moved 1.4b (dy +0.0) to -144.3 53.0 -95.1; facing 90/65 -> 90/35; 5.8s IGT
+- ` 7341.5s` COMMANDER.DIRECT2 [next{actions of decision #308 done}] gpt-6-astra 14.7s in 112.9k out 151, 2 img -> ok: Refresh state, then continue west if the supported route is confirmed. | look dyaw=0 dpitch=0
+- ` 7341.5s` DECIDE #309 gpt-6-astra 14.7s ~$0.000 ch13.17 saw "The sidestep appears to have cleared the hole, exposing broad netherrack ahead. However, position and facing are suspect, vitals are unavailable, and the fra..." why "Refresh the view before moving; uncertain position and facing must not guide travel. Remain crouched and stationary. A fresh frame should restore trustworthy..." -> look dyaw=0 dpitch=0
+- ` 7341.5s` STEP #309 prims: look dyaw=0 dpitch=0
+- ` 7341.5s` DIRECTIVE d-aca065f719a2 from commander:direct2: accepted (ok)
+- ` 7341.7s` PICK [commander] direct.prims (ok, 2 ms)
+- ` 7341.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":0.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- ` 7342.7s` END direct.prims: succeeded core.ok (7 ticks)
+- ` 7342.7s` ACT #309 look dyaw=0 dpitch=0 -> OK | did not move; 0.4s IGT
+- ` 7355.0s` COMMANDER.DIRECT2 [next{actions of decision #309 done}] gpt-6-astra 12.2s in 116.0k out 196, 1 img -> ok: Continue west into new terrain, checking the floor after each travel burst. | sneak on=false ; move keys=forward ticks=30 ; sneak on=true
+- ` 7355.0s` DECIDE #310 gpt-6-astra 12.2s ~$0.000 ch13.18 saw "Fresh readings confirm (-144.3,53,-95.1), facing west, with full health and food. The hole is now left of our path; broad continuous netherrack lies ahead. F..." why "The northward bypass succeeded and readings are trustworthy again. Resume normal walking across the clear western floor. Expect westward displacement at Y53 ..." -> sneak on=False; move keys=forward ticks=30; sneak on=True
+- ` 7355.0s` STEP #310 prims: sneak on=False; move keys=forward ticks=30; sneak on=True
+- ` 7355.0s` DIRECTIVE d-9e3115ae28df from commander:direct2: accepted (ok)
+- ` 7355.1s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7355.1s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":30},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 7357.6s` END direct.prims: succeeded core.ok (49 ticks)
+- ` 7357.6s` ACT #310 sneak on=False; move keys=forward ticks=30; sneak on=True -> OK | moved 6.0b (dy +0.0) to -150.3 53.0 -95.1; 2.1s IGT
+- ` 7371.4s` COMMANDER.DIRECT2 [next{actions of decision #310 done}] gpt-6-astra 13.7s in 120.7k out 202, 2 img -> ok: Continue west beyond the previous scan area, watching for changes in the terrace. | sneak on=false ; move keys=forward ticks=25 ; sneak on=true
+- ` 7371.4s` DECIDE #311 gpt-6-astra 13.7s ~$0.000 ch13.19 saw "Reached (-150.3,53,-95.1) safely. Broad netherrack continues west, with fire on the raised left shelf and a distant lavafall right. Full health and food; foo..." why "The bypass restored steady progress: the last burst gained six blocks without falling. Continue west along the clear floor, keeping away from the shelf fire ..." -> sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 7371.4s` STEP #311 prims: sneak on=False; move keys=forward ticks=25; sneak on=True
+- ` 7371.4s` DIRECTIVE d-c6287708bfcb from commander:direct2: accepted (ok)
+- ` 7371.4s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7371.4s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":25},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 7374.3s` END direct.prims: succeeded core.ok (58 ticks)
+- ` 7374.3s` ACT #311 sneak on=False; move keys=forward ticks=25; sneak on=True -> OK | moved 5.1b (dy +0.0) to -155.9 53.0 -95.1; 2.4s IGT
+- ` 7390.7s` COMMANDER.DIRECT2 [next{actions of decision #311 done}] gpt-6-astra 16.3s in 124.1k out 302, 2 img -> ok: Follow the lower western strip past the burning shelf. | sneak on=false ; move keys=forward ticks=20 ; sneak on=true
+- ` 7390.7s` DECIDE #312 gpt-6-astra 16.3s ~$0.000 ch13.20 saw "At (-155.9,53,-95.1), full health and food. The western floor remains solid beside a raised netherrack shelf. Fire burns on that shelf to the left; a lavafal..." why "Continue along the lower strip without climbing toward the fire. A shorter walk should approach the shelf's bend while staying at Y53. Stop and reassess if t..." -> sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 7390.7s` STEP #312 prims: sneak on=False; move keys=forward ticks=20; sneak on=True
+- ` 7390.7s` DIRECTIVE d-8280cb6eab3e from commander:direct2: accepted (ok)
+- ` 7390.8s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 7390.8s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":20},{"do":"sneak","on":true}],"hazard_g... (by arbiter)
+- ` 7393.8s` END direct.prims: succeeded core.ok (60 ticks)
+- ` 7393.8s` ACT #312 sneak on=False; move keys=forward ticks=20; sneak on=True -> OK | moved 0.3b (dy +0.0) to -156.7 53.0 -95.1; 2.7s IGT

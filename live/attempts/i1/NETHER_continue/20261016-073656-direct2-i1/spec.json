@@ -1,0 +1,93 @@
+{
+ "id": "NETHER_continue",
+ "title": "CONTINUE in the Nether: carry on where the last attempt stopped, for 13 ender pearls or 7 blaze rods",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "nether_search",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 7
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the Nether where it stopped (read your inventory and position first). Get EITHER 13 ender pearls (endermen in a warped forest drop them; bartering gold with piglins at a bastion also works) OR 7 blaze rods (blazes at a nether fortress). Craft a stone sword if you have none. pie_scan shows whether a fortress spawner or bastion chests are loaded nearby and which way the mobs are. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#49 saw: At 106.7 68 -141.7 facing north: a lava fall 5 blocks NW (d2-d3), a raised netherrack step to the NE (e3-h3). The ore is 5 blocks ENE, two levels up (I stood... | why: Move east with jump to climb the two steps back to ~111.8,-141.7 (Y70), then face north to put the ore wall in view. Next frame: F3 Y=70, X\u2248111, ore visible ...\n#50 saw: The gold ore wall is right ahead at Z=-144, 2-3 blocks away, with 10+ nether gold ore blocks visible (f1-h2, e2). Lava fall to the NW (d3) ~4 blocks, not in ... | why: Mine the nearest ore blocks one by one with mine_at (expect nether_gold_ore; each drops 2-6 nuggets). Four this answer; EFFECTS should show gold_nugget picku...\n#51 saw: Mined one nether_gold_ore at 111 72 -144 (nuggets dropped at the wall base, A). Camera now tilted up: many more ore blocks in the wall (e2-g3), the bastion's... | why: Keep mining the ore blocks that are low on this wall (within 4.5 blocks), lowest first so a reach failure doesn't drop the queue early. Then next step walk t...\n#52 saw: 3 nether_gold_ore mined so far (111/112 72 and 111 73 at Z=-144); nuggets lie at the wall base (gold items at c2-e2). More ore visible above-left in d2/e2 cl... | why: Keep mining ore on the near wall (Z=-144, ~3 b away), aiming at the lower ore blocks of the d2/e2 cluster first so a reach failure doesn't cut the queue earl...\n#53 saw: 5 nether_gold_ore mined. Gold nuggets lie on the ground ahead (d3, e3, e4 items) 1-3 b away. One more ore visible at f3 (~870/440) in the wall further east; ... | why: Collect the nuggets first by stepping NE into the wall base where they fell (short move, ground is flat, no lava that way), then look level/up to spot remain...\n#54 saw: Now at 113.6 69 -141.7 (dropped a level), looking steeply up; the wall ahead is a mix of netherrack and the bastion's blackstone. One ore block (gold specks)... | why: Mine the ore at g3 (within reach, it's in the near wall), then scan around at a downward pitch to see whether nugget items still lie on the ground to collect...\n#55 saw: Nearby ore cluster is exhausted (5 mined); remaining ore is 14 b away at 126 77 -143, out of reach. Nugget count unknown because main inventory is unreadable... | why: Reflect: the stall is from aiming at far ore. Change approach: first sweep the wall base NW (where the nuggets fell) to make sure they are picked up, then pr...\n#56 saw: Inventory screen open (frame stale). The 'lava' that stopped the move is actually the nether_gold_ore at 113 70 -143 right in front of me (F3 target). Main s... | why: Finish the probe: swap the cursor item into hotbar slot 4 (sticks come onto the cursor), put the sticks into main slot 9, close, select slot 4 so INVENTORY n...\n#57 saw: The 3-click sequence timed out; unknown which clicks ran and whether the screen is still open. Frame stale (19 s). | why: Keep it minimal: close the screen and select hotbar 4 so INVENTORY shows what is there now (sticks if the swap did not happen, otherwise the probed item). If...\n#58 saw: Hotbar 4 now holds the chest (icon visible); sticks went to main slot 9. Crosshair is on nether_gold_ore at 113 70 -143, in reach. Health/food 20. | why: Counting nuggets blind is slow; cheaper to over-mine: 5 ore so far (~20 nuggets avg), need 36. Mine the ore in front now, then go to the ore wall's upper blo...\n\nPINNED NOTES: Portal ~49 75 -67 nether_wastes (tunnel east 50\u219263 at Y75 to a big cavern). BASTION wall (polished blackstone bricks) at ~121 69 -142, north side of the east passage; piglin crowd E/NE. Nether gold ore wall at Z=-144, X 110-116, Y71-75 (stand at 110 70 -142 facing north); 3 ore mined, nuggets at wall base \u2192 9 nuggets=1 ingot, 4 ingots=boots. Tools: stone_pickaxe (8), stone_sword (7), sticks 5, cobble 53, dirt 29, water bucket, F&S, beef 14; crafting table, chest, planks 4, white bed in main (never use bed in Nether). Fire field + lava stream around 112,67,-90..-110. Lava fall NW of the ore spot (~106,-146). Inventory screen frames don't render; closing with cursor item drops it. Sprint moves sometimes don't start: add jump.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: get gold boots (4 gold ingots from nether gold ore nuggets), then enter the BASTION found next to me for chests/gold and barter for 13 ender pearls (or find a fortress for 7 blaze rods). STATE at chapter end (IGT ~6:37): feet 110.2 70 -141.7, nether_wastes, health 20 food 20, pickaxe held. Hotbar: 1 bucket, 2 water_bucket, 3 dirt 29, 4 stick 5, 5 flint_and_steel, 6 cobblestone 53, 7 stone_sword, 8 stone_pickaxe, 9 cooked_beef 14. Main inventory (unreadable by code): crafting_table 1, chest 1, oak_planks 4, white bed (NEVER use in the Nether); offhand probably a shield. Just mined 1 nether_gold_ore at 111 72 -144 (nuggets lie at the wall base, not yet picked up). WHAT HAPPENED THIS CHAPTER: crossed the big cavern from the portal tunnel (63 75 -67) NE/E to ~82 67 -85, then east to ~99 67 -92 and 112 68 -89 (lava stream + crimson cavern drop east of there, avoid). Went north: around 112 67 -90..-110 there is a FIRE FIELD with a lava channel; I ran through fire and burned to 6 HP (ate beef, regenerated). A zombified-piglin-like mob was near 111 67 -108 (never attacked). North through a passage at 111.8 67 -115 \u2192 111.8 70 -141.7 (dark passage). pie_scan there: chests 16%. Scans: entity counts 55-57 facing N/NE/E vs \u226418 elsewhere. Walking east from 111.8,-141.7 to 121.5 69 -141.7 revealed a HUGE POLISHED BLACKSTONE BRICK WALL = BASTION on the north side of that passage (around X 121+, Z -142 and north), with a drop/gap at its base; more blackstone visible NE of the ore wall. GOLD ORE: wall at Z=-144 facing south, X 110-116, Y 71-75, 10+ nether_gold_ore blocks (stand at 110 70 -142 facing north pitch -15..-30; mine_at low blocks first, blocks higher than Y75 are out of reach). Lava fall ~4 blocks NW of that spot (around 106,-146): don't walk west/north-west from there. NEXT: (1) mine"
+ },
+ "exit_gate": {
+  "all_of": [],
+  "any_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 13,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code. The goal of NETHER_to_pearls, in place."
+}

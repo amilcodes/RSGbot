@@ -1,0 +1,93 @@
+{
+ "id": "NETHER_continue",
+ "title": "CONTINUE in the Nether: carry on where the last attempt stopped, for 13 ender pearls or 7 blaze rods",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "nether_search",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 7
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the Nether where it stopped (read your inventory and position first). Get EITHER 13 ender pearls (endermen in a warped forest drop them; bartering gold with piglins at a bastion also works) OR 7 blaze rods (blazes at a nether fortress). Craft a stone sword if you have none. pie_scan shows whether a fortress spawner or bastion chests are loaded nearby and which way the mobs are. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#22 saw: The scan shows I'm not in a closed pit: N, NE and E open into a huge cavern at this level (Y81) with open netherrack floor and most entities that way. S/W/SW... | why: Head east along this lower floor toward the structure area. Try a standing sprint first (the gate may allow it here); if it refuses again I will fall back to...\n#23 saw: Standing move east refused; the frame shows a dark hole/chasm in the floor right ahead (d3-e4). Health 10, food 19. | why: This time the gate is probably right: there is a real hole in front. Before choosing a route, look down to read the ground ahead and to the NE (where the sca...\n#24 saw: Ground east is netherrack at -17,79 (a 2-block step down), floor continues; a dark chasm lies further NE-left. Standing forward moves still produce zero disp... | why: Hypothesis: the standing move's ground check is tripping every time since the pie overlay appeared (it covers the lower-right frame). Running pie_scan again ...\n#25 saw: Pie overlay is gone but the standing move still gave zero displacement; chests 22% still loaded. Health 11, food 17. East: 2-block step down onto a floor (Y7... | why: Standing forward moves are blocked on any drop here; backward moves are not. Eat first (hunger 17, hurt), then face west and back east ~4 blocks onto the flo...\n#26 saw: Backed down onto the Y79 floor at -14.4,79,-62.5; health 17, food 20. Footsteps heard behind-right (some mob nearby, unseen). | why: Now on the lower floor, face east and try a standing sprint: on flat ground the gate should pass. If it refuses again I'll look down and back-walk. Next fram...\n#27 saw: Standing sprint east on flat floor: zero displacement again. Forward moves are simply dead here; back moves work. Floor ahead east (e3-f4) looks flat with gl... | why: Stop retrying forward. Read the ground east first (pitch 30 gives the block ~8 blocks out), then face west and back-walk ~8 blocks. Next frame: x about -6, s...\n#28 saw: Pitch 30 east targets netherrack at -7,75,-62: the floor slopes gently down ~4 blocks over 7 blocks east. Flat netherrack between. Fire glints further east; ... | why: Ground read: a gentle slope, no gap. Face west and back-walk ~6 blocks east (the only move type that displaces me here), then re-read. Next frame: x \u2248 -8, Y ...\n#29 saw: At -8,77,-62 on the sloping cavern floor; pitch 50 east targets netherrack at -6,75. Health 20, food 20. Dark drop area ahead-left (e2); structure marks B/C ... | why: Progress is slow but back-walking works. Before the next leg I want a free 8-way scan to pick the actual route up to the dark red structure instead of blindl...\n#30 saw: Pitch 25 east targets nothing: a dark pit lies straight east (c2-d3). Floor continues to the right (f3-g3, SE-ish). Scan: E/N/NE views render ~40 entities (a... | why: Straight east is a drop, so skirt it on the right. Read the ground toward f3 (SE of east) with F3, then next step back-walk onto it. The entity crowd N/NE/E ...\n#31 saw: Facing SE (yaw -35), floor netherrack at -7,76,-60 close by; the floor continues SE rising toward a slope at f2-h2 with gold ore specks. Pit is off to the le... | why: Read a farther point along this bearing before back-walking: aim at e2 (lower pitch) to get the block ~6-8 blocks out. If F3 names netherrack with a Y near 7...\n\nPINNED NOTES: Nether portal approx -24,101,-63 (nether_wastes) on a ledge; cavern floor Y79 at -14,-62, Y77 at -8,-62 sloping down E. Standing forward moves give zero displacement here (gate); back moves and crouched moves work: read the ground with look (F3 target Y) before each back leg. Fell 20b once at -19,-63 by backing blind. Dark red structure (fortress?) ~E/NE of portal at Y~95-100. Pie: chests loaded, no spawner.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: in the Nether, reach a structure to get 13 pearls or 7 blaze rods. STATE at end: feet -14.1,79,-62.5 (nether_wastes), health 19, food 20, iron pickaxe held; hotbar: 1 bucket, 2 water bucket, 3 dirt x31, 4 iron pickaxe, 5 flint&steel, 6 cobblestone x33, 7-8 unknown (crafting-table-like icons), 9 cooked beef x15; shield in offhand (grey/brown object bottom-left of frame). Inventory reread tool fails (verify fields_ok); opening the inventory screen worked but counts were not read by code.\nPLACES: Nether portal arrival ~-24,101,-63 on a high ledge in a huge cavern. I placed a dirt step at about -24,99,-63 below the east edge. Deep hole at about -19..-20,-63 just east of the ledge (fell 20 blocks into it, landed at -18,81,-63; health 20->7). Cavern lower floor Y81 at -18,-63 \u2192 Y79 at -14,-62 \u2192 slopes to Y75 by x=-7. Dark red blocky structure (looks like nether brick / fortress, code marks it 'fortress' ~bearing 10-20 and sometimes 'bastion') across the cavern to the E/NE at roughly Y95-100, maybe 40-60 blocks from the portal. Two pie_scans (at portal and at -18,81,-63) both showed chests 18-22% loaded, no spawner: a bastion or ruined portal within ~110 blocks; most rendered entities (E 35-48/52) lie N/NE/E.\nWHAT HAPPENED: standing forward moves (walk, sprint, jump) produce ZERO displacement in this cavern every time (only one 1-block move toward a wall worked); crouched forward moves work (~1b per step, stop at edges) and backward moves work normally. The pie-chart overlay was not the cause (cleared it, still refused). Workaround that works: look toward the destination, read the F3 target block Y at pitch ~30-85 to know the ground, then face the opposite bearing and move keys=back for the read distance. NEVER back over ground you haven't read (that is how I fell 20 blocks).\nNEXT: continue east/NE across the cavern floor toward the dark red structure (read ground, back-walk ~6 blocks per leg; look for a slope or pillar up with dirt/cobble to reach Y95+). Scan (free) every couple of legs to identify fortress (nether brick, bridges) vs bastion (blackstone). If fortress: find blaze spawner, wall in with cobblestone, farm"
+ },
+ "exit_gate": {
+  "all_of": [],
+  "any_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 13,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code. The goal of NETHER_to_pearls, in place."
+}

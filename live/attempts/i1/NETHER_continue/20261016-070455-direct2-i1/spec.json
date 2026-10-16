@@ -1,0 +1,93 @@
+{
+ "id": "NETHER_continue",
+ "title": "CONTINUE in the Nether: carry on where the last attempt stopped, for 13 ender pearls or 7 blaze rods",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "nether_search",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 7
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the Nether where it stopped (read your inventory and position first). Get EITHER 13 ender pearls (endermen in a warped forest drop them; bartering gold with piglins at a bastion also works) OR 7 blaze rods (blazes at a nether fortress). Craft a stone sword if you have none. pie_scan shows whether a fortress spawner or bastion chests are loaded nearby and which way the mobs are. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#17 saw: Climbed the gully to 58.6,80,-60; it continues east and up with 1-block steps. No lava. The move timed out after 33 s but gained 12 blocks. | why: Keep following the gully east; shorter move to avoid timeouts, then scan from the higher ground. Next frame: further east, hopefully out on top.\n#18 saw: Only 2 blocks gained; the gully narrows to a 1-wide slot with steps up ahead (netherrack at 63,84 ahead, a block above my feet). Crowd still N/NE/E (51/79). | why: Sprint-jumping in a 1-wide slot bangs into walls. Walk + jump without sprint should climb the steps. If it still fails, I'll pick the steps with the pickaxe....\n#19 saw: At 61.8,84 the slot is about to open into a large cavern to the N/NE (visible left). One more step up ahead east. Crowd N/NE/E (51/77). | why: Climb the last step and then face NE into the open cavern; scan to find a route across. Next frame should show the cavern opening with a view north-east.\n#20 saw: Out in a large cavern at 68.7,84,-62: lava falls NE/NW, ledges below; still no blackstone or nether brick visible. Crowd count N/NE/E 51/73 (same mobs follow... | why: I've travelled ~110 blocks NE from the portal; before going further I must verify the chests are still loaded here (pie_scan), otherwise the structure was in...\n#21 saw: pie_scan here still shows chests 20% loaded (~110 b radius), as at the portal 107 blocks away. So the structure lies in the overlap: roughly N-NW of the midp... | why: Chests are loaded from both the portal and here, so the structure is between/perpendicular to my route, not far NE. Earlier scans from (13,-35) and (35,-54) ...\n#22 saw: Scan at pitch -10 from 68,84,-62: all eight views are netherrack caverns and lava falls; no blackstone or nether brick anywhere. Marks A/B (bastion/fortress ... | why: 8 steps without progress here; NE is a dead end (nothing visible, counts are probably striders). The pie evidence puts the structure in the lens between the ...\n#23 saw: At 63.2,84,-62.4 facing west into a netherrack wall; the gully slot I came out of is at z -60.3, i.e. 2 blocks to my right (north). Last move got nothing bec... | why: Shift 2 blocks north to line up with the slot at z~-60, then face west and walk+jump down it. Next frame should show me inside the 1-wide slot with X decreas...\n#24 saw: The north move did nothing (blocked) and the west move hopped me onto a block at 60.3,85,-62.4, facing a netherrack wall. I've lost the line of the slot (it ... | why: Blind moves are wasting time; look around at no game cost to find the slot opening, then walk into it in one move. Next turn the thumbnails should show the 1...\n#25 saw: I'm in a nook at 60.3,85,-62.4 one block above the floor; west, south, SW, SE are walls. The slot I climbed was at x 60-62, z -60.3 (Y 83-84), i.e. about 2 b... | why: Go north 2 blocks (with jump in case of a lip), then west with walk+jump down the slot. If the first frame after shows z\u2248-60 and the slot ahead, the route is...\n#26 saw: Overshot: now at 59.3,85,-66.8 facing a west wall; the slot (z\u2248-60) is 6 blocks south and I keep missing it with blind moves. 12 steps without progress. | why: Stop hunting for the slot. Dig a verified staircase west and down (stairs dy=-12) through the netherrack: it ends around x~47, Y~73, the level of the gully b...\n\nPINNED NOTES: Portal -25 68 -10. Chests loaded (pie) both at portal and at 69,84,-62 => structure in lens between them (midpoint 22,-36), likely NW: grey horizontal span seen N/NW from 13,71,-35 and W/SW from 35,70,-54 => probable bridge bastion near (0,-55) Y~72 over lava cavern. NE cavern at 69,84,-62 is a dead end (nothing visible). Lava pool 42,66,-62. Gully 47,72,-60 to 62,84,-60 (walk+jump, not sprint).\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: find the bastion (pearls) then a fortress (blaze rods). Nether portal at -25 68 -10 (crimson forest, flat nylium). Kit intact: iron pick, stone pick, bucket + water bucket, F&S, 58 cobble, 30 dirt, 16 cooked beef, bed, shield offhand, gold boots worn. Health 20, food 19. IGT 7:06.\n\nWHAT HAPPENED: pie_scan at portal: chests ~20% loaded (within ~110 b). Entity counts on scans were highest N/NE/E (~50-60) from every spot (may be striders on the lava lake). I went NE: tunnel E from -3,71,-21 then N, exiting at 13,71,-35 onto a ledge above a big lava cavern (N/NW). Walked NE to 35,70,-54 then 42,68,-61 (ledge over lava pool at 42,66,-62; tunnel skill fails there - 'no floor'). Pillared 5 at 40,73,-60, crossed east to a narrow gully going up east from 47,72,-60 to 62,84,-60 (walk+jump, not sprint, in the 1-wide slot), then out at 68,84,-62 into a large cavern (lava falls, ledges). pie_scan at 68,84,-62 STILL shows chests 20% => the structure is within 110 b of BOTH the portal and here, i.e. in the lens between them, probably N-NW of the midpoint (x 0-30, z -60..-110) or SE. KEY LEAD: a thin grey horizontal bar (likely a bridge-bastion span) was seen at horizon level from 13,71,-35 looking N/NW and from 35,70,-54 looking W/SW; lines cross near x~0, z~-55, Y~72, over the lava cavern.\n\nNEXT: scan with pitch -10 from here; if nothing, go back west to the ledge at 13,71,-35, look N/NW at pitch 0 for the grey span, then approach it (bridge n=8-16 with cobblestone over the lava cavern at Y>=72, sneak at edges). If it is a bastion: wear gold boots (on), barter gold, or mine gold blocks away from piglins. After pearls, pie_scan for a fortress (spawner).\n\nAVOID: tunnel skill on ledges (fails 'no_support'); sprint-jumping in 1-wide slots; walking standing near lava ledges (sneak). Don't tunnel blind - it is slow (~4 s/block). The NE direction beyond 69,-62 is probably NOT where the structure is."
+ },
+ "exit_gate": {
+  "all_of": [],
+  "any_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 13,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code. The goal of NETHER_to_pearls, in place."
+}

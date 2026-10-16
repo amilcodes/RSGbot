@@ -1,0 +1,93 @@
+{
+ "id": "NETHER_continue",
+ "title": "CONTINUE in the Nether: carry on where the last attempt stopped, for 13 ender pearls or 7 blaze rods",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "nether_search",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "nether.warped_forest_recorded",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 7
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue the run in the Nether where it stopped (read your inventory and position first). Get EITHER 13 ender pearls (endermen in a warped forest drop them; bartering gold with piglins at a bastion also works) OR 7 blaze rods (blazes at a nether fortress). Craft a stone sword if you have none. pie_scan shows whether a fortress spawner or bastion chests are loaded nearby and which way the mobs are. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#38 saw: Facing north the sprint again stopped at 0 b in 1 s, while the NW move worked. There may be a drop just ahead north (dark edge around d3/e3). | why: Instead of repeating, inspect: look down 50\u00b0 at the ground 2-4 blocks north. If there's a cliff I'll see its depth and choose to step down (\u22643), stair down, ...\n#39 saw: Looking down: a one-block netherrack step directly ahead at my feet level (-17 101 -48). Without auto-jump a plain forward move just presses into it \u2014 that's... | why: Reflect: the stall was a 1-block step, not a hazard. Fix: travel with jump held (forward,sprint,jump) over the bumpy wastes. Next frame: 20+ blocks further n...\n#40 saw: Even sprint-jump north ends after 0.8 s without moving; the 1-block step at -17 101 -48 is the obstacle and the move guard aborts on it. | why: Remove the obstacle rather than retry: aim down at the step block, mine it (iron pickaxe held), level, then sprint north. Next frame: netherrack -1 and posit...\n#41 saw: Step block mined, but the north move still halts in 0.6 s. The frame now shows a dark drop just beyond where the step was (e3/e4) \u2014 the guard is seeing a rea... | why: Stop fighting the guard: crouch, creep to the edge and look down to measure the drop. Then either step down (\u22643), stair down with blocks, or skirt east along...\n#42 saw: Crouched at the edge: directly ahead is the 1-block hole I mined, and beyond it the open floor at y100 (netherrack at -17 100 -49) \u2014 only a 1-block drop. Wid... | why: The ledge is 1 block; safe to walk off. Uncrouch, step forward with jump to clear the hole, then sprint-jump north 100 ticks across the y100 floor. Next fram...\n#43 saw: Every forward move facing north aborts within a second without moving, with or without jump, crouched or not. The only difference from the floor ahead is tha... | why: Reflect: 6 attempts failed the same way; the move guard seems to refuse even a 1-block step down here. Workaround: drop myself to the floor level by mining t...\n#44 saw: A block broke but I'm still at y101 \u2014 I mined something else, not the block under my feet. The north move still aborts instantly. | why: Check before acting this time: look straight down and read the F3 target; next step I mine exactly the block under me (expected netherrack at -17 100 -48) to...\n#45 saw: Straight down the F3 target is netherrack at y97: the blocks at y98-100 under my feet are air, yet my feet stay at y101.0 and I don't fall. The player entity... | why: Movement inputs do nothing while my position is stuck; let game time run a moment to let physics/sync catch up, then re-check position. Next frame: feet shou...\n#46 saw: Position is live again (moved back 1.0 b, footsteps). I stand on netherrack at -17 100 -47; directly north is the 3-deep pit I dug at z-48. Open floor lies NE. | why: Avoid the pit: head NNE (bearing -160) with sprint-jump across the open y100 floor. Next frame: 15+ blocks NE of here; if the move aborts again I'll read wha...\n#47 saw: NNE move also aborted: the frame shows a dark pit in the floor just ahead-right (f3/g3) plus my dug pit at d3 \u2014 the floor here is a honeycomb and the guard r... | why: Reflect: 8 move attempts N/NE failed; only the NW one moved. Go the way that works: NW (bearing 150) onto the solid shelf with sprint-jump, then turn north a...\n\nPINNED NOTES: Nether portal at -25 69 -10 (nether, z-axis) in crimson forest, floor y68. Shaft x-14 z-43 from y70 up to open plateau at y100 (nether wastes). pie_scan at portal: chests loaded, no spawner. Entity crowd N/NE/E. tunnel skill fails here. Plain forward moves stall on 1-block steps (no auto-jump): travel with forward,sprint,jump.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: find the bastion (pearls) / fortress; phase nether_search, structure_bearing route bastion_first.\nSTATE: full health/food, inventory intact (iron pickaxe, stone pickaxe, 42 cobble, 32 dirt, bucket + water bucket, flint&steel, 16 cooked beef, bed (never use in Nether), crafting table, shield in offhand, gold boots worn).\nPLACES (Nether F3): portal at -25 69 -10 (z-axis), crimson forest floor y68; open flat forest extends E/SE of the portal. A netherrack cliff + lava flow on the ground at about -13 70 -30 (pocket between cliff and a crimson canopy traps walking). Hand-dug cut north from -13 70 -30 to -13 70 -42, then a vertical 1x1 shaft at x-14 z-43 climbed with a cobblestone pillar from y70 up to y91 (feet), shaft open to y95, netherrack at y96 when this chapter ended.\nEVIDENCE: pie_scan at the portal listed chests loaded (bastion or ruined portal within ~110 blocks), no spawner. Every scan showed the entity crowd (35-43 of ~50 rendered) in the N/NE/E views and only 1-3 to the S/W, i.e. a mob crowd (likely bastion piglins/hoglins or forest mobs) north/north-east/east of the portal.\nTRIED: sprint-jump moves from the pocket timed out (core.timeout) without moving; tunnel n=16 north fails with motor.no_support after 2-11 blocks (its own lowered trench) \u2013 avoid tunnel here. Climbing a shaft (look straight up, mine_target x2, pillar n=3 with cobble) works at ~7 s per 3 blocks.\nNEXT: continue the shaft up until it opens (surface likely y95-110), scan 8 views from height, pick the direction with the crowd / visible blackstone, travel on top with plain forward moves (60-100 ticks). If the shaft is still solid past ~y100, go back down the shaft and instead walk E/SE from the portal through the open forest and loop north-east. pie_scan again after ~100 blocks of travel.\nAVOID: the lava flow S/SW of -13 70 -30; tunnel skill in this terrain; long sprint-jump moves against walls; lava alarms at '1 block' here were pixel false positives but always look before stepping."
+ },
+ "exit_gate": {
+  "all_of": [],
+  "any_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 13,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 2400.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code. The goal of NETHER_to_pearls, in place."
+}
