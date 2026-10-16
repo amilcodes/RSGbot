@@ -732,6 +732,31 @@ register(
 
 register(
     SegmentSpec(
+        id="NETHER_to_rods",
+        title="From a fresh Nether arrival with the pre-portal kit and gold boots: 7 blaze rods (fortress first)",
+        # the user 2026-10-16: rods first ("trying to make a safe farm out of a blaze spawner"), on fresh worlds only (no
+        # world reused: later runs found earlier runs' tunnels). Worlds Rods-N are new seeds screened offline for a
+        # fortress start 100-170 blocks from the Nether origin (scripts/nether_structures.py; never shown to the agent).
+        # Variant 0: the overworld portal at world spawn, so the Nether arrival is near spawn / 8.
+        setup=ScenarioSetup(scenario="nether.structure_search", variant=0, kit="portal_cast", settle_s=8.0, post_commands=tuple(
+            c for c in CATALOGUE["KIT_to_pearls"].setup.post_commands if c.startswith("/replaceitem"))),
+        start_phase=PhaseId.NETHER_SEARCH,
+        declared_kit="scenario",
+        declared_extra=CATALOGUE["KIT_to_pearls"].declared_extra,
+        goal=SegmentGoal(
+            objectives=_ms("fortress.rods_7"),
+            rationale="You have just come through a portal into the Nether with the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, cobblestone and dirt, food, bed, a shield in the offhand) and gold boots on. Get 7 blaze rods from blazes at a nether fortress. No fire resistance: blaze fireballs (3 a volley, about 5 damage each and fire) are the danger, so fight from cover. First craft a stone sword (2 cobblestone + 1 stick at the crafting table). Find the fortress with pie_scan: a mob_spawner listed means a fortress (or a treasure bastion) is loaded within ~175 blocks; pie_scan directions=8 then shows the way (the share of frame time drawing entities peaks toward a crowd of mobs; blazes and wither skeletons crowd a fortress). Fortresses are dark red nether-brick bridges and corridors, often long and straight, at Y 50-80. At a blaze spawner, make it safe before fighting: wall yourself in with cobblestone within a few blocks of the spawner (blazes spawn within 4 blocks of it while you are within 16), leave a 1-block gap to hit through, and fight the blazes one at a time, breaking line of sight to eat and heal. Pick up every rod (walk over it).",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:blaze_rod",), count=7),)),
+        igt_budget_s=2400.0,
+        wall_budget_s=4 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Fresh worlds Rods-1..4 (one per attempt), variant 0, kit portal_cast + the KIT extras + worn golden boots.",
+    )
+)
+
+register(
+    SegmentSpec(
         id="NETHER_continue",
         title="CONTINUE in the Nether: carry on where the last attempt stopped, for 13 ender pearls or 7 blaze rods",
         setup=ScenarioSetup(scenario="continue", settle_s=3.0, stop_scenario_after=False),
