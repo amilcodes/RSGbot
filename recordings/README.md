@@ -77,3 +77,35 @@ Three files over GitHub's 100 MB limit were re-encoded (H.264, CRF 30); everythi
 | 2026-10-13 09:13 | [2026-10-13_night_4_opus_zombies_lava_channel.mp4](2026-10-13_night_4_opus_zombies_lava_channel.mp4) | 10 MB | 10-13 night: dungeon zombies pushed Opus into a lava channel |
 | 2026-10-13 09:52 | [20261013-085010-direct2-i1_KIT_to_pearls.mp4](20261013-085010-direct2-i1_KIT_to_pearls.mp4) | 15 MB | KIT_to_pearls: stopped by the operator, 332 s IGT |
 | 2026-10-13 09:52 | [20261013-085959-direct2-i2_CONTINUE_to_pearls.mp4](20261013-085959-direct2-i2_CONTINUE_to_pearls.mp4) | 9 MB | CONTINUE_to_pearls: stopped by the operator, 63 s IGT |
+| 2026-10-14 17:37 | [20261014-160027-direct2-i1_POOL_to_pearls.mp4](20261014-160027-direct2-i1_POOL_to_pearls.mp4) | 61 MB | POOL_to_pearls: failed (death), 993 s IGT |
+| 2026-10-15 12:13 | [20261015-113503-direct2-i1_POOL_to_pearls.mp4](20261015-113503-direct2-i1_POOL_to_pearls.mp4) | 4 MB | POOL_to_pearls: stopped by the operator, 202 s IGT |
+| 2026-10-15 16:14 | [20261015-121414-direct2-i1_CONTINUE_to_pearls.mp4](20261015-121414-direct2-i1_CONTINUE_to_pearls.mp4) | 7 MB | CONTINUE_to_pearls: wall_timeout (wall budget 14400s used (IGT 1310.15s)), 1310 s IGT |
+| 2026-10-15 20:19 | [20261015-175113-direct2-i1_NETHER_to_pearls.mp4](20261015-175113-direct2-i1_NETHER_to_pearls.mp4) | 56 MB | NETHER_to_pearls: stopped by the operator (not finalized) |
+| 2026-10-15 22:40 | [20261015-210418-direct2-i1_NETHER_to_pearls.mp4](20261015-210418-direct2-i1_NETHER_to_pearls.mp4) | 40 MB | NETHER_to_pearls: failed (death), 1619 s IGT |
+| 2026-10-16 01:21 | [20261016-011959-direct2-i1_NETHER_to_pearls.mp4](20261016-011959-direct2-i1_NETHER_to_pearls.mp4) | 1 MB | NETHER_to_pearls: stopped by the operator, 24 s IGT |
+| 2026-10-16 01:26 | [20261016-012335-direct2-i1_NETHER_to_pearls.mp4](20261016-012335-direct2-i1_NETHER_to_pearls.mp4) | 1 MB | NETHER_to_pearls: failed (death), 36 s IGT |
+| 2026-10-16 01:28 | [20261016-012623-direct2-i1_NETHER_to_pearls.mp4](20261016-012623-direct2-i1_NETHER_to_pearls.mp4) | 1 MB | NETHER_to_pearls: stopped by the operator, 42 s IGT |
+| 2026-10-16 01:31 | [20261016-012831-direct2-i1_NETHER_to_pearls.mp4](20261016-012831-direct2-i1_NETHER_to_pearls.mp4) | 2 MB | NETHER_to_pearls: failed (death), 46 s IGT |
+| 2026-10-16 01:42 | [20261016-013838-direct2-i1_NETHER_to_pearls.mp4](20261016-013838-direct2-i1_NETHER_to_pearls.mp4) | 3 MB | NETHER_to_pearls: failed (death), 64 s IGT |
+| 2026-10-16 02:32 | [20261016-015003-direct2-i1_NETHER_to_pearls.mp4](20261016-015003-direct2-i1_NETHER_to_pearls.mp4) | 22 MB | NETHER_to_pearls: failed (death), 578 s IGT |
+| 2026-10-16 02:42 | [20261016-023935-direct2-i1_NETHER_to_pearls.mp4](20261016-023935-direct2-i1_NETHER_to_pearls.mp4) | 3 MB | NETHER_to_pearls: failed (death), 56 s IGT |
+| 2026-10-16 03:29 | [20261016-024543-direct2-i1_NETHER_to_pearls.mp4](20261016-024543-direct2-i1_NETHER_to_pearls.mp4) | 20 MB | NETHER_to_pearls: failed (death), 569 s IGT |
+| 2026-10-16 04:07 | [20261016-033354-direct2-i1_NETHER_to_pearls.mp4](20261016-033354-direct2-i1_NETHER_to_pearls.mp4) | 14 MB | NETHER_to_pearls: stopped by the operator, 434 s IGT |
+| 2026-10-16 04:28 | [20261016-040742-direct2-i1_NETHER_to_pearls.mp4](20261016-040742-direct2-i1_NETHER_to_pearls.mp4) | 12 MB | NETHER_to_pearls: stopped by the operator, 297 s IGT |
+| 2026-10-16 04:41 | [20261016-042847-direct2-i1_NETHER_continue.mp4](20261016-042847-direct2-i1_NETHER_continue.mp4) | 8 MB | NETHER_continue: stopped by the operator (not finalized) |
+| 2026-10-16 04:55 | [20261016-044652-direct2-i1_NETHER_continue.mp4](20261016-044652-direct2-i1_NETHER_continue.mp4) | 8 MB | NETHER_continue: failed (death), 139 s IGT |
+| 2026-10-16 05:34 | [20261016-051553-direct2-i1_NETHER_to_pearls.mp4](20261016-051553-direct2-i1_NETHER_to_pearls.mp4) | 9 MB | NETHER_to_pearls: failed (death), 341 s IGT |
+| 2026-10-16 06:27 | [20261016-053613-direct2-i1_NETHER_to_pearls.mp4](20261016-053613-direct2-i1_NETHER_to_pearls.mp4) | 33 MB | NETHER_to_pearls: failed (death), 757 s IGT |
+| 2026-10-16 07:04 | [20261016-063202-direct2-i1_NETHER_to_pearls.mp4](20261016-063202-direct2-i1_NETHER_to_pearls.mp4) | 22 MB | NETHER_to_pearls: stopped by the operator, 519 s IGT |
+| 2026-10-16 07:36 | [20261016-070455-direct2-i1_NETHER_continue.mp4](20261016-070455-direct2-i1_NETHER_continue.mp4) | 26 MB | NETHER_continue: stopped by the operator, 472 s IGT |
+| 2026-10-16 07:52 | [20261016-073656-direct2-i1_NETHER_continue.mp4](20261016-073656-direct2-i1_NETHER_continue.mp4) | 14 MB | NETHER_continue: failed (death), 266 s IGT |
+| 2026-10-16 08:33 | [20261016-080005-direct2-i1_S4a_bastion_gold_barter.mp4](20261016-080005-direct2-i1_S4a_bastion_gold_barter.mp4) | 20 MB | S4a_bastion_gold_barter: stopped by the operator, 687 s IGT |
+| 2026-10-16 09:43 | [2026-10-16_fable_1_run10_to_the_bastion.mp4](2026-10-16_fable_1_run10_to_the_bastion.mp4) | 31 MB | 10-16: Fable runs 10 → 10b → 10c, arrival to the bastion and the death inside it, timelapse |
+| 2026-10-16 09:43 | [2026-10-16_fable_2_run9_fire.mp4](2026-10-16_fable_2_run9_fire.mp4) | 16 MB | 10-16: Fable run 9, ~200 blocks, then netherrack fire, timelapse |
+| 2026-10-16 09:43 | [2026-10-16_fable_3_barter_practice.mp4](2026-10-16_fable_3_barter_practice.mp4) | 8 MB | 10-16: Fable barter practice (S4a set piece), 10 pearls, then blind inventory clicks, timelapse |
+| 2026-10-16 09:44 | [2026-10-16_fable_4_runs7-8_early_deaths.mp4](2026-10-16_fable_4_runs7-8_early_deaths.mp4) | 18 MB | 10-16: Fable runs 7-8, first live tunnel, ledge, bridge-end fall, lava down a shaft, timelapse |
+| 2026-10-16 10:15 | [20261016-084530-direct2-i1_NETHER_to_pearls.mp4](20261016-084530-direct2-i1_NETHER_to_pearls.mp4) | 32 MB | NETHER_to_pearls: stopped by the operator (not finalized) |
+| 2026-10-16 11:11 | [20261016-110736-direct2-i1_NETHER_to_rods.mp4](20261016-110736-direct2-i1_NETHER_to_rods.mp4) | 4 MB | NETHER_to_rods: stopped by the operator (not finalized) |
+| 2026-10-16 11:32 | [20261016-112724-direct2-i1_NETHER_to_rods.mp4](20261016-112724-direct2-i1_NETHER_to_rods.mp4) | 8 MB | NETHER_to_rods: failed (death), 69 s IGT |
+| 2026-10-16 11:51 | [20261016-114524-direct2-i1_NETHER_to_rods.mp4](20261016-114524-direct2-i1_NETHER_to_rods.mp4) | 5 MB | NETHER_to_rods: failed (death), 63 s IGT |
+| 2026-10-16 12:42 | [20261016-120353-direct2-i1_NETHER_to_rods.mp4](20261016-120353-direct2-i1_NETHER_to_rods.mp4) | 23 MB | NETHER_to_rods: failed (death), 602 s IGT |
