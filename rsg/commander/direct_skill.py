@@ -594,8 +594,8 @@ class DirectPrims:
         return None
 
     async def _tunnel(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any]) -> Outcome | None:
-        """``motor.tunnel`` n cells toward the cardinal the player faces, standing: the 2-wide trench cut with a lava check
-        after every break. Live 2026-10-16 Fable run 6: walled in by netherrack, it dug by hand at ~2 blocks per decision."""
+        """``motor.tunnel_1x2`` n cells toward the cardinal the player faces, standing: a 1x2 cut with a lava check after
+        every break (a break that lets lava out is sealed again). Live 2026-10-16 Fable run 6: walled in by netherrack, it dug by hand at ~2 blocks per decision."""
         s = await mc.snap_motor()
         if s.position is None or s.facing is None:
             return Outcome.failed(ctx.call, "motor.f3_unreadable", "tunnel: position or facing unknown")
@@ -621,7 +621,10 @@ class DirectPrims:
             # a pickaxe, always (live 2026-10-16 run 8: after a hole fill selected dirt, the cut went on with dirt in hand:
             # 120 s IGT for 3.8 blocks, and the model gave the action up); the cheapest one (run 9 wore the iron one out)
             tool = dig_pickaxe(getattr(s, "hotbar", None))
-            out = await delegate(ctx, self.registry, "motor.tunnel", {"heading": heading, "n": left, **({"tool": tool} if tool else {})})
+            # the plain 1x2 cut: every break that lets lava out is sealed again at once (motor break_target seal_lava),
+            # and it breaks 2 blocks per block walked instead of the trench's ~5 (live 2026-10-16 run 11: the trench wore
+            # out three pickaxes in ~90 blocks, and the model went on digging by hand)
+            out = await delegate(ctx, self.registry, "motor.tunnel_1x2", {"heading": heading, "n": left, **({"tool": tool} if tool else {})})
             s = await mc.snap_motor()
             if out.status is OutcomeStatus.SUCCEEDED or out.reason != "motor.no_support" or filled >= TUNNEL_FILLS or s.position is None:
                 break
@@ -648,8 +651,8 @@ class DirectPrims:
         if out.reason == "motor.no_support":
             why += " (a hole deeper than one block, or no block to fill it: look down at it)"
         elif out.reason == "motor.item_missing":
-            why += (" (the pickaxe broke: the cut breaks ~5 blocks per block walked, so a stone pickaxe lasts ~25 blocks of tunnel and an "
-                    "iron one ~50; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle)")
+            why += (" (the pickaxe broke: the cut breaks 2 blocks per block walked, so a stone pickaxe lasts ~60 blocks of tunnel and an "
+                    "iron one ~120; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle)")
         return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks{fill_note}, now{where}: {why}")
 
     async def _stairs(self, ctx: SkillContext, mc: Any, dy: int, hp: dict[str, Any]) -> Outcome | None:
