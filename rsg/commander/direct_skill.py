@@ -515,8 +515,8 @@ class DirectPrims:
                 # and a 12-tick walk covered 6.6 blocks, so the model stopped trusting moves and stepped 0.8 block
                 # at a time). Ungated, a move up to MOVE_SEGMENT_TICKS is one press; longer ones pause to read.
                 brake = KeyState(sneak=True) if crouched else KeyState()
-                probe = (not crouched and "forward" in a.keys and "jump" not in a.keys and not any(k in a.keys for k in ("back", "left", "right"))
-                         and want >= PROBE_MIN_TICKS)
+                # forward+jump too: live 2026-10-16 run 3 jumped forward off a shelf edge (37 blocks)
+                probe = not crouched and "forward" in a.keys and not any(k in a.keys for k in ("back", "left", "right")) and want >= PROBE_MIN_TICKS
                 seg_cap = p.chunk_ticks if gated else MOVE_SEGMENT_TICKS
                 if probe:
                     seg_cap = min(seg_cap, PROBE_SEG_SPRINT if "sprint" in a.keys else PROBE_SEG_WALK)
