@@ -1,6 +1,6 @@
 # RSG agent: what we tried and what happened
 
-Covers 2026-10-02 to 2026-10-14. All results are live runs in Minecraft Java 1.16.1 unless marked "sim". GIFs are timelapses of
+Covers 2026-10-02 to 2026-10-16. All results are live runs in Minecraft Java 1.16.1 unless marked "sim". GIFs are timelapses of
 the recorded attempt video (or of the periodic frame captures when no video was recorded); each caption gives the speed-up.
 
 ## TL;DR
@@ -11,15 +11,22 @@ the recorded attempt video (or of the periodic frame captures when no video was 
 | Spawn → full pre-portal kit (iron pickaxe, bucket, flint and steel) | 4 of 7 full runs; fastest flint and steel at 2,320 s wall | 10-09 ([4.2](#42-night-10-0809-pure-harness)) |
 | Finished (unlit) frame → Nether | **2/2**, under 50 s IGT | 10-11, FRAME_to_pearls ([4.3](#43-10-1011-safety-none-route-guide-random-spawn-with-kit)) |
 | Random spawn + kit → own portal lit → Nether | **2 times**: once with coded portal skills, once by hand with basic actions only | 10-11 ([4.3](#43-10-1011-safety-none-route-guide-random-spawn-with-kit)) |
-| Survive the Nether arrival | **never**: both arrivals linked to an old portal on a basalt ledge and fell | 10-11 |
-| Warped forest / 12 pearls | never reached | |
+| Survive the Nether arrival | **yes, since 10-15**: GPT-6-Astra 22 min alive (paused), Opus 5.5 27 min, Fable 5.1 up to 12.6 min; in fresh vanilla worlds (mobs on) up to 10 min | 10-15/16 ([4.6](#46-10-1415-pool-portal-to-the-nether-nether-starts-pie-ray-gpt-6-astra), [4.7](#47-10-16-fable-51-nether-loop-the-bastion-then-legal-fresh-worlds)) |
+| Nether arrival → bastion | **once**: Fable 5.1, 234 blocks of tunnels, stairs and a void bridge (~1 h wall), then died entering a hall of angry piglins | 10-16 ([4.7](#47-10-16-fable-51-nether-loop-the-bastion-then-legal-fresh-worlds)) |
+| Gold → pearls by bartering | practice set piece only: 10 pearls from ~38 ingots (Fable) | 10-16 |
+| Pie-ray (Shift+F3 profiler) | presence works live: chests listed 125-167 blocks out, a fortress spawner listed from the arrival | 10-15/16 |
+| 13 pearls or 7 blaze rods | never | |
 | Learned motor controllers (VPT, STEVE-1, ROCKET-3) | offline only: STEVE-1 "chop a tree" aims at logs 3-4x faster than random turning but finds them no more often; ROCKET-3 reached 16/39 targets | 10-06 ([5.2](#52-learned-low-level-controllers-track-b-offline-only)) |
-| Decider model | Opus 5.5 scored highest on replays (6.89 vs Fable 6.46, Direct v1 Sonnet 2.8-3.3) and made every live pass; GPT-6-Sol careful but ~19 s/step | ([5.1](#51-language-models-as-the-decider)) |
+| Decider model | Opus 5.5 scored highest on replays (6.89 vs Fable 6.46, Direct v1 Sonnet 2.8-3.3) and made every live pass; GPT-6-Sol careful but ~19 s/step; Fable 5.1 piloted the 10-16 Nether loop (~10-15 s/step) | ([5.1](#51-language-models-as-the-decider)) |
 | Best hand cast since 10-13 | 9 of 10 frame blocks (Sol cast 8, Opus 1), then a lava death | 10-13 ([4.5](#45-10-13-day-portal-guide-game-2-continue-fixes)) |
 
 **Main blockers, in order:** finding lava from a random spawn (it is almost always underground at Y 10-12); lava and fall deaths
 (about half caused or made fatal by harness bugs, all since fixed); cast water flooding tight spaces and pushing the player;
 decision speed (Opus about 5-8 s per step, GPT-6-Sol about 19 s, 200-800 steps per attempt).
+
+**Main blockers since 10-16 (Nether, real worlds):** Nether travel speed (a 16-block tunnel took ~7 min wall; the bastion
+234 blocks out took ~1 h); in fresh vanilla worlds (mobs on) deaths within 1-10 min to lava flows, falls and ranged mobs; no
+combat skill yet; perception that ran the game while reading (pie_scan 26 s IGT each), fixed but not yet measured live.
 
 ## 1. Setup
 
@@ -322,6 +329,90 @@ Every attempt found lava only underground (Y 9-12). The fixes from this night ar
 ![Latest KIT run, frames](media/results/12_latest_kit_run_paused_1013.gif)
 *Latest run (frame captures): birch forest spawn, treetop pillar, hillside fall, river, mountain, staircase to Y 12.*
 
+### 4.6 10-14/15: pool portal to the Nether, Nether starts, pie-ray, GPT-6-Astra
+
+- **Pool portal (Opus 5.5, 10-14):** from a start beside a surface lava pool (POOL_to_pearls) it built and lit a portal and
+  went through; in the Nether it slid off the edge of its own pillar into lava (993 s IGT).
+- **Body and actions (10-15):**
+  - the crouch is now pinned (held across actions and decisions);
+  - moves press their keys for exactly the ticks asked and let go before every read;
+  - `bridge` and a timed `pillar` joined the lean actions.
+- **Nether starts:** NETHER_to_pearls starts at a fresh Nether arrival with the pre-portal kit; every kit run now wears gold
+  boots.
+- **Pie-ray** (`pie_scan`, the speedrunners' Shift+F3 profiler chart):
+  - the reader works over the world (1.16.1 draws the chart background transparent, so the legend is read by its shadow);
+  - tick > level > entities > blockEntities lists ticking chests and spawners within ~175 blocks (render distance 12);
+  - a per-direction render-share sweep exists but is opt-in: its peak also followed striders.
+- **Tooling:** a terminal game launcher (`python -m rsg.live.gamelaunch`, offline, no clicks) and a new-world tool
+  (`scripts/new_world.py`).
+- **Runs:**
+  - GPT-6-Astra (Codex CLI) continued a world in the Nether to the 4 h wall budget (1310 s IGT, alive);
+  - then NETHER_to_pearls v7, paused alive at 1320 s IGT and saved;
+  - Opus 5.5 tunnelled at Y 33 beside the lava sea, mined a block that held back lava and died at 1619 s IGT.
+
+![Pool portal build](media/results/13_pool_portal_build_1014.gif)
+*10-14, Opus: the pool-side portal build.*
+
+![Pool portal lit, Nether, death](media/results/14_pool_portal_lit_nether_death_1014.gif)
+*10-14, Opus: the portal lit, the Nether, the slide off the pillar into lava.*
+
+### 4.7 10-16: Fable 5.1 Nether loop, the bastion, then legal fresh worlds
+
+**Loop.** Fable 5.1 piloted NETHER_to_pearls. After each run the failure was fixed generally; a stuck run continued in
+place on the new code (NETHER_continue, the model's own notes carried over). Runs 1-11 used PieTest-3/4, cloned from the
+practice template, which (found later) had mob spawning and the daylight cycle off.
+
+| Runs | What happened | Fix |
+|---|---|---|
+| 1-4 | falls: an uncrouched step off the arrival ledge, a sprint off a cliff, a jump off a shelf, a sprint-jump over a rise | start crouched; a standing walk checks the ground ahead |
+| 5 | walked into a lavafall's flow, stood in it until dead | back out on lava / fire contact |
+| 5-8 | crouched travel at ~1 block per decision; walls of netherrack dug by hand at ~2 blocks per decision; run 8 dug straight up into a lava pocket | travel standing in probed sprints; `tunnel n=` (16 blocks per decision, lava checked and sealed) and `stairs dy=` (never digs overhead) |
+| 7c | `tunnel` started at a bridge end walked into the void | floor check under its own cell |
+| 9 (757 s, ~200 blocks) | sprinted into netherrack fires and burned; the fire back-out never fired | a HUD property read as a method; walks stop before fire / lava seen in the frame |
+| 10 → 10b → 10c | **reached the PieTest-4 bastion** (234 blocks; tunnels, stairs, a void bridge, spare pickaxes crafted); mined gold ore; tunnelled through the rampart (gilded blackstone angers piglins) into a hall of angry piglins; one 30-tick move walked on while hit 20 → 4 | a new hit ends a move; route guide on bastion gold, bartering, brutes and anger |
+| 10 | the pie_scan text said "~110 blocks" (true ~175 at render distance 12), which turned the run away from the bastion | text fixed |
+| barter practice | bartering works (10 pearls from ~38 ingots), then ~100 decisions of blind inventory clicks | the model sees inventory / crafting screens; `reread` lists slot ids |
+| 11 | the 2-wide trench tunnel wore out three pickaxes; the game later thrashed (swap 27/28 GB after 8 h up) | the lean tunnel is a 1x2 cut that digs with the cheapest pickaxe; game relaunched |
+
+**Rods first, legal worlds (runs 12-16).** The user asked for blaze rods first (a safe blaze-spawner farm), a fresh world
+for every run, and then a real world.
+- **Worlds:** new seeds (Rods-N), screened offline for a fortress start 110-165 blocks from the Nether origin.
+  `scripts/nether_structures.py` reproduces the game's fortress / bastion placement, and the agent never sees it.
+- **Rules:** vanilla game rules on Easy (`scripts/new_world.py` now writes them over the template's). Segment: NETHER_to_rods.
+- **Run 13 (69 s):** pie_scan listed the fortress spawner at once. A tunnel then broke into open ground and walked into a lava
+  flow. Fix: tunnel / stairs stop on a hit or lava contact and back out.
+- **Run 14 (63 s):** a soul sand valley arrival, a skeleton and a ghast, and no sword. One probed move used 337 ticks of game
+  time because its looks ran the game. Fixes: direct camera turns; "craft the sword first" in the goal text.
+- **Run 15 (602 s):**
+  - tunnels, a 7-block bridge over a crevasse, and stairs into a cavern;
+  - then a walk fell 10 blocks, because the look-ahead read the far wall of a cut as ground.
+  - Fix: the look-ahead now checks the path block by block, and a look counts as ground only where it meets a block's top
+    face. In a simulated random-terrain sweep this cut unsafe falls from 11/40 to 0/40, and 0/60.
+- **Run 16:** in progress.
+
+**Where game time went** (all 10-16 runs, 107 min IGT):
+
+| Action | Share of IGT |
+|---|---|
+| tunnel | 27 % |
+| move | 23 % |
+| pie_scan | 14 % (26 s each) |
+| mining | 10 % |
+| bridge | 6 % |
+| scan | 5 % |
+
+The model's thinking costs no game time (the world is frozen meanwhile). pie_scan now reads its chart with the world
+frozen; that has not been measured live yet.
+
+![Fable: arrival to the bastion](media/results/15_fable_to_the_bastion_1016.gif)
+*Runs 10 → 10b → 10c (about 50x): the arrival, tunnels and stairs, the bastion, gold ore, the hall of angry piglins.*
+
+![Barter practice](media/results/16_barter_practice_1016.gif)
+*Barter practice set piece (about 30x, then 75x): gold dropped to piglins, 10 pearls, then the blind inventory clicks.*
+
+![Early Nether deaths](media/results/17_fable_early_nether_deaths_1016.gif)
+*Runs 7-8 (about 40x): the first live tunnel, a ledge, a 45-block fall from a bridge end, lava down a shaft dug straight up.*
+
 ## 5. Alternative models and learned controllers
 
 Three kinds of experiment ran alongside the live work:
@@ -471,6 +562,17 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 | 10-13 | Opus spawn 5 | dug into a cave at a lava lake | pillar escape cancelled by threat alarm | harness | alarms are advice (`30bb52d`) |
 | 10-13 | Opus spawn 7 | dungeon zombies + lava channel | combat in a dungeon | model / game | open |
 | 10-13 | Opus game 2 | lava poured outside the frame, fall from a walkway into lava | cast water left running (model); crouch dropped on look/place (harness) | both | crouch fix (`79da861`); guide: never fetch lava while water is out |
+| 10-14 | POOL v1 (Opus) | slid off the edge of its own pillar into lava, after entering the Nether | standing at a column edge | model | crouch pinned (`9db961f`, `7aa06c3`) |
+| 10-15 | NETHER PieTest-1 (Opus) | mined a block holding back lava at Y 33 | dig beside the lava sea | model | `tunnel` / `stairs` with lava checks and sealing (`ce00ac2`, `3ddf03c`) |
+| 10-16 | Fable runs 1-4 | falls: ledge, cliff, a jump off a shelf, a sprint-jump over a rise | walks on ground judged from frames | harness | look-ahead (`84f6a46`, `a84b9ab`; block by block `81b6220`) |
+| 10-16 | Fable run 5 | stood in a lavafall's spreading flow | nothing reacted during the move | harness | lava back-out (`d88deb2`, `0a58eca`) |
+| 10-16 | Fable run 7c | `tunnel` centred into the void at a bridge end | tunnel bug | harness | floor check (`6666486`) |
+| 10-16 | Fable run 8 | dug straight up into a lava pocket | climbing by digging overhead | model | guide + `stairs` (`36b8848`, `3ddf03c`) |
+| 10-16 | Fable run 9 | walked into netherrack fires and burned | fire is invisible to F3; the back-out never fired | harness | fire / lava stop, HUD fix (`0a58eca`) |
+| 10-16 | Fable run 10c | hit by angry piglins in a bastion hall during one move | anger from gilded blackstone; no stop on a hit | both | a hit ends a move (`4bc0d26`); guide |
+| 10-16 | Fable run 13 (vanilla) | a tunnel walked into a lava flow | digs had no damage stop | harness | dig guard (`4646007`) |
+| 10-16 | Fable run 14 (vanilla) | skeleton and ghast, no sword | combat; a probed move ran the game 17 s | both | direct turns (`8188825`); sword first |
+| 10-16 | Fable run 15 (vanilla) | a 10-block fall, then died at the bottom | look-ahead read a far wall as ground | harness | block-by-block look-ahead (`81b6220`) |
 
 | Stall | Cost | Fix |
 |---|---|---|
@@ -480,6 +582,12 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 | Bucket filled, then poured back on the next step | several wasted lava trips | the frame after a click waits for a fresh image (`0b41262`) |
 | Pillar failing in water | trapped in its own cast | jump held until the feet clear a block (`5c4094c`) |
 | Mining bare-handed with a bucket held | 33 s IGT for one block | best hotbar tool (`11a9f98`) |
+| Crouch kept on in the Nether: ~1 block per decision | runs 5-6 (10-16) | travel standing in probed sprints (`b47b3fa`) |
+| Netherrack dug by hand, ~2 blocks per decision | runs 6-8 | `tunnel` / `stairs` actions (`43cee14`, `3ddf03c`) |
+| pie_scan: 26 s of game time each, 14 % of all IGT | every 10-16 run | frozen chart reads (`2987d0b`) |
+| Blind inventory clicks (~100 decisions) | barter practice | container screens shown (`6d5951c`); slot ids (`c983c34`) |
+| Pickaxes worn out by the trench tunnel | run 11 | 1x2 cut, cheapest pickaxe (`ce00ac2`, `9fb5031`) |
+| Game thrashing after 8 h up (swap 27/28 GB) | run 11b | relaunch the game |
 
 ## 7. Fix log (by area)
 
@@ -549,6 +657,25 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 
 </details>
 
+<details><summary>Nether (10-14 to 10-16)</summary>
+
+- `9db961f` `7aa06c3` pinned crouch (held across actions and decisions; screen clicks let go of it)
+- `66bed6c` `245e958` exact moves; `bridge`; timed `pillar`; NETHER_to_pearls; gold boots in the kit
+- `cac41e6` `6f9d664` `58c70f1` `1cf97d5` pie_scan (the pie-ray) as a lean action; terminal launcher; new worlds
+- `14d1f2b` the Nether starts crouched; IN THE AIR after a fall
+- `84f6a46` `b5a0a98` `a84b9ab` `9a74f58` `24c3087` `8188825` `81b6220` the walking look-ahead, now block by block with top-face hits
+- `d88deb2` `0a58eca` lava / fire back-out, walks stop before seen fire or lava
+- `43cee14` `94d5c2c` `6666486` `e5536d3` `ce00ac2` `9fb5031` `tunnel` (1x2 cut, holes filled, floor checked, cheapest pickaxe)
+- `3ddf03c` `36b8848` `stairs`, never dig straight up
+- `9c3ab9f` axis actions refuse a diagonal facing
+- `4bc0d26` `4646007` a new hit ends a move or a dig; digs back out of lava
+- `c983c34` `6d5951c` `reread` lists slot ids; the model sees container screens
+- `c915b49` `ee0699b` `6103751` pie_scan range ~175 blocks; route guide: bastion gold, bartering, brutes, gilded blackstone
+- `2987d0b` pie_scan reads the chart with the world frozen
+- `5305add` `5278c53` `ed2ae3b` NETHER_continue; NETHER_to_rods + the offline structure locator; vanilla rules in new worlds
+
+</details>
+
 ## 8. Lessons
 
 1. **Interventions hurt more than they helped.** The first S1 passes came when guards, gates and interrupts were removed.
@@ -568,14 +695,21 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
    The live fair test was built but never run.
 8. **Notes and continuation matter.** CONTINUE runs resumed with the model's own last steps and notes (`overnight/carry.py`)
    pick up where the stuck run left off.
+9. **A clean world is part of the experiment.** Runs 1-11 on 10-16 used worlds with mob spawning off (inherited from a
+   template) and reused worlds where later runs found earlier tunnels. Every run now gets a fresh world with vanilla rules.
+10. **Per-action checks beat advice for hazards the model cannot see.** Fable judged drops and fire from frames and was
+   often wrong. Checks inside the actions (ground look-ahead, lava / fire stops, a hit ends a move) removed whole classes
+   of deaths, as long as the checks themselves were tested on random terrain.
 
 ## 9. Open problems and next steps
 
-- Faster lava search from a random spawn (look from height, read caves and ravines, then dig toward a seen target only).
-- Get a full random-spawn → lit portal run with the 10-13 fixes (crouch, fresh frames, bucket rule, step-by-step guide).
-- Survive the Nether arrival: look before moving, build a floor, crouch on ledges (crouch now actually holds).
-- Warped forest + pearl trading (never reached).
-- Decision latency: 200-800 steps per attempt at 5-19 s each.
+- Combat in real worlds (skeletons, ghasts, hoglins, piglins): the agent has no fighting routine and decides slowly.
+- Fortress approach and a safe blaze-spawner setup (never reached a fortress yet); bastion gold + bartering live
+  (bartering only in practice so far).
+- Travel speed: the tunnel still reads the screen after every block with the game running (~26 s wall per block).
+- Verify live: frozen pie_scan reads, the block-by-block look-ahead, the dig guard.
+- A behind view without turning (F5 front camera) instead of most 8-way scans.
+- From a random spawn: faster lava search; a full random-spawn → lit portal run.
 
 ## 10. Reproduce
 
@@ -586,6 +720,11 @@ RSG_LIVE_FRAME_PERIOD_S=30 PYTHONPATH=. .venv/bin/python scripts/run_single.py K
 python3 ../live/overnight/carry.py <attempt dir> ../live/overnight/carry.txt
 RSG_CONTINUE_NOTE=../live/overnight/carry.txt PYTHONPATH=. .venv/bin/python scripts/run_single.py CONTINUE_to_pearls direct2@pure --instance 1 --n 1 --variants 0
 # GPT-6-Sol instead of Opus: arm direct2@pure-sol
+# Nether, rods first, Fable piloting, on a fresh screened world (vanilla rules)
+.venv/bin/python scripts/nether_structures.py --screen 2000 --near 165 --far 110       # seeds with a fortress near the origin
+.venv/bin/python scripts/new_world.py "$GAME_DIR" PieTest-4 Rods-9 --seed <seed>         # vanilla rules written
+PYTHONPATH=. .venv/bin/python -m rsg.live.gamelaunch --instance 1 --world Rods-9 --wait 600
+PYTHONPATH=. .venv/bin/python scripts/run_single.py NETHER_to_rods direct2@pure-fable --instance 1 --n 1 --variants 0
 # watch for death / stall / pause / end
 python3 -I ../live/overnight/watch.py ../live/attempts/i1 --attempt <attempt dir> --stuck-ticks 2400
 # pause / resume both games
@@ -601,11 +740,11 @@ More detail:
 
 ## Appendix: every attempt
 
-Generated from `live/operator_log.md` and each attempt's `decisions.md`. Refused and crashed starts (setup errors) are left out.
+Generated from `live/operator_log.md` and each attempt's `decisions.md` (`scripts/results_appendix.py`; attempts stopped before they wrote an end record show "not finalized"). Refused and crashed starts (setup errors) are left out.
 "IGT" is in-game seconds. Policy `direct2` means Direct v2; the decider is the model on its first step. Commander and Direct v1
 rows show no decider (programs and steps were Sonnet 5.5). Kit milestones (`ow.*`) are omitted because the kit already had them.
 
-<details><summary>Show all 74 attempts</summary>
+<details><summary>Show all 106 attempts</summary>
 
 | ended | segment | game | policy | decider | spawn | outcome | IGT s | deaths | decisions | portal milestones |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -683,5 +822,37 @@ rows show no decider (programs and steps were Sonnet 5.5). Kit milestones (`ow.*
 | 2026-10-13 15:48 | CONTINUE_to_pearls | i2 | direct2 | - | v0 | aborted (stopped by operator) |  | 0 | 0 |  |
 | 2026-10-13 16:15 | CONTINUE_to_pearls | i2 | direct2 | opus 5.5 | v0 | failed (death) | 256 | 1 | 99 |  |
 | 2026-10-13 17:56 | KIT_to_pearls | i1 | direct2 | opus 5.5 | v4 | paused by the operator at Y 12 (run process later ended with the app session) | 874 | 0 | 340 |  |
+| 2026-10-14 17:37 | POOL_to_pearls | i1 | direct2 | opus 5.5 | v1 | failed (death) | 993 | 1 | 394 | portal.entered_nether |
+| 2026-10-15 12:13 | POOL_to_pearls | i1 | direct2 | gpt-6 astra | v3 | aborted (interrupted (CancelledError)) | 202 | 0 | 89 |  |
+| 2026-10-15 16:14 | CONTINUE_to_pearls | i1 | direct2 | gpt-6 astra | v0 | wall_timeout (wall budget 14400s used (IGT 1310.15s)) | 1310 | 0 | 667 | portal.entered_nether, portal.respawn_set |
+| 2026-10-15 17:50 | NETHER_to_pearls | i1 | direct2 | gpt-6 astra | v7 | stopped by operator (not finalized) |  | 0 | 72 | portal.entered_nether |
+| 2026-10-15 20:17 | NETHER_to_pearls | i1 | direct2 | gpt-6 astra | v7 | stopped by operator (not finalized) |  | 0 | 274 | portal.entered_nether |
+| 2026-10-15 22:40 | NETHER_to_pearls | i1 | direct2 | opus 5.5 | v1 | failed (death) | 1619 | 1 | 304 | portal.entered_nether |
+| 2026-10-16 01:04 | NETHER_to_pearls | i1 | direct2 | gpt-6 astra | v1 | stopped by operator (not finalized) |  | 0 | 312 | portal.entered_nether |
+| 2026-10-16 01:21 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | aborted (interrupted (CancelledError)) | 24 | 0 | 3 | portal.entered_nether |
+| 2026-10-16 01:26 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | failed (death) | 36 | 1 | 5 | portal.entered_nether |
+| 2026-10-16 01:28 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | aborted (interrupted (CancelledError)) | 42 | 0 | 4 | portal.entered_nether |
+| 2026-10-16 01:31 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | failed (death) | 46 | 1 | 7 | portal.entered_nether |
+| 2026-10-16 01:42 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v3 | failed (death) | 64 | 1 | 8 | portal.entered_nether |
+| 2026-10-16 02:32 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v3 | failed (death) | 578 | 1 | 84 | portal.entered_nether |
+| 2026-10-16 02:42 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | failed (death) | 56 | 1 | 4 | portal.entered_nether |
+| 2026-10-16 03:29 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | failed (death) | 569 | 1 | 95 | portal.entered_nether |
+| 2026-10-16 04:07 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | aborted (interrupted (CancelledError)) | 434 | 0 | 64 | portal.entered_nether |
+| 2026-10-16 04:28 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | aborted (interrupted (CancelledError)) | 297 | 0 | 47 | portal.entered_nether |
+| 2026-10-16 04:41 | NETHER_continue | i1 | direct2 | fable 5.1 | v0 | stopped by operator (not finalized) |  | 0 | 31 | portal.entered_nether |
+| 2026-10-16 04:55 | NETHER_continue | i1 | direct2 | fable 5.1 | v0 | failed (death) | 139 | 1 | 16 | portal.entered_nether |
+| 2026-10-16 05:34 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | failed (death) | 341 | 1 | 33 | portal.entered_nether |
+| 2026-10-16 06:27 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | failed (death) | 757 | 1 | 64 | portal.entered_nether |
+| 2026-10-16 07:04 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | aborted (interrupted (CancelledError)) | 519 | 0 | 26 | portal.entered_nether |
+| 2026-10-16 07:36 | NETHER_continue | i1 | direct2 | fable 5.1 | v0 | aborted (interrupted (CancelledError)) | 472 | 0 | 58 | portal.entered_nether |
+| 2026-10-16 07:52 | NETHER_continue | i1 | direct2 | fable 5.1 | v0 | failed (death) | 266 | 1 | 21 | portal.entered_nether |
+| 2026-10-16 08:33 | S4a_bastion_gold_barter | i1 | direct2 | fable 5.1 | v0 | aborted (interrupted (CancelledError)) | 687 | 0 | 152 | portal.entered_nether |
+| 2026-10-16 10:15 | NETHER_to_pearls | i1 | direct2 | fable 5.1 | v1 | stopped by operator (not finalized) |  | 0 | 118 | portal.entered_nether |
+| 2026-10-16 10:40 | NETHER_continue | i1 | direct2 | fable 5.1 | v0 | aborted (interrupted (CancelledError)) | 494 | 0 | 24 | portal.entered_nether |
+| 2026-10-16 10:48 | NETHER_continue | i1 | direct2 | fable 5.1 | v0 | stopped by operator (not finalized) |  | 0 | 4 | portal.entered_nether |
+| 2026-10-16 11:11 | NETHER_to_rods | i1 | direct2 | fable 5.1 | v0 | stopped by operator (not finalized) |  | 0 | 9 | portal.entered_nether |
+| 2026-10-16 11:32 | NETHER_to_rods | i1 | direct2 | fable 5.1 | v0 | failed (death) | 69 | 1 | 7 | portal.entered_nether |
+| 2026-10-16 11:51 | NETHER_to_rods | i1 | direct2 | fable 5.1 | v0 | failed (death) | 63 | 1 | 11 | portal.entered_nether |
+| 2026-10-16 12:42 | NETHER_to_rods | i1 | direct2 | fable 5.1 | v0 | failed (death) | 602 | 1 | 28 | portal.entered_nether |
 
 </details>
