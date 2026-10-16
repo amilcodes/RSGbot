@@ -52,6 +52,7 @@ async def main() -> int:
     ap.add_argument("--rd-steps", type=int, default=0, help="Shift+F3+F this many times on the tick path, then back")
     ap.add_argument("--rd-settle", type=float, default=2.5)
     ap.add_argument("--no-sweep", action="store_true")
+    ap.add_argument("--freeze", action="store_true", help="tick.freeze the world before opening the chart")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -154,6 +155,8 @@ async def main() -> int:
 
     try:
         out["player0"] = await player()
+        if a.freeze:
+            out["freeze"] = await client.request("tick.freeze", {})
         _, pie = grab("before")
         out["before"] = show(pie)
         await tap(F3, LSHIFT)
@@ -222,6 +225,11 @@ async def main() -> int:
         except Exception:  # noqa: BLE001
             pass
         hb.cancel()
+        if a.freeze:
+            try:
+                await client.request("tick.unfreeze", {})
+            except Exception:  # noqa: BLE001
+                pass
         try:
             await client.call("input.disengage", {"lease": lease})
         except Exception:  # noqa: BLE001

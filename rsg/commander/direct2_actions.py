@@ -45,9 +45,9 @@ V2_ACTIONS: dict[str, PrimSpec] = {
         ),
         PrimSpec(
             "pie_scan",
-            "pie-ray: read the Shift+F3 profiler chart for the block entities ticking in the loaded chunks (~110 blocks around you): a spawner (a Nether fortress) or chests (a bastion, fortress or ruined portal); a few seconds, F3 and your hotbar slot are restored",
+            "pie-ray: read the Shift+F3 profiler chart for the block entities ticking in the loaded chunks (~110 blocks around you): a spawner (a Nether fortress) or chests (a bastion, fortress or ruined portal); about 10-20 s of game time, F3 and your hotbar slot are restored",
             {},
-            400,
+            900,
         ),
     )
 }

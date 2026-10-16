@@ -505,8 +505,8 @@ class DirectPieScan:
         name=PIE_SKILL,
         summary="pie-ray: which block entities (spawners, chests) tick in the loaded chunks, read from the Shift+F3 profiler chart",
         params_model=PieScanParams,
-        default_tick_budget=300,
-        max_tick_budget=600,
+        default_tick_budget=900,
+        max_tick_budget=1200,
         risk=RiskClass.LOW,
     )
 
@@ -534,19 +534,20 @@ class DirectPieScan:
         try:
             s0 = await mc.snap_motor()
             slot0 = s0.selected_slot() if callable(getattr(s0, "selected_slot", None)) else None
-            f3_open = s0.f3() is not None if callable(getattr(s0, "f3", None)) else True
             await mc.ensure_running()
 
             async def chart() -> Any:
-                await mc.wait(3)
+                await mc.wait(2)
                 s = await mc.snap(ObsChannel.PIE_CHART)
                 return s.value(ObsChannel.PIE_CHART)
 
-            if f3_open:
-                await body.press_chord(Chord.F3)  # Shift+F3 toggles the debug screen: close it first, then open with the chart
-                await mc.wait(2)
+            # Shift+F3 toggles the debug screen (on with the chart, or off): with F3 open the first press closes it, so
+            # press again when no chart shows (live 2026-10-15: judging F3 from its OCR failed 2 of 5 scans)
             await body.press_chord(Chord.SHIFT_F3)
             pie = await chart()
+            if pie is None:
+                await body.press_chord(Chord.SHIFT_F3)
+                pie = await chart()
             for _ in range(6):  # the chart reopens on the page it was left on
                 if pie is not None and tuple(pie.path) == ("root",):
                     break
