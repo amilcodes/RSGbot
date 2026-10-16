@@ -2424,3 +2424,20 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
     centring.
   - Bridge budget 1600 ticks, move budget 600. The contract says back and side moves are unchecked.
 - **Results:** sim tests for each, plus motor, lean and Nether suites 513 passed. Live: run 8 (fresh, PieTest-4 v1).
+
+## 2026-10-16 09:05 [fable-nether] Runs 8-10c and the barter practice: reaching the bastion, and what broke there
+- **Evidence:**
+  - Run 9 tunnelled ~50 blocks and wore out the iron pickaxe. It was misled by a diagonal facing, then burned to
+    death in a netherrack fire cluster. The fire/lava back-out never fired: Snapshot.hud is a property, not a method.
+  - Run 10, continued as 10b and 10c, reached the PieTest-4 bastion (first time). It tunnelled through the rampart
+    with gilded blackstone in it, entered a hall of angry piglins, and one move walked on through 20 -> 4.
+  - The S4a barter practice showed the barter loop works (10 pearls from ~38 ingots). Then ~100 decisions went on
+    blind inventory clicks.
+  - Across these runs, a pie_scan range text of "~110 blocks" (true: ~175 at render distance 12) turned run 10 away
+    from the bastion.
+- **Decision:** the HUD reflex fix. Probed moves stop before fire and lava seen in the frame. Axis actions refuse
+  a diagonal facing. Cuts dig with the cheapest pickaxe (the iron one is kept for gold blocks). Moves end on a new
+  hit also with no safety. reread lists every stack's slot id. Route-guide sections on bastion gold, bartering with
+  the lean actions, brutes and gilded blackstone. tunnel and stairs move to a lean-only table, so the v1 tunnel
+  routine is no longer shadowed.
+- **Results:** tests for each, plus motor and commander 711+ passed. Live: run 11.
