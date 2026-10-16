@@ -12,7 +12,9 @@ def _answer(do: str, args: str = "") -> dict:
 
 
 def test_the_lean_menu_has_no_skill_routines():
-    for skill in ("build_portal", "find_lava", "mine_down", "tunnel", "goto", "walk_bearing", "craft", "gather", "clear_path_to"):
+    # tunnel joined the menu 2026-10-16 as a checked compound action like bridge and pillar (Fable run 6 dug by hand at ~2
+    # blocks per decision); the routines below plan for the model and stay out
+    for skill in ("build_portal", "find_lava", "mine_down", "goto", "walk_bearing", "craft", "gather", "clear_path_to"):
         assert skill not in LEAN_ACTIONS
         assert parse_direct2(_answer(skill), actions=LEAN_ACTIONS).errors
     assert direct2_wire_schema(actions=LEAN_ACTIONS)["properties"]["actions"]["items"]["properties"]["do"]["enum"] == list(LEAN_ACTIONS)
@@ -392,3 +394,20 @@ def test_lava_contact_backs_out() -> None:
     calls.clear()
     out2 = asyncio.run(hurt(ctx, MC(), SimpleNamespace(health=10.0, hud=lambda: hud), hp, "move"))
     assert out2 is not None and ("keys", True, True) not in calls  # once per call
+
+
+async def test_tunnel_digs_through_a_wall_standing_in_the_sim():
+    """Live 2026-10-16 Fable run 6: walled in by netherrack, it dug by hand at ~2 blocks per decision. tunnel n=6 cuts
+    and walks 6 blocks toward the facing cardinal at the feet level and leaves the crouch off."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=7)
+    fill(w, -4, 70, 2, 4, 73, 14, "minecraft:netherrack")  # a wall from z=2 on
+    give(w, ("minecraft:iron_pickaxe", 1))
+    place_player(w, 0.5, 70.0, 0.5, yaw=4.0, pitch=0.0)  # facing south (+Z)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "tunnel", "n": 6}], "hazard_gate": False, "sneak_mode": True}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - 70.0) < 0.01 and 6.0 < w.player.z < 7.2, (w.player.y, w.player.z)
+    assert "tunnel: 6 blocks south" in (out.detail or ""), out.detail

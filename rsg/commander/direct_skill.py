@@ -86,7 +86,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "swap_hands"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "swap_hands"]
 
 
 class PrimAction(BaseModel):
@@ -283,7 +283,7 @@ class DirectPrims:
             pinned = await hold_sneak(ctx, bool(p.sneak_mode))
             for a in p.actions:
                 try:
-                    if hp.get("sneak") and not pinned and a.do not in ("move", "sneak", "pillar", "bridge"):
+                    if hp.get("sneak") and not pinned and a.do not in ("move", "sneak", "pillar", "bridge", "tunnel"):
                         # crouched through looks, uses and mining too, not only moves (live 2026-10-13: a look + place
                         # right after a crouched walk stood the player up and the leftover slide dropped it into lava)
                         await mc.set_keys(KeyState(sneak=True))
@@ -480,6 +480,27 @@ class DirectPrims:
         hp["notes"].append(f"bridge: {built} blocks placed toward yaw {travel:g}; facing back (yaw {face:g}), crouch on, standing at the edge")
         return None
 
+    async def _tunnel(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any]) -> Outcome | None:
+        """``motor.tunnel`` n cells toward the cardinal the player faces, standing: the 2-wide trench cut with a lava check
+        after every break. Live 2026-10-16 Fable run 6: walled in by netherrack, it dug by hand at ~2 blocks per decision."""
+        s = await mc.snap_motor()
+        if s.position is None or s.facing is None:
+            return Outcome.failed(ctx.call, "motor.f3_unreadable", "tunnel: position or facing unknown")
+        travel = round(wrap_degrees(s.facing.yaw) / 90.0) * 90.0
+        heading = {0.0: "south", 90.0: "west", 180.0: "north", -180.0: "north", -90.0: "east"}[travel]
+        if hp.get("sneak"):
+            hp["sneak"] = False
+            await hold_sneak(ctx, False)  # the cut is walked standing
+        p0 = s.position
+        out = await delegate(ctx, self.registry, "motor.tunnel", {"heading": heading, "n": int(n)})
+        s = await mc.snap_motor()
+        moved = f"{math.hypot(s.position.x - p0.x, s.position.z - p0.z):.0f}" if s.position is not None else "?"
+        where = f" at {s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}" if s.position is not None else ""
+        if out.status is OutcomeStatus.SUCCEEDED:
+            hp["notes"].append(f"tunnel: {n} blocks {heading}, now{where}, standing")
+            return None
+        return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks, now{where}: {out.detail or out.reason}")
+
     async def _one(self, ctx: SkillContext, mc: Any, a: PrimAction, p: PrimsParams, hp: dict[str, Any]) -> Outcome | None:
         body = ctx.body
         if a.do in ("look", "look_abs"):
@@ -506,6 +527,8 @@ class DirectPrims:
             return await self._pillar(ctx, mc, int(a.n or 1))
         if a.do == "bridge":
             return await self._bridge(ctx, mc, int(a.n or 1), hp)
+        if a.do == "tunnel":
+            return await self._tunnel(ctx, mc, int(a.n or 1), hp)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()
