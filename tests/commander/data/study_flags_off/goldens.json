@@ -10,24 +10,24 @@
   "P7.1 wait seconds=1 -> VERIFIED (core.ok) [1s]"
  ],
  "direct2_effects": [
-  "look dyaw=40 dpitch=0; move keys=forward ticks=20 -> OK | moved 2.8b (dy +0.0) to -36.3 64.0 37.7; facing 0/0 -> 40/0; target grass_block -> none; 1.3s IGT",
+  "look dyaw=40 dpitch=0; move keys=forward ticks=20 -> FAILED (core.exception) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | moved 2.8b (dy +0.0) to -36.3 64.0 37.7; facing 0/0 -> 40/0; target grass_block -> none; 1.3s IGT",
   "gather item=oak_log count=1 -> UNVERIFIED [\"1 minecraft:oak_log verify: has_item(minecraft:oak_log,1): UNKNOWN (inventory unverified)\"] | did not move; facing 40/0 -> 10/5; target none -> grass_block; 5.0s IGT",
-  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",
-  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",
-  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",
-  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",
-  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",
-  "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT"
+  "wait_ticks ticks=3 -> FAILED (core.exception) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.4s IGT",
+  "wait_ticks ticks=3 -> FAILED (core.exception) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.4s IGT",
+  "wait_ticks ticks=3 -> FAILED (interrupted (replan:supervisor_interrupt)) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.4s IGT",
+  "wait_ticks ticks=3 -> FAILED (core.exception) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.4s IGT",
+  "wait_ticks ticks=3 -> FAILED (core.exception) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.4s IGT",
+  "wait_ticks ticks=3 -> FAILED (interrupted (replan:supervisor_interrupt)) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.4s IGT"
  ],
  "direct_history": [
   "#2 gather item=#logs count=1 -> UNVERIFIED [\"1 minecraft:oak_log verify: has_item(#logs,1): UNKNOWN (inventory unverified)\"] | moved 1.8b (dy +0.0) to -36.1 64.0 38.7; facing 30/10 -> 35/30; target grass_block -> dirt; 8.5s IGT",
-  "#3 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
-  "#4 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
-  "#5 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
-  "#6 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
-  "#7 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
-  "#8 wait_ticks ticks=5 -> OK | did not move; 0.5s IGT",
-  "CODED in your place (coded_takeover): direct.prims actions=wait_ticks hazard_gate=True drop_limit=3 chunk_ticks=5 damage_stop=True sneak_mode=False -> SUCCEEDED | did not move; 0.2s IGT"
+  "#3 wait_ticks ticks=5 -> FAILED (core.exception) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.5s IGT",
+  "#4 wait_ticks ticks=5 -> FAILED (core.exception) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.5s IGT",
+  "#5 wait_ticks ticks=5 -> FAILED (interrupted (replan:supervisor_interrupt)) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.5s IGT",
+  "#6 wait_ticks ticks=5 -> FAILED (core.exception) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.5s IGT",
+  "#7 wait_ticks ticks=5 -> FAILED (core.exception) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.5s IGT",
+  "#8 wait_ticks ticks=5 -> FAILED (interrupted (replan:supervisor_interrupt)) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.5s IGT",
+  "CODED in your place (coded_takeover): direct.prims actions=wait_ticks hazard_gate=True drop_limit=3 chunk_ticks=5 damage_stop=True sneak_mode=False -> FAILED (core.exception) [\"NameError(\\\"name 'ev' is not defined\\\")\"] | did not move; 0.2s IGT"
  ],
  "guards": {
   "approach": [

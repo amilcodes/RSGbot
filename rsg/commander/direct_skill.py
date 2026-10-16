@@ -290,6 +290,16 @@ class DirectPrims:
             except Exception:  # noqa: BLE001 - a revoked lease: the keys belong to the new owner, who released them
                 pass
         s = await mc.snap_motor()
+        pa, pb = getattr(s0, "position", None), getattr(s, "position", None)
+        if pa is not None and pb is not None and pb.y < pa.y - 1.5:
+            # the call ended lower than it began: still falling? (the world freezes while the model thinks, and live
+            # 2026-10-16 the model read a mid-fall position as "slid down onto a ledge", then fell 14 more blocks)
+            with contextlib.suppress(Exception):
+                await mc.wait(2)
+                s2 = await mc.snap_motor()
+                if s2.position is not None and s2.position.y < s.position.y - 0.3:
+                    notes.append(f"IN THE AIR: still falling (Y {s.position.y:.1f} -> {s2.position.y:.1f} in 2 ticks); the fall goes on when the world resumes")
+                    s = s2
         ev = s.f3_evidence(f"ran {', '.join(done)}") or s.hud_evidence(f"ran {', '.join(done)}")
         warn = mc.warnings_text()  # MotorConfig.safety "minimal": refusals that went ahead as warnings
         if hp.get("lost"):

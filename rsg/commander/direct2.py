@@ -514,6 +514,15 @@ class Direct2Planner(DirectPlanner):
 
     # -- the turn ---------------------------------------------------------------------------------------------
     def _header(self, view: Any, trig: Trigger, reflect: str) -> str:
+        try:
+            dim = getattr(view.dimension.value_or_none(), "value", None)
+        except Exception:  # noqa: BLE001
+            dim = None
+        if dim == "minecraft:the_nether" and not getattr(self, "_nether_crouched", False):
+            # the Nether starts crouched (the model turns it off for open ground it has looked at). Live 2026-10-16,
+            # Fable at a fresh arrival: an uncrouched 25-tick walk on the portal ledge went over the edge, 28 blocks
+            self._nether_crouched = True
+            self.sneak_mode = True
         since = self.decisions - self.last_progress_decision
         h = f"STEP {self.decisions} | IGT {igt_s(view):.0f}s" + (" | SNEAK on" if self.sneak_mode else "") + f" | trigger {trig.text()[:300]} | objective progress (milestone or inventory change) {since} steps ago"
         if reflect:
