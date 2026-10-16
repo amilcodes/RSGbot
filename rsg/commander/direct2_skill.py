@@ -508,7 +508,8 @@ class DirectPieScan:
     """``pie_scan``: the speedrun pie-ray. Shift+F3's profiler chart, in two parts.
 
     Presence: tick > level > entities > blockEntities lists every block-entity type ticking in the loaded chunks (about
-    7 chunks, ~110 blocks, at render distance 8): ``mob_spawner`` (a fortress in the Nether, or a treasure bastion),
+    ~7 chunks, ~110 blocks, at render distance 8; ~11 chunks, ~175 blocks, at the practice profile's 12; live 2026-10-16 a
+    chest at 125-167 blocks): ``mob_spawner`` (a fortress in the Nether, or a treasure bastion),
     ``chest`` (a bastion, a fortress or a ruined portal). Live 2026-10-15: a chest 125 blocks out was listed.
 
     Bearing: gameRenderer > level > entities, read facing each of ``directions`` bearings with the chart reopened first
@@ -693,9 +694,9 @@ class DirectPieScan:
 
         if found:
             parts = [f"{k} {v:.0f}%{meaning(k)}" for k, v in sorted(found.items(), key=lambda kv: -(kv[1] or 0))]
-            what = "pie_scan: ticking block entities in the loaded chunks (~7 chunks, ~110 blocks around you): " + "; ".join(parts)
+            what = "pie_scan: ticking block entities in the loaded chunks (~11 chunks, ~175 blocks around you at render distance 12): " + "; ".join(parts)
         else:
-            what = "pie_scan: no ticking block entity in the loaded chunks (~7 chunks, ~110 blocks around you): no spawner or chest nearby"
+            what = "pie_scan: no ticking block entity in the loaded chunks (~11 chunks, ~175 blocks around you at render distance 12): no spawner or chest nearby"
         ent = [(y, e) for y, e, _b in bearings if e is not None]
         if len(ent) >= 3:
             vals = sorted(e for _, e in ent)
