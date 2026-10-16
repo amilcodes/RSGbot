@@ -87,16 +87,24 @@ class GatePredicate(BaseModel):
 
 
 class ExitGate(BaseModel):
-    """All predicates must hold at one oracle sample (and the player must be alive)."""
+    """All ``all_of`` predicates, and at least one ``any_of`` predicate when any are given, must hold at one oracle
+    sample (and the player must be alive)."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    all_of: tuple[GatePredicate, ...]
+    all_of: tuple[GatePredicate, ...] = ()
+    any_of: tuple[GatePredicate, ...] = ()
     fail_on_death: bool = True
     hold_s: float = Field(0.0, ge=0.0)  # the gate must hold this long (wall) before it counts
 
     def describe(self) -> str:
-        return " AND ".join(p.describe() for p in self.all_of)
+        parts = [p.describe() for p in self.all_of]
+        if self.any_of:
+            parts.append("(" + " OR ".join(p.describe() for p in self.any_of) + ")")
+        return " AND ".join(parts)
+
+    def predicates(self) -> tuple[GatePredicate, ...]:
+        return self.all_of + self.any_of
 
 
 class ScenarioSetup(BaseModel):
@@ -664,7 +672,7 @@ register(
 register(
     SegmentSpec(
         id="NETHER_to_pearls",
-        title="From a fresh Nether arrival with the pre-portal kit and gold boots: find a warped forest, get 12 ender pearls",
+        title="From a fresh Nether arrival with the pre-portal kit and gold boots: 13 ender pearls or 7 blaze rods",
         # the user 2026-10-15: start in the Nether on a fresh spawn with the same kit plus worn gold boots, to see whether
         # the bridge action, exact moves and the fixed pillar make Nether travel faster while staying safe.
         # nether.structure_search = nether.arrival (an Overworld portal at the variant's spot, walked through: the Nether
@@ -676,11 +684,12 @@ register(
         declared_kit="scenario",
         declared_extra=CATALOGUE["KIT_to_pearls"].declared_extra,
         goal=SegmentGoal(
-            objectives=_ms("nether.warped_forest_recorded", "pearls.pearls_12"),
-            rationale="You have just come through a portal into the Nether with the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, cobblestone and dirt, food, bed, a shield in the offhand) and gold boots on. Find a warped forest and collect 12 ender pearls (endermen drop them; bartering gold with piglins also works). Note the portal's coordinates. pie_scan shows whether a fortress spawner or bastion chests are loaded within ~110 blocks.",
+            objectives=_ms("nether.warped_forest_recorded", "pearls.pearls_12", "fortress.rods_7"),
+            rationale="You have just come through a portal into the Nether with the pre-portal kit (bucket, water bucket, flint and steel, iron pickaxe and a spare stone pickaxe, 8 sticks, 8 planks, a crafting table, cobblestone and dirt, food, bed, a shield in the offhand) and gold boots on. Get EITHER 13 ender pearls (endermen in a warped forest drop them; bartering gold with piglins at a bastion also works) OR 7 blaze rods (blazes at a nether fortress). Craft a stone sword first (cobblestone, sticks, the crafting table). Note the portal's coordinates. pie_scan shows whether a fortress spawner or bastion chests are loaded within ~110 blocks and which way the mobs are.",
         ),
-        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
-        igt_budget_s=1800.0,
+        exit_gate=ExitGate(any_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=13),
+                                   GatePredicate(kind="inventory_min", items=("minecraft:blaze_rod",), count=7))),
+        igt_budget_s=2400.0,
         wall_budget_s=4 * 3600.0,
         knowledge_mode="phase_cards",
         notes="Fresh Nether arrival (variant 7), kit portal_cast + the KIT extras + worn golden boots. Scenario anchors 'bastion' / 'fortress' are scoring only.",

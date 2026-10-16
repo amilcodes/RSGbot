@@ -17,6 +17,8 @@ credited from the macro's own claim.
 
 from __future__ import annotations
 
+import asyncio
+
 import dataclasses
 import math
 from typing import Any
@@ -293,12 +295,29 @@ class EnterPortal(_Macro):
 
 
 class Reread(_Macro):
-    spec = SkillSpec(name="commander.reread", summary="re-read suspect fields: full inventory and a fresh F3 / HUD capture", params_model=RereadParams, default_tick_budget=100, max_tick_budget=400)
+    spec = SkillSpec(name="commander.reread", summary="re-read suspect fields: full inventory and a fresh F3 / HUD capture", params_model=RereadParams, default_tick_budget=300, max_tick_budget=600)
+
+    async def safe_idle(self, ctx: SkillContext) -> None:
+        """A cut-short read can leave the inventory open (live 2026-10-15, three times: the next turns and looks were
+        refused as not in game until the model closed it): close any screen, then release."""
+        try:
+            await ctx.body.close_screen()
+        except Exception:  # noqa: BLE001 - nothing open, or the lease is gone
+            pass
+        await ctx.body.release_all()
 
     async def run(self, ctx: SkillContext) -> Outcome:
         p = RereadParams(**ctx.call.params)
         if "inventory" in p.fields and "motor.read_full_inventory" in self.registry:
-            out = await delegate(ctx, self.registry, "motor.read_full_inventory", {})
+            try:
+                out = await delegate(ctx, self.registry, "motor.read_full_inventory", {})
+            finally:
+                # also when the budget cancels the read: it must not leave the inventory open (the timeout path only
+                # releases keys, it never runs safe_idle)
+                try:
+                    await asyncio.shield(ctx.body.close_screen())
+                except BaseException:  # noqa: BLE001 - nothing open, or the lease is gone
+                    pass
             if out.status is OutcomeStatus.CANCELLED:
                 return out
         await ctx.body.wait_ticks(2)

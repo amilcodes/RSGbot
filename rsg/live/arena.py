@@ -159,8 +159,10 @@ def _check(p: GatePredicate, s: OracleSample) -> PredicateVerdict:
 def score_gate(gate: ExitGate, s: OracleSample) -> GateVerdict:
     """Evaluate ``gate`` on one sample. A sample without a player never passes."""
     verdicts = [_check(p, s) for p in gate.all_of]
+    alts = [_check(p, s) for p in gate.any_of]
     alive = s.alive
-    passed = s.player is not None and all(v.ok for v in verdicts) and alive is not False
+    passed = s.player is not None and all(v.ok for v in verdicts) and (not alts or any(v.ok for v in alts)) and alive is not False
+    verdicts += alts
     return GateVerdict(passed, verdicts, alive, s.igt_ticks)
 
 
@@ -304,7 +306,7 @@ class PracticeArena:
                 cur = await self.scenarios.status()
                 rec = cur if cur is not None and (self.run_id is None or cur.get("run_id") == self.run_id) else None
             s = OracleSample(t, _int(world.get("igt_ticks")), world.get("paused"), player, rec)
-            if gate is not None and any(p.kind == "dragon_dead" for p in gate.all_of):
+            if gate is not None and any(p.kind == "dragon_dead" for p in gate.predicates()):
                 try:
                     s.dragon = await self.client.dragon()
                 except Exception as exc:  # noqa: BLE001 - recorded, the predicate stays false
@@ -313,7 +315,7 @@ class PracticeArena:
                     self.dragon_seen_alive = True
                 s.dragon_seen_alive = self.dragon_seen_alive
             if gate is not None:
-                for p in gate.all_of:
+                for p in gate.predicates():
                     if p.kind == "block_is" and p.block is not None:
                         x, y, z = p.block
                         r = await self.client.state_blocks(min=[x, y, z], max=[x, y, z], limit=4)

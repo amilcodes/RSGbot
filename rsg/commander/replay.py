@@ -337,7 +337,7 @@ def _segment_goal(segment: str) -> tuple[str, float | None, tuple[tuple[str, int
 
         spec = get_segment(segment)
         goal = spec.goal.rationale or spec.title
-        items = tuple((p.items[0], p.count) for p in spec.exit_gate.all_of if p.kind == "inventory_min" and len(p.items) == 1)
+        items = tuple((p.items[0], p.count) for p in spec.exit_gate.predicates() if p.kind == "inventory_min" and len(p.items) == 1)
         return f"{goal} (exit gate: {spec.exit_gate.describe()})"[:600], spec.igt_budget_s, items
     except Exception:  # noqa: BLE001
         return "S1: stone pickaxe and stone axe", 600.0, (("minecraft:stone_pickaxe", 1), ("minecraft:stone_axe", 1))

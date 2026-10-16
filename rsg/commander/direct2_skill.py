@@ -490,23 +490,41 @@ class PieScanParams(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     reads: int = Field(2, ge=1, le=4)
+    directions: int = Field(8, ge=0, le=12)
+    """Directions for the bearing sweep (0: presence only)."""
+    settle_ticks: int = Field(24, ge=8, le=60)
+
+
+PIE_RENDER_PATH = ("gameRenderer", "level", "entities")
+COMPASS8 = ("S", "SW", "W", "NW", "N", "NE", "E", "SE")
+
+
+def compass8(yaw: float) -> str:
+    return COMPASS8[int(((wrap_degrees(yaw) + 22.5) % 360.0) // 45.0)]
 
 
 class DirectPieScan:
-    """``pie_scan``: the speedrun pie-ray read. Shift+F3's profiler chart, stepped into tick > level > entities >
-    blockEntities, lists every block-entity type that ticks in the loaded chunks (about 7 chunks, ~110 blocks, around
-    the player at render distance 8): a ``mob_spawner`` entry means a spawner is loaded (a fortress in the Nether), a
-    ``chest`` entry means chests (a bastion holds many). Validated live 2026-10-15 against the oracle's block list (a
-    chest 125 blocks out was listed; spawners and chests near an overworld spawn too). The chart reopens on the page it
-    was left on and its entries reorder with their percentages, so every step is read back and retried. The digit keys
-    also select hotbar slots in 1.16.1: the slot is restored. F3 is left as it was (open, no chart)."""
+    """``pie_scan``: the speedrun pie-ray. Shift+F3's profiler chart, in two parts.
+
+    Presence: tick > level > entities > blockEntities lists every block-entity type ticking in the loaded chunks (about
+    7 chunks, ~110 blocks, at render distance 8): ``mob_spawner`` (a fortress in the Nether, or a treasure bastion),
+    ``chest`` (a bastion, a fortress or a ruined portal). Live 2026-10-15: a chest 125 blocks out was listed.
+
+    Bearing: gameRenderer > level > entities, read facing each of ``directions`` bearings with the chart reopened first
+    (1.16.1 averages the chart over the time since it opened: without the reopen a turning sweep only drifted). The
+    share of the frame spent drawing ENTITIES peaks toward a crowd of mobs: live 2026-10-16, 92-110 blocks from a
+    bastion, 2.7-2.9% facing it vs ~0.4% elsewhere (7x), while F3 rendered only 0-2 of its 47 loaded entities.
+
+    The chart reopens on the page it was left on and its entries reorder with their percentages, so every step is
+    read back and retried. The digit keys also select hotbar slots in 1.16.1: the slot is restored, and so are the
+    facing and F3 (open, no chart)."""
 
     spec = SkillSpec(
         name=PIE_SKILL,
-        summary="pie-ray: which block entities (spawners, chests) tick in the loaded chunks, read from the Shift+F3 profiler chart",
+        summary="pie-ray: spawners / chests ticking in the loaded chunks, and the bearing where mob crowds (bastion, fortress) are drawn",
         params_model=PieScanParams,
-        default_tick_budget=900,
-        max_tick_budget=1200,
+        default_tick_budget=1600,
+        max_tick_budget=2000,
         risk=RiskClass.LOW,
     )
 
@@ -530,17 +548,49 @@ class DirectPieScan:
         notes: list[str] = []
         found: dict[str, float | None] = {}
         reached = False
+        bearings: list[tuple[float, float | None, float | None]] = []  # yaw, entities % of frame, block entities % of frame
         slot0 = None
+        y0 = p0 = None
+
+        async def chart(ticks: int = 2) -> Any:
+            await mc.wait(ticks)
+            s = await mc.snap(ObsChannel.PIE_CHART)
+            return s.value(ObsChannel.PIE_CHART)
+
+        async def to_root(pie: Any) -> Any:
+            for _ in range(6):  # the chart reopens on the page it was left on
+                if pie is not None and tuple(pie.path) == ("root",):
+                    break
+                await body.press_chord(PIE_DIGITS[0])
+                pie = await chart()
+            return pie
+
+        async def descend(pie: Any, path: tuple[str, ...]) -> Any:
+            for name in path:
+                ok = False
+                for _attempt in range(8):
+                    idx = next((e.index for e in pie.entries if e.index is not None and e.name.lower() == name.lower()), None) if pie is not None else None
+                    if idx is None or not 1 <= idx <= 9:
+                        pie = await chart(6)  # just after a step the chart can hold one entry for a moment
+                        continue
+                    await body.press_chord(PIE_DIGITS[idx])
+                    pie = await chart()
+                    if pie is not None and pie.path and pie.path[-1].lower() == name.lower():
+                        ok = True
+                        break
+                    await body.press_chord(PIE_DIGITS[0])  # the order changed under us: back out and retry
+                    pie = await chart()
+                if not ok:
+                    notes.append(f"could not step into '{name}'")
+                    return None
+            return pie
+
         try:
             s0 = await mc.snap_motor()
             slot0 = s0.selected_slot() if callable(getattr(s0, "selected_slot", None)) else None
+            if s0.facing is not None:
+                y0, p0 = float(s0.facing.yaw), float(s0.facing.pitch)
             await mc.ensure_running()
-
-            async def chart() -> Any:
-                await mc.wait(2)
-                s = await mc.snap(ObsChannel.PIE_CHART)
-                return s.value(ObsChannel.PIE_CHART)
-
             # Shift+F3 toggles the debug screen (on with the chart, or off): with F3 open the first press closes it, so
             # press again when no chart shows (live 2026-10-15: judging F3 from its OCR failed 2 of 5 scans)
             await body.press_chord(Chord.SHIFT_F3)
@@ -548,32 +598,11 @@ class DirectPieScan:
             if pie is None:
                 await body.press_chord(Chord.SHIFT_F3)
                 pie = await chart()
-            for _ in range(6):  # the chart reopens on the page it was left on
-                if pie is not None and tuple(pie.path) == ("root",):
-                    break
-                await body.press_chord(PIE_DIGITS[0])
-                pie = await chart()
             if pie is None:
                 notes.append("the profiler chart could not be read")
             else:
-                for name in PIE_TICK_PATH:
-                    ok = False
-                    for _attempt in range(4):
-                        idx = next((e.index for e in pie.entries if e.index is not None and e.name.lower() == name.lower()), None) if pie is not None else None
-                        if idx is None or not 1 <= idx <= 9:
-                            pie = await chart()
-                            continue
-                        await body.press_chord(PIE_DIGITS[idx])
-                        pie = await chart()
-                        if pie is not None and pie.path and pie.path[-1].lower() == name.lower():
-                            ok = True
-                            break
-                        await body.press_chord(PIE_DIGITS[0])  # the order changed under us: back out and retry
-                        pie = await chart()
-                    if not ok:
-                        notes.append(f"could not step into '{name}'")
-                        break
-                else:
+                pie = await descend(await to_root(pie), PIE_TICK_PATH)
+                if pie is not None:
                     reached = True
                     for r in range(p.reads):
                         if r:
@@ -583,6 +612,26 @@ class DirectPieScan:
                         for e in pie.entries:
                             if e.name.lower() != "unspecified":
                                 found[e.name] = max(found.get(e.name) or 0.0, e.pct_of_parent or 0.0)
+                    if p.directions and y0 is not None:
+                        pie = await descend(await to_root(pie), PIE_RENDER_PATH)
+                        if pie is not None:
+                            for k in range(p.directions):
+                                yaw = wrap_degrees(y0 + k * 360.0 / p.directions)
+                                out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": 0.0, "tol_deg": 4.0})
+                                if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                                    notes.append(f"turn to {yaw:.0f} failed")
+                                    continue
+                                await body.press_chord(Chord.SHIFT_F3)  # off ...
+                                await mc.wait(1)
+                                await body.press_chord(Chord.SHIFT_F3)  # ... and on: the averages restart facing this way
+                                pie = await chart(p.settle_ticks)
+                                if pie is None or not pie.path or pie.path[-1].lower() != "entities":
+                                    pie = await descend(await to_root(pie), PIE_RENDER_PATH) if pie is not None else None
+                                    if pie is None:
+                                        continue
+                                    pie = await chart(p.settle_ticks)
+                                row = {e.name.lower(): e.pct_of_total for e in (pie.entries if pie is not None else ())}
+                                bearings.append((yaw, row.get("entities"), row.get("blockentities")))
         except MotorAbort as abort:
             r = abort.result
             if r.reason in ("core.cancelled", "core.aborted", "core.preempted"):
@@ -595,23 +644,39 @@ class DirectPieScan:
                 await body.press_chord(Chord.F3)  # ... and on again without the chart
                 if slot0 is not None:
                     await body.select_slot(int(slot0))  # the digit keys also picked hotbar slots
+                if bearings and y0 is not None:
+                    await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(y0), "pitch": float(p0 or 0.0), "tol_deg": 2.0})
                 await mc.release()
             except Exception:  # noqa: BLE001
                 pass
         if not reached:
             return Outcome.failed(ctx.call, "direct.primitive_error", "pie_scan: " + "; ".join(notes or ["no reading"]))
-        if found:
-            def meaning(k: str) -> str:
-                m = PIE_MEANING.get(k if ":" in k else f"minecraft:{k}")
-                return f" ({m})" if m else ""
 
+        def meaning(k: str) -> str:
+            m = PIE_MEANING.get(k if ":" in k else f"minecraft:{k}")
+            return f" ({m})" if m else ""
+
+        if found:
             parts = [f"{k} {v:.0f}%{meaning(k)}" for k, v in sorted(found.items(), key=lambda kv: -(kv[1] or 0))]
             what = "pie_scan: ticking block entities in the loaded chunks (~7 chunks, ~110 blocks around you): " + "; ".join(parts)
         else:
             what = "pie_scan: no ticking block entity in the loaded chunks (~7 chunks, ~110 blocks around you): no spawner or chest nearby"
+        ent = [(y, e) for y, e, _b in bearings if e is not None]
+        if len(ent) >= 3:
+            vals = sorted(e for _, e in ent)
+            base = vals[len(vals) // 2] or 0.01
+            ypk, epk = max(ent, key=lambda t: t[1])
+            ratio = epk / max(base, 0.01)
+            row = ", ".join(f"{compass8(y)}({y:.0f}) {e:.2f}" for y, e in ent)
+            if ratio >= 2.5:
+                what += f". Bearing sweep, % of each frame drawing mobs: {row}; PEAK {compass8(ypk)} yaw {ypk:.0f}, {ratio:.1f}x the median: a crowd of mobs that way (a bastion's piglins, or a fortress's blazes and wither skeletons)"
+            else:
+                what += f". Bearing sweep, % of each frame drawing mobs: {row}; no direction stands out (max {ratio:.1f}x the median)"
+        if notes:
+            what += " [" + "; ".join(notes) + "]"
         s = await mc.snap_motor()
         ev = s.f3_evidence(what) or s.hud_evidence(what)
-        return Outcome.succeeded(ctx.call, [ev], detail=what) if ev is not None else Outcome.unverified(ctx.call, what)
+        return Outcome.succeeded(ctx.call, [ev], detail=what[:900]) if ev is not None else Outcome.unverified(ctx.call, what[:900])
 
 
 def install_direct2_skills(registry: SkillRegistry) -> list[str]:

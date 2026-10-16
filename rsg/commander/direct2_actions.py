@@ -45,9 +45,9 @@ V2_ACTIONS: dict[str, PrimSpec] = {
         ),
         PrimSpec(
             "pie_scan",
-            "pie-ray: read the Shift+F3 profiler chart for the block entities ticking in the loaded chunks (~110 blocks around you): a spawner (a Nether fortress) or chests (a bastion, fortress or ruined portal); about 10-20 s of game time, F3 and your hotbar slot are restored",
-            {},
-            900,
+            "pie-ray: the Shift+F3 profiler chart says whether a spawner (a Nether fortress) or chests (a bastion, fortress or ruined portal) are loaded within ~110 blocks, then turns through 8 bearings and reports which way a crowd of mobs (a bastion's piglins, a fortress's blazes) is being drawn; about 30-40 s of game time; facing, F3 and your hotbar slot are restored. directions=0 skips the bearing sweep (~10 s)",
+            {"directions": Arg("int", default=8, choices=("0", "4", "8"))},
+            1600,
         ),
     )
 }
@@ -274,7 +274,7 @@ Output: one JSON object matching the schema, through the structured-output chann
 - Shield: keep it in the offhand (swap_hands moves the held item there). Raise it by holding use while the selected item has no right-click use of its own (a pickaxe, axe or sword, not blocks, food or buckets): use ticks=40 to stand and block, or move keys=back,use to back off blocking. It stops arrows, creeper blasts and ghast fireballs from the front.
 - Crafting and smelting: inventory action=open (or aim at a crafting table / furnace and use), then click_slot. Player inventory screen: result 0, 2x2 grid 1-4, main 9-35, hotbar 36-44. Crafting table: result 0, grid 1-9 (row by row), main 10-36, hotbar 37-45. Furnace: input 0, fuel 1, output 2, main 3-29, hotbar 30-38. Left click picks up / puts down a stack, right click one item; shift=true moves a stack straight to the other part. Close the screen when done.
 - scan costs no game time: it shows 4 or 8 directions at once as thumbnails on the next turn. Use it to look around before choosing where to go.
-- pie_scan (Nether): tells whether a spawner (fortress) or chests (bastion) are loaded within ~110 blocks. Nothing listed: no structure that close, travel on. Listed: it is within ~110 blocks; walk 30-50 blocks one way and pie_scan again: still listed means you are not moving away from it; gone means it is behind you. In scan views, E: shows entities in that direction (a bastion's piglins and hoglins push it up).
+- pie_scan (Nether): tells whether a spawner (fortress) or chests (bastion) are loaded within ~110 blocks, and its bearing sweep names the direction where a crowd of mobs is drawn (PEAK ... yaw N): head that way. Nothing listed and no peak: no structure that close, travel on 80-100 blocks and pie_scan again. In scan views, E: rendered/loaded counts entities (a bastion holds 30-50 loaded mobs).
 - reread fields=inventory re-reads your inventory (when counts are unknown).
 - Hints in TREE / NEXT / ADVISORIES may name routines (find_lava, build_portal, mine_down, goto, craft ...) that you do not have: read them as advice and do the same thing with your basic actions.
 - notes: optional pinned facts that must survive a chapter change (coordinates, the plan of record). null keeps them.

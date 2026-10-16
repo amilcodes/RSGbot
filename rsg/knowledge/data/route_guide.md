@@ -200,10 +200,11 @@ Arrival:
   survives the blast: hide behind it. You can hit a fireball back. Break line of sight and keep moving.
 Finding structures:
 - Finding structures: the Nether is cut into 432 x 432-block regions (27 chunks) with one bastion (60%) or fortress
-  (40%) each; bastions never generate in basalt deltas. pie_scan lists what is loaded within ~110 blocks: a spawner
-  means a fortress (or a treasure bastion), chests mean a bastion, fortress or ruined portal. Use it on arrival and
-  after every ~100 blocks of travel. When something is listed, walk 30-50 blocks one way and pie_scan again (still
-  listed: keep going; gone: it is behind you), and scan: the E: count per view rises toward a bastion's piglins.
+  (40%) each; bastions never generate in basalt deltas. pie_scan lists what is loaded within ~110 blocks (a spawner:
+  a fortress or a treasure bastion; chests: a bastion, fortress or ruined portal) and its bearing sweep reports a PEAK
+  bearing where a crowd of mobs is drawn (a bastion's piglins, a fortress's blazes): turn to that yaw and travel that
+  way in long moves, then pie_scan again when you have covered ~60 blocks. Use it on arrival and after every ~100
+  blocks of travel. In scan views, E: rendered/loaded counts entities: 30-50 loaded means a bastion is in range.
 - Bastions: big dark blackstone buildings; fortresses: dark red nether-brick bridges and towers (often running north-
   south or east-west). Get height or look along open areas; travel in straight lines, not circles.
 Gold and pearls (bastion):
@@ -215,7 +216,10 @@ Gold and pearls (bastion):
   1 trade in 21 gives 4-8 pearls: expect roughly 1 pearl per 3-4 ingots, so ~40-50 ingots for 12+ pearls. Barters also
   give fire resistance potions (very useful), string, obsidian, gravel.
 - Build a small booth (blocks around you with a gap) so piglins can reach the thrown gold but not hit you.
-- Alternative pearls: endermen in warped forests (50% drop chance each). Fight them under a 2-high roof.
+- Alternative pearls: endermen in warped forests (40 HP, 50% drop chance each). Craft a stone sword (2 cobblestone +
+  1 stick at the crafting table) first: about 8 hits per enderman, fewer with jump-hits (crits). Looking at one's upper
+  body makes it come at you; fight with a 2-high roof over you (endermen are 3 tall and cannot reach in) and pick up
+  every pearl that drops (walk over it). They teleport away when hurt: keep looking for the next one.
 Blaze rods (fortress):
 - Blazes (20 HP, fire charges, fly) spawn at spawners in open fortress rooms. 50% chance per kill for a rod; aim for 7
   rods (14 powder). Wall yourself in near the spawner with cobblestone, leaving a gap to hit through; fight them one at a

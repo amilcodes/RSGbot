@@ -53,6 +53,7 @@ async def main() -> int:
     ap.add_argument("--rd-settle", type=float, default=2.5)
     ap.add_argument("--no-sweep", action="store_true")
     ap.add_argument("--freeze", action="store_true", help="tick.freeze the world before opening the chart")
+    ap.add_argument("--reopen", action="store_true", help="close and reopen the chart before each sweep reading (the chart averages since it opened)")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
 
@@ -127,7 +128,7 @@ async def main() -> int:
         after every press and back out (0) and retry on a wrong one."""
         pie = None
         for depth, name in enumerate(path):
-            for _attempt in range(4):
+            for _attempt in range(8):
                 _, pie = grab(f"nav_{name}")
                 idx = None
                 if pie is not None:
@@ -135,7 +136,7 @@ async def main() -> int:
                         if e.index is not None and e.name.lower() == name.lower():
                             idx = e.index
                 if idx is None:
-                    await asyncio.sleep(0.3)
+                    await asyncio.sleep(0.6)
                     continue
                 await tap(DIGIT[idx])
                 _, pie = grab(f"chk_{name}")
@@ -203,20 +204,25 @@ async def main() -> int:
         samples = []
         n = 0 if a.no_sweep else int(round(360.0 / a.step))
         for k in range(n):
+            if a.reopen:
+                await tap(F3, LSHIFT)  # debug off
+                await tap(F3, LSHIFT)  # on again with the chart: its averages restart
             await asyncio.sleep(a.settle)
             pk = await player()
             vals = []
+            extra: list = []
             for r in range(3):
                 _, pie = grab(f"sweep_{k:02d}_{r}" if r == 0 else f"_tmp")
                 be = None
                 if pie is not None:
-                    for e in pie.entries:
-                        if e.name.lower() == "blockentities":
-                            be = e.pct_of_parent
+                    row = {e.name.lower(): (e.pct_of_parent, e.pct_of_total) for e in pie.entries}
+                    if "blockentities" in row:
+                        be = row["blockentities"][0]
+                        extra.append({"be_total": row["blockentities"][1], "ent_parent": (row.get("entities") or (None, None))[0], "ent_total": (row.get("entities") or (None, None))[1]})
                 vals.append(be)
                 await asyncio.sleep(0.15)
             good = [v for v in vals if v is not None]
-            samples.append({"yaw": pk["yaw"], "blockentities_pct": float(np.median(good)) if good else None, "reads": vals})
+            samples.append({"yaw": pk["yaw"], "blockentities_pct": float(np.median(good)) if good else None, "reads": vals, "extra": extra})
             await send([{"t": "look", "dx": int(round(a.step / dpc)), "dy": 0}])
         out["sweep"] = samples
     finally:
@@ -250,7 +256,9 @@ async def main() -> int:
                 tx, _, tz = v["pos"]
                 print(f"anchor {k}: {v['pos']} bearing {bearing(pos[0], pos[2], tx, tz):.0f} distance {math.hypot(tx - pos[0], tz - pos[2]):.0f}")
     for s in out.get("sweep", []):
-        print(f"yaw {s['yaw']:7.1f}  blockentities {s['blockentities_pct']}")
+        ex = s.get("extra") or [{}]
+        med = lambda k: (float(np.median([x[k] for x in ex if x.get(k) is not None])) if any(x.get(k) is not None for x in ex) else None)
+        print(f"yaw {s['yaw']:7.1f}  be/parent {s['blockentities_pct']}  be/total {med('be_total')}  entities/parent {med('ent_parent')}  entities/total {med('ent_total')}")
     return 0
 
 
