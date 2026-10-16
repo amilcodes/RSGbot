@@ -468,3 +468,22 @@ async def test_a_walk_steps_down_a_three_block_ledge_but_stops_at_a_deep_one_in_
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert abs(w.player.y - 70.0) < 0.01 and w.player.z < 4.3, (w.player.y, w.player.z)
     assert "DROP AHEAD" in (out.detail or ""), out.detail
+
+
+async def test_tunnel_from_a_bridge_edge_does_not_walk_into_the_void_in_the_sim():
+    """Live 2026-10-16 Fable run 7c: at the end of a bridge (the player's centre over the void, held by the rim), tunnel
+    centred the player in its own floorless cell: a 45-block fall. Now it checks the floor under its own cell first,
+    starts from the cell behind, and stops at the slot (the sim's sneaked centring did not fall even before; this
+    pins the early check)."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=7)
+    fill(w, -4, 40, 3, 4, 69, 3, "minecraft:air")  # a 1-wide, 30-deep slot at z=3
+    fill(w, -4, 70, 4, 4, 73, 14, "minecraft:netherrack")  # a wall beyond it
+    give(w, ("minecraft:iron_pickaxe", 1))
+    place_player(w, 0.5, 70.0, 3.25, yaw=0.0, pitch=0.0)  # centre over the slot, held by the rim of z=2
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "tunnel", "n": 6}], "hazard_gate": False}, tick_budget=2400)
+    assert abs(w.player.y - 70.0) < 0.01, (w.player.y, w.player.z, out.detail)
+    assert out.status is OutcomeStatus.FAILED and out.reason == "motor.no_support", (out.reason, out.detail)

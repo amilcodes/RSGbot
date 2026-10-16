@@ -1612,6 +1612,14 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
     evidence: list = []
     done = 0
     try:
+        if await _solid(mc, here.offset(0, -1, 0)) is not CellState.SOLID:
+            # the feet cell has no floor: the player stands at an edge, held by its rim (live 2026-10-16 Fable run 7c:
+            # at the end of a bridge the first centring walked into the void cell, a 45-block fall). Start from the
+            # supported cell behind, or refuse.
+            back = h.opposite.step(here)
+            if await _solid(mc, back.offset(0, -1, 0)) is not CellState.SOLID:
+                raise fail("motor.no_support", f"no floor under your own cell {here} nor the one behind it {back}: you stand at an edge")
+            here = back
         for _ in range(n):
             mc.check_cancel()
             r = await center(mc, here)
