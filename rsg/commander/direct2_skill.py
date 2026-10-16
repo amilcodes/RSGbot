@@ -552,17 +552,38 @@ class DirectPieScan:
         slot0 = None
         y0 = p0 = None
 
-        async def chart(ticks: int = 2) -> Any:
+        last_read: list[str] = []
+
+        async def chart(ticks: int = 4) -> Any:
             await mc.wait(ticks)
             s = await mc.snap(ObsChannel.PIE_CHART)
+            try:
+                rd = s.reading(ObsChannel.PIE_CHART)
+                last_read[:] = [f"{rd.status.value}: {rd.detail or ''}"[:120]]
+            except Exception:  # noqa: BLE001
+                pass
             return s.value(ObsChannel.PIE_CHART)
+
+        def path_of(pie: Any) -> tuple[str, ...] | None:
+            return tuple(x.lower() for x in pie.path) if pie is not None else None
+
+        async def changed(before: tuple[str, ...] | None, reads: int = 6) -> Any:
+            """Read until the chart's page differs from ``before`` (a frame grab may be up to 200 ms old: reading once
+            right after a key saw the old page, so a correct step was undone or an opened chart closed again)."""
+            pie = None
+            for _ in range(reads):
+                pie = await chart()
+                if path_of(pie) != before:
+                    return pie
+            return pie
 
         async def to_root(pie: Any) -> Any:
             for _ in range(6):  # the chart reopens on the page it was left on
-                if pie is not None and tuple(pie.path) == ("root",):
+                if pie is not None and path_of(pie) == ("root",):
                     break
+                before = path_of(pie)
                 await body.press_chord(PIE_DIGITS[0])
-                pie = await chart()
+                pie = await changed(before)
             return pie
 
         async def descend(pie: Any, path: tuple[str, ...]) -> Any:
@@ -573,13 +594,16 @@ class DirectPieScan:
                     if idx is None or not 1 <= idx <= 9:
                         pie = await chart(6)  # just after a step the chart can hold one entry for a moment
                         continue
+                    before = path_of(pie)
                     await body.press_chord(PIE_DIGITS[idx])
-                    pie = await chart()
+                    pie = await changed(before)
                     if pie is not None and pie.path and pie.path[-1].lower() == name.lower():
                         ok = True
                         break
-                    await body.press_chord(PIE_DIGITS[0])  # the order changed under us: back out and retry
-                    pie = await chart()
+                    if path_of(pie) != before:  # stepped into the wrong entry (the order changed): back out
+                        wrong = path_of(pie)
+                        await body.press_chord(PIE_DIGITS[0])
+                        pie = await changed(wrong)
                 if not ok:
                     notes.append(f"could not step into '{name}'")
                     return None
@@ -594,12 +618,12 @@ class DirectPieScan:
             # Shift+F3 toggles the debug screen (on with the chart, or off): with F3 open the first press closes it, so
             # press again when no chart shows (live 2026-10-15: judging F3 from its OCR failed 2 of 5 scans)
             await body.press_chord(Chord.SHIFT_F3)
-            pie = await chart()
+            pie = await changed(None, reads=5)  # wait for a chart; None after ~1.5 s means the press closed F3
             if pie is None:
                 await body.press_chord(Chord.SHIFT_F3)
-                pie = await chart()
+                pie = await changed(None, reads=5)
             if pie is None:
-                notes.append("the profiler chart could not be read")
+                notes.append("the profiler chart could not be read" + (f" ({last_read[0]})" if last_read else ""))
             else:
                 pie = await descend(await to_root(pie), PIE_TICK_PATH)
                 if pie is not None:
