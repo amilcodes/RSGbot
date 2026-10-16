@@ -556,9 +556,23 @@ class DirectPieScan:
 
         last_read: list[str] = []
 
+        frozen_ok = {"v": hasattr(mc, "frozen_reads")}
+
         async def chart(ticks: int = 4) -> Any:
             await mc.wait(ticks)
-            s = await mc.snap(ObsChannel.PIE_CHART)
+            s = None
+            if frozen_ok["v"]:
+                # the read itself with the world frozen (the keys and the waits before it run the game): a pie_scan was
+                # ~20 one-second reads with the world going, 26 s of game time each (live 2026-10-16: 14 % of all IGT)
+                async with mc.frozen_reads():
+                    s = await mc.snap(ObsChannel.PIE_CHART)
+                if s.value(ObsChannel.PIE_CHART) is None:
+                    s2 = await mc.snap(ObsChannel.PIE_CHART)  # no chart frozen: is there one with the world going?
+                    if s2.value(ObsChannel.PIE_CHART) is not None:
+                        frozen_ok["v"] = False  # the frozen frame hides the chart: read with the world going from here on
+                        s = s2
+            if s is None:
+                s = await mc.snap(ObsChannel.PIE_CHART)
             try:
                 rd = s.reading(ObsChannel.PIE_CHART)
                 last_read[:] = [f"{rd.status.value}: {rd.detail or ''}"[:120]]
