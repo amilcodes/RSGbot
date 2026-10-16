@@ -606,3 +606,19 @@ async def test_a_dig_stops_and_backs_out_on_lava_contact():
     out = await DirectPrims(None)._guarded(ctx, MC(), dig(), {"damage_stop": True}, "tunnel")
     assert out.reason == "direct.damaged" and "LAVA" in out.detail, out
     assert cancelled["v"] and ("keys", True, True) in calls and ("wait", LAVA_ESCAPE_TICKS) in calls
+
+
+async def test_a_walk_stops_at_a_cut_whose_far_wall_meets_the_look_ahead_in_the_sim():
+    """Live 2026-10-16 run 15: the 15-degree look hit the far wall of a 10-deep cut at a safe-looking height and the walk
+    fell in (20 -> 17), then died at the bottom."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=21)
+    fill(w, -6, 50, 3, 6, 69, 5, "minecraft:air")  # a 3-wide, 20-deep cut from z=3
+    fill(w, -6, 70, 6, 6, 74, 12, "minecraft:netherrack")  # its far side rises into a wall
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 40}], "hazard_gate": False}, tick_budget=900)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - 70.0) < 0.01 and w.player.z < 3.3, (w.player.y, w.player.z, out.detail)
