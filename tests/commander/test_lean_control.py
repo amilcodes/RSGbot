@@ -537,3 +537,15 @@ async def test_a_sprint_stops_before_fire_on_the_path_in_the_sim():
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert w.player.z < 5.7, (w.player.z, out.detail)
     assert "FIRE / LAVA AHEAD" in (out.detail or "") or "LAVA AHEAD" in (out.detail or ""), out.detail
+
+
+def test_cuts_dig_with_the_cheapest_pickaxe():
+    """The iron pickaxe is the kit's only tool for bastion gold blocks; run 9's tunnels wore it out."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import dig_pickaxe
+
+    row = lambda item: SimpleNamespace(stack=SimpleNamespace(item=item))  # noqa: E731
+    assert dig_pickaxe([row("minecraft:iron_pickaxe"), row("minecraft:stone_pickaxe"), row("minecraft:dirt")]) == "minecraft:stone_pickaxe"
+    assert dig_pickaxe([row("minecraft:golden_pickaxe"), row("minecraft:iron_pickaxe")]) == "minecraft:iron_pickaxe"
+    assert dig_pickaxe([row("minecraft:dirt")]) is None

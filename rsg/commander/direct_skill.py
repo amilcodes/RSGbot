@@ -208,6 +208,20 @@ def cardinal(yaw: float) -> float | None:
     return -90.0 if t == 270.0 else 180.0 if t in (-180.0, 180.0) else t
 
 
+DIG_PICK_ORDER = ("stone", "wooden", "iron", "diamond", "netherite", "golden")
+"""Pickaxes for netherrack cuts, cheapest first: every pickaxe breaks netherrack in a tick or two, and the iron one is the
+only kit tool that mines gold blocks (bastion gold for barters), so the cuts wear the stone one down first."""
+
+
+def dig_pickaxe(hotbar: Any) -> str | None:
+    have: dict[str, str] = {}
+    for r in hotbar or ():
+        item = str(getattr(getattr(r, "stack", None), "item", "") or "")
+        if item.endswith("_pickaxe"):
+            have[item.removeprefix("minecraft:").split("_")[0]] = item
+    return next((have[t] for t in DIG_PICK_ORDER if t in have), None)
+
+
 async def frozen_snap(mc: Any) -> Any:
     """A read with the world frozen under the TRAINING tick freeze, resumed again at once (live 2026-10-16 run 7: a
     100-tick sprint used 304 ticks of its budget, mostly standing still for the look-ahead reads). Only the read is
@@ -604,11 +618,9 @@ class DirectPrims:
             if left < 1:
                 out = None
                 break
-            from .direct2_skill import best_tool
-
-            # the best pickaxe, always (live 2026-10-16 run 8: after a hole fill selected dirt, the cut went on with dirt
-            # in hand: 120 s IGT for 3.8 blocks, and the model gave the action up)
-            tool = best_tool(getattr(s, "hotbar", None), "minecraft:netherrack")
+            # a pickaxe, always (live 2026-10-16 run 8: after a hole fill selected dirt, the cut went on with dirt in hand:
+            # 120 s IGT for 3.8 blocks, and the model gave the action up); the cheapest one (run 9 wore the iron one out)
+            tool = dig_pickaxe(getattr(s, "hotbar", None))
             out = await delegate(ctx, self.registry, "motor.tunnel", {"heading": heading, "n": left, **({"tool": tool} if tool else {})})
             s = await mc.snap_motor()
             if out.status is OutcomeStatus.SUCCEEDED or out.reason != "motor.no_support" or filled >= TUNNEL_FILLS or s.position is None:
@@ -636,8 +648,8 @@ class DirectPrims:
         if out.reason == "motor.no_support":
             why += " (a hole deeper than one block, or no block to fill it: look down at it)"
         elif out.reason == "motor.item_missing":
-            why += (" (the pickaxe broke: the cut breaks ~5 blocks per block walked, so an iron pickaxe lasts ~50 blocks of tunnel and "
-                    "a stone one ~25; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle)")
+            why += (" (the pickaxe broke: the cut breaks ~5 blocks per block walked, so a stone pickaxe lasts ~25 blocks of tunnel and an "
+                    "iron one ~50; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle)")
         return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks{fill_note}, now{where}: {why}")
 
     async def _stairs(self, ctx: SkillContext, mc: Any, dy: int, hp: dict[str, Any]) -> Outcome | None:
@@ -656,11 +668,9 @@ class DirectPrims:
         if hp.get("sneak"):
             hp["sneak"] = False
             await hold_sneak(ctx, False)
-        from .direct2_skill import best_tool
-
         y0 = math.floor(s.position.y + 1e-6)
         t0 = ctx.clock.igt_ticks()
-        tool = best_tool(getattr(s, "hotbar", None), "minecraft:netherrack")
+        tool = dig_pickaxe(getattr(s, "hotbar", None))
         skill = "motor.staircase_up" if dy > 0 else "motor.staircase_down"
         out = await delegate(ctx, self.registry, skill, {"target_y": max(1, min(255, y0 + dy)), "heading": heading, **({"tool": tool} if tool else {})})
         s = await mc.snap_motor()
