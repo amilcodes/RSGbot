@@ -214,6 +214,8 @@ Gold and pearls (bastion):
 - Wear one gold armour piece (gold boots = 4 gold ingots) or adult piglins attack you. Opening a chest, or mining gold
   blocks or nether gold ore within 16 blocks of piglins that see it, angers them for about 30 s. Hitting a piglin makes it
   hostile and it never barters again. Hoglins (40 HP, hit hard and fling you) avoid warped fungus and portals.
+  Piglin brutes (golden axe, darker clothes; in housing and treasure units) attack on sight even with gold on: keep
+  away, or wall them off. Bastion walls are solid blackstone 3+ blocks thick: tunnel through, or find a gap or bridge.
 - Gold: bastion gold blocks (9 ingots each; a bridge bastion has ~16 blocks, housing 9-12, treasure ~12), chests,
   nether gold ore (nuggets). Barter: throw a gold ingot to a calm adult piglin; it gives one random item. In 1.16.1 about
   1 trade in 21 gives 4-8 pearls: expect roughly 1 pearl per 3-4 ingots, so ~40-50 ingots for 12+ pearls. Barters also
