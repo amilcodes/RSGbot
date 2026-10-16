@@ -368,38 +368,55 @@ class DirectPrims:
         if fl is not None and "lava" in str(fl[1]):
             return f"LAVA AHEAD at {fl[0].x},{fl[0].y},{fl[0].z}", pitch0, None
         tb = s.targeted_block
-        if tb is None:
-            edge = await self._edge(ctx, mc, yaw, feet)
-            return (f"DROP AHEAD: {edge}; beyond, looking {PROBE_PITCH:.0f} degrees down along the path meets no ground within 20 blocks, "
-                    "so the ground falls 4 or more blocks there. Bridge across (bridge n=8-16), go down by digging a staircase, or turn"), pitch0, None
-        if feet is not None and tb.y < feet - 1 - PROBE_DROP:
-            edge = await self._edge(ctx, mc, yaw, feet)
-            return f"DROP AHEAD: {edge}; beyond, the ground along the path is at Y {tb.y}, {feet - 1 - tb.y:.0f} blocks below your feet", pitch0, None
-        dist = None
-        if feet is not None and s.position is not None:
-            # level ground meets the ray ~6 blocks out; a hit much farther AND lower means the ray passed over a gap
+        level = 1.62 / math.tan(math.radians(PROBE_PITCH))
+        if feet is None or s.position is None:
+            return None, pitch0, None
+        if tb is not None and tb.y >= feet - 1 - PROBE_DROP:
             dist = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
-            level = 1.62 / math.tan(math.radians(PROBE_PITCH))
-            if dist > level + 2.5 and tb.y <= feet - 3:
-                return f"GAP AHEAD: no ground ~{level:.0f} blocks along the path (the ray met Y {tb.y} {dist:.0f} blocks away)", pitch0, None
-            dist = min(dist, level)
-        return None, pitch0, dist
+            # level ground meets the ray ~6 blocks out; a hit much farther AND lower means the ray passed over a gap
+            if not (dist > level + 2.5 and tb.y <= feet - 3):
+                return None, pitch0, min(dist, level)
+            far = f"looking {PROBE_PITCH:.0f} degrees down meets Y {tb.y} {dist:.0f} blocks away, so the ground drops somewhere between"
+        elif tb is None:
+            far = f"looking {PROBE_PITCH:.0f} degrees down along the path meets no ground within 20 blocks"
+        else:
+            far = f"the ground along the path is at Y {tb.y}, {feet - 1 - tb.y:.0f} blocks below your feet"
+        # the far look failed: check the next few blocks with steeper looks, so a safe step down (3 blocks or less) is
+        # walked and only a real drop stops the move (live 2026-10-16 run 7b: a 3-block step stopped every move)
+        near, lava = await self._near_ground(ctx, mc, yaw, feet)
+        if lava is not None:
+            return f"LAVA AHEAD at {lava}", pitch0, None
+        if near is not None and near >= PROBE_MARGIN + 0.6:
+            return None, pitch0, near
+        edge = f"ground you can step onto runs about {near:.0f} block{'s' if round(near) != 1 else ''} ahead" if near else "the ground falls away right in front of you"
+        return (f"DROP AHEAD: {edge}, then falls more than {PROBE_DROP} blocks ({far}). Bridge across (bridge n=8-16), go down by "
+                "digging a staircase, or turn"), pitch0, None
 
-    async def _edge(self, ctx: SkillContext, mc: Any, yaw: float, feet: float | None) -> str:
-        """After a DROP stop: how far ground at the feet level runs along the path, from steeper looks (live 2026-10-16
-        run 7: told only "no ground within reach", Fable judged the ground flat from the frame and retried 4 times)."""
-        if feet is None:
-            return "the ground falls away ahead"
-        for pt in (30.0, 45.0, 65.0):  # level ground meets these rays ~2.8, ~1.6 and ~0.75 blocks out
+    async def _near_ground(self, ctx: SkillContext, mc: Any, yaw: float, feet: float) -> tuple[float | None, str | None]:
+        """How far along the path the ground is safe to walk onto (no more than PROBE_DROP below the feet), from looks at
+        70, 50, 35 and 25 degrees down (level ground meets them ~0.6, 1.4, 2.3 and 3.5 blocks out), nearest first;
+        (distance or None, lava position or None)."""
+        near = None
+        prev: tuple[float, int] | None = None
+        for pt in (70.0, 50.0, 35.0, 25.0):
             out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": yaw, "pitch": pt, "tol_deg": 1.5})
             if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
                 break
             s = await frozen_snap(mc)
+            fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
+            if fl is not None and "lava" in str(fl[1]):
+                return near, f"{fl[0].x},{fl[0].y},{fl[0].z}"
             tb = s.targeted_block
-            if tb is not None and s.position is not None and tb.y >= feet - 2:
-                d = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
-                return f"ground at your level runs about {d:.0f} block{'s' if round(d) != 1 else ''} ahead, then falls away"
-        return "the ground falls away right in front of you"
+            if tb is None or s.position is None or tb.y < feet - 1 - PROBE_DROP:
+                break
+            d = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
+            if prev is not None and tb.y < prev[1] - 1:
+                # a step down between two looks: walk just past its edge (what lies under the farther ray is unseen)
+                near = max(near or 0.0, min(d, prev[0] + 1.5))
+                break
+            near = max(near or 0.0, d)
+            prev = (d, tb.y)
+        return near, None
 
     async def _pillar(self, ctx: SkillContext, mc: Any, n: int) -> Outcome | None:
         """Pillar n blocks: look straight down, then per block press jump and use together for PILLAR_PRESS_TICKS and

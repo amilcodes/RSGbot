@@ -444,3 +444,27 @@ async def test_a_sprint_into_a_wall_stops_as_blocked_in_the_sim():
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert "BLOCKED" in (out.detail or ""), out.detail
     assert (out.ticks_used or 0) < 200, out.ticks_used
+
+
+async def test_a_walk_steps_down_a_three_block_ledge_but_stops_at_a_deep_one_in_the_sim():
+    """Live 2026-10-16 run 7b: a 3-block step down (no fall damage) stopped every standing move as a GAP."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=13)
+    fill(w, -6, 67, 4, 6, 69, 40, "minecraft:air")  # from z=4 on the ground is 3 blocks lower (top y=67)
+    fill(w, -6, 64, 4, 6, 66, 40, "minecraft:stone")  # (flat_world has an air layer at y 64-66 under its stone)
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 60}], "hazard_gate": False}, tick_budget=660)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - 67.0) < 0.01 and w.player.z > 6.0, (w.player.y, w.player.z, out.detail)
+
+    w = flat_world(seed=13)
+    fill(w, -6, 60, 4, 6, 69, 40, "minecraft:air")  # 10 blocks lower from z=4 on
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 60}], "hazard_gate": False}, tick_budget=660)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - 70.0) < 0.01 and w.player.z < 4.3, (w.player.y, w.player.z)
+    assert "DROP AHEAD" in (out.detail or ""), out.detail
