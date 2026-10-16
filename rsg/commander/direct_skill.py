@@ -586,6 +586,9 @@ class DirectPrims:
         why = out.detail or out.reason
         if out.reason == "motor.no_support":
             why += " (a hole deeper than one block, or no block to fill it: look down at it)"
+        elif out.reason == "motor.item_missing":
+            why += (" (the pickaxe broke: the cut breaks ~5 blocks per block walked, so an iron pickaxe lasts ~50 blocks of tunnel and "
+                    "a stone one ~25; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle)")
         return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks{fill_note}, now{where}: {why}")
 
     async def _stairs(self, ctx: SkillContext, mc: Any, dy: int, hp: dict[str, Any]) -> Outcome | None:
