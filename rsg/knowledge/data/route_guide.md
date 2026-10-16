@@ -183,7 +183,9 @@ Moving in the Nether (most Nether deaths are falls and lava, not mobs):
   it ends facing back, crouched, at the new edge. Bridge in long straight lines: a bridge over the lava sea
   (Y 31-32) from Y 35 or higher is flat and safe. Keep 16+ blocks; netherrack and basalt break in one pickaxe hit.
   If a STEP shows "crouch check: ... walking speed", stop moving and look before the next step.
-  To go down, dig a staircase; to go up, pillar n=3 (it climbs n blocks and checks).
+  To go down, dig a staircase (stairs dy=-8); to go up in the open, pillar n=3. Inside netherrack, climb with stairs dy=12:
+  never dig straight up (a lava pocket above pours down a 1x1 shaft onto you: live 2026-10-16 run 8 died so).
+  Through a hill, tunnel n=16.
 - Moves last exactly the ticks asked for (or until the ground check stops them). Walk the whole stretch in one move.
   Scan, pick a direction (open terrain, another biome, a structure) and commit to it for 30-60 blocks before
   re-planning; many one-block steps cost far more time than they save.
