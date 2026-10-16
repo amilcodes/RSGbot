@@ -193,6 +193,21 @@ def corridor_length(keys: tuple[str, ...], ticks: int) -> float:
     return speed * ticks / 20.0 + STOP_MARGIN_BLOCKS
 
 
+CARDINAL_MARGIN_DEG = 12.0  # a facing this close to a diagonal is ambiguous for the axis-bound actions
+
+
+def cardinal(yaw: float) -> float | None:
+    """The cardinal yaw (0, 90, 180 or -90) an axis-bound action (bridge, tunnel, stairs) runs along, or None when the
+    facing is within CARDINAL_MARGIN_DEG of a diagonal (live 2026-10-16 run 9: stairs from a yaw of -135, meant as
+    north-east, rounded to north and dug toward a lava lake)."""
+    y = wrap_degrees(yaw)
+    off = abs((y % 90.0) - 45.0)
+    if off < CARDINAL_MARGIN_DEG:
+        return None
+    t = math.floor(y / 90.0 + 0.5) * 90.0
+    return -90.0 if t == 270.0 else 180.0 if t in (-180.0, 180.0) else t
+
+
 async def frozen_snap(mc: Any) -> Any:
     """A read with the world frozen under the TRAINING tick freeze, resumed again at once (live 2026-10-16 run 7: a
     100-tick sprint used 304 ticks of its budget, mostly standing still for the look-ahead reads). Only the read is
@@ -462,7 +477,9 @@ class DirectPrims:
         s = await mc.snap_motor()
         if s.position is None or s.facing is None:
             return Outcome.failed(ctx.call, "motor.f3_unreadable", "bridge: position or facing unknown")
-        travel = round(wrap_degrees(s.facing.yaw) / 90.0) * 90.0  # bridges run along an axis
+        travel = cardinal(s.facing.yaw)  # bridges run along an axis
+        if travel is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"bridge: your yaw {s.facing.yaw:.0f} is between two of N/E/S/W; look_at bearing 0, 90, 180 or -90 first")
         r = math.radians(travel)
         ux, uz = round(-math.sin(r)), round(math.cos(r))  # unit step of the bridge (F3 yaw 0 = +Z, 90 = -X)
         face = wrap_degrees(travel + 180.0)
@@ -538,8 +555,10 @@ class DirectPrims:
         s = await mc.snap_motor()
         if s.position is None or s.facing is None:
             return Outcome.failed(ctx.call, "motor.f3_unreadable", "tunnel: position or facing unknown")
-        travel = round(wrap_degrees(s.facing.yaw) / 90.0) * 90.0
-        heading = {0.0: "south", 90.0: "west", 180.0: "north", -180.0: "north", -90.0: "east"}[travel]
+        travel = cardinal(s.facing.yaw)
+        if travel is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"tunnel: your yaw {s.facing.yaw:.0f} is between two of N/E/S/W; look_at bearing 0, 90, 180 or -90 first")
+        heading = {0.0: "south", 90.0: "west", 180.0: "north", -90.0: "east"}[travel]
         if hp.get("sneak"):
             hp["sneak"] = False
             await hold_sneak(ctx, False)  # the cut is walked standing
@@ -600,8 +619,10 @@ class DirectPrims:
         s = await mc.snap_motor()
         if s.position is None or s.facing is None:
             return Outcome.failed(ctx.call, "motor.f3_unreadable", "stairs: position or facing unknown")
-        travel = round(wrap_degrees(s.facing.yaw) / 90.0) * 90.0
-        heading = {0.0: "south", 90.0: "west", 180.0: "north", -180.0: "north", -90.0: "east"}[travel]
+        travel = cardinal(s.facing.yaw)
+        if travel is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"stairs: your yaw {s.facing.yaw:.0f} is between two of N/E/S/W; look_at bearing 0, 90, 180 or -90 first")
+        heading = {0.0: "south", 90.0: "west", 180.0: "north", -90.0: "east"}[travel]
         if hp.get("sneak"):
             hp["sneak"] = False
             await hold_sneak(ctx, False)

@@ -513,3 +513,11 @@ async def test_stairs_digs_up_out_of_a_mass_and_down_into_ground_in_the_sim(dy):
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert abs(w.player.y - (70.0 + dy)) < 0.01, (w.player.y, out.detail)
     assert "stairs:" in (out.detail or ""), out.detail
+
+
+def test_axis_actions_refuse_a_facing_near_a_diagonal():
+    """Live 2026-10-16 run 9: stairs from yaw -135 (meant as north-east) rounded to north, toward a lava lake."""
+    from rsg.commander.direct_skill import cardinal
+
+    assert cardinal(-135.0) is None and cardinal(44.0) is None and cardinal(130.0) is None
+    assert cardinal(-100.0) == -90.0 and cardinal(179.0) == 180.0 and cardinal(-179.0) == 180.0 and cardinal(3.0) == 0.0 and cardinal(80.0) == 90.0
