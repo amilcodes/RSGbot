@@ -142,6 +142,7 @@ PROBE_SEG_SPRINT = 20  # ~5.6 blocks sprinting: inside the probe's reach
 PROBE_SEG_WALK = 26  # ~5.6 blocks walking
 PROBE_MIN_TICKS = 10
 PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
+PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 PILLAR_PRESS_TICKS = 7
 PILLAR_CYCLE_TICKS = 14
 """Pillar timing: jump + use down for ticks 0-6 (the held use fires at 0 and 4; at 4 the feet are ~1.17 up, clear of
@@ -318,38 +319,40 @@ class DirectPrims:
         return out.model_copy(update={"detail": extra[:400]}) if extra else out
 
     # -- one primitive (None: done; an Outcome: stop the call with it) ----------------------------------------------
-    async def _ground_ahead(self, ctx: SkillContext, mc: Any, pitch0: float | None) -> tuple[str | None, float | None]:
+    async def _ground_ahead(self, ctx: SkillContext, mc: Any, pitch0: float | None) -> tuple[str | None, float | None, float | None]:
         """Look along the walk at pitch PROBE_PITCH (the ray meets level ground ~6 blocks ahead) and read F3's targeted
         block and fluid: a reason to stop when the ground there is lava, more than PROBE_DROP blocks below the feet, or
-        missing. Returns (reason or None, the pitch to restore). Live 2026-10-16: Fable ran off the arrival ledge (28
+        missing. Returns (reason or None, the pitch to restore, the verified distance along the path or None). Live 2026-10-16: Fable ran off the arrival ledge (28
         blocks) and sprinted 60 ticks off a cliff (36 blocks) in its first two runs, both on ground judged from
         thumbnails."""
         s = await mc.snap_motor()
         if s.position is None or s.facing is None:
-            return None, pitch0
+            return None, pitch0, None
         if pitch0 is None:
             pitch0 = float(s.facing.pitch)
         if abs(s.facing.pitch - PROBE_PITCH) > 2.0:
             out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(s.facing.yaw), "pitch": PROBE_PITCH, "tol_deg": 1.5})
             if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
-                return None, pitch0
+                return None, pitch0, None
             s = await mc.snap_motor()
         feet = s.position.y if s.position is not None else None
         fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
         if fl is not None and "lava" in str(fl[1]):
-            return f"LAVA AHEAD at {fl[0].x},{fl[0].y},{fl[0].z}", pitch0
+            return f"LAVA AHEAD at {fl[0].x},{fl[0].y},{fl[0].z}", pitch0, None
         tb = s.targeted_block
         if tb is None:
-            return f"DROP AHEAD: no ground within reach along the path (looking {PROBE_PITCH:.0f} degrees down)", pitch0
+            return f"DROP AHEAD: no ground within reach along the path (looking {PROBE_PITCH:.0f} degrees down)", pitch0, None
         if feet is not None and tb.y < feet - 1 - PROBE_DROP:
-            return f"DROP AHEAD: the ground along the path is at Y {tb.y}, {feet - 1 - tb.y:.0f} blocks below your feet", pitch0
+            return f"DROP AHEAD: the ground along the path is at Y {tb.y}, {feet - 1 - tb.y:.0f} blocks below your feet", pitch0, None
+        dist = None
         if feet is not None and s.position is not None:
             # level ground meets the ray ~6 blocks out; a hit much farther AND lower means the ray passed over a gap
             dist = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
             level = 1.62 / math.tan(math.radians(PROBE_PITCH))
             if dist > level + 2.5 and tb.y <= feet - 3:
-                return f"GAP AHEAD: no ground ~{level:.0f} blocks along the path (the ray met Y {tb.y} {dist:.0f} blocks away)", pitch0
-        return None, pitch0
+                return f"GAP AHEAD: no ground ~{level:.0f} blocks along the path (the ray met Y {tb.y} {dist:.0f} blocks away)", pitch0, None
+            dist = min(dist, level)
+        return None, pitch0, dist
 
     async def _pillar(self, ctx: SkillContext, mc: Any, n: int) -> Outcome | None:
         """Pillar n blocks: look straight down, then per block press jump and use together for PILLAR_PRESS_TICKS and
@@ -521,13 +524,18 @@ class DirectPrims:
                 if probe:
                     seg_cap = min(seg_cap, PROBE_SEG_SPRINT if "sprint" in a.keys else PROBE_SEG_WALK)
                 pitch0 = None
+                speed = 0.36 if ("sprint" in a.keys and "jump" in a.keys) else 0.29 if "sprint" in a.keys else 0.23  # blocks / tick
                 while held < want:
                     seg = min(seg_cap, want - held)
                     if probe:
-                        stop_why, pitch0 = await self._ground_ahead(ctx, mc, pitch0)
+                        stop_why, pitch0, seen = await self._ground_ahead(ctx, mc, pitch0)
                         if stop_why is not None:
                             hp["notes"].append(f"{stop_why}: stopped after {held} of {want} ticks; look at it before moving on")
                             break
+                        # only as far as the ground the ray verified (a rise close ahead hides what lies behind it;
+                        # live 2026-10-16 run 4: a sprint-jump crossed a rise and the cliff behind it, 22 blocks)
+                        if seen is not None:
+                            seg = max(3, min(seg, int((seen - PROBE_MARGIN) / speed)))
                     await mc.set_keys(keys)
                     await mc.wait(seg)
                     await mc.set_keys(brake)
