@@ -730,6 +730,26 @@ register(
     )
 )
 
+register(
+    SegmentSpec(
+        id="NETHER_continue",
+        title="CONTINUE in the Nether: carry on where the last attempt stopped, for 13 ender pearls or 7 blaze rods",
+        setup=ScenarioSetup(scenario="continue", settle_s=3.0, stop_scenario_after=False),
+        start_phase=PhaseId.NETHER_SEARCH,
+        declared_kit=None,
+        goal=SegmentGoal(
+            objectives=_ms("nether.warped_forest_recorded", "pearls.pearls_12", "fortress.rods_7"),
+            rationale="Continue the run in the Nether where it stopped (read your inventory and position first). Get EITHER 13 ender pearls (endermen in a warped forest drop them; bartering gold with piglins at a bastion also works) OR 7 blaze rods (blazes at a nether fortress). Craft a stone sword if you have none. pie_scan shows whether a fortress spawner or bastion chests are loaded nearby and which way the mobs are." + _carry_note(),
+        ),
+        exit_gate=ExitGate(any_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=13),
+                                   GatePredicate(kind="inventory_min", items=("minecraft:blaze_rod",), count=7))),
+        igt_budget_s=2400.0,
+        wall_budget_s=4 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="The user 2026-10-13: when a run is stuck, fix generally and continue the same world on the new code. The goal of NETHER_to_pearls, in place.",
+    )
+)
+
 # Claude in command with tick-freeze think pauses: tour smokes ran at 8-12 wall seconds per IGT second (Opus
 # directive on every alarm / failed skill, ~15-25 s each), so the default 6x + 60 s wall budget would end
 # attempts long before their IGT budget. Tour segments get 12x + 120 s unless they set their own.
