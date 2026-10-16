@@ -173,8 +173,14 @@ def mark_point(frame: VisionFrame, x: float, y: float) -> VisionFrame:
     return VisionFrame(frame.frame_id, img, frame.masks, frame.facing, frame.fov_deg, frame.label, frame.meta)
 
 
+CONTAINER_SCREENS = frozenset({"inventory", "crafting_table", "furnace", "chest_small", "chest_large"})
+"""Screens the model works in by clicking slots: their frame is served while one is open (never a pause menu)."""
+
+
 class GameFrameKeeper:
-    """Perception-pump check that keeps the body's newest in-game frame (never a pause / GUI screen)."""
+    """Perception-pump check that keeps the body's newest in-game frame (never a pause menu), and while an inventory,
+    crafting, furnace or chest screen is open, that screen's newest frame (live 2026-10-16 barter practice: shown only
+    the last in-game frame, the lean model clicked ~100 inventory slots blind)."""
 
     def __init__(self, body: Any, *, clock: Callable[[], float] = time.monotonic) -> None:
         self.body = body
@@ -182,6 +188,8 @@ class GameFrameKeeper:
         self.frame: Any = None
         self.frame_id: int | None = None
         self.view_at: float | None = None
+        self.gui_frame: Any = None
+        self.gui_at: float | None = None
         self.kept = 0
 
     def __call__(self, obs: Any) -> None:
@@ -197,12 +205,18 @@ class GameFrameKeeper:
                 screen = None
             if screen == "in_game" or (screen is None and self.frame is None):
                 self.frame, self.frame_id, self.view_at = frame, frame.frame_id, self._clock()
+                self.gui_frame = self.gui_at = None
                 self.kept += 1
+            elif screen in CONTAINER_SCREENS:
+                self.gui_frame, self.gui_at = frame, self._clock()
         except Exception:  # noqa: BLE001 - a pump check must never break a capture
             log.debug("frame keeper failed", exc_info=True)
 
     def latest(self) -> tuple[Any, float | None]:
-        """``(frame, age_s)``; ``(None, None)`` before the first in-game frame."""
+        """``(frame, age_s)``: an open container screen's frame when newer than the last in-game one, else the in-game
+        frame; ``(None, None)`` before the first."""
+        if self.gui_frame is not None and self.gui_at is not None and (self.view_at is None or self.gui_at >= self.view_at):
+            return self.gui_frame, max(0.0, self._clock() - self.gui_at)
         if self.frame is None or self.view_at is None:
             return None, None
         return self.frame, max(0.0, self._clock() - self.view_at)

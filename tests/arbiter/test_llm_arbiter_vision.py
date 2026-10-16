@@ -166,3 +166,29 @@ def test_the_frame_keeper_keeps_only_in_game_frames():
     f, age = keeper.latest()
     assert f.frame_id == 1 and age == 0.0
     keeper(SimpleNamespace())  # a malformed observation never raises
+
+
+def test_the_frame_keeper_serves_an_open_inventory_screen_until_the_game_view_returns():
+    """Live 2026-10-16 barter practice: shown only the last in-game frame, the lean model clicked inventory slots blind."""
+    t = {"now": 10.0}
+    body = SimpleNamespace(last_frame=None)
+    keeper = GameFrameKeeper(body, clock=lambda: t["now"])
+
+    def obs(fid: int, screen: str):
+        scr = SimpleNamespace(screen=SimpleNamespace(value=screen))
+        return SimpleNamespace(frame_id=fid, screen=SimpleNamespace(value_or_none=lambda: scr))
+
+    body.last_frame = frame(fid=1)
+    keeper(obs(1, "in_game"))
+    t["now"] = 11.0
+    body.last_frame = frame(fid=2)
+    keeper(obs(2, "crafting_table"))
+    f, age = keeper.latest()
+    assert f.frame_id == 2 and age == 0.0
+    t["now"] = 12.0
+    body.last_frame = frame(fid=3)
+    keeper(obs(3, "pause_f3esc"))  # a think pause keeps the screen's frame
+    assert keeper.latest()[0].frame_id == 2
+    body.last_frame = frame(fid=4)
+    keeper(obs(4, "in_game"))
+    assert keeper.latest()[0].frame_id == 4 and keeper.gui_frame is None

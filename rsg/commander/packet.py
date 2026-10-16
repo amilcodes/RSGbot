@@ -32,6 +32,8 @@ from rsg.llm.images import encode_image as encode_bgr  # the one frame encoder (
 from rsg.llm.images import prepare_frame
 
 from .compile import FrameGeometry, inv_count
+
+_CONTAINER_SCREENS = frozenset({"inventory", "crafting_table", "furnace", "chest_small", "chest_large"})  # as GameFrameKeeper's
 from .dsl import DEFAULT_MIN_CONFIDENCE, ITEM_GROUPS, unavailable_ops
 from .memory import CommanderMemory, Spot, quote
 
@@ -317,7 +319,15 @@ class PacketBuilder:
                     geom = FrameGeometry(w, h, fac.yaw if fac is not None else 0.0, fac.pitch if fac is not None else 0.0, hfov_from_vertical(self.ctx.vfov_deg, w, h), marks)
                     if fac is None:
                         geom = None  # no facing: marks / cells cannot be turned into bearings
-                    drawn = draw_marks(px, marks, grid=self.marks) if self.marks else px
+                    gui = False
+                    try:
+                        scr = view.screen.value_or_none() if view.screen.known else None
+                        gui = getattr(getattr(scr, "screen", None), "value", None) in _CONTAINER_SCREENS
+                    except Exception:  # noqa: BLE001
+                        gui = False
+                    if gui:
+                        geom = None  # an inventory / crafting / furnace / chest screen: no bearings, no grid over the slots
+                    drawn = draw_marks(px, marks, grid=self.marks) if self.marks and not gui else px
                     label = (
                         f"image 0: {w}x{h}, the current frame (age {0.0 if age is None else age:.0f}s), facing yaw "
                         + (f"{fac.yaw:.0f} pitch {fac.pitch:.0f}" if fac is not None else "unknown")
