@@ -228,7 +228,8 @@ async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: s
     ref = hp.get("ref")
     hp["ref"] = h
     if ref is not None and h < ref - 0.25:
-        hud = s.hud() if callable(getattr(s, "hud", None)) else None
+        hud = getattr(s, "hud", None)  # a property on the motor Snapshot (live 2026-10-16 run 9: called as a method, the
+        hud = hud() if callable(hud) else hud  # reflex never fired; the player walked on through fire, 20 -> 4)
         if hud is not None and (getattr(hud, "in_lava_overlay", None) or getattr(hud, "on_fire", None)) and not hp.get("lava_escaped"):
             # lava contact: back out the way you came at once, also in the pure arm (live 2026-10-16 run 5: a walk met
             # a spreading lavafall flow; the move went on and the player stood in lava until dead, 20 -> 0 in ~4 s,
@@ -246,6 +247,35 @@ async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: s
         await mc.release()
         return Outcome.failed(ctx.call, "direct.damaged", f"health {ref:g} -> {h:g} during {during}")
     return None
+
+
+def burning_ahead(snap: Any, mc: Any, heading: float, length: float) -> str | None:
+    """Fire or lava the frame shows in the walking corridor within ``length`` blocks at the feet level (one below to one
+    above), as "kind at x,y,z, d blocks"; None when nothing is seen there. The F3 look-ahead cannot see fire (a fire block
+    has no outline to target): live 2026-10-16 run 9 sprinted into a netherrack fire cluster, 20 -> 4, then died."""
+    pos = snap.position
+    if pos is None:
+        return None
+    pts: list[tuple[str, Any]] = []
+    try:
+        from rsg.motor.hazards import lava_evidence
+
+        pts += [("lava", q) for q in lava_evidence(mc, snap)[0]]
+    except Exception:  # noqa: BLE001 - no hazard channel: nothing seen
+        pass
+    with contextlib.suppress(Exception):
+        pts += [(str(o.kind), o.position) for o in (snap.hazards_of(HazardKind.FIRE, HazardKind.LAVA) or []) if o.position is not None]
+    best = None
+    for kind, q in pts:
+        if not (pos.y - 1.5 <= q.y <= pos.y + 1.0) or not corridor_hit(pos.x, pos.z, heading, length, q.x, q.z):
+            continue
+        d = math.hypot(q.x - pos.x, q.z - pos.z)
+        if best is None or d < best[0]:
+            best = (d, kind, q)
+    if best is None:
+        return None
+    d, kind, q = best
+    return f"{kind} at {q.x:.0f},{q.y:.0f},{q.z:.0f}, {d:.1f} blocks ahead"
 
 
 def hazard_block(snap: Any, mc: Any, keys: tuple[str, ...], ticks: int, drop_limit: int) -> tuple[str, str] | None:
@@ -719,6 +749,14 @@ class DirectPrims:
                         # live 2026-10-16 run 4: a sprint-jump crossed a rise and the cliff behind it, 22 blocks)
                         if seen is not None:
                             seg = max(3, min(seg, int((seen - PROBE_MARGIN) / speed)))
+                        with contextlib.suppress(Exception):
+                            sb = await mc.snap_motor()
+                            if sb.facing is not None:
+                                fire = burning_ahead(sb, mc, float(sb.facing.yaw), seg * speed + 1.5)
+                                if fire is not None:
+                                    hp["notes"].append(f"FIRE / LAVA AHEAD (seen in the frame): {fire}: stopped after {held} of {want} ticks; go around it "
+                                                       "(if it is not fire or lava, a move under 10 ticks is not checked)")
+                                    break
                     await mc.set_keys(keys)
                     await mc.wait(seg)
                     await mc.set_keys(brake)

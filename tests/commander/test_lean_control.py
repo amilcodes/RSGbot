@@ -385,14 +385,14 @@ def test_lava_contact_backs_out() -> None:
             calls.append(("wait", n))
 
     hud = SimpleNamespace(in_lava_overlay=True, on_fire=True)
-    snap = SimpleNamespace(health=14.0, hud=lambda: hud)
+    snap = SimpleNamespace(health=14.0, hud=hud)  # a property on the motor Snapshot, not a method
     ctx = SimpleNamespace(call=SimpleNamespace(skill="direct.move", call_id="t", params={}))
     hp = {"ref": 20.0}
     out = asyncio.run(hurt(ctx, MC(), snap, hp, "move"))
     assert out is not None and "LAVA" in (out.detail or "")
     assert ("keys", True, True) in calls and ("wait", LAVA_ESCAPE_TICKS) in calls
     calls.clear()
-    out2 = asyncio.run(hurt(ctx, MC(), SimpleNamespace(health=10.0, hud=lambda: hud), hp, "move"))
+    out2 = asyncio.run(hurt(ctx, MC(), SimpleNamespace(health=10.0, hud=hud), hp, "move"))
     assert out2 is not None and ("keys", True, True) not in calls  # once per call
 
 
@@ -521,3 +521,19 @@ def test_axis_actions_refuse_a_facing_near_a_diagonal():
 
     assert cardinal(-135.0) is None and cardinal(44.0) is None and cardinal(130.0) is None
     assert cardinal(-100.0) == -90.0 and cardinal(179.0) == 180.0 and cardinal(-179.0) == 180.0 and cardinal(3.0) == 0.0 and cardinal(80.0) == 90.0
+
+
+async def test_a_sprint_stops_before_fire_on_the_path_in_the_sim():
+    """Live 2026-10-16 run 9: a sprint went into a netherrack fire cluster (F3 cannot target fire), 20 -> 4, then died."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=17)
+    fill(w, -3, 69, 6, 3, 69, 9, "minecraft:netherrack")
+    fill(w, -3, 70, 6, 3, 70, 9, "minecraft:fire")  # a fire patch from z=6
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward", "sprint"], "ticks": 60}], "hazard_gate": False}, tick_budget=660)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert w.player.z < 5.7, (w.player.z, out.detail)
+    assert "FIRE / LAVA AHEAD" in (out.detail or "") or "LAVA AHEAD" in (out.detail or ""), out.detail
