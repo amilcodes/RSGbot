@@ -219,6 +219,15 @@ Gold and pearls (bastion):
   1 trade in 21 gives 4-8 pearls: expect roughly 1 pearl per 3-4 ingots, so ~40-50 ingots for 12+ pearls. Barters also
   give fire resistance potions (very useful), string, obsidian, gravel.
 - Build a small booth (blocks around you with a gap) so piglins can reach the thrown gold but not hit you.
+- With your actions: gold blocks need the IRON pickaxe (a stone one breaks them and drops nothing): hotbar to it, then
+  mine_at. Nether gold ore drops 2-6 nuggets (any pickaxe): 9 nuggets = 1 ingot, so 40 ingots of ore is ~90 ore blocks;
+  go for gold blocks and chests instead. Gold block -> 9 ingots in the inventory's 2x2 grid (inventory action=open,
+  click_slot the blocks onto grid slot 1, then click_slot 0 shift=true for all of them). 9 nuggets -> 1 ingot needs a
+  crafting table: one nugget in each of its 9 grid slots (right clicks), then take slot 0.
+  To barter: hotbar to the ingots, look_at the piglin's body within 3 blocks and use ticks=1 (it takes one ingot; or drop
+  one at its feet). It looks at the gold ~6 s, then throws an item. Several piglins barter at once: hand one ingot to
+  each, wait_ticks 120, then walk over the drops (pearls stack to 16). Never hit a piglin; one that is angry (just saw
+  you mine gold or open a chest) stops bartering for ~30 s.
 - Alternative pearls: endermen in warped forests (40 HP, 50% drop chance each). Craft a stone sword (2 cobblestone +
   1 stick at the crafting table) first: about 8 hits per enderman, fewer with jump-hits (crits). Looking at one's upper
   body makes it come at you; fight with a 2-high roof over you (endermen are 3 tall and cannot reach in) and pick up
