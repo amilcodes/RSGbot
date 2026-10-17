@@ -237,22 +237,26 @@ Gold and pearls (bastion):
 - Pearls from endermen (warped forests: teal nylium and trees, many endermen, few other mobs). Endermen have 40 HP, hit
   for about 4.5 on Easy, and drop 0-1 pearl. They turn hostile when the crosshair is on their head or you hit them, then
   teleport toward you. The boat trap is the safe kill:
-  1. find one: endermen are common in warped forests, but walls hide them; get a long view, walk toward a tall dark
-     figure until it is 8-15 blocks away;
-  2. hold a boat and provoke it: crosshair on its head; it shrieks and comes at you (often teleporting close);
-  3. when it is 1-3 blocks away, look at the ground at its feet and use ticks=1: the boat appears under it and it is
-     caught (a mob touching a boat gets in); trapped, it can neither teleport nor walk;
+  1. find one: endermen are common in warped forests, but walls hide them; get a long view and scan slightly down
+     (pitch 10: a level view can catch the eyes of one 15-25 blocks away and anger it);
+  2. do NOT provoke it: a calm one wanders slowly and (in the Nether) teleports only when hurt. Hold a boat, keep the
+     crosshair low (on the ground, never its head) and walk up until F3 says the ground beside its feet is within 3
+     blocks (a boat places only within 5 of your eyes);
+  3. use ticks=1 on that ground (not on its legs: a use on the entity places nothing): the boat appears and it is
+     caught calm (a mob touching a boat gets in); trapped, it can neither teleport nor walk;
   4. hit it from 2-3 blocks away, out of its reach: hit n=4 gap=25 with a stone axe (9 damage), again until it dies;
   5. walk over the pearl; break the boat (hit it) to take it back.
-  If one reaches you outside the boat: back off with the shield up, or stand under a 2-high roof (they are 3 tall and
-  cannot follow) and hit their legs. Wait for endermen with wait_ticks (up to 1200) and scan between.
+  A provoked one teleports next to you and hits 4-6 a blow while each of your actions takes seconds (2026-10-17: every
+  death in runs 3-7 came from a provoked enderman). If one is angry anyway: boat on the ground beside its feet at once,
+  or back off with the shield up, or stand under a 2-high roof (they are 3 tall and cannot follow) and hit their legs.
 Blaze rods (fortress):
 - Blazes (20 HP, fly, shoot 3 fire charges a volley: about 5 damage each and fire) spawn within 4 blocks of a spawner while
   you are within 16 of it. 0-1 rod per kill; aim for 7 rods (14 powder).
-- Without fire resistance, fight from a cell: shelter (one action) right beside the spawner, window facing it; get there
-  by sprinting along the bridge from cover (shelter where you start, mine one wall block, go). Keep the shield raised toward the opening (use ticks=40
-  with the axe held: a shield stops fire charges from the front); when a blaze floats into reach, aim at it and
-  hit n=2 gap=25 (3 axe hits kill one). On fire: step back, wait it out, eat. Pick up rods between waves.
+- Without fire resistance, fight from a cell: shelter (one action: walls at feet and head height, a head-height window
+  facing the spawner, and a roof) as close beside the spawner as you can get. Keep the shield raised toward the window
+  (use ticks=40 with the axe held: a shield stops fire charges from the front, by horizontal bearing); when F3 names a
+  blaze as the targeted entity it is in reach: hit n=3 gap=25 at once (20 HP, 9 per axe hit). Burning on inside the cell
+  means a fire at your feet: look straight down and attack once. Pick up rods between waves.
 - Wither skeletons (fortress, 5 damage + wither) are tall: a 2-high cell or gap stops them.
 
 == 12. EYES AND THE STRONGHOLD ==
