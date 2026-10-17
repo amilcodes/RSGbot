@@ -142,6 +142,7 @@ SNEAK_BRAKE_TICKS = 3
 MOVE_SEGMENT_TICKS = 40
 PROBE_PITCH = 15.0
 PROBE_PITCHES = (69.7, 49.2, 35.2, 26.8, 21.6, 17.9, 15.4)  # level ground at ~0.6, 1.4, 2.3, 3.2, 4.1, 5.0, 5.9 blocks: < 1 apart
+PROBE_COARSE = (69.7, 35.2, 21.6, 15.4)  # level ground under all four: the path is verified without the rest
 """Uncrouched forward walks look along the path at this pitch before each stretch: from the 1.62 eye height the ray meets
 level ground ~6 blocks ahead, so a drop or lava closer than that shows in F3's targeted block / fluid."""
 PROBE_SEG_SPRINT = 20  # ~5.6 blocks sprinting: inside the probe's reach
@@ -515,9 +516,27 @@ class DirectPrims:
         ground only where the ray crosses that block's top: (eye height above the top) / tan(pitch) out. A hit elsewhere is
         a side face: the far wall of a gap or a drop (live 2026-10-16 run 15: such a hit read as safe ground, and the walk
         fell 10 blocks), or a wall or rise in front."""
+        # coarse first: four looks (~0.6, 2.3, 4.1, 5.9 blocks out) that all land on top faces at the same height verify
+        # the path; anything else (a side face, a step, lava, no target) runs the full profile. Live 2026-10-17 pearls run
+        # 5: each look is a turn and a read with round trips while the world runs (~19 ticks), and a 60-tick sprint used
+        # 700+ server ticks of look-ahead on flat forest floor
+        lvl = math.floor(feet + 1e-6) - 1  # the block the feet stand on
+        coarse_d: float | None = None
+        for pt in PROBE_COARSE:
+            s = await self._probe_look(ctx, mc, yaw, pt, s)
+            if s.facing is None or abs(s.facing.pitch - pt) > 4.0:
+                coarse_d = None
+                break
+            fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
+            tb = s.targeted_block
+            if (fl is not None and "lava" in str(fl[1])) or tb is None or s.position is None or tb.y != lvl or not top_face_hit(s, tb):
+                coarse_d = None
+                break
+            coarse_d = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
+        if coarse_d is not None:
+            return coarse_d, None, False
         near = None
         prev_drop: int | None = None
-        lvl = math.floor(feet + 1e-6) - 1  # the block the feet stand on
         for pt in PROBE_PITCHES:
             s = await self._probe_look(ctx, mc, yaw, pt, s)
             if s.facing is None or abs(s.facing.pitch - pt) > 4.0:
