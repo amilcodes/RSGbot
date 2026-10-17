@@ -786,3 +786,24 @@ async def test_use_with_an_axe_and_an_offhand_shield_is_a_plain_hold():
     hp = {"ref": 20.0, "notes": []}
     out = await DirectPrims(None)._one(ctx, MC(), a, PrimsParams(actions=[a], hazard_gate=False), hp)
     assert out is None and log == ["use", 40, "none"] and hp["notes"] == ["shield raised 40 ticks"]
+
+
+def test_frame_lava_on_ground_the_rays_verified_is_dropped_but_fire_and_lava_off_the_line_are_kept():
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import burning_ahead
+    from rsg.motor.hazards import HazardKind
+
+    pos = SimpleNamespace(x=0.5, y=64.0, z=0.5)
+
+    def snap(kind, x, z):
+        o = SimpleNamespace(kind=kind, position=SimpleNamespace(x=x, y=64.0, z=z))
+        return SimpleNamespace(position=pos, hazards_of=lambda *k: [o])
+
+    # facing south (+z): lava 3 blocks ahead on the line
+    assert burning_ahead(snap("lava", 0.5, 3.5), None, 0.0, 6.0) is not None
+    assert burning_ahead(snap("lava", 0.5, 3.5), None, 0.0, 6.0, verified=4.0) is None
+    assert burning_ahead(snap("lava", 0.5, 3.5), None, 0.0, 6.0, verified=2.0) is not None  # beyond what the rays saw
+    assert burning_ahead(snap("lava", 1.6, 3.5), None, 0.0, 6.0, verified=4.0) is not None  # off the line
+    assert burning_ahead(snap("fire", 0.5, 3.5), None, 0.0, 6.0, verified=4.0) is not None  # fire has no outline
+    assert HazardKind.FIRE is not None

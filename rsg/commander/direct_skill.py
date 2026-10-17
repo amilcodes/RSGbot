@@ -310,10 +310,13 @@ async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: s
     return None
 
 
-def burning_ahead(snap: Any, mc: Any, heading: float, length: float) -> str | None:
+def burning_ahead(snap: Any, mc: Any, heading: float, length: float, verified: float | None = None) -> str | None:
     """Fire or lava the frame shows in the walking corridor within ``length`` blocks at the feet level (one below to one
     above), as "kind at x,y,z, d blocks"; None when nothing is seen there. The F3 look-ahead cannot see fire (a fire block
-    has no outline to target): live 2026-10-16 run 9 sprinted into a netherrack fire cluster, 20 -> 4, then died."""
+    has no outline to target): live 2026-10-16 run 9 sprinted into a netherrack fire cluster, 20 -> 4, then died.
+    ``verified``: the distance the look-ahead's rays found solid top faces along the path; they sample it less than a
+    block apart and name lava as a fluid, so frame "lava" on the path line inside it is a false reading (live 2026-10-17
+    pearls run 4: orange-tipped warped-forest plants stopped sprint after sprint as lava)."""
     pos = snap.position
     if pos is None:
         return None
@@ -327,10 +330,16 @@ def burning_ahead(snap: Any, mc: Any, heading: float, length: float) -> str | No
     with contextlib.suppress(Exception):
         pts += [(str(o.kind), o.position) for o in (snap.hazards_of(HazardKind.FIRE, HazardKind.LAVA) or []) if o.position is not None]
     best = None
+    hr = math.radians(heading)
+    ux, uz = -math.sin(hr), math.cos(hr)
     for kind, q in pts:
         if not (pos.y - 1.5 <= q.y <= pos.y + 1.0) or not corridor_hit(pos.x, pos.z, heading, length, q.x, q.z):
             continue
         d = math.hypot(q.x - pos.x, q.z - pos.z)
+        if kind == "lava" and verified is not None:
+            along = (q.x - pos.x) * ux + (q.z - pos.z) * uz
+            if abs((q.x - pos.x) * uz - (q.z - pos.z) * ux) < 0.8 and along <= verified:
+                continue  # on the path line within the ground the rays verified: not lava
         if best is None or d < best[0]:
             best = (d, kind, q)
     if best is None:
@@ -1059,7 +1068,7 @@ class DirectPrims:
                         with contextlib.suppress(Exception):
                             sb = await mc.snap_motor()
                             if sb.facing is not None:
-                                fire = burning_ahead(sb, mc, float(sb.facing.yaw), seg * speed + 1.5)
+                                fire = burning_ahead(sb, mc, float(sb.facing.yaw), seg * speed + 1.5, seen)
                                 if fire is not None:
                                     hp["notes"].append(f"FIRE / LAVA AHEAD (seen in the frame): {fire}: stopped after {held} of {want} ticks; go around it "
                                                        "(if it is not fire or lava, a move under 10 ticks is not checked)")
