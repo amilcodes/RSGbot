@@ -15,7 +15,7 @@ the recorded attempt video (or of the periodic frame captures when no video was 
 | Nether arrival → bastion | **once**: Fable 5.1, 234 blocks of tunnels, stairs and a void bridge (~1 h wall), then died entering a hall of angry piglins | 10-16 ([4.7](#47-10-16-fable-51-nether-loop-the-bastion-then-legal-fresh-worlds)) |
 | Gold → pearls by bartering | practice set piece only: 10 pearls from ~38 ingots (Fable) | 10-16 |
 | Pie-ray (Shift+F3 profiler) | presence works live: chests listed 125-167 blocks out, a fortress spawner listed from the arrival | 10-15/16 |
-| Pearls from endermen (warped forest, natural mobs) | **first pearl** (Fable 5.1, the boat trap, 532 s IGT); the calm trap (no provoking) killed another, whose drop it never picked up | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
+| Pearls from endermen (warped forest, natural mobs) | **2 pearls in one run** (Fable 5.1, P14: two boat-trap kills, health 20 throughout); the first pearl came at 532 s IGT (P3) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
 | Blaze rods without fire resistance | none: 14 spawner runs, all dead within 90 s (fire, knockback, blazes over the open cell) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
 | 13 pearls or 7 blaze rods in one run | never | |
 | Learned motor controllers (VPT, STEVE-1, ROCKET-3) | offline only: STEVE-1 "chop a tree" aims at logs 3-4x faster than random turning but finds them no more often; ROCKET-3 reached 16/39 targets | 10-06 ([5.2](#52-learned-low-level-controllers-track-b-offline-only)) |
@@ -435,7 +435,7 @@ frozen; that has not been measured live yet.
 
 | Track | Runs | Best |
 |---|---|---|
-| Pearls | P1-P13 (Fable 5.1; Opus 5.5 on the second game from P9) | **first pearl from an enderman**: P3, 532 s IGT, the boat trap. Trap kills in P3, P4 (no drop) and P8 (a drop it never picked up) |
+| Pearls | P1-P14 (Fable 5.1; Opus 5.5 on the second game from P9) | **2 pearls in one run** (P14, Fable, health 20 throughout); first pearl P3 (532 s IGT). Trap kills in P3, P4, P8 and P14 (twice) |
 | Rods | R1-R14 (Opus 5.5, then Fable 5.1 from R9) | none: every run died within 90 s |
 
 **Pearls, run by run.**
@@ -464,6 +464,16 @@ frozen; that has not been measured live yet.
   walking stretch.
 - **P10-P11:** orange-tipped warped fungus read as lava 0.4 blocks away, and the move gate stopped every move at 0
   ticks; stopped.
+- **P12:** the boat landed 1.5+ blocks from an enderman on a ledge and never caught it; the look up at the ledge
+  angered it. Fix: the boat goes on the ground ONE block from its feet. A boat cannot overlap a mob, but it pulls in a
+  mob within ~0.2 blocks of its edge at once.
+- **P14 (Warped-12, Fable): 2 pearls, the night's best, health 20 throughout.**
+  - A calm enderman was boated and killed; Fable came back for its pearl later.
+  - An angry second one was trapped by the spare boat, placed one block from its feet, and killed; its pearl was
+    picked up and the boat recovered.
+  - Later boats would not place on narrow ledges (a boat needs ~1.4 blocks of clear floor).
+- **P13 (Opus, WarpedB-4):** ~25 min IGT without a kill. It saw few endermen, failed boat placements with the
+  crosshair on warped roots, and lost a boat in a 1-wide gap.
 
 **Rods, run by run.**
 - **R1-R4 (24, then 10 blocks from the spawner):** dead at 28, 57, 18 and 10 s.
