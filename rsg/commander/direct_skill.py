@@ -143,6 +143,7 @@ SNEAK_BRAKE_TICKS = 3
 MOVE_SEGMENT_TICKS = 40
 PROBE_PITCH = 15.0
 PROBE_PITCHES = (69.7, 49.2, 35.2, 26.8, 21.6, 17.9, 15.4)  # level ground at ~0.6, 1.4, 2.3, 3.2, 4.1, 5.0, 5.9 blocks: < 1 apart
+MOVE_REST_PITCH = 10.0  # the least downward pitch a probed move leaves the view at
 PROBE_COARSE = (69.7, 35.2, 21.6, 15.4)  # level ground under all four: the path is verified without the rest
 """Uncrouched forward walks look along the path at this pitch before each stretch: from the 1.62 eye height the ray meets
 level ground ~6 blocks ahead, so a drop or lava closer than that shows in F3's targeted block / fluid."""
@@ -1183,6 +1184,12 @@ class DirectPrims:
                         if stop_why is not None:
                             hp["notes"].append(f"{stop_why}: stopped after {held} of {want} ticks; look at it before moving on")
                             break
+                        # a hit during the look-ahead's turns ends the move before it walks on (live 2026-10-17 pearls run
+                        # 9: one 60-tick walk took 20 -> 3 from an enderman, its look-ahead turns running the world)
+                        with contextlib.suppress(Exception):
+                            out = await hurt(ctx, mc, await frozen_snap(mc), hp, a.do, stop=p.damage_stop)
+                            if out is not None:
+                                return out
                         # only as far as the ground the ray verified (a rise close ahead hides what lies behind it;
                         # live 2026-10-16 run 4: a sprint-jump crossed a rise and the cliff behind it, 22 blocks)
                         if seen is not None:
@@ -1232,7 +1239,9 @@ class DirectPrims:
                     with contextlib.suppress(Exception):
                         s = await frozen_snap(mc)
                         if s.facing is not None:
-                            await self._probe_look(ctx, mc, float(s.facing.yaw), float(pitch0), s)
+                            # at least slightly down: a level view rests on the eyes of an enderman 15-25 blocks off and
+                            # angers it (live 2026-10-17 pearls run 9)
+                            await self._probe_look(ctx, mc, float(s.facing.yaw), max(float(pitch0), MOVE_REST_PITCH), s)
                 return None
             async with mc.holding(keys):
                 t0 = ctx.clock.igt_ticks()
