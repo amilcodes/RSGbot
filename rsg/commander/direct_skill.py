@@ -271,6 +271,24 @@ def shelter_count(s: Any, item: str) -> int | None:
     return None
 
 
+BOAT_REACH = 5.0  # BoatItem.use rays 5 blocks from the eye; F3's targeted block reaches 20
+
+
+async def boat_out_of_reach(mc: Any) -> str | None:
+    """With a boat held, why a use would place nothing: the crosshair's block lies beyond the boat's 5-block ray (live
+    2026-10-17 pearls runs 3 and 5: boats aimed at ground 5-6 blocks off, read off F3, placed nothing)."""
+    with contextlib.suppress(Exception):
+        s = await frozen_snap(mc)
+        held = s.held_item()
+        tb, pos = s.targeted_block, s.position
+        if held and held.endswith("_boat") and tb is not None and pos is not None:
+            d = math.dist((tb.x + 0.5, tb.y + 1.0, tb.z + 0.5), (pos.x, pos.y + EYE, pos.z))
+            if d > BOAT_REACH + 0.5:
+                return (f"the crosshair's block {tb.x},{tb.y},{tb.z} is {d:.1f} blocks from your eyes; a boat places only within "
+                        f"{BOAT_REACH:g}: nothing used. Get closer (its feet within ~3 blocks)")
+    return None
+
+
 async def frozen_snap(mc: Any) -> Any:
     """A read with the world frozen under the TRAINING tick freeze, resumed again at once (live 2026-10-16 run 7: a
     100-tick sprint used 304 ticks of its budget, mostly standing still for the look-ahead reads). Only the read is
@@ -1185,6 +1203,9 @@ class DirectPrims:
         if a.do == "use":
             if int(a.ticks or 1) >= 5 and await self._shield_hold(ctx, mc, int(a.ticks or 1), hp):
                 return None
+            far = await boat_out_of_reach(mc)
+            if far is not None:
+                return Outcome.failed(ctx.call, "direct.primitive_error", far)
             out = await delegate(ctx, self.registry, "motor.use_item", {"hold_ticks": int(a.ticks or 1)})
             return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL, OutcomeStatus.UNVERIFIED) else out
         if a.do == "craft_item":

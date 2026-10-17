@@ -807,3 +807,24 @@ def test_frame_lava_on_ground_the_rays_verified_is_dropped_but_fire_and_lava_off
     assert burning_ahead(snap("lava", 1.6, 3.5), None, 0.0, 6.0, verified=4.0) is not None  # off the line
     assert burning_ahead(snap("fire", 0.5, 3.5), None, 0.0, 6.0, verified=4.0) is not None  # fire has no outline
     assert HazardKind.FIRE is not None
+
+
+async def test_a_boat_aimed_beyond_its_reach_is_not_used():
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import DirectPrims, PrimAction, PrimsParams
+
+    def snap(z):
+        return SimpleNamespace(health=20.0, hud=None, offhand=None, held_item=lambda: "minecraft:oak_boat", targeted_block_id="minecraft:warped_nylium",
+                               targeted_block=SimpleNamespace(x=0, y=63, z=z), position=SimpleNamespace(x=0.5, y=64.0, z=0.5))
+
+    class MC:
+        z = 7
+
+        async def snap_motor(self):
+            return snap(MC.z)
+
+    ctx = SimpleNamespace(call=SimpleNamespace(skill="direct.prims", call_id="t", params={}), body=None)
+    a = PrimAction(do="use", ticks=1)
+    out = await DirectPrims(None)._one(ctx, MC(), a, PrimsParams(actions=[a], hazard_gate=False), {"ref": 20.0, "notes": []})
+    assert out is not None and out.reason == "direct.primitive_error" and "7.2 blocks" in out.detail
