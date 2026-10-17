@@ -10,7 +10,7 @@ GPT-6-Astra (through Codex), Sonnet, and learned controllers (VPT, STEVE-1, ROCK
 - **Best so far:** wood → stone tools 3/3; a random spawn with the pre-portal kit lit its own Nether portal twice
   (once by hand with basic actions only). From a Nether start it survived up to 27 min and once reached a bastion
   234 blocks away (it died entering it); bartering works in practice (10 pearls). In fresh warped-forest worlds (10-17)
-  it got its first ender pearl from an enderman with the boat trap, and trapped and killed more without being hit. No
+  the boat trap got ender pearls from endermen: 2 in one run (Fable), alive at the time limit with no damage taken. No
   blaze rods (14 spawner runs, all dead within 90 s) or 13 pearls in one run yet.
 
 **Full system, as it runs today.** Thick arrows are the decision loop; dashed ones are side channels.

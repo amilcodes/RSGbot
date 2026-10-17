@@ -15,7 +15,7 @@ the recorded attempt video (or of the periodic frame captures when no video was 
 | Nether arrival → bastion | **once**: Fable 5.1, 234 blocks of tunnels, stairs and a void bridge (~1 h wall), then died entering a hall of angry piglins | 10-16 ([4.7](#47-10-16-fable-51-nether-loop-the-bastion-then-legal-fresh-worlds)) |
 | Gold → pearls by bartering | practice set piece only: 10 pearls from ~38 ingots (Fable) | 10-16 |
 | Pie-ray (Shift+F3 profiler) | presence works live: chests listed 125-167 blocks out, a fortress spawner listed from the arrival | 10-15/16 |
-| Pearls from endermen (warped forest, natural mobs) | **2 pearls in one run** (Fable 5.1, P14: two boat-trap kills, health 20 throughout); the first pearl came at 532 s IGT (P3) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
+| Pearls from endermen (warped forest, natural mobs) | **2 pearls in one run** (Fable 5.1, P14: two boat-trap kills, no damage taken, alive at the 1800 s budget); the first pearl came at 532 s IGT (P3) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
 | Blaze rods without fire resistance | none: 14 spawner runs, all dead within 90 s (fire, knockback, blazes over the open cell) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
 | 13 pearls or 7 blaze rods in one run | never | |
 | Learned motor controllers (VPT, STEVE-1, ROCKET-3) | offline only: STEVE-1 "chop a tree" aims at logs 3-4x faster than random turning but finds them no more often; ROCKET-3 reached 16/39 targets | 10-06 ([5.2](#52-learned-low-level-controllers-track-b-offline-only)) |
@@ -472,8 +472,9 @@ frozen; that has not been measured live yet.
   - An angry second one was trapped by the spare boat, placed one block from its feet, and killed; its pearl was
     picked up and the boat recovered.
   - Later boats would not place on narrow ledges (a boat needs ~1.4 blocks of clear floor).
-- **P13 (Opus, WarpedB-4):** ~25 min IGT without a kill. It saw few endermen, failed boat placements with the
-  crosshair on warped roots, and lost a boat in a 1-wide gap.
+  - Alive at the 1800 s IGT budget, without a point of damage taken.
+- **P13 (Opus, WarpedB-4):** 29 min IGT without a kill. It saw few endermen, failed boat placements with the
+  crosshair on warped roots, lost a boat in a 1-wide gap, and died near the end (1754 s).
 
 **Rods, run by run.**
 - **R1-R4 (24, then 10 blocks from the spawner):** dead at 28, 57, 18 and 10 s.
@@ -511,8 +512,10 @@ frozen; that has not been measured live yet.
 | waits | a new hit ends a wait as it ends a move | `d238565` |
 | launch | `gamelaunch --wait` read `world_loaded` at the wrong level and always waited 600 s; `next_run.sh` waits for the in-game screen | `2eb3459` |
 
-Timelapses (live/videos/overnight_2026-10-17): `pearls_run3_first_pearl.mp4` (the trap and the first pearl, 86 s) and
-`pearls_run8_calm_trap.mp4` (the calm trap and kill, 49 s).
+Timelapses (live/videos/overnight_2026-10-17; the `recordings` branch):
+- `pearls_run14_two_pearls.mp4`: the two traps and both pearls (92 s).
+- `pearls_run3_first_pearl.mp4`: the trap and the first pearl (86 s).
+- `pearls_run8_calm_trap.mp4`: the calm trap and kill (49 s).
 
 ## 5. Alternative models and learned controllers
 
