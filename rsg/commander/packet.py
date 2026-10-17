@@ -48,6 +48,10 @@ def _status(r: Any) -> str:
 # A 300-character cut kept only its opening sentence (live WASTES_gold 2026-10-17: the model never read
 # 'mine gold ore, craft ingots, defend' and went looking for a bastion).
 GOAL_CHARS = 6000
+# the attempt's plan is the operator's: the objective tree's route choice and the generic route guide give way to it
+# (live WASTES_gold 2026-10-17: TREE named 'barter gold at a bastion booth' and switched to the warped forest when
+# stuck; the plan says to mine nether gold ore and stay out of bastions)
+GOAL_FIRST = "\n(this attempt's plan: where TREE, NEXT, ADVISORIES or the route guide say otherwise, follow the plan)"
 
 
 @dataclass
@@ -357,7 +361,7 @@ class PacketBuilder:
             ContextBlock(name="INVENTORY", text=self._inventory_clean(view) if self.ctx.clean_inventory else self._inventory(view)),
             ContextBlock(name="SURROUNDINGS", text=self._surroundings(view, memory, geom)),
             # its own block: the plan does not change, so after a chapter's first turn it is not re-sent with the step lines
-            ContextBlock(name="GOAL", text=f"goal: {quote(memory.goal or 'beat the game (credits)', GOAL_CHARS)}"),
+            ContextBlock(name="GOAL", text=f"goal: {quote(memory.goal or 'beat the game (credits)', GOAL_CHARS)}" + (GOAL_FIRST if memory.goal else "")),
             ContextBlock(name="MEMORY", text=self._memory(view, memory)),
         ]
         if nt:

@@ -70,8 +70,11 @@ async def test_biome_start_locates_force_loads_picks_and_releases():
     out = await move_to_biome(C(), command, BiomeStart(load_s=0.0))
     assert out["spot"]["floor"][1] == 59
     assert out["spot"]["roofed"] is False  # no roof anywhere: the open floor is taken, not the start failed (Wastes-10)
-    assert any(c.startswith("/execute in minecraft:the_nether run tp @p") for c in cmds)
-    assert any("forceload add" in c for c in cmds) and "forceload remove" in cmds[-1]
+    assert any(c.startswith("/execute in minecraft:the_nether run tp @a") for c in cmds)
+    assert any("forceload add" in c for c in cmds) and any("forceload remove" in c for c in cmds)
+    # the search runs in spectator mode (the world runs meanwhile: WastesB-6 died to a ghast before its first decision)
+    assert cmds[0] == "/gamemode spectator @a" and cmds[-1] == "/gamemode survival @a"
+    assert cmds.index(next(c for c in cmds if "forceload remove" in c)) < cmds.index(next(c for c in cmds if " tp @a" in c))
     assert sum("run locatebiome" in c and "positioned ~" in c for c in cmds) == 4  # four more origins, one area (same point)
 
 
@@ -82,3 +85,38 @@ def test_a_ceiling_requirement_prefers_roofed_floor():
     spot = pick_spot(floor + roof, (0.5, 41.0, 0.5), cfg, ceiling=6)
     assert spot is not None and spot["floor"][0] >= 0  # x=-1 has only 10 of 25 cells roofed
     assert pick_spot(floor, (0.5, 41.0, 0.5), cfg, ceiling=6) is None
+
+
+async def test_a_roofed_floor_in_a_later_area_beats_an_open_one():
+    from rsg.live.open_floor import BiomeStart, move_to_biome
+
+    cmds: list[str] = []
+
+    async def command(line):
+        cmds.append(line)
+        if "positioned" in line and "locatebiome" in line and "positioned ~" not in line:
+            return {"feedback": ["The nearest minecraft:nether_wastes is at [0, ~, 0] (0 blocks away)"]}
+        if "positioned ~128 ~ ~0" in line:
+            return {"feedback": ["The nearest minecraft:nether_wastes is at [300, ~, 0] (200 blocks away)"]}
+        if "locatebiome" in line:
+            return {"feedback": ["The nearest minecraft:nether_wastes is at [0, ~, 0] (73 blocks away)"]}
+        return {"feedback": []}
+
+    class C:
+        async def state_blocks(self, **a):
+            if a.get("limit") == 1:
+                return {"matched": 5000, "blocks": [], "dimension": "minecraft:the_nether"}
+            x0 = a["min"][0]
+            if a["max"][1] - a["min"][1] == 2:
+                x, y, z = a["min"]
+                return {"blocks": [{"pos": [x, y, z], "id": "minecraft:netherrack"}], "dimension": "minecraft:the_nether"}
+            if a["min"][1] + 6 != 60:
+                return {"blocks": [], "dimension": "minecraft:the_nether"}
+            cx = 0 if x0 < 150 else 300
+            floor = [{"pos": [x, 59, z], "id": "minecraft:netherrack"} for x in range(cx - 32, cx + 33) for z in range(-32, 33)]
+            roof = [{"pos": [x, 64, z], "id": "minecraft:netherrack"} for x in range(cx - 32, cx + 33) for z in range(-32, 33)] if cx == 300 else []
+            return {"blocks": floor + roof, "dimension": "minecraft:the_nether"}
+
+    out = await move_to_biome(C(), command, BiomeStart(load_s=0.0))
+    assert out["spot"]["roofed"] is True and out["spot"]["floor"][0] > 150, out["spot"]
+    assert sum(" tp @a" in c for c in cmds) == 1

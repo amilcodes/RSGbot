@@ -93,6 +93,15 @@ POOL_LAVA_MARKERS = ("lava",)
 # an action's notes reach the model whole up to this many characters (live 2026-10-17: a 200 / 220 middle cut
 # turned "FIRE / LAVA AHEAD (seen in the frame): lava at x,y,z, 1.7 blocks ahead: stopped" into "FIRE / LAVA ... go around it")
 NOTE_CHARS = 600
+MOVE_BUDGET_PER_TICK = 6  # a probed move spends a median 3x (up to ~11x) its ticks on the look-ahead turns
+
+
+def _prim_budget(a: DirectAction) -> int:
+    """An action's tick budget: its maximum, and for a move enough for the look-ahead too (live 2026-10-17: 43 of 578
+    moves ended 'FAILED (core.timeout)' after walking fine, and the model then asked for shorter, costlier moves)."""
+    if a.do == "move":
+        return max(ALL_PRIMS[a.do].max_ticks, MOVE_BUDGET_PER_TICK * int(a.args.get("ticks") or 0))
+    return ALL_PRIMS[a.do].max_ticks
 
 RESUMING_OPS = {"build_portal": "build_portal again continues it (a frame already scaffolded or partly cast resumes where it stopped; budget_s up to 600)"}
 """Ops whose work survives a budget timeout: under advisory control the step yields (re-issue to resume) instead of failing."""
@@ -526,7 +535,7 @@ class DirectPlanner(CommanderPlanner):
         raise ValueError(f"unknown primitive {a.do}")
 
     def _prims_item(self, actions: list[DirectAction], dicts: list[dict[str, Any]], view: Any) -> Item:
-        ticks = min(2400, sum(ALL_PRIMS[a.do].max_ticks for a in actions) + 60)
+        ticks = min(2400, sum(_prim_budget(a) for a in actions) + 60)
         params = {"actions": dicts, "hazard_gate": self.dc.hazard_gate, "drop_limit": self.dc.drop_limit_blocks, "chunk_ticks": self.dc.chunk_ticks, "sneak_mode": self.sneak_mode}
         for a in actions:
             if a.do == "bridge":

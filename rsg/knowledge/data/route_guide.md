@@ -35,8 +35,8 @@ Optional extras that buy safety: a bed (night, spawn point, End damage), a shiel
 
 == 3. WOOD ==
 - Collect 5-7 logs from the nearest trees (1 log = 4 planks). Uses: crafting table (4 planks), sticks (2 planks -> 4
-  sticks), wooden pickaxe (3 planks + 2 sticks), later stone tools (sticks), boat (5 planks of one wood), bed (3 planks),
-  shield (6 planks), and spare fuel.
+  sticks), wooden pickaxe (3 planks + 2 sticks), later stone tools (sticks), boat (5 planks of one Overworld wood;
+  crimson and warped planks make no boat), bed (3 planks), shield (6 planks), and spare fuel.
 - Break the log at eye level and the ones you can reach; leave the top of tall trees. Pick dropped logs up before moving
   on. Pick the crafting table back up when you leave (it costs 4 planks every time otherwise).
 - Keep 4+ spare sticks and a few planks for the whole Overworld part of the run. A pickaxe that breaks underground with
@@ -211,8 +211,9 @@ Finding structures:
 - Bastions: big dark blackstone buildings; fortresses: dark red nether-brick bridges and towers (often running north-
   south or east-west). Get height or look along open areas; travel in straight lines, not circles.
 Gold and pearls (bastion):
-- Wear one gold armour piece (gold boots = 4 gold ingots) or adult piglins attack you. Opening a chest, or mining gold
-  blocks or nether gold ore within 16 blocks of piglins that see it, angers them for about 30 s. Hitting a piglin makes it
+- Wear one gold armour piece (gold boots = 4 gold ingots) or adult piglins attack you. Mining gold blocks, gilded
+  blackstone or nether gold ore angers every calm piglin within 16 blocks, even ones that cannot see you; opening a
+  chest or barrel angers those within 16 that see you. Either lasts about 30 s. Hitting a piglin makes it
   hostile and it never barters again. Hoglins (40 HP, hit hard and fling you) avoid warped fungus and portals.
   Piglin brutes (golden axe, darker clothes; in housing and treasure units) attack on sight even with gold on: keep
   away, or wall them off. Bastion walls are solid blackstone 3+ blocks thick with gilded blackstone (gold flecks) in

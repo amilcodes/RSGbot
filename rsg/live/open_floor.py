@@ -212,11 +212,28 @@ async def move_to_biome(client: Any, command: Any, cfg: BiomeStart) -> dict[str,
     """/locatebiome from the player and from points ``cfg.spread`` blocks out on each axis; for each area found, nearest
     first: force-load it, wait for generation, pick the most open floor 8+ from lava over the whole height (pick_spot),
     keep it only if /locatebiome from the floor finds the biome there and the body cells are air, teleport, release the
-    chunks. The scenario's spot is kept when no area qualifies."""
+    chunks. The scenario's spot is kept when no area qualifies.
+
+    The search runs in spectator mode (survival again at the end): it takes a minute or more with the world running, and
+    in survival the player stood in the Nether meanwhile (WastesB-6, 2026-10-17: killed by a ghast before the first
+    decision; Wastes-10: 20 -> 13). ``@a`` (one player) because ``@p`` skips spectators. A roofed floor in any area is
+    taken over an open one found earlier."""
     out: dict[str, Any] = {"biome": cfg.biome, "areas": []}
+    await _slow_command(command, "/gamemode spectator @a")
+    try:
+        await _search_biome(client, command, cfg, out)
+    finally:
+        await _slow_command(command, "/gamemode survival @a")
+    if cfg.mobs and out.get("spot") is not None:
+        with contextlib.suppress(Exception):
+            out["near_mobs"] = await _to_mobs(client, command, cfg)  # in survival: spectators do not make mobs spawn
+    return out
+
+
+async def _search_biome(client: Any, command: Any, cfg: BiomeStart, out: dict[str, Any]) -> dict[str, Any]:
     centres: list[tuple[int, int]] = []
     for dx, dz in ((0, 0), (cfg.spread, 0), (-cfg.spread, 0), (0, cfg.spread), (0, -cfg.spread)):
-        at = "at @p" if (dx, dz) == (0, 0) else f"at @p positioned ~{dx} ~ ~{dz}"
+        at = "at @a" if (dx, dz) == (0, 0) else f"at @a positioned ~{dx} ~ ~{dz}"
         loc = await _slow_command(command, f"/execute {at} run locatebiome {cfg.biome}")
         m = LOCATED.search(" ".join(str(x) for x in (loc.get("feedback") or [])))
         if (dx, dz) == (0, 0):
@@ -225,15 +242,22 @@ async def move_to_biome(client: Any, command: Any, cfg: BiomeStart) -> dict[str,
             c = (int(m.group(1)), int(m.group(2)))
             if all(math.hypot(c[0] - o[0], c[1] - o[1]) > 2 * cfg.radius for o in centres):
                 centres.append(c)
+    chosen = None
     for cx, cz in centres[: cfg.areas]:
         area = await _try_area(client, command, cfg, cx, cz)
         out["areas"].append(area)
-        if area.get("spot") is not None:
-            out["spot"], out["teleport"] = area["spot"], area.get("teleport")
-            if cfg.mobs:
-                with contextlib.suppress(Exception):
-                    out["near_mobs"] = await _to_mobs(client, command, cfg)
-            return out
+        spot = area.get("spot")
+        if spot is None:
+            continue
+        if cfg.ceiling is None or spot.get("roofed"):
+            chosen = spot
+            break
+        chosen = chosen or spot  # open floor: kept unless a later area has a roofed one
+    if chosen is not None:
+        x, y, z = chosen["floor"]
+        out["spot"] = chosen
+        out["teleport"] = await _slow_command(command, f"/execute in {cfg.dimension} run tp @a {x + 0.5} {y + 1} {z + 0.5}")
+        return out
     out["spot"] = None
     out["note"] = "no open floor found in the biome: the scenario's spot is kept"
     return out
@@ -292,9 +316,6 @@ async def _try_area(client: Any, command: Any, cfg: BiomeStart, cx: int, cz: int
             best = spot
             break
         out["spot"] = best
-        if best is not None:
-            x, y, z = best["floor"]
-            out["teleport"] = await _slow_command(command, f"/execute in {cfg.dimension} run tp @p {x + 0.5} {y + 1} {z + 0.5}")
         return out
     finally:
         await _slow_command(command, f"/execute in {cfg.dimension} run forceload remove {area}")
@@ -324,7 +345,7 @@ async def _to_mobs(client: Any, command: Any, cfg: BiomeStart) -> dict[str, Any]
         if (x, y, z) not in solid or (x, y + 1, z) in solid or (x, y + 2, z) in solid:
             continue
         out.update(group=size, spot=spot)
-        out["teleport"] = await _slow_command(command, f"/execute in {cfg.dimension} run tp @p {x + 0.5} {y + 1} {z + 0.5}")
+        out["teleport"] = await _slow_command(command, f"/execute in {cfg.dimension} run tp @a {x + 0.5} {y + 1} {z + 0.5}")
         return out
     out["note"] = "no group with open floor beside it"
     return out
