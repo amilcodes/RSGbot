@@ -668,19 +668,22 @@ async def test_hit_clicks_n_times_with_the_gap_between():
         ds.poll_aborts = orig
 
 
-@pytest.mark.parametrize("window", [True, False])
-async def test_shelter_walls_the_player_in_in_the_sim(window):
-    """Live 2026-10-17 rods runs 1-2: cover built one block per decision came too late under blaze fire."""
+@pytest.mark.parametrize("window,px,pz", [(True, 0.5, 0.5), (False, 0.5, 0.5), (True, 0.85, 0.2), (False, 0.12, 0.9)])
+async def test_shelter_walls_the_player_in_in_the_sim(window, px, pz):
+    """Live 2026-10-17 rods runs 1-2: cover built one block per decision came too late under blaze fire; run 3: built with
+    motor.place_block it took 227 ticks. Off the cell centre, the body would block the near side."""
     from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
     from rsg.core.outcome import OutcomeStatus
 
     w = flat_world(seed=9)
     fill(w, -6, 64, -6, 6, 66, 6, "minecraft:stone")
     give(w, ("minecraft:stone_axe", 1), ("minecraft:cobblestone", 32))
-    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)  # facing south (+Z)
+    place_player(w, px, 70.0, pz, yaw=0.0, pitch=0.0)  # facing south (+Z)
     h, reg = await _sim_direct(w)
+    t0 = w.tick
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "shelter", "window": window}], "hazard_gate": False}, tick_budget=1300)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert w.tick - t0 < 90, w.tick - t0
     b = lambda x, y, z: w.block_name(w.player.dim, x, y, z)  # noqa: E731
     for (x, z) in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         assert b(x, 70, z) != "minecraft:air", (x, z, out.detail)
@@ -688,3 +691,72 @@ async def test_shelter_walls_the_player_in_in_the_sim(window):
     for (x, z) in ((0, -1), (1, 0), (-1, 0)):
         assert b(x, 71, z) != "minecraft:air", (x, z, out.detail)
     assert abs(w.player.x - 0.5) < 0.4 and abs(w.player.z - 0.5) < 0.4 and abs(w.player.y - 70.0) < 0.01
+
+
+async def test_a_move_with_the_shield_up_keeps_it_up_through_the_reads():
+    """Live 2026-10-17 rods runs 2-3: a shield blocks only after 5 ticks held, and a move that let go of use before each
+    read never blocked a fire charge. The brake keeps use down; the move lets go of it at the end."""
+    from types import SimpleNamespace
+
+    import rsg.commander.direct_skill as ds
+    from rsg.commander.direct_skill import DirectPrims, PrimAction, PrimsParams
+
+    log: list = []
+
+    class MC:
+        no_safety = True
+
+        async def set_keys(self, k):
+            log.append(("keys", bool(k.forward), bool(k.use)))
+
+        async def wait(self, n):
+            log.append(("wait", n))
+
+        async def snap_motor(self):
+            return SimpleNamespace(health=20.0)
+
+    async def no_abort(_ctx):
+        return None
+
+    ctx = SimpleNamespace(clock=SimpleNamespace(igt_ticks=lambda: 0), body=None, call=SimpleNamespace(skill="direct.prims"), cancel_requested=lambda: False)
+    a = PrimAction(do="move", keys=("forward", "use"), ticks=8)
+    saved, ds.poll_aborts = ds.poll_aborts, no_abort
+    try:
+        await DirectPrims.__new__(DirectPrims)._one(ctx, MC(), a, PrimsParams(actions=[a], chunk_ticks=5), {"ref": 20.0})
+    finally:
+        ds.poll_aborts = saved
+    assert log == [("keys", True, True), ("wait", 8), ("keys", False, True), ("keys", False, False)]
+
+
+async def test_hit_raises_an_offhand_shield_between_clicks():
+    from types import SimpleNamespace
+
+    import rsg.commander.direct_skill as ds
+    from rsg.commander.direct_skill import DirectPrims, PrimAction, PrimsParams
+
+    log: list = []
+
+    class MC:
+        async def set_keys(self, k) -> None:
+            log.append(("attack" if k.attack else "use" if k.use else "none"))
+
+        async def wait(self, n: int) -> None:
+            log.append(n)
+
+        async def snap_motor(self):
+            return SimpleNamespace(health=20.0, hud=None, offhand=SimpleNamespace(stack=SimpleNamespace(item="minecraft:shield")))
+
+    async def no_abort(_ctx):
+        return None
+
+    ctx = SimpleNamespace(call=SimpleNamespace(skill="direct.prims", call_id="t", params={}), views=SimpleNamespace(latest=lambda: None), body=None, call_abort=None)
+    a = PrimAction(do="hit", n=2, gap=25)
+    hp = {"ref": 20.0, "notes": []}
+    saved, ds.poll_aborts = ds.poll_aborts, no_abort
+    try:
+        out = await DirectPrims(None)._one(ctx, MC(), a, PrimsParams(actions=[a], hazard_gate=False), hp)
+    finally:
+        ds.poll_aborts = saved
+    assert out is None
+    assert log == ["attack", 1, "none", "use", 22, "none", 2, "attack", 1, "none"]  # 25 ticks click to click
+    assert "shield up between them" in hp["notes"][-1]

@@ -150,6 +150,8 @@ PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
 EYE = 1.62  # standing eye height (the look-ahead runs on standing moves only)
+SHELTER_CENTRE_TOL = 0.15  # blocks off the cell centre before shelter steps back to it (the body is 0.6 wide)
+SHELTER_NO_CLICK = ("chest", "barrel", "furnace", "crafting", "door", "gate", "bed", "anchor", "lever", "button", "table", "anvil")
 SHELTER_BLOCKS = ("minecraft:cobblestone", "minecraft:netherrack", "minecraft:blackstone", "minecraft:basalt", "minecraft:stone", "minecraft:dirt")
 DIG_WATCH_S = 0.25  # how often a running tunnel / stairs checks the live view for hits and lava
 TUNNEL_FILLS = 4  # floor holes one tunnel call fills before it gives up
@@ -693,13 +695,17 @@ class DirectPrims:
     async def _shelter(self, ctx: SkillContext, mc: Any, window: bool, hp: dict[str, Any]) -> Outcome | None:
         """Wall the player into its own block: each side at feet and head height (the facing side's head cell left open with
         ``window``). No roof: from inside, the top face of a block above the eye cannot be seen to place on. Live 2026-10-17
-        rods runs 1-2: under blaze fire, cover built one block per decision came too late (dead at 28 and 57 s IGT)."""
-        s = await mc.snap_motor()
+        rods runs 1-2: under blaze fire, cover built one block per decision came too late (dead at 28 and 57 s IGT); run 3:
+        built with motor.place_block (two aims and several reads with the world going per block) it took 227 ticks and the
+        player was knocked off the platform before it closed. Now each block is one direct turn onto the support's top
+        face, a frozen check, one click and one frozen read (~6 ticks a block), after a crouched step to the cell centre
+        (a body over the cell line blocks that side)."""
+        s = await frozen_snap(mc)
         if s.position is None or s.facing is None:
             return Outcome.failed(ctx.call, "motor.f3_unreadable", "shelter: position or facing unknown")
-        item = next((str(getattr(getattr(r_, "stack", None), "item", "") or "") for r_ in (getattr(s, "hotbar", None) or ())
-                     if str(getattr(getattr(r_, "stack", None), "item", "") or "") in SHELTER_BLOCKS), None)
-        if item is None:
+        hb = list(getattr(s, "hotbar", None) or ())
+        idx = next((i for i, r_ in enumerate(hb) if str(getattr(getattr(r_, "stack", None), "item", "") or "") in SHELTER_BLOCKS), None)
+        if idx is None:
             return Outcome.failed(ctx.call, "direct.primitive_error", "shelter: no cobblestone, netherrack or other stone block in the hotbar")
         if hp.get("sneak"):
             hp["sneak"] = False
@@ -709,27 +715,65 @@ class DirectPrims:
         front = cardinal(s.facing.yaw)
         if front is None:
             front = math.floor(wrap_degrees(s.facing.yaw) / 90.0 + 0.5) * 90.0
+        await mc.ensure_running()
+        await ctx.body.select_slot(idx)
+        ox, oz = s.position.x - x - 0.5, s.position.z - z - 0.5
+        if max(abs(ox), abs(oz)) > SHELTER_CENTRE_TOL:
+            yr = math.radians(float(s.facing.yaw))
+            fwd = -ox * -math.sin(yr) + -oz * math.cos(yr)  # the offset back to the centre along facing and to the right
+            rgt = -ox * -math.cos(yr) + -oz * -math.sin(yr)
+            keys = {k: True for k, on in (("forward", fwd > 0.08), ("back", fwd < -0.08), ("right", rgt > 0.08), ("left", rgt < -0.08)) if on}
+            if keys:
+                await mc.set_keys(KeyState(sneak=True, **keys))
+                await mc.wait(max(2, min(10, round(max(abs(fwd), abs(rgt)) / 0.065))))
+                await mc.set_keys(KeyState(sneak=True))
+                await mc.wait(SNEAK_BRAKE_TICKS)
+                await mc.set_keys(KeyState())
+        await mc.wait(1)
         r = math.radians(front)
         fx, fz = round(-math.sin(r)), round(math.cos(r))
         sides = [(fx, fz), (-fx, -fz), (fz, -fx), (-fz, fx)]  # front, back, and the two flanks
         placed, solid, missed = 0, 0, []
 
-        async def put(bx: int, by: int, bz: int, face: str, cell: tuple[int, int, int]) -> None:
+        async def put(support: tuple[int, int, int], cell: tuple[int, int, int]) -> None:
             nonlocal placed, solid
-            out = await delegate(ctx, self.registry, "motor.place_block", {"x": bx, "y": by, "z": bz, "face": face, "item": item})
-            if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
-                placed += 1
-            elif out.reason == "motor.place_cell_occupied":
+            s = await frozen_snap(mc)
+            if s.position is None:
+                missed.append(f"{cell[0]},{cell[1]},{cell[2]} (no position)")
+                return
+            tx, ty, tz = support[0] + 0.5, support[1] + 1.0, support[2] + 0.5  # the support's top face, centre
+            dx, dy, dz = tx - s.position.x, ty - (s.position.y + EYE), tz - s.position.z
+            yaw = math.degrees(math.atan2(-dx, dz))
+            pitch = math.degrees(math.atan2(-dy, math.hypot(dx, dz)))
+            s = await self._probe_look(ctx, mc, yaw, pitch, s)
+            tb = s.targeted_block
+            at = None if tb is None else (tb.x, tb.y, tb.z)
+            if at == cell:
                 solid += 1
+                return
+            bid = str(getattr(s, "targeted_block_id", "") or "")
+            if at != support or not top_face_hit(s, tb) or any(w in bid for w in SHELTER_NO_CLICK):
+                missed.append(f"{cell[0]},{cell[1]},{cell[2]} (aimed at {bid or 'nothing'} {at})")
+                return
+            await mc.ensure_running()
+            await ctx.body.use(1)
+            await mc.wait(1)
+            s2 = await frozen_snap(mc)
+            tb2 = s2.targeted_block
+            if tb2 is not None and (tb2.x, tb2.y, tb2.z) == cell:
+                placed += 1
             else:
-                missed.append(f"{cell[0]},{cell[1]},{cell[2]} ({out.reason})")
+                missed.append(f"{cell[0]},{cell[1]},{cell[2]} (not placed: the body over the cell line, or no block)")
 
         for k, (dx, dz) in enumerate(sides):
             cx, cz = x + dx, z + dz
-            await put(cx, y - 1, cz, "up", (cx, y, cz))  # feet level, on the floor beside the player
+            await put((cx, y - 1, cz), (cx, y, cz))  # feet level, on the floor beside the player
             if k == 0 and window:
                 continue  # the window: the head cell on the facing side stays open
-            await put(cx, y, cz, "up", (cx, y + 1, cz))  # head level, on the block below it
+            await put((cx, y, cz), (cx, y + 1, cz))  # head level, on the block below it
+        s = await frozen_snap(mc)
+        if s.facing is not None:
+            await self._probe_look(ctx, mc, front, 0.0, s)  # face the window (or the front wall) at eye level
         note = f"shelter at {x},{y},{z}: {placed} blocks placed, {solid} already solid" + (f", window toward yaw {front:g}" if window else "")
         if missed:
             note += "; not placed: " + "; ".join(missed[:4])
@@ -740,6 +784,11 @@ class DirectPrims:
         """n separate attack clicks at the crosshair, ``gap`` ticks apart: in 1.16 a held attack button hits a mob once, and a
         hit before the weapon's cooldown does little damage. Stops (keys released) when the player is hurt, as a move does."""
         done = 0
+        guard = False
+        with contextlib.suppress(Exception):
+            s0 = await mc.snap_motor()
+            off = s0.offhand
+            guard = off is not None and off.stack is not None and off.stack.item == "minecraft:shield"
         for i in range(n):
             await mc.set_keys(KeyState(attack=True))
             await mc.wait(1)
@@ -753,8 +802,16 @@ class DirectPrims:
             if out is not None:
                 return Outcome.failed(ctx.call, out.reason, f"{out.detail} (after {done} of {n} hits)")
             if i < n - 1:
-                await mc.wait(max(1, gap - 1))
-        hp["notes"].append(f"hit: {done} clicks, {gap} ticks apart")
+                if guard and gap >= 10:
+                    # the shield up between clicks (blocks fire charges and melee from the front after 5 ticks); a
+                    # player using an item cannot attack, so it comes down 2 ticks before the next click
+                    await mc.set_keys(KeyState(use=True))
+                    await mc.wait(gap - 3)
+                    await mc.set_keys(KeyState())
+                    await mc.wait(2)
+                else:
+                    await mc.wait(max(1, gap - 1))
+        hp["notes"].append(f"hit: {done} clicks, {gap} ticks apart" + (", shield up between them" if guard and gap >= 10 and n > 1 else ""))
         return None
 
     async def _guarded(self, ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], what: str) -> Outcome:
@@ -892,7 +949,11 @@ class DirectPrims:
                 # perception read takes ~0.6 s, sometimes 2; held through the reads, "ticks=16" crouched ran ~50 ticks
                 # and a 12-tick walk covered 6.6 blocks, so the model stopped trusting moves and stepped 0.8 block
                 # at a time). Ungated, a move up to MOVE_SEGMENT_TICKS is one press; longer ones pause to read.
-                brake = KeyState(sneak=True) if crouched else KeyState()
+                # a raised shield stays up through the reads: it blocks only after 5 ticks held, and the probe pauses
+                # every few ticks (live 2026-10-17 rods runs 2-3: "walking with the shield up" let go of use at each
+                # read, the shield never blocked, and blazes took 20 -> 6)
+                shield = "use" in a.keys
+                brake = KeyState(sneak=True, use=shield) if crouched else KeyState(use=shield)
                 # forward+jump too: live 2026-10-16 run 3 jumped forward off a shelf edge (37 blocks)
                 probe = not crouched and "forward" in a.keys and not any(k in a.keys for k in ("back", "left", "right")) and want >= PROBE_MIN_TICKS
                 seg_cap = p.chunk_ticks if gated else MOVE_SEGMENT_TICKS
@@ -950,6 +1011,8 @@ class DirectPrims:
                         if blk is not None:
                             await mc.release()
                             return Outcome.failed(ctx.call, blk[0], blk[1] + f" ({held} of {want} ticks done)")
+                if shield:
+                    await mc.set_keys(KeyState(sneak=True) if crouched else KeyState())
                 if crouched:
                     await mc.wait(SNEAK_BRAKE_TICKS)  # forward is off and the crouch still on while the slide stops
                     if p0 is not None:
