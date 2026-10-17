@@ -153,6 +153,7 @@ PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
 EYE = 1.62  # standing eye height (the look-ahead runs on standing moves only)
 SHIELD_HANDS = ("*_axe", "*_sword", "*_pickaxe", "*_shovel", "*_hoe", "minecraft:stick")  # held, use falls to the offhand
+SNEAK_EYE = 1.27  # crouching eye height (1.16)
 SHELTER_USE_REPEAT = 4  # ticks between the game's repeats of a held use
 SHELTER_TURN_TICKS = 2  # ticks for a sweep turn to show before its click
 SHELTER_NUDGES = 6  # crouched 1-tick steps toward the cell centre at most
@@ -255,9 +256,9 @@ def top_face_hit(s: Any, tb: Any) -> bool:
     return tb.x - e <= px <= tb.x + 1 + e and tb.z - e <= pz <= tb.z + 1 + e
 
 
-def aim_top_face(pos: Any, support: tuple[int, int, int]) -> tuple[float, float]:
-    """Yaw and pitch from a standing eye at ``pos`` to the centre of the top face of block ``support``."""
-    dx, dy, dz = support[0] + 0.5 - pos.x, support[1] + 1.0 - (pos.y + EYE), support[2] + 0.5 - pos.z
+def aim_top_face(pos: Any, support: tuple[int, int, int], eye: float = EYE) -> tuple[float, float]:
+    """Yaw and pitch from an eye ``eye`` above the feet at ``pos`` to the centre of the top face of block ``support``."""
+    dx, dy, dz = support[0] + 0.5 - pos.x, support[1] + 1.0 - (pos.y + eye), support[2] + 0.5 - pos.z
     return math.degrees(math.atan2(-dx, dz)), math.degrees(math.atan2(-dy, math.hypot(dx, dz)))
 
 
@@ -862,14 +863,22 @@ class DirectPrims:
         # use held through the sweep: the game repeats a held use every 4 ticks, so each block is one turn and a 4-tick
         # wait (live 2026-10-17 rods run 8: a turn, a wait, a click and a wait per block, each a ~0.2 s round trip with
         # the world going, took ~31 ticks a block)
-        yaw, pitch = aim_top_face(s.position, plan[0][0])
+        # crouched: a crouching player's movement, knockback included, stops at a ledge (live 2026-10-17 rods run 12: a
+        # blaze shot during the build knocked the player 5 blocks down off the corridor)
+        facts = getattr(mc, "facts", None)
+        eye = SNEAK_EYE
+        with contextlib.suppress(Exception):
+            eye = float(facts.sneak_eye_height()) if facts is not None else SNEAK_EYE
+        await mc.set_keys(KeyState(sneak=True))
+        await mc.wait(1)  # the eye drops to the crouching height
+        yaw, pitch = aim_top_face(s.position, plan[0][0], eye)
         await ctx.body.look(float(wrap_degrees(yaw - cy)), float(pitch - cp), LookMode.REL)
         cy, cp = yaw, pitch
         await mc.wait(SHELTER_TURN_TICKS)
-        await mc.set_keys(KeyState(use=True))
+        await mc.set_keys(KeyState(use=True, sneak=True))
         await mc.wait(SHELTER_USE_REPEAT)
         for support, _cell in plan[1:]:
-            yaw, pitch = aim_top_face(s.position, support)
+            yaw, pitch = aim_top_face(s.position, support, eye)
             await ctx.body.look(float(wrap_degrees(yaw - cy)), float(pitch - cp), LookMode.REL)
             cy, cp = yaw, pitch
             await mc.wait(SHELTER_USE_REPEAT)
