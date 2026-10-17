@@ -23,6 +23,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from rsg.core.config import PROJECT_ROOT
 from rsg.core.knowledge import PhaseId
 
+from .open_floor import OpenFloor
+
 MOD_RESOURCES = PROJECT_ROOT / "mods" / "rsg-practice" / "src" / "main" / "resources" / "rsg_practice"
 
 ITEM_GROUPS: dict[str, tuple[str, ...]] = {
@@ -128,6 +130,8 @@ class ScenarioSetup(BaseModel):
     residue_radius: int = Field(10, ge=1, le=14)
     residue_dy: tuple[int, int] = (-3, 8)
     stop_scenario_after: bool = True  # scenario.stop when the attempt ends (keeps the mod's record clean)
+    # after the scenario's placement, teleport to the most open floor near it, away from lava (rsg.live.open_floor)
+    open_floor: OpenFloor | None = None
     # Spawn anchors (rsg.live.anchors, docs/ANCHORS.md): with a set named, ``variant`` is the anchor index in
     # that set; the scenario starts on the set's staging variant, then the arena teleports to the anchor and
     # restores its site from the golden snapshot (every attempt starts on the same untouched terrain).
@@ -764,13 +768,17 @@ register(
         # (Place.variantOrigin around the Nether home, spacing 400); endermen=0: no summoned endermen, only natural ones
         # (vanilla mob spawning; the user: "we shouldn't be simulating a false world").
         setup=ScenarioSetup(scenario="pearls.warped_enderman_cell", variant=0, kit="pearls_endermen", params={"endermen": 0, "prebuilt_cell": False},
-                            settle_s=8.0, post_commands=("/replaceitem entity @p hotbar.4 minecraft:oak_boat 1", "/replaceitem entity @p hotbar.5 minecraft:oak_boat 1")),
+                            settle_s=8.0, post_commands=("/replaceitem entity @p hotbar.4 minecraft:oak_boat 1", "/replaceitem entity @p hotbar.5 minecraft:oak_boat 1"),
+                            # Warped-1 (run 1): the mod's first standing spot was a pocket under a lavafall with 1-wide
+                            # corridors (boats would not fit, the one kill fell into lava): the most open nylium within 32
+                            # blocks, 10+ from lava, in the same generated world
+                            open_floor=OpenFloor()),
         start_phase=PhaseId.PEARLS,
         declared_kit="scenario",
         declared_extra={"hotbar.4": ("minecraft:oak_boat", 1), "hotbar.5": ("minecraft:oak_boat", 1)},
         goal=SegmentGoal(
             objectives=_ms("pearls.pearls_12"),
-            rationale="You stand in a warped forest in the Nether (teal ground and trees) with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone and netherrack, food, a shield in the offhand and two oak boats (hotbar 5 and 6). Get 12 ender pearls from endermen (each kill drops 0-1 pearl). Endermen are common here (often 10+ within 100 blocks) but walls and caves hide them: go where you can see far (open nylium floor, a ledge), scan, and walk toward any tall dark figure until it is 8-15 blocks away. Then the boat trap: hold a boat (hotbar 5), provoke the enderman by putting the crosshair on its head (a warning about looking at endermen is only a warning: here you mean it); it shrieks and comes at you, often teleporting next to you. When it is 1-3 blocks away, look at the ground at its feet and use ticks=1: the boat appears under it and it is caught (a mob that touches a boat gets in); trapped, it can neither teleport nor walk. Then switch to the axe (hotbar 1) and hit it (hit n=4 gap=25, again until it dies; 40 HP, 9 per axe hit), staying 2-3 blocks away where its arms do not reach. Walk over the pearl. Break the boat (hit it) to take it back. If it reaches you before the boat is down, back off with the shield up or step under a 2-high roof (they are 3 tall and cannot follow), and try the boat again. Never look at an enderman head while you are not ready. Piglins, hoglins and striders also live nearby: leave them alone. Do not stand still for long where nothing can be seen.",
+            rationale="You stand in a warped forest in the Nether (teal ground and trees) with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone and netherrack, food, a shield in the offhand and two oak boats (hotbar 5 and 6). Get 12 ender pearls from endermen (each kill drops 0-1 pearl). Endermen are common here (often 10+ within 100 blocks) but walls and caves hide them: go where you can see far (open nylium floor, a ledge), scan, and walk toward any tall dark figure until it is 8-15 blocks away. Then the boat trap: hold a boat (hotbar 5), provoke the enderman by putting the crosshair on its head (a warning about looking at endermen is only a warning: here you mean it); it shrieks and comes at you, often teleporting next to you. When it is 1-3 blocks away, look at the ground at its feet and use ticks=1: the boat appears under it and it is caught (a mob that touches a boat gets in); trapped, it can neither teleport nor walk. Then switch to the axe (hotbar 1) and hit it (hit n=4 gap=25, again until it dies; 40 HP, 9 per axe hit), staying 2-3 blocks away where its arms do not reach. Fight with open floor or a wall behind it, never lava or a drop: your hits knock it back, and a pearl that falls into lava burns (run 1's only kill went into a lava lake). A boat needs open floor about 1.5 blocks wide: it will not place in a 1-wide corridor. Walk over the pearl. Break the boat (hit it) to take it back. If it reaches you before the boat is down, back off with the shield up or step under a 2-high roof (they are 3 tall and cannot follow), and try the boat again. Never look at an enderman head while you are not ready. Piglins, hoglins and striders also live nearby: leave them alone. Do not stand still for long where nothing can be seen.",
         ),
         exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
         igt_budget_s=1800.0,
@@ -786,15 +794,17 @@ register(
         title="Fortress start near a blaze spawner: 7 blaze rods, no fire resistance",
         # the user 2026-10-17 (overnight): prove 6-7 blaze rods safely; fortress.blaze_bunker stands the player on
         # fortress bricks ~24 blocks from a blaze spawner, facing it. Its kit's 14 pearls are cleared (not part of this test).
-        # approach_distance 10 (default 24): run 1 (Opus, Fort-1) walked 24 blocks of open bridge under a ghast and
-        # blazes and died at 28 s IGT
-        setup=ScenarioSetup(scenario="fortress.blaze_bunker", variant=0, kit="fortress", settle_s=8.0, params={"approach_distance": 10},
+        # approach_distance (default 24): run 1 (Opus, Fort-1, 24) walked 24 blocks of open bridge under a ghast and
+        # blazes and died at 28 s IGT, with the shield never raised (fixed adae6cc); runs 2-4 at 10 started in the
+        # spawner's line of fire (run 4: on fire at health 16 before its first decision, knocked 3 blocks off its
+        # shelter cell). 20: outside the spawner's 16-block activation range
+        setup=ScenarioSetup(scenario="fortress.blaze_bunker", variant=0, kit="fortress", settle_s=8.0, params={"approach_distance": 20},
                             post_commands=("/clear @p minecraft:ender_pearl",)),
         start_phase=PhaseId.FORTRESS,
         declared_kit="scenario",
         goal=SegmentGoal(
             objectives=_ms("fortress.rods_7"),
-            rationale="You stand on nether-brick in a fortress, facing a blaze spawner about 10 blocks ahead, with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone, food and a shield in the offhand. No fire resistance. Get 7 blaze rods (each blaze kill drops 0-1 rod). Blazes spawn within 4 blocks of the spawner while you are within 16 of it, hover and shoot 3 fire charges a volley (about 5 damage each, and fire) whenever they see you; they rarely come into melee reach unless you are next to the spawner. Plan: (1) your FIRST action, before any scan: look_at the spawner's bearing and shelter (one action, ~3 s: cobblestone on all four sides at feet and head height, the window on the side you face), then scan and heal inside (rods run 3 scanned and walked first in the open and died at 18 s); (2) when ready, mine one wall block of the shelter on the spawner side, sprint straight to the block right beside the spawner (fortress bridges run N/S or E/W: never walk diagonally), and shelter again there with the window facing the spawner; (3) fight through the window: blazes that spawn drift within reach; aim at one (look_at its body) and hit n=2 gap=25 (20 HP, 3 axe hits); hit raises the offhand shield between its clicks by itself; while waiting, face the window with use ticks=40 (axe held: use falls to the shield). Walking in the open, hold the shield: move keys=forward,use (it stays raised the whole move and blocks fire charges from in front after 5 ticks; you walk at 1/5 speed). Pick up rods after a wave (mine a wall block, step out, walk over them, shelter again). On fire: wait it out inside, eat to heal. Wither skeletons cannot reach into a 1x1 cell. Wait for spawns with wait_ticks (100-400).",
+            rationale="You stand on nether-brick in a fortress, facing a blaze spawner about 20 blocks ahead (blazes spawn from it only while you are within 16 blocks), with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone, food and a shield in the offhand. No fire resistance. Get 7 blaze rods (each blaze kill drops 0-1 rod). Blazes spawn within 4 blocks of the spawner while you are within 16 of it, hover and shoot 3 fire charges a volley (about 5 damage each, and fire) whenever they see you; they rarely come into melee reach unless you are next to the spawner. Plan: (1) if fire charges are already coming, shelter first (one action, ~3 s: cobblestone on all four sides at feet and head height, the window on the side you face); else scan once and plan the route along the bridges (runs 1-4 died within a minute in the open, two of them knocked off their cell or platform); (2) walk to the block right beside the spawner with the shield up the whole way (move keys=forward,use; fortress bridges run N/S or E/W: never walk diagonally; face the blazes so the shield is between you and them), and shelter there at once with the window facing the spawner; (3) fight through the window: blazes that spawn drift within reach; aim at one (look_at its body) and hit n=2 gap=25 (20 HP, 3 axe hits); hit raises the offhand shield between its clicks by itself; while waiting, face the window with use ticks=40 (axe held: use falls to the shield). Walking in the open, hold the shield: move keys=forward,use (it stays raised the whole move and blocks fire charges from in front after 5 ticks; you walk at 1/5 speed). Pick up rods after a wave (mine a wall block, step out, walk over them, shelter again). On fire: wait it out inside, eat to heal. Wither skeletons cannot reach into a 1x1 cell. Wait for spawns with wait_ticks (100-400).",
         ),
         exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:blaze_rod",), count=7),)),
         igt_budget_s=1200.0,

@@ -15,6 +15,7 @@ its readings or events can reach the agent's EventBus either.
 
 from __future__ import annotations
 
+import asyncio
 import math
 import time
 from dataclasses import dataclass, field
@@ -256,8 +257,19 @@ class PracticeArena:
         self.run_id = rec.get("run_id")
         residue = [await self.command(c) for c in residue_commands(setup, rec)]
         placed = await self._place_anchor(setup, anchor) if anchor is not None else None
+        moved = None
+        if setup.open_floor is not None:
+            from .open_floor import move_to_open_floor
+
+            await asyncio.sleep(3.0)  # the chunks around the placement load
+            try:
+                moved = await move_to_open_floor(self.client, self.command, setup.open_floor)
+            except Exception as exc:  # noqa: BLE001 - the scenario's own spot stands
+                moved = {"error": f"{type(exc).__name__}: {exc}"}
         post = [await self.command(c) for c in setup.post_commands]
         out: dict[str, Any] = {"pre_commands": pre, "record": rec, "post_commands": post}
+        if moved is not None:
+            out["open_floor"] = moved
         if setup.residue_anchor is not None:
             out["residue_commands"] = residue
         if placed is not None:
