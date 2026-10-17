@@ -183,6 +183,12 @@ class BiomeStart(BaseModel):
     spread: int = Field(128, ge=16, le=512)  # also locate from points this far out on each axis
     areas: int = Field(4, ge=1, le=5)  # located areas tried, in the order found
     required: bool = True  # no qualifying floor ends the attempt at setup instead of playing in another biome
+    # then, after mob_wait_s of natural spawning, stand on open floor beside the largest group of these (none of
+    # avoid within 16 blocks of it): WastesB-3 / Wastes-5 spent their first minutes on ledges and in fire craters
+    # without seeing a piglin
+    mobs: tuple[str, ...] = ()
+    avoid: tuple[str, ...] = ("minecraft:piglin_brute", "minecraft:hoglin")
+    mob_wait_s: float = Field(45.0, ge=0.0, le=180.0)
     min_lava: float = Field(8.0, ge=0.0)
     min_open: float = Field(0.6, ge=0.0, le=1.0)
     load_s: float = Field(6.0, ge=0.0, le=60.0)  # wall seconds before the first generation check
@@ -215,6 +221,9 @@ async def move_to_biome(client: Any, command: Any, cfg: BiomeStart) -> dict[str,
         out["areas"].append(area)
         if area.get("spot") is not None:
             out["spot"], out["teleport"] = area["spot"], area.get("teleport")
+            if cfg.mobs:
+                with contextlib.suppress(Exception):
+                    out["near_mobs"] = await _to_mobs(client, command, cfg)
             return out
     out["spot"] = None
     out["note"] = "no open floor found in the biome: the scenario's spot is kept"
@@ -273,6 +282,36 @@ async def _try_area(client: Any, command: Any, cfg: BiomeStart, cx: int, cz: int
         return out
     finally:
         await _slow_command(command, f"/execute in {cfg.dimension} run forceload remove {area}")
+
+
+async def _to_mobs(client: Any, command: Any, cfg: BiomeStart) -> dict[str, Any]:
+    """After cfg.mob_wait_s, stand on open floor within ~8 blocks of the largest group of cfg.mobs within 64 blocks
+    (a group with any cfg.avoid within 16 is skipped). Nothing happens when no group qualifies."""
+    await asyncio.sleep(cfg.mob_wait_s)
+    ents = await client.state_entities(radius=64.0, types=list(cfg.mobs) + list(cfg.avoid), include_items=False)
+    pts = [(str(e.get("type")), tuple(float(v) for v in e.get("pos") or ())) for e in ents]
+    mobs = [p for k, p in pts if k in cfg.mobs and len(p) == 3]
+    bad = [p for k, p in pts if k in cfg.avoid and len(p) == 3]
+    out: dict[str, Any] = {"mobs": len(mobs), "avoid": len(bad)}
+    groups = sorted(((sum(1 for q in mobs if math.dist(m, q) <= 8), m) for m in mobs
+                     if all(math.dist(m, b) > 16 for b in bad)), key=lambda g: -g[0])
+    for size, (mx, my, mz) in groups[:4]:
+        x0, y0, z0 = math.floor(mx), math.floor(my), math.floor(mz)
+        res = await client.state_blocks(min=[x0 - 12, y0 - 6, z0 - 12], max=[x0 + 12, y0 + 6, z0 + 12], limit=65536)
+        spot = pick_spot(res.get("blocks") or [], (mx, my, mz), OpenFloor(floors=cfg.floors, min_lava=cfg.min_lava, min_open=0.4, around=3),
+                         within=8.0, ytop=y0 + 6)
+        if spot is None:
+            continue
+        x, y, z = spot["floor"]
+        cells = await client.state_blocks(min=[x, y, z], max=[x, y + 2, z], limit=8)
+        solid = {tuple(int(v) for v in b["pos"]) for b in (cells.get("blocks") or []) if not _passable(str(b.get("id") or ""))}
+        if (x, y, z) not in solid or (x, y + 1, z) in solid or (x, y + 2, z) in solid:
+            continue
+        out.update(group=size, spot=spot)
+        out["teleport"] = await _slow_command(command, f"/execute in {cfg.dimension} run tp @p {x + 0.5} {y + 1} {z + 0.5}")
+        return out
+    out["note"] = "no group with open floor beside it"
+    return out
 
 
 async def _slow_command(command: Any, line: str) -> dict[str, Any]:

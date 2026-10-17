@@ -800,7 +800,7 @@ register(
         # nearest nether wastes (/locatebiome), in the same generated world. Natural piglins only.
         setup=ScenarioSetup(scenario="pearls.warped_enderman_cell", variant=0, kit="pearls_endermen", params={"endermen": 0, "prebuilt_cell": False},
                             settle_s=8.0, post_commands=("/replaceitem entity @p hotbar.4 minecraft:gold_ingot 64",),
-                            biome_start=BiomeStart()),
+                            biome_start=BiomeStart(mobs=("minecraft:piglin",))),
         start_phase=PhaseId.PEARLS,
         declared_kit="scenario",
         declared_extra={"hotbar.4": ("minecraft:gold_ingot", 64)},
