@@ -65,7 +65,7 @@ def dense_places(floors: Iterable[dict[str, Any]], n: int) -> list[tuple[int, in
     return out
 
 
-def pick_spot(blocks: Iterable[dict[str, Any]], player: tuple[float, float, float], cfg: OpenFloor, *, within: float | None = None, ytop: int | None = None) -> dict[str, Any] | None:
+def pick_spot(blocks: Iterable[dict[str, Any]], player: tuple[float, float, float], cfg: OpenFloor, *, within: float | None = None, ytop: int | None = None, ceiling: int | None = None) -> dict[str, Any] | None:
     """The best floor block from a state.blocks answer (non-air blocks only): a floor id with three passable cells
     above it, at least ``min_lava`` from lava, ranked by the share of the (2*around+1)^2 square around it that is
     walkable within one block of its height (standable, two passable cells above), then by distance from the player.
@@ -100,6 +100,12 @@ def pick_spot(blocks: Iterable[dict[str, Any]], player: tuple[float, float, floa
             continue
         if ytop is not None and y + 3 > ytop:
             continue  # the air over it lies above the box that was read: unknown
+        if ceiling is not None:
+            # a roof within `ceiling` blocks over most of the 5x5 around: too low for a ghast (4 blocks) to come in
+            roofed = sum(1 for dx in range(-2, 3) for dz in range(-2, 3)
+                         if any((x + dx, y + k, z + dz) in solid for k in range(3, ceiling + 1)))
+            if roofed < 15:
+                continue
         if lava and min(math.hypot(lx - x, lz - z) for (lx, ly, lz) in lava) < cfg.min_lava:
             continue
         walk = sum(1 for dx in range(-a, a + 1) for dz in range(-a, a + 1) if any(standable(x + dx, y + k, z + dz) for k in (-1, 0, 1)))
@@ -180,6 +186,9 @@ class BiomeStart(BaseModel):
     # column, not a floor (Wastes-1: its point was a cavern open from y 34 to 94)
     slabs: tuple[int, ...] = (36, 48, 60, 72, 84, 96, 108)
     biome_within: int = Field(8, ge=0, le=64)  # a candidate counts when /locatebiome from it finds the biome this close
+    # a roof this many blocks over the floor (over most of the 5x5 around), or None: G2 (WastesB-6, 2026-10-17) stood on
+    # open floor in a big cavern and a ghast killed it 10 s in, before its first decision
+    ceiling: int | None = Field(6, ge=3, le=12)
     spread: int = Field(128, ge=16, le=512)  # also locate from points this far out on each axis
     areas: int = Field(4, ge=1, le=5)  # located areas tried, in the order found
     required: bool = True  # no qualifying floor ends the attempt at setup instead of playing in another biome
@@ -254,7 +263,7 @@ async def _try_area(client: Any, command: Any, cfg: BiomeStart, cx: int, cz: int
             res = await client.state_blocks(min=[cx - r, y0 - 6, cz - r], max=[cx + r, y0 + 6, cz + r], limit=65536)
             near = await _in_dimension(client, res, cfg)
             spot = pick_spot(near, (cx + 0.5, float(y0), cz + 0.5), OpenFloor(floors=cfg.floors, min_lava=cfg.min_lava, min_open=cfg.min_open),
-                             within=max(4.0, r - cfg.min_lava), ytop=y0 + 6)
+                             within=max(4.0, r - cfg.min_lava), ytop=y0 + 6, ceiling=cfg.ceiling)
             if spot is not None:
                 candidates.append(spot)
         candidates.sort(key=lambda s: -s["open_share"])

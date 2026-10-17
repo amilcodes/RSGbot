@@ -67,8 +67,17 @@ async def test_biome_start_locates_force_loads_picks_and_releases():
             return {"blocks": [{"pos": [x, 59, z], "id": "minecraft:netherrack"} for x in range(68, 133) for z in range(-82, -17)],
                     "dimension": "minecraft:the_nether"}
 
-    out = await move_to_biome(C(), command, BiomeStart(load_s=0.0))
+    out = await move_to_biome(C(), command, BiomeStart(load_s=0.0, ceiling=None))
     assert out["spot"]["floor"][1] == 59
     assert any(c.startswith("/execute in minecraft:the_nether run tp @p") for c in cmds)
     assert any("forceload add" in c for c in cmds) and "forceload remove" in cmds[-1]
     assert sum("run locatebiome" in c and "positioned ~" in c for c in cmds) == 4  # four more origins, one area (same point)
+
+
+def test_a_ceiling_requirement_prefers_roofed_floor():
+    floor = [{"pos": [x, 40, z], "id": "minecraft:netherrack"} for x in range(-12, 13) for z in range(-12, 13)]
+    roof = [{"pos": [x, 45, z], "id": "minecraft:netherrack"} for x in range(0, 13) for z in range(-12, 13)]  # east half roofed
+    cfg = OpenFloor(floors=("minecraft:netherrack",), min_open=0.5)
+    spot = pick_spot(floor + roof, (0.5, 41.0, 0.5), cfg, ceiling=6)
+    assert spot is not None and spot["floor"][0] >= 0  # x=-1 has only 10 of 25 cells roofed
+    assert pick_spot(floor, (0.5, 41.0, 0.5), cfg, ceiling=6) is None
