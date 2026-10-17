@@ -152,6 +152,7 @@ PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
 EYE = 1.62  # standing eye height (the look-ahead runs on standing moves only)
 SHIELD_HANDS = ("*_axe", "*_sword", "*_pickaxe", "*_shovel", "*_hoe", "minecraft:stick")  # held, use falls to the offhand
+SHELTER_USE_REPEAT = 4  # ticks between the game's repeats of a held use
 SHELTER_TURN_TICKS = 2  # ticks for a sweep turn to show before its click
 SHELTER_NUDGES = 6  # crouched 1-tick steps toward the cell centre at most
 SHELTER_CENTRE_TOL = 0.15  # blocks off the cell centre before shelter steps back to it (the body is 0.6 wide)
@@ -821,13 +822,21 @@ class DirectPrims:
         cy, cp = float(s.facing.yaw), float(s.facing.pitch)
         await mc.ensure_running()
         await mc.wait(1)  # a turn sent the moment the world resumes can be dropped
-        for support, _cell in plan:
+        # use held through the sweep: the game repeats a held use every 4 ticks, so each block is one turn and a 4-tick
+        # wait (live 2026-10-17 rods run 8: a turn, a wait, a click and a wait per block, each a ~0.2 s round trip with
+        # the world going, took ~31 ticks a block)
+        yaw, pitch = aim_top_face(s.position, plan[0][0])
+        await ctx.body.look(float(wrap_degrees(yaw - cy)), float(pitch - cp), LookMode.REL)
+        cy, cp = yaw, pitch
+        await mc.wait(SHELTER_TURN_TICKS)
+        await mc.set_keys(KeyState(use=True))
+        await mc.wait(SHELTER_USE_REPEAT)
+        for support, _cell in plan[1:]:
             yaw, pitch = aim_top_face(s.position, support)
             await ctx.body.look(float(wrap_degrees(yaw - cy)), float(pitch - cp), LookMode.REL)
             cy, cp = yaw, pitch
-            await mc.wait(SHELTER_TURN_TICKS)
-            await ctx.body.use(1)
-            await mc.wait(1)
+            await mc.wait(SHELTER_USE_REPEAT)
+        await mc.set_keys(KeyState())
         s = await frozen_snap(mc)
         count1 = shelter_count(s, item)
         swept = count0 - count1 if count0 is not None and count1 is not None else None
