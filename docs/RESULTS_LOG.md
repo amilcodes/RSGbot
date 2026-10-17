@@ -978,4 +978,33 @@ rows show no decider (programs and steps were Sonnet 5.5). Kit milestones (`ow.*
 | 2026-10-16 11:51 | NETHER_to_rods | i1 | direct2 | fable 5.1 | v0 | failed (death) | 63 | 1 | 11 | portal.entered_nether |
 | 2026-10-16 12:42 | NETHER_to_rods | i1 | direct2 | fable 5.1 | v0 | failed (death) | 602 | 1 | 28 | portal.entered_nether |
 
+| 2026-10-16 13:54 | NETHER_to_rods | i1 | direct2 | fable 5.1 | v0 | failed (death) | 737 | 1 | 77 | portal.entered_nether |
+| 2026-10-17 01:56 | FORTRESS_to_rods | i2 | direct2 | opus 5.5 | v0 | failed (death) | 28 | 1 | 11 | portal.entered_nether |
+| 2026-10-17 02:13 | FORTRESS_to_rods | i2 | direct2 | opus 5.5 | v0 | failed (death) | 57 | 1 | 9 | portal.entered_nether |
+| 2026-10-17 02:31 | FORTRESS_to_rods | i2 | direct2 | opus 5.5 | v0 | failed (death) | 18 | 1 | 3 | portal.entered_nether |
+| 2026-10-17 03:03 | FORTRESS_to_rods | i2 | direct2 | opus 5.5 | v0 | failed (death) | 10 | 1 | 1 | portal.entered_nether |
+| 2026-10-17 03:05 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | failed (death) | 1432 | 1 | 132 | portal.entered_nether |
+| 2026-10-17 03:27 | FORTRESS_to_rods | i2 | direct2 | opus 5.5 | v0 | stuck (stall watchdog, since relaxed) | 15 | 0 | 5 | portal.entered_nether |
+| 2026-10-17 03:29 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | stopped by the operator | 54 | 0 | 7 | portal.entered_nether |
+| 2026-10-17 03:54 | FORTRESS_to_rods | i2 | direct2 | opus 5.5 | v0 | failed (death) | 26 | 1 | 4 | portal.entered_nether |
+| 2026-10-17 04:12 | FORTRESS_to_rods | i2 | direct2 | opus 5.5 | v0 | failed (death) | 62 | 1 | 7 | portal.entered_nether |
+| 2026-10-17 04:14 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | failed (death) | 619 | 1 | 75 | portal.entered_nether |
+| 2026-10-17 04:47 | FORTRESS_to_rods | i2 | direct2 | opus 5.5 | v0 | failed (death) | 32 | 1 | 2 | portal.entered_nether |
+| 2026-10-17 04:55 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | stopped by the operator | 479 | 0 | 51 | portal.entered_nether |
+| 2026-10-17 05:07 | FORTRESS_to_rods | i2 | direct2 | fable 5.1 | v0 | failed (death) | 75 | 1 | 8 | portal.entered_nether |
+| 2026-10-17 05:34 | FORTRESS_to_rods | i2 | direct2 | fable 5.1 | v0 | failed (death) | 80 | 1 | 9 | portal.entered_nether |
+| 2026-10-17 05:43 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | failed (death) | 603 | 1 | 67 | portal.entered_nether |
+| 2026-10-17 05:49 | FORTRESS_to_rods | i2 | direct2 | fable 5.1 | v0 | failed (death) | 32 | 1 | 7 | portal.entered_nether |
+| 2026-10-17 06:03 | FORTRESS_to_rods | i2 | direct2 | fable 5.1 | v0 | failed (death) | 18 | 1 | 2 | portal.entered_nether |
+| 2026-10-17 06:08 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | failed (death) | 146 | 1 | 18 | portal.entered_nether |
+| 2026-10-17 06:19 | FORTRESS_to_rods | i2 | direct2 | fable 5.1 | v0 | failed (death) | 51 | 1 | 7 | portal.entered_nether |
+| 2026-10-17 06:24 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | failed (death) | 23 | 2 | 6 | portal.entered_nether |
+| 2026-10-17 06:36 | FORTRESS_to_rods | i2 | direct2 | fable 5.1 | v0 | failed (death) | 37 | 1 | 6 | portal.entered_nether |
+| 2026-10-17 06:52 | WARPED_to_pearls | i2 | direct2 | opus 5.5 | v0 | failed (death) | 38 | 1 | 2 | portal.entered_nether |
+| 2026-10-17 06:56 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | failed (death) | 126 | 1 | 12 | portal.entered_nether |
+| 2026-10-17 07:49 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | stopped by the operator | 379 | 0 | 30 | portal.entered_nether |
+| 2026-10-17 07:49 | WARPED_to_pearls | i2 | direct2 | opus 5.5 | v0 | stopped by the operator | 422 | 0 | 32 | portal.entered_nether |
+| 2026-10-17 07:58 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | failed (death) | 133 | 1 | 12 | portal.entered_nether |
+| 2026-10-17 09:25 | WARPED_to_pearls | i2 | direct2 | opus 5.5 | v0 | failed (death) | 1754 | 1 | 176 | portal.entered_nether |
+| 2026-10-17 09:33 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | timeout (IGT budget 1800s used (1800.3s)) | 1800 | 0 | 139 | portal.entered_nether |
 </details>
