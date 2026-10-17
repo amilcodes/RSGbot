@@ -2559,3 +2559,30 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
     marks the cell not-lava, kept across calls and also skipped by the look-ahead.
   - next_run.sh waits for the in-game screen; plan text quoting is checked by importing spec.py before a launch.
 - **Results:** lean 43 passed; P14 2 pearls (P13, Opus, ~25 min without a kill).
+
+## 2026-10-17 16:45 [day] Bartering in the nether wastes: 15 pearls and fire resistance; then mine the gold too
+- **Context:** the user wanted bartering with wandering piglins outside bastions (brutes only spawn in bastions), on
+  real seeds with "a decent spot in the plain nether biome", no set piece.
+- **Evidence:**
+  - WASTES_to_pearls (kit + 64 gold). BiomeStart had to be hardened:
+    - force-loaded chunks read before generation finished put the player inside netherrack (dead at 7 s);
+    - a /locatebiome point was an open lava cavern;
+    - 5 s command timeouts left two runs in the warped forest.
+  - W4: 6 pearls from 25 ingots in 1800 s (one ingot and a ~6 s wait per trade).
+  - W9: 4 pearls and the first fire resistance potion from 23 ingots, then a magma cube.
+  - **W11 (Wastes-7) PASSED: 15 pearls and 2 splash fire resistance from 48 ingots in 271 s IGT, no deaths**,
+    starting beside 2 piglins after a 45 s spawn wait.
+  - Other losses: a window that kept focus (the mod suspends remote input when the game window has focus), a ghast
+    (shelter on a slope), and piglins backing away from zombified ones.
+  - The user then asked for the real thing: no gold in the kit; mine it safely, craft ingots, barter, and defend with
+    the shield and axe.
+- **Decision:**
+  - BiomeStart: wait for generation, search the whole height of up to four located areas, check the biome and the
+    body cells at the floor, 30 s per command, and end the attempt when no floor qualifies. An optional step then
+    stands the player beside the largest piglin group, avoiding brutes and hoglins.
+  - `drop n=`. Moves jump onto a one-block step whose top the look-ahead sees.
+  - Gold ingots now have both recipes (block, nine nuggets); craft uses the one whose inputs are present.
+  - WASTES_gold_to_pearls: a crafting table instead of gold, a neutral wastes start, 3600 s IGT, and a plan for
+    mining (no piglin within ~16 blocks), crafting, trading and defending (shield up, axe, or out of sight for ~30 s).
+- **Results:** live 308, motor GUI and facts 31, commander 373+ passed (one flaky failure that did not reproduce).
+  Live: G1 (Wastes-9) and G2 (WastesB-6), Fable.
