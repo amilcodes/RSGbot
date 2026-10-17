@@ -1,0 +1,56 @@
+# FORTRESS_to_rods attempt 20261017-060050-direct2-i2
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: Fortress start near a blaze spawner: 7 blaze rods, no fire resistance; IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   27.5s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   27.5s` **MILESTONE** ow.bucket (overworld_kit)
+- `   27.5s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   27.5s` **MILESTONE** ow.shield (overworld_kit)
+- `   27.5s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   27.5s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   27.5s` **MILESTONE** portal.entered_nether (portal)
+- `   27.5s` **MILESTONE** pearls.pearls_12 (pearls)
+- `   27.6s` **MILESTONE** pearls.pearls_14 (pearls)
+- `   27.9s` ADVISE [warn] invariant: INV-C recommends survival.bank_objectives: carrying 14 pearls into the fortress leg
+- `   27.9s` PICK [commander] - (no_option, 91 ms)
+- `   32.0s` SESSION chapter 1 opened in 1.9s
+- `   46.0s` COMMANDER.DIRECT2 [start] claude-fable-5-1 13.7s in 22.9k out 933, 1 img -> ok: Shelter here facing the spawner; shield up; hit blazes that float into the window; collect rods betw | look dpitch=-27 ; shelter window=true ; use ticks=40
+- `   46.0s` DECIDE #1 claude-fable-5-1 13.7s ~$0.119 ch1.1 saw "Fortress corridor, spawner 6 blocks south and 2 below under the crosshair; a blaze already burning at top-left (c2/d2). Health 20, food 20, shield offhand, s..." why "No portal nearby to bank pearls at in this segment, so I dismiss INV-C and fight from a cell now. Blazes are already active; walling in first (window south t..." -> look dpitch=-27 dyaw=0; shelter window=True; use ticks=40
+- `   46.1s` STEP #1 prims: look dpitch=-27 dyaw=0; shelter window=True; use ticks=40
+- `   46.1s` DIRECTIVE d-0c7ac93e04f3 from commander:direct2: accepted (ok)
+- `   47.6s` PICK [commander] direct.prims (ok, 11 ms)
+- `   47.6s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-27.0},{"do":"shelter","window":true},{"do":"use","ticks":40}],"hazard_g... (by arbiter)
+- `   80.1s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (left)
+- `   80.1s` ADVISE [warn] alarm: alarm.blaze_shoots: subtitle subtitles.entity.blaze.shoot (left)
+- `   83.5s` ALARM alarm.health_drop -> pause: health 20 -> 16 within 1 s
+- `   83.5s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `   83.5s` ALARM alarm.hit_taken -> pause: health 20 -> 16 within 1 s
+- `   83.5s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 0.0 blocks (margin 2)
+- `   83.5s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 20 -> 16 within 1 s
+- `   85.9s` ALARM alarm.falling -> pause: falling 5.5 blocks
+- `   85.9s` ADVISE [high] alarm: alarm.falling: falling 5.5 blocks
+- `  107.4s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  114.0s` END direct.prims: succeeded core.ok (172 ticks)
+- `  114.0s` ACT #1 look dpitch=-27 dyaw=0; shelter window=True; use ticks=40 -> OK | moved 1.1b (dy -5.0) to -302.9 59.0 61.5; facing 0/28 -> 0/0; target spawner -> cobblestone; inventory cobblestone -3; health 20 -> 15; 8.8s IGT
+- `  127.1s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-fable-5-1 13.0s in 27.5k out 896, 2 img -> ok: Complete the bunker here, shield up, hit blazes that come to the window; eat when health drops under | shelter window=true ; hotbar slot=1 ; use ticks=40
+- `  127.2s` DECIDE #2 claude-fable-5-1 13.0s ~$0.143 ch1.2 saw "I fell 5 blocks to Y59 during the shelter (knocked by a blaze shot), health 15. Now in a lower corridor; partial cobblestone in front at head height; a blaze..." why "The bunker never completed because I fell. Redo shelter here at the new spot (window south toward the spawner), then switch to the axe and hold the shield. D..." -> shelter window=True; hotbar slot=1; use ticks=40
+- `  127.2s` STEP #2 prims: shelter window=True; hotbar slot=1; use ticks=40
+- `  127.3s` DIRECTIVE d-54cd1d04b04e from commander:direct2: accepted (ok)
+- `  127.6s` ADVISE [high] alarm: alarm.blaze_shoots recommends reflex.break_line_of_sight: subtitle subtitles.entity.blaze.shoot (left)
+- `  127.6s` ADVISE [high] alarm: alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.0 blocks (margin 2)
+- `  127.6s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 16 within 1 s; health 20 -> 16 within 1 s
+- `  127.6s` PICK [commander] direct.prims (ok, 16 ms)
+- `  127.6s` RUN direct.prims {"actions":[{"do":"shelter","window":true},{"do":"hotbar","slot":1},{"do":"use","ticks":40}],"hazard_gate":true,"drop... (by arbiter)
+- `  132.3s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `  139.6s` TREE deadline fortress.low_health passed (advice only: the route is not switched)
+- `  139.6s` TREE deadline fortress.low_health passed (advice only: the route is not switched)
+- `  139.6s` ADVISE [warn] supervisor.clock: fortress.seal_and_eat: Health under 10: seal the cell and eat.
+- `  139.6s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `  139.6s` ALARM alarm.low_health -> pause: health 6 < 10
+- `  139.6s` ADVISE [high] alarm: alarm.low_health: health 6 < 10
+- `  142.0s` END direct.prims: cancelled core.preempted (136 ticks)
+- `  142.0s` STEP shelter window=True; hotbar slot=1; use ticks=40: core.preempted while hurt (health 15 -> 6); not re-issued
+- `  142.0s` ACT #2 shelter window=True; hotbar slot=1; use ticks=40 -> YIELDED (damaged (health 15 -> 6); not re-issued) ["body lease revoked"] | moved 2.7b (dy +0.2) to -300.8 59.2 59.8; target cobblestone -> nether_bricks; health 15 -> 6; 5.8s IGT

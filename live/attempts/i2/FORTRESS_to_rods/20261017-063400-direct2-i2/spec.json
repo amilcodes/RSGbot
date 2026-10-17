@@ -1,0 +1,72 @@
+{
+ "id": "FORTRESS_to_rods",
+ "title": "Fortress start near a blaze spawner: 7 blaze rods, no fire resistance",
+ "setup": {
+  "scenario": "fortress.blaze_bunker",
+  "variant": 0,
+  "kit": "fortress",
+  "params": {
+   "approach_distance": 6
+  },
+  "pre_commands": [],
+  "post_commands": [
+   "/clear @p minecraft:ender_pearl"
+  ],
+  "settle_s": 8.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "open_floor": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "fortress",
+ "declared_kit": "scenario",
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 9
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "You stand on nether-brick in a fortress about 6 blocks from a blaze spawner, facing it, with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone, food and a shield in the offhand. No fire resistance. Get 7 blaze rods (each blaze kill drops 0-1 rod). Blazes spawn within ~4 blocks of the spawner (mostly within 2) while you are within 16 of it, hover, and shoot 3 fire charges a volley (about 5 damage each, and fire) whenever they see you. Plan: (1) FIRST action: shelter window=true facing the spawner (~2-3 s: cobblestone on all four sides at feet and head height, the head-height window toward it, and a roof: runs 9 and 13 died to blazes shooting down into open cells). (2) Fight from the cell: when F3 names a blaze as the targeted entity it is in reach (3 blocks): hit it at once (hit n=3 gap=25; 20 HP, 9 per axe hit; hit raises the offhand shield between clicks by itself). Do not wall a blaze out that you could hit. Between fights face the window, or a blaze's bearing (the shield blocks by horizontal bearing), with use ticks=40 (axe held: use raises the shield). (3) If no blaze comes within reach for a while, move closer: mine the front feet-level block, step 2-3 blocks toward the spawner (fortress floors run N/S or E/W; never walk diagonally), and shelter again there. Next to the spawner, it can be one wall of the cell. (4) Rods drop where blazes die: after a wave, mine a wall block, step out, walk over them, shelter again. On fire: stay inside, eat to heal; the fire goes out in a few seconds. If you keep burning inside the cell, a fire charge lit a fire at your feet: look straight down (look dpitch=90) and attack ticks=1 to put it out (run 11: 15 -> 4 in 5 s with the shield up). Wither skeletons cannot reach into a 1x1 cell. Runs 1-10 died within 80 s each, in the open or knocked out of half-built cells: cover first, always."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 1200.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Kit fortress minus its pearls (gold boots, stone axe, iron pickaxe, cobblestone, water bucket, beef, shield). Fresh vanilla worlds; the scenario's own time limit is 1200 s."
+}

@@ -1,0 +1,58 @@
+# FORTRESS_to_rods attempt 20261017-044523-direct2-i2
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: Fortress start near a blaze spawner: 7 blaze rods, no fire resistance; IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   29.4s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   29.5s` **MILESTONE** ow.bucket (overworld_kit)
+- `   29.5s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   29.5s` **MILESTONE** ow.shield (overworld_kit)
+- `   29.5s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   29.5s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   29.5s` **MILESTONE** portal.entered_nether (portal)
+- `   29.5s` **MILESTONE** pearls.pearls_12 (pearls)
+- `   29.5s` **MILESTONE** pearls.pearls_14 (pearls)
+- `   29.9s` ADVISE [warn] invariant: INV-C recommends survival.bank_objectives: carrying 14 pearls into the fortress leg
+- `   29.9s` PICK [commander] - (no_option, 106 ms)
+- `   35.3s` SESSION chapter 1 opened in 3.4s
+- `   44.8s` COMMANDER.DIRECT2 [start] claude-opus-5-5 9.4s in 22.9k out 813, 1 img -> ok: Get within about 4 blocks of the spawner, shelter with the window facing it, keep the shield up, and | sneak on=false ; move keys=forward ticks=50 ; look dpitch=5
+- `   44.9s` DECIDE #1 claude-opus-5-5 9.4s ~$0.047 ch1.1 saw "On a walled nether-brick corridor heading north. At its far end (e2/e3) there is a small structure with what looks like a spawner cage. No blazes in view. He..." why "I'm ignoring the bank advisory: we have no portal coordinates, and going back would cost minutes. The corridor ahead is walled and flat. I'll stand up and wa..." -> sneak on=False; move keys=forward ticks=50; look dpitch=5 dyaw=0
+- `   44.9s` STEP #1 prims: sneak on=False; move keys=forward ticks=50; look dpitch=5 dyaw=0
+- `   44.9s` DIRECTIVE d-b56e3e7dee95 from commander:direct2: accepted (ok)
+- `   45.9s` PICK [commander] direct.prims (ok, 4 ms)
+- `   46.0s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":50},{"do":"look","dyaw":0.0,"dpitch":5.... (by arbiter)
+- `   71.9s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `   71.9s` ADVISE [warn] alarm: alarm.blaze_shoots: subtitle subtitles.entity.blaze.shoot (none)
+- `   84.7s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `   85.4s` END direct.prims: failed direct.damaged (337 ticks)
+- `   85.4s` ACT #1 sneak on=False; move keys=forward ticks=50; look dpitch=5 dyaw=0 -> FAILED (direct.damaged) ["move ticks=50 keys=forward -> direct.damaged (health 20 -> 16 during move); done before: sneak"] | moved 10.7b (dy +0.0) to -170.5 64.0 -147.2; facing 180/-5 -> 180/16; target spawner -> nether_bricks; 17.1s IGT
+- `   92.3s` COMMANDER.DIRECT2 [action_failed{sneak on=False; move keys=forward ticks=50; look dpitch=5 dyaw=0 -> FAILED (direct.damaged)}] claude-opus-5-5 6.8s in 27.0k out 632, 2 img -> ok: Shelter facing the spawner, block with the shield, and hit blazes that come within reach. Later, edg | look dpitch=-15 ; shelter window=true ; use ticks=40
+- `   92.3s` DECIDE #2 claude-opus-5-5 6.8s ~$0.050 ch1.2 saw "A blaze is above the spawner ahead (e2), about 6-8 blocks north and higher, and it is shooting at me. Health dipped to 16 during the walk and now reads 20. I..." why "I'll wall in right here with the window facing north toward the spawner, then raise the shield toward the window. The next frame should show cobblestone arou..." -> look dpitch=-15 dyaw=0; shelter window=True; use ticks=40
+- `   92.4s` STEP #2 prims: look dpitch=-15 dyaw=0; shelter window=True; use ticks=40
+- `   92.4s` DIRECTIVE d-04b7c2c1ff88 from commander:direct2: accepted (ok)
+- `   92.4s` ALARM alarm.health_drop -> pause: health 20 -> 16 within 1 s
+- `   92.4s` ALARM alarm.hit_taken -> pause: health 20 -> 16 within 1 s
+- `   92.4s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 20 -> 16 within 1 s
+- `   92.5s` ADVISE [high] alarm: alarm.blaze_shoots recommends reflex.break_line_of_sight: subtitle subtitles.entity.blaze.shoot (none)
+- `   92.5s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 16 within 1 s; health 20 -> 16 within 1 s
+- `   92.5s` PICK [commander] direct.prims (ok, 7 ms)
+- `   92.5s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-15.0},{"do":"shelter","window":true},{"do":"use","ticks":40}],"hazard_g... (by arbiter)
+- `  102.8s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (left)
+- `  104.1s` ALARM alarm.health_drop -> pause: health 15 -> 10 within 1 s
+- `  104.1s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  104.2s` ALARM alarm.hit_taken -> pause: health 15 -> 10 within 1 s
+- `  104.2s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 0.0 blocks (margin 2)
+- `  105.3s` TREE deadline fortress.low_health passed (advice only: the route is not switched)
+- `  105.3s` TREE deadline fortress.low_health passed (advice only: the route is not switched)
+- `  105.3s` ADVISE [warn] supervisor.clock: fortress.seal_and_eat: Health under 10: seal the cell and eat.
+- `  105.3s` ALARM alarm.low_health -> pause: health 5 < 10
+- `  105.3s` ADVISE [high] alarm: alarm.low_health: health 5 < 10
+- `  108.2s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (right)
+- `  109.8s` ALARM alarm.low_health -> pause: health 2 < 10
+- `  113.9s` ALARM alarm.low_health -> pause: health 2 < 10
+- `  114.1s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `  114.3s` END direct.prims: cancelled core.preempted (265 ticks)
+- `  114.3s` STEP look dpitch=-15 dyaw=0; shelter window=True; use ticks=40: core.preempted while hurt (health 16 -> 3); not re-issued
+- `  114.3s` ACT #2 look dpitch=-15 dyaw=0; shelter window=True; use ticks=40 -> YIELDED (damaged (health 16 -> 3); not re-issued) ["body lease revoked"] | moved 0.5b (dy +0.0) to -170.3 64.0 -146.3; facing 180/16 -> 180/0; inventory cobblestone -7; health 16 -> 3; 13.9s IGT

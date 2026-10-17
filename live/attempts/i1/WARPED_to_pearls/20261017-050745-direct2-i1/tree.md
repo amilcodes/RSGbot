@@ -1,0 +1,65 @@
+# Objective tree (IGT 10:17, decision 67)
+
+active: run > pearls > pearls_12 > pearls_12.warped_forest
+
+- **run** (AND) You stand in a warped forest in the Nether (teal ground and trees) with gold boo: active
+  - **overworld_kit** (AND) Overworld and kit: done; supervisor phase pearls
+    - **logs** (LEAF) 3+ logs: done; implied by crafting_table @0:19
+    - **crafting_table** (LEAF) crafting table placed or held: done; implied by boat @0:19
+    - **wooden_pickaxe** (LEAF) wooden pickaxe: done; inv pickaxes 1>=1 @0:19 #1
+    - **cobblestone_3** (OR) first 3 cobblestone: done; inv cobblestone 67>=3 @0:19 #1; route dig_here by code (default route)
+      - **cobblestone_3.dig_here** (LEAF) dig down where you stand: done; milestone cobblestone_3 done
+      - **cobblestone_3.exposed_stone** (LEAF) mine exposed stone in view: pending
+    - **stone_pickaxe** (LEAF) stone pickaxe: done; inv stone_or_better_pickaxes 1>=1 @0:19 #1
+    - **cobblestone_16** (LEAF) cobblestone for furnace, axe and spare: done; inv cobblestone 67>=14 @0:19 #1
+    - **stone_axe** (LEAF) stone axe: done; inv stone_axe 1>=1 @0:19 #1
+    - **iron_ore** (OR) 8 iron (ore or ingots): pending; route cave_walls by code (default route)
+      - **iron_ore.cave_walls** (LEAF) cave and ravine walls below Y 63: pending
+      - **iron_ore.strip_mine** (LEAF) staircase to Y 40-50 and strip-mine: pending
+    - **furnace** (LEAF) furnace placed: pending
+    - **iron_ingots** (LEAF) 8 iron ingots: pending
+    - **bucket** (LEAF) bucket: done; implied by water_bucket @0:19
+    - **flint** (LEAF) flint: done; implied by flint_and_steel @0:19
+    - **flint_and_steel** (LEAF) flint and steel: done; implied by portal_lit @0:19
+    - **iron_pickaxe** (LEAF) iron pickaxe: done; inv iron_pickaxe 1>=1 @0:19 #1
+    - **shield** (LEAF) shield: done; inv shield 1>=1 @0:19 #1
+    - **boat** (LEAF) boat: done; inv boats 2>=1 @0:19 #1
+    - **food** (LEAF) food for an hour: done; inv food 333>=245 @0:19 #1
+    - **bed** (LEAF) bed: pending
+    - **cobblestone_64** (LEAF) 64 cobblestone: done; inv cobblestone 64>=64 @0:19 #1
+  - **portal** (AND) Portal: done; supervisor phase pearls
+    - **water_bucket** (LEAF) water bucket: done; implied by portal_frame @0:19
+    - **lava_found** (OR) lava pool found: done; implied by portal_frame @0:19; route surface_lava by code (default route)
+      - **lava_found.surface_lava** (LEAF) surface lava pool: done; milestone lava_found done
+      - **lava_found.cave_lava** (LEAF) cave lava at Y 10 or below: pending
+    - **portal_frame** (LEAF) obsidian frame cast: done; implied by portal_lit @0:19
+    - **portal_lit** (LEAF) portal lit: done; implied by respawn_set @0:19
+    - **respawn_set** (LEAF) respawn set at the portal: done; implied by enter_nether @0:19
+    - **enter_nether** (LEAF) in the Nether: done; dim the_nether @0:19 #1
+  - **nether_search** (AND) Nether search: done; supervisor phase pearls
+    - **nether_secured** (LEAF) arrival secured: pending
+    - **gold_boots** (LEAF) gold boots on: done; inv golden_boots 1>=1 @0:19 #1
+    - **structure_bearing** (OR) bearing to a bastion or fortress: pending; route bastion_first by code (default route)
+      - **structure_bearing.bastion_first** (LEAF) bastion first (pearls are the long pole): pending
+      - **structure_bearing.fortress_first** (LEAF) fortress first: pending
+  - **pearls** (AND) Pearls: active
+    - **pearls_12** (OR) 12 ender pearls: active; route warped_forest by model (no gold ingots at all: bartering is impossible; endermen are in sight here)
+      - **pearls_12.barter** (LEAF) barter gold at a bastion booth: pending; model chose warped_forest; 2 ok / 0 failed
+      - **pearls_12.warped_forest** (LEAF) endermen in a warped forest: active; code switched to barter (stuck pillar_missed x2); 95 ok / 6 failed (pillar_missed x2, timeout x1, no_support x1, no_progress x1, damaged x1)
+        - note: "Endermen exist on the plateau above the chasm; fell 18b chasing one. Climb out via stairs, then hunt from flat ground."
+      - **pearls_12.overworld_endermen** (LEAF) endermen in the Overworld at night: pending
+  - **fortress** (AND) Fortress: pending
+    - **blaze_rods_7** (LEAF) 7 blaze rods: pending
+  - **exit_locate** (AND) Exit and location: pending
+    - **eyes_12** (LEAF) 12+ eyes of ender: pending
+    - **back_overworld** (LEAF) back in the Overworld: pending
+    - **stronghold_estimate** (LEAF) stronghold located: pending
+  - **stronghold** (AND) Stronghold: pending
+    - **portal_room** (LEAF) portal room found: pending
+    - **in_the_end** (LEAF) in the End: pending
+  - **end_arrival** (AND) End arrival: pending
+    - **on_island** (LEAF) on the island inside the pillars: pending
+  - **dragon** (AND) Dragon: pending
+    - **dragon_killed** (LEAF) dragon killed: pending
+
+stats: ops_accepted 3, ops_rejected 0, stuck 1, code_steers 1, status_changes 37, longest_same_reason_streak 2, deaths 0, deadline_switches 0

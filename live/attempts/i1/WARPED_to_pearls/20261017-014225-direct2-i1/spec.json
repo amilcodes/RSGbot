@@ -1,0 +1,82 @@
+{
+ "id": "WARPED_to_pearls",
+ "title": "Warped forest start: 12 ender pearls from endermen (boat trap)",
+ "setup": {
+  "scenario": "pearls.warped_enderman_cell",
+  "variant": 0,
+  "kit": "pearls_endermen",
+  "params": {
+   "endermen": 0,
+   "prebuilt_cell": false
+  },
+  "pre_commands": [],
+  "post_commands": [
+   "/replaceitem entity @p hotbar.4 minecraft:oak_boat 1",
+   "/replaceitem entity @p hotbar.5 minecraft:oak_boat 1"
+  ],
+  "settle_s": 8.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "pearls",
+ "declared_kit": "scenario",
+ "declared_extra": {
+  "hotbar.4": [
+   "minecraft:oak_boat",
+   1
+  ],
+  "hotbar.5": [
+   "minecraft:oak_boat",
+   1
+  ]
+ },
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 9
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "You stand in a warped forest in the Nether (teal ground and trees) with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone and netherrack, food, a shield in the offhand and two oak boats (hotbar 5 and 6). Get 12 ender pearls from endermen (each kill drops 0-1 pearl). The safe way is the boat trap: put a boat on the ground 2-3 blocks in front of you (hotbar to a boat, look at the ground there, use ticks=1), then provoke an enderman by putting the crosshair on its head (a warning about looking at endermen is only a warning: here you mean it). It comes at you; when it steps into the boat it sits there and can neither teleport nor walk. Then hit it with the axe (hit n=4 gap=25) from 2-3 blocks away, so its arms do not reach you; it has 40 HP, a stone axe hit does 9. Walk over the pearl to pick it up. Break the boat (hit it) to take it back, then set it up again for the next one. Never look at an enderman's head before your boat is down. Endermen hit hard (about 4.5 on Easy): if one reaches you outside a boat, back off, block with the shield, or stand under a 2-high roof (they are 3 blocks tall and cannot follow). Piglins and hoglins are rare in warped forests; striders walk on lava. Wait for endermen with wait_ticks (up to 1200) and scan between."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 1800.0,
+ "wall_budget_s": 18000.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Kit pearls_endermen (gold boots, stone axe, iron pickaxe, cobblestone, netherrack, beef, shield) + 2 oak boats. Fresh vanilla worlds; the scenario's own time limit is 1800 s."
+}

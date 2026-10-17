@@ -1,0 +1,69 @@
+{
+ "id": "FORTRESS_to_rods",
+ "title": "Fortress start near a blaze spawner: 7 blaze rods, no fire resistance",
+ "setup": {
+  "scenario": "fortress.blaze_bunker",
+  "variant": 0,
+  "kit": "fortress",
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [
+   "/clear @p minecraft:ender_pearl"
+  ],
+  "settle_s": 8.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "fortress",
+ "declared_kit": "scenario",
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 9
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "You stand on nether-brick in a fortress, facing a blaze spawner about 24 blocks ahead, with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone, food and a shield in the offhand. No fire resistance. Get 7 blaze rods (each blaze kill drops 0-1 rod). Blazes spawn within 4 blocks of the spawner while you are within 16 of it, fly, and shoot 3 fire charges a volley (about 5 damage each, and fire) whenever they see you. Make it safe before fighting: walk up to the spawner, then wall yourself in with cobblestone right next to it (a 1x1 or 1x2 cell two blocks high, open only on the spawner side, or a 1-block gap at chest height), so blazes can come close but only one side sees you. Keep the shield up toward the opening (use ticks=40 with the axe held blocks fire charges from the front), and when a blaze floats into reach in front of you, aim at it and hit n=2 gap=25 (20 HP: 3 axe hits). Walk over the rods, or pick them up between waves. On fire: step back into the cell and wait it out; eat to heal. Wither skeletons (tall, black) also roam fortresses: a 2-high cell stops them reaching you. Wait for spawns with wait_ticks (100-400)."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 1200.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Kit fortress minus its pearls (gold boots, stone axe, iron pickaxe, cobblestone, water bucket, beef, shield). Fresh vanilla worlds; the scenario's own time limit is 1200 s."
+}

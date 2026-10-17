@@ -1,0 +1,529 @@
+{
+ "attempt_id": "20261017-032431-direct2-i1",
+ "segment": "WARPED_to_pearls",
+ "started": "2026-10-17T03:24:31",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 8,
+    "outcomes": {
+     "ok": 8
+    },
+    "latency_s": 103.7,
+    "tokens_in": 334657,
+    "tokens_out": 5822
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-032431-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-032431-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "pearls.warped_enderman_cell",
+  "variant": 0,
+  "run_id": "sc-20261017-032443-pearls.warped_enderman_cell-v0"
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": ">= 12 of minecraft:ender_pearl",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 11067,
+   "predicates": [
+    {
+     "predicate": ">= 12 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 11073,
+   "predicates": [
+    {
+     "predicate": ">= 12 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  }
+ },
+ "igt_s": 53.65,
+ "igt_budget_s": 1800.0,
+ "rta_s": 285.75,
+ "pauses": {
+  "count": 59,
+  "paused_s": 162.36,
+  "by_reason": {
+   "think_arbiter": 111.54,
+   "aim_check": 50.45
+  }
+ },
+ "agent_igt_estimate_s": 115.5,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "pearls",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.cobblestone_64",
+   "ow.food_hour",
+   "ow.iron_pickaxe",
+   "ow.shield",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 11,
+ "decisions": 10,
+ "skills": {
+  "direct.prims": 7,
+  "direct.scan": 3
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 6,
+  "direct.scan:succeeded:core.ok": 3
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 249,
+  "violations": [],
+  "declared": [
+   "inventory: 9 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 224916.117,
+  "igt_ticks": 11073,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   -373.30000001192093,
+   74.0,
+   290.55850010835945
+  ],
+  "yaw": -89.99993896484375,
+  "pitch": -90.0,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "screen": null,
+  "inventory": {
+   "minecraft:stone_axe": 1,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:cobblestone": 64,
+   "minecraft:netherrack": 64,
+   "minecraft:oak_boat": 2,
+   "minecraft:cooked_beef": 16,
+   "minecraft:golden_boots": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": 0,
+  "error": null
+ },
+ "oracle_samples": 217,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-032431-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 59,
+  "frozen_s": 162.38,
+  "oracle_calls": 119
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice",
+  "key": "1ebbae1c4d01ac44"
+ },
+ "commander": {
+  "programs": 7,
+  "steps": 10,
+  "verified": 0,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 6
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 1,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 10,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-fable-5-1": {
+    "provider": "claude_code",
+    "calls": 8,
+    "outcomes": {
+     "ok": 8
+    },
+    "tokens_in": 30,
+    "cache_read": 278320,
+    "cache_write": 56307,
+    "tokens_out": 5822,
+    "usd_billed": 0.0,
+    "usd_shadow": 1.4871,
+    "shadow_estimated": true,
+    "latency_p50_s": 12.35,
+    "latency_p90_s": 16.62
+   }
+  },
+  "calls_by_role": {
+   "direct2": 8
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 1.4871,
+  "think_wall_s": 111.8,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 7,
+  "prefix_sha": "f1b6c1a580ccdaff",
+  "mode": "commander",
+  "landmarks": 0,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 2,
+     "trail": 4
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 248,
+    "refused": 0,
+    "samples": 4,
+    "sightings": 227,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-032431-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "food",
+    "gold_boots",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "shield",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "pearls",
+     "pearls_12",
+     "pearls_12.warped_forest"
+    ],
+    "done_milestones": [
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "food",
+     "gold_boots",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "shield",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 1,
+    "ops_rejected": 0,
+    "stuck": 0,
+    "code_steers": 0,
+    "status_changes": 33,
+    "longest_same_reason_streak": 0,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 13,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 1,
+   "refreshed": 12,
+   "yields": 0,
+   "by_source": {
+    "alarm": 1
+   },
+   "by_severity": {
+    "warn": 1
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.lava_in_view",
+     "severity": "high",
+     "what": "alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.5 blocks (margin 2)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "look_at the reported spot to check it",
+      "move away from it",
+      "continue: a pixel sighting can be a red flower"
+     ],
+     "evidence": "",
+     "igt_s": 31.4,
+     "count": 13,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 7,
+   "opus_reasons": {},
+   "actions": {
+    "sneak": 1,
+    "scan": 3,
+    "look_at": 4,
+    "move": 4,
+    "look": 5
+   },
+   "results": {
+    "OK": 9
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 6
+    },
+    "skill": {},
+    "v2": {
+     "OK": 3
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 2,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 134,
+   "notes": "Nether warped forest start at -380 73 290; big drop to N/NW of start. Goal: 12 pearls via boat-trap endermen. Boats hotbar 5,6; axe 1.",
+   "last_actions": [
+    "#3 move keys=forward ticks=25; look_at target=cell:e3 -> OK | did not move; facing -90/-0 -> -74/19; target warped_stem -> warped_nylium; 7.7s IGT",
+    "#4 look_at target=bearing:-85; look dpitch=-19 dyaw=0; move keys=forward,jump ticks=40 -> OK | moved 0.1b (dy +1.0) to -375.2 74.0 290.6; facing -74/19 -> -85/70; 8.0s IGT",
+    "#5 look dpitch=-70 dyaw=-5; move keys=forward ticks=40 -> OK | moved 1.9b (dy +0.0) to -373.3 74.0 290.6; facing -85/-0 -> -90/70; 18.0s IGT",
+    "#6 look dpitch=-70 dyaw=0 -> OK | did not move; facing -90/-70 -> -90/-90; target warped_stem -> warped_wart_block; 0.3s IGT",
+    "#6 scan views=8 pitch=30 -> OK | did not move; 4.6s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 1.487,
+    "igt_s": 89.7,
+    "think_wall_s": 111.8,
+    "think_wall_s_per_decision": 15.97,
+    "usd_per_igt_min": 0.995,
+    "decisions_per_igt_min": 4.7,
+    "think_wall_s_per_igt_min": 74.8
+   }
+  },
+  "direct2": {
+   "turns": 8,
+   "step_turns": 7,
+   "summary_turns": 0,
+   "repair_turns": 1,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 56324,
+   "tokens": {
+    "input": 30,
+    "cache_read": 278320,
+    "cache_write": 56307,
+    "output": 5822
+   },
+   "images": 15,
+   "reflects": {
+    "start": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 3
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 12.42,
+   "latency_p90_s": 16.62,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 34790,
+    "cache_write": 7038,
+    "output": 728
+   },
+   "chapter_summaries": [],
+   "model": "claude-fable-5-1",
+   "effort": "medium",
+   "decisions_per_igt_min": 4.7,
+   "think_wall_s_per_igt_min": 74.8
+  },
+  "arbiter_tiers": {
+   "commander": 10
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-032431-direct2-i1/video.mp4",
+  "bytes": 2962153,
+  "fps_out": 4.0,
+  "frames": 712,
+  "duplicates": 371,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 3,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    61.6,
+    2.823
+   ],
+   [
+    145.3,
+    2.076
+   ],
+   [
+    256.1,
+    1.788
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

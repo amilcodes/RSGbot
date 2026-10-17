@@ -1,0 +1,611 @@
+{
+ "attempt_id": "20261017-034138-direct2-i1",
+ "segment": "WARPED_to_pearls",
+ "started": "2026-10-17T03:41:38",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 75,
+    "outcomes": {
+     "ok": 75
+    },
+    "latency_s": 930.9,
+    "tokens_in": 6546839,
+    "tokens_out": 60962
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-034138-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-034138-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "pearls.warped_enderman_cell",
+  "variant": 0,
+  "run_id": "sc-20261017-034151-pearls.warped_enderman_cell-v0"
+ },
+ "outcome": "failed",
+ "failure_cause": "death",
+ "detail": "death",
+ "exit_gate": {
+  "spec": ">= 12 of minecraft:ender_pearl",
+  "watch": {
+   "passed": false,
+   "alive": false,
+   "igt_ticks": 23397,
+   "predicates": [
+    {
+     "predicate": ">= 12 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": false,
+   "igt_ticks": 23400,
+   "predicates": [
+    {
+     "predicate": ">= 12 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  }
+ },
+ "igt_s": 618.6,
+ "igt_budget_s": 1800.0,
+ "rta_s": 1988.55,
+ "pauses": {
+  "count": 448,
+  "paused_s": 1259.69,
+  "by_reason": {
+   "think_arbiter": 955.32,
+   "aim_check": 304.37
+  }
+ },
+ "agent_igt_estimate_s": 719.15,
+ "deaths": 1,
+ "supervisor": {
+  "phase": "pearls",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.cobblestone_64",
+   "ow.food_hour",
+   "ow.iron_pickaxe",
+   "ow.shield",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 113,
+ "decisions": 112,
+ "skills": {
+  "direct.prims": 78,
+  "direct.scan": 30,
+  "direct.block": 2,
+  "direct.pie_scan": 1,
+  "commander.reread": 1
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 72,
+  "direct.scan:succeeded:core.ok": 29,
+  "direct.prims:failed:core.timeout": 3,
+  "direct.block:succeeded:core.ok": 1,
+  "direct.block:failed:direct.out_of_reach": 1,
+  "direct.pie_scan:succeeded:core.ok": 1,
+  "direct.prims:failed:motor.no_support": 1,
+  "direct.prims:failed:direct.damaged": 2,
+  "commander.reread:succeeded:core.ok": 1,
+  "direct.scan:cancelled:core.preempted": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 3430,
+  "violations": [],
+  "declared": [
+   "inventory: 9 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 227645.429,
+  "igt_ticks": 23400,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   572.3000000119209,
+   70.0,
+   512.6783863085304
+  ],
+  "yaw": -95.8486328125,
+  "pitch": -13.499985694885254,
+  "health": 0.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": "failure",
+  "scenario_deaths": 1,
+  "error": null
+ },
+ "oracle_samples": 1822,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-034138-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 448,
+  "frozen_s": 1259.81,
+  "oracle_calls": 896
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice",
+  "key": "1ebbae1c4d01ac44"
+ },
+ "commander": {
+  "programs": 75,
+  "steps": 112,
+  "verified": 1,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 67,
+   "action_failed": 7
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 112,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-fable-5-1": {
+    "provider": "claude_code",
+    "calls": 75,
+    "outcomes": {
+     "ok": 75
+    },
+    "tokens_in": 292,
+    "cache_read": 6092932,
+    "cache_write": 453615,
+    "tokens_out": 60962,
+    "usd_billed": 0.0,
+    "usd_shadow": 13.6466,
+    "shadow_estimated": true,
+    "latency_p50_s": 11.13,
+    "latency_p90_s": 21.05
+   }
+  },
+  "calls_by_role": {
+   "direct2": 75
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 13.6466,
+  "think_wall_s": 954.6,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 75,
+  "prefix_sha": "f1b6c1a580ccdaff",
+  "mode": "commander",
+  "landmarks": 0,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 32,
+     "trail": 117
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 3349,
+    "refused": 0,
+    "samples": 117,
+    "sightings": 6092,
+    "outcomes": 1,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-034138-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.333
+  },
+  "progression": {
+   "achieved": [
+    "boat",
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "food",
+    "gold_boots",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "shield",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "pearls",
+     "pearls_12",
+     "pearls_12.warped_forest"
+    ],
+    "done_milestones": [
+     "boat",
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "food",
+     "gold_boots",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "shield",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 4,
+    "ops_rejected": 1,
+    "stuck": 2,
+    "code_steers": 2,
+    "status_changes": 37,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 121,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 23,
+   "refreshed": 80,
+   "yields": 0,
+   "by_source": {
+    "alarm": 10,
+    "stuck:L5": 2,
+    "stuck:L4 supervisor.stall": 3,
+    "stuck:L1": 3,
+    "supervisor.clock": 3,
+    "stuck:L5 watchdog": 1,
+    "safety_screen": 1
+   },
+   "by_severity": {
+    "warn": 18,
+    "high": 3,
+    "info": 2
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: health 20 -> 16 within 1 s; health 20 -> 16 within 1 s",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 713.4,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.enderman_provoked",
+     "severity": "high",
+     "what": "alarm.enderman_provoked recommends reflex.enderman_water_or_roof: subtitle subtitles.entity.enderman.stare (none)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=reflex.enderman_water_or_roof"
+     ],
+     "evidence": "",
+     "igt_s": 702.5,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.health_drop",
+     "severity": "warn",
+     "what": "alarm.health_drop, alarm.low_health, alarm.hit_taken: health 12 -> 7 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the cause (mob, fall, fire)",
+      "retreat",
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 712.0,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=scan views=8 pitch=5: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 13, targeting False",
+     "igt_s": 573.8,
+     "count": 12,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 75,
+   "opus_reasons": {},
+   "actions": {
+    "sneak": 1,
+    "scan": 30,
+    "look_at": 40,
+    "move": 67,
+    "look": 20,
+    "mine_at": 2,
+    "mine_target": 1,
+    "wait_ticks": 12,
+    "hotbar": 11,
+    "use": 5,
+    "pie_scan": 1,
+    "tunnel": 1,
+    "reread": 1,
+    "hit": 6
+   },
+   "results": {
+    "OK": 104,
+    "FAILED": 7,
+    "YIELDED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 72,
+     "FAILED": 6
+    },
+    "skill": {
+     "OK": 1
+    },
+    "v2": {
+     "OK": 31,
+     "FAILED": 1,
+     "YIELDED": 1
+    }
+   },
+   "refusals": {
+    "direct.damaged": 2
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 13,
+   "loop_takeovers": 0,
+   "yields": {
+    "damaged": 1
+   },
+   "notes_chars": 646,
+   "notes": "Nether warped forest start 536,92,501. pie_scan at 559,89,516 (IGT 7:07): chests 26%, no spawner \u2192 bastion within 175 b, direction unknown. GOOD HUNTING SPOT: lower warped corridor 572-576,71,505-527 along a netherrack wall (Y71 floor), reached by dropping from the upper forest (5-8 b drops; no blind sprint-jumps). WORKING METHOD (pearl 1 at IGT 10:29): stare at head from ~5 b, it approaches; when",
+   "last_actions": [
+    "#72 hotbar slot=6; look_at target=bearing:-90 -> OK | did not move; facing 180/4 -> -90/4; target none -> warped_wart_block; 1.3s IGT",
+    "#73 look_at target=px:612/300; wait_ticks ticks=20 -> OK | did not move; facing -90/4 -> -96/-14; target warped_wart_block -> netherrack; 3.5s IGT",
+    "#74 scan views=8 pitch=5 -> OK | did not move; 3.4s IGT",
+    "#75 move keys=left ticks=8; wait_ticks ticks=30 -> OK | moved 3.1b (dy +0.0) to 572.4 70.0 512.6; target netherrack -> none; health 20 -> 14; 5.2s IGT",
+    "#75 scan views=8 pitch=5 -> YIELDED (damaged (health 14 -> 3); not re-issued) [\"body lease revoked\"] | did not move; health 14 -> 3; 3.7s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 13.647,
+    "igt_s": 695.8,
+    "think_wall_s": 954.6,
+    "think_wall_s_per_decision": 12.73,
+    "usd_per_igt_min": 1.177,
+    "decisions_per_igt_min": 6.5,
+    "think_wall_s_per_igt_min": 82.3
+   }
+  },
+  "direct2": {
+   "turns": 75,
+   "step_turns": 75,
+   "summary_turns": 3,
+   "repair_turns": 0,
+   "seed_turns": 3,
+   "chapters": 4,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 158041,
+   "tokens": {
+    "input": 292,
+    "cache_read": 6092932,
+    "cache_write": 453615,
+    "output": 60962
+   },
+   "images": 184,
+   "reflects": {
+    "start": 1,
+    "stuck": 11,
+    "tree node pearls_12.warped_forest stuck": 1,
+    "damaged": 2,
+    "tree node pearls_12.barter stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 29
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 11.13,
+   "latency_p90_s": 21.05,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 81239,
+    "cache_write": 6048,
+    "output": 813
+   },
+   "chapter_summaries": [
+    "Sub-goal: 12 ender pearls (gate 0/12) by boat-trapping endermen in the Nether warped forest; no gold ingots so bartering is impossible (code's tree says route barter, ignore it; overworld route needs a portal I never located). Inventory: stone axe (hotbar 1), iron pickaxe (2), cobblestone 64 (3), ne",
+    "Sub-goal: 12 ender pearls (gate 0/12), IGT 7:43, deadline 39:00. Inventory: stone axe (hotbar 1, held), iron pickaxe (2), cobblestone 64 (3), netherrack 64 (4), oak boat x1 in slots 5 and 6, warped_stem 2 (7), cooked beef 16 (9), shield offhand, gold boots worn; health/food 20/20. Position 563.7,88,",
+    "Sub-goal: 12 ender pearls (gate 1/12), IGT 11:07, deadline 39:00; then blaze rods (fortress unknown, by 51:00). Inventory: stone axe (hotbar 1, held), iron pickaxe (2), cobblestone 64 (3), netherrack 64 (4), ender_pearl 1 (5), oak_boat 1 (6; a second boat was broken after the kill and its item not y"
+   ],
+   "model": "claude-fable-5-1",
+   "effort": "medium",
+   "decisions_per_igt_min": 6.5,
+   "think_wall_s_per_igt_min": 82.3
+  },
+  "arbiter_tiers": {
+   "commander": 112
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-034138-direct2-i1/video.mp4",
+  "bytes": 16423640,
+  "fps_out": 4.0,
+  "frames": 1571,
+  "duplicates": 117,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 7,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    61.3,
+    0.882
+   ],
+   [
+    327.3,
+    0.668
+   ],
+   [
+    1960.3,
+    0.707
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

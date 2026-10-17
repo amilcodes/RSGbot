@@ -1,0 +1,122 @@
+# FORTRESS_to_rods attempt 20261017-061503-direct2-i2
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: Fortress start near a blaze spawner: 7 blaze rods, no fire resistance; IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   28.0s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   28.1s` **MILESTONE** ow.bucket (overworld_kit)
+- `   28.1s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   28.1s` **MILESTONE** ow.shield (overworld_kit)
+- `   28.1s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   28.1s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   28.1s` **MILESTONE** portal.entered_nether (portal)
+- `   28.1s` **MILESTONE** pearls.pearls_12 (pearls)
+- `   28.1s` **MILESTONE** pearls.pearls_14 (pearls)
+- `   28.1s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `   28.1s` ADVISE [warn] alarm: alarm.blaze_shoots: subtitle subtitles.entity.blaze.shoot (none)
+- `   28.3s` ADVISE [high] alarm: alarm.blaze_shoots recommends reflex.break_line_of_sight: subtitle subtitles.entity.blaze.shoot (none)
+- `   28.3s` ADVISE [warn] invariant: INV-C recommends survival.bank_objectives: carrying 14 pearls into the fortress leg
+- `   28.3s` PICK [commander] - (no_option, 54 ms)
+- `   31.4s` SESSION chapter 1 opened in 1.8s
+- `   40.8s` COMMANDER.DIRECT2 [start] claude-fable-5-1 9.1s in 23.1k out 624, 1 img -> ok: Bunker here, shield up, hit blazes that float into reach; collect rods between waves; 7 rods. | look dpitch=17 ; shelter window=true ; use ticks=40
+- `   40.9s` DECIDE #1 claude-fable-5-1 9.1s ~$0.106 ch1.1 saw "Two blazes about 6 blocks north in the corridor, already shooting; full health/food, crouched, axe held, shield offhand." why "Blazes are shooting now; a shelter with a north window gives cover from most fire charges and lets me hit them when they drift close. Then raise the shield t..." -> look dpitch=17 dyaw=0; shelter window=True; use ticks=40
+- `   40.9s` STEP #1 prims: look dpitch=17 dyaw=0; shelter window=True; use ticks=40
+- `   40.9s` DIRECTIVE d-b6b68d855930 from commander:direct2: accepted (ok)
+- `   43.2s` PICK [commander] direct.prims (ok, 12 ms)
+- `   43.2s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":17.0},{"do":"shelter","window":true},{"do":"use","ticks":40}],"hazard_ga... (by arbiter)
+- `   54.7s` ALARM alarm.health_drop -> pause: health 20 -> 16 within 1 s
+- `   54.7s` ALARM alarm.hit_taken -> pause: health 20 -> 16 within 1 s
+- `   54.7s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 20 -> 16 within 1 s
+- `   65.3s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `   65.3s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 0.0 blocks (margin 2)
+- `   72.6s` END direct.prims: succeeded core.ok (131 ticks)
+- `   72.6s` ACT #1 look dpitch=17 dyaw=0; shelter window=True; use ticks=40 -> OK | moved 0.4b (dy +0.0) to -283.2 60.0 -141.3; facing 180/-17 -> 180/0; target nether_bricks -> cobblestone; inventory cobblestone -7; health 20 -> 15; 6.6s IGT
+- `   90.4s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-fable-5-1 17.7s in 27.2k out 1.0k, 1 img -> ok: Axe up, hit blazes that come in reach, shield between volleys; collect rods. | hotbar slot=1 ; look_at target=px:640/215 ; hit n=2 gap=25
+- `   90.4s` DECIDE #2 claude-fable-5-1 17.7s ~$0.138 ch1.2 saw "Shelter placed partly (north wall at head height, east side looks open); two blazes hover just beyond/above the wall at d2/e2; health 15 after a fire charge." why "Cobblestone is held, so the shield never came up. Select the axe, aim at the nearest blaze and swing twice; if it is in reach EFFECTS shows hits, else next s..." -> hotbar slot=1; look_at target=px:640/215; hit n=2 gap=25
+- `   90.4s` STEP #2 prims: hotbar slot=1; look_at target=px:640/215; hit n=2 gap=25
+- `   90.4s` DIRECTIVE d-accd6343ee57 from commander:direct2: accepted (ok)
+- `   90.7s` ADVISE [high] alarm: alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.0 blocks (margin 2)
+- `   90.7s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 16 within 1 s; health 20 -> 16 within 1 s
+- `   90.7s` PICK [commander] direct.prims (ok, 6 ms)
+- `   90.7s` RUN direct.prims {"actions":[{"do":"hotbar","slot":1},{"do":"look_abs","yaw":-180.0,"pitch":-32.24},{"do":"hit","n":2,"gap":25}],"haza... (by arbiter)
+- `   92.2s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `   98.9s` END direct.prims: succeeded core.ok (115 ticks)
+- `   99.0s` ACT #2 hotbar slot=1; look_at target=px:640/215; hit n=2 gap=25 -> OK | did not move; facing 180/0 -> 180/-32; health 15 -> 16; 5.6s IGT
+- `  106.6s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-fable-5-1 7.5s in 31.7k out 538, 2 img -> ok: Locate the window and blazes, raise shield toward them, hit when in reach. | scan views=8 pitch=-10
+- `  106.6s` DECIDE #3 claude-fable-5-1 7.5s ~$0.124 ch1.3 saw "No blaze in view now; wall of cobblestone ahead (2 high), a gap to the northeast at f3; \"block breaking\" sound nearby. Health 16." why "I don't know the shelter's shape or where the blazes went; a scan costs no game time and shows all four sides so I can find the window and the blazes before ..." -> scan views=8 pitch=-10
+- `  106.6s` STEP #3 v2: scan views=8 pitch=-10
+- `  106.6s` DIRECTIVE d-73511eddefaf from commander:direct2: accepted (ok)
+- `  106.8s` PICK [commander] direct.scan (ok, 4 ms)
+- `  106.8s` RUN direct.scan {"views":8,"pitch":-10.0} (by arbiter)
+- `  115.3s` END direct.scan: succeeded core.ok (67 ticks)
+- `  115.3s` ACT #3 scan views=8 pitch=-10 -> OK | did not move; 3.6s IGT
+- `  124.0s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-fable-5-1 8.5s in 39.1k out 528, 3 img -> ok: Hit the blaze over the wall, then eat, keep shield to the east gap between waves. | look_at target=px:705/265 ; hit n=3 gap=25
+- `  124.0s` DECIDE #4 claude-fable-5-1 8.5s ~$0.182 ch1.4 saw "Bunker is walled N/S/W, open to the east/northeast. A blaze hovers just above the north wall at e2, within a few blocks. Health 17, food 17." why "The blaze is close over the wall: aim at it and swing; 3 axe hits kill one. If it is in reach, EFFECTS/sound will show hits; otherwise it will drift in. Eat ..." -> look_at target=px:705/265; hit n=3 gap=25
+- `  124.1s` STEP #4 prims: look_at target=px:705/265; hit n=3 gap=25
+- `  124.1s` DIRECTIVE d-187df2497030 from commander:direct2: accepted (ok)
+- `  124.2s` PICK [commander] direct.prims (ok, 3 ms)
+- `  124.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-158.4,"pitch":-54.24},{"do":"hit","n":3,"gap":25}],"hazard_gate":true,"drop_limit... (by arbiter)
+- `  128.8s` END direct.prims: failed direct.damaged (44 ticks)
+- `  128.8s` ACT #4 look_at target=px:705/265; hit n=3 gap=25 -> FAILED (direct.damaged) ["hit n=3 -> direct.damaged (health 17 -> 12 during hit (after 1 of 3 hits)); done before: look_abs yaw=-158.4 pitch=-54.24"] | did not move; facing 180/-32 -> -158/-54; target cobblestone -> netherrack; 1.9s IGT
+- `  149.4s` COMMANDER.DIRECT2 [action_failed{look_at target=px:705/265; hit n=3 gap=25 -> FAILED (direct.damaged)}] claude-fable-5-1 20.5s in 43.0k out 1.2k, 1 img -> ok: Shield up toward the blaze, eat, hit when it drifts within reach. | look_at target=px:640/390 ; use ticks=50 ; hotbar slot=9 ; use ticks=35
+- `  149.4s` DECIDE #5 claude-fable-5-1 20.5s ~$0.151 ch1.5 saw "Took a volley: health 12. The blaze hovers above the north wall at e3, out of axe reach; the bunker has no roof so it shoots down into it." why "The blaze is 3-4 blocks up and out of reach; swinging only exposes me. Raise the shield toward it (axe held, use) to absorb the next volley while regen works..." -> look_at target=px:640/390; use ticks=50; hotbar slot=9 | use ticks=35
+- `  149.6s` STEP #5 prims: look_at target=px:640/390; use ticks=50; hotbar slot=9
+- `  149.6s` DIRECTIVE d-950d87b0ecf0 from commander:direct2: accepted (ok)
+- `  149.6s` ALARM alarm.health_drop -> pause: health 17 -> 12 within 1 s
+- `  149.6s` ALARM alarm.hit_taken -> pause: health 17 -> 12 within 1 s
+- `  149.7s` PICK [commander] direct.prims (ok, 11 ms)
+- `  149.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-158.4,"pitch":-53.24},{"do":"use","ticks":50},{"do":"hotbar","slot":9}],"hazard_g... (by arbiter)
+- `  156.6s` TREE deadline fortress.low_health passed (advice only: the route is not switched)
+- `  156.6s` TREE deadline fortress.low_health passed (advice only: the route is not switched)
+- `  156.6s` ADVISE [warn] supervisor.clock: fortress.seal_and_eat: Health under 10: seal the cell and eat.
+- `  156.6s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  156.6s` ALARM alarm.low_health -> pause: health 9 < 10
+- `  156.6s` ADVISE [high] alarm: alarm.low_health: health 9 < 10
+- `  159.8s` END direct.prims: succeeded core.ok (114 ticks)
+- `  159.8s` ACT #5 look_at target=px:640/390; use ticks=50; hotbar slot=9 -> OK | did not move; health 12 -> 8; 5.9s IGT
+- `  159.9s` STEP #5 prims: use ticks=35
+- `  159.9s` DIRECTIVE d-b3340fe33a7b from commander:direct2: accepted (ok)
+- `  159.9s` PICK [commander] direct.prims (ok, 9 ms)
+- `  160.0s` RUN direct.prims {"actions":[{"do":"use","ticks":35}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true,"damage_stop... (by arbiter)
+- `  160.0s` ALARM alarm.low_health -> pause: health 8 < 10
+- `  164.0s` ALARM alarm.low_health -> pause: health 8 < 10
+- `  165.1s` END direct.prims: succeeded core.ok (90 ticks)
+- `  165.1s` ACT #5 use ticks=35 -> OK | did not move; inventory cooked_beef -1; 5.4s IGT
+- `  184.2s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-fable-5-1 19.0s in 48.2k out 1.2k, 1 img -> ok: Seal, roof, regen to full, then open a one-block window toward the spawner and fight from behind the | hotbar slot=3 ; shelter window=false ; look dpitch=-37 ; use ticks=1
+- `  184.3s` DECIDE #6 claude-fable-5-1 19.0s ~$0.172 ch1.6 saw "Health 8, food 20. A blaze is right at the east opening (rods visible at e4/f4), another above. Open roof lets them shoot in." why "At 8 HP I must stop taking hits: seal every side (shelter window=false), then start a roof by placing cobblestone down from the ceiling (look straight up, pl..." -> hotbar slot=3; shelter window=False; look dpitch=-37 dyaw=0 | use ticks=1
+- `  184.3s` STEP #6 prims: hotbar slot=3; shelter window=False; look dpitch=-37 dyaw=0
+- `  184.3s` DIRECTIVE d-9dabca15deb6 from commander:direct2: accepted (ok)
+- `  184.6s` PICK [commander] direct.prims (ok, 7 ms)
+- `  184.6s` RUN direct.prims {"actions":[{"do":"hotbar","slot":3},{"do":"shelter","window":false},{"do":"look","dyaw":0.0,"dpitch":-37.0}],"hazard... (by arbiter)
+- `  193.1s` ALARM alarm.hit_taken -> pause: health 16 -> 13 within 1 s
+- `  193.1s` ADVISE [warn] alarm: alarm.hit_taken: health 16 -> 13 within 1 s
+- `  197.3s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (right)
+- `  199.3s` ALARM alarm.health_drop -> pause: health 13 -> 9 within 1 s
+- `  199.3s` ALARM alarm.low_health -> pause: health 9 < 10
+- `  199.3s` ALARM alarm.hit_taken -> pause: health 13 -> 9 within 1 s
+- `  200.1s` ALARM alarm.lava_in_view -> pause: lava at 0.9 blocks (margin 2)
+- `  204.1s` END direct.prims: succeeded core.ok (259 ticks)
+- `  204.1s` ACT #6 hotbar slot=3; shelter window=False; look dpitch=-37 dyaw=0 -> OK | moved 0.3b (dy +0.0) to -283.3 60.0 -141.5; facing -158/-53 -> 180/-37; target netherrack -> fire; inventory cobblestone -2; health 10 -> 6; 12.9s IGT
+- `  204.2s` STEP #6 prims: use ticks=1
+- `  204.2s` DIRECTIVE d-8d83ed2dad83 from commander:direct2: accepted (ok)
+- `  204.2s` PICK [commander] direct.prims (ok, 2 ms)
+- `  204.2s` RUN direct.prims {"actions":[{"do":"use","ticks":1}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true,"damage_stop"... (by arbiter)
+- `  205.3s` ALARM alarm.low_health -> pause: health 6 < 10
+- `  206.3s` ALARM alarm.lava_in_view -> pause: lava at 1.7 blocks (margin 2)
+- `  207.1s` END direct.prims: succeeded core.ok (50 ticks)
+- `  207.1s` ACT #6 use ticks=1 -> OK | did not move; target fire -> cobblestone; 2.9s IGT
+- `  253.2s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] claude-fable-5-1 46.1s in 53.3k out 2.8k, 1 img -> ok: Roof the cell, eat, regen to 20, then fight through a single window with the shield. | look dpitch=-20 ; use ticks=1 ; hotbar slot=9 ; use ticks=35
+- `  253.3s` DECIDE #7 claude-fable-5-1 46.1s ~$0.256 ch1.7 saw "Health 6, burning; blaze sits just above the north wall at e2. Sides are sealed; no roof yet. My last use replaced a fire block with cobblestone, probably on..." why "If a cobblestone now sits at (-284,62,-143) above the north wall, placing against its south face fills (-284,62,-142): a roof over my head, cutting the blaze..." -> look dpitch=-20 dyaw=0; use ticks=1; hotbar slot=9 | use ticks=35
+- `  253.3s` STEP #7 prims: look dpitch=-20 dyaw=0; use ticks=1; hotbar slot=9
+- `  253.3s` DIRECTIVE d-ca68faf51751 from commander:direct2: accepted (ok)
+- `  253.8s` PICK [commander] direct.prims (ok, 5 ms)
+- `  253.8s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-20.0},{"do":"use","ticks":1},{"do":"hotbar","slot":9}],"hazard_gate":tr... (by arbiter)
+- `  259.2s` ALARM alarm.low_health -> pause: health 6 < 10
+- `  260.8s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `  261.8s` ALARM alarm.health_drop -> pause: health 6 -> 1 within 1 s
+- `  261.8s` ALARM alarm.hit_taken -> pause: health 6 -> 1 within 1 s
+- `  261.9s` END direct.prims: cancelled core.preempted (55 ticks)
+- `  261.9s` STEP look dpitch=-20 dyaw=0; use ticks=1; hotbar slot=9: core.preempted while hurt (health 6 -> 1); not re-issued
+- `  261.9s` ACT #7 look dpitch=-20 dyaw=0; use ticks=1; hotbar slot=9 -> YIELDED (damaged (health 6 -> 1); not re-issued) ["body lease revoked"] | did not move; facing 180/-37 -> 180/-57; target cobblestone -> fire; health 6 -> 1; 3.8s IGT

@@ -1,0 +1,15 @@
+2026-10-17 06:34:04,047 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-17 06:35:39,776 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=240.5, y=73.0, z=97.5) facing=Facing(yaw=-23.2, pitch=-23.4) eye=1.27 plane 1.00 -> 1.00 bbox=(1428, 1016, 1504, 1144) nearest=(1466, 1142)
+2026-10-17 06:35:45,128 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=239.789, y=73.0, z=95.784) facing=Facing(yaw=-23.2, pitch=-23.4) eye=1.27 plane 1.00 -> 1.00 bbox=(2172, 864, 2992, 1800) nearest=(2762, 1798)
+2026-10-17 06:35:50,192 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=239.789, y=73.0, z=95.784) facing=Facing(yaw=-23.2, pitch=-23.4) eye=1.27 plane 1.00 -> 1.00 bbox=(64, 860, 264, 1036) nearest=(144, 1034)
+2026-10-17 06:35:55,718 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=239.789, y=73.0, z=95.784) facing=Facing(yaw=-23.2, pitch=-23.4) eye=1.27 plane 1.00 -> 1.00 bbox=(64, 860, 264, 1036) nearest=(144, 1034)
+2026-10-17 06:36:01,883 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=239.789, y=73.0, z=95.784) facing=Facing(yaw=-31.6, pitch=-11.7) eye=1.27 plane 1.00 -> 1.00 bbox=(64, 684, 644, 700) nearest=(354, 698)
+2026-10-17 06:36:24,213 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=239.488, y=73.0, z=95.581) facing=Facing(yaw=-31.6, pitch=-11.7) eye=1.27 plane 1.00 -> 1.00 bbox=(2928, 1036, 2992, 1216) nearest=(2988, 1214)
+2026-10-17 06:36:44,276 ERROR rsg.bodies.pixel.body: slow perception read failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/body.py", line 538, in _collect_slow
+    readings, geo, ms = fut.result()
+                        ~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/_base.py", line 445, in result
+    raise CancelledError()
+concurrent.futures._base.CancelledError

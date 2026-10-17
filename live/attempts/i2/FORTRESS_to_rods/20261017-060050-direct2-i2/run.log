@@ -1,0 +1,12 @@
+2026-10-17 06:00:55,028 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-17 06:02:11,640 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-302.5, y=64.0, z=62.5) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(2724, 1548, 2992, 1800) nearest=(2858, 1798)
+2026-10-17 06:02:28,070 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-302.908, y=59.0, z=61.487) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(2724, 1724, 2992, 1800) nearest=(2858, 1798)
+2026-10-17 06:02:33,742 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-302.908, y=59.0, z=61.487) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(2800, 1724, 2928, 1740) nearest=(2926, 1738)
+2026-10-17 06:03:12,547 ERROR rsg.bodies.pixel.body: slow perception read failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/body.py", line 538, in _collect_slow
+    readings, geo, ms = fut.result()
+                        ~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/_base.py", line 445, in result
+    raise CancelledError()
+concurrent.futures._base.CancelledError

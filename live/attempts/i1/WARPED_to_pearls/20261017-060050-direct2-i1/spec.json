@@ -1,0 +1,99 @@
+{
+ "id": "WARPED_to_pearls",
+ "title": "Warped forest start: 12 ender pearls from endermen (boat trap)",
+ "setup": {
+  "scenario": "pearls.warped_enderman_cell",
+  "variant": 0,
+  "kit": "pearls_endermen",
+  "params": {
+   "endermen": 0,
+   "prebuilt_cell": false
+  },
+  "pre_commands": [],
+  "post_commands": [
+   "/replaceitem entity @p hotbar.4 minecraft:oak_boat 1",
+   "/replaceitem entity @p hotbar.5 minecraft:oak_boat 1"
+  ],
+  "settle_s": 8.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "open_floor": {
+   "floors": [
+    "minecraft:warped_nylium"
+   ],
+   "radius": 48,
+   "dy_search": 40,
+   "dy": 8,
+   "box": 16,
+   "places": 10,
+   "mobs": [
+    "minecraft:enderman"
+   ],
+   "mob_radius": 24.0,
+   "around": 5,
+   "min_lava": 10.0,
+   "min_open": 0.6
+  },
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "pearls",
+ "declared_kit": "scenario",
+ "declared_extra": {
+  "hotbar.4": [
+   "minecraft:oak_boat",
+   1
+  ],
+  "hotbar.5": [
+   "minecraft:oak_boat",
+   1
+  ]
+ },
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 9
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "You stand in a warped forest in the Nether (teal ground and trees) with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone and netherrack, food, a shield in the offhand and two oak boats (hotbar 5 and 6). Get 12 ender pearls from endermen (each kill drops 0-1 pearl). This test is pearls only: blaze rods are tested in separate runs, so leave fortresses, bastions and other structures alone (run 4 left the endermen to bridge over a lava lake toward a fortress). Endermen are common here (often 10+ within 100 blocks) but walls and caves hide them: go where you can see far (open nylium floor, a ledge), scan, and walk toward any tall dark figure until it is 8-15 blocks away. Then the boat trap. Safest (no provoking): a calm enderman ignores you as long as the crosshair never crosses its head, so hold a boat (hotbar 5), keep the view low (on the ground at its feet) and walk up until F3 says the ground under its feet is within 3 blocks, then use ticks=1 there: the boat appears under it and it is caught calm; then the axe. If it will not let you near (it wanders off or teleports), provoke it instead by putting the crosshair on its head (a warning about looking at endermen is only a warning: here you mean it); it shrieks and comes at you, often teleporting next to you (runs 3-4: two hits of 6-8 each before the boat was down). When it is 1-3 blocks away, look at the ground at its feet and use ticks=1: the boat appears under it and it is caught (a mob that touches a boat gets in); trapped, it can neither teleport nor walk. Then switch to the axe (hotbar 1) and hit it (hit n=4 gap=25, again until it dies; 40 HP, 9 per axe hit), staying 2-3 blocks away where its arms do not reach. Fight with open floor or a wall behind it, never lava or a drop: your hits knock it back, and a pearl that falls into lava burns (run 1's only kill went into a lava lake). A boat needs open floor about 1.5 blocks wide: it will not place in a 1-wide corridor. Walk over the pearl. Break the boat (hit it) to take it back. If it reaches you before the boat is down, back off with the shield up or step under a 2-high roof (they are 3 tall and cannot follow), and try the boat again. From run 3 (one pearl this way, then death): judge distance by the F3 targeted block under the crosshair, not by how big it looks (a boat aimed at ground 5 blocks off does not place; get the ground under its feet within 3-4 blocks); after provoking, do NOT scan (8 views take seconds while it hits you from behind): keep facing where it was and wait in short waits (wait_ticks 10-20; a hit ends a wait and gives you the turn), and when it appears or hits you it is next to you: boat at its feet at once, then the axe. Option: put a boat in the offhand (hold it, swap_hands) and keep the axe in hand: use then places the boat and attack swings the axe, no hotbar switch (you give up the shield). After a kill, walk over the pearl and the broken boat's item to pick them up. Never look at an enderman head while you are not ready. Piglins, hoglins and striders also live nearby: leave them alone. Do not stand still for long where nothing can be seen."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 1800.0,
+ "wall_budget_s": 18000.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Kit pearls_endermen (gold boots, stone axe, iron pickaxe, cobblestone, netherrack, beef, shield) + 2 oak boats. Fresh vanilla worlds; the scenario's own time limit is 1800 s."
+}

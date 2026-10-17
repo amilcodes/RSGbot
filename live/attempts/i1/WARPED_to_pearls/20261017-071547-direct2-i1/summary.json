@@ -1,0 +1,137 @@
+{
+ "attempt_id": "20261017-071547-direct2-i1",
+ "segment": "WARPED_to_pearls",
+ "started": "2026-10-17T07:15:48",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": null,
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {},
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-071547-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-071547-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "pearls.warped_enderman_cell",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "crashed",
+ "failure_cause": "PracticeNotEnabled: practice.oracle is not configured: session: the practice mod answered 'not_running' (127.0.0.1:47615: ConnectionRefusedError; the practice instance is not running, or was started before /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/config/rsg-practice.json enabled the oracle (the file is read at startup)); start the practice instance with dev_mode and oracle.enabled set in config/rsg-practice.json (it listens on 127.0.0.1 only); see docs/PRACTICE_MOD.md",
+ "detail": "PracticeNotEnabled: practice.oracle is not configured: session: the practice mod answered 'not_running' (127.0.0.1:47615: ConnectionRefusedError; the practice instance is not running, or was started before /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/config/rsg-practice.json enabled the oracle (the file is read at startup)); start the practice instance with dev_mode and oracle.enabled set in config/rsg-practice.json (it listens on 127.0.0.1 only); see docs/PRACTICE_MOD.md",
+ "exit_gate": {
+  "spec": ">= 12 of minecraft:ender_pearl",
+  "watch": null,
+  "final": null
+ },
+ "igt_s": null,
+ "igt_budget_s": 1800.0,
+ "rta_s": 0.01,
+ "pauses": {
+  "count": null,
+  "paused_s": null,
+  "by_reason": null
+ },
+ "agent_igt_estimate_s": null,
+ "deaths": 0,
+ "supervisor": null,
+ "executive_steps": null,
+ "decisions": 0,
+ "skills": {},
+ "skill_results": {},
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 0,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 238507.715,
+  "igt_ticks": null,
+  "paused": null,
+  "dimension": null,
+  "pos": null,
+  "yaw": null,
+  "pitch": null,
+  "health": null,
+  "food": null,
+  "sneaking": null,
+  "on_ground": null,
+  "blocking": null,
+  "on_fire": null,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": "PracticeNotEnabled: practice.oracle is not configured: session: the practice mod answered 'not_running' (127.0.0.1:47615: ConnectionRefusedError; the practice instance is not running, or was started before /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice/config/rsg-practice.json enabled the oracle (the file is read at startup)); start the practice instance with dev_mode and oracle.enabled set in config/rsg-practice.json (it listens on 127.0.0.1 only); see docs/PRACTICE_MOD.md"
+ },
+ "oracle_samples": 1,
+ "oracle_sample_errors": 1,
+ "left_paused": null,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-071547-direct2-i1",
+ "operator_pauses": null,
+ "input_path": "mod",
+ "capture_path": null,
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "menu"
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice",
+  "key": "1ebbae1c4d01ac44"
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "id": "FORTRESS_to_rods",
+ "title": "Fortress start near a blaze spawner: 7 blaze rods, no fire resistance",
+ "setup": {
+  "scenario": "fortress.blaze_bunker",
+  "variant": 0,
+  "kit": "fortress",
+  "params": {
+   "approach_distance": 20
+  },
+  "pre_commands": [],
+  "post_commands": [
+   "/clear @p minecraft:ender_pearl"
+  ],
+  "settle_s": 8.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "open_floor": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "fortress",
+ "declared_kit": "scenario",
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 9
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "You stand on nether-brick in a fortress, facing a blaze spawner about 20 blocks ahead (blazes spawn from it only while you are within 16 blocks), with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone, food and a shield in the offhand. No fire resistance. Get 7 blaze rods (each blaze kill drops 0-1 rod). Blazes spawn within 4 blocks of the spawner while you are within 16 of it, hover and shoot 3 fire charges a volley (about 5 damage each, and fire) whenever they see you; they rarely come into melee reach unless you are next to the spawner. Plan: (1) if fire charges are already coming, shelter first (one action, ~3 s: cobblestone on all four sides at feet and head height, the window on the side you face); else scan once and plan the route along the bridges (runs 1-4 died within a minute in the open, two of them knocked off their cell or platform); (2) walk to the block right beside the spawner with the shield up the whole way (move keys=forward,use; fortress bridges run N/S or E/W: never walk diagonally; face the blazes so the shield is between you and them), and shelter there at once with the window facing the spawner (the spawner block itself can be the front wall). A shelter short of the spawner only trades fire at range: run 7 sheltered 11 blocks out, three blazes shot through its window, none came within reach, and it burned to death; (3) fight through the window: blazes that spawn drift within reach; aim at one (look_at its body) and hit n=2 gap=25 (20 HP, 3 axe hits); hit raises the offhand shield between its clicks by itself; while waiting, face the window with use ticks=40 (axe held: use falls to the shield). Walking in the open, hold the shield: move keys=forward,use (it stays raised the whole move and blocks fire charges from in front after 5 ticks; you walk at 1/5 speed). Pick up rods after a wave (mine a wall block, step out, walk over them, shelter again). On fire: wait it out inside, eat to heal. Wither skeletons cannot reach into a 1x1 cell. Wait for spawns with wait_ticks (100-400)."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 1200.0,
+ "wall_budget_s": 14400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Kit fortress minus its pearls (gold boots, stone axe, iron pickaxe, cobblestone, water bucket, beef, shield). Fresh vanilla worlds; the scenario's own time limit is 1200 s."
+}

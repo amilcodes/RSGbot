@@ -1,0 +1,150 @@
+# FORTRESS_to_rods attempt 20261017-015246-direct2-i2
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: Fortress start near a blaze spawner: 7 blaze rods, no fire resistance; IGT budget 1200s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   32.4s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   32.4s` **MILESTONE** ow.bucket (overworld_kit)
+- `   32.4s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   32.4s` **MILESTONE** ow.shield (overworld_kit)
+- `   32.4s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   32.4s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   32.4s` **MILESTONE** portal.entered_nether (portal)
+- `   32.4s` **MILESTONE** pearls.pearls_12 (pearls)
+- `   32.4s` **MILESTONE** pearls.pearls_14 (pearls)
+- `   32.6s` ADVISE [warn] invariant: INV-C recommends survival.bank_objectives: carrying 14 pearls into the fortress leg
+- `   32.6s` PICK [commander] - (no_option, 59 ms)
+- `   35.0s` SESSION chapter 1 opened in 1.6s
+- `   42.9s` COMMANDER.DIRECT2 [start] claude-opus-5-5 7.6s in 22.7k out 654, 1 img -> ok: Locate the spawner, walk to it along the bridge, then build a cobblestone cell beside it and fight b | scan views=8 pitch=5
+- `   42.9s` DECIDE #1 claude-opus-5-5 7.6s ~$0.194 ch1.1 saw "On a nether-brick fortress bridge facing east (yaw -135, oddly labelled east). Bridge runs ahead; dark structure near e3 may be the spawner area. Full health..." why "Before walking, find exactly where the spawner is and how the bridge edges look. A scan costs no game time. I'm not acting on the INV-C advisory to bank the ..." -> scan views=8 pitch=5
+- `   43.0s` STEP #1 v2: scan views=8 pitch=5
+- `   43.0s` DIRECTIVE d-46a448ccfa58 from commander:direct2: accepted (ok)
+- `   44.3s` PICK [commander] direct.scan (ok, 11 ms)
+- `   44.4s` RUN direct.scan {"views":8,"pitch":5.0} (by arbiter)
+- `   44.4s` STUCK [L1 STEP_STALLED] direct actions=scan views=8 pitch=5: nothing changed (position, facing, F3 target, inventory) for 1.2s IGT
+- `   44.4s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=scan views=8 pitch=5: nothing changed (position, facing, F3 target, inventory) for 1.2s IGT
+- `   53.3s` STUCK [L1 STEP_STALLED] direct actions=scan views=8 pitch=5: nothing changed (position, facing, F3 target, inventory) for 0.9s IGT
+- `   55.4s` END direct.scan: succeeded core.ok (122 ticks)
+- `   55.4s` ACT #1 scan views=8 pitch=5 -> OK | did not move; 7.2s IGT
+- `   63.7s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-opus-5-5 7.9s in 29.7k out 710, 3 img -> ok: Walk toward the structure, find the spawner cage, build a cell beside it and fight. | sneak on=false ; look_at target=bearing:-135 ; move keys=forward ticks=60
+- `   63.7s` DECIDE #2 claude-opus-5-5 7.9s ~$0.075 ch1.2 saw "The scan shows the fortress walkway running NE at ground level, with netherrack terrain beside it, so there are no big drops nearby. Ahead (yaw -135) a dark ..." why "The spawner should be about 24 blocks ahead along yaw -135. The ground beside the walkway is solid netherrack, and the standing move checks for drops, so I'l..." -> sneak on=False; look_at target=bearing:-135; move keys=forward ticks=60
+- `   63.7s` STEP #2 prims: sneak on=False; look_at target=bearing:-135; move keys=forward ticks=60
+- `   63.7s` DIRECTIVE d-8a4befbc8009 from commander:direct2: accepted (ok)
+- `   64.2s` PICK [commander] direct.prims (ok, 4 ms)
+- `   64.3s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"look_abs","yaw":-135.0},{"do":"move","keys":["forward"],"ticks":60}],"ha... (by arbiter)
+- `   64.6s` STUCK [L1 STEP_STALLED] direct actions=sneak on=False; look_at target=bearing:-135; : nothing changed (position, facing, F3 target, inventory) for 0.9s IGT
+- `   68.6s` END direct.prims: succeeded core.ok (49 ticks)
+- `   68.6s` ACT #2 sneak on=False; look_at target=bearing:-135; move keys=forward ticks=60 -> OK | did not move; facing -135/-2 -> -135/70; target none -> nether_bricks; 1.8s IGT
+- `   76.7s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-opus-5-5 8.0s in 33.3k out 683, 2 img -> ok: Reach the spawner tower, find the cage, build the cell. | look dpitch=-45 ; move keys=forward ticks=50
+- `   76.7s` DECIDE #3 claude-opus-5-5 8.0s ~$0.049 ch1.3 saw "I didn't move: the camera pitched down to 49 and now targets nether_bricks at 108 73 -171, so the walkway ahead is 1 block lower. The ground ahead is solid b..." why "The move made no progress, maybe because sneak was still releasing or the ground check paused it. Ahead is only a 1-block step down onto solid brick, which i..." -> look dpitch=-45 dyaw=0; move keys=forward ticks=50
+- `   76.7s` STEP #3 prims: look dpitch=-45 dyaw=0; move keys=forward ticks=50
+- `   76.7s` DIRECTIVE d-9f4734894562 from commander:direct2: accepted (ok)
+- `   77.0s` PICK [commander] direct.prims (ok, 11 ms)
+- `   77.2s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-45.0},{"do":"move","keys":["forward"],"ticks":50}],"hazard_gate":true,"... (by arbiter)
+- `   78.1s` STUCK [L1 STEP_STALLED] direct actions=look dpitch=-45 dyaw=0; move keys=forward tic: nothing changed (position, facing, F3 target, inventory) for 0.9s IGT
+- `   81.1s` STUCK [L1 STEP_STALLED] direct actions=look dpitch=-45 dyaw=0; move keys=forward tic: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   83.8s` END direct.prims: succeeded core.ok (69 ticks)
+- `   83.8s` ACT #3 look dpitch=-45 dyaw=0; move keys=forward ticks=50 -> OK | did not move; facing -135/-2 -> -135/70; target none -> nether_bricks; 3.5s IGT
+- `   90.8s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-opus-5-5 6.9s in 36.8k out 613, 1 img -> ok: Get moving east along the walkway toward the tower, then look for the spawner. | look_at target=bearing:-90 ; look dpitch=-60 ; move keys=forward,sprint ticks=40
+- `   90.8s` DECIDE #4 claude-opus-5-5 6.9s ~$0.047 ch1.4 saw "I failed to move a second time: the move pitches the camera down (the ground check) and then stops with no DROP/GAP message. I'm still at 106.5 75 -168.5. Th..." why "The ground check may fail on a diagonal heading (yaw -135). In scan view 2 the walkway runs straight east (yaw -90), so I'll face east and sprint. If this wo..." -> look_at target=bearing:-90; look dpitch=-60 dyaw=0; move keys=forward,sprint ticks=40
+- `   90.9s` STEP #4 prims: look_at target=bearing:-90; look dpitch=-60 dyaw=0; move keys=forward,sprint ticks=40
+- `   90.9s` DIRECTIVE d-f2267dad8c9d from commander:direct2: accepted (ok)
+- `   91.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `   91.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.0},{"do":"look","dyaw":0.0,"dpitch":-60.0},{"do":"move","keys":["forward","spr... (by arbiter)
+- `   92.0s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:-90; look dpitch=-60 d: nothing changed (position, facing, F3 target, inventory) for 1.1s IGT
+- `  101.6s` END direct.prims: succeeded core.ok (86 ticks)
+- `  101.6s` ACT #4 look_at target=bearing:-90; look dpitch=-60 dyaw=0; move keys=forward,sprint ticks=40 -> OK | did not move; facing -135/-47 -> -90/90; target none -> nether_bricks; 4.6s IGT
+- `  109.3s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-opus-5-5 7.6s in 40.5k out 650, 2 img -> ok: Confirm I can move, then head to the spawner. | look_at target=bearing:180 ; look dpitch=-90 ; move keys=right ticks=20
+- `  109.3s` DECIDE #5 claude-opus-5-5 7.6s ~$0.050 ch1.5 saw "Third forward move with no movement: the camera turns to straight down and my position doesn't change, with no DROP/GAP/LAVA message. A ghast cried behind-le..." why "The checked forward move seems to stop on its own ground probe. Sideways moves aren't checked, and the walkway east is flat brick that I've seen. Facing nort..." -> look_at target=bearing:180; look dpitch=-90 dyaw=0; move keys=right ticks=20
+- `  109.4s` STEP #5 prims: look_at target=bearing:180; look dpitch=-90 dyaw=0; move keys=right ticks=20
+- `  109.4s` DIRECTIVE d-f4e3b286ad0b from commander:direct2: accepted (ok)
+- `  109.8s` PICK [commander] direct.prims (ok, 4 ms)
+- `  109.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0},{"do":"look","dyaw":0.0,"dpitch":-90.0},{"do":"move","keys":["right"],"tic... (by arbiter)
+- `  122.6s` END direct.prims: succeeded core.ok (157 ticks)
+- `  122.6s` ACT #5 look_at target=bearing:180; look dpitch=-90 dyaw=0; move keys=right ticks=20 -> OK | moved 6.0b (dy +0.0) to 112.5 75.0 -168.5; facing -90/-90 -> 180/-90; 7.3s IGT
+- `  130.6s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-opus-5-5 7.5s in 44.2k out 670, 2 img -> ok: Spot the spawner, approach it, and build a cobblestone cell next to it, hidden from the ghast. | look_at target=bearing:-135 ; look dpitch=95
+- `  130.6s` REPAIR actions[1] look: look.dpitch=95 out of range [-90, 90]
+- `  135.3s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-opus-5-5 4.7s in 45.0k out 466 -> ok: Spot the spawner, approach it, and build a cobblestone cell next to it, hidden from the ghast. | look_at target=bearing:-135 ; look dpitch=90
+- `  135.3s` DECIDE #6 claude-opus-5-5 4.7s ~$0.024 ch1.6 saw "The sideways strafe worked: I moved 6 blocks east to 112.5 75 -168.5. The camera is pointing straight up, and a ghast is visible overhead. Health is 20." why "My last answer was rejected because dpitch=95 is out of range, so this one uses 90. I'll level the view facing NE, toward where the spawner should be, to fin..." -> look_at target=bearing:-135; look dpitch=90 dyaw=0
+- `  135.3s` STEP #6 prims: look_at target=bearing:-135; look dpitch=90 dyaw=0
+- `  135.3s` DIRECTIVE d-44c8af1cdc8c from commander:direct2: accepted (ok)
+- `  135.8s` PICK [commander] direct.prims (ok, 4 ms)
+- `  135.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-135.0},{"do":"look","dyaw":0.0,"dpitch":90.0}],"hazard_gate":true,"drop_limit":3,... (by arbiter)
+- `  141.6s` END direct.prims: succeeded core.ok (27 ticks)
+- `  141.6s` ACT #6 look_at target=bearing:-135; look dpitch=90 dyaw=0 -> OK | did not move; facing 180/-90 -> -135/0; target netherrack -> nether_bricks; 1.3s IGT
+- `  154.6s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] claude-opus-5-5 12.8s in 48.4k out 1.1k, 2 img -> ok: Get close to the spawner, find the cage, build a cell. Watch the ghast. | look_at target=bearing:135 ; move keys=right ticks=30 ; look_at target=bearing:-135
+- `  154.6s` DECIDE #7 claude-opus-5-5 12.8s ~$0.059 ch1.7 saw "I'm facing NE along a flat brick walkway; the targeted block is nether_bricks at 125 76 -181. A ghast hovers up and to the right, fairly close. There's a lav..." why "Checked forward moves fail, so I'll strafe NE: facing NW (yaw 135), keys=right moves toward yaw -135. The next ~9 blocks of walkway are flat brick that I can..." -> look_at target=bearing:135; move keys=right ticks=30; look_at target=bearing:-135
+- `  154.7s` STEP #7 prims: look_at target=bearing:135; move keys=right ticks=30; look_at target=bearing:-135
+- `  154.7s` DIRECTIVE d-2c089c4ec3b3 from commander:direct2: accepted (ok)
+- `  156.0s` PICK [commander] direct.prims (ok, 23 ms)
+- `  156.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":135.0},{"do":"move","keys":["right"],"ticks":30},{"do":"look_abs","yaw":-135.0}],"... (by arbiter)
+- `  160.6s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:135; move keys=right t: nothing changed (position, facing, F3 target, inventory) for 1.6s IGT
+- `  167.4s` END direct.prims: succeeded core.ok (118 ticks)
+- `  167.4s` ACT #7 look_at target=bearing:135; move keys=right ticks=30; look_at target=bearing:-135 -> OK | moved 5.6b (dy -1.0) to 117.3 74.0 -171.7; 6.7s IGT
+- `  175.7s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-opus-5-5 8.2s in 52.7k out 753, 2 img -> ok: Strafe NE, then scan for the spawner cage, then build the cell beside it. | look_at target=bearing:135 ; move keys=right ticks=30 ; scan views=4 pitch=0
+- `  175.8s` DECIDE #8 claude-opus-5-5 8.2s ~$0.059 ch1.8 saw "I'm in a 1-lower brick corridor at 117.3 74 -171.7 that runs NE. A ghast floats ahead-right, about 10 blocks up. There's a dark brick tower ahead-left at d2-..." why "Progress stalled because the forward move is broken. Strafing works, so I'll keep strafing NE along the flat corridor I can see, about 6 blocks, toward the e..." -> look_at target=bearing:135; move keys=right ticks=30 | scan views=4 pitch=0
+- `  175.8s` STEP #8 prims: look_at target=bearing:135; move keys=right ticks=30
+- `  175.8s` DIRECTIVE d-233b26739021 from commander:direct2: accepted (ok)
+- `  176.0s` PICK [commander] direct.prims (ok, 8 ms)
+- `  176.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":135.0},{"do":"move","keys":["right"],"ticks":30}],"hazard_gate":true,"drop_limit":... (by arbiter)
+- `  180.9s` END direct.prims: succeeded core.ok (56 ticks)
+- `  180.9s` ACT #8 look_at target=bearing:135; move keys=right ticks=30 -> OK | moved 4.4b (dy +0.0) to 121.7 74.0 -171.7; facing -135/0 -> 135/0; target nether_bricks -> none; 2.8s IGT
+- `  180.9s` STEP #8 v2: scan views=4 pitch=0
+- `  180.9s` DIRECTIVE d-4b01699f9b3d from commander:direct2: accepted (ok)
+- `  181.0s` PICK [commander] direct.scan (ok, 1 ms)
+- `  181.0s` RUN direct.scan {"views":4,"pitch":0.0} (by arbiter)
+- `  184.0s` END direct.scan: succeeded core.ok (48 ticks)
+- `  184.0s` ACT #8 scan views=4 pitch=0 -> OK | moved 0.3b (dy +0.0) to 122.1 74.0 -171.7; facing 135/0 -> 45/0; 2.0s IGT
+- `  195.9s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] claude-opus-5-5 11.4s in 58.4k out 953, 2 img -> ok: Block the volleys facing the blazes, then fight them in melee or wall in beside the spawner. | look_at px:960/320 ; use ticks=40
+- `  195.9s` DECIDE #9 claude-opus-5-5 11.4s ~$0.075 ch1.9 saw "Two blazes are on the brick tower to the right (g2), roughly 10-12 blocks away; the spawner is probably there. An enderman is standing to the left at d2 (I'm..." why "The blazes will start shooting soon. I'll face them so the enderman drops out of view, then raise the shield (axe held, shield in offhand) for 40 ticks to bl..." -> look_at target=px:960/320; use ticks=40
+- `  195.9s` STEP #9 prims: look_at target=px:960/320; use ticks=40
+- `  195.9s` DIRECTIVE d-e89233ec2062 from commander:direct2: accepted (ok)
+- `  196.1s` PICK [commander] direct.prims (ok, 1 ms)
+- `  196.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-175.11,"pitch":-8.83},{"do":"use","ticks":40}],"hazard_gate":true,"drop_limit":3,... (by arbiter)
+- `  196.9s` STUCK [L1 STEP_STALLED] direct actions=look_at target=px:960/320; use ticks=40: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  200.0s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `  200.0s` ADVISE [warn] alarm: alarm.blaze_shoots: subtitle subtitles.entity.blaze.shoot (none)
+- `  201.2s` ALARM alarm.health_drop -> pause: health 20 -> 16 within 1 s
+- `  201.2s` ALARM alarm.hit_taken -> pause: health 20 -> 16 within 1 s
+- `  201.2s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 20 -> 16 within 1 s
+- `  202.2s` ALARM alarm.lava_in_view -> pause: lava at 2.0 blocks (margin 2)
+- `  202.2s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 2.0 blocks (margin 2)
+- `  203.0s` END direct.prims: succeeded core.ok (96 ticks)
+- `  203.0s` ACT #9 look_at target=px:960/320; use ticks=40 -> OK | moved 1.0b (dy +0.0) to 121.9 74.0 -170.7; facing 135/0 -> -175/-9; target none -> spawner; health 20 -> 17; 4.6s IGT
+- `  212.4s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] claude-opus-5-5 9.2s in 63.0k out 851, 2 img -> ok: Kill the ghast, then shield toward the blazes, then approach the spawner (123,77,-186) and wall in. | look_at target=px:1000/220 ; hit n=2 gap=22
+- `  212.4s` DECIDE #10 claude-opus-5-5 9.2s ~$0.065 ch1.10 saw "I'm on fire, health 17. The ghast is very close, filling the right half of the view. The spawner is at 123 77 -186 (crosshair on it), about 15 blocks north, ..." why "The ghast is within reach of the axe: it has 10 HP and a stone axe hit does about 9, so 2 hits should kill it and remove a long-range threat. I'm dismissing ..." -> look_at target=px:1000/220; hit n=2 gap=22
+- `  212.4s` STEP #10 prims: look_at target=px:1000/220; hit n=2 gap=22
+- `  212.4s` DIRECTIVE d-7d7d5a990523 from commander:direct2: accepted (ok)
+- `  212.8s` ADVISE [high] alarm: alarm.blaze_shoots recommends reflex.break_line_of_sight: subtitle subtitles.entity.blaze.shoot (none)
+- `  212.8s` ADVISE [high] alarm: alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 2.0 blocks (margin 2)
+- `  212.8s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 16 within 1 s; health 20 -> 16 within 1 s
+- `  212.9s` PICK [commander] direct.prims (ok, 10 ms)
+- `  212.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-118.82,"pitch":-25.24},{"do":"hit","n":2,"gap":22}],"hazard_gate":true,"drop_limi... (by arbiter)
+- `  219.3s` TREE deadline fortress.low_health passed (advice only: the route is not switched)
+- `  219.3s` TREE deadline fortress.low_health passed (advice only: the route is not switched)
+- `  219.3s` ADVISE [warn] supervisor.clock: fortress.seal_and_eat: Health under 10: seal the cell and eat.
+- `  219.3s` ALARM alarm.low_health -> pause: health 9 < 10
+- `  219.3s` ADVISE [high] alarm: alarm.low_health: health 9 < 10
+- `  219.9s` STUCK [L1 STEP_STALLED] direct actions=look_at target=px:1000/220; hit n=2 gap=22: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  221.0s` END direct.prims: succeeded core.ok (112 ticks)
+- `  221.1s` ACT #10 look_at target=px:1000/220; hit n=2 gap=22 -> OK | moved 1.0b (dy +0.0) to 121.0 74.0 -170.2; facing -175/-9 -> -119/-25; target spawner -> none; health 16 -> 9; 5.3s IGT
+- `  234.5s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] claude-opus-5-5 13.3s in 67.6k out 1.1k, 2 img -> ok: Retreat behind cover, eat to full health, then come back and build a cobblestone cell beside the spa | look_at target=bearing:-160 ; look dpitch=20 ; move keys=back,use ticks=50
+- `  234.5s` DECIDE #11 claude-opus-5-5 13.3s ~$0.072 ch1.11 saw "Health dropped to 9. The ghast is damaged but alive, now further away (d3), and it fired again. The blazes on the tower to the left are shooting, and there's..." why "Health is too low to keep fighting. I'm acting on the low-health and break-line-of-sight advisories. I'll face the blazes and ghast (yaw about -160) with the..." -> look_at target=bearing:-160; look dpitch=20 dyaw=0; move keys=back,use ticks=50
+- `  234.6s` STEP #11 prims: look_at target=bearing:-160; look dpitch=20 dyaw=0; move keys=back,use ticks=50
+- `  234.6s` DIRECTIVE d-7ac6ba2b6fe3 from commander:direct2: accepted (ok)
+- `  234.6s` ALARM alarm.health_drop -> pause: health 9 -> 3 within 1 s
+- `  234.6s` ALARM alarm.hit_taken -> pause: health 9 -> 3 within 1 s
+- `  234.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  234.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-160.0},{"do":"look","dyaw":0.0,"dpitch":20.0},{"do":"move","keys":["back","use"],... (by arbiter)
+- `  235.7s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:-160; look dpitch=20 d: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  236.2s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `  240.0s` ALARM alarm.low_health -> pause: health 3 < 10
+- `  240.0s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:-160; look dpitch=20 d: nothing changed (position, facing, F3 target, inventory) for 1.0s IGT
+- `  246.4s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `  246.4s` ALARM alarm.low_health -> pause: health 4 < 10
+- `  249.4s` ALARM alarm.low_health -> pause: health 3 < 10
+- `  249.7s` END direct.prims: cancelled core.preempted (156 ticks)
+- `  249.7s` STEP look_at target=bearing:-160; look dpitch=20 dyaw=0; move keys=back,use ticks=50: core.preempted; reissued
+- `  249.7s` DIRECTIVE d-d006ce8536a0 from commander:direct2: accepted (ok)
