@@ -1092,7 +1092,9 @@ class DirectPrims:
                     if stop is not None:
                         return stop
                     s = await mc.snap_motor()
-                    out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop and not getattr(mc, "no_safety", False))
+                    # a new hit ends a wait (or a held attack) and hands back, also with no safety, as a move does (live
+                    # 2026-10-17 pearls run 3: a provoked enderman hit 20 -> 14 through a 30-tick wait, then 14 -> 3)
+                    out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop)
                     if out is not None:
                         return out
             return None
