@@ -2538,3 +2538,24 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
     a model comparison).
 - **Results:** lean 42, study goldens regenerated, knowledge and commander 226 passed. Live: P8 (Fable) and P9
   (Opus).
+
+## 2026-10-17 09:10 [overnight] Two pearls in one run; the boat goes one block from the feet; F3 checks frame lava
+- **Evidence:**
+  - P8 (Fable) showed the calm trap works: walk up without crossing the head, boat on the ground, it boards, axe.
+    Fable never picked the drop up, and its hits broke the boat and freed a second enderman.
+  - P12's boat landed 1.5+ blocks from an enderman on a ledge and never caught it.
+  - The 1.16 boat code explains this. A boat cannot be placed overlapping a mob (P6's use on the legs placed
+    nothing). A placed boat pulls in a mob within ~0.2 blocks of its edge at once.
+  - P10-P11: orange-tipped warped fungus read as lava at 0.4 blocks, so the move gate stopped every move at 0 ticks.
+  - A SyntaxError from a quoted plan edit stopped two launches. The gamelaunch fix then started attempts before the
+    client left its loading screen ("screen loading", refused).
+  - **P14 (Fable, Warped-12) got 2 pearls with health 20 throughout.** It boated a calm enderman and killed it,
+    trapped an angry second one with the spare boat one block from its feet and killed it, and picked up both pearls
+    and the boat. It was still hunting at ~1300 s IGT (narrow ledges refused the boat).
+- **Decision:**
+  - Plan and guide: the boat goes on the ground ONE block from its feet, on your side. Never aim up at one standing
+    above you. Pick up the drop first; hit at the chest from ~2.5 blocks.
+  - The move gate gives a frame lava reading on the path one F3 look. Lava as a fluid keeps the block; anything else
+    marks the cell not-lava, kept across calls and also skipped by the look-ahead.
+  - next_run.sh waits for the in-game screen; plan text quoting is checked by importing spec.py before a launch.
+- **Results:** lean 43 passed; P14 2 pearls (P13, Opus, ~25 min without a kill).
