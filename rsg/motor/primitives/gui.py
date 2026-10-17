@@ -451,6 +451,14 @@ async def craft(mc: MotorContext, item: str, n: int = 1, *, use_recipe_book: boo
         short = missing_inputs(mc, scr, slots.ids(lay), recipe, n)
         if short:
             raise fail("motor.screen_unreadable", f"{names} unreadable and the readable slots do not certainly hold the inputs for {n} {item} ({'; '.join(short)})", data={**slots.data(lay), "missing": short})
+    alts = mc.facts.recipes(item)
+    if len(alts) > 1:
+        # the recipe whose inputs the slots hold (2026-10-17: gold ingots from mined nuggets, not from a gold block)
+        fits = [r for r in alts if not missing_inputs(mc, scr, slots.ids(lay), r, n)]
+        if fits:
+            recipe = fits[0]
+            if max(_recipe_shape(recipe)[1:]) > 2 and scr.screen is not ScreenType.CRAFTING_TABLE:
+                raise fail("motor.screen_not_open", f"{item} from these inputs needs a crafting table; open one first")
     before = count_in(scr, slots.ids(lay), item, any_variant=True)
     if before is None:  # pragma: no cover - readable_player_slots set every unknown player slot aside
         raise fail("motor.screen_unreadable", "player slots unreadable before crafting")

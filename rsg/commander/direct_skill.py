@@ -144,6 +144,8 @@ SNEAK_BRAKE_TICKS = 3
 MOVE_SEGMENT_TICKS = 40
 PROBE_PITCH = 15.0
 PROBE_PITCHES = (69.7, 49.2, 35.2, 26.8, 21.6, 17.9, 15.4)  # level ground at ~0.6, 1.4, 2.3, 3.2, 4.1, 5.0, 5.9 blocks: < 1 apart
+STEP = "step"  # _near_ground: a one-block step ahead (a jump climbs it)
+STEP_NOTE = "a one-block step ahead: jumped onto it"
 MOVE_REST_PITCH = 10.0  # the least downward pitch a probed move leaves the view at
 LAVA_CHECKS = 3  # frame lava readings a move start may check with an F3 look
 PROBE_COARSE = (69.7, 35.2, 21.6, 15.4)  # level ground under all four: the path is verified without the rest
@@ -507,7 +509,7 @@ class DirectPrims:
         return out.model_copy(update={"detail": extra[:400]}) if extra else out
 
     # -- one primitive (None: done; an Outcome: stop the call with it) ----------------------------------------------
-    async def _ground_ahead(self, ctx: SkillContext, mc: Any, pitch0: float | None) -> tuple[str | None, float | None, float | None]:
+    async def _ground_ahead(self, ctx: SkillContext, mc: Any, pitch0: float | None) -> tuple[str | None, float | None, float | None, bool]:
         """Check the ground along the walk block by block: looks at PROBE_PITCHES meet level ground at points < 1 block apart
         out to ~6 blocks, and each must land on a block's top face at a walkable height (top_face_hit). Returns (a reason
         to stop or None, the pitch to restore, the verified distance along the path or None). One shallow look cannot see a
@@ -515,19 +517,21 @@ class DirectPrims:
         gaps and drops fell in 5 of 40 with a single 15-degree look plus a near profile)."""
         s = await frozen_snap(mc)
         if s.position is None or s.facing is None:
-            return None, pitch0, None
+            return None, pitch0, None, False
         if pitch0 is None:
             pitch0 = float(s.facing.pitch)
         near, lava, wall = await self._near_ground(ctx, mc, float(s.facing.yaw), float(s.position.y), s)
         if lava is not None:
-            return f"LAVA AHEAD at {lava}", pitch0, None
+            return f"LAVA AHEAD at {lava}", pitch0, None, False
+        if wall is STEP:
+            return None, pitch0, max(near or 0.0, PROBE_MARGIN + 0.6), True  # onto the step, jumping
         if wall:
-            return None, pitch0, max(near or 0.0, PROBE_MARGIN + 0.6)  # walk up to it: a rise is climbed, a wall is BLOCKED
+            return None, pitch0, max(near or 0.0, PROBE_MARGIN + 0.6), False  # walk up to it: a rise is climbed, a wall is BLOCKED
         if near is not None and near >= PROBE_MARGIN + 0.6:
-            return None, pitch0, near
+            return None, pitch0, near, False
         edge = f"ground you can step onto runs about {near:.0f} block{'s' if round(near) != 1 else ''} ahead" if near else "the ground falls away right in front of you"
         return (f"DROP AHEAD: {edge}, then a gap or a drop of more than {PROBE_DROP} blocks. Bridge across (bridge n=8-16), go "
-                "down by digging a staircase (stairs dy=-N), or turn"), pitch0, None
+                "down by digging a staircase (stairs dy=-N), or turn"), pitch0, None, False
 
     async def _probe_look(self, ctx: SkillContext, mc: Any, yaw: float, pitch: float, s: Any = None) -> Any:
         """Point the camera for a look-ahead read: a direct relative turn with the world going (a tick or two), then a
@@ -552,7 +556,7 @@ class DirectPrims:
             s = await frozen_snap(mc)
         return s
 
-    async def _near_ground(self, ctx: SkillContext, mc: Any, yaw: float, feet: float, s: Any = None) -> tuple[float | None, str | None, bool]:
+    async def _near_ground(self, ctx: SkillContext, mc: Any, yaw: float, feet: float, s: Any = None) -> tuple[float | None, str | None, Any]:
         """How far along the path there is ground to walk onto (at most PROBE_DROP below the feet), from looks at 70, 50, 35
         and 25 degrees down (level ground meets them ~0.6, 1.4, 2.3 and 3.5 blocks out), nearest first; (distance or None,
         lava position or None, a wall or rise ahead). F3 names the block a ray hit but not its face, so a hit counts as
@@ -581,6 +585,7 @@ class DirectPrims:
             return coarse_d, None, False
         near = None
         prev_drop: int | None = None
+        side_wall: float | None = None  # a feet-level block's side face seen: a step if a later look lands on its top
         for pt in PROBE_PITCHES:
             s = await self._probe_look(ctx, mc, yaw, pt, s)
             if s.facing is None or abs(s.facing.pitch - pt) > 4.0:
@@ -597,8 +602,17 @@ class DirectPrims:
                 near = max(near or 0.0, d)
                 prev_drop = 0
                 continue
-            if tb.y > lvl:
-                return max(near or 0.0, d - 0.5), None, True  # a block at feet height or above: a wall or rise in front
+            if tb.y == lvl + 1:
+                if top_face_hit(s, tb):
+                    # a one-block step whose top the ray reached over open air: a jump climbs it (Minecraft's own
+                    # auto-jump does this; live 2026-10-17 wastes runs: plain forward moves stopped at every step)
+                    return max(near or 0.0, d + 0.5), None, STEP
+                if side_wall is None:
+                    side_wall = d
+                continue  # its side face: a shallower look passes higher and shows whether its top is open
+            if tb.y > lvl or side_wall is not None:
+                # a block above feet height, or anything after a feet-level side face: a wall or rise in front
+                return max(near or 0.0, (side_wall if side_wall is not None else d) - 0.5), None, True
             drop = lvl - tb.y
             if drop > PROBE_DROP:
                 break
@@ -609,6 +623,8 @@ class DirectPrims:
                 break
             near = max(near or 0.0, d)
             prev_drop = drop
+        if side_wall is not None:
+            return max(near or 0.0, side_wall - 0.5), None, True
         return near, None, False
 
     async def _pillar(self, ctx: SkillContext, mc: Any, n: int) -> Outcome | None:
@@ -1224,8 +1240,9 @@ class DirectPrims:
                         last_pos = (await mc.snap_motor()).position
                 while held < want:
                     seg = min(seg_cap, want - held)
+                    step = False
                     if probe:
-                        stop_why, pitch0, seen = await self._ground_ahead(ctx, mc, pitch0)
+                        stop_why, pitch0, seen, step = await self._ground_ahead(ctx, mc, pitch0)
                         if stop_why is not None:
                             hp["notes"].append(f"{stop_why}: stopped after {held} of {want} ticks; look at it before moving on")
                             break
@@ -1247,10 +1264,13 @@ class DirectPrims:
                                     hp["notes"].append(f"FIRE / LAVA AHEAD (seen in the frame): {fire}: stopped after {held} of {want} ticks; go around it "
                                                        "(if it is not fire or lava, a move under 10 ticks is not checked)")
                                     break
-                    await mc.set_keys(keys)
+                    await mc.set_keys(keys.model_copy(update={"jump": True}) if step and not crouched else keys)
                     await mc.wait(seg)
                     await mc.set_keys(brake)
                     held += seg
+                    notes = hp.get("notes")
+                    if step and not crouched and isinstance(notes, list) and STEP_NOTE not in notes:
+                        notes.append(STEP_NOTE)
                     hp["held"] = held
                     stop = await poll_aborts(ctx)
                     if stop is not None:

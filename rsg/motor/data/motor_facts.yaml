@@ -160,6 +160,7 @@ facts:
       minecraft:golden_boots: {count: 1, pattern: ["G G", "G G"], key: {G: "minecraft:gold_ingot"}}
       minecraft:golden_helmet: {count: 1, pattern: ["GGG", "G G"], key: {G: "minecraft:gold_ingot"}}
       minecraft:gold_ingot: {count: 9, shapeless: ["minecraft:gold_block"]}
+      "minecraft:gold_ingot#from_nuggets": {count: 1, pattern: ["NNN", "NNN", "NNN"], key: {N: "minecraft:gold_nugget"}}
       minecraft:iron_ingot: {count: 9, shapeless: ["minecraft:iron_block"]}
       minecraft:blaze_powder: {count: 2, shapeless: ["minecraft:blaze_rod"]}
       minecraft:ender_eye: {count: 1, shapeless: ["minecraft:ender_pearl", "minecraft:blaze_powder"]}

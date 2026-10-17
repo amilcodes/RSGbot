@@ -306,3 +306,24 @@ async def test_read_full_inventory_closes_the_screen_it_opened_when_cancelled(ri
     with pytest.raises(asyncio.CancelledError):
         await r.m.gui.read_full_inventory()
     assert w.player.window is None
+
+
+async def test_gold_ingots_from_mined_nuggets_at_a_crafting_table(rig):
+    """2026-10-17 (the user): mine nether gold ore, craft the nuggets into ingots, barter. Gold ingots have two recipes;
+    the one whose inputs the slots hold is used (nine nuggets on a 3x3 grid, not a gold block)."""
+    w = flat_world(seed=6)
+    give(w, ("minecraft:gold_nugget", 27))
+    set_block(w, 0, 70, 2, "minecraft:crafting_table")
+    r = await rig(w)
+    res = await r.m.gui.craft("minecraft:gold_ingot", 1, use_recipe_book=False)
+    assert not res.ok and res.reason == "motor.screen_not_open"  # nine nuggets need the 3x3 grid
+    await r.m.gui.close()
+    res = await r.m.gui.open_block(BlockPos(0, 70, 2), (ScreenType.CRAFTING_TABLE,))
+    assert res.ok, res
+    res = await r.m.gui.craft("minecraft:gold_ingot", 1, use_recipe_book=False)
+    assert res.ok and res.data["made_by"] == "manual", res
+    res = await r.m.gui.craft("minecraft:gold_ingot", 2)
+    assert res.ok, res
+    await r.m.gui.close()
+    inv = w.player.inventory
+    assert inv.count("minecraft:gold_ingot") == 3 and inv.count("minecraft:gold_nugget") == 0

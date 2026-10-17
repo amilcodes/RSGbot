@@ -867,3 +867,16 @@ def test_the_move_gate_skips_lava_readings_an_f3_look_found_not_lava():
         assert hazard_block(snap, None, ("forward",), 10, 3, not_lava={(0, 64, 1)}) is None
     finally:
         hz.lava_evidence = saved
+
+
+async def test_a_walk_jumps_up_a_one_block_step_in_the_sim():
+    """Live 2026-10-17 wastes runs: plain forward moves stopped at every one-block step."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+
+    w = flat_world(seed=12)
+    fill(w, -12, 40, -12, 12, 69, 40, "minecraft:stone")
+    fill(w, -12, 70, 3, 12, 70, 40, "minecraft:stone")  # one block up from z=3 on
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 40}], "hazard_gate": False}, tick_budget=900)
+    assert abs(w.player.y - 71.0) < 0.01 and w.player.z > 4.0, (w.player.y, w.player.z, out.detail)

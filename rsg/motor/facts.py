@@ -206,6 +206,14 @@ class MotorFacts:
         r = table.get(item) if isinstance(table, Mapping) else None
         return dict(r) if r is not None else None
 
+    def recipes(self, item: str) -> list[Mapping[str, Any]]:
+        """Every recipe for ``item``: the main one, then the alternatives keyed ``item#name`` (e.g. gold ingots from nine
+        nuggets beside the gold-block one)."""
+        table = self.value("motor.recipe_patterns")
+        if not isinstance(table, Mapping):
+            return []
+        return [dict(r) for k, r in table.items() if k == item or str(k).startswith(item + "#")]
+
     def tag_members(self, ref: str) -> tuple[str, ...]:
         """Members of ``#name`` (``tag.items.<name>``); a plain item id resolves to itself."""
         if not ref.startswith("#"):

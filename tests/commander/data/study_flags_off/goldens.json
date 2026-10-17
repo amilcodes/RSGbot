@@ -10,7 +10,7 @@
   "P7.1 wait seconds=1 -> VERIFIED (core.ok) [1s]"
  ],
  "direct2_effects": [
-  "look dyaw=40 dpitch=0; move keys=forward ticks=20 -> OK | moved 3.1b (dy +0.0) to -36.6 64.0 38.0; facing 0/0 -> 40/10; target grass_block -> sand; 8.4s IGT",
+  "look dyaw=40 dpitch=0; move keys=forward ticks=20 -> OK | moved 3.1b (dy +0.0) to -36.6 64.0 38.0; facing 0/0 -> 40/10; target grass_block -> sand; 9.4s IGT",
   "gather item=oak_log count=1 -> UNVERIFIED [\"1 minecraft:oak_log verify: has_item(minecraft:oak_log,1): UNKNOWN (inventory unverified)\"] | did not move; facing 40/10 -> -3/7; target sand -> grass_block; 5.2s IGT",
   "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",
   "wait_ticks ticks=3 -> OK | did not move; 0.4s IGT",

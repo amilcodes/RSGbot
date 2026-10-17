@@ -824,6 +824,38 @@ register(
 
 register(
     SegmentSpec(
+        id="WASTES_gold_to_pearls",
+        title="Nether wastes start, no gold: mine gold ore safely, craft ingots, barter for 12 ender pearls, defend if piglins anger",
+        # the user 2026-10-17: "why would we start with gold? i wanted to see it safely and successfully mine for gold,
+        # and be able to defend itself with its shield and sword/axe if it does accidentally anger someone". Same real
+        # world start as WASTES_to_pearls (open netherrack in the nearest nether wastes, natural mobs), no piglin group
+        # placement, no gold; a crafting table for nuggets -> ingots (3x3).
+        setup=ScenarioSetup(scenario="pearls.warped_enderman_cell", variant=0, kit="pearls_endermen", params={"endermen": 0, "prebuilt_cell": False},
+                            settle_s=8.0, post_commands=("/replaceitem entity @p hotbar.4 minecraft:crafting_table 1",),
+                            biome_start=BiomeStart()),
+        start_phase=PhaseId.PEARLS,
+        declared_kit="scenario",
+        declared_extra={"hotbar.4": ("minecraft:crafting_table", 1)},
+        goal=SegmentGoal(
+            objectives=_ms("pearls.pearls_12"),
+            rationale=("You stand on open netherrack in the nether wastes (the plain red Nether biome) with gold boots on (they keep piglins neutral), a stone axe (hotbar 1), an iron pickaxe, cobblestone and netherrack, food, a shield in the offhand and a crafting table (hotbar 5). You have no gold. "
+                       "Get 12 ender pearls by bartering with piglins, with gold you mine yourself, and keep every fire resistance potion they give you (do not drink them). "
+                       "1) Gold: nether gold ore (netherrack with yellow-gold flecks) is common in the walls and floors here; each one mined with the pickaxe (mine_at) drops 2-6 gold nuggets: walk over them. Mining gold ore angers EVERY piglin within about 16 blocks, even ones that cannot see you, so before each ore scan (pitch 10) and mine only when no piglin (pink, gold-clad) is within ~16 blocks; zombified piglins (grey-green, rotting) do not care. Never open chests near piglins either. "
+                       "2) Ingots: 9 nuggets make 1 ingot on a 3x3 grid: place the crafting table on open floor (hotbar 5, look at the floor, use ticks=1), use it to open it, craft_item item=minecraft:gold_ingot n=<nuggets/9>, close it, and mine the table to take it with you. About 2-3 ores per ingot: mine 20-30 ores, then trade. "
+                       "3) Trade: walk to piglins, hold the ingots; a lone piglin: use ticks=1 on it at 2-3 blocks, or drop n=1 at its feet; a group of 2+: drop n=4-6 at their feet. Each looks at an ingot ~6 s, then throws an item toward you (pearls 4-8 at a time, fire resistance rarely); walk over the drops. Piglins back away from zombified piglins: trade away from those. "
+                       "4) Defend: if piglins get angry (they shout and run at you; some shoot crossbows), face them with the shield up (use ticks=40 with the axe held blocks melee and arrows from in front), hit the closest when it is in reach (hit n=3 gap=25: the shield goes up between swings; a piglin has 16 HP, about 2 axe hits), or get out of their sight (behind a wall, into a 2-block tunnel) and wait about 30 s for them to calm down. Angry piglins do not trade. Never hit a calm piglin or any zombified piglin (that angers every one around). "
+                       "Other dangers: ghasts (big, white, floating) shoot exploding fireballs: get out of sight at once (stairs dy=-2 digs a covered hole; tunnel n=2 into a wall); magma cubes: hit them or sprint away standing; lava lakes and falls (moves stop at edges and lava). Rough ground: moves jump single steps themselves; at a wall of 2+ blocks, tunnel or stairs. Stay out of crimson forests (red trees: hoglins) and bastions (brutes)."),
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
+        igt_budget_s=3600.0,
+        wall_budget_s=6 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Kit pearls_endermen (gold boots, stone axe, iron pickaxe, cobblestone, netherrack, beef, shield) + a crafting table, no gold. Fresh vanilla worlds; nether wastes by /locatebiome; IGT budget 3600 s (the scenario's own 1800 s limit only records).",
+    )
+)
+
+register(
+    SegmentSpec(
         id="FORTRESS_to_rods",
         title="Fortress start near a blaze spawner: 7 blaze rods, no fire resistance",
         # the user 2026-10-17 (overnight): prove 6-7 blaze rods safely; fortress.blaze_bunker stands the player on
