@@ -457,7 +457,7 @@ class DirectPrims:
         going: live 2026-10-16 run 14, one 40-tick move used 337 ticks while a skeleton and a ghast shot at the player."""
         if s is None:
             s = await frozen_snap(mc)
-        for _ in range(2):
+        for _ in range(3):
             fac = s.facing
             if fac is None:
                 return s
@@ -465,8 +465,12 @@ class DirectPrims:
             if abs(dyaw) <= 2.0 and abs(dpitch) <= 2.0:
                 return s
             await mc.ensure_running()
+            # a turn sent the moment the world resumes can be dropped by the client (live 2026-10-17: probes read rays
+            # at the old pitch, stopped walks on solid fortress brick as DROP AHEAD and left the camera at 70 degrees):
+            # one tick to settle first, two for the frame to show the turn
+            await mc.wait(1)
             await ctx.body.look(float(dyaw), float(dpitch), LookMode.REL)
-            await mc.wait(1)  # one tick for the frame to show the turn
+            await mc.wait(2)
             s = await frozen_snap(mc)
         return s
 
