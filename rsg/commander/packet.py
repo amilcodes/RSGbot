@@ -44,6 +44,12 @@ def _status(r: Any) -> str:
     return getattr(getattr(r, "status", None), "value", "unknown")
 
 
+# the segment goal is the scenario's plan; it is sent once per chapter (later turns carry only changed blocks).
+# A 300-character cut kept only its opening sentence (live WASTES_gold 2026-10-17: the model never read
+# 'mine gold ore, craft ingots, defend' and went looking for a bastion).
+GOAL_CHARS = 6000
+
+
 @dataclass
 class Trust:
     tags: dict[str, str] = field(default_factory=dict)
@@ -350,6 +356,8 @@ class PacketBuilder:
             ContextBlock(name="VITALS", text=self._vitals(view, trust)),
             ContextBlock(name="INVENTORY", text=self._inventory_clean(view) if self.ctx.clean_inventory else self._inventory(view)),
             ContextBlock(name="SURROUNDINGS", text=self._surroundings(view, memory, geom)),
+            # its own block: the plan does not change, so after a chapter's first turn it is not re-sent with the step lines
+            ContextBlock(name="GOAL", text=f"goal: {quote(memory.goal or 'beat the game (credits)', GOAL_CHARS)}"),
             ContextBlock(name="MEMORY", text=self._memory(view, memory)),
         ]
         if nt:
@@ -556,7 +564,7 @@ class PacketBuilder:
         igt = view.clock.igt_ticks / TICKS_PER_SECOND
         pos = view.position.value_or_none() if view.position.known else None
         here = (pos.x, pos.z) if pos is not None else None
-        lines = ["objective stack:", f"  goal: {quote(memory.goal or 'beat the game (credits)', 300)}", f"  phase: {view.phase}"]
+        lines = ["objective stack (goal: the GOAL block):", f"  phase: {view.phase}"]
         st = memory.strategy.get(str(view.phase))
         if st is not None:
             subs = ", ".join(f"{n}" + (f" (by +{d:.0f}s)" if d else "") for n, d in st.subgoals)

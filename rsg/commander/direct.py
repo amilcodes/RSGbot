@@ -90,6 +90,9 @@ POOL_OPS = frozenset({"find_lava", "build_portal", "light_portal"})
 """Steps that work at a lava pool on purpose: the pool's lava in view does not put them on the short leash (every 1 s
 slice would break the cast's site work and trips into dozens of re-issues); damage, fire or burning still does."""
 POOL_LAVA_MARKERS = ("lava",)
+# an action's notes reach the model whole up to this many characters (live 2026-10-17: a 200 / 220 middle cut
+# turned "FIRE / LAVA AHEAD (seen in the frame): lava at x,y,z, 1.7 blocks ahead: stopped" into "FIRE / LAVA ... go around it")
+NOTE_CHARS = 600
 
 RESUMING_OPS = {"build_portal": "build_portal again continues it (a frame already scaffolded or partly cast resumes where it stopped; budget_s up to 600)"}
 """Ops whose work survives a budget timeout: under advisory control the step yields (re-issue to resume) instead of failing."""
@@ -712,13 +715,13 @@ class DirectPlanner(CommanderPlanner):
             # into the damage (live S2 v5 114939: build_portal re-issued after health 20 -> 16 stood in lava, 16 -> 7)
             self.line("STEP", f"{it.label}: {reason} while hurt ({hurt}); not re-issued")
             if self.advisor is not None:
-                self._finish("YIELDED", f"damaged ({hurt}); not re-issued", clip(outcome.detail or "", 200), view)
+                self._finish("YIELDED", f"damaged ({hurt}); not re-issued", clip(outcome.detail or "", NOTE_CHARS), view)
             else:
-                self._finish("CANCELLED", f"damaged ({hurt})", clip(outcome.detail or "", 200), view)
+                self._finish("CANCELLED", f"damaged ({hurt})", clip(outcome.detail or "", NOTE_CHARS), view)
             return
         y = self._yield_why(outcome, interrupt) if self.advisor is not None else None
         if y is not None:
-            self._finish("YIELDED", y, clip(outcome.detail or "", 200), view)
+            self._finish("YIELDED", y, clip(outcome.detail or "", NOTE_CHARS), view)
             return
         ok = st in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) or (it.kind == "prims" and st is OutcomeStatus.UNVERIFIED)
         if not ok and it.kind == "skill" and st is OutcomeStatus.FAILED and reason == "core.timeout" and plan.expects and plan.step.op not in NO_VERIFY_OPS:
@@ -734,7 +737,7 @@ class DirectPlanner(CommanderPlanner):
             if stopped_short and plan.step.op in CHAINED_OPS:
                 # the next call needs what this one did not finish (build_portal: a prepare_pool that stopped at
                 # portal.no_water ran the cast into the water gate): the step ends with the call's own reason
-                self._finish("FAILED", reason, f"{clip(outcome.detail or '', 200)} ({plan.calls[self.call_idx + 1].skill} not run)", view)
+                self._finish("FAILED", reason, f"{clip(outcome.detail or '', NOTE_CHARS)} ({plan.calls[self.call_idx + 1].skill} not run)", view)
                 return
             self.call_idx += 1
             self._submit()
@@ -751,7 +754,7 @@ class DirectPlanner(CommanderPlanner):
                 result = "UNVERIFIED"
         if interrupt and not ok:
             reason = f"interrupted ({interrupt})"
-        keep = 700 if self.cur is not None and plan.step.op == "reread" else 200  # reread lists where each stack is
+        keep = 700 if self.cur is not None and plan.step.op == "reread" else NOTE_CHARS  # reread lists where each stack is
         self._finish(result, reason, clip(outcome.detail or "", keep) + (f" verify: {verify}" if verify else ""), view)
 
     def _yield_why(self, outcome: Outcome, interrupt: str | None) -> str | None:
@@ -863,7 +866,7 @@ class DirectPlanner(CommanderPlanner):
         if it.receipt is not None and "coded_results" in self.study:
             line = f"#{it.decision} {it.label[:140]} -> {self._result_text(it, result, reason, detail, 140)} | {eff}"
         else:
-            line = f"#{it.decision} {it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(clip(detail, 140), 150)}]" if detail and (result not in ("OK",) or "safety warnings" in detail or "lava" in detail) else "") + f" | {eff}"
+            line = f"#{it.decision} {it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(clip(detail, NOTE_CHARS), NOTE_CHARS + 10)}]" if detail and (result not in ("OK",) or it.kind == "prims" or "safety warnings" in detail or "lava" in detail) else "") + f" | {eff}"
         self.history.append(line)
         self.last_ops += [a.do for a in it.actions]
         del self.last_ops[:-10]
@@ -882,7 +885,7 @@ class DirectPlanner(CommanderPlanner):
             elif result not in ("OK", "DROPPED", "UNVERIFIED", "YIELDED"):
                 self.stats["failed"] += 1
         self.line("ACT", line[:600])
-        row = {"kind": "direct_action", "decision": it.decision, "item": it.kind, "label": it.label, "result": result, "reason": reason, "detail": detail[:300], "effects": eff, "igt_s": after.get("igt")}
+        row = {"kind": "direct_action", "decision": it.decision, "item": it.kind, "label": it.label, "result": result, "reason": reason, "detail": detail[:900], "effects": eff, "igt_s": after.get("igt")}
         if it.receipt is not None:
             row["receipt"] = it.receipt.text(400)  # study flags only
         self.caller.jsonl(row)

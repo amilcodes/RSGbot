@@ -124,13 +124,14 @@ def build_live_agent(
         # the Commander (rsg.commander): Sonnet / Opus programs over the gated skills; the segment
         # goal is the root of its objective stack and the segment IGT budget scales its call budgets
         from rsg.commander.config import load_config
+        from rsg.commander.packet import GOAL_CHARS
         from rsg.commander.wiring import commander_factory
 
         goal = spec.goal.rationale or spec.title
         seg_items = [(p.items[0], p.count) for p in spec.exit_gate.predicates() if p.kind == "inventory_min" and len(p.items) == 1]
         # direct: the Commander's hybrid per-step mode (rsg/commander/direct.py); direct2: one persistent conversation (rsg/commander/direct2.py)
         step = {"granularity": "step"} if arbiter == "direct" else {"granularity": "direct2"} if arbiter == "direct2" else {}
-        cfg = load_config(overrides={"segment_goal": f"{goal} (exit gate: {spec.exit_gate.describe()})"[:600], "segment_items": seg_items, "igt_budget_s": spec.igt_budget_s, **(commander or {}), **step})
+        cfg = load_config(overrides={"segment_goal": f"{goal} (exit gate: {spec.exit_gate.describe()})"[:GOAL_CHARS], "segment_items": seg_items, "igt_budget_s": spec.igt_budget_s, **(commander or {}), **step})
         overrides["arbiter_factory"] = commander_factory(cfg, clients=commander_clients)
         pure_arm = cfg.control == "advisory" and not cfg.advisory.interlocks
         overrides.setdefault("knowledge_mode", "none")

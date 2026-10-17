@@ -470,14 +470,14 @@ class DirectPrims:
                 except MotorAbort as abort:
                     r = abort.result
                     if r.reason in ("core.cancelled", "core.aborted", "core.preempted"):
-                        return Outcome.cancelled(ctx.call, r.reason, f"after {done}: {r.detail}"[:300])
-                    out = Outcome.failed(ctx.call, r.reason, r.detail[:300])
+                        return Outcome.cancelled(ctx.call, r.reason, f"after {done}: {r.detail}"[:600])
+                    out = Outcome.failed(ctx.call, r.reason, r.detail[:600])
                 except (ValueError, RuntimeError) as exc:  # ContractViolation / WorldPausedError are RuntimeErrors
-                    out = Outcome.failed(ctx.call, "direct.primitive_error", f"{a.do}: {type(exc).__name__}: {exc}"[:300])
+                    out = Outcome.failed(ctx.call, "direct.primitive_error", f"{a.do}: {type(exc).__name__}: {exc}"[:600])
                 if out is not None:
                     detail = f"{a.label()} -> {out.reason}" + (f" ({out.detail})" if out.detail else "") + (f"; done before: {', '.join(done)}" if done else "")
                     warn = mc.warnings_text()
-                    return out.model_copy(update={"skill": ctx.call.skill, "call_id": ctx.call.call_id, "detail": ((f"{warn}; " if warn else "") + detail)[:400]})
+                    return out.model_copy(update={"skill": ctx.call.skill, "call_id": ctx.call.call_id, "detail": ((f"{warn}; " if warn else "") + detail)[:900]})
                 held = hp.pop("held", None)
                 done.append(a.label() + (f" (held {held:.0f}t)" if held is not None else ""))
         finally:
@@ -504,9 +504,9 @@ class DirectPrims:
             notes.append(f"health {hp['start']:g} -> {s.health if s.health is not None else hp['ref']:g} during the call (already being hurt when it was decided: not stopped)")
         extra = "; ".join([x for x in (warn, *notes) if x])
         if ev is None:
-            return Outcome.unverified(ctx.call, ((f"{extra}; " if extra else "") + f"ran {', '.join(done)}; no F3 / HUD reading after")[:400])
+            return Outcome.unverified(ctx.call, ((f"{extra}; " if extra else "") + f"ran {', '.join(done)}; no F3 / HUD reading after")[:900])
         out = Outcome.succeeded(ctx.call, [ev])
-        return out.model_copy(update={"detail": extra[:400]}) if extra else out
+        return out.model_copy(update={"detail": extra[:900]}) if extra else out
 
     # -- one primitive (None: done; an Outcome: stop the call with it) ----------------------------------------------
     async def _ground_ahead(self, ctx: SkillContext, mc: Any, pitch0: float | None) -> tuple[str | None, float | None, float | None, bool]:

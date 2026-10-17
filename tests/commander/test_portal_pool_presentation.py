@@ -295,3 +295,27 @@ def test_an_ok_scan_spends_no_attempt_and_portal_frame_allows_six() -> None:
     th.charge_actions(["find_lava"], "skill", "OK")
     th.tree.tick(sit)
     assert "STUCK" not in th.tree.render(sit)
+
+
+async def test_a_body_calls_ok_notes_reach_the_model_whole(kb: Any) -> None:
+    """Live 2026-10-17: an OK body call's notes ('IN THE AIR: still falling', '...: stopped after 20 of 80 ticks', the
+    step-up note) reached the EFFECTS line only when they said 'lava', and a 200 / 220 middle cut dropped where the lava was."""
+    from rsg.commander.direct_actions import parse_action
+    from rsg.core.outcome import Outcome, OutcomeStatus
+
+    p = await _planner(kb)
+    view = p.view()
+    acts = [parse_action("move", "keys=forward ticks=80")]
+    p.cur = p._prims_item(acts, [{"do": "move", "keys": ["forward"], "ticks": 80}], view)
+    p.cur.before = p._state(view)
+    p.issued_call_id, p.call_idx, p.effects_buf = "live-1017-1", 0, []
+    fall = "IN THE AIR: still falling (Y 70.0 -> 69.2 in 2 ticks); the fall goes on when the world resumes"
+    p.on_outcome(Outcome(call_id="live-1017-1", skill=p.cur.plan.calls[0].skill, status=OutcomeStatus.SUCCEEDED, reason="core.ok", detail=fall, evidence=(evidence(),)), view)
+    assert fall in p.effects_buf[-1], p.effects_buf
+    lava = ("a one-block step ahead: jumped onto it; FIRE / LAVA AHEAD (seen in the frame): lava at 484,61,-545, 3.1 blocks "
+            "ahead (bearing -25): stopped after 56 of 160 ticks; go around it (if it is not fire or lava, a move under 10 ticks is not checked)")
+    p.cur = p._prims_item(acts, [{"do": "move", "keys": ["forward"], "ticks": 80}], view)
+    p.cur.before = p._state(view)
+    p.issued_call_id, p.call_idx = "live-1017-2", 0
+    p.on_outcome(Outcome(call_id="live-1017-2", skill=p.cur.plan.calls[0].skill, status=OutcomeStatus.SUCCEEDED, reason="core.ok", detail=lava, evidence=(evidence(),)), view)
+    assert "lava at 484,61,-545, 3.1 blocks" in p.effects_buf[-1], p.effects_buf[-1]

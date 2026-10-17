@@ -49,7 +49,7 @@ def test_packet_blocks_trust_and_quoting():
     mem.log_step(StepRecord(1, 0, "gather", "item=#logs count=3", "VERIFIED", igt_used_s=12))
     pk = b.build(_view(), mem, "step_failed{op gather}")
     names = [x.name for x in pk.blocks]
-    assert names == ["HEADER", "F3", "VITALS", "INVENTORY", "SURROUNDINGS", "MEMORY", "TRUST", "TRIGGER", "GAME_TEXT"]
+    assert names == ["HEADER", "F3", "VITALS", "INVENTORY", "SURROUNDINGS", "GOAL", "MEMORY", "TRUST", "TRIGGER", "GAME_TEXT"]
     text = pk.text()
     assert "targeted block: minecraft:oak_log at 12 70 -3" in text
     assert "air 2 [suspect]" in text and "air: suspect" in text  # [R4] phantom air on dry land

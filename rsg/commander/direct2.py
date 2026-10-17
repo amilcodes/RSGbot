@@ -46,7 +46,7 @@ from rsg.llm.calllog import ModelCallRecord
 from .caller import CallResult, ModelCaller
 from .compile import FrameGeometry, PlannedCall, StepPlan, cell_key
 from .config import CommanderConfig
-from .direct import DirectPlanner, Item, step_config
+from .direct import NOTE_CHARS, DirectPlanner, Item, step_config
 from .direct2_actions import CROSSHAIR, DIRECT2_LEAN_SYSTEM, DIRECT2_SYSTEM, LEAN_ACTIONS, SUMMARY_REQUEST, V2_ACTIONS, Direct2Answer, direct2_wire_schema, parse_direct2, skills_line
 from .direct2_skill import BLOCK_SKILL, PIE_SKILL, SCAN_SKILL, ScanBuffer, ScanView
 from .dsl import OPS, Step
@@ -813,7 +813,7 @@ class Direct2Planner(DirectPlanner):
         self.memory.note_intent(self.decisions, ans.plan or ans.observation)
         answer = json.dumps({"observation": ans.observation, "reasoning": ans.reasoning, "plan": ans.plan, "actions": [a.text() for a in ans.actions]}, ensure_ascii=False)
         frame = packet.images[0] if packet.images else None
-        self.episode.steps.append(StepLog(self.decisions, igt_s(view), "; ".join(self.effects_buf)[:600], self._seed_facts(view), answer, _thumb(frame, self.d2.thumb_px, f"thumbnail of the frame at step {self.decisions}") if frame is not None else None))
+        self.episode.steps.append(StepLog(self.decisions, igt_s(view), "; ".join(self.effects_buf)[:1500], self._seed_facts(view), answer, _thumb(frame, self.d2.thumb_px, f"thumbnail of the frame at step {self.decisions}") if frame is not None else None))
         self.effects_buf = []
         self.prev_frame = frame
         self.prev_state = self._state(view)
@@ -860,11 +860,14 @@ class Direct2Planner(DirectPlanner):
         after = self._state(view)
         eff = self.effects(before, after) if before else "no reading"
         # a skill's OK detail is what it did, with its numbers ("frame cast: 10 obsidian ...", "portal lit at (x, y, z)")
-        show = bool(detail) and (result != "OK" or it.kind in ("v2", "skill") or "safety warnings" in detail or "lava" in detail)
+        # a body call's OK detail is only its notes and warnings ("IN THE AIR: still falling", "health 20 -> 12 during the
+        # call", "...: stopped after 20 of 80 ticks", the step / hit / shield / tunnel reports): show it too (until
+        # 2026-10-17 it reached the model only when it said "lava")
+        show = bool(detail) and (result != "OK" or it.kind in ("v2", "skill", "prims") or "safety warnings" in detail or "lava" in detail)
         if it.receipt is not None and "coded_results" in self.study:
-            self.effects_buf.append(f"{it.label[:140]} -> {self._result_text(it, result, reason, detail, 220)} | {eff}")  # R1
+            self.effects_buf.append(f"{it.label[:140]} -> {self._result_text(it, result, reason, detail, NOTE_CHARS)} | {eff}")  # R1
         else:
-            self.effects_buf.append(f"{it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(clip(detail, 220), 230)}]" if show else "") + f" | {eff}")
+            self.effects_buf.append(f"{it.label[:140]} -> {result}" + (f" ({reason})" if reason and reason != "core.ok" else "") + (f" [{quote(clip(detail, NOTE_CHARS), NOTE_CHARS + 10)}]" if show else "") + f" | {eff}")
         del self.effects_buf[:-8]
 
     def _report_coded(self, line: str, rec: dict[str, Any], outcome: Any, view: Any) -> None:
