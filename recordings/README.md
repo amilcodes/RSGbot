@@ -109,3 +109,32 @@ Three files over GitHub's 100 MB limit were re-encoded (H.264, CRF 30); everythi
 | 2026-10-16 11:32 | [20261016-112724-direct2-i1_NETHER_to_rods.mp4](20261016-112724-direct2-i1_NETHER_to_rods.mp4) | 8 MB | NETHER_to_rods: failed (death), 69 s IGT |
 | 2026-10-16 11:51 | [20261016-114524-direct2-i1_NETHER_to_rods.mp4](20261016-114524-direct2-i1_NETHER_to_rods.mp4) | 5 MB | NETHER_to_rods: failed (death), 63 s IGT |
 | 2026-10-16 12:42 | [20261016-120353-direct2-i1_NETHER_to_rods.mp4](20261016-120353-direct2-i1_NETHER_to_rods.mp4) | 23 MB | NETHER_to_rods: failed (death), 602 s IGT |
+| 2026-10-16 13:54 | [20261016-130842-direct2-i1_NETHER_to_rods.mp4](20261016-130842-direct2-i1_NETHER_to_rods.mp4) | 30 MB | NETHER_to_rods: failed (death), 737 s IGT |
+| 2026-10-17 01:56 | [20261017-015246-direct2-i2_FORTRESS_to_rods.mp4](20261017-015246-direct2-i2_FORTRESS_to_rods.mp4) | 3 MB | FORTRESS_to_rods: failed (death), 28 s IGT |
+| 2026-10-17 02:13 | [20261017-020933-direct2-i2_FORTRESS_to_rods.mp4](20261017-020933-direct2-i2_FORTRESS_to_rods.mp4) | 3 MB | FORTRESS_to_rods: failed (death), 57 s IGT |
+| 2026-10-17 02:31 | [20261017-022952-direct2-i2_FORTRESS_to_rods.mp4](20261017-022952-direct2-i2_FORTRESS_to_rods.mp4) | 1 MB | FORTRESS_to_rods: failed (death), 18 s IGT |
+| 2026-10-17 03:03 | [20261017-030212-direct2-i2_FORTRESS_to_rods.mp4](20261017-030212-direct2-i2_FORTRESS_to_rods.mp4) | 1 MB | FORTRESS_to_rods: failed (death), 10 s IGT |
+| 2026-10-17 03:05 | [20261017-014225-direct2-i1_WARPED_to_pearls.mp4](20261017-014225-direct2-i1_WARPED_to_pearls.mp4) | 48 MB | WARPED_to_pearls: failed (death), 1432 s IGT |
+| 2026-10-17 03:27 | [20261017-032432-direct2-i2_FORTRESS_to_rods.mp4](20261017-032432-direct2-i2_FORTRESS_to_rods.mp4) | 2 MB | FORTRESS_to_rods: ended stuck by the stall watchdog (since relaxed), 15 s IGT |
+| 2026-10-17 03:29 | [20261017-032431-direct2-i1_WARPED_to_pearls.mp4](20261017-032431-direct2-i1_WARPED_to_pearls.mp4) | 3 MB | WARPED_to_pearls: stopped by the operator, 54 s IGT |
+| 2026-10-17 03:54 | [20261017-035230-direct2-i2_FORTRESS_to_rods.mp4](20261017-035230-direct2-i2_FORTRESS_to_rods.mp4) | 2 MB | FORTRESS_to_rods: failed (death), 26 s IGT |
+| 2026-10-17 04:12 | [20261017-040836-direct2-i2_FORTRESS_to_rods.mp4](20261017-040836-direct2-i2_FORTRESS_to_rods.mp4) | 2 MB | FORTRESS_to_rods: failed (death), 62 s IGT |
+| 2026-10-17 04:14 | [20261017-034138-direct2-i1_WARPED_to_pearls.mp4](20261017-034138-direct2-i1_WARPED_to_pearls.mp4) | 16 MB | WARPED_to_pearls: failed (death), 619 s IGT; pearls run 3: FIRST PEARL from an enderman (boat trap), then died |
+| 2026-10-17 04:47 | [20261017-044523-direct2-i2_FORTRESS_to_rods.mp4](20261017-044523-direct2-i2_FORTRESS_to_rods.mp4) | 2 MB | FORTRESS_to_rods: failed (death), 32 s IGT |
+| 2026-10-17 04:55 | [20261017-043039-direct2-i1_WARPED_to_pearls.mp4](20261017-043039-direct2-i1_WARPED_to_pearls.mp4) | 18 MB | WARPED_to_pearls: stopped by the operator, 479 s IGT; pearls run 4: a boated enderman killed at 1 HP after sheltering (no drop) |
+| 2026-10-17 05:07 | [20261017-050244-direct2-i2_FORTRESS_to_rods.mp4](20261017-050244-direct2-i2_FORTRESS_to_rods.mp4) | 3 MB | FORTRESS_to_rods: failed (death), 75 s IGT |
+| 2026-10-17 05:34 | [20261017-052923-direct2-i2_FORTRESS_to_rods.mp4](20261017-052923-direct2-i2_FORTRESS_to_rods.mp4) | 3 MB | FORTRESS_to_rods: failed (death), 80 s IGT |
+| 2026-10-17 05:43 | [20261017-050745-direct2-i1_WARPED_to_pearls.mp4](20261017-050745-direct2-i1_WARPED_to_pearls.mp4) | 20 MB | WARPED_to_pearls: failed (death), 603 s IGT |
+| 2026-10-17 05:49 | [20261017-054641-direct2-i2_FORTRESS_to_rods.mp4](20261017-054641-direct2-i2_FORTRESS_to_rods.mp4) | 2 MB | FORTRESS_to_rods: failed (death), 32 s IGT |
+| 2026-10-17 06:03 | [20261017-060050-direct2-i2_FORTRESS_to_rods.mp4](20261017-060050-direct2-i2_FORTRESS_to_rods.mp4) | 2 MB | FORTRESS_to_rods: failed (death), 18 s IGT |
+| 2026-10-17 06:08 | [20261017-060050-direct2-i1_WARPED_to_pearls.mp4](20261017-060050-direct2-i1_WARPED_to_pearls.mp4) | 6 MB | WARPED_to_pearls: failed (death), 146 s IGT |
+| 2026-10-17 06:19 | [20261017-061503-direct2-i2_FORTRESS_to_rods.mp4](20261017-061503-direct2-i2_FORTRESS_to_rods.mp4) | 2 MB | FORTRESS_to_rods: failed (death), 51 s IGT |
+| 2026-10-17 06:24 | [20261017-062156-direct2-i1_WARPED_to_pearls.mp4](20261017-062156-direct2-i1_WARPED_to_pearls.mp4) | 2 MB | WARPED_to_pearls: failed (death), 23 s IGT |
+| 2026-10-17 06:36 | [20261017-063400-direct2-i2_FORTRESS_to_rods.mp4](20261017-063400-direct2-i2_FORTRESS_to_rods.mp4) | 2 MB | FORTRESS_to_rods: failed (death), 37 s IGT |
+| 2026-10-17 06:52 | [20261017-064927-direct2-i2_WARPED_to_pearls.mp4](20261017-064927-direct2-i2_WARPED_to_pearls.mp4) | 2 MB | WARPED_to_pearls: failed (death), 38 s IGT |
+| 2026-10-17 06:56 | [20261017-064927-direct2-i1_WARPED_to_pearls.mp4](20261017-064927-direct2-i1_WARPED_to_pearls.mp4) | 6 MB | WARPED_to_pearls: failed (death), 126 s IGT; pearls run 8: the calm trap (no provoking) kills one; drop not picked up |
+| 2026-10-17 07:49 | [20261017-073108-direct2-i1_WARPED_to_pearls.mp4](20261017-073108-direct2-i1_WARPED_to_pearls.mp4) | 13 MB | WARPED_to_pearls: stopped by the operator, 379 s IGT |
+| 2026-10-17 07:49 | [20261017-073116-direct2-i2_WARPED_to_pearls.mp4](20261017-073116-direct2-i2_WARPED_to_pearls.mp4) | 14 MB | WARPED_to_pearls: stopped by the operator, 422 s IGT |
+| 2026-10-17 07:58 | [20261017-075039-direct2-i1_WARPED_to_pearls.mp4](20261017-075039-direct2-i1_WARPED_to_pearls.mp4) | 6 MB | WARPED_to_pearls: failed (death), 133 s IGT |
+| 2026-10-17 08:20 | [2026-10-17_pearls_run3_first_pearl.mp4](2026-10-17_pearls_run3_first_pearl.mp4) | 8 MB | 10-17: pearls run 3, open-floor start, the boat trap and the first pearl from an enderman, timelapse |
+| 2026-10-17 08:20 | [2026-10-17_pearls_run8_calm_trap.mp4](2026-10-17_pearls_run8_calm_trap.mp4) | 4 MB | 10-17: pearls run 8, the calm trap (walk up, boat on the ground, it boards) and the kill, timelapse |
