@@ -238,6 +238,18 @@ def dig_pickaxe(hotbar: Any) -> str | None:
     return next((have[t] for t in DIG_PICK_ORDER if t in have), None)
 
 
+GROUND_PLANTS = ("warped_roots", "crimson_roots", "nether_sprouts", "warped_fungus", "crimson_fungus", "twisting_vines",
+                 ":grass", ":fern", "dead_bush", "_mushroom")
+"""Plants that grow on a solid block and have an outline but no collision (not weeping vines: they hang from a ceiling)."""
+
+
+def ground_plant(block_id: Any) -> bool:
+    """Whether F3's targeted block is a plant standing on the ground (live 2026-10-17 pearls run 6: warped roots and
+    sprouts on forest floor read as walls, so walks ran in short checked steps, a 40-tick walk using 29 s IGT)."""
+    b = str(block_id or "")
+    return bool(b) and "weeping" not in b and "tall_grass" not in b and any(g in b for g in GROUND_PLANTS)
+
+
 def top_face_hit(s: Any, tb: Any) -> bool:
     """Whether the crosshair ray of snapshot ``s`` meets the targeted block ``tb`` on its top face: the point where the ray
     crosses the block's top plane lies inside the block's footprint. F3 names the block a ray hits, not the face; a side
@@ -548,7 +560,8 @@ class DirectPrims:
                 break
             fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
             tb = s.targeted_block
-            if (fl is not None and "lava" in str(fl[1])) or tb is None or s.position is None or tb.y != lvl or not top_face_hit(s, tb):
+            on_plant = tb is not None and tb.y == lvl + 1 and ground_plant(getattr(s, "targeted_block_id", None))
+            if (fl is not None and "lava" in str(fl[1])) or tb is None or s.position is None or not (on_plant or (tb.y == lvl and top_face_hit(s, tb))):
                 coarse_d = None
                 break
             coarse_d = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
@@ -567,6 +580,11 @@ class DirectPrims:
             if tb is None or s.position is None:
                 break
             d = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
+            if tb.y == lvl + 1 and ground_plant(getattr(s, "targeted_block_id", None)):
+                # roots, sprouts, fungi: an outline the ray stops on, no collision, and ground under it
+                near = max(near or 0.0, d)
+                prev_drop = 0
+                continue
             if tb.y > lvl:
                 return max(near or 0.0, d - 0.5), None, True  # a block at feet height or above: a wall or rise in front
             drop = lvl - tb.y

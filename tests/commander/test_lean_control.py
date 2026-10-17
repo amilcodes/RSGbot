@@ -828,3 +828,20 @@ async def test_a_boat_aimed_beyond_its_reach_is_not_used():
     a = PrimAction(do="use", ticks=1)
     out = await DirectPrims(None)._one(ctx, MC(), a, PrimsParams(actions=[a], hazard_gate=False), {"ref": 20.0, "notes": []})
     assert out is not None and out.reason == "direct.primitive_error" and "7.2 blocks" in out.detail
+
+
+async def test_a_walk_over_forest_plants_is_not_stopped_as_a_wall_in_the_sim():
+    """Live 2026-10-17 pearls run 6: roots and sprouts on forest floor read as walls to the look-ahead."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.commander.direct_skill import ground_plant
+
+    assert ground_plant("minecraft:warped_roots") and ground_plant("minecraft:nether_sprouts") and not ground_plant("minecraft:weeping_vines")
+    assert not ground_plant("minecraft:netherrack") and not ground_plant(None)
+    w = flat_world(seed=11)
+    fill(w, -12, 40, -12, 12, 69, 40, "minecraft:stone")
+    for z in (2, 4, 7):
+        fill(w, -1, 70, z, 1, 70, z, "minecraft:grass")
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 40}], "hazard_gate": False}, tick_budget=900)
+    assert w.player.z > 6.0, (w.player.z, out.detail)
