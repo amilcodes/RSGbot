@@ -915,7 +915,7 @@ class PracticeOracleClient(PrivilegedAdapter):
             what = "the seed command" if ch is Channel.SEED else f"command {command!r}"
             self._require(ch, what)
 
-    async def world_command(self, command: str, *, as_player: str | bool | None = None) -> CommandResult:
+    async def world_command(self, command: str, *, as_player: str | bool | None = None, timeout_s: float | None = None) -> CommandResult:
         """Run one command at permission level 2 (recorded in the world marker). Needs COMMANDS.
 
         ``as_player``: a player name runs the command as that player (``player`` +
@@ -930,7 +930,7 @@ class PracticeOracleClient(PrivilegedAdapter):
         elif as_player is not None:
             args["player"] = str(as_player)
             args["as_player"] = True
-        res = await self.request("world.command", args)
+        res = await self.request("world.command", args, timeout_s=timeout_s)
         fb = res.get("feedback") if isinstance(res, Mapping) else None
         return CommandResult(
             command=command,

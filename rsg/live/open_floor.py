@@ -201,7 +201,7 @@ async def move_to_biome(client: Any, command: Any, cfg: BiomeStart) -> dict[str,
     centres: list[tuple[int, int]] = []
     for dx, dz in ((0, 0), (cfg.spread, 0), (-cfg.spread, 0), (0, cfg.spread), (0, -cfg.spread)):
         at = "at @p" if (dx, dz) == (0, 0) else f"at @p positioned ~{dx} ~ ~{dz}"
-        loc = await command(f"/execute {at} run locatebiome {cfg.biome}")
+        loc = await _slow_command(command, f"/execute {at} run locatebiome {cfg.biome}")
         m = LOCATED.search(" ".join(str(x) for x in (loc.get("feedback") or [])))
         if (dx, dz) == (0, 0):
             out["locate"] = loc.get("feedback")
@@ -252,7 +252,7 @@ async def _try_area(client: Any, command: Any, cfg: BiomeStart, cx: int, cz: int
         for spot in candidates[:6]:
             x, y, z = spot["floor"]
             # nether biomes are 3D: the floor itself must be in the biome
-            here = await command(f"/execute in {cfg.dimension} positioned {x} {y + 1} {z} run locatebiome {cfg.biome}")
+            here = await _slow_command(command, f"/execute in {cfg.dimension} positioned {x} {y + 1} {z} run locatebiome {cfg.biome}")
             dist = BLOCKS_AWAY.search(" ".join(str(v) for v in (here.get("feedback") or [])))
             if dist is None or int(dist.group(1)) > cfg.biome_within:
                 out.setdefault("rejected", []).append({"floor": [x, y, z], "biome_away": dist and int(dist.group(1))})
@@ -272,6 +272,18 @@ async def _try_area(client: Any, command: Any, cfg: BiomeStart, cx: int, cz: int
         return out
     finally:
         await command(f"/execute in {cfg.dimension} run forceload remove {area}")
+
+
+async def _slow_command(command: Any, line: str) -> dict[str, Any]:
+    """A /locatebiome: up to 30 s (Wastes-2, 2026-10-17: one exceeded the default 5 s, and the whole start fell back to
+    the scenario's spot); a failure gives no feedback instead of ending the search."""
+    try:
+        try:
+            return await command(line, timeout_s=30.0)
+        except TypeError:
+            return await command(line)
+    except Exception as exc:  # noqa: BLE001 - this origin is skipped
+        return {"feedback": [], "error": f"{type(exc).__name__}: {exc}"}
 
 
 async def _in_dimension(client: Any, res: dict[str, Any], cfg: BiomeStart) -> list[dict[str, Any]]:

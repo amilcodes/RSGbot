@@ -234,8 +234,8 @@ class PracticeArena:
             await self.client.close()
 
     # -- setup -----------------------------------------------------------------------------------------------
-    async def command(self, line: str) -> dict[str, Any]:
-        r = await self.client.world_command(line)
+    async def command(self, line: str, *, timeout_s: float | None = None) -> dict[str, Any]:
+        r = await (self.client.world_command(line, timeout_s=timeout_s) if timeout_s is not None else self.client.world_command(line))
         out = {"command": line, "result": r.result, "feedback": list(r.feedback)[:4]}
         self.commands.append(out)
         return out
