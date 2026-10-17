@@ -3,8 +3,10 @@
 The user 2026-10-17 (overnight pearls track): "feel free to just spawn an agent in that biome". The mod's warped_forest
 procedure stands the player on the first standing spot near the biome sample; on Warped-1 that was a pocket ringed by a
 lavafall and 1-wide netherrack corridors, where a boat (1.4 blocks wide) could not be placed four times and an axe hit
-knocked the one enderman killed into lava (no pearl). This reads the blocks in a slab around the player (state.blocks)
-and teleports to the floor block with the most walkable ground around it and no lava near. Nothing is built or removed.
+knocked the one enderman killed into lava (no pearl); on Warped-2 the 65x17x65 slab around the spot held 346 nylium
+blocks among 30k netherrack. Two reads (state.blocks): the floor ids within ``radius`` over +-``dy_search`` (where the
+forest floor is densest), then every block around the densest places, where the spot with the most walkable ground and
+no lava near is taken; then a teleport. Nothing is built or removed.
 """
 
 from __future__ import annotations
@@ -21,8 +23,11 @@ class OpenFloor(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     floors: tuple[str, ...] = ("minecraft:warped_nylium",)  # blocks a chosen spot stands on
-    radius: int = Field(32, ge=4, le=48)  # horizontal search box half-width around the player
-    dy: int = Field(8, ge=2, le=16)  # vertical half-height of the slab
+    radius: int = Field(48, ge=4, le=48)  # horizontal half-width of the floor-density search around the player
+    dy_search: int = Field(40, ge=4, le=48)  # its vertical half-height
+    dy: int = Field(8, ge=2, le=16)  # vertical half-height of the box read around a dense place
+    box: int = Field(16, ge=6, le=24)  # its horizontal half-width (spots within box - min_lava of its centre are scored)
+    places: int = Field(6, ge=1, le=12)  # dense places tried, densest first
     around: int = Field(5, ge=2, le=8)  # the openness square's half-width
     min_lava: float = Field(10.0, ge=0.0)  # blocks from any lava (horizontal, within the slab)
     min_open: float = Field(0.6, ge=0.0, le=1.0)  # share of the openness square that must be walkable
@@ -32,7 +37,27 @@ def _passable(bid: str) -> bool:
     return any(w in bid for w in PASSABLE)
 
 
-def pick_spot(blocks: Iterable[dict[str, Any]], player: tuple[float, float, float], cfg: OpenFloor) -> dict[str, Any] | None:
+def dense_places(floors: Iterable[dict[str, Any]], n: int) -> list[tuple[int, int, int]]:
+    """The centres of the ``n`` 4-block cells with the most floor blocks within +-8 horizontally and +-4 vertically
+    (cells at least 16 blocks apart)."""
+    grid: dict[tuple[int, int, int], int] = {}
+    for b in floors:
+        p = b.get("pos") or ()
+        if len(p) == 3:
+            k = (int(p[0]) // 4, int(p[1]) // 4, int(p[2]) // 4)
+            grid[k] = grid.get(k, 0) + 1
+    scored = sorted(((sum(grid.get((gx + dx, gy + dy, gz + dz), 0) for dx in range(-2, 3) for dz in range(-2, 3) for dy in (-1, 0, 1)),
+                      (gx * 4 + 2, gy * 4 + 2, gz * 4 + 2)) for (gx, gy, gz) in grid), reverse=True)
+    out: list[tuple[int, int, int]] = []
+    for _, c in scored:
+        if all(math.hypot(c[0] - o[0], c[2] - o[2]) >= 16 or abs(c[1] - o[1]) >= 12 for o in out):
+            out.append(c)
+        if len(out) >= n:
+            break
+    return out
+
+
+def pick_spot(blocks: Iterable[dict[str, Any]], player: tuple[float, float, float], cfg: OpenFloor, *, within: float | None = None) -> dict[str, Any] | None:
     """The best floor block from a state.blocks answer (non-air blocks only): a floor id with three passable cells
     above it, at least ``min_lava`` from lava, ranked by the share of the (2*around+1)^2 square around it that is
     walkable within one block of its height (standable, two passable cells above), then by distance from the player.
@@ -63,6 +88,8 @@ def pick_spot(blocks: Iterable[dict[str, Any]], player: tuple[float, float, floa
     for (x, y, z) in floors:
         if not standable(x, y, z) or (x, y + 3, z) in solid:
             continue
+        if within is not None and math.hypot(x + 0.5 - player[0], z + 0.5 - player[2]) > within:
+            continue
         if lava and min(math.hypot(lx - x, lz - z) for (lx, ly, lz) in lava) < cfg.min_lava:
             continue
         walk = sum(1 for dx in range(-a, a + 1) for dz in range(-a, a + 1) if any(standable(x + dx, y + k, z + dz) for k in (-1, 0, 1)))
@@ -82,22 +109,30 @@ def pick_spot(blocks: Iterable[dict[str, Any]], player: tuple[float, float, floa
 
 
 async def move_to_open_floor(client: Any, command: Any, cfg: OpenFloor) -> dict[str, Any]:
-    """Read the slab around the player and teleport onto the best spot (``command``: the arena's logged command)."""
-    st = await client.state_player() if hasattr(client, "state_player") else await client.request("state.player", {})
-    st = dict(st)
-    pos = (st.get("player") or st).get("pos") or (st.get("player") or st).get("position")
-    if isinstance(pos, dict):
-        pos = (pos.get("x"), pos.get("y"), pos.get("z"))
+    """Find the densest floor near the player, the most open spot there, and teleport onto it (``command``: the arena's
+    logged command). The scenario's spot is kept when nothing qualifies."""
+    st = dict(await client.state_player(inventory=False))
+    pos = (st.get("player") or st).get("pos")
     px, py, pz = (float(v) for v in pos)
-    lo = [math.floor(px) - cfg.radius, math.floor(py) - cfg.dy, math.floor(pz) - cfg.radius]
-    hi = [math.floor(px) + cfg.radius, math.floor(py) + cfg.dy, math.floor(pz) + cfg.radius]
-    res = await client.state_blocks(min=lo, max=hi, limit=65536, center=[px, py, pz])
-    spot = pick_spot(res.get("blocks") or [], (px, py, pz), cfg)
-    out: dict[str, Any] = {"from": [round(px, 1), round(py, 1), round(pz, 1)], "box": [lo, hi], "truncated": res.get("truncated"),
-                           "unloaded_chunks": res.get("unloaded_chunks"), "spot": spot}
-    if spot is None:
+    fx, fy, fz = math.floor(px), math.floor(py), math.floor(pz)
+    lo = [fx - cfg.radius, max(1, fy - cfg.dy_search), fz - cfg.radius]
+    hi = [fx + cfg.radius, min(126, fy + cfg.dy_search), fz + cfg.radius]
+    res = await client.state_blocks(min=lo, max=hi, ids=list(cfg.floors), limit=65536)
+    places = dense_places(res.get("blocks") or [], cfg.places)
+    out: dict[str, Any] = {"from": [round(px, 1), round(py, 1), round(pz, 1)], "search": [lo, hi], "floor_blocks": len(res.get("blocks") or []),
+                           "unloaded_chunks": res.get("unloaded_chunks"), "places": [list(c) for c in places], "tried": []}
+    best: dict[str, Any] | None = None
+    for c in places:
+        b = cfg.box
+        near = await client.state_blocks(min=[c[0] - b, c[1] - cfg.dy, c[2] - b], max=[c[0] + b, c[1] + cfg.dy, c[2] + b], limit=65536)
+        spot = pick_spot(near.get("blocks") or [], (c[0] + 0.5, c[1], c[2] + 0.5), cfg, within=max(2.0, b - cfg.min_lava))
+        out["tried"].append({"place": list(c), "spot": spot, "truncated": near.get("truncated")})
+        if spot is not None and (best is None or spot["open_share"] > best["open_share"] + 0.05):
+            best = spot
+    out["spot"] = best
+    if best is None:
         out["note"] = "no open floor found: the scenario's spot is kept"
         return out
-    x, y, z = spot["floor"]
+    x, y, z = best["floor"]
     out["teleport"] = await command(f"/tp @p {x + 0.5} {y + 1} {z + 0.5}")
     return out

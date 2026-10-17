@@ -29,3 +29,13 @@ def test_roots_do_not_block_and_a_roofed_floor_is_refused():
 
 def test_nothing_open_returns_none():
     assert pick_spot([{"pos": [0, 40, 0], "id": "minecraft:warped_nylium"}], (0.5, 41.0, 0.5), OpenFloor()) is None
+
+
+def test_dense_places_ranks_the_thick_floor_first_and_keeps_them_apart():
+    from rsg.live.open_floor import dense_places
+
+    thick = [{"pos": [x, 80, z]} for x in range(100, 116) for z in range(0, 16)]
+    thin = [{"pos": [x, 40, z]} for x in range(-20, -16) for z in range(0, 4)]
+    places = dense_places(thick + thin, 3)
+    assert 100 <= places[0][0] <= 116 and 76 <= places[0][1] <= 84
+    assert any(p[1] < 50 for p in places)
