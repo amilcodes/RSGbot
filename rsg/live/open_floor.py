@@ -11,6 +11,7 @@ no lava near is taken; then a teleport. Nothing is built or removed.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import math
 from typing import Any, Iterable
@@ -31,6 +32,9 @@ class OpenFloor(BaseModel):
     places: int = Field(10, ge=1, le=16)  # dense places tried, densest first
     mobs: tuple[str, ...] = ()  # rank qualifying spots by how many of these stand within mob_radius (then openness)
     mob_radius: float = Field(24.0, ge=4.0, le=64.0)
+    # wall seconds the world runs before the read: a freshly generated world has no mobs yet when the scenario places
+    # the player (Warped-6: 0 endermen within 96 blocks at placement; Warped-5 had 29 ten minutes in)
+    mob_wait_s: float = Field(0.0, ge=0.0, le=180.0)
     around: int = Field(5, ge=2, le=8)  # the openness square's half-width
     min_lava: float = Field(10.0, ge=0.0)  # blocks from any lava (horizontal, within the slab)
     min_open: float = Field(0.6, ge=0.0, le=1.0)  # share of the openness square that must be walkable
@@ -125,6 +129,8 @@ async def move_to_open_floor(client: Any, command: Any, cfg: OpenFloor) -> dict[
     out: dict[str, Any] = {"from": [round(px, 1), round(py, 1), round(pz, 1)], "search": [lo, hi], "floor_blocks": len(res.get("blocks") or []),
                            "unloaded_chunks": res.get("unloaded_chunks"), "places": [list(c) for c in places], "tried": []}
     mobs: list[tuple[float, float, float]] = []
+    if cfg.mobs and cfg.mob_wait_s > 0:
+        await asyncio.sleep(cfg.mob_wait_s)
     if cfg.mobs:
         with contextlib.suppress(Exception):
             for e in await client.state_entities(radius=float(cfg.radius) * 2, types=list(cfg.mobs), include_items=False):
