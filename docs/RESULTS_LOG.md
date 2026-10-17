@@ -15,7 +15,9 @@ the recorded attempt video (or of the periodic frame captures when no video was 
 | Nether arrival → bastion | **once**: Fable 5.1, 234 blocks of tunnels, stairs and a void bridge (~1 h wall), then died entering a hall of angry piglins | 10-16 ([4.7](#47-10-16-fable-51-nether-loop-the-bastion-then-legal-fresh-worlds)) |
 | Gold → pearls by bartering | practice set piece only: 10 pearls from ~38 ingots (Fable) | 10-16 |
 | Pie-ray (Shift+F3 profiler) | presence works live: chests listed 125-167 blocks out, a fortress spawner listed from the arrival | 10-15/16 |
-| 13 pearls or 7 blaze rods | never | |
+| Pearls from endermen (warped forest, natural mobs) | **first pearl** (Fable 5.1, the boat trap, 532 s IGT); the calm trap (no provoking) killed another, whose drop it never picked up | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
+| Blaze rods without fire resistance | none: 14 spawner runs, all dead within 90 s (fire, knockback, blazes over the open cell) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
+| 13 pearls or 7 blaze rods in one run | never | |
 | Learned motor controllers (VPT, STEVE-1, ROCKET-3) | offline only: STEVE-1 "chop a tree" aims at logs 3-4x faster than random turning but finds them no more often; ROCKET-3 reached 16/39 targets | 10-06 ([5.2](#52-learned-low-level-controllers-track-b-offline-only)) |
 | Decider model | Opus 5.5 scored highest on replays (6.89 vs Fable 6.46, Direct v1 Sonnet 2.8-3.3) and made every live pass; GPT-6-Sol careful but ~19 s/step; Fable 5.1 piloted the 10-16 Nether loop (~10-15 s/step) | ([5.1](#51-language-models-as-the-decider)) |
 | Best hand cast since 10-13 | 9 of 10 frame blocks (Sol cast 8, Opus 1), then a lava death | 10-13 ([4.5](#45-10-13-day-portal-guide-game-2-continue-fixes)) |
@@ -23,6 +25,11 @@ the recorded attempt video (or of the periodic frame captures when no video was 
 **Main blockers, in order:** finding lava from a random spawn (it is almost always underground at Y 10-12); lava and fall deaths
 (about half caused or made fatal by harness bugs, all since fixed); cast water flooding tight spaces and pushing the player;
 decision speed (Opus about 5-8 s per step, GPT-6-Sol about 19 s, 200-800 steps per attempt).
+
+**Since 10-17 (set pieces):**
+- Pearls: each action takes seconds of game time while a provoked enderman hits for 4-6, so only a calm enderman can be trapped safely; endermen hidden by forest walls; frame "lava" on orange plants.
+- Rods: building cover under blaze fire (knockback, fire at the feet, an open top).
+- Both: every body command is a ~0.2 s round trip while the world runs.
 
 **Main blockers since 10-16 (Nether, real worlds):** Nether travel speed (a 16-block tunnel took ~7 min wall; the bastion
 234 blocks out took ~1 h); in fresh vanilla worlds (mobs on) deaths within 1-10 min to lava flows, falls and ranged mobs; no
@@ -413,6 +420,90 @@ frozen; that has not been measured live yet.
 ![Early Nether deaths](media/results/17_fable_early_nether_deaths_1016.gif)
 *Runs 7-8 (about 40x): the first live tunnel, a ledge, a 45-block fall from a bridge end, lava down a shaft dug straight up.*
 
+### 4.8 Night 10-17: warped-forest pearls and spawner rods (set pieces, fresh vanilla worlds)
+
+**Ask.** The user (01:20, full permission):
+- Prove 12-13 pearls (warped forest, a boat at the enderman's feet) or 6-7 blaze rods (fortress, no fire
+  resistance), in separate runs, two games at a time.
+- Spawning in the biome is allowed, on fresh worlds; Fable or Opus pilots.
+
+**Setup.**
+- `WARPED_to_pearls`: `pearls.warped_enderman_cell` with natural endermen only (none summoned), the kit plus 2 oak
+  boats, 1800 s IGT.
+- `FORTRESS_to_rods`: `fortress.blaze_bunker`, 1200 s.
+- Every run used a new seed with vanilla rules on Easy (`scripts/new_world.py`).
+
+| Track | Runs | Best |
+|---|---|---|
+| Pearls | P1-P13 (Fable 5.1; Opus 5.5 on the second game from P9) | **first pearl from an enderman**: P3, 532 s IGT, the boat trap. Trap kills in P3, P4 (no drop) and P8 (a drop it never picked up) |
+| Rods | R1-R14 (Opus 5.5, then Fable 5.1 from R9) | none: every run died within 90 s |
+
+**Pearls, run by run.**
+- **P1 (Warped-1):**
+  - The mod's first standing spot was a pocket under a lavafall with 1-wide corridors. A boat needs ~1.5 blocks:
+    four would not place.
+  - Fable dug a 2-high cell and killed an enderman, but the axe knocked it into lava (no pearl).
+  - A ghast fireball later blew it off a bridge into lava (1432 s).
+- **From P3:** the start (`open_floor`) moves to the most open nylium within 48 blocks, 10+ blocks from lava. From
+  P8 it is ranked by natural endermen within 24 blocks, after a 45 s wait for spawning.
+- **P3 (Warped-3): the first pearl.** Fable provoked one, put the boat at its feet when it came within 3 blocks, it
+  sat in the boat, and axe hits from 1-2 blocks killed it. It then provoked a second one, scanned while it hit from
+  behind, and died (619 s).
+- **P4:** a provoked enderman took it to 1 HP, but the boat caught it. Fable sheltered, ate to 20, opened the wall
+  and killed it (no drop). Then it left the endermen for a fortress across a lava lake; stopped.
+- **P5-P7:** all died to provoked endermen (hits of 4-6 while each action takes seconds). P7 provoked one on purpose
+  because the route guide still said "provoke it" while the goal said not to. Other errors along the way: boats
+  aimed 5-6+ blocks off, a boat aimed at the enderman's legs (a use on an entity places nothing), and an "eat" click
+  that boarded its own boat.
+- **P8 (Warped-8): the calm trap works.**
+  - With no provoking, Fable walked up to a calm enderman with the view low and put the boat on the ground in front;
+    the enderman boarded and died to the axe ("Item plops").
+  - Fable never walked over the drop. It kept hitting "a second boated enderman", broke the boat, and the freed
+    enderman killed it.
+- **P9 (Opus):** a 60-tick walk at a level view took 34 s IGT and 20 → 3; the hit check came only after each
+  walking stretch.
+- **P10-P11:** orange-tipped warped fungus read as lava 0.4 blocks away, and the move gate stopped every move at 0
+  ticks; stopped.
+
+**Rods, run by run.**
+- **R1-R4 (24, then 10 blocks from the spawner):** dead at 28, 57, 18 and 10 s.
+  - "Walking with the shield up" never blocked: the move let go of use at each look-ahead read, and a shield blocks
+    only after 5 ticks held.
+  - `shelter` took 227 ticks under fire.
+  - R4 was burning before its first decision.
+- **R5-R10 (20 blocks out):** each died on the way in, or in a cell built short of the spawner. R10 got stuck in its
+  own start cell over a brick step. R5 was ended by the stall watchdog.
+- **R11-R14 (6 blocks out, Fable):**
+  - R12 was knocked 5 blocks down during the build.
+  - R11 and R13 burned under blazes hovering over the open cell ("open roof lets them shoot in").
+  - R14 fought two blazes in the open before sheltering: two axe hits landed, no kill.
+  - The oracle's new `blocking` field shows the shield does rise when held.
+- Rods paused for the night at 06:45; both games then ran pearls.
+
+**Live timing, measured with the oracle's server ticks.**
+- Every body command is a ~0.2 s round trip while the world runs, so per-block placement and per-look ray checks cost
+  far more game time than in the sim:
+  - shelter: 227 → ~73 → ~31 ticks a block, then one turn and a 4-tick wait with use held;
+  - a 60-tick sprint's look-ahead: 700+ ticks before the coarse-first looks.
+- The skills' clock counted every unpaused wall second as 20 ticks (the pixel body has no tick counter), so budgets
+  ran out early. It now counts server ticks from the director's samples (`SampledTickSource`).
+
+**Fixes (main ones):**
+
+| Area | Fix | Commit |
+|---|---|---|
+| shield | held through a move's reads and between `hit` clicks; with an axe and an offhand shield `use` is a plain key hold | `adae6cc`, `09887b2` |
+| shelter | read-free sweep with use held, crouched (knockback stops at a ledge), centring by checked 1-tick nudges, a roof (a jump puts a third block on the back wall, the roof goes on its inner face) | `3e5908a`, `5c00dfa`, `f119608`, `13cd683`, `2916a2e` |
+| clock | server ticks from the oracle samples; the stall watchdog judges 0.15 over 300 s | `09887b2`, `8e53c49` |
+| look-ahead | four coarse looks first (full profile on anomalies); ground plants are ground; frame lava on ray-verified ground dropped; a frame lava reading on the path gets one F3 look before it blocks a move; a hit during the looks ends the move; the view rests ≥10° down | `9abcb23`, `771a4ce`, `c1b5046`, `614d0de`, `15c8f09` |
+| pearls start | `open_floor`: densest nylium, most open spot 10+ from lava, ranked by endermen within 24 blocks after a 45 s spawn wait | `650af84`, `d84202e`, `f54ca5d`, `84d1caa` |
+| pearls plan + guide | pearls only; never provoke; boat on the ground beside its feet (not its legs), within 5 blocks of the eye (beyond is refused with the distance); scan slightly down; pick the drop up first; hit at the chest from ~2.5 blocks | `0e300b4`, `90921f0`, `f926b20`, `30b1c85`, `dd49757`, `dcad3ec` |
+| waits | a new hit ends a wait as it ends a move | `960eba2` |
+| launch | `gamelaunch --wait` read `world_loaded` at the wrong level and always waited 600 s; `next_run.sh` waits for the in-game screen | `9d89003` |
+
+Timelapses (live/videos/overnight_2026-10-17): `pearls_run3_first_pearl.mp4` (the trap and the first pearl, 86 s) and
+`pearls_run8_calm_trap.mp4` (the calm trap and kill, 49 s).
+
 ## 5. Alternative models and learned controllers
 
 Three kinds of experiment ran alongside the live work:
@@ -573,6 +664,11 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 | 10-16 | Fable run 13 (vanilla) | a tunnel walked into a lava flow | digs had no damage stop | harness | dig guard (`4646007`) |
 | 10-16 | Fable run 14 (vanilla) | skeleton and ghast, no sword | combat; a probed move ran the game 17 s | both | direct turns (`8188825`); sword first |
 | 10-16 | Fable run 15 (vanilla) | a 10-block fall, then died at the bottom | look-ahead read a far wall as ground | harness | block-by-block look-ahead (`81b6220`) |
+| 10-17 | pearls P1 (Fable) | the one kill knocked into lava; later a ghast blew it off a bridge into lava | a start among lava and 1-wide corridors | world setup + model | open-floor start (`650af84`, `d84202e`) |
+| 10-17 | pearls P3, P5-P7, P9 | hit to death by provoked endermen (4-6 a blow while each action takes seconds) | provoking on purpose (the route guide said to); scans and walks that did not stop on a hit | both | never provoke (`90921f0`, `dd49757`); hits end waits and look-ahead walks (`960eba2`, `15c8f09`) |
+| 10-17 | pearls P8 | freed a boated enderman by breaking the boat with its hits | aim on the boat | model | hit at the chest from ~2.5 blocks (`dcad3ec`) |
+| 10-17 | rods R1-R4 | blaze fire in the open on the way to the spawner | the shield never rose during a move; a 227-tick shelter | harness | shield held (`adae6cc`); shelter sweep (`3e5908a`, `f119608`) |
+| 10-17 | rods R5-R14 | blaze fire: knocked off the cell, fire at the feet, blazes over the open top, fights in the open | building cover under fire | both | crouched sweep (`13cd683`), roof (`2916a2e`); rods paused |
 
 | Stall | Cost | Fix |
 |---|---|---|
@@ -588,6 +684,10 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 | Blind inventory clicks (~100 decisions) | barter practice | container screens shown (`6d5951c`); slot ids (`c983c34`) |
 | Pickaxes worn out by the trench tunnel | run 11 | 1x2 cut, cheapest pickaxe (`ce00ac2`, `9fb5031`) |
 | Game thrashing after 8 h up (swap 27/28 GB) | run 11b | relaunch the game |
+| Every launch waited the full 600 s (`world_loaded` read at the wrong level) | ~10 min per run (10-17) | `9d89003`; wait for the in-game screen |
+| Frame "lava" on orange warped fungus stopped every move at 0 ticks | pearls P10-P11 | one F3 look before a lava reading blocks a move (`614d0de`) |
+| Look-ahead: a 60-tick sprint used 700+ ticks of game time | every probed walk | coarse looks first, ground plants are ground (`9abcb23`, `771a4ce`) |
+| Skill budgets ran out on a wall-time clock (a 45-tick walk over 661) | rods R7 and others | clock from server ticks (`09887b2`) |
 
 ## 7. Fix log (by area)
 
@@ -700,12 +800,22 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 10. **Per-action checks beat advice for hazards the model cannot see.** Fable judged drops and fire from frames and was
    often wrong. Checks inside the actions (ground look-ahead, lava / fire stops, a hit ends a move) removed whole classes
    of deaths, as long as the checks themselves were tested on random terrain.
+11. **Game time is spent between commands, not in thinking.** The world is frozen while the model thinks, but every body
+   command is a ~0.2 s round trip while the world runs. A routine that looks, reads and clicks per block, or per probe
+   pitch, costs 10-30x its sim tick count live (shelter 227 ticks; a look-ahead 700+ ticks a sprint). Measure with the
+   server's ticks (the oracle), not a wall-time clock, and design actions as few long presses.
+12. **The safe tactic is the one that never fights.** In the warped forest every pearls death came from a provoked
+   enderman; the calm trap (walk up without looking at its head, boat on the ground beside it) killed without a hit
+   taken. Guidance has to agree everywhere: a route-guide line saying "provoke it" outweighed the goal saying not to.
 
 ## 9. Open problems and next steps
 
 - Combat in real worlds (skeletons, ghasts, hoglins, piglins): the agent has no fighting routine and decides slowly.
-- Fortress approach and a safe blaze-spawner setup (never reached a fortress yet); bastion gold + bartering live
-  (bartering only in practice so far).
+- Pearls: repeat the calm trap many times in one run (pick up every drop, keep the boats); fewer commands per action
+  (one press per action, not look-read-click loops) so a provoked enderman gets fewer free hits.
+- Blaze rods: cover that holds under fire (the roofed, crouched shelter is new and untested live past R14); an
+  approach under cover (tunnel or shield up the whole way); fighting from a cell next to the spawner.
+- Bastion gold + bartering live (bartering only in practice so far).
 - Travel speed: the tunnel still reads the screen after every block with the game running (~26 s wall per block).
 - Verify live: frozen pie_scan reads, the block-by-block look-ahead, the dig guard.
 - A behind view without turning (F5 front camera) instead of most 8-way scans.
