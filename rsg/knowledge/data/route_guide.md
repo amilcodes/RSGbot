@@ -237,11 +237,13 @@ Gold and pearls (bastion):
 - Pearls from endermen (warped forests: teal nylium and trees, many endermen, few other mobs). Endermen have 40 HP, hit
   for about 4.5 on Easy, and drop 0-1 pearl. They turn hostile when the crosshair is on their head or you hit them, then
   teleport toward you. The boat trap is the safe kill:
-  1. hotbar to a boat, look at the ground 2-3 blocks in front of you and use ticks=1 (the boat sits there);
-  2. look at an enderman's head to provoke it (only once the boat is down);
-  3. when it walks into the boat it sits in it and can neither teleport nor walk;
+  1. find one: endermen are common in warped forests, but walls hide them; get a long view, walk toward a tall dark
+     figure until it is 8-15 blocks away;
+  2. hold a boat and provoke it: crosshair on its head; it shrieks and comes at you (often teleporting close);
+  3. when it is 1-3 blocks away, look at the ground at its feet and use ticks=1: the boat appears under it and it is
+     caught (a mob touching a boat gets in); trapped, it can neither teleport nor walk;
   4. hit it from 2-3 blocks away, out of its reach: hit n=4 gap=25 with a stone axe (9 damage), again until it dies;
-  5. walk over the pearl; break the boat (hit it) to take it back; set it up again for the next one.
+  5. walk over the pearl; break the boat (hit it) to take it back.
   If one reaches you outside the boat: back off with the shield up, or stand under a 2-high roof (they are 3 tall and
   cannot follow) and hit their legs. Wait for endermen with wait_ticks (up to 1200) and scan between.
 Blaze rods (fortress):
