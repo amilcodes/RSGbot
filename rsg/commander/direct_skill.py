@@ -150,6 +150,7 @@ PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
 EYE = 1.62  # standing eye height (the look-ahead runs on standing moves only)
+SHELTER_NUDGES = 6  # crouched 1-tick steps toward the cell centre at most
 SHELTER_CENTRE_TOL = 0.15  # blocks off the cell centre before shelter steps back to it (the body is 0.6 wide)
 SHELTER_NO_CLICK = ("chest", "barrel", "furnace", "crafting", "door", "gate", "bed", "anchor", "lever", "button", "table", "anvil")
 SHELTER_BLOCKS = ("minecraft:cobblestone", "minecraft:netherrack", "minecraft:blackstone", "minecraft:basalt", "minecraft:stone", "minecraft:dirt")
@@ -711,25 +712,39 @@ class DirectPrims:
             hp["sneak"] = False
             await hold_sneak(ctx, False)
         x, z = math.floor(s.position.x), math.floor(s.position.z)
-        y = math.floor(s.position.y + 1e-6)
         front = cardinal(s.facing.yaw)
         if front is None:
             front = math.floor(wrap_degrees(s.facing.yaw) / 90.0 + 0.5) * 90.0
         await mc.ensure_running()
         await ctx.body.select_slot(idx)
-        ox, oz = s.position.x - x - 0.5, s.position.z - z - 0.5
-        if max(abs(ox), abs(oz)) > SHELTER_CENTRE_TOL:
+        # crouched one-tick nudges toward the centre of the cell, each checked by a frozen read (live 2026-10-17 rods
+        # run 6: one 3-tick step held through the server's lag carried the player 1.85 blocks into the next cell, and
+        # the walls went up around the old one)
+        for _ in range(SHELTER_NUDGES):
+            ox, oz = s.position.x - x - 0.5, s.position.z - z - 0.5
+            if max(abs(ox), abs(oz)) <= SHELTER_CENTRE_TOL:
+                break
             yr = math.radians(float(s.facing.yaw))
             fwd = -ox * -math.sin(yr) + -oz * math.cos(yr)  # the offset back to the centre along facing and to the right
             rgt = -ox * -math.cos(yr) + -oz * -math.sin(yr)
             keys = {k: True for k, on in (("forward", fwd > 0.08), ("back", fwd < -0.08), ("right", rgt > 0.08), ("left", rgt < -0.08)) if on}
-            if keys:
-                await mc.set_keys(KeyState(sneak=True, **keys))
-                await mc.wait(max(2, min(10, round(max(abs(fwd), abs(rgt)) / 0.065))))
-                await mc.set_keys(KeyState(sneak=True))
-                await mc.wait(SNEAK_BRAKE_TICKS)
-                await mc.set_keys(KeyState())
+            if not keys:
+                break
+            await mc.set_keys(KeyState(sneak=True, **keys))
+            await mc.wait(1)
+            await mc.set_keys(KeyState(sneak=True))
+            await mc.wait(2)
+            s2 = await frozen_snap(mc)
+            if s2.position is None or s2.facing is None:
+                break
+            s = s2
+        await mc.set_keys(KeyState())
         await mc.wait(1)
+        s = await frozen_snap(mc)
+        if s.position is None:
+            return Outcome.failed(ctx.call, "motor.f3_unreadable", "shelter: position unknown after centring")
+        x, z = math.floor(s.position.x), math.floor(s.position.z)  # the cell the player now stands in
+        y = math.floor(s.position.y + 1e-6)
         r = math.radians(front)
         fx, fz = round(-math.sin(r)), round(math.cos(r))
         sides = [(fx, fz), (-fx, -fz), (fz, -fx), (-fz, fx)]  # front, back, and the two flanks
@@ -765,7 +780,7 @@ class DirectPrims:
             else:
                 missed.append(f"{cell[0]},{cell[1]},{cell[2]} (not placed: the body over the cell line, or no block)")
 
-        for k, (dx, dz) in enumerate(sides):
+        for k, (dx, dz) in enumerate(sides):  # the facing side first: it is the one under fire
             cx, cz = x + dx, z + dz
             await put((cx, y - 1, cz), (cx, y, cz))  # feet level, on the floor beside the player
             if k == 0 and window:
