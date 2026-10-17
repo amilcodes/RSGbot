@@ -138,3 +138,6 @@ Three files over GitHub's 100 MB limit were re-encoded (H.264, CRF 30); everythi
 | 2026-10-17 07:58 | [20261017-075039-direct2-i1_WARPED_to_pearls.mp4](20261017-075039-direct2-i1_WARPED_to_pearls.mp4) | 6 MB | WARPED_to_pearls: failed (death), 133 s IGT |
 | 2026-10-17 08:20 | [2026-10-17_pearls_run3_first_pearl.mp4](2026-10-17_pearls_run3_first_pearl.mp4) | 8 MB | 10-17: pearls run 3, open-floor start, the boat trap and the first pearl from an enderman, timelapse |
 | 2026-10-17 08:20 | [2026-10-17_pearls_run8_calm_trap.mp4](2026-10-17_pearls_run8_calm_trap.mp4) | 4 MB | 10-17: pearls run 8, the calm trap (walk up, boat on the ground, it boards) and the kill, timelapse |
+| 2026-10-17 09:25 | [20261017-075107-direct2-i2_WARPED_to_pearls.mp4](20261017-075107-direct2-i2_WARPED_to_pearls.mp4) | 48 MB | WARPED_to_pearls: failed (death), 1754 s IGT; pearls run 13 (Opus), no kill |
+| 2026-10-17 09:33 | [20261017-080353-direct2-i1_WARPED_to_pearls.mp4](20261017-080353-direct2-i1_WARPED_to_pearls.mp4) | 39 MB | WARPED_to_pearls: time limit (1800 s IGT), alive; pearls run 14 (Fable): 2 PEARLS, two boat-trap kills, no damage taken |
+| 2026-10-17 09:40 | [2026-10-17_pearls_run14_two_pearls.mp4](2026-10-17_pearls_run14_two_pearls.mp4) | 16 MB | 10-17: pearls run 14, two boat traps and both pearls, alive at the time limit, timelapse |
