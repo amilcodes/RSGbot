@@ -244,8 +244,9 @@ Gold and pearls (bastion):
      blocks (a boat places only within 5 of your eyes);
   3. use ticks=1 on that ground (not on its legs: a use on the entity places nothing): the boat appears and it is
      caught calm (a mob touching a boat gets in); trapped, it can neither teleport nor walk;
-  4. hit it from 2-3 blocks away, out of its reach: hit n=4 gap=25 with a stone axe (9 damage), again until it dies;
-  5. walk over the pearl; break the boat (hit it) to take it back.
+  4. hit it from about 2.5 blocks away, out of its reach, at its chest well above the boat (clicks on the boat break
+     it and free the enderman): hit n=4 gap=25 with a stone axe (9 damage), again until it dies;
+  5. at once walk onto the spot where it died (the pearl lies there); then break the boat (hit it) to take it back.
   A provoked one teleports next to you and hits 4-6 a blow while each of your actions takes seconds (2026-10-17: every
   death in runs 3-7 came from a provoked enderman). If one is angry anyway: boat on the ground beside its feet at once,
   or back off with the shield up, or stand under a 2-high roof (they are 3 tall and cannot follow) and hit their legs.
