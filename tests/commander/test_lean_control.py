@@ -666,3 +666,25 @@ async def test_hit_clicks_n_times_with_the_gap_between():
         assert out is not None and out.reason == "direct.damaged" and "after 1 of 3 hits" in out.detail
     finally:
         ds.poll_aborts = orig
+
+
+@pytest.mark.parametrize("window", [True, False])
+async def test_shelter_walls_the_player_in_in_the_sim(window):
+    """Live 2026-10-17 rods runs 1-2: cover built one block per decision came too late under blaze fire."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=9)
+    fill(w, -6, 64, -6, 6, 66, 6, "minecraft:stone")
+    give(w, ("minecraft:stone_axe", 1), ("minecraft:cobblestone", 32))
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)  # facing south (+Z)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "shelter", "window": window}], "hazard_gate": False}, tick_budget=1300)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    b = lambda x, y, z: w.block_name(w.player.dim, x, y, z)  # noqa: E731
+    for (x, z) in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        assert b(x, 70, z) != "minecraft:air", (x, z, out.detail)
+    assert (b(0, 71, 1) == "minecraft:air") == window, out.detail  # the window, on the facing side
+    for (x, z) in ((0, -1), (1, 0), (-1, 0)):
+        assert b(x, 71, z) != "minecraft:air", (x, z, out.detail)
+    assert abs(w.player.x - 0.5) < 0.4 and abs(w.player.z - 0.5) < 0.4 and abs(w.player.y - 70.0) < 0.01

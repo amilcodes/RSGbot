@@ -87,7 +87,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "hit", "swap_hands"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "hit", "shelter", "swap_hands"]
 
 
 class PrimAction(BaseModel):
@@ -111,6 +111,7 @@ class PrimAction(BaseModel):
     dy: int | None = Field(None, ge=-64, le=64)  # stairs
     on: bool | None = None  # sneak
     gap: int | None = Field(None, ge=1, le=60)  # hit: ticks between clicks
+    window: bool | None = None  # shelter
 
     def label(self) -> str:
         bits = [self.do]
@@ -149,6 +150,7 @@ PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
 EYE = 1.62  # standing eye height (the look-ahead runs on standing moves only)
+SHELTER_BLOCKS = ("minecraft:cobblestone", "minecraft:netherrack", "minecraft:blackstone", "minecraft:basalt", "minecraft:stone", "minecraft:dirt")
 DIG_WATCH_S = 0.25  # how often a running tunnel / stairs checks the live view for hits and lava
 TUNNEL_FILLS = 4  # floor holes one tunnel call fills before it gives up
 FILL_BLOCKS = frozenset({"minecraft:cobblestone", "minecraft:netherrack", "minecraft:blackstone", "minecraft:basalt", "minecraft:dirt", "minecraft:stone", "minecraft:cobbled_deepslate", "minecraft:end_stone"})
@@ -688,6 +690,52 @@ class DirectPrims:
                     "iron one ~120; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle)")
         return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks{fill_note}, now{where}: {why}")
 
+    async def _shelter(self, ctx: SkillContext, mc: Any, window: bool, hp: dict[str, Any]) -> Outcome | None:
+        """Wall the player into its own block: each side at feet and head height (the facing side's head cell left open with
+        ``window``). No roof: from inside, the top face of a block above the eye cannot be seen to place on. Live 2026-10-17
+        rods runs 1-2: under blaze fire, cover built one block per decision came too late (dead at 28 and 57 s IGT)."""
+        s = await mc.snap_motor()
+        if s.position is None or s.facing is None:
+            return Outcome.failed(ctx.call, "motor.f3_unreadable", "shelter: position or facing unknown")
+        item = next((str(getattr(getattr(r_, "stack", None), "item", "") or "") for r_ in (getattr(s, "hotbar", None) or ())
+                     if str(getattr(getattr(r_, "stack", None), "item", "") or "") in SHELTER_BLOCKS), None)
+        if item is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "shelter: no cobblestone, netherrack or other stone block in the hotbar")
+        if hp.get("sneak"):
+            hp["sneak"] = False
+            await hold_sneak(ctx, False)
+        x, z = math.floor(s.position.x), math.floor(s.position.z)
+        y = math.floor(s.position.y + 1e-6)
+        front = cardinal(s.facing.yaw)
+        if front is None:
+            front = math.floor(wrap_degrees(s.facing.yaw) / 90.0 + 0.5) * 90.0
+        r = math.radians(front)
+        fx, fz = round(-math.sin(r)), round(math.cos(r))
+        sides = [(fx, fz), (-fx, -fz), (fz, -fx), (-fz, fx)]  # front, back, and the two flanks
+        placed, solid, missed = 0, 0, []
+
+        async def put(bx: int, by: int, bz: int, face: str, cell: tuple[int, int, int]) -> None:
+            nonlocal placed, solid
+            out = await delegate(ctx, self.registry, "motor.place_block", {"x": bx, "y": by, "z": bz, "face": face, "item": item})
+            if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                placed += 1
+            elif out.reason == "motor.place_cell_occupied":
+                solid += 1
+            else:
+                missed.append(f"{cell[0]},{cell[1]},{cell[2]} ({out.reason})")
+
+        for k, (dx, dz) in enumerate(sides):
+            cx, cz = x + dx, z + dz
+            await put(cx, y - 1, cz, "up", (cx, y, cz))  # feet level, on the floor beside the player
+            if k == 0 and window:
+                continue  # the window: the head cell on the facing side stays open
+            await put(cx, y, cz, "up", (cx, y + 1, cz))  # head level, on the block below it
+        note = f"shelter at {x},{y},{z}: {placed} blocks placed, {solid} already solid" + (f", window toward yaw {front:g}" if window else "")
+        if missed:
+            note += "; not placed: " + "; ".join(missed[:4])
+        hp["notes"].append(note)
+        return None
+
     async def _hit(self, ctx: SkillContext, mc: Any, n: int, gap: int, hp: dict[str, Any], p: Any) -> Outcome | None:
         """n separate attack clicks at the crosshair, ``gap`` ticks apart: in 1.16 a held attack button hits a mob once, and a
         hit before the weapon's cooldown does little damage. Stops (keys released) when the player is hurt, as a move does."""
@@ -818,6 +866,8 @@ class DirectPrims:
             return await self._stairs(ctx, mc, int(a.dy or 0), hp)
         if a.do == "hit":
             return await self._hit(ctx, mc, int(a.n or 3), int(a.gap or 25), hp, p)
+        if a.do == "shelter":
+            return await self._shelter(ctx, mc, a.window is not False, hp)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()

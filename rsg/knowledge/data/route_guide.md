@@ -249,8 +249,8 @@ Gold and pearls (bastion):
 Blaze rods (fortress):
 - Blazes (20 HP, fly, shoot 3 fire charges a volley: about 5 damage each and fire) spawn within 4 blocks of a spawner while
   you are within 16 of it. 0-1 rod per kill; aim for 7 rods (14 powder).
-- Without fire resistance, fight from a cell: walk up to the spawner, wall yourself in with cobblestone right beside it
-  (1x1 or 1x2, two blocks high), open only toward the spawner. Keep the shield raised toward the opening (use ticks=40
+- Without fire resistance, fight from a cell: shelter (one action) right beside the spawner, window facing it; get there
+  by sprinting along the bridge from cover (shelter where you start, mine one wall block, go). Keep the shield raised toward the opening (use ticks=40
   with the axe held: a shield stops fire charges from the front); when a blaze floats into reach, aim at it and
   hit n=2 gap=25 (3 axe hits kill one). On fire: step back, wait it out, eat. Pick up rods between waves.
 - Wither skeletons (fortress, 5 damage + wither) are tall: a 2-high cell or gap stops them.
