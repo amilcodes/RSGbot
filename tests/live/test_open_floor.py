@@ -48,19 +48,27 @@ async def test_biome_start_locates_force_loads_picks_and_releases():
 
     async def command(line):
         cmds.append(line)
+        if "positioned" in line and "locatebiome" in line:
+            return {"feedback": ["The nearest minecraft:nether_wastes is at [100, ~, -50] (0 blocks away)"]}
         if "locatebiome" in line:
             return {"feedback": ["The nearest minecraft:nether_wastes is at [100, ~, -50] (73 blocks away)"]}
         return {"feedback": []}
 
     class C:
         async def state_blocks(self, **a):
+            if a.get("limit") == 1:
+                return {"matched": 5000, "blocks": [], "dimension": "minecraft:the_nether"}
+            if a["max"][1] - a["min"][1] == 2:  # the body cells re-read before the teleport
+                x, y, z = a["min"]
+                return {"blocks": [{"pos": [x, y, z], "id": "minecraft:netherrack"}], "dimension": "minecraft:the_nether"}
             y0 = a["min"][1] + 6
-            if y0 != 64:
+            if y0 != 60:
                 return {"blocks": [], "dimension": "minecraft:the_nether"}
-            return {"blocks": [{"pos": [x, 63, z], "id": "minecraft:netherrack"} for x in range(76, 125) for z in range(-74, -25)],
+            return {"blocks": [{"pos": [x, 59, z], "id": "minecraft:netherrack"} for x in range(68, 133) for z in range(-82, -17)],
                     "dimension": "minecraft:the_nether"}
 
     out = await move_to_biome(C(), command, BiomeStart(load_s=0.0))
-    assert out["spot"]["floor"][1] == 63
+    assert out["spot"]["floor"][1] == 59
     assert any(c.startswith("/execute in minecraft:the_nether run tp @p") for c in cmds)
-    assert "forceload add" in cmds[1] and "forceload remove" in cmds[-1]
+    assert any("forceload add" in c for c in cmds) and "forceload remove" in cmds[-1]
+    assert sum("run locatebiome" in c and "positioned ~" in c for c in cmds) == 4  # four more origins, one area (same point)

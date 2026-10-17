@@ -65,7 +65,7 @@ def dense_places(floors: Iterable[dict[str, Any]], n: int) -> list[tuple[int, in
     return out
 
 
-def pick_spot(blocks: Iterable[dict[str, Any]], player: tuple[float, float, float], cfg: OpenFloor, *, within: float | None = None) -> dict[str, Any] | None:
+def pick_spot(blocks: Iterable[dict[str, Any]], player: tuple[float, float, float], cfg: OpenFloor, *, within: float | None = None, ytop: int | None = None) -> dict[str, Any] | None:
     """The best floor block from a state.blocks answer (non-air blocks only): a floor id with three passable cells
     above it, at least ``min_lava`` from lava, ranked by the share of the (2*around+1)^2 square around it that is
     walkable within one block of its height (standable, two passable cells above), then by distance from the player.
@@ -98,6 +98,8 @@ def pick_spot(blocks: Iterable[dict[str, Any]], player: tuple[float, float, floa
             continue
         if within is not None and math.hypot(x + 0.5 - player[0], z + 0.5 - player[2]) > within:
             continue
+        if ytop is not None and y + 3 > ytop:
+            continue  # the air over it lies above the box that was read: unknown
         if lava and min(math.hypot(lx - x, lz - z) for (lx, ly, lz) in lava) < cfg.min_lava:
             continue
         walk = sum(1 for dx in range(-a, a + 1) for dz in range(-a, a + 1) if any(standable(x + dx, y + k, z + dz) for k in (-1, 0, 1)))
@@ -173,48 +175,100 @@ class BiomeStart(BaseModel):
     biome: str = "minecraft:nether_wastes"
     dimension: str = "minecraft:the_nether"
     floors: tuple[str, ...] = ("minecraft:netherrack",)
-    radius: int = Field(24, ge=8, le=32)  # half-width of the boxes read around the located point
-    slabs: tuple[int, ...] = (40, 52, 64, 76, 88)  # centre heights of the boxes read (each +-6)
+    radius: int = Field(32, ge=8, le=48)  # half-width of the boxes read around the located point
+    # centre heights of the boxes read (each +-6): the whole height above the lava sea, since /locatebiome names a
+    # column, not a floor (Wastes-1: its point was a cavern open from y 34 to 94)
+    slabs: tuple[int, ...] = (36, 48, 60, 72, 84, 96, 108)
+    biome_within: int = Field(8, ge=0, le=64)  # a candidate counts when /locatebiome from it finds the biome this close
+    spread: int = Field(128, ge=16, le=512)  # also locate from points this far out on each axis
+    areas: int = Field(4, ge=1, le=5)  # located areas tried, in the order found
     min_lava: float = Field(8.0, ge=0.0)
     min_open: float = Field(0.6, ge=0.0, le=1.0)
-    load_s: float = Field(6.0, ge=0.0, le=60.0)  # wall seconds for the force-loaded chunks to generate
+    load_s: float = Field(6.0, ge=0.0, le=60.0)  # wall seconds before the first generation check
+    settle_s: float = Field(45.0, ge=0.0, le=180.0)  # at most this long for the block count to stop growing
 
 
 LOCATED = re.compile(r"\[(-?\d+), ~, (-?\d+)\]")
+BLOCKS_AWAY = re.compile(r"\((\d+) blocks? away\)")
 
 
 async def move_to_biome(client: Any, command: Any, cfg: BiomeStart) -> dict[str, Any]:
-    """/locatebiome from the player, force-load the chunks there, pick the most open floor 10+ from lava over a few
-    height slabs (pick_spot), teleport, and release the chunks. The scenario's spot is kept when nothing qualifies."""
-    out: dict[str, Any] = {"biome": cfg.biome}
-    loc = await command(f"/execute at @p run locatebiome {cfg.biome}")
-    m = LOCATED.search(" ".join(str(x) for x in (loc.get("feedback") or [])))
-    out["locate"] = loc.get("feedback")
-    if m is None:
-        out["note"] = "biome not located: the scenario's spot is kept"
-        return out
-    cx, cz = int(m.group(1)), int(m.group(2))
+    """/locatebiome from the player and from points ``cfg.spread`` blocks out on each axis; for each area found, nearest
+    first: force-load it, wait for generation, pick the most open floor 8+ from lava over the whole height (pick_spot),
+    keep it only if /locatebiome from the floor finds the biome there and the body cells are air, teleport, release the
+    chunks. The scenario's spot is kept when no area qualifies."""
+    out: dict[str, Any] = {"biome": cfg.biome, "areas": []}
+    centres: list[tuple[int, int]] = []
+    for dx, dz in ((0, 0), (cfg.spread, 0), (-cfg.spread, 0), (0, cfg.spread), (0, -cfg.spread)):
+        at = "at @p" if (dx, dz) == (0, 0) else f"at @p positioned ~{dx} ~ ~{dz}"
+        loc = await command(f"/execute {at} run locatebiome {cfg.biome}")
+        m = LOCATED.search(" ".join(str(x) for x in (loc.get("feedback") or [])))
+        if (dx, dz) == (0, 0):
+            out["locate"] = loc.get("feedback")
+        if m is not None:
+            c = (int(m.group(1)), int(m.group(2)))
+            if all(math.hypot(c[0] - o[0], c[1] - o[1]) > 2 * cfg.radius for o in centres):
+                centres.append(c)
+    for cx, cz in centres[: cfg.areas]:
+        area = await _try_area(client, command, cfg, cx, cz)
+        out["areas"].append(area)
+        if area.get("spot") is not None:
+            out["spot"], out["teleport"] = area["spot"], area.get("teleport")
+            return out
+    out["spot"] = None
+    out["note"] = "no open floor found in the biome: the scenario's spot is kept"
+    return out
+
+
+async def _try_area(client: Any, command: Any, cfg: BiomeStart, cx: int, cz: int) -> dict[str, Any]:
     r = cfg.radius
+    out: dict[str, Any] = {"centre": [cx, cz]}
     area = f"{cx - r} {cz - r} {cx + r} {cz + r}"
     await command(f"/execute in {cfg.dimension} run forceload add {area}")
     try:
+        # force-loaded chunks generate in the background, and a section not yet generated reads as air (WastesB-1,
+        # 2026-10-17: a solid layer read as open floor, the player was teleported into netherrack and suffocated):
+        # wait until the column's block count stops growing
         await asyncio.sleep(cfg.load_s)
-        best: dict[str, Any] | None = None
-        out["tried"] = []
+        counts: list[int] = []
+        t_end = asyncio.get_running_loop().time() + cfg.settle_s
+        while True:
+            res = await client.state_blocks(min=[cx - r, min(cfg.slabs) - 6, cz - r], max=[cx + r, max(cfg.slabs) + 6, cz + r], limit=1)
+            counts.append(int(res.get("matched") or 0))
+            if (len(counts) >= 2 and counts[-1] == counts[-2] and counts[-1] > 0) or asyncio.get_running_loop().time() > t_end:
+                break
+            await asyncio.sleep(3.0)
+        out["generation_counts"] = counts
+        candidates: list[dict[str, Any]] = []
         for y0 in cfg.slabs:
             res = await client.state_blocks(min=[cx - r, y0 - 6, cz - r], max=[cx + r, y0 + 6, cz + r], limit=65536)
             near = await _in_dimension(client, res, cfg)
             spot = pick_spot(near, (cx + 0.5, float(y0), cz + 0.5), OpenFloor(floors=cfg.floors, min_lava=cfg.min_lava, min_open=cfg.min_open),
-                             within=max(4.0, r - cfg.min_lava))
-            out["tried"].append({"y": y0, "spot": spot, "unloaded": res.get("unloaded_chunks"), "dimension": res.get("dimension")})
-            if spot is not None and (best is None or spot["open_share"] > best["open_share"] + 0.05):
-                best = spot
+                             within=max(4.0, r - cfg.min_lava), ytop=y0 + 6)
+            if spot is not None:
+                candidates.append(spot)
+        candidates.sort(key=lambda s: -s["open_share"])
+        best = None
+        for spot in candidates[:6]:
+            x, y, z = spot["floor"]
+            # nether biomes are 3D: the floor itself must be in the biome
+            here = await command(f"/execute in {cfg.dimension} positioned {x} {y + 1} {z} run locatebiome {cfg.biome}")
+            dist = BLOCKS_AWAY.search(" ".join(str(v) for v in (here.get("feedback") or [])))
+            if dist is None or int(dist.group(1)) > cfg.biome_within:
+                out.setdefault("rejected", []).append({"floor": [x, y, z], "biome_away": dist and int(dist.group(1))})
+                continue
+            # the cells the body will fill, read again: air at the feet and head, a solid floor under them
+            cells = await client.state_blocks(min=[x, y, z], max=[x, y + 2, z], limit=8)
+            solid = {tuple(int(v) for v in b["pos"]) for b in (cells.get("blocks") or []) if not _passable(str(b.get("id") or ""))}
+            if (x, y, z) not in solid or (x, y + 1, z) in solid or (x, y + 2, z) in solid:
+                out.setdefault("rejected", []).append({"floor": [x, y, z], "solid": sorted(solid)})
+                continue
+            best = spot
+            break
         out["spot"] = best
-        if best is None:
-            out["note"] = "no open floor found: the scenario's spot is kept"
-            return out
-        x, y, z = best["floor"]
-        out["teleport"] = await command(f"/execute in {cfg.dimension} run tp @p {x + 0.5} {y + 1} {z + 0.5}")
+        if best is not None:
+            x, y, z = best["floor"]
+            out["teleport"] = await command(f"/execute in {cfg.dimension} run tp @p {x + 0.5} {y + 1} {z + 0.5}")
         return out
     finally:
         await command(f"/execute in {cfg.dimension} run forceload remove {area}")
