@@ -156,9 +156,12 @@ def _wait_world(instance: int, timeout: float, proc: subprocess.Popen[bytes]) ->
         r = subprocess.run([sys.executable, "-m", "rsg.practice.oracle_cli", "hello", "--instance", str(instance)], capture_output=True, text=True,
                            env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2])})
         try:
-            if json.loads(r.stdout).get("world_loaded"):
+            d = json.loads(r.stdout)
+            # oracle_cli prints {"hello": {..., "world_loaded": ...}, ...}: read it there (the top level never has it, so
+            # every launch waited out the whole timeout, ~10 min a run on 2026-10-17)
+            if d.get("world_loaded") or (d.get("hello") or {}).get("world_loaded"):
                 return True
-        except ValueError:
+        except (ValueError, AttributeError):
             pass
         time.sleep(3.0)
     return False
