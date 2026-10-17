@@ -64,6 +64,7 @@ LEAN_PRIMS: dict[str, PrimSpec] = {
     for p in (
         PrimSpec("tunnel", "dig through solid ground n blocks toward the direction you face (snapped to the nearest of N/E/S/W), standing, at your feet level: a 1x2 cut (feet and head height); a break that lets lava out is sealed again with a block at once; breaks with the cheapest hotbar pickaxe, checks for lava after every block, fills 1-deep floor holes and stops on lava, a deeper hole or a fall", {"n": Arg("int", default=8, lo=1, hi=32)}, 2400),
         PrimSpec("stairs", "dig a 1-wide staircase dy blocks up (dy>0) or down (dy<0) toward the direction you face (snapped to N/E/S/W), standing, with the cheapest hotbar pickaxe; never digs straight up or down, checks for lava after every block and stops on lava, water, an opening below or a missing step", {"dy": Arg("int", True, lo=-32, hi=32)}, 2400),
+        PrimSpec("hit", "attack the mob under the crosshair n times, one click each, gap ticks apart (a held button hits a mob only once; a stone axe needs ~25 ticks between full-strength hits, a sword ~13); stops when you are hurt", {"n": Arg("int", default=3, lo=1, hi=12), "gap": Arg("int", default=25, lo=4, hi=40)}, 500),
     )
 }
 """Primitives of the lean menu only. ``tunnel`` is also a DSL routine of the v1 direct arm (heading=, with its pickaxe

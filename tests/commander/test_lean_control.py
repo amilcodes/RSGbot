@@ -622,3 +622,47 @@ async def test_a_walk_stops_at_a_cut_whose_far_wall_meets_the_look_ahead_in_the_
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 40}], "hazard_gate": False}, tick_budget=900)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert abs(w.player.y - 70.0) < 0.01 and w.player.z < 3.3, (w.player.y, w.player.z, out.detail)
+
+
+async def test_hit_clicks_n_times_with_the_gap_between():
+    """In 1.16 a held attack button hits a mob once; `hit` clicks n times, gap ticks apart, and stops when hurt."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import DirectPrims, PrimAction, PrimsParams
+
+    log: list = []
+    health = {"h": 20.0}
+
+    class MC:
+        async def set_keys(self, k) -> None:
+            log.append(("keys", bool(k.attack)))
+
+        async def wait(self, n: int) -> None:
+            log.append(("wait", n))
+
+        async def release(self) -> None:
+            log.append("release")
+
+        async def snap_motor(self):
+            return SimpleNamespace(health=health["h"], hud=None)
+
+    ctx = SimpleNamespace(call=SimpleNamespace(skill="direct.prims", call_id="t", params={}), views=SimpleNamespace(latest=lambda: None), body=None, call_abort=None)
+    a = PrimAction(do="hit", n=3, gap=25)
+    p = PrimsParams(actions=[a], hazard_gate=False)
+    hp = {"ref": 20.0, "notes": []}
+    import rsg.commander.direct_skill as ds
+
+    async def no_abort(_ctx):
+        return None
+
+    orig = ds.poll_aborts
+    ds.poll_aborts = no_abort
+    try:
+        out = await DirectPrims(None)._one(ctx, MC(), a, p, hp)
+        assert out is None and [x for x in log if x == ("keys", True)] == [("keys", True)] * 3
+        assert ("wait", 24) in log and "hit: 3 clicks" in hp["notes"][-1]
+        log.clear(); health["h"] = 14.0
+        out = await DirectPrims(None)._one(ctx, MC(), a, p, {"ref": 20.0, "notes": []})
+        assert out is not None and out.reason == "direct.damaged" and "after 1 of 3 hits" in out.detail
+    finally:
+        ds.poll_aborts = orig

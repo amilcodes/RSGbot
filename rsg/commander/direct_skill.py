@@ -87,7 +87,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "swap_hands"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "hit", "swap_hands"]
 
 
 class PrimAction(BaseModel):
@@ -110,6 +110,7 @@ class PrimAction(BaseModel):
     n: int | None = Field(None, ge=1, le=64)
     dy: int | None = Field(None, ge=-64, le=64)  # stairs
     on: bool | None = None  # sneak
+    gap: int | None = Field(None, ge=1, le=60)  # hit: ticks between clicks
 
     def label(self) -> str:
         bits = [self.do]
@@ -683,6 +684,27 @@ class DirectPrims:
                     "iron one ~120; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle)")
         return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks{fill_note}, now{where}: {why}")
 
+    async def _hit(self, ctx: SkillContext, mc: Any, n: int, gap: int, hp: dict[str, Any], p: Any) -> Outcome | None:
+        """n separate attack clicks at the crosshair, ``gap`` ticks apart: in 1.16 a held attack button hits a mob once, and a
+        hit before the weapon's cooldown does little damage. Stops (keys released) when the player is hurt, as a move does."""
+        done = 0
+        for i in range(n):
+            await mc.set_keys(KeyState(attack=True))
+            await mc.wait(1)
+            await mc.set_keys(KeyState())
+            done += 1
+            stop = await poll_aborts(ctx)
+            if stop is not None:
+                return stop
+            s = await mc.snap_motor()
+            out = await hurt(ctx, mc, s, hp, "hit", stop=p.damage_stop)
+            if out is not None:
+                return Outcome.failed(ctx.call, out.reason, f"{out.detail} (after {done} of {n} hits)")
+            if i < n - 1:
+                await mc.wait(max(1, gap - 1))
+        hp["notes"].append(f"hit: {done} clicks, {gap} ticks apart")
+        return None
+
     async def _guarded(self, ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], what: str) -> Outcome:
         """Run a compound dig (a motor delegate) while watching the live view: a new hit, or lava / fire contact, cancels
         it, lets go of every key and hands back; on lava or fire it backs out the way it came first (live 2026-10-16 run
@@ -790,6 +812,8 @@ class DirectPrims:
             return await self._tunnel(ctx, mc, int(a.n or 1), hp)
         if a.do == "stairs":
             return await self._stairs(ctx, mc, int(a.dy or 0), hp)
+        if a.do == "hit":
+            return await self._hit(ctx, mc, int(a.n or 3), int(a.gap or 25), hp, p)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()

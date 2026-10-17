@@ -500,6 +500,8 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "tunnel", "n": int(g.get("n", 8))}
         if a.do == "stairs":
             return {"do": "stairs", "dy": int(g["dy"])}
+        if a.do == "hit":
+            return {"do": "hit", "n": int(g.get("n", 3)), "gap": int(g.get("gap", 25))}
         if a.do == "swap_hands":
             return {"do": "swap_hands"}
         if a.do in ("attack", "use", "wait_ticks"):

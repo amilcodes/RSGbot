@@ -757,6 +757,53 @@ register(
 
 register(
     SegmentSpec(
+        id="WARPED_to_pearls",
+        title="Warped forest start: 12 ender pearls from endermen (boat trap)",
+        # the user 2026-10-17 (overnight): prove pearls from endermen in a warped forest; start the agent in the biome
+        # on fresh worlds, boat strategy. pearls.warped_enderman_cell stands the player in the nearest real warped forest
+        # (Place.variantOrigin around the Nether home, spacing 400); endermen=0: no summoned endermen, only natural ones
+        # (vanilla mob spawning; the user: "we shouldn't be simulating a false world").
+        setup=ScenarioSetup(scenario="pearls.warped_enderman_cell", variant=0, kit="pearls_endermen", params={"endermen": 0, "prebuilt_cell": False},
+                            settle_s=8.0, post_commands=("/replaceitem entity @p hotbar.4 minecraft:oak_boat 1", "/replaceitem entity @p hotbar.5 minecraft:oak_boat 1")),
+        start_phase=PhaseId.PEARLS,
+        declared_kit="scenario",
+        declared_extra={"hotbar.4": ("minecraft:oak_boat", 1), "hotbar.5": ("minecraft:oak_boat", 1)},
+        goal=SegmentGoal(
+            objectives=_ms("pearls.pearls_12"),
+            rationale="You stand in a warped forest in the Nether (teal ground and trees) with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone and netherrack, food, a shield in the offhand and two oak boats (hotbar 5 and 6). Get 12 ender pearls from endermen (each kill drops 0-1 pearl). The safe way is the boat trap: put a boat on the ground 2-3 blocks in front of you (hotbar to a boat, look at the ground there, use ticks=1), then provoke an enderman by putting the crosshair on its head (a warning about looking at endermen is only a warning: here you mean it). It comes at you; when it steps into the boat it sits there and can neither teleport nor walk. Then hit it with the axe (hit n=4 gap=25) from 2-3 blocks away, so its arms do not reach you; it has 40 HP, a stone axe hit does 9. Walk over the pearl to pick it up. Break the boat (hit it) to take it back, then set it up again for the next one. Never look at an enderman's head before your boat is down. Endermen hit hard (about 4.5 on Easy): if one reaches you outside a boat, back off, block with the shield, or stand under a 2-high roof (they are 3 blocks tall and cannot follow). Piglins and hoglins are rare in warped forests; striders walk on lava. Wait for endermen with wait_ticks (up to 1200) and scan between.",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
+        igt_budget_s=1800.0,
+        wall_budget_s=5 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Kit pearls_endermen (gold boots, stone axe, iron pickaxe, cobblestone, netherrack, beef, shield) + 2 oak boats. Fresh vanilla worlds; the scenario's own time limit is 1800 s.",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="FORTRESS_to_rods",
+        title="Fortress start near a blaze spawner: 7 blaze rods, no fire resistance",
+        # the user 2026-10-17 (overnight): prove 6-7 blaze rods safely; fortress.blaze_bunker stands the player on
+        # fortress bricks ~24 blocks from a blaze spawner, facing it. Its kit's 14 pearls are cleared (not part of this test).
+        setup=ScenarioSetup(scenario="fortress.blaze_bunker", variant=0, kit="fortress", settle_s=8.0,
+                            post_commands=("/clear @p minecraft:ender_pearl",)),
+        start_phase=PhaseId.FORTRESS,
+        declared_kit="scenario",
+        goal=SegmentGoal(
+            objectives=_ms("fortress.rods_7"),
+            rationale="You stand on nether-brick in a fortress, facing a blaze spawner about 24 blocks ahead, with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone, food and a shield in the offhand. No fire resistance. Get 7 blaze rods (each blaze kill drops 0-1 rod). Blazes spawn within 4 blocks of the spawner while you are within 16 of it, fly, and shoot 3 fire charges a volley (about 5 damage each, and fire) whenever they see you. Make it safe before fighting: walk up to the spawner, then wall yourself in with cobblestone right next to it (a 1x1 or 1x2 cell two blocks high, open only on the spawner side, or a 1-block gap at chest height), so blazes can come close but only one side sees you. Keep the shield up toward the opening (use ticks=40 with the axe held blocks fire charges from the front), and when a blaze floats into reach in front of you, aim at it and hit n=2 gap=25 (20 HP: 3 axe hits). Walk over the rods, or pick them up between waves. On fire: step back into the cell and wait it out; eat to heal. Wither skeletons (tall, black) also roam fortresses: a 2-high cell stops them reaching you. Wait for spawns with wait_ticks (100-400).",
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:blaze_rod",), count=7),)),
+        igt_budget_s=1200.0,
+        wall_budget_s=4 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Kit fortress minus its pearls (gold boots, stone axe, iron pickaxe, cobblestone, water bucket, beef, shield). Fresh vanilla worlds; the scenario's own time limit is 1200 s.",
+    )
+)
+
+register(
+    SegmentSpec(
         id="NETHER_continue",
         title="CONTINUE in the Nether: carry on where the last attempt stopped, for 13 ender pearls or 7 blaze rods",
         setup=ScenarioSetup(scenario="continue", settle_s=3.0, stop_scenario_after=False),

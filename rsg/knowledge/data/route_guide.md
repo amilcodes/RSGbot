@@ -234,14 +234,24 @@ Gold and pearls (bastion):
   one at its feet). It looks at the gold ~6 s, then throws an item. Several piglins barter at once: hand one ingot to
   each, wait_ticks 120, then walk over the drops (pearls stack to 16). Never hit a piglin; one that is angry (just saw
   you mine gold or open a chest) stops bartering for ~30 s.
-- Alternative pearls: endermen in warped forests (40 HP, 50% drop chance each). Craft a stone sword (2 cobblestone +
-  1 stick at the crafting table) first: about 8 hits per enderman, fewer with jump-hits (crits). Looking at one's upper
-  body makes it come at you; fight with a 2-high roof over you (endermen are 3 tall and cannot reach in) and pick up
-  every pearl that drops (walk over it). They teleport away when hurt: keep looking for the next one.
+- Pearls from endermen (warped forests: teal nylium and trees, many endermen, few other mobs). Endermen have 40 HP, hit
+  for about 4.5 on Easy, and drop 0-1 pearl. They turn hostile when the crosshair is on their head or you hit them, then
+  teleport toward you. The boat trap is the safe kill:
+  1. hotbar to a boat, look at the ground 2-3 blocks in front of you and use ticks=1 (the boat sits there);
+  2. look at an enderman's head to provoke it (only once the boat is down);
+  3. when it walks into the boat it sits in it and can neither teleport nor walk;
+  4. hit it from 2-3 blocks away, out of its reach: hit n=4 gap=25 with a stone axe (9 damage), again until it dies;
+  5. walk over the pearl; break the boat (hit it) to take it back; set it up again for the next one.
+  If one reaches you outside the boat: back off with the shield up, or stand under a 2-high roof (they are 3 tall and
+  cannot follow) and hit their legs. Wait for endermen with wait_ticks (up to 1200) and scan between.
 Blaze rods (fortress):
-- Blazes (20 HP, fire charges, fly) spawn at spawners in open fortress rooms. 50% chance per kill for a rod; aim for 7
-  rods (14 powder). Wall yourself in near the spawner with cobblestone, leaving a gap to hit through; fight them one at a
-  time; fire resistance makes this easy. Wither skeletons (fortress, 5 damage + wither) are tall: a 2-high gap stops them.
+- Blazes (20 HP, fly, shoot 3 fire charges a volley: about 5 damage each and fire) spawn within 4 blocks of a spawner while
+  you are within 16 of it. 0-1 rod per kill; aim for 7 rods (14 powder).
+- Without fire resistance, fight from a cell: walk up to the spawner, wall yourself in with cobblestone right beside it
+  (1x1 or 1x2, two blocks high), open only toward the spawner. Keep the shield raised toward the opening (use ticks=40
+  with the axe held: a shield stops fire charges from the front); when a blaze floats into reach, aim at it and
+  hit n=2 gap=25 (3 axe hits kill one). On fire: step back, wait it out, eat. Pick up rods between waves.
+- Wither skeletons (fortress, 5 damage + wither) are tall: a 2-high cell or gap stops them.
 
 == 12. EYES AND THE STRONGHOLD ==
 - 1 blaze rod = 2 blaze powder; eye of ender = 1 pearl + 1 powder. The frame has 12 slots and each starts with an eye 1
