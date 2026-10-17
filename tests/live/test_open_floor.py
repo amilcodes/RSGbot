@@ -67,8 +67,9 @@ async def test_biome_start_locates_force_loads_picks_and_releases():
             return {"blocks": [{"pos": [x, 59, z], "id": "minecraft:netherrack"} for x in range(68, 133) for z in range(-82, -17)],
                     "dimension": "minecraft:the_nether"}
 
-    out = await move_to_biome(C(), command, BiomeStart(load_s=0.0, ceiling=None))
+    out = await move_to_biome(C(), command, BiomeStart(load_s=0.0))
     assert out["spot"]["floor"][1] == 59
+    assert out["spot"]["roofed"] is False  # no roof anywhere: the open floor is taken, not the start failed (Wastes-10)
     assert any(c.startswith("/execute in minecraft:the_nether run tp @p") for c in cmds)
     assert any("forceload add" in c for c in cmds) and "forceload remove" in cmds[-1]
     assert sum("run locatebiome" in c and "positioned ~" in c for c in cmds) == 4  # four more origins, one area (same point)

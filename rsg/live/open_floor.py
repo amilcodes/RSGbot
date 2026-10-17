@@ -262,11 +262,18 @@ async def _try_area(client: Any, command: Any, cfg: BiomeStart, cx: int, cz: int
         for y0 in cfg.slabs:
             res = await client.state_blocks(min=[cx - r, y0 - 6, cz - r], max=[cx + r, y0 + 6, cz + r], limit=65536)
             near = await _in_dimension(client, res, cfg)
-            spot = pick_spot(near, (cx + 0.5, float(y0), cz + 0.5), OpenFloor(floors=cfg.floors, min_lava=cfg.min_lava, min_open=cfg.min_open),
-                             within=max(4.0, r - cfg.min_lava), ytop=y0 + 6, ceiling=cfg.ceiling)
+            of = OpenFloor(floors=cfg.floors, min_lava=cfg.min_lava, min_open=cfg.min_open)
+            spot = pick_spot(near, (cx + 0.5, float(y0), cz + 0.5), of, within=max(4.0, r - cfg.min_lava), ytop=y0 + 6, ceiling=cfg.ceiling)
+            if spot is not None:
+                spot["roofed"] = cfg.ceiling is not None
+            elif cfg.ceiling is not None:
+                # a roofed floor is preferred, not required (Wastes-10, 2026-10-17: no roof within 6 anywhere, the start failed)
+                spot = pick_spot(near, (cx + 0.5, float(y0), cz + 0.5), of, within=max(4.0, r - cfg.min_lava), ytop=y0 + 6)
+                if spot is not None:
+                    spot["roofed"] = False
             if spot is not None:
                 candidates.append(spot)
-        candidates.sort(key=lambda s: -s["open_share"])
+        candidates.sort(key=lambda s: (not s.get("roofed"), -s["open_share"]))
         best = None
         for spot in candidates[:6]:
             x, y, z = spot["floor"]
