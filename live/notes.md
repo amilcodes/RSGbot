@@ -578,6 +578,6 @@ Rods: FORTRESS_to_rods (fortress.blaze_bunker, no fire resistance), Opus, instan
 | P10 | WARPED_to_pearls/20261017-073108-i1 (Fable) | Warped-10 | ~260 s, stopped by me | alive at 20 hp, 0 pearls; moves blocked at 0 ticks by the move gate on frame "lava" (orange-tipped warped fungus) and a 1-deep hollow | the gate checks a frame lava reading with one F3 look (614d0de) |
 | P11 | WARPED_to_pearls/20261017-073116-i2 (Opus) | WarpedB-3 | ~320 s, stopped by me | alive at 20 hp, 0 pearls; "the false lava alarm (an orange warped fungus) stops every move at once" | same |
 | P12 | WARPED_to_pearls/20261017-075039-i1 (Fable) | Warped-11 | 133 s, died | two endermen 5-6 b off; aimed the boat at a ledge top beside one standing 2 blocks up: the boat landed 1.5+ b off and it never boarded; the look up passed its eyes and angered it; shelter under its hits 20 -> 10, dead | boat one block from its feet on your side (no overlap; the 0.2-block grab), never aim up at one above you (7e47ccf) |
-| P14 | WARPED_to_pearls (Fable) | Warped-12 | running | | |
-| P13 | WARPED_to_pearls (Opus) | WarpedB-4 | running | | |
+| P14 | WARPED_to_pearls/20261017-080353-i1 (Fable) | Warped-12 | 1800 s, ALIVE (budget) | **2 PEARLS, the night's best, no damage taken**: a calm enderman boated and killed (its pearl picked up later), then an angry second one trapped with the spare boat one block from its feet and killed; both pearls and the boat collected; later boats would not place on narrow ledges; alive at the IGT budget | |
+| P13 | WARPED_to_pearls/20261017-075107-i2 (Opus) | WarpedB-4 | 1754 s, died | few endermen seen in 29 min IGT; boats failed with the crosshair on warped roots; one boat lost in a 1-wide gap; died near the end | |
 
