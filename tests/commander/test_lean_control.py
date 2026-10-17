@@ -849,3 +849,21 @@ async def test_a_walk_over_forest_plants_is_not_stopped_as_a_wall_in_the_sim():
     h, reg = await _sim_direct(w)
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 40}], "hazard_gate": False}, tick_budget=900)
     assert w.player.z > 6.0, (w.player.z, out.detail)
+
+
+def test_the_move_gate_skips_lava_readings_an_f3_look_found_not_lava():
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import hazard_block
+
+    q = SimpleNamespace(x=0.5, y=64.2, z=1.6)
+    snap = SimpleNamespace(position=SimpleNamespace(x=0.5, y=64.0, z=0.5), facing=SimpleNamespace(yaw=0.0, pitch=0.0), hazards_of=lambda *k: [])
+    import rsg.motor.hazards as hz
+
+    saved = hz.lava_evidence
+    hz.lava_evidence = lambda mc, s: ([q], False)
+    try:
+        assert hazard_block(snap, None, ("forward",), 10, 3)[0] == "direct.lava_ahead"
+        assert hazard_block(snap, None, ("forward",), 10, 3, not_lava={(0, 64, 1)}) is None
+    finally:
+        hz.lava_evidence = saved
