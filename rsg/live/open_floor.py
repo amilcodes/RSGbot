@@ -182,6 +182,7 @@ class BiomeStart(BaseModel):
     biome_within: int = Field(8, ge=0, le=64)  # a candidate counts when /locatebiome from it finds the biome this close
     spread: int = Field(128, ge=16, le=512)  # also locate from points this far out on each axis
     areas: int = Field(4, ge=1, le=5)  # located areas tried, in the order found
+    required: bool = True  # no qualifying floor ends the attempt at setup instead of playing in another biome
     min_lava: float = Field(8.0, ge=0.0)
     min_open: float = Field(0.6, ge=0.0, le=1.0)
     load_s: float = Field(6.0, ge=0.0, le=60.0)  # wall seconds before the first generation check
@@ -224,7 +225,7 @@ async def _try_area(client: Any, command: Any, cfg: BiomeStart, cx: int, cz: int
     r = cfg.radius
     out: dict[str, Any] = {"centre": [cx, cz]}
     area = f"{cx - r} {cz - r} {cx + r} {cz + r}"
-    await command(f"/execute in {cfg.dimension} run forceload add {area}")
+    await _slow_command(command, f"/execute in {cfg.dimension} run forceload add {area}")
     try:
         # force-loaded chunks generate in the background, and a section not yet generated reads as air (WastesB-1,
         # 2026-10-17: a solid layer read as open floor, the player was teleported into netherrack and suffocated):
@@ -268,15 +269,16 @@ async def _try_area(client: Any, command: Any, cfg: BiomeStart, cx: int, cz: int
         out["spot"] = best
         if best is not None:
             x, y, z = best["floor"]
-            out["teleport"] = await command(f"/execute in {cfg.dimension} run tp @p {x + 0.5} {y + 1} {z + 0.5}")
+            out["teleport"] = await _slow_command(command, f"/execute in {cfg.dimension} run tp @p {x + 0.5} {y + 1} {z + 0.5}")
         return out
     finally:
-        await command(f"/execute in {cfg.dimension} run forceload remove {area}")
+        await _slow_command(command, f"/execute in {cfg.dimension} run forceload remove {area}")
 
 
 async def _slow_command(command: Any, line: str) -> dict[str, Any]:
-    """A /locatebiome: up to 30 s (Wastes-2, 2026-10-17: one exceeded the default 5 s, and the whole start fell back to
-    the scenario's spot); a failure gives no feedback instead of ending the search."""
+    """A biome-start command (/locatebiome, forceload, tp): up to 30 s (Wastes-2 and Wastes-4, 2026-10-17: a locate and
+    then another command exceeded the default 5 s, and the whole start fell back to the scenario's spot); a failure
+    gives no feedback instead of ending the search."""
     try:
         try:
             return await command(line, timeout_s=30.0)

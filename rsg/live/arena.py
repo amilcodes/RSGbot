@@ -271,6 +271,9 @@ class PracticeArena:
                 biome = await move_to_biome(self.client, self.command, setup.biome_start)
             except Exception as exc:  # noqa: BLE001 - the scenario's own spot stands
                 biome = {"error": f"{type(exc).__name__}: {exc}"}
+            if setup.biome_start.required and not biome.get("spot"):
+                # Wastes-1/2/4 (2026-10-17): a failed start played on in the scenario's warped forest, the wrong biome
+                raise RuntimeError(f"biome start failed ({setup.biome_start.biome}): {biome.get('error') or biome.get('note')}")
         moved = None
         if setup.open_floor is not None:
             from .open_floor import move_to_open_floor
