@@ -81,6 +81,11 @@ class OracleSample:
             # evidence only (the oracle never reaches the agent): was the crouch key really held (live 2026-10-14)
             "sneaking": p.get("sneaking"),
             "on_ground": p.get("on_ground"),
+            # evidence only: was the shield really raised, and is the player burning (live 2026-10-17 rods runs: a
+            # shield that never took a point of durability while "use ticks=40" was held under fire)
+            "blocking": p.get("blocking"),
+            "on_fire": p.get("on_fire"),
+            "offhand_damage": (p.get("offhand") or {}).get("damage") if isinstance(p.get("offhand"), dict) else None,
             "screen": p.get("screen"),
             "inventory": self.inventory_counts(),
             "scenario_outcome": rec.get("outcome"),
