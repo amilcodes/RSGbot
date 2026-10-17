@@ -684,6 +684,7 @@ async def test_shelter_walls_the_player_in_in_the_sim(window, px, pz):
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "shelter", "window": window}], "hazard_gate": False}, tick_budget=1300)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert w.tick - t0 < 90, w.tick - t0
+    assert f"{7 if window else 8} blocks placed, 0 already solid" in str(out.detail), out.detail
     b = lambda x, y, z: w.block_name(w.player.dim, x, y, z)  # noqa: E731
     for (x, z) in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         assert b(x, 70, z) != "minecraft:air", (x, z, out.detail)

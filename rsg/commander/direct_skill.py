@@ -150,6 +150,7 @@ PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
 EYE = 1.62  # standing eye height (the look-ahead runs on standing moves only)
+SHELTER_TURN_TICKS = 2  # ticks for a sweep turn to show before its click
 SHELTER_NUDGES = 6  # crouched 1-tick steps toward the cell centre at most
 SHELTER_CENTRE_TOL = 0.15  # blocks off the cell centre before shelter steps back to it (the body is 0.6 wide)
 SHELTER_NO_CLICK = ("chest", "barrel", "furnace", "crafting", "door", "gate", "bed", "anchor", "lever", "button", "table", "anvil")
@@ -248,6 +249,22 @@ def top_face_hit(s: Any, tb: Any) -> bool:
     px, pz = pos.x - math.sin(yaw) * t, pos.z + math.cos(yaw) * t
     e = 0.06
     return tb.x - e <= px <= tb.x + 1 + e and tb.z - e <= pz <= tb.z + 1 + e
+
+
+def aim_top_face(pos: Any, support: tuple[int, int, int]) -> tuple[float, float]:
+    """Yaw and pitch from a standing eye at ``pos`` to the centre of the top face of block ``support``."""
+    dx, dy, dz = support[0] + 0.5 - pos.x, support[1] + 1.0 - (pos.y + EYE), support[2] + 0.5 - pos.z
+    return math.degrees(math.atan2(-dx, dz)), math.degrees(math.atan2(-dy, math.hypot(dx, dz)))
+
+
+def shelter_count(s: Any, item: str) -> int | None:
+    """How many of ``item`` the hotbar holds in snapshot ``s`` (None when unread)."""
+    fn = getattr(s, "hotbar_count", None)
+    if not callable(fn):
+        return None
+    with contextlib.suppress(Exception):
+        return fn(item)
+    return None
 
 
 async def frozen_snap(mc: Any) -> Any:
@@ -708,6 +725,7 @@ class DirectPrims:
         idx = next((i for i, r_ in enumerate(hb) if str(getattr(getattr(r_, "stack", None), "item", "") or "") in SHELTER_BLOCKS), None)
         if idx is None:
             return Outcome.failed(ctx.call, "direct.primitive_error", "shelter: no cobblestone, netherrack or other stone block in the hotbar")
+        item = str(hb[idx].stack.item)
         if hp.get("sneak"):
             hp["sneak"] = False
             await hold_sneak(ctx, False)
@@ -780,15 +798,37 @@ class DirectPrims:
             else:
                 missed.append(f"{cell[0]},{cell[1]},{cell[2]} (not placed: the body over the cell line, or no block)")
 
+        plan: list[tuple[tuple[int, int, int], tuple[int, int, int]]] = []
         for k, (dx, dz) in enumerate(sides):  # the facing side first: it is the one under fire
             cx, cz = x + dx, z + dz
-            await put((cx, y - 1, cz), (cx, y, cz))  # feet level, on the floor beside the player
-            if k == 0 and window:
-                continue  # the window: the head cell on the facing side stays open
-            await put((cx, y, cz), (cx, y + 1, cz))  # head level, on the block below it
+            plan.append(((cx, y - 1, cz), (cx, y, cz)))  # feet level, on the floor beside the player
+            if not (k == 0 and window):  # the window: the head cell on the facing side stays open
+                plan.append(((cx, y, cz), (cx, y + 1, cz)))  # head level, on the block below it
+        # one sweep with no reads: a turn computed from the one read above, a click, the next (live 2026-10-17 rods run
+        # 7: with a frozen check and read per block, the world ran ~73 ticks a block between the round trips)
+        count0 = shelter_count(s, item)
+        cy, cp = float(s.facing.yaw), float(s.facing.pitch)
+        await mc.ensure_running()
+        await mc.wait(1)  # a turn sent the moment the world resumes can be dropped
+        for support, _cell in plan:
+            yaw, pitch = aim_top_face(s.position, support)
+            await ctx.body.look(float(wrap_degrees(yaw - cy)), float(pitch - cp), LookMode.REL)
+            cy, cp = yaw, pitch
+            await mc.wait(SHELTER_TURN_TICKS)
+            await ctx.body.use(1)
+            await mc.wait(1)
         s = await frozen_snap(mc)
+        count1 = shelter_count(s, item)
+        swept = count0 - count1 if count0 is not None and count1 is not None else None
+        if swept is None or swept < len(plan):
+            for support, cell in plan:  # the checked pass: cells the sweep filled read as already solid
+                await put(support, cell)
+            s = await frozen_snap(mc)
         if s.facing is not None:
             await self._probe_look(ctx, mc, front, 0.0, s)  # face the window (or the front wall) at eye level
+        if swept is not None:
+            solid = max(0, solid - swept)
+            placed += swept
         note = f"shelter at {x},{y},{z}: {placed} blocks placed, {solid} already solid" + (f", window toward yaw {front:g}" if window else "")
         if missed:
             note += "; not placed: " + "; ".join(missed[:4])
