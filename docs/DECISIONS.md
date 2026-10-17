@@ -2473,3 +2473,36 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   - The stall watchdog judges 0.15 IGT per running wall second over 300 s; the loop it exists for crept at ~0.1.
 - **Results:** lean suite 38, commander + live 651, open_floor 4 and watchdog tests passed. Live: P3 (Warped-3) and
   R6 (Fort-6).
+
+## 2026-10-17 05:50 [overnight] First pearl from the boat trap; live timing fixes; rods test the bunker fight
+- **Evidence:**
+  - P3 (Warped-3, Fable) got the **first pearl from an enderman** at 532 s IGT: boat at its feet within 3 blocks, it
+    sat in the boat, axe hits from 1-2 blocks. Then it provoked another, scanned and waited while it hit from
+    behind, and died (619 s).
+  - P4 trapped one at 1 HP, sheltered, healed and killed it from 2.3 blocks; no pearl dropped. Then it left for a
+    fortress across a lava lake ("blaze rods are a required milestone").
+  - Live timing, from oracle server ticks:
+    - shelter cost ~73 ticks a block with a frozen read per block, and ~31 with a read-free sweep. Every body
+      command is a ~0.2 s round trip with the world running.
+    - A 60-tick sprint's look-ahead used 700+ ticks.
+    - The skills' clock counted every unpaused wall second as 20 ticks (no tick source on the pixel body).
+      Budgets ran out: a 45-tick walk at 661, `use ticks=40` at 160 with the shield down under three blazes.
+  - Frame "lava" on orange forest plants stopped sprints on solid ground.
+  - Rods R5-R10 (20 blocks out; Opus, then Fable from R9) died in 15-80 s. Causes: on the way in without the
+    shield, in half-built or too-far cells, or stuck in their own start cell. R9 walled out a blaze F3 named in
+    reach.
+- **Decision:**
+  - Clock: SampledTickSource gives the live clock server ticks from the director's ~1 Hz oracle samples (plus at
+    most 1 s of running time, never backwards). A new hit ends a wait as it ends a move.
+  - Shield and boat: `use` with an axe, sword or pickaxe and an offhand shield is a plain key hold. A boat aimed
+    beyond its 5-block ray is refused, and the reply gives the distance.
+  - shelter: checked one-tick centring nudges, then a sweep with use held (the game repeats a held use every 4
+    ticks: one turn and a 4-tick wait a block). A per-block checked pass runs only for blocks the sweep missed.
+  - Look-ahead: four coarse looks first; the full 7-look profile runs only on an anomaly (sim sweep 0/40 unsafe).
+    Frame lava on the ray-verified path line is dropped; fire is always kept.
+  - Pearls plan: pearls only; trap a calm enderman (view low, boat at its feet) before provoking one; after
+    provoking, short waits and no scans. open_floor ranks open spots by natural endermen within 24 blocks.
+  - Rods start 6 blocks from the spawner (the procedure's nearest standing spot) and test the bunker fight:
+    shelter first, hit what F3 names in reach, move in 2-3 blocks at a time.
+- **Results:** lean 41, commander + core + live 782 passed; the open-floor dry runs on Warped-2 and Warped-5 picked
+  98% / 84%-open spots (the latter with 4 endermen within 24 blocks). Live: P5, R11 and on.
