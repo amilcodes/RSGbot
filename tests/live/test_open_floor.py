@@ -39,3 +39,28 @@ def test_dense_places_ranks_the_thick_floor_first_and_keeps_them_apart():
     places = dense_places(thick + thin, 3)
     assert 100 <= places[0][0] <= 116 and 76 <= places[0][1] <= 84
     assert any(p[1] < 50 for p in places)
+
+
+async def test_biome_start_locates_force_loads_picks_and_releases():
+    from rsg.live.open_floor import BiomeStart, move_to_biome
+
+    cmds: list[str] = []
+
+    async def command(line):
+        cmds.append(line)
+        if "locatebiome" in line:
+            return {"feedback": ["The nearest minecraft:nether_wastes is at [100, ~, -50] (73 blocks away)"]}
+        return {"feedback": []}
+
+    class C:
+        async def state_blocks(self, **a):
+            y0 = a["min"][1] + 6
+            if y0 != 64:
+                return {"blocks": [], "dimension": "minecraft:the_nether"}
+            return {"blocks": [{"pos": [x, 63, z], "id": "minecraft:netherrack"} for x in range(76, 125) for z in range(-74, -25)],
+                    "dimension": "minecraft:the_nether"}
+
+    out = await move_to_biome(C(), command, BiomeStart(load_s=0.0))
+    assert out["spot"]["floor"][1] == 63
+    assert any(c.startswith("/execute in minecraft:the_nether run tp @p") for c in cmds)
+    assert "forceload add" in cmds[1] and "forceload remove" in cmds[-1]

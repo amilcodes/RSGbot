@@ -262,6 +262,15 @@ class PracticeArena:
         self.run_id = rec.get("run_id")
         residue = [await self.command(c) for c in residue_commands(setup, rec)]
         placed = await self._place_anchor(setup, anchor) if anchor is not None else None
+        biome = None
+        if setup.biome_start is not None:
+            from .open_floor import move_to_biome
+
+            await asyncio.sleep(2.0)
+            try:
+                biome = await move_to_biome(self.client, self.command, setup.biome_start)
+            except Exception as exc:  # noqa: BLE001 - the scenario's own spot stands
+                biome = {"error": f"{type(exc).__name__}: {exc}"}
         moved = None
         if setup.open_floor is not None:
             from .open_floor import move_to_open_floor
@@ -275,6 +284,8 @@ class PracticeArena:
         out: dict[str, Any] = {"pre_commands": pre, "record": rec, "post_commands": post}
         if moved is not None:
             out["open_floor"] = moved
+        if biome is not None:
+            out["biome_start"] = biome
         if setup.residue_anchor is not None:
             out["residue_commands"] = residue
         if placed is not None:

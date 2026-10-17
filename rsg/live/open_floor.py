@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import math
+import re
 from typing import Any, Iterable
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -160,3 +161,68 @@ async def move_to_open_floor(client: Any, command: Any, cfg: OpenFloor) -> dict[
     x, y, z = best["floor"]
     out["teleport"] = await command(f"/tp @p {x + 0.5} {y + 1} {z + 0.5}")
     return out
+
+
+class BiomeStart(BaseModel):
+    """Stand the player on open floor in the nearest ``biome`` (the game's /locatebiome), in the same generated world.
+    The user 2026-10-17: "decent spot in the nether on a real seed ... the plain nether biome" (nether wastes, where
+    piglins wander outside bastions)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    biome: str = "minecraft:nether_wastes"
+    dimension: str = "minecraft:the_nether"
+    floors: tuple[str, ...] = ("minecraft:netherrack",)
+    radius: int = Field(24, ge=8, le=32)  # half-width of the boxes read around the located point
+    slabs: tuple[int, ...] = (40, 52, 64, 76, 88)  # centre heights of the boxes read (each +-6)
+    min_lava: float = Field(8.0, ge=0.0)
+    min_open: float = Field(0.6, ge=0.0, le=1.0)
+    load_s: float = Field(6.0, ge=0.0, le=60.0)  # wall seconds for the force-loaded chunks to generate
+
+
+LOCATED = re.compile(r"\[(-?\d+), ~, (-?\d+)\]")
+
+
+async def move_to_biome(client: Any, command: Any, cfg: BiomeStart) -> dict[str, Any]:
+    """/locatebiome from the player, force-load the chunks there, pick the most open floor 10+ from lava over a few
+    height slabs (pick_spot), teleport, and release the chunks. The scenario's spot is kept when nothing qualifies."""
+    out: dict[str, Any] = {"biome": cfg.biome}
+    loc = await command(f"/execute at @p run locatebiome {cfg.biome}")
+    m = LOCATED.search(" ".join(str(x) for x in (loc.get("feedback") or [])))
+    out["locate"] = loc.get("feedback")
+    if m is None:
+        out["note"] = "biome not located: the scenario's spot is kept"
+        return out
+    cx, cz = int(m.group(1)), int(m.group(2))
+    r = cfg.radius
+    area = f"{cx - r} {cz - r} {cx + r} {cz + r}"
+    await command(f"/execute in {cfg.dimension} run forceload add {area}")
+    try:
+        await asyncio.sleep(cfg.load_s)
+        best: dict[str, Any] | None = None
+        out["tried"] = []
+        for y0 in cfg.slabs:
+            res = await client.state_blocks(min=[cx - r, y0 - 6, cz - r], max=[cx + r, y0 + 6, cz + r], limit=65536)
+            near = await _in_dimension(client, res, cfg)
+            spot = pick_spot(near, (cx + 0.5, float(y0), cz + 0.5), OpenFloor(floors=cfg.floors, min_lava=cfg.min_lava, min_open=cfg.min_open),
+                             within=max(4.0, r - cfg.min_lava))
+            out["tried"].append({"y": y0, "spot": spot, "unloaded": res.get("unloaded_chunks"), "dimension": res.get("dimension")})
+            if spot is not None and (best is None or spot["open_share"] > best["open_share"] + 0.05):
+                best = spot
+        out["spot"] = best
+        if best is None:
+            out["note"] = "no open floor found: the scenario's spot is kept"
+            return out
+        x, y, z = best["floor"]
+        out["teleport"] = await command(f"/execute in {cfg.dimension} run tp @p {x + 0.5} {y + 1} {z + 0.5}")
+        return out
+    finally:
+        await command(f"/execute in {cfg.dimension} run forceload remove {area}")
+
+
+async def _in_dimension(client: Any, res: dict[str, Any], cfg: BiomeStart) -> list[dict[str, Any]]:
+    """The blocks of a state.blocks answer, refused when they come from another dimension than ``cfg.dimension``."""
+    dim = res.get("dimension")
+    if dim is not None and str(dim) != cfg.dimension:
+        return []
+    return list(res.get("blocks") or [])

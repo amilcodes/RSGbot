@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from rsg.core.config import PROJECT_ROOT
 from rsg.core.knowledge import PhaseId
 
-from .open_floor import OpenFloor
+from .open_floor import BiomeStart, OpenFloor
 
 MOD_RESOURCES = PROJECT_ROOT / "mods" / "rsg-practice" / "src" / "main" / "resources" / "rsg_practice"
 
@@ -132,6 +132,8 @@ class ScenarioSetup(BaseModel):
     stop_scenario_after: bool = True  # scenario.stop when the attempt ends (keeps the mod's record clean)
     # after the scenario's placement, teleport to the most open floor near it, away from lava (rsg.live.open_floor)
     open_floor: OpenFloor | None = None
+    # before that: open floor in the nearest given biome (/locatebiome; rsg.live.open_floor.BiomeStart)
+    biome_start: BiomeStart | None = None
     # Spawn anchors (rsg.live.anchors, docs/ANCHORS.md): with a set named, ``variant`` is the anchor index in
     # that set; the scenario starts on the set's staging variant, then the arena teleports to the anchor and
     # restores its site from the golden snapshot (every attempt starts on the same untouched terrain).
@@ -785,6 +787,38 @@ register(
         wall_budget_s=5 * 3600.0,
         knowledge_mode="phase_cards",
         notes="Kit pearls_endermen (gold boots, stone axe, iron pickaxe, cobblestone, netherrack, beef, shield) + 2 oak boats. Fresh vanilla worlds; the scenario's own time limit is 1800 s.",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="WASTES_to_pearls",
+        title="Nether wastes start with 64 gold: barter with wandering piglins for 12 ender pearls (and fire resistance)",
+        # the user 2026-10-17: bartering covers pearls and fire resistance without a bastion (brutes spawn only in
+        # bastions); "no set piece but decent spot in the nether on a real seed ... the plain nether biome". The warped
+        # scenario gives the Nether placement and the kit; biome_start then stands the player on open netherrack in the
+        # nearest nether wastes (/locatebiome), in the same generated world. Natural piglins only.
+        setup=ScenarioSetup(scenario="pearls.warped_enderman_cell", variant=0, kit="pearls_endermen", params={"endermen": 0, "prebuilt_cell": False},
+                            settle_s=8.0, post_commands=("/replaceitem entity @p hotbar.4 minecraft:gold_ingot 64",),
+                            biome_start=BiomeStart()),
+        start_phase=PhaseId.PEARLS,
+        declared_kit="scenario",
+        declared_extra={"hotbar.4": ("minecraft:gold_ingot", 64)},
+        goal=SegmentGoal(
+            objectives=_ms("pearls.pearls_12"),
+            rationale=("You stand on open netherrack in the nether wastes (the plain red Nether biome) with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone and netherrack, food, a shield in the offhand and 64 gold ingots (hotbar 5). "
+                       "Get 12 ender pearls by bartering with piglins, and keep every fire resistance potion they give you (do not drink them: they are for the blaze fight later). "
+                       "Piglins (pinkish, gold-clad, often 2-4 together) wander the nether wastes; most mobs here are zombified piglins instead (grey-green rotting skin, a gold sword): they never trade, and hitting one angers every one around. "
+                       "To trade: hold the gold, walk up to a piglin until it is 2-3 blocks away, look_at its body and use ticks=1: it takes one ingot, looks at it about 6 s, then throws an item toward you (pearls come 4-8 at a time in this version, fire resistance rarely). One ingot per piglin at a time: hand one to each piglin of a group, wait_ticks 120, walk over the drops, repeat. "
+                       "Your gold boots keep piglins neutral. Never hit a piglin, never mine gold ore and never open a chest near them (mining gold angers every piglin within about 16 blocks, seen or not). "
+                       "Ghasts (big, white, floating, crying) shoot exploding fireballs from far off: put a wall or a ceiling between you and them, or hit the fireball back. Stay out of crimson forests (red trees: hoglins) and bastions (brutes). Lava lakes and falls are common: moves stop at edges and lava. "
+                       "Pick up the pearls and potions; leave the rest. If no piglin is in sight, scan (pitch 10) and walk the open wastes toward the highest entity counts."),
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),)),
+        igt_budget_s=1800.0,
+        wall_budget_s=5 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Kit pearls_endermen (gold boots, stone axe, iron pickaxe, cobblestone, netherrack, beef, shield) + 64 gold ingots. Fresh vanilla worlds; nether wastes by /locatebiome.",
     )
 )
 
