@@ -517,7 +517,7 @@ class DirectPlanner(CommanderPlanner):
         if a.do == "click_slot":
             return {"do": "click_slot", "slot": int(g["slot"]), "button": g.get("button", "left"), "shift": bool(g.get("shift", False))}
         if a.do == "drop":
-            return {"do": "drop", "stack": bool(g.get("stack", False))}
+            return {"do": "drop", "stack": bool(g.get("stack", False)), "n": int(g.get("n", 1) or 1)}
         if a.do == "craft_item":
             return {"do": "craft_item", "item": g["item"], "n": int(g.get("n", 1))}
         raise ValueError(f"unknown primitive {a.do}")

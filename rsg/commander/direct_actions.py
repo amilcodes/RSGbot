@@ -54,7 +54,7 @@ PRIMS: dict[str, PrimSpec] = {
         PrimSpec("pillar", "climb n blocks: looks straight down, holds jump and use with a block selected until n blocks are under your feet, then checks the feet rose n blocks", {"n": Arg("int", default=1, lo=1, hi=8)}, 200),
         PrimSpec("bridge", "build n blocks out over a gap toward the direction you face (snapped to the nearest of N/E/S/W): turns around, crouches, backs to the edge, places the selected block against the edge and checks it, n times; stops if the feet drop, a block misses or it backs onto ground. Ends facing back, crouched, at the new edge", {"n": Arg("int", default=4, lo=1, hi=16)}, 1600),  # live 2026-10-16: ~60 ticks a block
         PrimSpec("swap_hands", "swap the main-hand and offhand items (the F key)", {}, 2),
-        PrimSpec("drop", "drop the held item (stack=true: the whole stack; code refuses irreplaceables)", {"stack": Arg("bool", default=False)}, 4),
+        PrimSpec("drop", "drop the held item, n of them one by one (n=6 throws 6 gold ingots to a group of piglins at once; stack=true: the whole stack; code refuses irreplaceables)", {"stack": Arg("bool", default=False), "n": Arg("int", default=1, lo=1, hi=16)}, 40),
         PrimSpec("wait_ticks", "do nothing for N ticks (the world runs; up to 60 s, e.g. a furnace smelting)", {"ticks": Arg("int", True, lo=1, hi=1200)}, 1200),
         PrimSpec("craft_item", "craft N of an item through the recipe book (2x2 in the inventory, or the open / adjacent crafting table)", {"item": Arg("item", True), "n": Arg("int", default=1, lo=1, hi=64)}, 400),
     )

@@ -1356,7 +1356,15 @@ class DirectPrims:
             held = s.held_item()
             if held is not None and held in IRREPLACEABLE_IDS:
                 return Outcome.failed(ctx.call, "direct.refused_irreplaceable", f"holding {held}")
+            # n drops one by one, a tick apart (the user 2026-10-17, bartering in the wastes: one ingot then a 6 s wait
+            # per trade spent 24 ingots in 1400 s; a group of piglins takes one each and the next from the ground)
+            n = 1 if a.stack else max(1, int(a.n or 1))
             r = await body.drop(bool(a.stack))
+            for _ in range(n - 1):
+                if not getattr(r, "ok", True):
+                    break
+                await mc.wait(1)
+                r = await body.drop(False)
         else:  # pragma: no cover - the params model admits no other name
             return Outcome.failed(ctx.call, "direct.primitive_error", f"unknown primitive {a.do}")
         if not getattr(r, "ok", True):
