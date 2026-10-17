@@ -126,8 +126,12 @@ class DirectorOptions:
     require_kill_switch: bool = True
     leave_paused: bool = True
     halt_grace_s: float = 20.0
-    slow_window_s: float = 150.0  # IGT advancing at under slow_ratio of wall time over this window: the attempt ends 'stuck'
-    slow_ratio: float = 0.2  # IGT seconds per wall second NOT owned by the agent's PauseController
+    slow_window_s: float = 300.0  # IGT advancing at under slow_ratio of wall time over this window: the attempt ends 'stuck'
+    # IGT seconds per wall second NOT owned by the agent's PauseController. 0.2 until 2026-10-17: rods run 5 was ended
+    # 'stuck' at 0.2 (14 s IGT in 71 s) while its look-ahead probes froze and resumed the world ~20 times a move (the
+    # resume round trips count as running) and the other instance generated a new world. The pause/resume loop this
+    # catches crept at ~0.1 (live S1 attempt 5): 0.15, judged over 300 s so a passing load spike averages out
+    slow_ratio: float = 0.15
     slow_min_running_s: float = 45.0  # the rate is judged only once the window holds this much unowned wall time
     frozen_limit_s: float = 90.0  # oracle IGT not advancing this long (wall) while the agent's pause controller is not paused: the attempt ends 'stuck'
     frame_scale: float = 0.5
