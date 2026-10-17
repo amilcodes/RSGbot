@@ -772,7 +772,7 @@ register(
                             # Warped-1 (run 1): the mod's first standing spot was a pocket under a lavafall with 1-wide
                             # corridors (boats would not fit, the one kill fell into lava): the most open nylium within 32
                             # blocks, 10+ from lava, in the same generated world
-                            open_floor=OpenFloor()),
+                            open_floor=OpenFloor(mobs=("minecraft:enderman",))),
         start_phase=PhaseId.PEARLS,
         declared_kit="scenario",
         declared_extra={"hotbar.4": ("minecraft:oak_boat", 1), "hotbar.5": ("minecraft:oak_boat", 1)},

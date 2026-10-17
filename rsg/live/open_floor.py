@@ -11,6 +11,7 @@ no lava near is taken; then a teleport. Nothing is built or removed.
 
 from __future__ import annotations
 
+import contextlib
 import math
 from typing import Any, Iterable
 
@@ -27,7 +28,9 @@ class OpenFloor(BaseModel):
     dy_search: int = Field(40, ge=4, le=48)  # its vertical half-height
     dy: int = Field(8, ge=2, le=16)  # vertical half-height of the box read around a dense place
     box: int = Field(16, ge=6, le=24)  # its horizontal half-width (spots within box - min_lava of its centre are scored)
-    places: int = Field(6, ge=1, le=12)  # dense places tried, densest first
+    places: int = Field(10, ge=1, le=16)  # dense places tried, densest first
+    mobs: tuple[str, ...] = ()  # rank qualifying spots by how many of these stand within mob_radius (then openness)
+    mob_radius: float = Field(24.0, ge=4.0, le=64.0)
     around: int = Field(5, ge=2, le=8)  # the openness square's half-width
     min_lava: float = Field(10.0, ge=0.0)  # blocks from any lava (horizontal, within the slab)
     min_open: float = Field(0.6, ge=0.0, le=1.0)  # share of the openness square that must be walkable
@@ -121,13 +124,28 @@ async def move_to_open_floor(client: Any, command: Any, cfg: OpenFloor) -> dict[
     places = dense_places(res.get("blocks") or [], cfg.places)
     out: dict[str, Any] = {"from": [round(px, 1), round(py, 1), round(pz, 1)], "search": [lo, hi], "floor_blocks": len(res.get("blocks") or []),
                            "unloaded_chunks": res.get("unloaded_chunks"), "places": [list(c) for c in places], "tried": []}
+    mobs: list[tuple[float, float, float]] = []
+    if cfg.mobs:
+        with contextlib.suppress(Exception):
+            for e in await client.state_entities(radius=float(cfg.radius) * 2, types=list(cfg.mobs), include_items=False):
+                q = e.get("pos") or ()
+                if len(q) == 3:
+                    mobs.append((float(q[0]), float(q[1]), float(q[2])))
+        out["mobs_seen"] = len(mobs)
+
+    def near(spot: dict[str, Any]) -> int:
+        x, y, z = spot["floor"]
+        return sum(1 for (mx, my, mz) in mobs if math.hypot(mx - x, mz - z) <= cfg.mob_radius and abs(my - y) <= 12)
+
     best: dict[str, Any] | None = None
     for c in places:
         b = cfg.box
-        near = await client.state_blocks(min=[c[0] - b, c[1] - cfg.dy, c[2] - b], max=[c[0] + b, c[1] + cfg.dy, c[2] + b], limit=65536)
-        spot = pick_spot(near.get("blocks") or [], (c[0] + 0.5, c[1], c[2] + 0.5), cfg, within=max(2.0, b - cfg.min_lava))
-        out["tried"].append({"place": list(c), "spot": spot, "truncated": near.get("truncated")})
-        if spot is not None and (best is None or spot["open_share"] > best["open_share"] + 0.05):
+        blocks = await client.state_blocks(min=[c[0] - b, c[1] - cfg.dy, c[2] - b], max=[c[0] + b, c[1] + cfg.dy, c[2] + b], limit=65536)
+        spot = pick_spot(blocks.get("blocks") or [], (c[0] + 0.5, c[1], c[2] + 0.5), cfg, within=max(2.0, b - cfg.min_lava))
+        if spot is not None and cfg.mobs:
+            spot["mobs_near"] = near(spot)
+        out["tried"].append({"place": list(c), "spot": spot, "truncated": blocks.get("truncated")})
+        if spot is not None and (best is None or (spot.get("mobs_near", 0), spot["open_share"]) > (best.get("mobs_near", 0), best["open_share"] + 0.05)):
             best = spot
     out["spot"] = best
     if best is None:
