@@ -492,14 +492,14 @@ frozen; that has not been measured live yet.
 
 | Area | Fix | Commit |
 |---|---|---|
-| shield | held through a move's reads and between `hit` clicks; with an axe and an offhand shield `use` is a plain key hold | `adae6cc`, `09887b2` |
-| shelter | read-free sweep with use held, crouched (knockback stops at a ledge), centring by checked 1-tick nudges, a roof (a jump puts a third block on the back wall, the roof goes on its inner face) | `3e5908a`, `5c00dfa`, `f119608`, `13cd683`, `2916a2e` |
-| clock | server ticks from the oracle samples; the stall watchdog judges 0.15 over 300 s | `09887b2`, `8e53c49` |
-| look-ahead | four coarse looks first (full profile on anomalies); ground plants are ground; frame lava on ray-verified ground dropped; a frame lava reading on the path gets one F3 look before it blocks a move; a hit during the looks ends the move; the view rests ≥10° down | `9abcb23`, `771a4ce`, `c1b5046`, `614d0de`, `15c8f09` |
-| pearls start | `open_floor`: densest nylium, most open spot 10+ from lava, ranked by endermen within 24 blocks after a 45 s spawn wait | `650af84`, `d84202e`, `f54ca5d`, `84d1caa` |
-| pearls plan + guide | pearls only; never provoke; boat on the ground beside its feet (not its legs), within 5 blocks of the eye (beyond is refused with the distance); scan slightly down; pick the drop up first; hit at the chest from ~2.5 blocks | `0e300b4`, `90921f0`, `f926b20`, `30b1c85`, `dd49757`, `dcad3ec` |
-| waits | a new hit ends a wait as it ends a move | `960eba2` |
-| launch | `gamelaunch --wait` read `world_loaded` at the wrong level and always waited 600 s; `next_run.sh` waits for the in-game screen | `9d89003` |
+| shield | held through a move's reads and between `hit` clicks; with an axe and an offhand shield `use` is a plain key hold | `44ecd9b`, `e34ede2` |
+| shelter | read-free sweep with use held, crouched (knockback stops at a ledge), centring by checked 1-tick nudges, a roof (a jump puts a third block on the back wall, the roof goes on its inner face) | `4fbbe83`, `13f21fa`, `e28128a`, `3c64619`, `8c26851` |
+| clock | server ticks from the oracle samples; the stall watchdog judges 0.15 over 300 s | `e34ede2`, `56430a9` |
+| look-ahead | four coarse looks first (full profile on anomalies); ground plants are ground; frame lava on ray-verified ground dropped; a frame lava reading on the path gets one F3 look before it blocks a move; a hit during the looks ends the move; the view rests ≥10° down | `8e63164`, `54c9efc`, `74a9125`, `a64b301`, `b9c3aa4` |
+| pearls start | `open_floor`: densest nylium, most open spot 10+ from lava, ranked by endermen within 24 blocks after a 45 s spawn wait | `3c1db2e`, `0fc2c3e`, `1ef3dcb`, `63c572d` |
+| pearls plan + guide | pearls only; never provoke; boat on the ground beside its feet (not its legs), within 5 blocks of the eye (beyond is refused with the distance); scan slightly down; pick the drop up first; hit at the chest from ~2.5 blocks | `43381a7`, `5366c57`, `6f3af40`, `758252f`, `4702d02`, `46bf983` |
+| waits | a new hit ends a wait as it ends a move | `d238565` |
+| launch | `gamelaunch --wait` read `world_loaded` at the wrong level and always waited 600 s; `next_run.sh` waits for the in-game screen | `2eb3459` |
 
 Timelapses (live/videos/overnight_2026-10-17): `pearls_run3_first_pearl.mp4` (the trap and the first pearl, 86 s) and
 `pearls_run8_calm_trap.mp4` (the calm trap and kill, 49 s).
@@ -664,11 +664,11 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 | 10-16 | Fable run 13 (vanilla) | a tunnel walked into a lava flow | digs had no damage stop | harness | dig guard (`4646007`) |
 | 10-16 | Fable run 14 (vanilla) | skeleton and ghast, no sword | combat; a probed move ran the game 17 s | both | direct turns (`8188825`); sword first |
 | 10-16 | Fable run 15 (vanilla) | a 10-block fall, then died at the bottom | look-ahead read a far wall as ground | harness | block-by-block look-ahead (`81b6220`) |
-| 10-17 | pearls P1 (Fable) | the one kill knocked into lava; later a ghast blew it off a bridge into lava | a start among lava and 1-wide corridors | world setup + model | open-floor start (`650af84`, `d84202e`) |
-| 10-17 | pearls P3, P5-P7, P9 | hit to death by provoked endermen (4-6 a blow while each action takes seconds) | provoking on purpose (the route guide said to); scans and walks that did not stop on a hit | both | never provoke (`90921f0`, `dd49757`); hits end waits and look-ahead walks (`960eba2`, `15c8f09`) |
-| 10-17 | pearls P8 | freed a boated enderman by breaking the boat with its hits | aim on the boat | model | hit at the chest from ~2.5 blocks (`dcad3ec`) |
-| 10-17 | rods R1-R4 | blaze fire in the open on the way to the spawner | the shield never rose during a move; a 227-tick shelter | harness | shield held (`adae6cc`); shelter sweep (`3e5908a`, `f119608`) |
-| 10-17 | rods R5-R14 | blaze fire: knocked off the cell, fire at the feet, blazes over the open top, fights in the open | building cover under fire | both | crouched sweep (`13cd683`), roof (`2916a2e`); rods paused |
+| 10-17 | pearls P1 (Fable) | the one kill knocked into lava; later a ghast blew it off a bridge into lava | a start among lava and 1-wide corridors | world setup + model | open-floor start (`3c1db2e`, `0fc2c3e`) |
+| 10-17 | pearls P3, P5-P7, P9 | hit to death by provoked endermen (4-6 a blow while each action takes seconds) | provoking on purpose (the route guide said to); scans and walks that did not stop on a hit | both | never provoke (`5366c57`, `4702d02`); hits end waits and look-ahead walks (`d238565`, `b9c3aa4`) |
+| 10-17 | pearls P8 | freed a boated enderman by breaking the boat with its hits | aim on the boat | model | hit at the chest from ~2.5 blocks (`46bf983`) |
+| 10-17 | rods R1-R4 | blaze fire in the open on the way to the spawner | the shield never rose during a move; a 227-tick shelter | harness | shield held (`44ecd9b`); shelter sweep (`4fbbe83`, `e28128a`) |
+| 10-17 | rods R5-R14 | blaze fire: knocked off the cell, fire at the feet, blazes over the open top, fights in the open | building cover under fire | both | crouched sweep (`3c64619`), roof (`8c26851`); rods paused |
 
 | Stall | Cost | Fix |
 |---|---|---|
@@ -684,10 +684,10 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 | Blind inventory clicks (~100 decisions) | barter practice | container screens shown (`6d5951c`); slot ids (`c983c34`) |
 | Pickaxes worn out by the trench tunnel | run 11 | 1x2 cut, cheapest pickaxe (`ce00ac2`, `9fb5031`) |
 | Game thrashing after 8 h up (swap 27/28 GB) | run 11b | relaunch the game |
-| Every launch waited the full 600 s (`world_loaded` read at the wrong level) | ~10 min per run (10-17) | `9d89003`; wait for the in-game screen |
-| Frame "lava" on orange warped fungus stopped every move at 0 ticks | pearls P10-P11 | one F3 look before a lava reading blocks a move (`614d0de`) |
-| Look-ahead: a 60-tick sprint used 700+ ticks of game time | every probed walk | coarse looks first, ground plants are ground (`9abcb23`, `771a4ce`) |
-| Skill budgets ran out on a wall-time clock (a 45-tick walk over 661) | rods R7 and others | clock from server ticks (`09887b2`) |
+| Every launch waited the full 600 s (`world_loaded` read at the wrong level) | ~10 min per run (10-17) | `2eb3459`; wait for the in-game screen |
+| Frame "lava" on orange warped fungus stopped every move at 0 ticks | pearls P10-P11 | one F3 look before a lava reading blocks a move (`a64b301`) |
+| Look-ahead: a 60-tick sprint used 700+ ticks of game time | every probed walk | coarse looks first, ground plants are ground (`8e63164`, `54c9efc`) |
+| Skill budgets ran out on a wall-time clock (a 45-tick walk over 661) | rods R7 and others | clock from server ticks (`e34ede2`) |
 
 ## 7. Fix log (by area)
 
