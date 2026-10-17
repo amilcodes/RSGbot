@@ -2506,3 +2506,35 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
     shelter first, hit what F3 names in reach, move in 2-3 blocks at a time.
 - **Results:** lean 41, commander + core + live 782 passed; the open-floor dry runs on Warped-2 and Warped-5 picked
   98% / 84%-open spots (the latter with 4 endermen within 24 blocks). Live: P5, R11 and on.
+
+## 2026-10-17 06:55 [overnight] Rods paused for the night; both games on pearls; never provoke an enderman
+- **Evidence:**
+  - Rods R11-R14 (6-block start, Fable) died at ~30, 18, 51 and 37 s. Causes:
+    - knockback during the build (R12: 5 blocks down);
+    - fire at the feet;
+    - blazes hovering over the open cell (R9, R13: "open roof lets them shoot in");
+    - fighting in the open before sheltering (R14).
+    The oracle's new `blocking` field shows the shield does rise when held.
+  - Pearls: P5-P7 died to enderman hits.
+    - P6 provoked one from 12 blocks.
+    - P7 provoked one at 10 blocks and died at 23 s, because the route guide still said "provoke it: crosshair on
+      its head" while the segment goal said not to.
+    - P6 also aimed a boat at the enderman's legs (a use on an entity places nothing).
+    - A fresh world has no endermen when the scenario places the player (the spawn pick saw 0).
+  - gamelaunch's `--wait` read `world_loaded` at the top level of the hello reply, where it never is, so every
+    launch waited out its full 600 s.
+- **Decision:**
+  - shelter: crouches through the sweep (knockback stops at a ledge) and builds a roof by default. A jump places a
+    third block on the back wall; a click on that block's inner face puts the roof over the head (sim: built at
+    every start offset).
+  - Route guide and pearls plan:
+    - never provoke: walk up to a calm enderman with the view low, then put the boat on the ground beside its feet;
+    - scan slightly down, since a level view can catch the eyes of an enderman 15-25 blocks off.
+  - Rods plan and guide: stamp out a fire at your feet (look down, attack once).
+  - open_floor waits 45 s for natural spawning before ranking spots by endermen within 24 blocks.
+  - The look-ahead reads roots, sprouts and fungi one block up as ground, not walls.
+  - gamelaunch reads `hello.world_loaded`.
+  - Rods are paused for the night after 14 runs; both games run pearls (Fable on instance 1, Opus on instance 2,
+    a model comparison).
+- **Results:** lean 42, study goldens regenerated, knowledge and commander 226 passed. Live: P8 (Fable) and P9
+  (Opus).
