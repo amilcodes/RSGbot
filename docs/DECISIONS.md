@@ -2441,3 +2441,35 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
   the lean actions, brutes and gilded blackstone. tunnel and stairs move to a lean-only table, so the v1 tunnel
   routine is no longer shadowed.
 - **Results:** tests for each, plus motor and commander 711+ passed. Live: run 11.
+
+## 2026-10-17 04:00 [overnight] Two set-piece tracks: warped-forest pearls and spawner rods, fresh vanilla worlds
+- **Context:** the user (01:20, full permission): prove 12-13 pearls (warped forest, boat at the enderman's feet) or
+  6-7 blaze rods (fortress, no fire resistance), in separate runs, two games at a time, Fable or Opus piloting,
+  spawning in the biome on fresh worlds allowed. WARPED_to_pearls (Fable, instance 1) and FORTRESS_to_rods (Opus,
+  instance 2) run the lean direct2 arm with natural mobs only (endermen=0).
+- **Evidence:**
+  - Rods R1-R4 (Fort-1..4) died at 28, 57, 18 and 10 s IGT. "Walking with the shield up" never blocked: the move
+    loop let go of every key at each look-ahead read, and a shield blocks only after 5 ticks held. shelter, built
+    with motor.place_block (two aims and several reads per block), took 227 ticks under fire. R3 was knocked 4
+    blocks down off the platform. At 10 blocks from the spawner, R4 was burning at health 16 before its first
+    decision.
+  - Pearls P1 (Warped-1) started in a pocket under a lavafall with 1-wide corridors; four boats would not place.
+    Fable dug a 2-high cell, provoked an enderman and killed it, but the axe knockback put it into lava (no pearl).
+    A ghast later blew it off a bridge into lava at 1432 s. On Warped-2 the slab around the mod's spot held 346
+    nylium among 30k netherrack.
+  - R5 was ended "stuck" at exactly the 0.2 IGT/wall limit. Its look-ahead freezes and resumes the world ~20 times
+    a move, and the other instance was generating a world at the time.
+- **Decision:**
+  - The move brake keeps use down for the whole move when use is a move key; hit raises an offhand shield between
+    clicks.
+  - shelter steps crouched to the cell centre, then places each block with one direct turn onto the support's top
+    face, a frozen check, one click and a frozen read (sim 48-63 ticks).
+  - Rods start 20 blocks from the spawner, outside its 16-block activation range; the plan walks in with the shield
+    up.
+  - ScenarioSetup.open_floor: after the scenario's placement, read the floor ids within 48 blocks, then the blocks
+    around the six densest places, and teleport to the most open nylium floor 10+ blocks from lava. The world stays
+    as generated; it only changes where the agent starts. Warped-3: 98% walkable, lava 13 blocks away; three
+    endermen in view at the first scan.
+  - The stall watchdog judges 0.15 IGT per running wall second over 300 s; the loop it exists for crept at ~0.1.
+- **Results:** lean suite 38, commander + live 651, open_floor 4 and watchdog tests passed. Live: P3 (Warped-3) and
+  R6 (Fort-6).
