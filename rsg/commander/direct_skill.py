@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import fnmatch
 import math
 from typing import Any, Literal
 
@@ -150,6 +151,7 @@ PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
 EYE = 1.62  # standing eye height (the look-ahead runs on standing moves only)
+SHIELD_HANDS = ("*_axe", "*_sword", "*_pickaxe", "*_shovel", "*_hoe", "minecraft:stick")  # held, use falls to the offhand
 SHELTER_TURN_TICKS = 2  # ticks for a sweep turn to show before its click
 SHELTER_NUDGES = 6  # crouched 1-tick steps toward the cell centre at most
 SHELTER_CENTRE_TOL = 0.15  # blocks off the cell centre before shelter steps back to it (the body is 0.6 wide)
@@ -835,6 +837,29 @@ class DirectPrims:
         hp["notes"].append(note)
         return None
 
+    async def _shield_hold(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any]) -> bool:
+        """A raised offhand shield as a plain key hold of exactly ``ticks`` (False: not a shield hold, use the item). With
+        an axe, a sword, a pickaxe or an empty hand, use falls to the offhand. Live 2026-10-17 rods run 7: through
+        motor.use_item, whose reads ran with the world going, "use ticks=40" overran a 160-tick budget and the shield
+        came down under three blazes (17 -> 10)."""
+        s = await frozen_snap(mc)
+        off = getattr(s, "offhand", None)
+        if off is None or getattr(off, "stack", None) is None or off.stack.item != "minecraft:shield":
+            return False
+        held = None
+        with contextlib.suppress(Exception):
+            held = s.held_item()
+        if held is not None and not any(fnmatch.fnmatchcase(held, g) for g in SHIELD_HANDS):
+            return False
+        bid = str(getattr(s, "targeted_block_id", "") or "")
+        if held is not None and held.endswith("_axe") and any(w in bid for w in ("log", "stem", "wood", "hyphae")):
+            return False  # the axe would strip the block it points at
+        await mc.set_keys(KeyState(use=True))
+        await mc.wait(ticks)
+        await mc.set_keys(KeyState())
+        hp["notes"].append(f"shield raised {ticks} ticks")
+        return True
+
     async def _hit(self, ctx: SkillContext, mc: Any, n: int, gap: int, hp: dict[str, Any], p: Any) -> Outcome | None:
         """n separate attack clicks at the crosshair, ``gap`` ticks apart: in 1.16 a held attack button hits a mob once, and a
         hit before the weapon's cooldown does little damage. Stops (keys released) when the player is hurt, as a move does."""
@@ -1121,6 +1146,8 @@ class DirectPrims:
                 return None
             return out
         if a.do == "use":
+            if int(a.ticks or 1) >= 5 and await self._shield_hold(ctx, mc, int(a.ticks or 1), hp):
+                return None
             out = await delegate(ctx, self.registry, "motor.use_item", {"hold_ticks": int(a.ticks or 1)})
             return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL, OutcomeStatus.UNVERIFIED) else out
         if a.do == "craft_item":

@@ -64,6 +64,35 @@ class TickSource(Protocol):
     def current_tick(self) -> int | None: ...
 
 
+class SampledTickSource:
+    """Server ticks from an outside sampler (the live director's ~1 Hz oracle reads, TRAINING): the last sample plus at
+    most ``lead_s`` of running time since it, never decreasing. The pixel body has no tick counter, and the wall-time
+    estimate counted every unpaused wall second as 20 ticks: live 2026-10-17, with the server lagging and a pause and
+    resume around each read, a 45-tick walk overran a 661-tick budget on ~105 server ticks."""
+
+    def __init__(self, *, running: Callable[[], bool] = lambda: True, wall: Callable[[], float] = time.monotonic, lead_s: float = 1.0) -> None:
+        self._running = running
+        self._wall = wall
+        self._lead = lead_s
+        self._tick: int | None = None
+        self._at = 0.0
+        self._last: int | None = None
+
+    def update(self, tick: int) -> None:
+        self._tick, self._at = int(tick), self._wall()
+
+    def current_tick(self) -> int | None:
+        if self._tick is None:
+            return None
+        t = self._tick
+        if self._running():
+            t += int(min(max(0.0, self._wall() - self._at), self._lead) * TICKS_PER_SECOND)
+        if self._last is not None and t < self._last:
+            t = self._last
+        self._last = t
+        return t
+
+
 class ClockSnapshot(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -108,6 +137,19 @@ class GameClock:
     @property
     def started(self) -> bool:
         return self._start_wall is not None
+
+    def attach_tick_source(self, source: TickSource) -> bool:
+        """Count from ``source`` from now on, continuing from the IGT counted so far (no jump). False when the source
+        has no tick yet or one is attached already."""
+        if self._tick_source is not None:
+            return False
+        tick = source.current_tick()
+        if tick is None:
+            return False
+        so_far = self.igt_ticks() if self.started else 0
+        self._tick_source = source
+        self._start_tick = tick - so_far
+        return True
 
     def _stop_counting(self) -> None:
         if self._running_since is not None:

@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-from rsg.core.clock import GameClock, PauseVariant
+from rsg.core.clock import GameClock, PauseVariant, SampledTickSource
 from rsg.core.config import Settings
 from rsg.core.directive import Directive, ObjectiveSpec
 from rsg.core.events import (
@@ -404,6 +404,8 @@ class SegmentDirector:
         self.reasoning = ReasoningLog(self.ev.dir)
         bus.subscribe(self.reasoning)
         clock = GameClock()
+        self._clock = clock
+        self._ticks: SampledTickSource | None = None
         audit = PixelOnlyAudit(on_violation=self._violation)
         outcome, cause = "crashed", ""
         setup: dict[str, Any] | None = None
@@ -840,6 +842,19 @@ class SegmentDirector:
         if f3 is None:
             raise AttemptRefused(f"the F3 overlay is not readable ({obs.get(ObsChannel.F3).detail})")
 
+    def _feed_clock(self, tick: int) -> None:
+        """The agent's clock counts the server's ticks from the oracle samples (SampledTickSource) once it has started."""
+        clock = getattr(self, "_clock", None)
+        if clock is None or not clock.started:
+            return
+        if getattr(self, "_ticks", None) is None:
+            src = SampledTickSource(running=lambda: not clock.paused)
+            src.update(tick)
+            if clock.attach_tick_source(src):
+                self._ticks = src
+            return
+        self._ticks.update(tick)
+
     def _note_sample(self, s: OracleSample) -> None:
         self.w.samples += 1
         if s.error is not None:
@@ -849,6 +864,7 @@ class SegmentDirector:
             self.w.consecutive_errors = 0
             if s.igt_ticks is not None:
                 self.w.igt_last = s.igt_ticks
+                self._feed_clock(s.igt_ticks)
             alive = s.alive
             if self.w.last_alive is True and alive is False:
                 self.w.deaths += 1

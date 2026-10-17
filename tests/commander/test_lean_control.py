@@ -761,3 +761,28 @@ async def test_hit_raises_an_offhand_shield_between_clicks():
     assert out is None
     assert log == ["attack", 1, "none", "use", 22, "none", 2, "attack", 1, "none"]  # 25 ticks click to click
     assert "shield up between them" in hp["notes"][-1]
+
+
+async def test_use_with_an_axe_and_an_offhand_shield_is_a_plain_hold():
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import DirectPrims, PrimAction, PrimsParams
+
+    log: list = []
+
+    class MC:
+        async def set_keys(self, k) -> None:
+            log.append("use" if k.use else "none")
+
+        async def wait(self, n: int) -> None:
+            log.append(n)
+
+        async def snap_motor(self):
+            return SimpleNamespace(health=20.0, hud=None, targeted_block_id="minecraft:nether_bricks", held_item=lambda: "minecraft:stone_axe",
+                                   offhand=SimpleNamespace(stack=SimpleNamespace(item="minecraft:shield")))
+
+    ctx = SimpleNamespace(call=SimpleNamespace(skill="direct.prims", call_id="t", params={}), body=None)
+    a = PrimAction(do="use", ticks=40)
+    hp = {"ref": 20.0, "notes": []}
+    out = await DirectPrims(None)._one(ctx, MC(), a, PrimsParams(actions=[a], hazard_gate=False), hp)
+    assert out is None and log == ["use", 40, "none"] and hp["notes"] == ["shield raised 40 ticks"]
