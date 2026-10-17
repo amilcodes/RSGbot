@@ -503,7 +503,7 @@ class DirectPlanner(CommanderPlanner):
         if a.do == "hit":
             return {"do": "hit", "n": int(g.get("n", 3)), "gap": int(g.get("gap", 25))}
         if a.do == "shelter":
-            return {"do": "shelter", "window": bool(g.get("window", True))}
+            return {"do": "shelter", "window": bool(g.get("window", True)), "roof": bool(g.get("roof", True))}
         if a.do == "swap_hands":
             return {"do": "swap_hands"}
         if a.do in ("attack", "use", "wait_ticks"):

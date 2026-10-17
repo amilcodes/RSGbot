@@ -113,6 +113,7 @@ class PrimAction(BaseModel):
     on: bool | None = None  # sneak
     gap: int | None = Field(None, ge=1, le=60)  # hit: ticks between clicks
     window: bool | None = None  # shelter
+    roof: bool | None = None  # shelter
 
     def label(self) -> str:
         bits = [self.do]
@@ -153,6 +154,9 @@ PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
 EYE = 1.62  # standing eye height (the look-ahead runs on standing moves only)
 SHIELD_HANDS = ("*_axe", "*_sword", "*_pickaxe", "*_shovel", "*_hoe", "minecraft:stick")  # held, use falls to the offhand
+ROOF_JUMP_EYE = 1.1  # how far the eye rises by the 4th tick of a jump (the game's use repeat)
+ROOF_JUMP_TICKS = 9  # jump with use held: the repeats at ticks 4 and 8 land near the top of the jump
+ROOF_LAND_TICKS = 8
 SNEAK_EYE = 1.27  # crouching eye height (1.16)
 SHELTER_USE_REPEAT = 4  # ticks between the game's repeats of a held use
 SHELTER_TURN_TICKS = 2  # ticks for a sweep turn to show before its click
@@ -778,7 +782,7 @@ class DirectPrims:
                     "iron one ~120; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle)")
         return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks{fill_note}, now{where}: {why}")
 
-    async def _shelter(self, ctx: SkillContext, mc: Any, window: bool, hp: dict[str, Any]) -> Outcome | None:
+    async def _shelter(self, ctx: SkillContext, mc: Any, window: bool, hp: dict[str, Any], *, roof: bool = True) -> Outcome | None:
         """Wall the player into its own block: each side at feet and head height (the facing side's head cell left open with
         ``window``). No roof: from inside, the top face of a block above the eye cannot be seen to place on. Live 2026-10-17
         rods runs 1-2: under blaze fire, cover built one block per decision came too late (dead at 28 and 57 s IGT); run 3:
@@ -908,16 +912,61 @@ class DirectPrims:
             for support, cell in plan:  # the checked pass: cells the sweep filled read as already solid
                 await put(support, cell)
             s = await frozen_snap(mc)
+        roofed = None
+        if roof and s.position is not None and s.facing is not None:
+            roofed = await self._roof(ctx, mc, s, (x, y, z), (-fx, -fz), item)
+            s = await frozen_snap(mc)
         if s.facing is not None:
             await self._probe_look(ctx, mc, front, 0.0, s)  # face the window (or the front wall) at eye level
         if swept is not None:
             solid = max(0, solid - swept)
             placed += swept
         note = f"shelter at {x},{y},{z}: {placed} blocks placed, {solid} already solid" + (f", window toward yaw {front:g}" if window else "")
+        if roofed is not None:
+            note += "; roof " + roofed
         if missed:
             note += "; not placed: " + "; ".join(missed[:4])
         hp["notes"].append(note)
         return None
+
+    async def _roof(self, ctx: SkillContext, mc: Any, s: Any, cell: tuple[int, int, int], back: tuple[int, int], item: str) -> str:
+        """A block over the head: (1) jump with use held, aimed at the top face of the back wall's head block, which the
+        eye can see near the top of the jump: a third block goes on it; (2) standing, look up at that block's inner face
+        and click: the block goes into the cell above the head. Live 2026-10-17 rods runs 9 and 13: blazes hovering over
+        the open top shot down into the cell ("open roof lets them shoot in")."""
+        x, y, z = cell
+        bx, bz = x + back[0], z + back[1]
+        count0 = shelter_count(s, item)
+        cy, cp = float(s.facing.yaw), float(s.facing.pitch)
+        await mc.set_keys(KeyState())
+        await mc.wait(1)
+        yaw, pitch = aim_top_face(s.position, (bx, y + 1, bz), EYE + ROOF_JUMP_EYE)
+        await ctx.body.look(float(wrap_degrees(yaw - cy)), float(pitch - cp), LookMode.REL)
+        cy, cp = yaw, pitch
+        await mc.wait(SHELTER_TURN_TICKS)
+        await mc.set_keys(KeyState(jump=True, use=True))
+        await mc.wait(ROOF_JUMP_TICKS)
+        await mc.set_keys(KeyState())
+        await mc.wait(ROOF_LAND_TICKS)
+        s1 = await frozen_snap(mc)
+        if s1.position is None:
+            return "not built (position unknown)"
+        # the inner face of the new block: on the cell line toward the back, half a block up from its bottom
+        tx, ty, tz = x + 0.5 + back[0] * 0.5, y + 2.5, z + 0.5 + back[1] * 0.5
+        dx, dy, dz = tx - s1.position.x, ty - (s1.position.y + EYE), tz - s1.position.z
+        yaw, pitch = math.degrees(math.atan2(-dx, dz)), math.degrees(math.atan2(-dy, math.hypot(dx, dz)))
+        s1 = await self._probe_look(ctx, mc, yaw, pitch, s1)
+        tb = s1.targeted_block
+        if tb is None or (tb.x, tb.y, tb.z) != (bx, y + 2, bz):
+            await mc.set_keys(KeyState())
+            return f"not built (no third block on the back wall to build from: the crosshair is on {getattr(s1, 'targeted_block_id', None)})"
+        await mc.ensure_running()
+        await ctx.body.use(1)
+        await mc.wait(1)
+        s2 = await frozen_snap(mc)
+        count1 = shelter_count(s2, item)
+        used = count0 - count1 if count0 is not None and count1 is not None else None
+        return "built (2 blocks)" if used is not None and used >= 2 else f"uncertain ({used} blocks used)"
 
     async def _shield_hold(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any]) -> bool:
         """A raised offhand shield as a plain key hold of exactly ``ticks`` (False: not a shield hold, use the item). With
@@ -1086,7 +1135,7 @@ class DirectPrims:
         if a.do == "hit":
             return await self._hit(ctx, mc, int(a.n or 3), int(a.gap or 25), hp, p)
         if a.do == "shelter":
-            return await self._shelter(ctx, mc, a.window is not False, hp)
+            return await self._shelter(ctx, mc, a.window is not False, hp, roof=a.roof is not False)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()
