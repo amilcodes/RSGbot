@@ -234,9 +234,9 @@ class PixelActuator:
                 if self.relock_pending:
                     # absorbed by the client's re-base (at worst the pair nets one count, which closed-loop aiming corrects)
                     b.move_relative(1, 0)
-                    await b.sleep(self.tuning.relock_primer_gap_s)
+                    await b.sleep(self.tuning.relock_primer_gap_s, game=False)
                     b.move_relative(-1, 0)
-                    await b.sleep(self.tuning.relock_primer_gap_s)
+                    await b.sleep(self.tuning.relock_primer_gap_s, game=False)
                     self.relock_pending = False
                 b.move_relative(dx, dy)
         finally:
@@ -465,7 +465,7 @@ class PixelActuator:
             b.move_to(*geo.frame_to_screen(*park))
             self.view.cursor_px = park
             self.view.cursor_centred = False
-            await b.sleep(self.tuning.cursor_settle_s)
+            await b.sleep(self.tuning.cursor_settle_s, game=False)
         self.view.screen_wall = None
         return True
 
@@ -542,7 +542,7 @@ class PixelActuator:
             b.move_to(sx, sy)
             self.view.cursor_px = (px, py)
             self.view.cursor_centred = False
-            await b.sleep(self.tuning.cursor_settle_s)
+            await b.sleep(self.tuning.cursor_settle_s, game=False)
             if shift:
                 b.press(shift_key)
             b.press(key)

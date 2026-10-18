@@ -24,7 +24,9 @@ ticks breaks a block, F5 needs a tick (key bindings are read on the client tick)
 from __future__ import annotations
 
 import asyncio
+import os
 import time
+import traceback
 from typing import Any, Callable, Awaitable
 
 from rsg.core import TICKS_PER_SECOND
@@ -59,6 +61,8 @@ class LockstepTicker:
         self.barrier_wall_s = 0.0
         self.barrier_timeouts = 0
         self._lock = asyncio.Lock()
+        # RSG_LOCKSTEP_TRACE=1: (ticks, the rsg frames that asked) per step, in the attempt summary (where ticks go)
+        self.trace: list[tuple[int, str, float]] | None = [] if os.environ.get("RSG_LOCKSTEP_TRACE") == "1" else None
 
     @staticmethod
     def ticks_for(seconds: float) -> int:
@@ -106,6 +110,9 @@ class LockstepTicker:
                 left -= k
             self.step_wall_s += self._wall() - t0
             self.ticks += n
+            if self.trace is not None:
+                fr = [f"{f.filename.rsplit('/rsg/', 1)[-1]}:{f.lineno}:{f.name}" for f in traceback.extract_stack()[:-1] if '/rsg/' in f.filename and 'lockstep.py' not in f.filename]
+                self.trace.append((n, " < ".join(reversed(fr[-9:])), round(time.time(), 3)))
         return n
 
     def record(self) -> dict[str, Any]:
@@ -115,6 +122,7 @@ class LockstepTicker:
             "step_wall_s": round(self.step_wall_s, 2),
             "barrier_wall_s": round(self.barrier_wall_s, 2),
             "barrier_timeouts": self.barrier_timeouts,
+            **({"trace": self.trace[-400:]} if self.trace is not None else {}),
         }
 
 

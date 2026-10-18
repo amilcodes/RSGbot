@@ -75,6 +75,23 @@ def run(instance: int, lockstep: bool, igt_budget: float) -> dict:
         D.DirectorOptions = orig  # type: ignore[assignment]
 
 
+def exact(d: str) -> None:
+    """Exact ticks per action from the lockstep trace (RSG_LOCKSTEP_TRACE=1): the steps between each RUN and END."""
+    rows = [json.loads(l) for l in open(Path(d) / "commander.jsonl")]
+    tr = (json.loads((Path(d) / "summary.json").read_text()).get("lockstep") or {}).get("trace") or []
+    runs, prev = [], 0.0
+    for r in rows:  # every step between the previous action's end and this one's belongs to it (thinking is frozen)
+        if r.get("kind") == "direct_action":
+            runs.append((r["label"][:44], prev, r["t"]))
+            prev = r["t"]
+    per: dict[str, list[int]] = {}
+    for lab, t0, t1 in runs:
+        per.setdefault(lab, []).append(sum(n for n, _w, ts in tr if t0 < ts <= t1 + 0.05))
+    print(f"== exact ticks per action (lockstep trace) {Path(d).name}")
+    for lab, v in per.items():
+        print(f"   {lab:44s} n={len(v):2d}  ticks {sorted(v)}")
+
+
 def report(dirs: list[str]) -> None:
     for d in dirs:
         rows = [json.loads(l) for l in open(Path(d) / "commander.jsonl")]
@@ -99,6 +116,9 @@ if __name__ == "__main__":
     x = ap.parse_args()
     if x.report:
         report(x.report)
+        for d in x.report:
+            if (json.loads((Path(d) / "summary.json").read_text()).get("lockstep") or {}).get("trace"):
+                exact(d)
         sys.exit(0)
     out = run(x.instance, x.lockstep == "on", x.igt_budget)
     print(json.dumps({k: out.get(k) for k in ("outcome", "detail", "igt_s", "rta_s", "evidence_dir", "lockstep")}, default=str))

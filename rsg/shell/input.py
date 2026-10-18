@@ -771,11 +771,13 @@ class InputBatch:
         self._timed(lambda: self.c.backend.move_to(x_pt, y_pt))
         self.c.cursor_pt = (float(x_pt), float(y_pt))
 
-    async def sleep(self, seconds: float) -> None:
+    async def sleep(self, seconds: float, *, game: bool = True) -> None:
         """Wait inside the batch, re-checking kill, focus and the max-hold limit every slice. In lockstep
-        (``controller.ticker``) the wait is ``seconds`` of game time as exact ticks (at least one)."""
+        (``controller.ticker``) a ``game`` wait is ``seconds`` of game time as exact ticks (at least one); a
+        pacing wait (``game=False``: input events spaced in wall time, e.g. the cursor re-lock primer) never
+        runs the world."""
         c = self.c
-        if c.ticker is not None:
+        if c.ticker is not None and game:
             c._check_alive()
             c._operator_check(self.name)
             c.check_focus(self.name)

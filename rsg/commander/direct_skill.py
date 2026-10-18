@@ -549,10 +549,13 @@ class DirectPrims:
             await mc.ensure_running()
             # a turn sent the moment the world resumes can be dropped by the client (live 2026-10-17: probes read rays
             # at the old pitch, stopped walks on solid fortress brick as DROP AHEAD and left the camera at 70 degrees):
-            # one tick to settle first, two for the frame to show the turn
-            await mc.wait(1)
+            # one tick to settle first, two for the frame to show the turn. In lockstep the world never runs here: the
+            # mod turns the camera on its render thread and the capture waits for a frame rendered after the turn
+            if mc.lockstep is None:
+                await mc.wait(1)
             await ctx.body.look(float(dyaw), float(dpitch), LookMode.REL)
-            await mc.wait(2)
+            if mc.lockstep is None:
+                await mc.wait(2)
             s = await frozen_snap(mc)
         return s
 
@@ -1389,7 +1392,8 @@ class DirectPrims:
             return Outcome.failed(ctx.call, "direct.primitive_error", f"unknown primitive {a.do}")
         if not getattr(r, "ok", True):
             return Outcome.failed(ctx.call, "direct.primitive_error", f"{a.do}: {getattr(r, 'reason', '')}")
-        await mc.wait(2)  # let the client apply it before the next primitive reads the frame
+        if mc.lockstep is None:  # lockstep: the tap or click already ran its tick; the next read waits for a fresh frame
+            await mc.wait(2)  # let the client apply it before the next primitive reads the frame
         return None
 
 
