@@ -200,6 +200,22 @@ class LeasedBody:
     async def wait_ticks(self, ticks: int) -> PrimitiveResult:
         return await self._b.wait_ticks(ticks)
 
+    @property
+    def last_frame(self) -> Any:
+        """The raw body's newest captured frame (pixels; perception is shared, no lease needed), or None."""
+        return getattr(self._lease._lock.raw_body, "last_frame", None)
+
+    @property
+    def last_motor_frame(self) -> Any:
+        """The motor fast path's newest GUI-resolution frame, or None."""
+        return getattr(self._lease._lock.raw_body, "last_motor_frame", None)
+
+    @property
+    def fov_deg(self) -> float | None:
+        """The client's vertical FOV as the body knows it (the pixel view's), or None."""
+        v = getattr(getattr(self._lease._lock.raw_body, "view", None), "fov_deg", None)
+        return float(v) if isinstance(v, (int, float)) else None
+
     async def release_all(self) -> PrimitiveResult:
         if not self._lease.active:  # keys belong to whoever preempted us
             return PrimitiveResult.success(detail={"skipped": "lease inactive"})

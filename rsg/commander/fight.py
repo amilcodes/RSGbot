@@ -1,0 +1,446 @@
+"""``fight``: one mob in a closed per-tick loop, aimed from pixels (the body primitive behind the lean ``fight``).
+
+The model names the mob (a point of image 0, or the crosshair) and the style; code does what a player does every
+tick (the user 2026-10-18: "our agent should essentially be able to smoothly fight a mob"; research in the
+conversation: TAS input per tick, mineflayer-pvp's 20 Hz loop, ROCKET-1's segment-and-track):
+
+1. a fresh capture; the tracker (SAM 2.1-tiny, re-seeded with the last box and aim point) finds the mob;
+2. the camera turns onto its upper body (free in lockstep: the mod turns on the render thread);
+3. the distance comes from the box height (a mob ~1.9 blocks tall, the frame's vertical FOV);
+4. out of reach: walk in (shield up in the shield style); in reach, weapon charged, aim on it: one swing;
+   otherwise hold the shield; two ticks per step;
+5. stop: the mob is gone (dead or out of view) for two looks in a row, health at ``flee_hp`` or lower, the cap.
+
+In lockstep (rsg/live/lockstep.py) every read, the tracker and every turn cost no game time: a fight costs the
+ticks it walks, swings and blocks. Without lockstep it still works, with the world running during the reads.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import math
+import os
+import threading
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+import numpy as np
+
+MOB_HEIGHT = 1.9  # zombie / skeleton / creeper are 1.7-2.0 blocks: the box height gives the distance
+REACH = 2.9  # survival melee reach is 3 blocks from the eye; a little inside it
+CLOSE = 1.6  # nearer than this: back off a step (a zombie pushing in spoils the aim)
+STEP_TICKS = 2
+AIM_TOL_DEG = 3.0  # the aim point this close to the crosshair counts as on the mob
+LOST_LOOKS = 4  # looks in a row without the mob before the fight ends (a knocked-back mob is found again)
+
+# full-strength cooldown in ticks (1.16.1: 20 / attack speed): swords 1.6/s, axes 0.8-1.0/s, the hand 4/s
+COOLDOWN = (("_sword", 13), ("_axe", 25), ("trident", 18), ("_pickaxe", 17), ("_shovel", 20), ("_hoe", 20))
+
+
+def cooldown_ticks(item: str | None) -> int:
+    name = (item or "").lower()
+    for suffix, ticks in COOLDOWN:
+        if name.endswith(suffix) or suffix.strip("_") in name.split(":")[-1].split("_"):
+            return ticks
+    return 5  # the hand and other items: 4 attacks per second
+
+
+@dataclass
+class Track:
+    """The tracked mob on one frame (frame pixels)."""
+
+    box: tuple[float, float, float, float]  # x0, y0, x1, y1
+    area: float
+    score: float
+
+    @property
+    def height(self) -> float:
+        return self.box[3] - self.box[1]
+
+    @property
+    def aim_point(self) -> tuple[float, float]:
+        """Upper body: a third of the way down the box (the head and chest; a swing there lands)."""
+        x0, y0, x1, y1 = self.box
+        return (x0 + x1) / 2.0, y0 + 0.33 * (y1 - y0)
+
+    def touches_edge(self, w: int, h: int, margin: float = 2.0) -> bool:
+        x0, y0, x1, y1 = self.box
+        return x0 <= margin or y0 <= margin or x1 >= w - margin or y1 >= h - margin
+
+
+def distance_blocks(track: Track, frame_h: int, vfov_deg: float, mob_h: float = MOB_HEIGHT) -> float | None:
+    """Distance from the box height: the view spans 2 d tan(vfov/2) blocks vertically at distance d."""
+    if track.height <= 1.0 or frame_h <= 0:
+        return None
+    span = mob_h * frame_h / track.height  # blocks the whole frame height spans at the mob
+    return span / (2.0 * math.tan(math.radians(vfov_deg) / 2.0))
+
+
+def track_from_mask(mask: np.ndarray, score: float) -> Track | None:
+    ys, xs = np.nonzero(mask)
+    if xs.size == 0:
+        return None
+    return Track((float(xs.min()), float(ys.min()), float(xs.max()) + 1.0, float(ys.max()) + 1.0), float(xs.size), float(score))
+
+
+class MobTracker(Protocol):
+    def start(self, rgb: np.ndarray, xy: tuple[float, float]) -> Track | None: ...
+
+    def update(self, rgb: np.ndarray) -> Track | None: ...
+
+
+class SamTracker:
+    """SAM 2.1-tiny on a downscaled frame. Each frame is embedded once and prompted several ways (the last box grown,
+    points at and around the last aim point); each mask is cut to its main connected piece (particles and the hurt
+    flash's sparks split off) and the candidate most like the last track (size, place, shape) wins.
+
+    Live 2026-10-18 (BENCH_fight_zombie): one box prompt per look let the mask balloon over hit particles to the
+    frame's height (distance read 0.9 blocks) and lost the zombie on its knockback; SAM's own score was no guide
+    (the whole zombie scored 0.04, its head 0.38)."""
+
+    def __init__(self, segment: Any = None, *, scale: float = 0.25, width: int | None = 768, min_score: float = 0.02, grow: float = 0.35, max_share: float = 0.15) -> None:
+        self._segment = segment  # tests: (rgb, xy, box=) -> (mask, score); None: SAM 2 itself, loaded on first use
+        self._predictor: Any = None
+        self.scale = scale
+        self.width = width  # resize every frame to this width (overrides scale)
+        self.min_score = min_score
+        self.grow = grow
+        self.max_share = max_share
+        self.last: Track | None = None
+        self.misses = 0  # looks in a row without the mob (the search around the last place widens)
+        self.start_aspect: float | None = None  # height / width of the first track
+        # one SAM user at a time: the background warm-up and a fight's first look loading it in two threads raced in
+        # torch's script registry (live 2026-10-18: KeyError('__torch__.torch.nn.functional.interpolate'))
+        self._lock = threading.Lock()
+
+    # -- SAM ---------------------------------------------------------------------------------------------------
+    def _embed(self, small: np.ndarray) -> None:
+        if self._segment is not None:
+            self._image = small
+            return
+        import torch
+
+        if self._predictor is None:
+            from rsg.policy_rocket.loader import build_sam2_predictor
+
+            self._predictor, _report = build_sam2_predictor()
+        with torch.inference_mode():
+            self._predictor.set_image(small)
+
+    def _prompt(self, xy: tuple[float, float] | None, box: tuple[float, float, float, float] | None) -> list[tuple[np.ndarray, float]]:
+        """SAM's masks for one prompt on the embedded frame: three for a point alone, one for a box."""
+        if self._segment is not None:
+            m, s = self._segment(self._image, xy, box=box)
+            return [(np.asarray(m, bool), float(s))]
+        import torch
+
+        kw: dict[str, Any] = {}
+        if xy is not None:
+            kw.update(point_coords=np.array([xy], np.float32), point_labels=np.array([1]))
+        if box is not None:
+            kw["box"] = np.array(box, np.float32)
+        with torch.inference_mode():
+            masks, scores, _ = self._predictor.predict(multimask_output=box is None, **kw)
+        return [(masks[i] > 0, float(scores[i])) for i in range(len(scores))]
+
+    def _small(self, rgb: np.ndarray) -> np.ndarray:
+        if self.width:
+            self.scale = min(1.0, self.width / float(rgb.shape[1]))
+        if self.scale == 1.0:
+            return rgb
+        import cv2
+
+        h, w = rgb.shape[:2]
+        return cv2.resize(rgb, (max(1, int(w * self.scale)), max(1, int(h * self.scale))), interpolation=cv2.INTER_AREA)
+
+    # -- candidates --------------------------------------------------------------------------------------------
+    @staticmethod
+    def _main_piece(mask: np.ndarray, near: tuple[float, float] | None) -> np.ndarray:
+        """The connected piece holding ``near`` (else the largest): particles and sparks are separate pieces."""
+        import cv2
+
+        n, lab, stats, _c = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
+        if n <= 2:
+            return mask
+        k = 0
+        if near is not None:
+            x, y = int(round(near[0])), int(round(near[1]))
+            if 0 <= y < lab.shape[0] and 0 <= x < lab.shape[1]:
+                k = int(lab[y, x])
+        if k == 0:
+            k = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+        return lab == k
+
+    @staticmethod
+    def _on_overlay(t: Track, w: int, h: int) -> bool:
+        """The box centre lies on a screen overlay: the F3 text (top left, top right), the hotbar, the held items
+        (live 2026-10-18: a fight that started with no mob at the crosshair tracked the F3 text block)."""
+        cx, cy = (t.box[0] + t.box[2]) / 2.0 / w, (t.box[1] + t.box[3]) / 2.0 / h
+        return (cx < 0.32 and cy < 0.45) or (cx > 0.70 and cy < 0.30) or (cy > 0.90 and 0.30 < cx < 0.70) or (cy > 0.62 and (cx < 0.28 or cx > 0.72))
+
+    def _candidates(self, small: np.ndarray, prompts: list[tuple[tuple[float, float] | None, tuple[float, float, float, float] | None]]) -> list[Track]:
+        h, w = small.shape[:2]
+        out = []
+        self._embed(small)
+        for xy, box in prompts:
+            for m, score in self._prompt(xy, box):
+                if score < self.min_score:
+                    continue
+                t = track_from_mask(self._main_piece(m, xy), score)
+                if t is None or t.area < 30 or t.area > self.max_share * w * h or t.height > 0.9 * h or self._on_overlay(t, w, h):
+                    continue  # a speck, the ground / sky, or a screen overlay rather than a mob
+                out.append(t)
+        return out
+
+    def _full(self, t: Track) -> Track:
+        s = self.scale
+        return Track(tuple(v / s for v in t.box), t.area / (s * s), t.score)  # type: ignore[arg-type]
+
+    def _like_last(self, t: Track) -> float | None:
+        """How unlike the last track ``t`` is (lower is closer); None when it cannot be the same mob."""
+        last = self.last
+        if last is None:
+            return 0.0
+        ratio = t.area / max(1.0, last.area)
+        if not (1 / 3 <= ratio <= 3.0):
+            return None
+        asp = t.height / max(1.0, t.box[2] - t.box[0])
+        if self.start_aspect is not None and not (0.5 * self.start_aspect <= asp <= 2.0 * self.start_aspect):
+            return None  # another shape: live 2026-10-18 the box slid onto a dirt wall once the zombie was knocked back
+        (cx, cy), (lx, ly) = t.aim_point, last.aim_point
+        off = math.hypot(cx - lx, cy - ly) / max(8.0, last.height)
+        if off > 1.5 + 0.75 * self.misses:
+            return None
+        asp = abs(math.log(max(1e-3, (t.box[2] - t.box[0]) / max(1.0, t.height)) / max(1e-3, (last.box[2] - last.box[0]) / max(1.0, last.height))))
+        return abs(math.log(ratio)) + off + 0.5 * asp
+
+    def warm(self) -> None:
+        """Load SAM and run one look on a blank frame (the first call on MPS is slow): call off the event loop."""
+        blank = np.zeros((360, 640, 3), np.uint8)
+        with self._lock:
+            self._candidates(blank, [((320.0, 180.0), None)])
+
+    # -- the protocol --------------------------------------------------------------------------------------------
+    def start(self, rgb: np.ndarray, xy: tuple[float, float]) -> Track | None:
+        """The mob under ``xy``: the largest plausible of SAM's masks there (its best-scoring one is often a part)."""
+        self.last, self.misses = None, 0
+        s = self.scale
+        small = self._small(rgb)
+        with self._lock:
+            cands = self._candidates(small, [((xy[0] * s, xy[1] * s), None)])
+        # a standing mob is at least about as tall as wide (a zombie ~2.5x); a wider start is terrain or sky, unless the
+        # box runs off the bottom (a mob right in front of the camera)
+        cands = [c for c in cands if c.height >= 0.8 * (c.box[2] - c.box[0]) or c.box[3] >= small.shape[0] - 2]
+        if not cands:
+            return None
+        self.last = self._full(max(cands, key=lambda c: c.area))
+        self.start_aspect = self.last.height / max(1.0, self.last.box[2] - self.last.box[0])
+        return self.last
+
+    def shift(self, dx: float, dy: float) -> None:
+        """The camera turned: the mob moved (dx, dy) pixels on screen (the next prompt starts there)."""
+        if self.last is not None:
+            x0, y0, x1, y1 = self.last.box
+            self.last = Track((x0 + dx, y0 + dy, x1 + dx, y1 + dy), self.last.area, self.last.score)
+
+    def update(self, rgb: np.ndarray) -> Track | None:
+        if self.last is None:
+            return None
+        s = self.scale
+        small = self._small(rgb)
+        h, w = small.shape[:2]
+        x0, y0, x1, y1 = (v * s for v in self.last.box)
+        bw, bh = x1 - x0, y1 - y0
+        g = self.grow * (1 + self.misses)
+        box = (max(0.0, x0 - bw * g), max(0.0, y0 - bh * g), min(float(w), x1 + bw * g), min(float(h), y1 + bh * g))
+        ax, ay = self.last.aim_point[0] * s, self.last.aim_point[1] * s
+        r = 1 + self.misses
+        pts = [(ax, ay), (ax, ay + 0.35 * bh), (ax - 0.6 * bw * r, ay), (ax + 0.6 * bw * r, ay), (ax, ay - 0.4 * bh * r), (ax, ay + 0.8 * bh * r)]
+        prompts = [((ax, ay), box)] + [((min(w - 1.0, max(0.0, px)), min(h - 1.0, max(0.0, py))), None) for px, py in pts]
+        best, best_d = None, None
+        with self._lock:
+            cands = self._candidates(small, prompts)
+        for c in cands:
+            full = self._full(c)
+            d = self._like_last(full)
+            if d is not None and (best_d is None or d < best_d):
+                best, best_d = full, d
+        if best is None:
+            self.misses += 1
+            return None
+        self.last, self.misses = best, 0
+        return best
+
+
+@dataclass
+class FightLog:
+    ticks: int = 0
+    swings: int = 0
+    hit_flashes: int = 0  # swings after which the mob's pixels reddened (the hurt tint): a landed hit
+    looks: int = 0
+    lost_looks: int = 0
+    end: str = ""
+    hp0: float | None = None
+    hp1: float | None = None
+    dist_last: float | None = None
+    notes: list[str] = field(default_factory=list)
+
+    def text(self) -> str:
+        hp = f"; health {self.hp0:g} -> {self.hp1:g}" if self.hp0 is not None and self.hp1 is not None else ""
+        d = f"; mob ~{self.dist_last:.1f} blocks away at the end" if self.dist_last is not None and self.end != "gone" else ""
+        return (f"fight: {self.swings} swings ({self.hit_flashes} with a hurt flash on the mob), {self.ticks} ticks; "
+                f"ended: {self.end}{hp}{d}" + ("; " + "; ".join(self.notes[-3:]) if self.notes else ""))
+
+
+def _debug_frame(rgb: np.ndarray, track: Track | None, label: str) -> None:
+    """RSG_FIGHT_DEBUG=<dir>: each look's frame (quarter size) with the tracked box, the aim point and the crosshair."""
+    d = os.environ.get("RSG_FIGHT_DEBUG")
+    if not d:
+        return
+    import cv2
+
+    os.makedirs(d, exist_ok=True)
+    img = np.ascontiguousarray(rgb[::4, ::4, ::-1])
+    h, w = img.shape[:2]
+    cv2.drawMarker(img, (w // 2, h // 2), (0, 255, 255), cv2.MARKER_CROSS, 12, 1)
+    if track is not None:
+        x0, y0, x1, y1 = (int(v / 4) for v in track.box)
+        cv2.rectangle(img, (x0, y0), (x1, y1), (0, 0, 255), 1)
+        ax, ay = (int(v / 4) for v in track.aim_point)
+        cv2.circle(img, (ax, ay), 3, (0, 255, 0), -1)
+    cv2.putText(img, label[:80], (4, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1)
+    n = len([f for f in os.listdir(d) if f.endswith(".png")])
+    cv2.imwrite(os.path.join(d, f"{n:04d}.png"), img)
+
+
+def redness(rgb: np.ndarray, box: tuple[float, float, float, float]) -> float:
+    """Mean red excess inside the box (a hurt mob is tinted red for ~10 ticks)."""
+    x0, y0, x1, y1 = (int(round(v)) for v in box)
+    patch = rgb[max(0, y0):max(y0 + 1, y1), max(0, x0):max(x0 + 1, x1)].astype(np.float32)
+    if patch.size == 0:
+        return 0.0
+    return float((patch[..., 0] - (patch[..., 1] + patch[..., 2]) / 2.0).mean())
+
+
+async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = "shield", flee_hp: int = 6, gate: Any = None) -> FightLog:
+    """The loop (module docstring). ``gate(keys) -> str | None``: why walking with ``keys`` now is unsafe (the
+    move gate's lava / drop check), else None. The camera is on the mob when this starts (look_at it first)."""
+    from rsg.bodies.pixel.aim import screen_aim_deltas
+    from rsg.core.body import KeyState, LookMode
+    from rsg.perception.vision.hints import META_FOV
+
+    log = FightLog()
+
+    fov = getattr(body, "fov_deg", None)
+
+    async def look() -> tuple[Any, np.ndarray | None, float]:
+        """F3 / HUD and the frame through the motor fast path (milliseconds; a full read per look took ~30 s on a
+        swapping Mac, live 2026-10-18), else a full capture."""
+        snap_motor = getattr(mc, "snap_motor", None)
+        s = await (snap_motor() if callable(snap_motor) else mc.snap())
+        frame = getattr(body, "last_motor_frame", None) if callable(snap_motor) else None
+        if frame is None:
+            if callable(snap_motor):
+                s = await mc.snap()
+            frame = getattr(body, "last_frame", None)
+        if frame is None:
+            return s, None, 70.0
+        v = fov if isinstance(fov, (int, float)) else (frame.meta or {}).get(META_FOV, 70.0)
+        return s, np.ascontiguousarray(frame.pixels[..., ::-1]), float(v)
+
+    s, rgb, vfov = await look()
+    log.hp0 = s.health
+    if rgb is None:
+        log.end = "no frame to track the mob on"
+        return log
+    h, w = rgb.shape[:2]
+    held = getattr(s, "held_item", None)
+    cd = cooldown_ticks(held() if callable(held) else held)
+    off = s.offhand
+    shield = style == "shield" and getattr(getattr(off, "stack", None), "item", None) == "minecraft:shield"
+    # off the event loop: SAM's first look loads the model (~5 s) and each look takes 0.1-0.3 s; on the loop they starved
+    # the input heartbeat (live 2026-10-18: the mod suspended input mid-fight and the swing never landed)
+    track = await asyncio.to_thread(tracker.start, rgb, (w / 2.0, h / 2.0))
+    _debug_frame(rgb, track, f"start {track and (round(track.area), round(track.score, 2))}")
+    if track is None:
+        log.end = "no mob under the crosshair (look_at it, or give target=)"
+        log.hp1 = s.health
+        return log
+    since = cd  # charged at the start
+    lost = 0
+    flash_ref: float | None = None
+    try:
+        while log.ticks < cap:
+            log.looks += 1
+            dist = None
+            if track is None:
+                lost += 1
+                log.lost_looks += 1
+                if lost >= LOST_LOOKS:
+                    log.end = "gone (dead or out of view)"
+                    break
+            else:
+                lost = 0
+                px, py = track.aim_point
+                d = screen_aim_deltas(px, py, (w, h), vfov, s.facing.pitch if s.facing is not None else None)
+                if abs(d.dyaw_deg) > 0.4 or abs(d.dpitch_deg) > 0.4:
+                    await mc.ensure_running()
+                    await body.look(d.dyaw_deg, d.dpitch_deg, LookMode.REL)
+                    if hasattr(tracker, "shift"):
+                        tracker.shift(w / 2.0 - px, h / 2.0 - py)
+                dist = None if track.touches_edge(w, h) else distance_blocks(track, h, vfov)
+                log.dist_last = dist
+            in_reach = track is not None and (dist is None or dist <= REACH)
+            if in_reach and since >= cd:
+                flash_ref = redness(rgb, track.box) if track is not None else None
+                await mc.set_keys(KeyState(attack=True))  # the shield is down for the swing (it blocks the click)
+                await mc.wait(1)
+                await mc.set_keys(KeyState())
+                log.swings += 1
+                log.ticks += 1
+                since = 1
+            else:
+                want: dict[str, bool] = {}
+                if track is not None and dist is not None and dist > REACH:
+                    why = gate(("forward",)) if gate is not None else None
+                    if why is None:
+                        want["forward"] = True
+                    elif not log.notes or not log.notes[-1].startswith("not walking in"):
+                        log.notes.append(f"not walking in: {why}"[:160])
+                elif track is not None and dist is not None and dist < CLOSE:
+                    want["back"] = True
+                if shield:
+                    want["use"] = True
+                await mc.set_keys(KeyState(**want))
+                await mc.wait(STEP_TICKS)
+                log.ticks += STEP_TICKS
+                since += STEP_TICKS
+            s, rgb2, vfov = await look()
+            if rgb2 is not None:
+                rgb = rgb2
+            track = await asyncio.to_thread(tracker.update, rgb)
+            _debug_frame(rgb, track, f"look {log.looks} t{log.ticks} {track and (round(track.area), round(track.score, 2))} d={log.dist_last and round(log.dist_last, 1)}")
+            if flash_ref is not None:
+                if track is not None and redness(rgb, track.box) > flash_ref + 12.0:
+                    log.hit_flashes += 1
+                flash_ref = None
+            if flee_hp and s.health is not None and s.health <= flee_hp:
+                log.end = f"low health ({s.health:g} <= {flee_hp})"
+                break
+        else:
+            log.end = f"tick cap ({cap})"
+    finally:
+        await mc.set_keys(KeyState())
+    log.hp1 = s.health
+    return log
+
+
+def warm_in_background(tracker: Any, loop: Any) -> Any:
+    """``tracker.warm()`` in a worker thread (a future; failures are swallowed: the first fight loads it then)."""
+    def go() -> None:
+        try:
+            tracker.warm()
+        except Exception:  # noqa: BLE001
+            pass
+
+    return loop.run_in_executor(None, go)

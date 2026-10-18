@@ -893,10 +893,18 @@ class Executive:
             self._note_unavailable(False)
             return
         self._last_respawn_click = now
+        # lockstep game time (rsg.live.lockstep): the world runs only for ticks someone asks for. The death screen's
+        # buttons wake after 20 ticks and the respawn itself happens on the ticks after the click (live bench
+        # 2026-10-18: no tick ever came, and the attempt sat on the death screen until the frozen-world check ended it)
+        ticker = self.context_extras.get("lockstep")
         lease = await self.lock.acquire("supervisor:respawn", Priority.SUPERVISOR)
         try:
+            if ticker is not None:
+                await ticker.pass_ticks(20)
             res = await lease.body.click_widget(RESPAWN_WIDGET)
             ok, detail = res.ok, res.reason or ""
+            if ticker is not None and ok:
+                await ticker.pass_ticks(5)
         except Exception as exc:  # noqa: BLE001 - an input refusal is reported, never retried blindly
             ok, detail = False, repr(exc)
         finally:

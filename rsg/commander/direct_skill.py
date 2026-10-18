@@ -89,7 +89,17 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "hit", "shelter", "swap_hands"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "hit", "shelter", "swap_hands", "fight"]
+
+
+def fight_tracker(skill: Any) -> Any:
+    """The process's one fight tracker (SAM 2 loads once)."""
+    t = skill.__dict__.get("_fight_tracker")
+    if t is None:
+        from .fight import SamTracker
+
+        t = skill.__dict__["_fight_tracker"] = SamTracker()
+    return t
 
 
 class PrimAction(BaseModel):
@@ -115,6 +125,8 @@ class PrimAction(BaseModel):
     gap: int | None = Field(None, ge=1, le=60)  # hit: ticks between clicks
     window: bool | None = None  # shelter
     roof: bool | None = None  # shelter
+    style: Literal["shield", "aggressive"] | None = None  # fight
+    flee_hp: int | None = Field(None, ge=0, le=19)  # fight: stop at this health or lower
 
     def label(self) -> str:
         bits = [self.do]
@@ -452,6 +464,8 @@ class DirectPrims:
 
         p = PrimsParams(**ctx.call.params)
         mc = MotorContext(ctx)
+        if getattr(mc, "lockstep", None) is not None:
+            self.warm_fight()  # SAM 2 for fight, loaded in the background before the first fight needs it
         done: list[str] = []
         notes: list[str] = []
         try:
@@ -551,10 +565,10 @@ class DirectPrims:
             # at the old pitch, stopped walks on solid fortress brick as DROP AHEAD and left the camera at 70 degrees):
             # one tick to settle first, two for the frame to show the turn. In lockstep the world never runs here: the
             # mod turns the camera on its render thread and the capture waits for a frame rendered after the turn
-            if mc.lockstep is None:
+            if getattr(mc, "lockstep", None) is None:
                 await mc.wait(1)
             await ctx.body.look(float(dyaw), float(dpitch), LookMode.REL)
-            if mc.lockstep is None:
+            if getattr(mc, "lockstep", None) is None:
                 await mc.wait(2)
             s = await frozen_snap(mc)
         return s
@@ -1154,6 +1168,38 @@ class DirectPrims:
             return None
         return Outcome.failed(ctx.call, out.reason, f"stairs {heading}: stopped at {got} of {dy:+d} blocks, now{where} ({took}): {out.detail or out.reason}")
 
+    def warm_fight(self) -> None:
+        """Start loading the fight tracker in the background (SAM 2's first look on MPS takes seconds to minutes)."""
+        if self.__dict__.get("_fight_warm") is None:
+            import asyncio
+            from .fight import warm_in_background
+
+            self.__dict__["_fight_warm"] = warm_in_background(fight_tracker(self), asyncio.get_running_loop())
+
+    async def _fight(self, ctx: SkillContext, mc: Any, a: PrimAction, p: PrimsParams, hp: dict[str, Any]) -> Outcome | None:
+        """``fight`` (rsg/commander/fight.py): look at the target, then the per-tick loop; its summary is the note."""
+        from .fight import SamTracker, run_fight
+
+        if a.yaw is not None:
+            out = await self._one(ctx, mc, PrimAction(do="look_abs", yaw=a.yaw, pitch=a.pitch), p, hp)
+            if out is not None:
+                return out
+        tracker = fight_tracker(self)
+        not_lava = self.__dict__.setdefault("_not_lava", set())
+
+        def gate(keys: tuple[str, ...]) -> str | None:
+            s = mc.last
+            if s is None or not p.hazard_gate:
+                return None
+            blk = hazard_block(s, mc, keys, 4, p.drop_limit, not_lava=not_lava)
+            return None if blk is None else f"{blk[0]}: {blk[1]}"
+
+        log = await run_fight(mc, ctx.body, tracker, cap=int(a.ticks or 200), style=a.style or "shield", flee_hp=6 if a.flee_hp is None else int(a.flee_hp), gate=gate)
+        hp["notes"].append(log.text())
+        if log.end.startswith("no frame"):
+            return Outcome.failed(ctx.call, "direct.primitive_error", log.text())
+        return None
+
     async def _one(self, ctx: SkillContext, mc: Any, a: PrimAction, p: PrimsParams, hp: dict[str, Any]) -> Outcome | None:
         body = ctx.body
         if a.do in ("look", "look_abs"):
@@ -1186,6 +1232,8 @@ class DirectPrims:
             return await self._stairs(ctx, mc, int(a.dy or 0), hp)
         if a.do == "hit":
             return await self._hit(ctx, mc, int(a.n or 3), int(a.gap or 25), hp, p)
+        if a.do == "fight":
+            return await self._fight(ctx, mc, a, p, hp)
         if a.do == "shelter":
             return await self._shelter(ctx, mc, a.window is not False, hp, roof=a.roof is not False)
         if a.do == "swap_hands":
@@ -1392,7 +1440,7 @@ class DirectPrims:
             return Outcome.failed(ctx.call, "direct.primitive_error", f"unknown primitive {a.do}")
         if not getattr(r, "ok", True):
             return Outcome.failed(ctx.call, "direct.primitive_error", f"{a.do}: {getattr(r, 'reason', '')}")
-        if mc.lockstep is None:  # lockstep: the tap or click already ran its tick; the next read waits for a fresh frame
+        if getattr(mc, "lockstep", None) is None:  # lockstep: the tap or click already ran its tick; the next read waits for a fresh frame
             await mc.wait(2)  # let the client apply it before the next primitive reads the frame
         return None
 

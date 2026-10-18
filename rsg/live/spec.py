@@ -602,6 +602,37 @@ register(
     )
 )
 
+def _fight_bench(mob: str, dist: int) -> tuple[str, ...]:
+    """A flat stone arena around the player (bench worlds only), night, a stone sword and a shield, full health, one
+    ``mob`` ``dist`` blocks away (persistent, adult), the player facing its eyes."""
+    at = "execute as @a at @a run"
+    return (
+        "/time set 18000", "/weather clear", f"{at} kill @e[type=!minecraft:player,distance=..40]",
+        f"{at} fill ~-12 ~-1 ~-12 ~12 ~-1 ~12 minecraft:stone", f"{at} fill ~-12 ~ ~-12 ~12 ~5 ~12 minecraft:air",
+        "/clear @a", "/replaceitem entity @a weapon.mainhand minecraft:stone_sword", "/replaceitem entity @a weapon.offhand minecraft:shield",
+        "/effect give @a minecraft:instant_health 1 10", "/effect give @a minecraft:saturation 1 10",
+        f"{at} summon {mob} ~ ~ ~{dist} {{PersistenceRequired:1b,IsBaby:0b}}",
+        f"{at} tp @s ~ ~ ~ 0 4",  # due south (the mob was summoned +z), a little down onto its chest ("facing entity" left the client's pitch as it was)
+    )
+
+
+for _mob, _dist in (("minecraft:zombie", 6), ("minecraft:skeleton", 8)):
+    register(
+        SegmentSpec(
+            id=f"BENCH_fight_{_mob.split(':')[1]}",
+            title=f"BENCH fight: one {_mob.split(':')[1]} {_dist} blocks away in a flat arena (bench worlds only)",
+            setup=ScenarioSetup(scenario="continue", settle_s=2.0, stop_scenario_after=False, post_commands=_fight_bench(_mob, _dist)),
+            start_phase=PhaseId.OVERWORLD_KIT,
+            declared_kit=None,
+            goal=SegmentGoal(objectives=(), rationale=f"Bench: kill the {_mob.split(':')[1]} in front of you."),
+            exit_gate=ExitGate(all_of=(GatePredicate(kind="dragon_dead"),), fail_on_death=False),
+            igt_budget_s=30.0,
+            wall_budget_s=900.0,
+            knowledge_mode="phase_cards",
+            notes="scripts/bench_action_mix.py --mix fight: a scripted pilot sends fight; the oracle scores the mob's health. Not a run (commands build the arena).",
+        )
+    )
+
 register(
     SegmentSpec(
         id="FULL_to_nether",

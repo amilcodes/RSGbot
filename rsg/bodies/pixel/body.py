@@ -102,6 +102,7 @@ class PixelBody(ComposedBody):
         self._watchdog: asyncio.Task[Any] | None = None
         self._by_channel: dict[ObsChannel, ObservationSource] = {s.channel: s for s in sources}
         self.last_frame: Frame | None = None
+        self.last_motor_frame: Frame | None = None  # the motor fast path's GUI-resolution frame
         self.last_pause_check: PauseCheck | None = None
         self._unexpected_reported = False
         self.auto_resume_unexpected = False
@@ -574,6 +575,7 @@ class PixelBody(ComposedBody):
             return self._blind(self._by_channel.values(), exc)
         grab_ms = (time.perf_counter() - t0) * 1000.0
         stamp = self.clock.stamp(gui.frame_id)
+        self.last_motor_frame = gui  # the fight loop tracks mobs on it (rsg.commander.fight): no full read per look
         if full is not None and want_full:
             self._slow_submit(full, stamp)
         fr = fast.read(gui.pixels, stamp, frame_id=gui.frame_id, wall=gui.wall)

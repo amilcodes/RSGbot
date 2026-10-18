@@ -514,6 +514,12 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "stairs", "dy": int(g["dy"])}
         if a.do == "hit":
             return {"do": "hit", "n": int(g.get("n", 3)), "gap": int(g.get("gap", 25))}
+        if a.do == "fight":
+            out = {"do": "fight", "ticks": int(g.get("ticks", 200)), "style": str(g.get("style", "shield")), "flee_hp": int(g.get("flee_hp", 6))}
+            if g.get("target") is not None:
+                aim = DirectPlanner._prim_dict(dataclasses.replace(a, do="look_at", args={"target": g["target"]}), geom)
+                out.update({k: aim[k] for k in ("yaw", "pitch") if k in aim})
+            return out
         if a.do == "shelter":
             return {"do": "shelter", "window": bool(g.get("window", True)), "roof": bool(g.get("roof", True))}
         if a.do == "swap_hands":
