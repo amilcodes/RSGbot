@@ -138,7 +138,7 @@ class LockstepSession:
         self.client: Any = None
         self.ticker: LockstepTicker | None = None
         self._controller: Any = None
-        self._extras: dict[str, Any] | None = None
+        self._extras: list[dict[str, Any]] = []
         self.error: str | None = None
 
     async def start(self, agent: Any) -> LockstepTicker:
@@ -158,17 +158,22 @@ class LockstepSession:
         if controller is not None:
             controller.ticker = self.ticker
             self._controller = controller
-        extras = getattr(getattr(agent, "stack", None), "context_extras", None)
-        if isinstance(extras, dict):
-            extras[EXTRA] = self.ticker
-            self._extras = extras
+        # the skills' extras: the supervisor executive keeps its own copy of the stack's (each skill call reads it)
+        for owner in (getattr(agent, "executive", None), getattr(agent, "stack", None)):
+            extras = getattr(owner, "context_extras", None)
+            if isinstance(extras, dict) and all(extras is not e for e in self._extras):
+                extras[EXTRA] = self.ticker
+                self._extras.append(extras)
+        if not self._extras:
+            self.error = "no skill extras to install the ticker in: reads with keys held and the look-ahead run as unlocked"
         return self.ticker
 
     async def stop(self) -> None:
         if self._controller is not None:
             self._controller.ticker = None
-        if self._extras is not None:
-            self._extras.pop(EXTRA, None)
+        for extras in self._extras:
+            extras.pop(EXTRA, None)
+        self._extras = []
         try:
             await self.freezer.unfreeze(LOCKSTEP_OWNER)
         except Exception as exc:  # noqa: BLE001 - the attempt end force-unfreezes anyway

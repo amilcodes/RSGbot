@@ -40,22 +40,28 @@ MIX = [
     ("move", "keys=back ticks=20"),
 ]
 TAIL = ("wait_ticks", "ticks=40")
+MIXES = {
+    "all": MIX,
+    # walking checked against the oracle's positions: away from whatever is ahead, then each direction
+    "walk": [("look", "dyaw=180 dpitch=0"), ("move", "keys=forward ticks=20"), ("move", "keys=back ticks=20"), ("move", "keys=left ticks=10"),
+             ("move", "keys=right ticks=10"), ("move", "keys=forward,sprint ticks=30"), ("wait_ticks", "ticks=5")],
+}
 
 
-def answers() -> list[dict]:
-    out = [{"observation": "bench", "reasoning": "bench", "plan": "action mix", "actions": [{"do": d, "args": a, "why": "bench"}], "notes": None, "summary": None} for d, a in MIX]
+def answers(mix: list[tuple[str, str]] = MIX) -> list[dict]:
+    out = [{"observation": "bench", "reasoning": "bench", "plan": "action mix", "actions": [{"do": d, "args": a, "why": "bench"}], "notes": None, "summary": None} for d, a in mix]
     out.append({"observation": "bench", "reasoning": "bench", "plan": "idle", "actions": [{"do": TAIL[0], "args": TAIL[1], "why": "end"}], "notes": None, "summary": None})
     return out
 
 
-def run(instance: int, lockstep: bool, igt_budget: float) -> dict:
+def run(instance: int, lockstep: bool, igt_budget: float, mix: str = "all") -> dict:
     os.environ.setdefault("RSG__VISION__ENABLED", "false")
     from rsg.commander.testing import FakeSessionScript, FixedCritic, FixedGlance, ScriptedCommander, fake_session_provider
     from rsg.live import __main__ as live_main
     from rsg.live import director as D
     from rsg.live.parallel import ARM_VARIANTS
 
-    script = FakeSessionScript(answers())
+    script = FakeSessionScript(answers(MIXES[mix]))
     v1 = ScriptedCommander([{"observation": "v1", "plan": "v1", "actions": [{"do": "wait_ticks", "args": "ticks=2", "why": "t"}], "notes": None, "escalate": False}])
     clients = {"direct2": fake_session_provider(script), "commander": v1, "escalation": v1, "critic": FixedCritic(), "critic_opus": FixedCritic(), "glance": FixedGlance()}
     orig = D.DirectorOptions
@@ -113,6 +119,7 @@ if __name__ == "__main__":
     ap.add_argument("--lockstep", choices=("on", "off"), default="on")
     ap.add_argument("--igt-budget", type=float, default=60.0)
     ap.add_argument("--report", nargs="*")
+    ap.add_argument("--mix", choices=tuple(MIXES), default="all")
     x = ap.parse_args()
     if x.report:
         report(x.report)
@@ -120,5 +127,5 @@ if __name__ == "__main__":
             if (json.loads((Path(d) / "summary.json").read_text()).get("lockstep") or {}).get("trace"):
                 exact(d)
         sys.exit(0)
-    out = run(x.instance, x.lockstep == "on", x.igt_budget)
+    out = run(x.instance, x.lockstep == "on", x.igt_budget, x.mix)
     print(json.dumps({k: out.get(k) for k in ("outcome", "detail", "igt_s", "rta_s", "evidence_dir", "lockstep")}, default=str))
