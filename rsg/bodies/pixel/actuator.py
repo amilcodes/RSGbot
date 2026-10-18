@@ -765,6 +765,9 @@ class PixelActuator:
         return PrimitiveResult.success()
 
     async def wait_ticks(self, ticks: int) -> PrimitiveResult:
+        ticker = getattr(self.controller, "ticker", None)
+        if ticker is not None:  # lockstep: exactly these ticks pass, the world frozen before and after
+            return PrimitiveResult.success(ticks_elapsed=await ticker.pass_ticks(max(0, int(ticks))))
         t0 = self._wall()
         await self._sleep(max(0, ticks) * self.tuning.tick_s)
         return PrimitiveResult.success(ticks_elapsed=int(round((self._wall() - t0) / self.tuning.tick_s)))

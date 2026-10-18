@@ -1,0 +1,181 @@
+"""Lockstep (TAS-style) game time for the live harness (TRAINING only; arm flag ``commander.lockstep``).
+
+The world stays frozen for the whole attempt: the owner-counted tick freezer (:class:`rsg.live.operator.
+OracleTickFreezer`) holds a ``lockstep`` owner, so a think pause's resume never lets it run (the pauser's
+``confirm_running`` already treats another owner's freeze as "this pause is over"). Game time passes only
+when the body asks for it, as an exact ``tick.step``:
+
+* a wait, a held move, a tap or a click (:class:`~rsg.shell.input.InputBatch` sleeps and
+  :meth:`~rsg.bodies.pixel.actuator.PixelActuator.wait_ticks`): N ticks for N ticks asked;
+* a motor read with keys held when no tick has passed since the previous read (a loop written for a
+  running world, e.g. holding attack until a block breaks): one tick (:class:`~rsg.motor.context.
+  MotorContext`).
+
+Reads, camera turns (the practice mod applies them on the render thread, frozen) and the model's thinking
+cost no game time. Before every step the input barrier makes sure each input event posted so far was
+applied by the client's render thread, so the stepped tick sees it; steps run on their own oracle session
+(a long step must not hold up the input lease's heartbeat or the director's samples).
+
+Live micro-bench (scripts/bench_lockstep.py, 2026-10-18): a frozen turn 0 ticks and on screen within ~60 ms,
+a 20-tick held walk exactly 20 ticks in 800 ms wall, a 1-tick step ~54 ms wall, attack held over stepped
+ticks breaks a block, F5 needs a tick (key bindings are read on the client tick).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from typing import Any, Callable, Awaitable
+
+from rsg.core import TICKS_PER_SECOND
+
+LOCKSTEP_OWNER = "lockstep"
+EXTRA = "lockstep"  # SkillContext.extras key of the attempt's LockstepTicker
+TICK_S = 1.0 / TICKS_PER_SECOND
+
+
+class LockstepTicker:
+    """Passes game time as exact tick steps after the input barrier."""
+
+    def __init__(
+        self,
+        stepper: Any,
+        input_backend: Any = None,
+        *,
+        max_step: int = 1200,
+        barrier_timeout_s: float = 1.0,
+        sleep: Callable[[float], Awaitable[Any]] = asyncio.sleep,
+        wall: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self.stepper = stepper
+        self.input = input_backend
+        self.max_step = max(1, int(max_step))
+        self.barrier_timeout_s = barrier_timeout_s
+        self._sleep = sleep
+        self._wall = wall
+        self.ticks = 0  # ticks stepped in all
+        self.steps = 0  # step requests (one per pass_ticks call, more when chunked)
+        self.step_wall_s = 0.0
+        self.barrier_wall_s = 0.0
+        self.barrier_timeouts = 0
+        self._lock = asyncio.Lock()
+
+    @staticmethod
+    def ticks_for(seconds: float) -> int:
+        """Ticks for a wait written in wall seconds (at least one: a tap must see a tick)."""
+        return max(1, int(round(max(0.0, seconds) / TICK_S)))
+
+    async def barrier(self) -> None:
+        """Every input event posted so far is applied by the render thread (the mod's queue is empty)."""
+        b = self.input
+        if b is None:
+            return
+        t0 = self._wall()
+        flush = getattr(b, "flush", None)
+        if callable(flush):
+            await flush(self.barrier_timeout_s)
+        transport = getattr(b, "transport", None)
+        call = getattr(transport, "call", None)
+        if callable(call):
+            while True:
+                try:
+                    st = await call("input.status", {})
+                except Exception:  # noqa: BLE001 - the step still runs; a late event lands on the next tick
+                    break
+                if not isinstance(st, dict) or not st.get("queued"):
+                    break
+                if self._wall() - t0 > self.barrier_timeout_s:
+                    self.barrier_timeouts += 1
+                    break
+                await self._sleep(0.004)
+        self.barrier_wall_s += self._wall() - t0
+
+    async def pass_ticks(self, n: int) -> int:
+        """Run the world for exactly ``n`` ticks (lockstep, the reply after a frame shows the last one)."""
+        n = int(n)
+        if n <= 0:
+            return 0
+        async with self._lock:
+            await self.barrier()
+            t0 = self._wall()
+            left = n
+            while left > 0:
+                k = min(left, self.max_step)
+                await self.stepper.step(k)
+                self.steps += 1
+                left -= k
+            self.step_wall_s += self._wall() - t0
+            self.ticks += n
+        return n
+
+    def record(self) -> dict[str, Any]:
+        return {
+            "ticks": self.ticks,
+            "steps": self.steps,
+            "step_wall_s": round(self.step_wall_s, 2),
+            "barrier_wall_s": round(self.barrier_wall_s, 2),
+            "barrier_timeouts": self.barrier_timeouts,
+        }
+
+
+class LockstepSession:
+    """One attempt's lockstep: its own stepping session, the freezer's ``lockstep`` owner, the ticker on the
+    body's input controller and in the skills' extras. :meth:`start` after setup (setup needs a running
+    world), :meth:`stop` in the attempt's ``finally``."""
+
+    def __init__(self, arena: Any, freezer: Any, ruleset: Any) -> None:
+        self.arena = arena
+        self.freezer = freezer
+        self.ruleset = ruleset
+        self.client: Any = None
+        self.ticker: LockstepTicker | None = None
+        self._controller: Any = None
+        self._extras: dict[str, Any] | None = None
+        self.error: str | None = None
+
+    async def start(self, agent: Any) -> LockstepTicker:
+        from rsg.core.ruleset import Channel
+        from rsg.practice import PracticeOracleClient
+        from rsg.practice.training import grant_tick_control
+
+        base = getattr(self.arena, "client", None)
+        client = PracticeOracleClient(self.ruleset.require(Channel.MINEFLAYER_STATE_FULL), config=getattr(base, "config", None))
+        stepper = grant_tick_control(self.ruleset, client)
+        await client.connect()
+        self.client = client
+        controller = getattr(agent.body, "controller", None)
+        backend = getattr(controller, "backend", None)
+        self.ticker = LockstepTicker(stepper, backend, max_step=getattr(stepper, "max_step", 1200) or 1200)
+        await self.freezer.freeze(LOCKSTEP_OWNER)
+        if controller is not None:
+            controller.ticker = self.ticker
+            self._controller = controller
+        extras = getattr(getattr(agent, "stack", None), "context_extras", None)
+        if isinstance(extras, dict):
+            extras[EXTRA] = self.ticker
+            self._extras = extras
+        return self.ticker
+
+    async def stop(self) -> None:
+        if self._controller is not None:
+            self._controller.ticker = None
+        if self._extras is not None:
+            self._extras.pop(EXTRA, None)
+        try:
+            await self.freezer.unfreeze(LOCKSTEP_OWNER)
+        except Exception as exc:  # noqa: BLE001 - the attempt end force-unfreezes anyway
+            self.error = f"unfreeze: {type(exc).__name__}: {exc}"
+        if self.client is not None:
+            try:
+                await self.client.close()
+            except Exception:  # noqa: BLE001
+                pass
+            self.client = None
+
+    def record(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"on": True}
+        if self.ticker is not None:
+            out.update(self.ticker.record())
+        if self.error:
+            out["error"] = self.error
+        return out

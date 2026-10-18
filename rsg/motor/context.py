@@ -212,6 +212,8 @@ class MotorContext:
         self.reused_reads = 0  # captures not repeated (frozen since, no turn)
         self.frozen_turns = 0  # camera turns sent while frozen
         self.frozen_turn_misses = 0  # frozen turns whose frame still showed the old facing after the re-reads
+        self._lockstep_seen: int | None = None  # the lockstep ticker's tick count at the previous read
+        self.lockstep_read_ticks = 0  # ticks passed for reads made with keys held (lockstep, below)
         self.frozen_turns_off: str | None = None  # why turns stopped being made while frozen
 
     # -- safety --------------------------------------------------------------------------------------------
@@ -491,8 +493,26 @@ class MotorContext:
         cap = getattr(self.body, "capture_motor", None)
         return await self._snap(cap if cap is not None else self.body.capture, need)
 
+    @property
+    def lockstep(self) -> Any | None:
+        """The attempt's :class:`rsg.live.lockstep.LockstepTicker` (``ctx.extras["lockstep"]``) or None."""
+        return self.ctx.extras.get("lockstep")
+
+    async def _lockstep_read_tick(self) -> None:
+        """Lockstep: a read with keys held and no tick since the previous read passes one tick first. Loops
+        written for a running world (hold attack, read until the block breaks) then advance a tick per read
+        instead of reading the same frozen frame forever; loops that wait explicitly pay nothing extra."""
+        ticker = self.lockstep
+        if ticker is None:
+            return
+        if self.keys.any_held and self._lockstep_seen is not None and ticker.ticks == self._lockstep_seen:
+            await ticker.pass_ticks(1)
+            self.lockstep_read_ticks += 1
+        self._lockstep_seen = ticker.ticks
+
     async def _snap(self, capture: Any, need: tuple[ObsChannel, ...]) -> Snapshot:
         self.check_cancel()
+        await self._lockstep_read_tick()
         if self.in_freeze_scope:
             await self.freeze()  # the tick freeze, no key held: this read costs no game time
         s = Snapshot(await capture(), self.risk.min_perception_confidence)

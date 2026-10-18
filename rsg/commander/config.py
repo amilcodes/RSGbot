@@ -290,6 +290,9 @@ class CommanderConfig(BaseModel):
     # prompt (cached prefix). The user 2026-10-10: "this should just be written advice for the whole progression of the game
     # and let the model go from there". OFF unless an arm turns it on.
     route_guide: bool = False
+    # lockstep (TAS-style) game time (rsg/live/lockstep.py; TRAINING with the tick freeze): the world stays frozen and
+    # runs only for the ticks an action asks for; reads, turns and thinking cost no game time. OFF unless an arm turns it on
+    lockstep: bool = False
     # supervisor deadlines switch the objective tree's route (and lock the old one). False: a deadline is only a TREE line;
     # the model keeps choosing (live 2026-10-10: the surface-lava deadline locked the cave route, hours of tunnelling)
     tree_deadlines: bool = True

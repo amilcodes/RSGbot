@@ -1,0 +1,126 @@
+"""Lockstep game time (rsg/live/lockstep.py): exact tick steps after the input barrier, batch waits and body waits
+as steps, one tick for a read made with keys held when nothing else passed time."""
+from __future__ import annotations
+
+from types import SimpleNamespace
+from typing import Any
+
+from rsg.core.body import KeyState
+from rsg.live.lockstep import LockstepTicker
+from rsg.motor.context import MotorContext
+
+
+class FakeStepper:
+    def __init__(self, log: list[Any]) -> None:
+        self.log = log
+
+    async def step(self, n: int) -> dict[str, Any]:
+        self.log.append(("step", n))
+        return {"stepped": n}
+
+
+class FakeTransport:
+    def __init__(self, log: list[Any], queued: list[int]) -> None:
+        self.log, self.queued = log, queued
+
+    async def call(self, op: str, args: Any) -> dict[str, Any]:
+        self.log.append(op)
+        return {"queued": self.queued.pop(0) if self.queued else 0}
+
+
+class FakeBackend:
+    def __init__(self, log: list[Any], queued: list[int]) -> None:
+        self.log = log
+        self.transport = FakeTransport(log, queued)
+
+    async def flush(self, timeout_s: float = 1.0) -> float:
+        self.log.append("flush")
+        return 0.0
+
+
+async def _nosleep(s: float) -> None:
+    return None
+
+
+async def test_ticks_pass_only_after_every_posted_event_is_applied():
+    log: list[Any] = []
+    t = LockstepTicker(FakeStepper(log), FakeBackend(log, [2, 1, 0]), sleep=_nosleep)
+    assert await t.pass_ticks(20) == 20
+    # flushed, polled until the mod's queue was empty, then one exact 20-tick step
+    assert log == ["flush", "input.status", "input.status", "input.status", ("step", 20)]
+    assert t.ticks == 20 and t.steps == 1
+
+
+async def test_long_waits_are_chunked_at_the_mods_max_step_and_zero_is_free():
+    log: list[Any] = []
+    t = LockstepTicker(FakeStepper(log), None, max_step=64, sleep=_nosleep)
+    assert await t.pass_ticks(150) == 150
+    assert [x for x in log if isinstance(x, tuple)] == [("step", 64), ("step", 64), ("step", 22)]
+    assert await t.pass_ticks(0) == 0 and t.ticks == 150
+
+
+def test_a_wall_wait_becomes_at_least_one_tick():
+    assert LockstepTicker.ticks_for(0.0) == 1  # a tap must see a tick
+    assert LockstepTicker.ticks_for(0.06) == 1
+    assert LockstepTicker.ticks_for(1.0) == 20
+
+
+async def test_a_batch_wait_in_lockstep_is_an_exact_step_with_the_keys_down():
+    from tests.body_pixel.test_input import rig
+
+    r = rig()
+    log: list[Any] = []
+
+    class Ticker:
+        ticks = 0
+
+        @staticmethod
+        def ticks_for(seconds: float) -> int:
+            return LockstepTicker.ticks_for(seconds)
+
+        async def pass_ticks(self, n: int) -> int:
+            log.append(("step", n, sorted(r.ctl.held)))
+            return n
+
+    r.ctl.ticker = Ticker()
+    t0 = r.wall()
+    async with r.ctl.batch("walk") as b:
+        b.press("w")
+        await b.sleep(1.0)
+        b.release("w")
+    assert log == [("step", 20, ["w"])]
+    assert r.wall() == t0  # no wall-clock sleep: the world runs only in the step
+
+
+def _mc(ticker: Any) -> MotorContext:
+    mc = MotorContext.__new__(MotorContext)
+    mc.ctx = SimpleNamespace(extras={"lockstep": ticker})
+    mc.keys = KeyState()
+    mc._lockstep_seen = None
+    mc.lockstep_read_ticks = 0
+    return mc
+
+
+async def test_a_read_with_keys_held_passes_a_tick_only_when_nothing_else_did():
+    log: list[Any] = []
+    t = LockstepTicker(FakeStepper(log), None, sleep=_nosleep)
+    mc = _mc(t)
+    await mc._lockstep_read_tick()  # first read: nothing to compare with
+    mc.keys = KeyState(attack=True)
+    await mc._lockstep_read_tick()  # holding attack, no tick since the last read: one tick
+    await mc._lockstep_read_tick()  # and again (a loop that reads until the block breaks)
+    assert log == [("step", 1), ("step", 1)]
+    await t.pass_ticks(5)  # an explicit wait between reads
+    await mc._lockstep_read_tick()  # time already passed: no extra tick
+    assert log == [("step", 1), ("step", 1), ("step", 5)]
+    mc.keys = KeyState()
+    await mc._lockstep_read_tick()  # no key held: a frozen read is free
+    assert len(log) == 3 and mc.lockstep_read_ticks == 2
+
+
+async def test_without_lockstep_reads_never_step():
+    mc = _mc(None)
+    mc.keys = KeyState(attack=True)
+    await mc._lockstep_read_tick()
+    await mc._lockstep_read_tick()
+    assert mc.lockstep_read_ticks == 0

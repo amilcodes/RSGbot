@@ -260,6 +260,7 @@ class SegmentDirector:
         self._op: Any = None  # rsg.live.operator.DirectorOperatorPause while an attempt runs
         self._freezer: Any = None  # rsg.live.operator.OracleTickFreezer (shared: operator pause + think pauses)
         self._think: Any = None  # rsg.live.operator.TickFreezePauser when think pauses freeze ticks
+        self._lockstep: Any = None  # rsg.live.lockstep.LockstepSession while an attempt runs in lockstep
         self._video: Any = None  # rsg.live.video.VideoRecorder while an attempt records
         from .incident import incident_capture_on
 
@@ -295,6 +296,25 @@ class SegmentDirector:
         self._think = TickFreezePauser(agent.body, fz)
         agent.pause.actuator = self._think
         self._oplog("think pauses freeze ticks through the oracle", f"{self.ruleset.mode.value} / {self.ruleset.role.value}: no pause menu, the frame stays the game view")
+
+    async def _start_lockstep(self, agent: LiveAgent) -> None:
+        """``commander.lockstep`` with the tick freeze: the world stays frozen from here on and runs only for the
+        ticks the body asks for (rsg.live.lockstep). Without the tick freeze it is refused (recorded, not run)."""
+        if not (self.options.commander or {}).get("lockstep"):
+            return
+        if self._think is None:
+            self._oplog("lockstep refused", "think pauses do not freeze ticks (TRAINING + tick_freeze needed); the attempt runs unlocked")
+            return
+        from .lockstep import LockstepSession
+
+        sess = LockstepSession(self.arena, self.tick_freezer(), self.ruleset)
+        await sess.start(agent)
+        self._lockstep = sess
+        self._oplog("lockstep on", "the world stays frozen; game time passes only as exact tick steps the body asks for")
+
+    async def _stop_lockstep(self) -> None:
+        if self._lockstep is not None:
+            await self._lockstep.stop()
 
     # -- logging ---------------------------------------------------------------------------------------------
     def _oplog(self, action: str, result: str = "") -> None:
@@ -492,6 +512,7 @@ class SegmentDirector:
             self.w.igt0 = s0.igt_ticks
             self.ev.save_frame(agent.body.last_frame, "start_full", scale=1.0)
             self._start_video(agent)
+            await self._start_lockstep(agent)
             stack_task = asyncio.create_task(agent.stack.run(max_steps=spec.max_steps), name="segment.stack")
             outcome, cause = await self._watch(agent, stack_task)
             stack_result = await self._stop_stack(agent, stack_task, cause or outcome)
@@ -504,6 +525,7 @@ class SegmentDirector:
             outcome, cause = "crashed", f"{type(exc).__name__}: {exc}"
             self.ev.write_json("crash.json", {"error": cause, "trace": traceback.format_exc()})
         finally:
+            await self._stop_lockstep()
             final, final_verdict, timing = await self._finish(clock, t_wall0)
             video_rec = await self._stop_video()
             try:
@@ -998,7 +1020,7 @@ class SegmentDirector:
         while w.igt_trail and now - w.igt_trail[0][0] > self.options.slow_window_s:
             w.igt_trail.pop(0)
         t0, i0 = w.igt_trail[0][0], w.igt_trail[0][1]
-        if now - t0 >= self.options.slow_window_s * 0.98:
+        if now - t0 >= self.options.slow_window_s * 0.98 and getattr(self, "_lockstep", None) is None:  # lockstep: frozen reads are no leak
             running = _running_wall_s(w.igt_trail)
             if running >= self.options.slow_min_running_s:
                 igt = (s.igt_ticks - i0) / TICKS_PER_SECOND
@@ -1176,6 +1198,7 @@ class SegmentDirector:
             "capture_path": capture_path_of(getattr(agent, "body", None) if agent is not None else None),
             "mode": f"{self.ruleset.mode.value}/{self.ruleset.role.value}",
             "think_pause": self._think.record() if self._think is not None else {"mode": "menu"},
+            "lockstep": self._lockstep.record() if self._lockstep is not None else {"on": False},
             "flags": feature_flags(self.options.commander),
             "instance": self.options.instance,
             "client_profile": {"name": self.options.profile, "key": self.settings.client.calibration_key()},

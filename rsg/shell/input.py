@@ -402,6 +402,9 @@ class InputController:
         self._sleep = sleep
         self.poll_s = poll_s
         self.max_relative_step = max(1, int(max_relative_step))
+        # rsg.live.lockstep.LockstepTicker while an attempt runs in lockstep: a batch's waits then pass exact game
+        # ticks (the world stays frozen otherwise) instead of wall time with the world running
+        self.ticker: Any = None
         self._held: dict[str, float] = {}
         self.pinned: set[str] = set()
         """Keys held for as long as they are pinned (the crouch of sneak mode): every batch sends their key-down again
@@ -769,8 +772,15 @@ class InputBatch:
         self.c.cursor_pt = (float(x_pt), float(y_pt))
 
     async def sleep(self, seconds: float) -> None:
-        """Wait inside the batch, re-checking kill, focus and the max-hold limit every slice."""
+        """Wait inside the batch, re-checking kill, focus and the max-hold limit every slice. In lockstep
+        (``controller.ticker``) the wait is ``seconds`` of game time as exact ticks (at least one)."""
         c = self.c
+        if c.ticker is not None:
+            c._check_alive()
+            c._operator_check(self.name)
+            c.check_focus(self.name)
+            await c.ticker.pass_ticks(c.ticker.ticks_for(seconds))
+            return
         end = c._wall() + max(0.0, seconds)
         while True:
             c._check_alive()
