@@ -574,6 +574,36 @@ register(
 
 register(
     SegmentSpec(
+        id="FULL_rsg_lives",
+        title="FULL RSG from scratch: a fresh random-seed world, world spawn, empty inventory; deaths do not end it",
+        setup=ScenarioSetup(scenario="continue", settle_s=3.0, stop_scenario_after=False),
+        start_phase=PhaseId.OVERWORLD_KIT,
+        declared_kit=None,
+        goal=SegmentGoal(
+            objectives=_ms("ow.kit_complete", "portal.lit", "pearls.pearls_14", "fortress.rods_7"),
+            rationale=(
+                "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty "
+                "inventory. Route: logs, then wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield); food; "
+                "gold boots if you find gold. A nether portal: bucket-cast from lava and water, or complete a ruined portal. "
+                "In the Nether: blaze rods from a fortress (7+) and ender pearls (12+: barter gold with piglins, or endermen in "
+                "a warped forest). Craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill "
+                "the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: eat, shield up near "
+                "skeletons, blazes and piglins you angered, never walk over or into lava, get out of a ghast's sight. If you "
+                "die you respawn (at your bed, or the world spawn) without your items: keep going toward beating the game. "
+                "Get the items back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends "
+                "only when the dragon is dead or the time is up."
+            ),
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="dragon_dead"),), fail_on_death=False),
+        igt_budget_s=4 * 3600.0,
+        wall_budget_s=24 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="The user 2026-10-18: two from-scratch RSG runs piloted by Astra (Codex login), deaths continue. A fresh world per run (scripts/new_world.py, vanilla rules, Easy); 'continue' setup: no teleport, no kit, no scenario record.",
+    )
+)
+
+register(
+    SegmentSpec(
         id="FULL_to_nether",
         title="FULL to the Nether: from a fresh structureless spawn to Nether entry",
         setup=ScenarioSetup(scenario="spawn.structureless", variant=FULL_SPAWN_VARIANT, settle_s=6.0),
