@@ -548,11 +548,11 @@ nether biome". Then (16:40), no gold in the kit: mine it safely, craft ingots, b
 | G3, G4 | crashed at import (an operator edit mid-launch); no roofed floor at setup |
 | G5 (WastesB-8) | alive at 2306 s: mined 9+ nether gold ore, 4 ingots, 0 pearls; drifted to a fortress; the iron pickaxe broke |
 
-**Fixes:** the biome start waits for generation and searches the whole height of several located areas (`a617039`,
-`366db37`, `c2e2b95`); start beside piglins (`83f3e51`); plan lines for ghasts, steps and magma cubes (`72c1ec9`,
-`6cca584`, `a178a57`); `drop n=` (`40d3532`); gold from nuggets and the gold-mining segment (`2fee52d`); the plan
-reaches the model whole (it was cut to 300 characters) and the audit fixes (`84376c3`, `cccf134`); a roofed start
-preferred, not required (`4245fc0`, `542c6a9`).
+**Fixes:** the biome start waits for generation and searches the whole height of several located areas (`9b91d4b`,
+`bc86c29`, `838b058`); start beside piglins (`3ece0d6`); plan lines for ghasts, steps and magma cubes (`5e9344e`,
+`4493f36`, `af0a963`); `drop n=` (`1318e3c`); gold from nuggets and the gold-mining segment (`b6c8bad`); the plan
+reaches the model whole (it was cut to 300 characters) and the audit fixes (`a7fbe63`, `77dbc0e`); a roofed start
+preferred, not required (`063a83a`, `2009e86`).
 
 ### 4.10 10-18: from-scratch Astra runs, lockstep game time and the fight action
 
@@ -568,7 +568,7 @@ login). Both ended on the supervisor's 90-minute IGT cap (`timeout_cap`), not th
 
 None of the clipped fights in these runs dealt damage, and actions spent far more game time than they needed.
 
-**Lockstep game time** (`e670ddb`, `3c979ed`, `e4df627`): the world stays frozen and time passes only through
+**Lockstep game time** (`39105a7`, `3c9ab9d`, `c2f62b8`): the world stays frozen and time passes only through
 `tick.step`, after an input barrier. Measured through the whole stack:
 
 | Action | Ticks |
@@ -580,7 +580,7 @@ None of the clipped fights in these runs dealt damage, and actions spent far mor
 | hit ×3, gap 12 | 25 |
 | inventory click | 1-4 |
 
-**The fight action** (`fda3fad` to `39984b6`): a per-tick loop in lockstep (2-tick steps) that tracks the mob with SAM 2,
+**The fight action** (`437320c` to `fbc192f`): a per-tick loop in lockstep (2-tick steps) that tracks the mob with SAM 2,
 keeps the crosshair on it, walks in with the shield up within 4 blocks, swings when the weapon has recharged, and hands
 back to the pilot when the mob is lost or something out of view hits the player. The pilot names the mob with
 `fight box=U0/V0/U1/V1`.
