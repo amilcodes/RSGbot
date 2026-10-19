@@ -420,7 +420,7 @@ def parse_expect(text: str) -> Expect:
 
 @dataclass(frozen=True)
 class Arg:
-    kind: Literal["num", "int", "bool", "item", "items", "target", "enum", "word", "fields"]
+    kind: Literal["num", "int", "bool", "item", "items", "target", "enum", "word", "fields", "box"]
     required: bool = False
     default: Any = None
     lo: float | None = None
@@ -598,6 +598,11 @@ def _coerce(op: str, key: str, a: Arg, tok: str) -> Any:
         t = tok.strip().lower()
         if t not in a.choices:
             raise DslError(f"{what} must be one of {', '.join(a.choices)}")
+        return t
+    if a.kind == "box":  # U0/V0/U1/V1 image pixels (fight box=)
+        t = tok.strip()
+        if not re.match(r"^\d+(\.\d+)?(/\d+(\.\d+)?){3}$", t):
+            raise DslError(f"{what}: a box is U0/V0/U1/V1 (image 0 pixels), got {tok!r}")
         return t
     if a.kind == "fields":
         fs = tuple(f.strip() for f in tok.split(",") if f.strip())

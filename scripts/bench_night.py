@@ -82,12 +82,13 @@ def main() -> None:
     ap.add_argument("--instance", type=int, default=1)
     ap.add_argument("--arm", default="pure-astra-lockstep")
     ap.add_argument("--igt-budget", type=float, default=300.0)
+    ap.add_argument("--segment", default="BENCH_night_survival", help="also BENCH_fight_<mob>: one mob with a model pilot")
     a = ap.parse_args()
     from rsg.live import __main__ as live_main
     from rsg.live.parallel import ARM_VARIANTS
 
     cfg = dict(ARM_VARIANTS[a.arm])
-    args = live_main.parser().parse_args(["run", "BENCH_night_survival", "--arbiter", "direct2", "--mode", "training", "--background", "--instance", str(a.instance),
+    args = live_main.parser().parse_args(["run", a.segment, "--arbiter", "direct2", "--mode", "training", "--background", "--instance", str(a.instance),
                                           "--knowledge", "none", "--igt-budget", str(a.igt_budget), "--commander-config", json.dumps(cfg)])
     score: dict = {}
 

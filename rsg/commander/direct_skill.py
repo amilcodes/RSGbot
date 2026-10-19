@@ -127,6 +127,8 @@ class PrimAction(BaseModel):
     roof: bool | None = None  # shelter
     style: Literal["shield", "aggressive"] | None = None  # fight
     flee_hp: int | None = Field(None, ge=0, le=19)  # fight: stop at this health or lower
+    box_w: float | None = Field(None, gt=0.0, le=1.0)  # fight: the mob's box as fractions of the image (box=)
+    box_h: float | None = Field(None, gt=0.0, le=1.0)
 
     def label(self) -> str:
         bits = [self.do]
@@ -1200,7 +1202,8 @@ class DirectPrims:
                     return None  # the mob's red hurt flash reads as lava in the frame (live 2026-10-18 skeleton bench)
             return f"{blk[0]}: {blk[1]}"
 
-        log = await run_fight(mc, ctx.body, tracker, cap=int(a.ticks or 200), style=a.style or "shield", flee_hp=6 if a.flee_hp is None else int(a.flee_hp), gate=gate)
+        box = (a.box_w, a.box_h) if a.box_w and a.box_h else None
+        log = await run_fight(mc, ctx.body, tracker, cap=int(a.ticks or 200), style=a.style or "shield", flee_hp=6 if a.flee_hp is None else int(a.flee_hp), gate=gate, start_box=box)
         hp["notes"].append(log.text())
         if log.end.startswith("no frame"):
             return Outcome.failed(ctx.call, "direct.primitive_error", log.text())

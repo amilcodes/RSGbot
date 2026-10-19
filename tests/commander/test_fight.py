@@ -172,3 +172,32 @@ async def test_point_blank_it_keeps_swinging_when_the_mob_fills_the_view():
 
     log = await run_fight(FakeMc(w), FakeBody(w), Blind(w), cap=400)
     assert w.hits >= 3 and log.swings >= 3, log.text()
+
+
+def test_a_box_from_the_pilot_seeds_the_tracker_with_a_box_prompt():
+    from rsg.commander.fight import SamTracker
+
+    prompts: list[Any] = []
+
+    def seg(img: np.ndarray, xy: Any, box: Any = None) -> tuple[np.ndarray, float]:
+        prompts.append(box)
+        m = np.zeros(img.shape[:2], bool)
+        if box is not None:
+            x0, y0, x1, y1 = (int(v) for v in box)
+            m[y0 + 2:y1 - 2, x0 + 2:x1 - 2] = True
+        return m, 0.9
+
+    tr = SamTracker(segment=seg)
+    t = tr.start(np.zeros((600, 1000, 3), np.uint8), (500.0, 300.0), (460.0, 200.0, 540.0, 400.0))
+    assert prompts[0] is not None and t is not None and abs(t.height - 200) < 12
+
+
+async def test_it_hands_back_when_hit_by_something_out_of_view():
+    w = FakeWorld(6.0, dies_after_hits=99, hp=[20, 20, 20, 17, 17])
+
+    class Gone(FakeTracker):  # the mob walks out of view, then something hits the player
+        def update(self, rgb: np.ndarray) -> Track | None:
+            return None
+
+    log = await run_fight(FakeMc(w), FakeBody(w), Gone(w), cap=400)
+    assert log.end.startswith("hit by something not in view"), log.text()

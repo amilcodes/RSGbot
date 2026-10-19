@@ -516,7 +516,18 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "hit", "n": int(g.get("n", 3)), "gap": int(g.get("gap", 25))}
         if a.do == "fight":
             out = {"do": "fight", "ticks": int(g.get("ticks", 200)), "style": str(g.get("style", "shield")), "flee_hp": int(g.get("flee_hp", 6))}
-            if g.get("target") is not None:
+            if g.get("box"):
+                try:
+                    u0, v0, u1, v1 = (float(v) for v in str(g["box"]).replace(",", "/").split("/"))
+                except ValueError as exc:
+                    raise ValueError(f"fight box={g['box']}: four numbers U0/V0/U1/V1 (image 0 pixels)") from exc
+                if geom is None:
+                    raise ValueError("fight box= needs the current frame and an F3 facing (none this call)")
+                if not (0 <= min(u0, u1) and max(u0, u1) <= geom.width and 0 <= min(v0, v1) and max(v0, v1) <= geom.height) or abs(u1 - u0) < 2 or abs(v1 - v0) < 2:
+                    raise ValueError(f"fight box={g['box']} is not a box on image 0 ({geom.width}x{geom.height})")
+                yaw, pitch = geom.angles((u0 + u1) / 2.0, (v0 + v1) / 2.0)
+                out.update(yaw=round(yaw, 2), pitch=round(pitch, 2), box_w=round(abs(u1 - u0) / geom.width, 4), box_h=round(abs(v1 - v0) / geom.height, 4))
+            elif g.get("target") is not None:
                 aim = DirectPlanner._prim_dict(dataclasses.replace(a, do="look_at", args={"target": g["target"]}), geom)
                 out.update({k: aim[k] for k in ("yaw", "pitch") if k in aim})
             return out

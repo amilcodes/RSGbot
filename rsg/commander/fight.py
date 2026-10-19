@@ -98,7 +98,7 @@ def track_from_mask(mask: np.ndarray, score: float) -> Track | None:
 
 
 class MobTracker(Protocol):
-    def start(self, rgb: np.ndarray, xy: tuple[float, float]) -> Track | None: ...
+    def start(self, rgb: np.ndarray, xy: tuple[float, float], box: tuple[float, float, float, float] | None = None) -> Track | None: ...
 
     def update(self, rgb: np.ndarray) -> Track | None: ...
 
@@ -323,7 +323,7 @@ class SamTracker:
             self._candidates(blank, [((320.0, 180.0), None)])
 
     # -- the protocol --------------------------------------------------------------------------------------------
-    def start(self, rgb: np.ndarray, xy: tuple[float, float]) -> Track | None:
+    def start(self, rgb: np.ndarray, xy: tuple[float, float], box: tuple[float, float, float, float] | None = None) -> Track | None:
         """The mob under ``xy``: the largest plausible of SAM's masks there (its best-scoring one is often a part)."""
         self.last, self.misses = None, 0
         small = self._small(rgb)  # sets self.scale for this frame's width first
@@ -331,7 +331,14 @@ class SamTracker:
         sh, sw = small.shape[:2]
         x, y = xy[0] * s, xy[1] * s
         with self._lock:
-            cands = [c for c in self._candidates(small, [((x, y), None)]) if self._mob_like(c, sh)]
+            if box is not None:
+                # the pilot's box around the whole mob: SAM's most reliable prompt (one mask for the object in it)
+                b = tuple(v * s for v in box)
+                cands = [c for c in self._candidates(small, [((x, y), b)]) if self._mob_like(c, sh)]
+                if not cands:
+                    cands = [c for c in self._candidates(small, [((x, y), None)], embed=False) if self._mob_like(c, sh)]
+            else:
+                cands = [c for c in self._candidates(small, [((x, y), None)]) if self._mob_like(c, sh)]
             if not cands:
                 # nothing mob-shaped right at the point (the model's pixel a little off, a thin skeleton): a small ring
                 r = 0.035 * sw
@@ -435,6 +442,16 @@ def _debug_frame(rgb: np.ndarray, track: Track | None, label: str) -> None:
     cv2.imwrite(os.path.join(d, f"{n:04d}.png"), img)
 
 
+def seen_last(box: tuple[float, float, float, float] | None, w: int, h: int, dist: float | None) -> str:
+    """Where the mob was last seen, in words for the pilot ("left of centre, ~3 blocks")."""
+    if box is None:
+        return "never tracked"
+    cx, cy = (box[0] + box[2]) / 2.0 / w, (box[1] + box[3]) / 2.0 / h
+    side = "left" if cx < 0.4 else "right" if cx > 0.6 else "ahead"
+    side += ", low" if cy > 0.7 else ", high" if cy < 0.3 else ""
+    return f"last seen {side}" + (f", ~{dist:.0f} blocks" if dist is not None else "")
+
+
 def redness(rgb: np.ndarray, box: tuple[float, float, float, float]) -> float:
     """Mean red excess inside the box (a hurt mob is tinted red for ~10 ticks)."""
     x0, y0, x1, y1 = (int(round(v)) for v in box)
@@ -444,7 +461,7 @@ def redness(rgb: np.ndarray, box: tuple[float, float, float, float]) -> float:
     return float((patch[..., 0] - (patch[..., 1] + patch[..., 2]) / 2.0).mean())
 
 
-async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = "shield", flee_hp: int = 6, gate: Any = None) -> FightLog:
+async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = "shield", flee_hp: int = 6, gate: Any = None, start_box: tuple[float, float] | None = None) -> FightLog:
     """The loop (module docstring). ``gate(keys, mob_distance) -> str | None``: why walking with ``keys`` now is
     unsafe (the move gate's lava / drop check), else None. The camera is on the mob when this starts (look_at it first)."""
     from rsg.bodies.pixel.aim import screen_aim_deltas
@@ -482,7 +499,11 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
     shield = style == "shield" and getattr(getattr(off, "stack", None), "item", None) == "minecraft:shield"
     # off the event loop: SAM's first look loads the model (~5 s) and each look takes 0.1-0.3 s; on the loop they starved
     # the input heartbeat (live 2026-10-18: the mod suspended input mid-fight and the swing never landed)
-    track = await asyncio.to_thread(tracker.start, rgb, (w / 2.0, h / 2.0))
+    seed = None
+    if start_box is not None:  # the pilot's box, centred by the turn onto it (fractions of the image)
+        bw, bh = start_box[0] * w, start_box[1] * h
+        seed = (w / 2.0 - bw / 2.0, h / 2.0 - bh / 2.0, w / 2.0 + bw / 2.0, h / 2.0 + bh / 2.0)
+    track = await asyncio.to_thread(tracker.start, rgb, (w / 2.0, h / 2.0), seed) if seed is not None else await asyncio.to_thread(tracker.start, rgb, (w / 2.0, h / 2.0))
     _debug_frame(rgb, track, f"start {track and (round(track.area), round(track.score, 2))}")
     if track is None:
         log.end = "no mob under the crosshair (look_at it, or give target=)"
@@ -491,6 +512,8 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
     since = cd  # charged at the start
     lost = jumps = 0
     prev_last: Any = None
+    prev_box: tuple[float, float, float, float] | None = track.box
+    last_hp: float | None = s.health
     best_dist: float | None = None  # the nearest it has been, and when (kiting check)
     closer_at = 0
     flash_ref: float | None = None
@@ -503,7 +526,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                 log.lost_looks += 1
                 close = log.dist_last is not None and log.dist_last <= POINT_BLANK
                 if lost >= (BLIND_LOOKS if close else LOST_LOOKS):
-                    log.end = "gone (dead or out of view)"
+                    log.end = "gone (dead, or lost: " + seen_last(prev_box, w, h, log.dist_last) + "; look and fight again with a new box if it is alive)"
                     break
             else:
                 # running off the view's edge: right in front of the camera (point-blank, not 'unknown': live
@@ -578,6 +601,12 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                 if track is not None and redness(rgb, track.box) > flash_ref + 12.0:
                     log.hit_flashes += 1
                 flash_ref = None
+            if track is None and log.hp0 is not None and s.health is not None and last_hp is not None and s.health < last_hp - 0.5 and not (log.dist_last is not None and log.dist_last <= POINT_BLANK):
+                log.end = f"hit by something not in view (health {last_hp:g} -> {s.health:g}); look around (scan) and fight it with a box"
+                break
+            if track is not None:
+                prev_box = track.box
+            last_hp = s.health if s.health is not None else last_hp
             if flee_hp and s.health is not None and s.health <= flee_hp:
                 log.end = f"low health ({s.health:g} <= {flee_hp})"
                 break
