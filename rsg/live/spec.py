@@ -607,7 +607,8 @@ def _fight_bench(mob: str, dist: int) -> tuple[str, ...]:
     ``mob`` ``dist`` blocks away (persistent, adult), the player facing its eyes."""
     at = "execute as @a at @a run"
     return (
-        "/time set 18000", "/weather clear", f"{at} kill @e[type=!minecraft:player,distance=..40]",
+        # a controlled arena: no natural spawns (live 2026-10-18: night spawns hurt or killed the player between trials)
+        "/gamerule doMobSpawning false", "/time set 18000", "/weather clear", f"{at} kill @e[type=!minecraft:player,distance=..60]",
         f"{at} fill ~-12 ~-1 ~-12 ~12 ~-1 ~12 minecraft:stone", f"{at} fill ~-12 ~ ~-12 ~12 ~5 ~12 minecraft:air",
         "/clear @a", "/replaceitem entity @a weapon.mainhand minecraft:stone_sword", "/replaceitem entity @a weapon.offhand minecraft:shield",
         "/effect give @a minecraft:instant_health 1 10", "/effect give @a minecraft:saturation 1 10",

@@ -72,11 +72,16 @@ class Track:
         return x0 <= margin or y0 <= margin or x1 >= w - margin or y1 >= h - margin
 
 
+MOB_WIDTH = 1.4  # a spider: wider than tall (its box width gives the distance)
+
+
 def distance_blocks(track: Track, frame_h: int, vfov_deg: float, mob_h: float = MOB_HEIGHT) -> float | None:
-    """Distance from the box height: the view spans 2 d tan(vfov/2) blocks vertically at distance d."""
+    """Distance from the box height: the view spans 2 d tan(vfov/2) blocks vertically at distance d. A box wider than
+    tall (a spider) is measured by its width instead (square pixels: the same scale on both axes)."""
     if track.height <= 1.0 or frame_h <= 0:
         return None
-    span = mob_h * frame_h / track.height  # blocks the whole frame height spans at the mob
+    width = track.box[2] - track.box[0]
+    span = (MOB_WIDTH * frame_h / width) if width > track.height else (mob_h * frame_h / track.height)
     return span / (2.0 * math.tan(math.radians(vfov_deg) / 2.0))
 
 
@@ -176,6 +181,15 @@ class SamTracker:
         return lab == k
 
     @staticmethod
+    def _mob_like(t: Track, h: int) -> bool:
+        """A mob between ~1.5 and ~16 blocks: 5-90% of the frame height tall, and not a flat strip (a zombie stands
+        ~2.5x as tall as wide, a spider ~0.6x); a box running off the bottom is a mob right in front of the camera."""
+        w = max(1.0, t.box[2] - t.box[0])
+        if t.box[3] >= h - 2:
+            return True
+        return 0.05 * h <= t.height <= 0.9 * h and 0.5 <= t.height / w <= 5.0
+
+    @staticmethod
     def _on_overlay(t: Track, w: int, h: int) -> bool:
         """The box centre lies on a screen overlay: the F3 text (top left, top right), the hotbar, the held items
         (live 2026-10-18: a fight that started with no mob at the crosshair tracked the F3 text block)."""
@@ -231,11 +245,16 @@ class SamTracker:
         self.last, self.misses = None, 0
         small = self._small(rgb)  # sets self.scale for this frame's width first
         s = self.scale
+        sh, sw = small.shape[:2]
+        x, y = xy[0] * s, xy[1] * s
         with self._lock:
-            cands = self._candidates(small, [((xy[0] * s, xy[1] * s), None)])
-        # a standing mob is at least about as tall as wide (a zombie ~2.5x); a wider start is terrain or sky, unless the
-        # box runs off the bottom (a mob right in front of the camera)
-        cands = [c for c in cands if c.height >= 0.8 * (c.box[2] - c.box[0]) or c.box[3] >= small.shape[0] - 2]
+            cands = [c for c in self._candidates(small, [((x, y), None)]) if self._mob_like(c, sh)]
+            if not cands:
+                # nothing mob-shaped right at the point (the model's pixel a little off, a thin skeleton): a small ring
+                r = 0.035 * sw
+                ring = [(x + r * math.cos(k * math.pi / 4), y + r * math.sin(k * math.pi / 4)) for k in range(8)] + [(x, y + 2 * r), (x, y - 2 * r)]
+                pts = [((min(sw - 1.0, max(0.0, px)), min(sh - 1.0, max(0.0, py))), None) for px, py in ring]
+                cands = [c for c in self._candidates(small, pts, embed=False) if self._mob_like(c, sh)]
         if not cands:
             return None
         self.last = self._full(max(cands, key=lambda c: c.area))

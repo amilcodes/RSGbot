@@ -18,6 +18,7 @@ import re
 import statistics
 import sys
 from pathlib import Path
+from typing import Any
 
 MIX = [
     ("scan", "views=8 pitch=10"),
@@ -50,7 +51,30 @@ MIXES = {
 }
 
 
+SEEN: dict = {}  # the poller's latest oracle view: "mob" (pos), "player" (pos, yaw, pitch)
+
+
+def _aim_then_fight(script: Any, sess: Any, content: Any) -> dict:
+    """The scripted pilot points at the mob like a model would (a skeleton walks off its summon spot before the first
+    decision): absolute bearing and a pitch change onto its chest, from the oracle, then fight."""
+    import math
+
+    acts = []
+    mob, pl = SEEN.get("mob"), SEEN.get("player")
+    if mob and pl:
+        dx, dz = mob[0] - pl["pos"][0], mob[2] - pl["pos"][2]
+        dy = (mob[1] + 1.2) - (pl["pos"][1] + 1.62)
+        yaw = math.degrees(math.atan2(-dx, dz))
+        pitch = -math.degrees(math.atan2(dy, math.hypot(dx, dz)))
+        acts += [{"do": "look_at", "args": f"target=bearing:{yaw:.1f}", "why": "bench aim"},
+                 {"do": "look", "args": f"dyaw=0 dpitch={pitch - pl['pitch']:.1f}", "why": "bench aim"}]
+    acts.append({"do": "fight", "args": "style=shield ticks=400", "why": "bench"})
+    return {"observation": "bench", "reasoning": "bench", "plan": "aim and fight", "actions": acts, "notes": None, "summary": None}
+
+
 def answers(mix: list[tuple[str, str]] = MIX) -> list[dict]:
+    if mix and mix[0][0] == "fight":
+        return [_aim_then_fight, {"observation": "bench", "reasoning": "bench", "plan": "idle", "actions": [{"do": TAIL[0], "args": TAIL[1], "why": "end"}], "notes": None, "summary": None}]
     out = [{"observation": "bench", "reasoning": "bench", "plan": "action mix", "actions": [{"do": d, "args": a, "why": "bench"}], "notes": None, "summary": None} for d, a in mix]
     tail = TAIL  # after a fight bench's one fight: waits until the IGT budget (a 0-tick "no mob" fight never ends it)
     out.append({"observation": "bench", "reasoning": "bench", "plan": "idle", "actions": [{"do": tail[0], "args": tail[1], "why": "end"}], "notes": None, "summary": None})
@@ -78,6 +102,10 @@ async def _poll_mob(instance: int, mob: str, out: list, stop: "asyncio.Event") -
                 pl = pl if isinstance(pl, dict) else pl.model_dump()
                 st = await c.call("state.world")
                 mobs = [e for e in (ents.get("entities") or []) if e.get("type") == mob]
+                alive = [e for e in mobs if (e.get("health") or 0) > 0]
+                if alive:
+                    SEEN["mob"] = alive[0].get("pos")
+                SEEN["player"] = {"pos": pl.get("pos"), "yaw": pl.get("yaw") or 0.0, "pitch": pl.get("pitch") or 0.0}
                 out.append({"server_tick": (st.get("world") or st).get("server_tick") if isinstance(st, dict) else None, "mob_health": [e.get("health") for e in mobs], "player_health": pl.get("health")})
             except Exception as exc:  # noqa: BLE001
                 out.append({"error": str(exc)[:120]})
