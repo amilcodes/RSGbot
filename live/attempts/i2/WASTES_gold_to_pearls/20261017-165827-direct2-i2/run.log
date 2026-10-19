@@ -1,0 +1,24 @@
+2026-10-17 16:58:32,627 ERROR rsg.live.director: segment attempt crashed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/live/director.py", line 425, in run
+    self.agent = agent = build_live_agent(
+                         ~~~~~~~~~~~~~~~~^
+        self.settings,
+        ^^^^^^^^^^^^^^
+    ...<11 lines>...
+        commander_clients=opts.commander_clients,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/live/agent.py", line 127, in build_live_agent
+    from rsg.commander.wiring import commander_factory
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/wiring.py", line 18, in <module>
+    from .arbiter import CommanderArbiter
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/arbiter.py", line 30, in <module>
+    from .planner import CommanderPlanner, Ticket
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/planner.py", line 50, in <module>
+    from .packet import ObservationPacket, PacketBuilder, prepare_frame, encode_bgr
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/commander/packet.py", line 52
+    GOAL_CHARS = 4000
+    ^^^^^^^^^^
+SyntaxError: invalid syntax

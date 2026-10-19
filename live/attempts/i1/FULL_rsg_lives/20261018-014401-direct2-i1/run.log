@@ -1,0 +1,8 @@
+2026-10-18 01:44:08,158 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-18 01:44:17,532 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-225.5, y=70.0, z=76.5) facing=Facing(yaw=0.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1788, 1200, 1808, 1224) nearest=(1802, 1222)
+2026-10-18 01:44:22,759 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-225.5, y=70.0, z=76.5) facing=Facing(yaw=0.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1788, 1200, 1820, 1224) nearest=(1802, 1222)
+2026-10-18 01:44:28,177 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-225.5, y=70.0, z=76.5) facing=Facing(yaw=0.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1788, 1200, 1820, 1224) nearest=(1802, 1222)
+2026-10-18 01:44:33,351 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-225.5, y=70.0, z=76.5) facing=Facing(yaw=0.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1788, 1200, 1820, 1224) nearest=(1802, 1222)
+2026-10-18 01:44:38,376 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-225.5, y=70.0, z=76.5) facing=Facing(yaw=0.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1788, 1200, 1820, 1224) nearest=(1802, 1222)
+2026-10-18 06:12:29,495 WARNING rsg.motor.sweep: instant sweep: 6 of 9 frozen views show another facing than commanded; later sweeps run unfrozen
+2026-10-18 07:17:07,668 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-96.3, y=33.0, z=307.601) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1680, 1496, 1688, 1512) nearest=(1682, 1510)

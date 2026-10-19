@@ -1,0 +1,111 @@
+{
+ "id": "WASTES_to_pearls",
+ "title": "Nether wastes start with 64 gold: barter with wandering piglins for 12 ender pearls (and fire resistance)",
+ "setup": {
+  "scenario": "pearls.warped_enderman_cell",
+  "variant": 0,
+  "kit": "pearls_endermen",
+  "params": {
+   "endermen": 0,
+   "prebuilt_cell": false
+  },
+  "pre_commands": [],
+  "post_commands": [
+   "/replaceitem entity @p hotbar.4 minecraft:gold_ingot 64"
+  ],
+  "settle_s": 8.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": true,
+  "open_floor": null,
+  "biome_start": {
+   "biome": "minecraft:nether_wastes",
+   "dimension": "minecraft:the_nether",
+   "floors": [
+    "minecraft:netherrack"
+   ],
+   "radius": 32,
+   "slabs": [
+    36,
+    48,
+    60,
+    72,
+    84,
+    96,
+    108
+   ],
+   "biome_within": 8,
+   "spread": 128,
+   "areas": 4,
+   "required": true,
+   "mobs": [
+    "minecraft:piglin"
+   ],
+   "avoid": [
+    "minecraft:piglin_brute",
+    "minecraft:hoglin"
+   ],
+   "mob_wait_s": 45.0,
+   "min_lava": 8.0,
+   "min_open": 0.6,
+   "load_s": 6.0,
+   "settle_s": 45.0
+  },
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "pearls",
+ "declared_kit": "scenario",
+ "declared_extra": {
+  "hotbar.4": [
+   "minecraft:gold_ingot",
+   64
+  ]
+ },
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 9
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "You stand on open netherrack in the nether wastes (the plain red Nether biome) with gold boots on, a stone axe (hotbar 1), an iron pickaxe, cobblestone and netherrack, food, a shield in the offhand and 64 gold ingots (hotbar 5). Get 12 ender pearls by bartering with piglins, and keep every fire resistance potion they give you (do not drink them: they are for the blaze fight later). Piglins (pinkish, gold-clad, often 2-4 together) wander the nether wastes; most mobs here are zombified piglins instead (grey-green rotting skin, a gold sword): they never trade, and hitting one angers every one around. To trade: hold the gold, walk up to a piglin until it is 2-3 blocks away, look_at its body and use ticks=1: it takes one ingot, looks at it about 6 s, then throws an item toward you (pearls come 4-8 at a time in this version, fire resistance rarely). Fastest with a group: when 2 or more piglins are within ~4 blocks, look at the ground at their feet and drop n=6 (or n=8): each piglin picks up one ingot (it ignores more while admiring), trades in ~6 s, then picks the next off the ground, so the group works through them; stay 2-3 blocks off, wait_ticks 100-150, walk over the drops, and drop more when the ingots on the ground are gone. A lone piglin: one ingot at a time (use on it, or drop n=1 at its feet). (The first wastes run traded one ingot then waited each time: 24 ingots and 6 pearls in 1400 s IGT.) Your gold boots keep piglins neutral. Never hit a piglin, never mine gold ore and never open a chest near them (mining gold angers every piglin within about 16 blocks, seen or not). Ghasts (big, white, floating, crying) shoot exploding fireballs from far off: get out of their sight at once, the fastest way being to dig in (stairs dy=-2 makes a covered hole in the floor; tunnel n=2 into a wall); shelter only works on flat ground (WastesB-3 tried it on a slope, slid into a dip, placed 1 block and died to the next fireballs). You can also hit a fireball back (hit it as it comes). Piglins avoid zombified piglins and back away from them: throw ingots where the piglins are, away from the zombified ones, and let them come to the gold (piglins walk to gold they see on the ground). Stay out of crimson forests (red trees: hoglins) and bastions (brutes). Lava lakes and falls are common: moves stop at edges and lava. Pick up the pearls and potions; leave the rest. If no piglin is in sight, scan (pitch 10) and walk the open wastes toward the highest entity counts."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": true,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 1800.0,
+ "wall_budget_s": 18000.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "Kit pearls_endermen (gold boots, stone axe, iron pickaxe, cobblestone, netherrack, beef, shield) + 64 gold ingots. Fresh vanilla worlds; nether wastes by /locatebiome."
+}

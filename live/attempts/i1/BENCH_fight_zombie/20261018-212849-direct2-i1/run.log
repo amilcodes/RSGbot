@@ -1,0 +1,103 @@
+2026-10-18 21:28:51,431 WARNING rsg.vision: vision spotter unavailable (vision.enabled is false): skills use their scripted finders
+2026-10-18 21:29:00,609 INFO root: Loaded checkpoint sucessfully
+2026-10-18 21:29:00,993 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:01,437 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:02,142 INFO root: Image embeddings computed.
+2026-10-18 21:29:04,055 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:04,112 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:04,194 INFO root: Image embeddings computed.
+2026-10-18 21:29:04,775 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:04,795 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:04,811 INFO root: Image embeddings computed.
+2026-10-18 21:29:05,324 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:05,340 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:05,350 INFO root: Image embeddings computed.
+2026-10-18 21:29:05,805 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:05,815 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:05,848 INFO root: Image embeddings computed.
+2026-10-18 21:29:06,321 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:06,333 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:06,352 INFO root: Image embeddings computed.
+2026-10-18 21:29:07,103 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:07,119 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:07,160 INFO root: Image embeddings computed.
+2026-10-18 21:29:07,679 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:07,692 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:07,706 INFO root: Image embeddings computed.
+2026-10-18 21:29:08,252 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:08,270 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:08,286 INFO root: Image embeddings computed.
+2026-10-18 21:29:08,774 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:08,789 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:08,803 INFO root: Image embeddings computed.
+2026-10-18 21:29:09,379 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:09,389 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:09,400 INFO root: Image embeddings computed.
+2026-10-18 21:29:09,986 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:10,005 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:10,021 INFO root: Image embeddings computed.
+2026-10-18 21:29:10,591 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:10,599 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:10,614 INFO root: Image embeddings computed.
+2026-10-18 21:29:11,157 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:11,166 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:11,176 INFO root: Image embeddings computed.
+2026-10-18 21:29:12,346 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:12,359 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:12,379 INFO root: Image embeddings computed.
+2026-10-18 21:29:13,241 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:13,254 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:13,274 INFO root: Image embeddings computed.
+2026-10-18 21:29:14,417 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:14,429 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:14,442 INFO root: Image embeddings computed.
+2026-10-18 21:29:14,969 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:14,980 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:15,005 INFO root: Image embeddings computed.
+2026-10-18 21:29:15,606 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:15,619 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:15,630 INFO root: Image embeddings computed.
+2026-10-18 21:29:16,108 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:16,122 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:16,138 INFO root: Image embeddings computed.
+2026-10-18 21:29:17,196 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:17,210 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:17,224 INFO root: Image embeddings computed.
+2026-10-18 21:29:17,886 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:17,896 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:17,915 INFO root: Image embeddings computed.
+2026-10-18 21:29:19,119 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:19,132 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:19,149 INFO root: Image embeddings computed.
+2026-10-18 21:29:20,596 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:20,608 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:20,626 INFO root: Image embeddings computed.
+2026-10-18 21:29:21,306 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:21,317 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:21,336 INFO root: Image embeddings computed.
+2026-10-18 21:29:22,360 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:22,372 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:22,386 INFO root: Image embeddings computed.
+2026-10-18 21:29:23,099 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:23,120 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:23,148 INFO root: Image embeddings computed.
+2026-10-18 21:29:23,764 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:23,773 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:23,823 INFO root: Image embeddings computed.
+2026-10-18 21:29:24,486 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:24,501 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:24,522 INFO root: Image embeddings computed.
+2026-10-18 21:29:25,291 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:25,303 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:25,317 INFO root: Image embeddings computed.
+2026-10-18 21:29:26,296 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:29:26,314 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:29:26,328 INFO root: Image embeddings computed.
+2026-10-18 21:30:32,096 ERROR rsg.bodies.pixel.body: slow perception read failed
+Traceback (most recent call last):
+  File "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/rsg-agent/rsg/bodies/pixel/body.py", line 539, in _collect_slow
+    readings, geo, ms = fut.result()
+                        ~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/_base.py", line 445, in result
+    raise CancelledError()
+concurrent.futures._base.CancelledError

@@ -1,0 +1,57 @@
+# BENCH_fight_spider attempt 20261018-220721-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: off claude-sonnet-5-5 frame 768px
+- segment: BENCH fight: one spider 6 blocks away in a flat arena (bench worlds only); IGT budget 25s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `    7.4s` PICK [commander] - (no_option, 24 ms)
+- `    7.9s` SESSION chapter 1 opened in 0.0s
+- `    7.9s` COMMANDER.DIRECT2 [start] claude-fable-5-1 0.0s in 5.2k out 600, 1 img -> ok: aim and fight | look_at target=bearing:-20.7 ; look dyaw=0 dpitch=5.1 ; fight style=shield ticks=400
+- `    7.9s` DECIDE #1 claude-opus-5-5 0.0s ~$0.059 ch1.1 saw "bench" why "bench" -> look_at target=bearing:-20.7; look dyaw=0 dpitch=5.1; fight style=shield ticks=400 flee_hp=6
+- `    7.9s` STEP #1 prims: look_at target=bearing:-20.7; look dyaw=0 dpitch=5.1; fight style=shield ticks=400 flee_hp=6
+- `    7.9s` DIRECTIVE d-a98464fe1cc7 from commander:direct2: accepted (ok)
+- `    7.9s` PICK [commander] direct.prims (ok, 0 ms)
+- `    7.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-20.69999999999999},{"do":"look","dyaw":0.0,"dpitch":5.1},{"do":"fight","ticks":40... (by arbiter)
+- `    8.7s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:-20.7; look dyaw=0 dpi: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT
+- `    8.7s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=look_at target=bearing:-20.7; look dyaw=0 dpi: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT
+- `   20.7s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `   20.7s` ADVISE [warn] alarm: alarm.hit_taken: health 20 -> 18 within 1 s
+- `   53.2s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `   78.2s` ALARM alarm.hostile.spider_hisses -> pause: subtitle subtitles.entity.spider.ambient (none)
+- `   78.2s` ADVISE [warn] alarm: alarm.hostile.spider_hisses: subtitle subtitles.entity.spider.ambient (none)
+- `   83.7s` ALARM alarm.hit_taken -> pause: health 19 -> 17 within 1 s
+- `  106.8s` ALARM alarm.health_drop -> pause: health 15 -> 11 within 1 s
+- `  106.8s` ADVISE [warn] alarm: alarm.health_drop: health 15 -> 11 within 1 s
+- `  115.0s` ALARM alarm.low_health -> pause: health 9 < 10
+- `  115.0s` ALARM alarm.hit_taken -> pause: health 11 -> 9 within 1 s
+- `  115.0s` ADVISE [high] alarm: alarm.low_health, alarm.hit_taken: health 9 < 10
+- `  204.4s` END direct.prims: succeeded core.ok (403 ticks)
+- `  204.4s` ACT #1 look_at target=bearing:-20.7; look dyaw=0 dpitch=5.1; fight style=shield ticks=400 flee_hp=6 -> OK ["fight: 31 swings (1 with a hurt flash on the mob), 401 ticks; ended: tick cap (400); health 20 -> 11; health 20 -> 11 during the call (already being hurt when it was decided: not stopped)"] | moved 15.8b (dy +0.0) to -244.2 70.0 67.3; facing 0/4 -> -34/56; target none -> stone; health 20 -> 11; 20.7s IGT
+- `  204.5s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-fable-5-1 0.0s in 10.1k out 600, 2 img -> ok: idle | wait_ticks ticks=40
+- `  204.6s` DECIDE #2 claude-opus-5-5 0.0s ~$0.084 ch1.2 saw "bench" why "bench" -> wait_ticks ticks=40
+- `  204.6s` STEP #2 prims: wait_ticks ticks=40
+- `  204.6s` DIRECTIVE d-7c6f3ca21a8a from commander:direct2: accepted (ok)
+- `  204.8s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 9 < 10; health 11 -> 9 within 1 s
+- `  204.8s` PICK [commander] direct.prims (ok, 140 ms)
+- `  204.8s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"dam... (by arbiter)
+- `  209.1s` END direct.prims: succeeded core.ok (32 ticks)
+- `  209.1s` ACT #2 wait_ticks ticks=40 -> OK | did not move; 1.6s IGT
+- `  209.1s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-fable-5-1 0.0s in 13.0k out 600, 1 img -> ok: idle | wait_ticks ticks=40
+- `  209.1s` DECIDE #3 claude-opus-5-5 0.0s ~$0.063 ch1.3 saw "bench" why "bench" -> wait_ticks ticks=40
+- `  209.1s` STEP #3 prims: wait_ticks ticks=40
+- `  209.1s` DIRECTIVE d-dc7cac89b9b2 from commander:direct2: accepted (ok)
+- `  209.1s` ADVISE [warn] safety_screen: safety rule safety.eat: hungry: would pick survival.eat
+- `  209.1s` PICK [commander] direct.prims (ok, 2 ms)
+- `  209.1s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  213.4s` END direct.prims: succeeded core.ok (35 ticks)
+- `  213.4s` ACT #3 wait_ticks ticks=40 -> OK | did not move; 1.8s IGT
+- `  213.4s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-fable-5-1 0.0s in 16.0k out 600, 1 img -> ok: idle | wait_ticks ticks=40
+- `  213.4s` DECIDE #4 claude-opus-5-5 0.0s ~$0.063 ch1.4 saw "bench" why "bench" -> wait_ticks ticks=40
+- `  213.4s` STEP #4 prims: wait_ticks ticks=40
+- `  213.4s` DIRECTIVE d-1092c1104b79 from commander:direct2: accepted (ok)
+- `  213.4s` PICK [commander] direct.prims (ok, 1 ms)
+- `  213.4s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  215.2s` END direct.prims: cancelled core.preempted (24 ticks)
+- `  215.2s` STEP wait_ticks ticks=40: core.preempted; reissued
+- `  215.2s` DIRECTIVE d-23ce84fd8830 from commander:direct2: accepted (ok)

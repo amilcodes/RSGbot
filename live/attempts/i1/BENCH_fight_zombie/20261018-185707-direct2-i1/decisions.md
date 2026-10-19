@@ -1,0 +1,35 @@
+# BENCH_fight_zombie attempt 20261018-185707-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: off claude-sonnet-5-5 frame 768px
+- segment: BENCH fight: one zombie 6 blocks away in a flat arena (bench worlds only); IGT budget 20s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `    5.8s` **DEATH** mob in ? (recoverable False)
+- `    5.8s` SESSION chapter 1 opened in 0.0s
+- `    5.8s` COMMANDER.DIRECT2 [start] claude-fable-5-1 0.0s in 3.6k out 600 -> ok: action mix | fight style=shield ticks=400
+- `    5.8s` DECIDE #1 claude-opus-5-5 0.0s ~$0.039 ch1.1 saw "bench" why "bench" -> fight style=shield ticks=400 flee_hp=6
+- `    5.8s` STEP #1 prims: fight style=shield ticks=400 flee_hp=6
+- `    5.8s` DIRECTIVE d-cb60bef046ca from commander:direct2: accepted (ok)
+- `    6.8s` ACT #1 fight style=shield ticks=400 flee_hp=6 -> DROPPED (dropped: respawn) | 1.4s IGT
+- `    6.9s` COMMANDER.DIRECT2 [respawn] claude-fable-5-1 0.0s in 6.4k out 600, 1 img -> ok: idle | fight style=shield ticks=400
+- `    6.9s` DECIDE #2 claude-opus-5-5 0.0s ~$0.059 ch1.2 saw "bench" why "bench" -> fight style=shield ticks=400 flee_hp=6
+- `    6.9s` STEP #2 prims: fight style=shield ticks=400 flee_hp=6
+- `    6.9s` DIRECTIVE d-66823889cfe7 from commander:direct2: accepted (ok)
+- `    6.9s` TREE deadline core.death_recovery passed (advice only: the route is not switched)
+- `    6.9s` ADVISE [warn] supervisor.clock: core.death_recovery: recoverable death: corpse run inside the despawn window
+- `    6.9s` ADVISE [high] death: core.death_recovery recommends survival.death_recovery: recoverable death: corpse run inside the despawn window
+- `    6.9s` PICK [commander] direct.prims (ok, 25 ms)
+- `    6.9s` RUN direct.prims {"actions":[{"do":"fight","ticks":400,"style":"shield","flee_hp":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":... (by arbiter)
+- `    7.6s` STUCK [L1 STEP_STALLED] direct actions=fight style=shield ticks=400 flee_hp=6: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `    7.6s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=fight style=shield ticks=400 flee_hp=6: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `   84.4s` ALARM alarm.hostile.zombie_groans -> pause: subtitle subtitles.entity.zombie.ambient (left)
+- `   84.4s` ADVISE [warn] alarm: alarm.hostile.zombie_groans: subtitle subtitles.entity.zombie.ambient (left)
+- `  123.2s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `  123.2s` ADVISE [warn] alarm: alarm.hit_taken: health 20 -> 18 within 1 s
+- `  148.6s` ALARM alarm.health_drop -> pause: health 17 -> 12 within 1 s
+- `  148.6s` ALARM alarm.hit_taken -> pause: health 14 -> 12 within 1 s
+- `  148.6s` ADVISE [warn] alarm: alarm.health_drop, alarm.hit_taken: health 17 -> 12 within 1 s
+- `  150.4s` END direct.prims: cancelled core.preempted (386 ticks)
+- `  150.4s` STEP fight style=shield ticks=400 flee_hp=6: core.preempted while hurt (health 20 -> 12); not re-issued
+- `  150.4s` ACT #2 fight style=shield ticks=400 flee_hp=6 -> YIELDED (damaged (health 20 -> 12); not re-issued) ["body lease revoked"] | moved 20.3b (dy -3.4) to -230.3 66.6 69.3; facing 0/0 -> -37/24; target none -> stone; health 20 -> 12; 19.4s IGT

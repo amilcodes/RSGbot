@@ -1,0 +1,2 @@
+2026-10-18 01:44:04,602 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-18 03:32:47,713 WARNING rsg.motor.sweep: instant sweep: 3 of 5 frozen views show another facing than commanded; later sweeps run unfrozen

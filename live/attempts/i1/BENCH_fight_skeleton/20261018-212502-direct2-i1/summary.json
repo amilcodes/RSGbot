@@ -1,0 +1,601 @@
+{
+ "attempt_id": "20261018-212502-direct2-i1",
+ "segment": "BENCH_fight_skeleton",
+ "started": "2026-10-18T21:25:02",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": false,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 14,
+    "outcomes": {
+     "ok": 14
+    },
+    "latency_s": 0.0,
+    "tokens_in": 458636,
+    "tokens_out": 8400
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/BENCH_fight_skeleton/20261018-212502-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/BENCH_fight_skeleton/20261018-212502-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "timeout",
+ "failure_cause": "IGT budget 25s used (25.3s)",
+ "detail": "IGT budget 25s used (25.3s)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 864042,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 864043,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 25.35,
+ "igt_budget_s": 25.0,
+ "rta_s": 96.4,
+ "pauses": {
+  "count": 29,
+  "paused_s": 5.53,
+  "by_reason": {
+   "think_arbiter": 1.87,
+   "aim_check": 3.66
+  }
+ },
+ "agent_igt_estimate_s": 30.75,
+ "deaths": 1,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 31,
+ "decisions": 13,
+ "skills": {
+  "direct.prims": 12
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 9,
+  "direct.prims:failed:direct.damaged": 1,
+  "direct.prims:cancelled:core.aborted": 1,
+  "direct.prims:cancelled:core.preempted": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 271,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 352805.681,
+  "igt_ticks": 864043,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -223.5,
+   70.0,
+   80.5
+  ],
+  "yaw": 0.0,
+  "pitch": 0.0,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 87,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/BENCH_fight_skeleton/20261018-212502-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 29,
+  "frozen_s": 5.68,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 504,
+  "steps": 120,
+  "step_wall_s": 15.52,
+  "barrier_wall_s": 0.58,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice",
+  "key": "1ebbae1c4d01ac44"
+ },
+ "commander": {
+  "programs": 14,
+  "steps": 14,
+  "verified": 0,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 9,
+   "action_failed": 1,
+   "yielded": 1,
+   "death": 1,
+   "respawn": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 12,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-fable-5-1": {
+    "provider": "scripted",
+    "calls": 14,
+    "outcomes": {
+     "ok": 14
+    },
+    "tokens_in": 56,
+    "cache_read": 411162,
+    "cache_write": 47418,
+    "tokens_out": 8400,
+    "usd_billed": 1.1161,
+    "usd_shadow": 1.1161,
+    "shadow_estimated": false,
+    "latency_p50_s": 0.0,
+    "latency_p90_s": 0.0
+   }
+  },
+  "calls_by_role": {
+   "direct2": 14
+  },
+  "usd_billed": 1.1161,
+  "usd_shadow": 1.1161,
+  "think_wall_s": 1.2,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 14,
+  "prefix_sha": "79b0e12b404bf1c0",
+  "mode": "commander",
+  "landmarks": 2,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 7,
+     "trail": 21
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 1,
+   "stats": {
+    "observations": 250,
+    "refused": 0,
+    "samples": 21,
+    "sightings": 14,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/BENCH_fight_skeleton/20261018-212502-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": 24.75,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "logs"
+    ],
+    "done_milestones": [],
+    "ops_accepted": 0,
+    "ops_rejected": 0,
+    "stuck": 0,
+    "code_steers": 0,
+    "status_changes": 4,
+    "longest_same_reason_streak": 1,
+    "deaths": 1,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 14,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 8,
+   "refreshed": 15,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 1,
+    "alarm": 5,
+    "supervisor.clock": 1,
+    "death": 1
+   },
+   "by_severity": {
+    "warn": 5,
+    "high": 3
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "death",
+     "key": "death:core.death_recovery",
+     "severity": "high",
+     "what": "core.death_recovery recommends survival.death_recovery: recoverable death: corpse run inside the despawn window",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.death_recovery"
+     ],
+     "evidence": "",
+     "igt_s": 27.1,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: health 3 < 10",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 9.5,
+     "count": 7,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.low_health",
+     "severity": "high",
+     "what": "alarm.low_health: health 3 < 10",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "eat",
+      "shelter mode=seal_and_eat",
+      "retreat"
+     ],
+     "evidence": "",
+     "igt_s": 19.8,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=wait_ticks ticks=40: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 10, targeting False",
+     "igt_s": 6.0,
+     "count": 6,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:core.death_recovery",
+     "severity": "warn",
+     "what": "core.death_recovery: recoverable death: corpse run inside the despawn window",
+     "why": "a milestone deadline of the phase table expired (in guarded control its skill is forced only when it can run)",
+     "options": [
+      "its skill is offered as an option; take it, or keep your plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 27.1,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.health_drop",
+     "severity": "warn",
+     "what": "alarm.health_drop, alarm.hit_taken: health 10 -> 6 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the cause (mob, fall, fire)",
+      "retreat",
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 20.8,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hit_taken",
+     "severity": "warn",
+     "what": "alarm.hit_taken: health 14 -> 12 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the attacker",
+      "retreat",
+      "fight target_cls=<mob>"
+     ],
+     "evidence": "",
+     "igt_s": 6.8,
+     "count": 4,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile.skeleton_rattles",
+     "severity": "warn",
+     "what": "alarm.hostile.skeleton_rattles: subtitle subtitles.entity.skeleton.ambient (right)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "use_skill skill=survival.threat_response",
+      "retreat",
+      "shelter"
+     ],
+     "evidence": "",
+     "igt_s": 14.5,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 14,
+   "opus_reasons": {},
+   "actions": {
+    "look_at": 1,
+    "look": 1,
+    "fight": 1,
+    "wait_ticks": 13
+   },
+   "results": {
+    "OK": 9,
+    "FAILED": 1,
+    "YIELDED": 1,
+    "DROPPED": 2
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 9,
+     "FAILED": 1,
+     "YIELDED": 1,
+     "DROPPED": 2
+    },
+    "skill": {},
+    "v2": {}
+   },
+   "refusals": {
+    "direct.damaged": 1
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 0,
+   "loop_takeovers": 0,
+   "yields": {
+    "guard": 1
+   },
+   "notes_chars": 0,
+   "notes": "",
+   "last_actions": [
+    "#9 wait_ticks ticks=40 -> OK [\"health 5 -> 1 during the call (already being hurt when it was decided: not stopped)\"] | moved 2.0b (dy +0.0) to -232.9 70.3 93.3; health 5 -> 1; 2.0s IGT",
+    "#10 wait_ticks ticks=40 -> YIELDED (guard core.dead) [\"wait_ticks ticks=40 -> core.aborted (abort condition core.dead {})\"] | moved 0.8b (dy -0.3) to -233.2 70.0 94.0; 1.1s IGT",
+    "#11 wait_ticks ticks=40 -> DROPPED (dropped: death) | did not move; 0.1s IGT",
+    "#12 wait_ticks ticks=40 -> DROPPED (dropped: respawn) | moved 16.6b (dy +0.2) to -223.5 70.2 80.5; facing -33/-52 -> 0/0; health 1 -> 20; 2.2s IGT",
+    "#13 wait_ticks ticks=40 -> OK | did not move; 2.1s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 1.116,
+    "igt_s": 25.6,
+    "think_wall_s": 1.2,
+    "think_wall_s_per_decision": 0.08,
+    "usd_per_igt_min": 2.621,
+    "decisions_per_igt_min": 32.9,
+    "think_wall_s_per_igt_min": 2.8
+   }
+  },
+  "direct2": {
+   "turns": 14,
+   "step_turns": 14,
+   "summary_turns": 0,
+   "repair_turns": 0,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 58818,
+   "tokens": {
+    "input": 56,
+    "cache_read": 411162,
+    "cache_write": 47418,
+    "output": 8400
+   },
+   "images": 23,
+   "reflects": {
+    "start": 1,
+    "damaged": 8,
+    "death": 1,
+    "respawn": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {},
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 0.0,
+   "latency_p90_s": 0.0,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 29369,
+    "cache_write": 3387,
+    "output": 600
+   },
+   "chapter_summaries": [],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 32.9,
+   "think_wall_s_per_igt_min": 2.8
+  },
+  "arbiter_tiers": {
+   "commander": 12
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/BENCH_fight_skeleton/20261018-212502-direct2-i1/video.mp4",
+  "bytes": 3383584,
+  "fps_out": 4.0,
+  "frames": 352,
+  "duplicates": 36,
+  "skipped_late": 3,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 2,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [],
+  "skipped": null,
+  "source": "live"
+ }
+}

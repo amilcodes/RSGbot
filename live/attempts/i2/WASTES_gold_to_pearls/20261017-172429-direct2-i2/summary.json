@@ -1,0 +1,635 @@
+{
+ "attempt_id": "20261017-172429-direct2-i2",
+ "segment": "WASTES_gold_to_pearls",
+ "started": "2026-10-17T17:24:30",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 290,
+    "outcomes": {
+     "ok": 290
+    },
+    "latency_s": 4334.8,
+    "tokens_in": 27121287,
+    "tokens_out": 283131
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_gold_to_pearls/20261017-172429-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_gold_to_pearls/20261017-172429-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "pearls.warped_enderman_cell",
+  "variant": 0,
+  "run_id": "sc-20261017-172448-pearls.warped_enderman_cell-v0"
+ },
+ "outcome": "failed",
+ "failure_cause": "the stack ended: not_configured every perception channel is unavailable: no frame: unreachable: no frame socket on 127.0.0.1:47626 ([Errno 61] Connection refused); the mod needs dev_mode, oracle.enabled and frame_export.enabled at game start",
+ "detail": "the stack ended: not_configured every perception channel is unavailable: no frame: unreachable: no frame socket on 127.0.0.1:47626 ([Errno 61] Connection refused); the mod needs dev_mode, oracle.enabled and frame_export.enabled at game start",
+ "exit_gate": {
+  "spec": ">= 12 of minecraft:ender_pearl",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 48214,
+   "predicates": [
+    {
+     "predicate": ">= 12 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  },
+  "final": null
+ },
+ "igt_s": 2324.8,
+ "igt_budget_s": 3600.0,
+ "rta_s": 9592.86,
+ "pauses": {
+  "count": 3734,
+  "paused_s": 7051.7,
+  "by_reason": {
+   "think_arbiter": 4406.27,
+   "aim_check": 2645.43
+  }
+ },
+ "agent_igt_estimate_s": 2497.0,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "pearls",
+  "terminal": "not_configured",
+  "detail": "every perception channel is unavailable: no frame: unreachable: no frame socket on 127.0.0.1:47626 ([Errno 61] Connection refused); the mod needs dev_mode, oracle.enabled and frame_export.enabled at game start",
+  "milestones": [
+   "ow.cobblestone_64",
+   "ow.food_hour",
+   "ow.iron_pickaxe",
+   "ow.shield",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 424,
+ "decisions": 423,
+ "skills": {
+  "direct.scan": 51,
+  "direct.prims": 349,
+  "direct.block": 15,
+  "direct.pie_scan": 5,
+  "commander.reread": 2
+ },
+ "skill_results": {
+  "direct.scan:succeeded:core.ok": 50,
+  "direct.prims:failed:core.exception": 2,
+  "direct.prims:succeeded:core.ok": 311,
+  "direct.block:failed:direct.too_many_blocks": 1,
+  "direct.prims:failed:core.timeout": 5,
+  "direct.pie_scan:succeeded:core.ok": 5,
+  "direct.prims:failed:direct.pillar_missed": 5,
+  "direct.block:failed:motor.target_occluded": 1,
+  "direct.block:succeeded:core.ok": 9,
+  "direct.block:failed:direct.out_of_reach": 4,
+  "direct.prims:failed:motor.out_of_reach": 5,
+  "direct.prims:failed:motor.no_support": 4,
+  "direct.prims:failed:direct.damaged": 1,
+  "direct.prims:failed:direct.target_mismatch": 2,
+  "direct.prims:failed:direct.primitive_error": 2,
+  "direct.prims:failed:motor.no_progress": 3,
+  "direct.prims:failed:direct.bridge_missed": 2,
+  "direct.prims:failed:motor.select_failed": 1,
+  "direct.prims:failed:direct.no_target": 3,
+  "direct.prims:failed:direct.bridge_no_edge_target": 2,
+  "commander.reread:succeeded:core.ok": 2,
+  "direct.scan:failed:core.exception": 1,
+  "direct.prims:unverified:core.evidence_missing": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 23502,
+  "violations": [],
+  "declared": [
+   "inventory: 8 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 280520.042,
+  "igt_ticks": null,
+  "paused": null,
+  "dimension": null,
+  "pos": null,
+  "yaw": null,
+  "pitch": null,
+  "health": null,
+  "food": null,
+  "sneaking": null,
+  "on_ground": null,
+  "blocking": null,
+  "on_fire": null,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": "PracticeNotEnabled: practice.oracle is not configured: session: the practice mod answered 'not_running' (127.0.0.1:47625: ConnectionRefusedError; the practice instance is not running, or was started before /Users/AmilAgrawal/Library/Application Support/minecraft-rsg-practice-2/config/rsg-practice.json enabled the oracle (the file is read at startup)); start the practice instance with dev_mode and oracle.enabled set in config/rsg-practice.json (it listens on 127.0.0.1 only); see docs/PRACTICE_MOD.md"
+ },
+ "oracle_samples": 8667,
+ "oracle_sample_errors": 10,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_gold_to_pearls/20261017-172429-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 3734,
+  "frozen_s": 7053.19,
+  "oracle_calls": 7470
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "3e6b34651da2ed2e"
+ },
+ "commander": {
+  "programs": 286,
+  "steps": 422,
+  "verified": 2,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 240,
+   "action_failed": 44,
+   "loop_detected": 2
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 4,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 422,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-fable-5-1": {
+    "provider": "claude_code",
+    "calls": 290,
+    "outcomes": {
+     "ok": 290
+    },
+    "tokens_in": 1134,
+    "cache_read": 25298515,
+    "cache_write": 1821638,
+    "tokens_out": 283131,
+    "usd_billed": 0.0,
+    "usd_shadow": 56.9253,
+    "shadow_estimated": true,
+    "latency_p50_s": 12.81,
+    "latency_p90_s": 24.75
+   }
+  },
+  "calls_by_role": {
+   "direct2": 290
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 56.9253,
+  "think_wall_s": 4407.8,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 286,
+  "prefix_sha": "61861ea9a561b9a0",
+  "mode": "commander",
+  "landmarks": 14,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 79,
+     "trail": 505
+    }
+   },
+   "loop_warnings": [
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 103s; 30 blocks walked within 6 blocks of (-195, 58), 5 cells",
+     "center": [
+      -194.8,
+      58.5
+     ],
+     "radius": 6.4,
+     "cells": 5,
+     "path": 29.9,
+     "t": 1360.2,
+     "dim": "the_nether"
+    }
+   ],
+   "loop_replans": 1,
+   "dead_end_rejections": 0,
+   "ascii_shown": 2,
+   "deaths": 0,
+   "stats": {
+    "observations": 23108,
+    "refused": 0,
+    "samples": 505,
+    "sightings": 45388,
+    "outcomes": 8,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_gold_to_pearls/20261017-172429-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.25
+  },
+  "progression": {
+   "achieved": [
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "food",
+    "gold_boots",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "shield",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 2,
+   "retired_landmarks": 1,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "pearls",
+     "pearls_12",
+     "pearls_12.barter"
+    ],
+    "done_milestones": [
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "food",
+     "gold_boots",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "shield",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 6,
+    "ops_rejected": 8,
+    "stuck": 11,
+    "code_steers": 10,
+    "status_changes": 73,
+    "longest_same_reason_streak": 2,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 453,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 53,
+   "refreshed": 190,
+   "yields": 0,
+   "by_source": {
+    "alarm": 5,
+    "stuck:L1": 10,
+    "stuck:L4 supervisor.stall": 13,
+    "supervisor.clock": 12,
+    "stuck:L5": 10,
+    "safety_screen": 1,
+    "stuck:L4": 1,
+    "stuck:L2 spatial": 1
+   },
+   "by_severity": {
+    "warn": 39,
+    "info": 13,
+    "high": 1
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=wait_ticks ticks=130; look_at target=cell:e3: nothing changed (position, facing, F3 target, inventory) for 8.7s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 173, targeting True",
+     "igt_s": 2304.8,
+     "count": 11,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4 supervisor.stall",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "level 3: no ledger progress for 843s in pearls",
+     "why": "the phase's stall window passed without ledger progress",
+     "options": [
+      "change the approach or the place"
+     ],
+     "evidence": "seconds 20.2, anchor -233,64,32",
+     "igt_s": 2302.7,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:core.route_change",
+     "severity": "warn",
+     "what": "core.route_change: stall level 3: no ledger progress for 843 s in pearls",
+     "why": "a milestone deadline of the phase table expired",
+     "options": [
+      "its recommended skill is offered; or keep the current plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 2422.9,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 286,
+   "opus_reasons": {},
+   "actions": {
+    "scan": 51,
+    "look_at": 148,
+    "sneak": 38,
+    "move": 138,
+    "look": 181,
+    "hotbar": 46,
+    "mine_at": 15,
+    "tunnel": 9,
+    "pie_scan": 5,
+    "pillar": 16,
+    "mine_target": 66,
+    "bridge": 15,
+    "stairs": 3,
+    "use": 12,
+    "click_slot": 59,
+    "inventory": 5,
+    "wait_ticks": 5,
+    "drop": 1,
+    "reread": 2
+   },
+   "results": {
+    "OK": 378,
+    "FAILED": 44
+   },
+   "results_by_kind": {
+    "prims": {
+     "FAILED": 37,
+     "OK": 312
+    },
+    "skill": {
+     "OK": 2
+    },
+    "v2": {
+     "OK": 64,
+     "FAILED": 7
+    }
+   },
+   "refusals": {
+    "direct.damaged": 1
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 38,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 858,
+   "notes": "No portal at the Nether arrival (-225,38,86); no flint&steel: stay in Nether. HAVE crafting table (hotbar 5), 37 nether_bricks, 141 netherrack, 37 nuggets (grid right-clicks fail: skip nugget crafting). NO pickaxe (iron broke 36:42); stone axe slot 1. Gold ingots slot 8 (3 left): bartering WORKS by hotbar 8 + look_at piglin body at <3 b + use ticks=1 (first success 40:29 at -230,63,27; piglin thro",
+   "last_actions": [
+    "#283 look dyaw=0 dpitch=-45; sneak on=False; move keys=forward ticks=9 -> OK | moved 0.7b (dy -1.0) to -231.0 63.0 28.2; facing 100/55 -> 100/10; target crimson_nylium -> nether_bricks; 2.6s IGT",
+    "#283 sneak on=True -> OK | moved 0.6b (dy +0.0) to -231.6 63.0 28.1; 0.8s IGT",
+    "#284 move keys=forward ticks=120 -> OK | did not move; 8.4s IGT",
+    "#285 sneak on=False; move keys=forward ticks=40 -> OK [\"a one-block step ahead: jumped onto it; BLOCKED: no progress after 3 of 40 ticks (a wall or a rise more than one block high ahead): go around, pillar or tunnel\"] | did not move; facing 100/10 -> 100/49; target nether_bricks -> netherrack; 5.0s IGT",
+    "#286 look dyaw=0 dpitch=-40; move keys=forward,jump ticks=9; move keys=forward,jump ticks=9 -> OK (core.evidence_missing) [\"ran look dyaw=0 dpitch=-40, move ticks=9 keys=forward,jump (held 9t), move ticks=9 keys=forward,jump (held 9t); no F3 / HUD reading after\"] | did not move; 1.0s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 56.925,
+    "igt_s": 2325.0,
+    "think_wall_s": 4407.8,
+    "think_wall_s_per_decision": 15.41,
+    "usd_per_igt_min": 1.469,
+    "decisions_per_igt_min": 7.4,
+    "think_wall_s_per_igt_min": 113.7
+   }
+  },
+  "direct2": {
+   "turns": 290,
+   "step_turns": 286,
+   "summary_turns": 12,
+   "repair_turns": 4,
+   "seed_turns": 12,
+   "chapters": 13,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 157013,
+   "tokens": {
+    "input": 1134,
+    "cache_read": 25298515,
+    "cache_write": 1821638,
+    "output": 283131
+   },
+   "images": 596,
+   "reflects": {
+    "start": 1,
+    "periodic review": 8,
+    "tree node pearls_12.barter stuck": 1,
+    "tree node pearls_12.warped_forest stuck": 1,
+    "damaged": 1,
+    "stuck": 26,
+    "tree node pearls_12.overworld_endermen stuck": 1,
+    "loop": 3,
+    "loop_detected": 2
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 50
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 12.84,
+   "latency_p90_s": 24.75,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 87236,
+    "cache_write": 6282,
+    "output": 976
+   },
+   "chapter_summaries": [
+    "Sub-goal: 12 ender pearls via piglin bartering (route barter chosen by me; code had steered to warped_forest once). No pearls, no gold yet. IGT ~8:30, health/food 20/20.\nInventory: stone axe (1), iron pickaxe (2), cobblestone 55 (3), netherrack 64+56 (4,7), crafting table (5), quartz 1, cooked beef ",
+    "Sub-goal: 12 ender pearls (gate 0/12). IGT ~12:40, health 20, food 20. Inventory: stone axe (1), iron pickaxe (2), cobblestone 51 (3), netherrack 64+62 (4,7), crafting table (5), quartz, gold_nugget 17 (8, more lying on the floor at -189..-187,47,69-70 plus 1 ore left in the floor there), cooked bee",
+    "Sub-goal: 12 ender pearls (gate 0/12) by piglin bartering. IGT ~14:20, health 20, food 20. Inventory: stone axe (slot 1, held), iron pickaxe (2), cobblestone 51 (3), netherrack 64+63 (4,7), gold_nugget 1 (5), quartz (6), gold_ingot 4 (8), cooked beef 15 (9), gold boots worn, shield offhand. Crafting",
+    "Sub-goal: 12 ender pearls (gate 0/12). IGT ~22:15, health 20, food 20, day. Inventory: stone axe (slot 1), iron pickaxe (2), cobblestone 46 (3), netherrack 64+64 (4,7), gold_nugget 37 (5 holds 1, rest in main), quartz (6), gold_ingot 4 (8), cooked beef 15 (9), gold boots worn, shield offhand. Crafti",
+    "Sub-goal: 12 ender pearls (gate 0/12). IGT 24:31, deadline 39:00. Health 20, food 20. Inventory: stone axe (slot 1), iron pickaxe (2, held), cobblestone 46 (3), netherrack 64+64 (4,7), gold_nugget 37 (5 holds 1), quartz (6), gold_ingot 4 (8), cooked beef 15 (9), gold boots worn, shield offhand. Craf",
+    "Sub-goal: 12 ender pearls (gate 0/12). IGT 26:42, deadline 39:00 (will not be met; keep making the best progress). Health 20, food 20, day (tick ~8000). Inventory: stone axe (slot 1, held), iron pickaxe (2), cobblestone 45 (3), netherrack 64+64 (4,7), gold_nugget 37 (5 holds 1), quartz (6), gold_ing",
+    "Sub-goal: 12 ender pearls (gate 0/12), route barter (code) \u2014 no pearls, no new gold. IGT 28:41, deadline 39:00 (will slip). Health 20, food 20. Inventory: stone axe (1), iron pickaxe (2), cobblestone 45 (3), netherrack 35 (4) + 64 (7) = 99, gold_nugget 37 (slot 5 has 1), quartz (6), gold_ingot 4 (8)",
+    "Sub-goal: 12 ender pearls (gate 0/12); code's route is warped_forest (barter marked stuck); I am heading to a NETHER FORTRESS found right next to me (blaze rods are the next milestone anyway, fortress chests may hold gold/flint&steel). IGT 32:06. Health 20, food 20, night. Inventory: stone axe (1), ",
+    "Sub-goal: 12 ender pearls (gate 0/12) \u2014 but I am inside a NETHER FORTRESS now, so blaze rods (next milestone) and any fortress chest loot (gold ingots for bartering, flint&steel) come first. IGT 33:51. Health 20, food 20, night. Inventory: stone axe (1), iron pickaxe (2, held after mining), cobblest",
+    "Sub-goal: 12 ender pearls (gate 0/12; code's route now overworld_endermen, but NO portal exists at the Nether arrival -225,38,86 and I have no flint&steel, so I must stay in the Nether). I am inside/beside a NETHER FORTRESS: blaze rods (next milestone, by 51:00) and any chest loot (gold for barterin",
+    "Sub-goal: pearls 0/12 (code route overworld_endermen, but NO portal exists at the Nether arrival -225,38,86 and no flint&steel: must stay in the Nether). Real next targets: (1) WOOD \u2192 TOOLS: my IRON PICKAXE BROKE at IGT 36:42 (no pickaxe, no crafting table, no sticks). Crimson stems (red fungus trun",
+    "Sub-goal: pearls 0/12 (code route barter). No portal exists at the Nether arrival (-225,38,86) and no flint&steel: stay in the Nether. IGT 40:29, health 20, food 20. Inventory (reread-verified): stone axe (1), gold_nugget (2 holds 1; 37 total), cobblestone 45 (3), netherrack 23 (4) + 36 (7) + more i"
+   ],
+   "model": "claude-fable-5-1",
+   "effort": "medium",
+   "decisions_per_igt_min": 7.4,
+   "think_wall_s_per_igt_min": 113.7
+  },
+  "arbiter_tiers": {
+   "commander": 422
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_gold_to_pearls/20261017-172429-direct2-i2/video.mp4",
+  "bytes": 31906659,
+  "fps_out": 4.0,
+  "frames": 3305,
+  "duplicates": 233,
+  "skipped_late": 21,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 14,
+  "chunk_failures": [],
+  "stopped_early": "free disk fell to 0.2 GB",
+  "fps_changes": [
+   [
+    61.2,
+    2.931
+   ],
+   [
+    142.7,
+    1.309
+   ],
+   [
+    325.2,
+    0.851
+   ],
+   [
+    608.2,
+    0.74
+   ],
+   [
+    931.3,
+    0.67
+   ],
+   [
+    3078.4,
+    0.628
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

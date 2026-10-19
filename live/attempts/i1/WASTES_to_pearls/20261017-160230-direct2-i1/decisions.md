@@ -1,0 +1,275 @@
+# WASTES_to_pearls attempt 20261017-160230-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: Nether wastes start with 64 gold: barter with wandering piglins for 12 ender pearls (and fire resistance); IGT budget 1800s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `  163.1s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `  163.1s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `  163.1s` **MILESTONE** ow.shield (overworld_kit)
+- `  163.1s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `  163.2s` **MILESTONE** ow.food_hour (overworld_kit)
+- `  163.2s` **MILESTONE** portal.entered_nether (portal)
+- `  168.5s` SESSION chapter 1 opened in 3.1s
+- `  181.1s` COMMANDER.DIRECT2 [start] claude-fable-5-1 11.8s in 23.3k out 745, 1 img -> ok: Scan, pick a dry path around the lava to the piglins, build a small booth near them and barter gold  | scan views=8 pitch=10
+- `  181.1s` DECIDE #1 claude-fable-5-1 11.8s ~$0.111 ch1.1 saw "Standing crouched on netherrack; a lava pool directly ahead (d4/e4). Several piglins visible ahead-right (f3/g3) about 15 blocks away on netherrack. Gold boo..." why "Lava is right in front; before any move I need a full view of the ground around me. A scan costs no game time and shows which side offers a dry path to the p..." -> scan views=8 pitch=10
+- `  181.3s` STEP #1 v2: scan views=8 pitch=10
+- `  181.4s` DIRECTIVE d-2dabdc364941 from commander:direct2: accepted (ok)
+- `  182.6s` PICK [commander] direct.scan (ok, 182 ms)
+- `  182.8s` RUN direct.scan {"views":8,"pitch":10.0} (by arbiter)
+- `  189.5s` END direct.scan: failed core.exception (1 ticks)
+- `  189.6s` ACT #1 scan views=8 pitch=10 -> FAILED (core.exception) ["FocusLost('the client renders at 11 fps (< 20) while covered; keep part of the window visible, vsync off')"] | did not move; 0.4s IGT
+- `  201.8s` COMMANDER.DIRECT2 [action_failed{scan views=8 pitch=10 -> FAILED (core.exception)}] claude-fable-5-1 12.0s in 26.9k out 728, 1 img -> ok: Find a dry path to the piglins, set up a booth 3 blocks from them, barter ingots. | look_at target=bearing:35 ; look dpitch=20
+- `  201.8s` DECIDE #2 claude-fable-5-1 12.0s ~$0.115 ch1.2 saw "Scan failed (client fps). Lava directly ahead-left (e4) at 0 blocks; piglins at f3/g3 across/around it, ~15 blocks. Right side (g4/h4) looks like solid nethe..." why "Can't scan, so turn toward the piglins (bearing ~35) and tilt down to see the ground between us and them. Next frame should show whether netherrack leads the..." -> look_at target=bearing:35; look dpitch=20 dyaw=0
+- `  201.8s` STEP #2 prims: look_at target=bearing:35; look dpitch=20 dyaw=0
+- `  201.9s` DIRECTIVE d-5891dfb46343 from commander:direct2: accepted (ok)
+- `  202.4s` PICK [commander] direct.prims (ok, 9 ms)
+- `  202.4s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":35.0},{"do":"look","dyaw":0.0,"dpitch":20.0}],"hazard_gate":true,"drop_limit":3,"c... (by arbiter)
+- `  205.8s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:35; look dpitch=20 dya: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  205.9s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=look_at target=bearing:35; look dpitch=20 dya: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  217.7s` END direct.prims: succeeded core.ok (19 ticks)
+- `  217.7s` ACT #2 look_at target=bearing:35; look dpitch=20 dyaw=0 -> OK | did not move; facing 0/0 -> 35/20; 0.8s IGT
+- `  233.4s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-fable-5-1 15.0s in 30.7k out 1.1k, 2 img -> ok: Approach the right-side piglin, then build a booth and barter. | look_at target=cell:g2 ; look dpitch=15 ; move keys=forward ticks=60
+- `  233.5s` DECIDE #3 claude-fable-5-1 15.0s ~$0.136 ch1.3 saw "Netherrack slope ahead (e3/f3) going down to a lower shelf; a piglin with crossbow at g2 (right, ~bearing 55) near our level, another piglin far at d2/e2 nea..." why "The piglin at g2 is reachable over netherrack to the right, away from the lava on the left. Face it and creep forward crouched ~4 blocks; the next frame shou..." -> look_at target=cell:g2; look dpitch=15 dyaw=0; move keys=forward ticks=60
+- `  233.5s` STEP #3 prims: look_at target=cell:g2; look dpitch=15 dyaw=0; move keys=forward ticks=60
+- `  233.5s` DIRECTIVE d-2008a6473940 from commander:direct2: accepted (ok)
+- `  234.2s` PICK [commander] direct.prims (ok, 3 ms)
+- `  234.2s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":89.41,"pitch":0.2},{"do":"look","dyaw":0.0,"dpitch":15.0},{"do":"move","keys":["fo... (by arbiter)
+- `  259.0s` END direct.prims: succeeded core.ok (88 ticks)
+- `  259.0s` ACT #3 look_at target=cell:g2; look dpitch=15 dyaw=0; move keys=forward ticks=60 -> OK | moved 1.2b (dy +0.0) to 191.3 62.0 74.5; facing 35/20 -> 89/15; target none -> netherrack; 4.5s IGT
+- `  270.8s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-fable-5-1 11.4s in 35.0k out 783, 2 img -> ok: Reach the piglin, give one ingot, then wall a booth beside it and keep bartering. | sneak on=false ; move keys=forward ticks=25 ; hotbar slot=5
+- `  270.8s` DECIDE #4 claude-fable-5-1 11.4s ~$0.134 ch1.4 saw "Facing west on flat netherrack; a piglin (gold sword/crossbow) stands ~7 blocks ahead at e2 on a slightly raised ledge. Lava is now behind-left (east/southea..." why "Ground ahead is flat and the lava is behind me, so walk standing (the move checks drops/lava) about 5 blocks toward the piglin, then select gold and hand it ..." -> sneak on=False; move keys=forward ticks=25; hotbar slot=5
+- `  270.8s` STEP #4 prims: sneak on=False; move keys=forward ticks=25; hotbar slot=5
+- `  270.8s` DIRECTIVE d-f815bd057a79 from commander:direct2: accepted (ok)
+- `  271.5s` PICK [commander] direct.prims (ok, 18 ms)
+- `  271.5s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"move","keys":["forward"],"ticks":25},{"do":"hotbar","slot":5}],"hazard_g... (by arbiter)
+- `  282.4s` END direct.prims: succeeded core.ok (64 ticks)
+- `  282.4s` ACT #4 sneak on=False; move keys=forward ticks=25; hotbar slot=5 -> OK | did not move; 4.0s IGT
+- `  292.7s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-fable-5-1 10.1s in 38.7k out 719, 1 img -> ok: Barter with this piglin and the group to the left; build a booth once several are around. | hotbar slot=5 ; look_at target=px:800/280 ; use ticks=1 ; wait_ticks ticks=20
+- `  292.7s` DECIDE #5 claude-fable-5-1 10.1s ~$0.119 ch1.5 saw "Move did not advance (blocked?), but the piglin now stands ~3 blocks ahead at f2 facing me. More piglins at left (a3, b3, c2) near a lava edge. Health/food f..." why "It is in reach: hold gold (slot 5), aim at its body and right-click once to hand an ingot; it should start admiring (holding the ingot up). Next frame: gold_..." -> hotbar slot=5; look_at target=px:800/280; use ticks=1 | wait_ticks ticks=20
+- `  292.8s` STEP #5 prims: hotbar slot=5; look_at target=px:800/280; use ticks=1
+- `  292.8s` DIRECTIVE d-a77a637187ed from commander:direct2: accepted (ok)
+- `  293.5s` PICK [commander] direct.prims (ok, 3 ms)
+- `  293.5s` RUN direct.prims {"actions":[{"do":"hotbar","slot":5},{"do":"look_abs","yaw":118.48,"pitch":-5.23},{"do":"use","ticks":1}],"hazard_gat... (by arbiter)
+- `  310.1s` END direct.prims: succeeded core.ok (33 ticks)
+- `  310.1s` ACT #5 hotbar slot=5; look_at target=px:800/280; use ticks=1 -> OK | did not move; facing 89/15 -> 118/-5; 1.8s IGT
+- `  310.1s` STEP #5 prims: wait_ticks ticks=20
+- `  310.1s` DIRECTIVE d-5245aff573b2 from commander:direct2: accepted (ok)
+- `  310.2s` PICK [commander] direct.prims (ok, 15 ms)
+- `  310.2s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":20}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  316.1s` END direct.prims: succeeded core.ok (40 ticks)
+- `  316.2s` ACT #5 wait_ticks ticks=20 -> OK | did not move; 2.2s IGT
+- `  327.0s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-fable-5-1 10.6s in 42.8k out 806, 1 img -> ok: Drop a few ingots near the piglins, wait for barter drops, pick up; repeat and build a booth if host | look_at target=px:400/360 ; move keys=forward ticks=15 ; drop n=2 ; wait_ticks ticks=40
+- `  327.1s` DECIDE #6 claude-fable-5-1 10.6s ~$0.132 ch1.6 saw "Gold still 64: the use missed (piglin moved). Now a zombified piglin at e2 (green), a piglin at c2 ~6 blocks, a crossbow piglin at b3 further. Open flat neth..." why "Hand-trading needs a steady 3-block target; dropping ingots on the ground works too (piglins walk to gold and barter). Walk 3 blocks toward the c2 piglin and..." -> look_at target=px:400/360; move keys=forward ticks=15; drop n=2 stack=False | wait_ticks ticks=40
+- `  327.1s` STEP #6 prims: look_at target=px:400/360; move keys=forward ticks=15; drop n=2 stack=False
+- `  327.1s` DIRECTIVE d-ebf69dec74a4 from commander:direct2: accepted (ok)
+- `  327.6s` PICK [commander] direct.prims (ok, 9 ms)
+- `  327.6s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":76.45,"pitch":-7.91},{"do":"move","keys":["forward"],"ticks":15},{"do":"drop","sta... (by arbiter)
+- `  361.0s` END direct.prims: succeeded core.ok (172 ticks)
+- `  361.0s` ACT #6 look_at target=px:400/360; move keys=forward ticks=15; drop n=2 stack=False -> OK | moved 2.9b (dy +1.0) to 188.6 63.0 75.3; facing 118/-5 -> 76/10; 8.5s IGT
+- `  361.0s` STEP #6 prims: wait_ticks ticks=40
+- `  361.0s` DIRECTIVE d-00ad61723805 from commander:direct2: accepted (ok)
+- `  361.2s` PICK [commander] direct.prims (ok, 7 ms)
+- `  361.2s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  370.5s` END direct.prims: succeeded core.ok (79 ticks)
+- `  370.5s` ACT #6 wait_ticks ticks=40 -> OK | did not move; inventory gold_ingot -2; 4.2s IGT
+- `  377.8s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] claude-fable-5-1 7.2s in 47.3k out 533, 2 img -> ok: Keep handing ingots to each calm piglin, wait, collect drops; watch for pearls. | use ticks=1 ; wait_ticks ticks=120
+- `  377.9s` DECIDE #7 claude-fable-5-1 7.2s ~$0.128 ch1.7 saw "A piglin stands right in front (targeted entity: piglin); \"Piglin admires item\" shows one took a dropped ingot. Gold 62 (I dropped 2, so trust is fine). Heal..." why "The targeted piglin is in reach: right-click to hand it an ingot directly, then wait ~6 s for the admiring piglins to throw their barter items. Next frame: g..." -> use ticks=1; wait_ticks ticks=120
+- `  377.9s` STEP #7 prims: use ticks=1; wait_ticks ticks=120
+- `  377.9s` DIRECTIVE d-f55caa5c1ada from commander:direct2: accepted (ok)
+- `  378.2s` PICK [commander] direct.prims (ok, 4 ms)
+- `  378.3s` RUN direct.prims {"actions":[{"do":"use","ticks":1},{"do":"wait_ticks","ticks":120}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5... (by arbiter)
+- `  401.6s` END direct.prims: succeeded core.ok (177 ticks)
+- `  401.6s` ACT #7 use ticks=1; wait_ticks ticks=120 -> OK | did not move; inventory soul_sand +12; 9.5s IGT
+- `  410.2s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-fable-5-1 8.3s in 51.3k out 577, 1 img -> ok: Drop ingots in batches, wait, collect; repeat until 12 pearls. | drop n=4 ; wait_ticks ticks=160
+- `  410.2s` DECIDE #8 claude-fable-5-1 8.3s ~$0.120 ch1.8 saw "Barter worked: +12 soul sand. A piglin at g2 is admiring an ingot; another piglin at c3 farther left. Gold 62, so the direct hand-off missed again; the dropp..." why "Dropping works reliably here; piglins walk to the gold. Drop 4 ingots at my feet and wait 8 s for them to be picked up and bartered; the next frame should sh..." -> drop n=4 stack=False; wait_ticks ticks=160
+- `  410.2s` STEP #8 prims: drop n=4 stack=False; wait_ticks ticks=160
+- `  410.2s` DIRECTIVE d-5b49b49f1f5f from commander:direct2: accepted (ok)
+- `  410.9s` PICK [commander] direct.prims (ok, 5 ms)
+- `  410.9s` RUN direct.prims {"actions":[{"do":"drop","stack":false,"n":4},{"do":"wait_ticks","ticks":160}],"hazard_gate":true,"drop_limit":3,"chu... (by arbiter)
+- `  413.5s` END direct.prims: failed direct.primitive_error (1 ticks)
+- `  413.5s` ACT #8 drop n=4 stack=False; wait_ticks ticks=160 -> FAILED (direct.primitive_error) ["drop n=4 -> direct.primitive_error (drop: pixel.focus_lost)"] | did not move; 0.9s IGT
+- `  419.2s` COMMANDER.DIRECT2 [action_failed{drop n=4 stack=False; wait_ticks ticks=160 -> FAILED (direct.primitive_error)}] claude-fable-5-1 5.5s in 54.9k out 397, 1 img -> ok: Drop ingots in batches, wait, collect; repeat until 12 pearls. | drop n=4 ; wait_ticks ticks=160
+- `  419.2s` DECIDE #9 claude-fable-5-1 5.5s ~$0.106 ch1.9 saw "Drop failed (pixel.focus_lost, client-side), nothing changed. Piglin at g2 still admiring; another at c3. Gold 62." why "The failure was a client focus glitch, not a game reason; repeat the drop and wait. Next frame should show gold 58 and barter drops." -> drop n=4 stack=False; wait_ticks ticks=160
+- `  419.3s` STEP #9 prims: drop n=4 stack=False; wait_ticks ticks=160
+- `  419.3s` DIRECTIVE d-4244d996a06d from commander:direct2: accepted (ok)
+- `  420.2s` PICK [commander] direct.prims (ok, 16 ms)
+- `  420.3s` RUN direct.prims {"actions":[{"do":"drop","stack":false,"n":4},{"do":"wait_ticks","ticks":160}],"hazard_gate":true,"drop_limit":3,"chu... (by arbiter)
+- `  443.4s` END direct.prims: succeeded core.ok (185 ticks)
+- `  443.4s` ACT #9 drop n=4 stack=False; wait_ticks ticks=160 -> OK | did not move; inventory gold_ingot -4, soul_sand +9; 9.7s IGT
+- `  457.3s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] claude-fable-5-1 13.7s in 58.9k out 840, 1 img -> ok: Drop ingots in batches, wait, walk over the drops; repeat until 12 pearls. | drop n=4 ; wait_ticks ticks=160
+- `  457.4s` DECIDE #10 claude-fable-5-1 13.7s ~$0.135 ch1.10 saw "Gold 58 (4 dropped, consistent), +9 soul sand so far from this batch. A piglin stands right in front at e2/e3, a zombified piglin at g2 (neutral). Health ful..." why "Bartering is working; keep the cycle going. Drop 4 more and wait 8 s; results may still be arriving from the previous batch. Next frame: gold 54 and new item..." -> drop n=4 stack=False; wait_ticks ticks=160
+- `  457.5s` STEP #10 prims: drop n=4 stack=False; wait_ticks ticks=160
+- `  457.5s` DIRECTIVE d-d0166c1c8b81 from commander:direct2: accepted (ok)
+- `  458.1s` PICK [commander] direct.prims (ok, 4 ms)
+- `  458.1s` RUN direct.prims {"actions":[{"do":"drop","stack":false,"n":4},{"do":"wait_ticks","ticks":160}],"hazard_gate":true,"drop_limit":3,"chu... (by arbiter)
+- `  481.3s` END direct.prims: succeeded core.ok (216 ticks)
+- `  481.3s` ACT #10 drop n=4 stack=False; wait_ticks ticks=160 -> OK | did not move; inventory gold_ingot -4, gravel +24; 11.8s IGT
+- `  489.2s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] claude-fable-5-1 7.4s in 63.2k out 510, 1 img -> ok: Drop ingots in batches, wait, collect; repeat until 12 pearls; drop junk (gravel, soul sand, leather | drop n=4 ; wait_ticks ticks=160
+- `  489.2s` DECIDE #11 claude-fable-5-1 7.4s ~$0.127 ch1.11 saw "Gold 54; barters gave gravel 24, leather 7, soul sand 32. A piglin admiring an ingot right ahead at e2/e3; items on the ground near it. Health full, no threats." why "The loop works; keep feeding 4 ingots per cycle. Gold's TRUST flag is just the drop bookkeeping. Next frame: gold 50, more items, hopefully an ender_pearl en..." -> drop n=4 stack=False; wait_ticks ticks=160
+- `  489.2s` STEP #11 prims: drop n=4 stack=False; wait_ticks ticks=160
+- `  489.3s` DIRECTIVE d-efab1a586960 from commander:direct2: accepted (ok)
+- `  489.5s` PICK [commander] direct.prims (ok, 2 ms)
+- `  489.5s` RUN direct.prims {"actions":[{"do":"drop","stack":false,"n":4},{"do":"wait_ticks","ticks":160}],"hazard_gate":true,"drop_limit":3,"chu... (by arbiter)
+- `  514.9s` END direct.prims: succeeded core.ok (205 ticks)
+- `  514.9s` ACT #11 drop n=4 stack=False; wait_ticks ticks=160 -> OK | did not move; inventory gold_ingot -4; 10.5s IGT
+- `  525.9s` COMMANDER.DIRECT2 [next{actions of decision #11 done}] claude-fable-5-1 10.8s in 67.3k out 711, 1 img -> ok: Collect drops near the piglins, then keep dropping ingots right beside them so drops land near me. | look_at target=px:625/460 ; move keys=forward ticks=40 ; look dpitch=-15
+- `  525.9s` DECIDE #12 claude-fable-5-1 10.8s ~$0.133 ch1.12 saw "Gold 50 but no items picked up this cycle: barter drops land where the piglins stand (c3/d3, ~8 blocks west). A gold ingot lies at e3 ~3 blocks ahead; a zomb..." why "Walk west over the ingot and toward the piglins to collect the barter drops lying there; the standing move stops at drops/lava. Next frame: items picked up (..." -> look_at target=px:625/460; move keys=forward ticks=40; look dpitch=-15 dyaw=0
+- `  525.9s` STEP #12 prims: look_at target=px:625/460; move keys=forward ticks=40; look dpitch=-15 dyaw=0
+- `  525.9s` DIRECTIVE d-dbe44fe4379b from commander:direct2: accepted (ok)
+- `  526.1s` PICK [commander] direct.prims (ok, 5 ms)
+- `  526.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":73.1,"pitch":25.41},{"do":"move","keys":["forward"],"ticks":40},{"do":"look","dyaw... (by arbiter)
+- `  549.4s` END direct.prims: succeeded core.ok (158 ticks)
+- `  549.4s` ACT #12 look_at target=px:625/460; move keys=forward ticks=40; look dpitch=-15 dyaw=0 -> OK | did not move; facing 76/10 -> 73/10; 7.3s IGT
+- `  565.4s` COMMANDER.DIRECT2 [next{actions of decision #12 done}] claude-fable-5-1 15.9s in 71.2k out 1.0k, 1 img -> ok: Collect drops, then continue dropping ingots; avoid hoglins on the left; booth if they approach. | move keys=right ticks=10 ; move keys=forward ticks=30 ; look dpitch=20
+- `  565.4s` DECIDE #13 claude-fable-5-1 15.9s ~$0.146 ch1.13 saw "Did not move: a piglin blocks the path right in front (e2/e3), a zombified piglin beside it. An ingot still lies on the ground at e3. Hoglins visible at a3/b..." why "Step around the piglin: strafe right (north, away from the hoglins; lava is east behind) 2 blocks, then walk forward 5 to collect drops beyond it. Next frame..." -> move keys=right ticks=10; move keys=forward ticks=30; look dpitch=20 dyaw=0
+- `  565.4s` STEP #13 prims: move keys=right ticks=10; move keys=forward ticks=30; look dpitch=20 dyaw=0
+- `  565.4s` DIRECTIVE d-aad99d369819 from commander:direct2: accepted (ok)
+- `  565.9s` PICK [commander] direct.prims (ok, 6 ms)
+- `  565.9s` RUN direct.prims {"actions":[{"do":"move","keys":["right"],"ticks":10},{"do":"move","keys":["forward"],"ticks":30},{"do":"look","dyaw"... (by arbiter)
+- `  611.4s` END direct.prims: succeeded core.ok (412 ticks)
+- `  611.4s` ACT #13 move keys=right ticks=10; move keys=forward ticks=30; look dpitch=20 dyaw=0 -> OK | moved 5.3b (dy +0.0) to 183.3 63.0 76.4; facing 73/10 -> 73/30; 20.1s IGT
+- `  630.8s` COMMANDER.DIRECT2 [next{actions of decision #13 done}] claude-fable-5-1 18.9s in 75.6k out 1.1k, 2 img -> ok: Retreat east, build a shelter facing the piglins, barter through the window; collect drops when clea | look_at target=bearing:-107 ; look dpitch=-25 ; move keys=forward,sprint ticks=25
+- `  630.9s` DECIDE #14 claude-fable-5-1 18.9s ~$0.160 ch1.14 saw "Moved 5 blocks west, no items picked up. A hoglin stands ~5 blocks to my left (b3), a zombified piglin at c2, piglins now behind me to the east. Health full." why "A hoglin at 5 blocks is the real danger (40 HP, flings). Back off east toward the piglin spot I bartered from (flat, lava 5+ blocks away), then wall in a boo..." -> look_at target=bearing:-107; look dpitch=-25 dyaw=0; move keys=forward,sprint ticks=25
+- `  631.0s` STEP #14 prims: look_at target=bearing:-107; look dpitch=-25 dyaw=0; move keys=forward,sprint ticks=25
+- `  631.0s` DIRECTIVE d-0cc68313444a from commander:direct2: accepted (ok)
+- `  631.7s` PICK [commander] direct.prims (ok, 32 ms)
+- `  631.8s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-107.0},{"do":"look","dyaw":0.0,"dpitch":-25.0},{"do":"move","keys":["forward","sp... (by arbiter)
+- `  681.3s` END direct.prims: succeeded core.ok (340 ticks)
+- `  681.3s` ACT #14 look_at target=bearing:-107; look dpitch=-25 dyaw=0; move keys=forward,sprint ticks=25 -> OK | moved 7.3b (dy +0.0) to 190.3 63.0 74.3; facing 73/30 -> -107/16; inventory gravel +12; 16.8s IGT
+- `  692.0s` COMMANDER.DIRECT2 [next{actions of decision #14 done}] claude-fable-5-1 10.4s in 80.2k out 672, 2 img -> ok: Shelter facing west, drop ingots through the window in batches, collect drops when the hoglin is gon | look_at target=bearing:90 ; look dpitch=-15 ; shelter window=true roof=true
+- `  692.0s` DECIDE #15 claude-fable-5-1 10.4s ~$0.144 ch1.15 saw "Back at 190,63,74 facing east (warped forest cliffs ahead). Picked up 12 gravel on the way. Piglins and the hoglin are behind me to the west. No hazards near..." why "Turn to face the piglins (west) and wall in: a booth stops the hoglin while piglins can still fetch ingots dropped through the window. Next frame: cobbleston..." -> look_at target=bearing:90; look dpitch=-15 dyaw=0; shelter window=True roof=True
+- `  692.4s` STEP #15 prims: look_at target=bearing:90; look dpitch=-15 dyaw=0; shelter window=True roof=True
+- `  692.4s` DIRECTIVE d-14fd384dd648 from commander:direct2: accepted (ok)
+- `  693.0s` PICK [commander] direct.prims (ok, 2 ms)
+- `  693.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-15.0},{"do":"shelter","window":true,"roof"... (by arbiter)
+- `  713.0s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 120s in pearls
+- `  736.1s` END direct.prims: succeeded core.ok (227 ticks)
+- `  736.1s` ACT #15 look_at target=bearing:90; look dpitch=-15 dyaw=0; shelter window=True roof=True -> OK | did not move; facing -107/10 -> -86/34; target netherrack -> none; inventory cobblestone -3; 11.4s IGT
+- `  750.8s` COMMANDER.DIRECT2 [next{actions of decision #15 done}] claude-fable-5-1 14.5s in 84.4k out 944, 1 img -> ok: Barter in the open facing west; if the hoglin closes within 6 blocks, retreat east/shield; collect d | look_at target=bearing:90 ; look dpitch=-25 ; hotbar slot=5 ; drop n=4
+- `  750.8s` DECIDE #16 claude-fable-5-1 14.5s ~$0.153 ch1.16 saw "Shelter placed only 3 cobblestone and left me facing east toward a lava drop (f4/g4 below); not a usable booth. Health full, piglins heard behind (west). Hog..." why "Review: open-ground dropping bartered fine; the shelter cost 11 s for nothing. Go back to it: face west, level, drop 4 ingots and wait; piglins fetch gold fr..." -> look_at target=bearing:90; look dpitch=-25 dyaw=0; hotbar slot=5 | drop n=4 stack=False
+- `  750.8s` STEP #16 prims: look_at target=bearing:90; look dpitch=-25 dyaw=0; hotbar slot=5
+- `  750.8s` DIRECTIVE d-8fa66da6aea6 from commander:direct2: accepted (ok)
+- `  751.1s` PICK [commander] direct.prims (ok, 2 ms)
+- `  751.1s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-25.0},{"do":"hotbar","slot":5}],"hazard_ga... (by arbiter)
+- `  760.7s` END direct.prims: succeeded core.ok (12 ticks)
+- `  760.7s` ACT #16 look_at target=bearing:90; look dpitch=-25 dyaw=0; hotbar slot=5 -> OK | did not move; facing 90/0 -> 90/-25; 1.2s IGT
+- `  760.7s` STEP #16 prims: drop n=4 stack=False
+- `  760.7s` DIRECTIVE d-94d0e92714f2 from commander:direct2: accepted (ok)
+- `  760.8s` PICK [commander] direct.prims (ok, 2 ms)
+- `  760.8s` RUN direct.prims {"actions":[{"do":"drop","stack":false,"n":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  763.9s` END direct.prims: succeeded core.ok (45 ticks)
+- `  763.9s` ACT #16 drop n=4 stack=False -> OK | did not move; inventory gold_ingot -1; 2.6s IGT
+- `  771.3s` COMMANDER.DIRECT2 [next{actions of decision #16 done}] claude-fable-5-1 7.2s in 88.8k out 480, 2 img -> ok: Barter in the open: drop, wait, collect; repeat until 12 pearls. | drop n=3 ; wait_ticks ticks=160
+- `  771.3s` DECIDE #17 claude-fable-5-1 7.2s ~$0.132 ch1.17 saw "Only 1 ingot got dropped (gold 49). Two piglins right ahead (e3 with crossbow, b3), 2-4 blocks away; one is reaching for the thrown ingot. No hazards listed;..." why "Piglins are within reach, so drop 3 more now and wait for the barters; drops should land right here. Next frame: gold 46 and new items in INVENTORY." -> drop n=3 stack=False; wait_ticks ticks=160
+- `  771.4s` STEP #17 prims: drop n=3 stack=False; wait_ticks ticks=160
+- `  771.4s` DIRECTIVE d-93ac7e82f49b from commander:direct2: accepted (ok)
+- `  771.8s` PICK [commander] direct.prims (ok, 3 ms)
+- `  771.8s` RUN direct.prims {"actions":[{"do":"drop","stack":false,"n":3},{"do":"wait_ticks","ticks":160}],"hazard_gate":true,"drop_limit":3,"chu... (by arbiter)
+- `  790.2s` END direct.prims: succeeded core.ok (196 ticks)
+- `  790.2s` ACT #17 drop n=3 stack=False; wait_ticks ticks=160 -> OK | did not move; inventory gold_ingot -3; 10.5s IGT
+- `  802.8s` COMMANDER.DIRECT2 [next{actions of decision #17 done}] claude-fable-5-1 12.4s in 92.6k out 741, 1 img -> ok: Wait for the current barters, locate the drops on the ground, walk over them, then drop the next bat | wait_ticks ticks=100 ; look_at target=bearing:0 ; look dpitch=60
+- `  802.9s` DECIDE #18 claude-fable-5-1 12.4s ~$0.136 ch1.18 saw "Gold 43; a piglin admiring right in front of me (e3/e4). \"Item plops\" behind-left: barter results are landing around but not being picked up. No hazards, hea..." why "Let this piglin finish (it drops its item within ~6 s), then turn and look at the ground on the left/behind where items plopped so I can walk over them. Next..." -> wait_ticks ticks=100; look_at target=bearing:0; look dpitch=60 dyaw=0
+- `  802.9s` STEP #18 prims: wait_ticks ticks=100; look_at target=bearing:0; look dpitch=60 dyaw=0
+- `  802.9s` DIRECTIVE d-3d8e722cfa46 from commander:direct2: accepted (ok)
+- `  803.2s` PICK [commander] direct.prims (ok, 8 ms)
+- `  803.2s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":100},{"do":"look_abs","yaw":0.0},{"do":"look","dyaw":0.0,"dpitch":60.0}],"haza... (by arbiter)
+- `  812.5s` STUCK [L4 ANCHOR_STALL] 20s IGT within 1 b of 190,63,74 with no gain and no block broken
+- `  812.5s` ADVISE [warn] stuck:L4: ANCHOR_STALL: 20s IGT within 1 b of 190,63,74 with no gain and no block broken
+- `  821.2s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=100; look_at target=bearing:: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT
+- `  821.2s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=wait_ticks ticks=100; look_at target=bearing:: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT
+- `  825.3s` END direct.prims: succeeded core.ok (149 ticks)
+- `  825.3s` ACT #18 wait_ticks ticks=100; look_at target=bearing:0; look dpitch=60 dyaw=0 -> OK | did not move; facing 90/-25 -> 0/35; target netherrack -> none; 8.0s IGT
+- `  841.7s` COMMANDER.DIRECT2 [next{actions of decision #18 done}] claude-fable-5-1 16.2s in 96.8k out 1.0k, 2 img -> ok: Barter from 188,63,75: drop 4, wait, collect; repeat until 12 pearls. | look_at target=bearing:90 ; look dpitch=-20 ; move keys=forward ticks=12 ; drop n=4
+- `  841.8s` DECIDE #19 claude-fable-5-1 16.2s ~$0.159 ch1.19 saw "South view: a cobblestone block from the failed shelter at f4 and the lava pool right beyond (lava 0.4b bearing -19): do not step south. No items visible her..." why "Earlier at 188,63,75 drops reached me directly. Move 2 blocks west back onto that spot, away from the lava edge, and run the batch there. Next frame: positio..." -> look_at target=bearing:90; look dpitch=-20 dyaw=0; move keys=forward ticks=12 | drop n=4 stack=False
+- `  841.8s` STEP #19 prims: look_at target=bearing:90; look dpitch=-20 dyaw=0; move keys=forward ticks=12
+- `  841.8s` DIRECTIVE d-9a321c8e53ab from commander:direct2: accepted (ok)
+- `  842.2s` PICK [commander] direct.prims (ok, 24 ms)
+- `  842.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":90.0},{"do":"look","dyaw":0.0,"dpitch":-20.0},{"do":"move","keys":["forward"],"tic... (by arbiter)
+- `  883.9s` END direct.prims: succeeded core.ok (279 ticks)
+- `  884.0s` ACT #19 look_at target=bearing:90; look dpitch=-20 dyaw=0; move keys=forward ticks=12 -> OK | moved 2.5b (dy +0.0) to 187.9 63.0 74.4; facing 0/35 -> 90/27; target none -> netherrack; inventory gravel +8, leather +16, soul_sand +9; 14.4s IGT
+- `  884.0s` STEP #19 prims: drop n=4 stack=False
+- `  884.0s` DIRECTIVE d-ff4dad11967b from commander:direct2: accepted (ok)
+- `  884.0s` PICK [commander] direct.prims (ok, 4 ms)
+- `  884.1s` RUN direct.prims {"actions":[{"do":"drop","stack":false,"n":4}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  887.2s` END direct.prims: succeeded core.ok (35 ticks)
+- `  887.2s` ACT #19 drop n=4 stack=False -> OK | did not move; facing 90/27 -> 90/15; 1.4s IGT
+- `  900.6s` COMMANDER.DIRECT2 [next{actions of decision #19 done}] claude-fable-5-1 13.3s in 101.7k out 787, 2 img -> ok: Barter here in batches; if the hoglin charges, shield and axe it or retreat east. | wait_ticks ticks=140 ; reread fields=inventory
+- `  900.6s` DECIDE #20 claude-fable-5-1 13.3s ~$0.162 ch1.20 saw "Back at 188,63,74: picked up gravel, leather, soul sand (no pearls yet, ~21 ingots spent). Gold reads 43 after the drop (count may be stale). A hoglin lies/s..." why "Keep the loop going: wait for this batch's barters, then re-read inventory for the true gold count. The hoglin has not attacked; watch it next frame. Next fr..." -> wait_ticks ticks=140 | reread fields=inventory
+- `  900.6s` STEP #20 prims: wait_ticks ticks=140
+- `  900.6s` DIRECTIVE d-b242a9c33ceb from commander:direct2: accepted (ok)
+- `  900.8s` PICK [commander] direct.prims (ok, 3 ms)
+- `  900.9s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":140}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  917.0s` END direct.prims: succeeded core.ok (172 ticks)
+- `  917.0s` ACT #20 wait_ticks ticks=140 -> OK | did not move; 9.3s IGT
+- `  917.0s` STEP #20 skill: reread fields=inventory
+- `  917.0s` DIRECTIVE d-e7eb764625c0 from commander:direct2: accepted (ok)
+- `  917.0s` PICK [commander] commander.reread (ok, 2 ms)
+- `  917.1s` RUN commander.reread {"fields":["inventory"]} (by arbiter)
+- `  929.7s` END commander.reread: succeeded core.ok (171 ticks)
+- `  929.7s` ACT #20 reread fields=inventory -> OK | did not move; inventory crying_obsidian +6, ender_pearl +11, fire_charge +3, glowstone_dust +16, gravel +11, nether_brick +19; 8.9s IGT
+- `  938.1s` COMMANDER.DIRECT2 [next{actions of decision #20 done}] claude-fable-5-1 8.3s in 106.3k out 522, 1 img -> ok: Barter until 14+ pearls, then go find the fortress for blaze rods. | drop n=4 ; wait_ticks ticks=160
+- `  938.1s` DECIDE #21 claude-fable-5-1 8.3s ~$0.142 ch1.21 saw "Big haul: ender_pearl 11, plus fire charges, glowstone, quartz, nether brick, crying obsidian. Gold 39. Piglin admiring ahead at e2; hoglin still lying at a3..." why "One pearl short of 12 and I want 14+ for shattering margin; gold is plentiful. Drop another 4 and wait; next frame should show more pearls and gold 35." -> drop n=4 stack=False; wait_ticks ticks=160
+- `  938.2s` STEP #21 prims: drop n=4 stack=False; wait_ticks ticks=160
+- `  938.2s` DIRECTIVE d-ebb95db6462e from commander:direct2: accepted (ok)
+- `  938.5s` PICK [commander] direct.prims (ok, 13 ms)
+- `  938.5s` RUN direct.prims {"actions":[{"do":"drop","stack":false,"n":4},{"do":"wait_ticks","ticks":160}],"hazard_gate":true,"drop_limit":3,"chu... (by arbiter)
+- `  957.3s` END direct.prims: succeeded core.ok (246 ticks)
+- `  957.3s` ACT #21 drop n=4 stack=False; wait_ticks ticks=160 -> OK | did not move; inventory gold_ingot -4, gravel +9; 12.5s IGT
+- `  964.1s` COMMANDER.DIRECT2 [next{actions of decision #21 done}] claude-fable-5-1 6.6s in 110.4k out 405, 1 img -> ok: Barter until 14+ pearls, sweep nearby drops, then head for the fortress. | drop n=4 ; wait_ticks ticks=160
+- `  964.1s` DECIDE #22 claude-fable-5-1 6.6s ~$0.131 ch1.22 saw "Gold 35, gravel +9 this round; pearls still 11. A piglin admiring right in front (targeted entity piglin); items plopped behind-left. Hoglins at a3/b3 left, ..." why "Barters continue to land; some drops fall behind-left. Drop 4 more, wait, then I'll sweep the ground around. Next frame: gold 31, hopefully pearls 12+." -> drop n=4 stack=False; wait_ticks ticks=160
+- `  964.1s` STEP #22 prims: drop n=4 stack=False; wait_ticks ticks=160
+- `  964.1s` DIRECTIVE d-5cefcefbf005 from commander:direct2: accepted (ok)
+- `  964.4s` PICK [commander] direct.prims (ok, 5 ms)
+- `  964.5s` RUN direct.prims {"actions":[{"do":"drop","stack":false,"n":4},{"do":"wait_ticks","ticks":160}],"hazard_gate":true,"drop_limit":3,"chu... (by arbiter)
+- `  986.9s` END direct.prims: succeeded core.ok (233 ticks)
+- `  986.9s` ACT #22 drop n=4 stack=False; wait_ticks ticks=160 -> OK | did not move; inventory gold_ingot -4, leather +11; 11.8s IGT
+- `  994.9s` COMMANDER.DIRECT2 [next{actions of decision #22 done}] claude-fable-5-1 8.0s in 114.5k out 549, 1 img -> ok: Batch, then look behind-left for drops and collect carefully (lava SE); continue until 14+ pearls. | drop n=4 ; wait_ticks ticks=160 ; look_at target=bearing:-30 ; look dpitch=25
+- `  995.0s` DECIDE #23 claude-fable-5-1 8.0s ~$0.137 ch1.23 saw "Gold 31, +11 leather; pearls still 11. Two piglins admiring in front; more hoglins/piglins at a3/b3 left, passive. Items keep plopping behind-left (uncollect..." why "One more batch, then sweep the ground behind-left where items plop (south-east of me, but lava is 5 blocks that way, so I'll look first). Next frame: gold 27..." -> drop n=4 stack=False; wait_ticks ticks=160; look_at target=bearing:-30 | look dpitch=25 dyaw=0
+- `  995.0s` STEP #23 prims: drop n=4 stack=False; wait_ticks ticks=160; look_at target=bearing:-30
+- `  995.0s` DIRECTIVE d-613fb378cbc1 from commander:direct2: accepted (ok)
+- `  995.3s` PICK [commander] direct.prims (ok, 6 ms)
+- `  995.3s` RUN direct.prims {"actions":[{"do":"drop","stack":false,"n":4},{"do":"wait_ticks","ticks":160},{"do":"look_abs","yaw":-30.0}],"hazard_... (by arbiter)
+- ` 1016.3s` STUCK [L1 STEP_STALLED] direct actions=drop n=4 stack=False; wait_ticks ticks=160; l: nothing changed (position, facing, F3 target, inventory) for 8.9s IGT
+- ` 1021.8s` END direct.prims: succeeded core.ok (227 ticks)
+- ` 1021.8s` ACT #23 drop n=4 stack=False; wait_ticks ticks=160; look_at target=bearing:-30 -> OK | did not move; facing 90/15 -> -30/15; target netherrack -> none; inventory gold_ingot -4; 11.7s IGT
+- ` 1021.8s` STEP #23 prims: look dpitch=25 dyaw=0
+- ` 1021.8s` DIRECTIVE d-1de154342761 from commander:direct2: accepted (ok)
+- ` 1021.9s` PICK [commander] direct.prims (ok, 1 ms)
+- ` 1022.1s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":25.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":fa... (by arbiter)
+- ` 1027.8s` END direct.prims: succeeded core.ok (10 ticks)
+- ` 1027.8s` ACT #23 look dpitch=25 dyaw=0 -> OK | did not move; facing -30/15 -> -30/40; target none -> netherrack; 0.4s IGT
+- ` 1043.0s` COMMANDER.DIRECT2 [next{actions of decision #23 done}] claude-fable-5-1 14.9s in 119.1k out 894, 2 img -> ok: Find and collect the barter drops near the piglins, then spend the remaining gold beside them. | look_at target=bearing:100 ; look dpitch=-5
+- ` 1043.0s` DECIDE #24 claude-fable-5-1 14.9s ~$0.164 ch1.24 saw "Gold 27, nothing collected this round; pearls 11. SE view: ground slopes down toward the lower plain; piglins at c2/d2 and f2/g2 ~8 blocks away on lower grou..." why "Drops land at the piglins, now mostly west/south-west of me. Look west and down to spot the items near where they stood, then walk over them next step. Next ..." -> look_at target=bearing:100; look dpitch=-5 dyaw=0
+- ` 1043.0s` STEP #24 prims: look_at target=bearing:100; look dpitch=-5 dyaw=0
+- ` 1043.1s` DIRECTIVE d-198711754d61 from commander:direct2: accepted (ok)
+- ` 1043.5s` PICK [commander] direct.prims (ok, 14 ms)
+- ` 1043.5s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":100.0},{"do":"look","dyaw":0.0,"dpitch":-5.0}],"hazard_gate":true,"drop_limit":3,"... (by arbiter)
+- ` 1058.9s` END direct.prims: succeeded core.ok (11 ticks)
+- ` 1059.1s` ACT #24 look_at target=bearing:100; look dpitch=-5 dyaw=0 -> OK | did not move; facing -30/40 -> 100/35; 0.4s IGT
+- ` 1071.3s` COMMANDER.DIRECT2 [next{actions of decision #24 done}] claude-fable-5-1 11.8s in 123.3k out 747, 2 img -> ok: Stand amid the piglins, spend the gold in batches until 14+ pearls, then leave for the fortress. | look dpitch=-20 ; move keys=forward ticks=15 ; drop n=4 ; wait_ticks ticks=160
+- ` 1071.3s` DECIDE #25 claude-fable-5-1 11.8s ~$0.152 ch1.25 saw "A piglin admiring gold right in front; a crying obsidian item lies ~2 blocks ahead at d3/e3 where the ground steps down one block. No other items visible. Pe..." why "Walk 2-3 blocks west onto the step to pick up what lies there and stand where the piglins admire, so drops reach me; then drop the next batch. Next frame: cr..." -> look dpitch=-20 dyaw=0; move keys=forward ticks=15; drop n=4 stack=False | wait_ticks ticks=160
+- ` 1071.4s` STEP #25 prims: look dpitch=-20 dyaw=0; move keys=forward ticks=15; drop n=4 stack=False
+- ` 1071.4s` DIRECTIVE d-3a3a590be1a4 from commander:direct2: accepted (ok)
+- ` 1071.7s` PICK [commander] direct.prims (ok, 7 ms)
+- ` 1071.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-20.0},{"do":"move","keys":["forward"],"ticks":15},{"do":"drop","stack":... (by arbiter)
+- ` 1160.2s` END direct.prims: failed direct.primitive_error (431 ticks)
+- ` 1160.2s` ACT #25 look dpitch=-20 dyaw=0; move keys=forward ticks=15; drop n=4 stack=False -> FAILED (direct.primitive_error) ["drop n=4 -> direct.primitive_error (drop: pixel.focus_lost); done before: look dyaw=0 dpitch=-20, move ticks=15 keys=forward (held 16t)"] | moved 3.3b (dy +0.0) to 184.8 63.0 74.3; facing 100/35 -> 100/15; inventory gold_ingot -2, leather +12; 21.1s IGT
+- ` 1170.2s` COMMANDER.DIRECT2 [action_failed{look dpitch=-20 dyaw=0; move keys=forward ticks=15; drop n=4 stack=False -> FAILED (direct.primitive_error); 1 queued action(s) dropped}] claude-fable-5-1 9.7s in 127.9k out 510, 2 img -> ok: Spend gold in batches here until 14+ pearls, then head for the fortress. | use ticks=1 ; drop n=3 ; wait_ticks ticks=160
+- ` 1170.2s` DECIDE #26 claude-fable-5-1 9.7s ~$0.149 ch1.26 saw "Moved to 185,63,74; gold 24 (3 dropped before the focus glitch), +12 leather. A piglin is right in front and F3 targets it. Pearls 11." why "With the piglin targeted, right-click hands it an ingot directly, then drop 3 more for the others and wait. Next frame: gold ~20, more barter drops, hopefull..." -> use ticks=1; drop n=3 stack=False; wait_ticks ticks=160
+- ` 1170.3s` STEP #26 prims: use ticks=1; drop n=3 stack=False; wait_ticks ticks=160
+- ` 1170.3s` DIRECTIVE d-0bb98d45fbee from commander:direct2: accepted (ok)
+- ` 1170.6s` PICK [commander] direct.prims (ok, 14 ms)
+- ` 1170.7s` RUN direct.prims {"actions":[{"do":"use","ticks":1},{"do":"drop","stack":false,"n":3},{"do":"wait_ticks","ticks":160}],"hazard_gate":t... (by arbiter)
+- ` 1208.8s` END direct.prims: succeeded core.ok (233 ticks)
+- ` 1208.8s` ACT #26 use ticks=1; drop n=3 stack=False; wait_ticks ticks=160 -> OK | did not move; inventory gold_ingot -2; 11.8s IGT
+- ` 1222.3s` COMMANDER.DIRECT2 [next{actions of decision #26 done}] claude-fable-5-1 13.2s in 131.9k out 816, 1 img -> ok: Spend the remaining gold in two batches, sweep the piglin spot for drops, then leave for the fortres | drop n=5 ; wait_ticks ticks=160 ; look dpitch=20
+- ` 1222.3s` DECIDE #27 claude-fable-5-1 13.2s ~$0.152 ch1.27 saw "Gold 21, nothing new this round; a piglin blocks the view right in front. Items plop ahead (west) where the piglins stand. Pearls 11." why "Drops are landing ahead at the piglins; keep spending, then sweep west over their spot. Drop 5 now, wait, then step forward through them next turn. Next fram..." -> drop n=5 stack=False; wait_ticks ticks=160; look dpitch=20 dyaw=0
+- ` 1222.3s` STEP #27 prims: drop n=5 stack=False; wait_ticks ticks=160; look dpitch=20 dyaw=0
+- ` 1222.3s` DIRECTIVE d-08a6ba45893b from commander:direct2: accepted (ok)
+- ` 1222.6s` PICK [commander] direct.prims (ok, 6 ms)
+- ` 1222.6s` RUN direct.prims {"actions":[{"do":"drop","stack":false,"n":5},{"do":"wait_ticks","ticks":160},{"do":"look","dyaw":0.0,"dpitch":20.0}]... (by arbiter)
+- ` 1248.9s` END direct.prims: cancelled core.preempted (207 ticks)
+- ` 1248.9s` STEP drop n=5 stack=False; wait_ticks ticks=160; look dpitch=20 dyaw=0: core.preempted; reissued
+- ` 1248.9s` DIRECTIVE d-86fda9560548 from commander:direct2: accepted (ok)

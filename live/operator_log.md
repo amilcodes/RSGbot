@@ -1260,3 +1260,220 @@
 - 2026-10-17 09:25:39 [segment WARPED_to_pearls] attempt 20261017-075107-direct2-i2 end -> failed (death) igt=1753.9s rta=5671.01s pauses=1652 deaths=1 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WARPED_to_pearls/20261017-075107-direct2-i2 summary={'attempts': 16, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 16, 'passed': 0}}, 'last_outcome': 'failed'}
 - 2026-10-17 09:33:47 [segment WARPED_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-080353-direct2-i1/video.mp4 (39.4 MB, 3329 frames)
 - 2026-10-17 09:33:48 [segment WARPED_to_pearls] attempt 20261017-080353-direct2-i1 end -> timeout (IGT budget 1800s used (1800.3s)) igt=1800.3s rta=5392.33s pauses=1313 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WARPED_to_pearls/20261017-080353-direct2-i1 summary={'attempts': 17, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 17, 'passed': 0}}, 'last_outcome': 'timeout'}
+- 2026-10-17 11:13:17 [operator] the user: bartering with wandering piglins in the nether wastes on real seeds (no set piece): WASTES_to_pearls, Fable on both games, Wastes-1 / WastesB-1
+- 2026-10-17 11:13:20 [oracle] client.quit {"reason": "fresh world WastesB-1"} -> ok
+- 2026-10-17 11:13:20 [oracle] client.quit {"reason": "fresh world Wastes-1"} -> ok
+- 2026-10-17 11:14:40 [segment WASTES_to_pearls] attempt 20261017-111440-direct2-i2 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 11:14:46 [segment WASTES_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 11:14:47 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 11:14:48 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 11:14:49 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 109.5 (declared 110; pitch 12.0 -> 18.0, match 0.76, margin 0.09)
+- 2026-10-17 11:15:06 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-111449-pearls.warped_enderman_cell-v0
+- 2026-10-17 11:15:50 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_to_pearls/20261017-111440-direct2-i2/video.mp4 (0.1 MB, 140 frames)
+- 2026-10-17 11:15:51 [segment WASTES_to_pearls] attempt 20261017-111440-direct2-i2 end -> failed (death) igt=7.25s rta=69.03s pauses=8 deaths=1 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_to_pearls/20261017-111440-direct2-i2 summary={'attempts': 1, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 1, 'passed': 0}}, 'last_outcome': 'failed'}
+- 2026-10-17 11:18:23 [segment WASTES_to_pearls] attempt 20261017-111823-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 11:18:38 [segment WASTES_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 11:18:42 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 11:18:42 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 11:18:45 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.93, margin 0.13)
+- 2026-10-17 11:19:01 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-111845-pearls.warped_enderman_cell-v0
+- 2026-10-17 11:19:45 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-111823-direct2-i1/video.mp4 (0.2 MB, 138 frames)
+- 2026-10-17 11:19:45 [segment WASTES_to_pearls] attempt 20261017-111823-direct2-i1 end -> aborted (interrupted (CancelledError)) igt=1.1s rta=80.79s pauses=4 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-111823-direct2-i1 summary={'attempts': 2, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 2, 'passed': 0}}, 'last_outcome': 'aborted'}
+- 2026-10-17 11:19:47 [operator] WASTES_to_pearls: WastesB-1 died at 7 s (teleported into netherrack: force-loaded chunks read before generation finished); Wastes-1 found no open floor and kept the warped spot (wrong biome), stopped. Fixing the biome start
+- 2026-10-17 11:27:02 [oracle] client.quit {"reason": "fresh world Wastes-2"} -> ok
+- 2026-10-17 11:27:02 [oracle] client.quit {"reason": "fresh world WastesB-2"} -> ok
+- 2026-10-17 11:29:06 [segment WASTES_to_pearls] attempt 20261017-112906-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 11:29:13 [segment WASTES_to_pearls] attempt 20261017-112912-direct2-i2 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 11:29:18 [segment WASTES_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 11:29:20 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 11:29:20 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 11:29:21 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 109.8 (declared 110; pitch 12.0 -> 18.0, match 0.97, margin 0.05)
+- 2026-10-17 11:29:22 [segment WASTES_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 11:29:23 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 11:29:23 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 11:29:24 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.96, margin 0.09)
+- 2026-10-17 11:29:34 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-112922-pearls.warped_enderman_cell-v0
+- 2026-10-17 11:30:33 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-112924-pearls.warped_enderman_cell-v0
+- 2026-10-17 11:31:05 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-112906-direct2-i1/video.mp4 (0.7 MB, 312 frames)
+- 2026-10-17 11:31:05 [segment WASTES_to_pearls] attempt 20261017-112906-direct2-i1 end -> aborted (interrupted (CancelledError)) igt=4.65s rta=118.21s pauses=11 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-112906-direct2-i1 summary={'attempts': 3, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 3, 'passed': 0}}, 'last_outcome': 'aborted'}
+- 2026-10-17 11:31:34 [operator] Wastes-2 (i1): a /locatebiome timed out at 5 s, the start fell back to the warped spot (wrong biome): stopped; locate gets 30 s; relaunched on Wastes-3
+- 2026-10-17 11:31:38 [oracle] client.quit {"reason": "fresh world Wastes-3"} -> ok
+- 2026-10-17 11:35:51 [segment WASTES_to_pearls] attempt 20261017-113551-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 11:36:02 [segment WASTES_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 11:36:03 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 11:36:03 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 11:36:07 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 109.8 (declared 110; pitch 12.0 -> 18.0, match 0.81, margin 0.15)
+- 2026-10-17 11:37:13 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-113608-pearls.warped_enderman_cell-v0
+- 2026-10-17 11:49:02 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-113551-direct2-i1/video.mp4 (2.3 MB, 2770 frames)
+- 2026-10-17 11:49:03 [segment WASTES_to_pearls] attempt 20261017-113551-direct2-i1 end -> aborted (interrupted (CancelledError)) igt=96.65s rta=788.99s pauses=45 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-113551-direct2-i1 summary={'attempts': 4, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 4, 'passed': 0}}, 'last_outcome': 'aborted'}
+- 2026-10-17 11:49:04 [operator] Wastes-3 (i1) stopped at ~83 s IGT: its window kept gaining focus, so the mod suspended remote input (camera never moved, F3 closed, pie_scan unreadable); i2 unaffected
+- 2026-10-17 13:59:21 [operator] the user: relaunch and keep experimenting for the next few hours; Wastes-4 (i1, Fable)
+- 2026-10-17 13:59:24 [oracle] client.quit {"reason": "fresh world Wastes-4"} -> ok
+- 2026-10-17 14:03:57 [segment WASTES_to_pearls] attempt 20261017-140357-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 14:04:14 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 14:04:14 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 14:04:18 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 0.0 -> 6.0, match 0.98, margin 0.09)
+- 2026-10-17 14:04:34 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-140419-pearls.warped_enderman_cell-v0
+- 2026-10-17 14:10:57 [operator] Wastes-4 (i1): biome start failed on a 5 s world.command timeout (not a locate), kept the warped spot: stopped; all biome-start commands get 30 s
+- 2026-10-17 14:13:32 [oracle] client.quit {"reason": "fresh world Wastes-5"} -> ok
+- 2026-10-17 14:17:58 [segment WASTES_to_pearls] attempt 20261017-141758-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 14:18:09 [segment WASTES_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 14:18:13 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 14:18:13 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 14:18:16 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.65, margin 0.07)
+- 2026-10-17 14:19:11 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-141816-pearls.warped_enderman_cell-v0
+- 2026-10-17 14:21:23 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_to_pearls/20261017-112912-direct2-i2/video.mp4 (9.7 MB, 2400 frames)
+- 2026-10-17 14:21:24 [segment WASTES_to_pearls] attempt 20261017-112912-direct2-i2 end -> timeout (IGT budget 1800s used (1800.3s)) igt=1800.35s rta=6227.46s pauses=1720 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_to_pearls/20261017-112912-direct2-i2 summary={'attempts': 5, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 5, 'passed': 0}}, 'last_outcome': 'timeout'}
+- 2026-10-17 14:21:57 [oracle] client.quit {"reason": "fresh world WastesB-3"} -> ok
+- 2026-10-17 14:24:30 [segment WASTES_to_pearls] attempt 20261017-142430-direct2-i2 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 14:24:44 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 14:24:44 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 14:24:46 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 109.8 (declared 110; pitch 12.0 -> 18.0, match 0.75, margin 0.08)
+- 2026-10-17 14:25:19 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-142446-pearls.warped_enderman_cell-v0
+- 2026-10-17 14:37:01 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-141758-direct2-i1/video.mp4 (10.5 MB, 1441 frames)
+- 2026-10-17 14:37:02 [segment WASTES_to_pearls] attempt 20261017-141758-direct2-i1 end -> aborted (interrupted (CancelledError)) igt=234.4s rta=1143.07s pauses=287 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-141758-direct2-i1 summary={'attempts': 6, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 6, 'passed': 0}}, 'last_outcome': 'aborted'}
+- 2026-10-17 14:37:08 [operator] Wastes-5 (i1) stopped at ~232 s IGT, 0 trades: stuck on a ledge (walk, jump, mine, bridge all failed for ~10 min wall); restarted on Wastes-6 with the piglin-group start (83f3e51)
+- 2026-10-17 14:37:12 [oracle] client.quit {"reason": "fresh world Wastes-6"} -> ok
+- 2026-10-17 14:41:49 [segment WASTES_to_pearls] attempt 20261017-144148-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 14:42:04 [segment WASTES_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 14:42:06 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 14:42:07 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 14:42:09 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.97, margin 0.10)
+- 2026-10-17 14:43:21 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-144209-pearls.warped_enderman_cell-v0
+- 2026-10-17 15:09:17 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_to_pearls/20261017-142430-direct2-i2/video.mp4 (25.8 MB, 3428 frames)
+- 2026-10-17 15:09:18 [segment WASTES_to_pearls] attempt 20261017-142430-direct2-i2 end -> failed (death) igt=842.35s rta=2685.93s pauses=662 deaths=1 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_to_pearls/20261017-142430-direct2-i2 summary={'attempts': 7, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 7, 'passed': 0}}, 'last_outcome': 'failed'}
+- 2026-10-17 15:10:03 [operator] WastesB-3 (i2) died to a ghast at 842 s (0 trades; shelter on a slope failed); relaunched on WastesB-4 with the piglin-group start
+- 2026-10-17 15:10:07 [oracle] client.quit {"reason": "fresh world WastesB-4"} -> ok
+- 2026-10-17 15:12:45 [segment WASTES_to_pearls] attempt 20261017-151245-direct2-i2 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 15:12:55 [segment WASTES_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 15:12:56 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 15:12:56 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 15:13:03 [segment WASTES_to_pearls] FOV probe inconclusive -> ambiguous match (margin 0.047); ambiguous match (margin 0.023); pitch change 0.0 too small
+- 2026-10-17 15:15:21 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-151304-pearls.warped_enderman_cell-v0
+- 2026-10-17 15:56:24 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-144148-direct2-i1/video.mp4 (42.5 MB, 4288 frames)
+- 2026-10-17 15:56:25 [segment WASTES_to_pearls] attempt 20261017-144148-direct2-i1 end -> failed (death) igt=1433.7s rta=4472.99s pauses=1206 deaths=1 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-144148-direct2-i1 summary={'attempts': 8, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 8, 'passed': 0}}, 'last_outcome': 'failed'}
+- 2026-10-17 15:57:11 [oracle] client.quit {"reason": "fresh world Wastes-7"} -> ok
+- 2026-10-17 16:02:31 [segment WASTES_to_pearls] attempt 20261017-160230-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 16:02:47 [segment WASTES_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 16:02:50 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 16:02:50 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 16:02:52 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 109.8 (declared 110; pitch 12.0 -> 18.0, match 0.96, margin 0.06)
+- 2026-10-17 16:05:02 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-160252-pearls.warped_enderman_cell-v0
+- 2026-10-17 16:23:28 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-160230-direct2-i1/video.mp4 (12.3 MB, 2636 frames)
+- 2026-10-17 16:23:29 [segment WASTES_to_pearls] attempt 20261017-160230-direct2-i1 end -> passed (exit gate held: >= 12 of minecraft:ender_pearl) igt=271.15s rta=1253.02s pauses=226 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-160230-direct2-i1 summary={'attempts': 9, 'passed': 1, 'by_arbiter': {'direct2': {'attempts': 9, 'passed': 1}}, 'last_outcome': 'passed'}
+- 2026-10-17 16:23:32 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_to_pearls/20261017-151245-direct2-i2/video.mp4 (35.5 MB, 4163 frames)
+- 2026-10-17 16:23:33 [segment WASTES_to_pearls] attempt 20261017-151245-direct2-i2 end -> failed (death) igt=1184.6s rta=4246.14s pauses=928 deaths=1 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_to_pearls/20261017-151245-direct2-i2 summary={'attempts': 10, 'passed': 1, 'by_arbiter': {'direct2': {'attempts': 10, 'passed': 1}}, 'last_outcome': 'failed'}
+- 2026-10-17 16:30:46 [operator] WastesB-4 (i2) stopped at ~1190 s IGT, 3 ingots traded, 0 pearls (lost its piglins, wandered toward a bastion and the lava sea); relaunched on WastesB-5 with the step-up look-ahead
+- 2026-10-17 16:30:51 [oracle] client.quit {"reason": "fresh world WastesB-5"} -> ok
+- 2026-10-17 16:30:55 [oracle] client.quit {"reason": "fresh world Wastes-8"} -> ok
+- 2026-10-17 16:32:09 [segment WASTES_to_pearls] attempt 20261017-163209-direct2-i2 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 16:32:16 [segment WASTES_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 16:32:17 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 16:32:17 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 16:32:18 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.96, margin 0.13)
+- 2026-10-17 16:33:50 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-163218-pearls.warped_enderman_cell-v0
+- 2026-10-17 16:36:23 [segment WASTES_to_pearls] attempt 20261017-163622-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=1800.0s
+- 2026-10-17 16:36:42 [segment WASTES_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 16:36:49 [segment WASTES_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 16:36:49 [segment WASTES_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 16:36:52 [segment WASTES_to_pearls] FOV probe -> the client renders a vertical FOV of 109.8 (declared 110; pitch 12.0 -> 18.0, match 0.76, margin 0.11)
+- 2026-10-17 16:38:29 [segment WASTES_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-163652-pearls.warped_enderman_cell-v0
+- 2026-10-17 16:40:36 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_to_pearls/20261017-163209-direct2-i2/video.mp4 (5.7 MB, 605 frames)
+- 2026-10-17 16:40:36 [segment WASTES_to_pearls] attempt 20261017-163209-direct2-i2 end -> aborted (interrupted (CancelledError)) igt=140.7s rta=505.36s pauses=153 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_to_pearls/20261017-163209-direct2-i2 summary={'attempts': 11, 'passed': 1, 'by_arbiter': {'direct2': {'attempts': 11, 'passed': 1}}, 'last_outcome': 'aborted'}
+- 2026-10-17 16:40:36 [segment WASTES_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-163622-direct2-i1/video.mp4 (2.2 MB, 429 frames)
+- 2026-10-17 16:40:36 [segment WASTES_to_pearls] attempt 20261017-163622-direct2-i1 end -> aborted (interrupted (CancelledError)) igt=17.3s rta=252.14s pauses=10 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-163622-direct2-i1 summary={'attempts': 12, 'passed': 1, 'by_arbiter': {'direct2': {'attempts': 12, 'passed': 1}}, 'last_outcome': 'aborted'}
+- 2026-10-17 16:40:43 [operator] the user: no gold in the kit: mine gold safely, craft ingots, barter, defend. Stopped Wastes-8 (i1, 13 s, hit to 10 hp) and WastesB-5 (i2, 139 s, no trades); WASTES_gold_to_pearls on Wastes-9 / WastesB-6, Fable
+- 2026-10-17 16:40:45 [oracle] client.quit {"reason": "fresh world Wastes-9"} -> ok
+- 2026-10-17 16:40:45 [oracle] client.quit {"reason": "fresh world WastesB-6"} -> ok
+- 2026-10-17 16:43:54 [segment WASTES_gold_to_pearls] attempt 20261017-164354-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=3600.0s
+- 2026-10-17 16:43:57 [segment WASTES_gold_to_pearls] attempt 20261017-164357-direct2-i2 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=3600.0s
+- 2026-10-17 16:44:08 [segment WASTES_gold_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 16:44:08 [segment WASTES_gold_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 16:44:09 [segment WASTES_gold_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 16:44:09 [segment WASTES_gold_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 16:44:10 [segment WASTES_gold_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 16:44:10 [segment WASTES_gold_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 16:44:11 [segment WASTES_gold_to_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.97, margin 0.11)
+- 2026-10-17 16:44:12 [segment WASTES_gold_to_pearls] FOV probe -> the client renders a vertical FOV of 109.5 (declared 110; pitch 12.0 -> 18.0, match 0.81, margin 0.11)
+- 2026-10-17 16:45:25 [segment WASTES_gold_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-164412-pearls.warped_enderman_cell-v0
+- 2026-10-17 16:45:27 [segment WASTES_gold_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-164411-pearls.warped_enderman_cell-v0
+- 2026-10-17 16:46:43 [segment WASTES_gold_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_gold_to_pearls/20261017-164357-direct2-i2/video.mp4 (1.1 MB, 252 frames)
+- 2026-10-17 16:46:44 [segment WASTES_gold_to_pearls] attempt 20261017-164357-direct2-i2 end -> failed (death) igt=10.1s rta=166.0s pauses=8 deaths=1 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_gold_to_pearls/20261017-164357-direct2-i2 summary={'attempts': 1, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 1, 'passed': 0}}, 'last_outcome': 'failed'}
+- 2026-10-17 16:55:36 [oracle] client.quit {"reason": "fresh world WastesB-7"} -> ok
+- 2026-10-17 16:58:28 [segment WASTES_gold_to_pearls] attempt 20261017-165827-direct2-i2 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=3600.0s
+- 2026-10-17 16:58:32 [segment WASTES_gold_to_pearls] attempt 20261017-165827-direct2-i2 end -> crashed (SyntaxError: invalid syntax (packet.py, line 52)) igt=Nones rta=4.7s pauses=None deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_gold_to_pearls/20261017-165827-direct2-i2 summary={'attempts': 2, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 2, 'passed': 0}}, 'last_outcome': 'crashed'}
+
+## 2026-10-17 17:25 — G1 stopped, G3 crashed; plan-cut fix
+- G1 (Wastes-9, i1, Fable) stopped by the operator at ~6 min IGT: the model saw only the first 300 characters of the plan, skipped nether gold ore ("nuggets") and looked for a bastion. 0 gold, 0 pearls, alive.
+- G3 (WastesB-7, i2) crashed at start (rc 3): it imported packet.py during the seconds an operator edit had a syntax error. No setup ran; world not played.
+- Fix 84376c3: plan reaches the model whole (GOAL block, 6000 chars); OK body-call notes shown; action notes 600 chars. Relaunching both: Wastes-10 (i1), WastesB-8 (i2).
+- 2026-10-17 17:21:39 [oracle] client.quit {"reason": "fresh world Wastes-10"} -> ok
+- 2026-10-17 17:21:39 [oracle] client.quit {"reason": "fresh world WastesB-8"} -> ok
+- 2026-10-17 17:21:54 [segment WASTES_gold_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_gold_to_pearls/20261017-164354-direct2-i1/video.mp4 (20.7 MB, 1755 frames)
+- 2026-10-17 17:21:55 [segment WASTES_gold_to_pearls] attempt 20261017-164354-direct2-i1 end -> game_unavailable (oracle unreachable for 10 samples: PracticeNotEnabled: practice.oracle is not configured: session: the practice mod answered 'not_running' (127.0.0.1:47615: ConnectionRefusedError; the practice instan) igt=572.5s rta=2279.5s pauses=954 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_gold_to_pearls/20261017-164354-direct2-i1 summary={'attempts': 3, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 3, 'passed': 0}}, 'last_outcome': 'game_unavailable'}
+- 2026-10-17 17:24:29 [segment WASTES_gold_to_pearls] attempt 20261017-172428-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=3600.0s
+- 2026-10-17 17:24:30 [segment WASTES_gold_to_pearls] attempt 20261017-172429-direct2-i2 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=3600.0s
+- 2026-10-17 17:24:43 [segment WASTES_gold_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 17:24:44 [segment WASTES_gold_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 17:24:46 [segment WASTES_gold_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 17:24:46 [segment WASTES_gold_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 17:24:48 [segment WASTES_gold_to_pearls] FOV probe -> the client renders a vertical FOV of 109.8 (declared 110; pitch 12.0 -> 18.0, match 0.86, margin 0.10)
+- 2026-10-17 17:24:49 [segment WASTES_gold_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 17:24:51 [segment WASTES_gold_to_pearls] FOV probe -> the client renders a vertical FOV of 109.8 (declared 110; pitch 12.0 -> 18.0, match 0.83, margin 0.16)
+- 2026-10-17 17:27:00 [segment WASTES_gold_to_pearls] attempt 20261017-172428-direct2-i1 end -> crashed (RuntimeError: biome start failed (minecraft:nether_wastes): no open floor found in the biome: the scenario's spot is kept) igt=Nones rta=150.89s pauses=0 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_gold_to_pearls/20261017-172428-direct2-i1 summary={'attempts': 4, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 4, 'passed': 0}}, 'last_outcome': 'crashed'}
+- 2026-10-17 17:27:25 [segment WASTES_gold_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-172448-pearls.warped_enderman_cell-v0
+- 17:31 G4 (Wastes-10, i1) failed at setup: no roofed floor within 6 anywhere (start required). Fix 542c6a9: roof preferred, open floor fallback. Relaunching i1 on Wastes-10 (no play happened there). G5 (WastesB-8, i2) playing with the full plan.
+- 2026-10-17 17:29:05 [oracle] client.quit {"reason": "fresh world Wastes-10"} -> ok
+- 2026-10-17 17:33:46 [segment WASTES_gold_to_pearls] attempt 20261017-173346-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=3600.0s
+- 2026-10-17 17:33:56 [segment WASTES_gold_to_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-17 17:33:58 [segment WASTES_gold_to_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-17 17:33:58 [segment WASTES_gold_to_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-17 17:33:59 [segment WASTES_gold_to_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 1.00, margin 0.08)
+- 2026-10-17 17:34:17 [segment WASTES_gold_to_pearls] setup -> scenario pearls.warped_enderman_cell v0 run sc-20261017-173359-pearls.warped_enderman_cell-v0
+- 2026-10-17 17:56:44 [segment WASTES_gold_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_gold_to_pearls/20261017-173346-direct2-i1/video.mp4 (12.0 MB, 1185 frames)
+- 2026-10-17 17:56:44 [segment WASTES_gold_to_pearls] attempt 20261017-173346-direct2-i1 end -> failed (death) igt=430.95s rta=1377.05s pauses=383 deaths=1 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_gold_to_pearls/20261017-173346-direct2-i1 summary={'attempts': 5, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 5, 'passed': 0}}, 'last_outcome': 'failed'}
+- 2026-10-17 23:41:33 [oracle] client.quit {"reason": "operator: back to the title screen (user request 23:40)"} -> ok
+- 2026-10-17 23:41:40 [oracle] client.quit {"reason": "operator: back to the title screen (user request 23:40)"} -> ok
+- 2026-10-17 23:41:46 [segment WASTES_gold_to_pearls] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_gold_to_pearls/20261017-172429-direct2-i2/video.mp4 (31.9 MB, 3305 frames)
+- 2026-10-17 23:41:46 [segment WASTES_gold_to_pearls] attempt 20261017-172429-direct2-i2 end -> failed (the stack ended: not_configured every perception channel is unavailable: no frame: unreachable: no frame socket on 127.0.0.1:47626 ([Errno 61] Connection refused); the mod needs dev_mode, oracle.enabl) igt=2324.8s rta=9592.86s pauses=3734 deaths=0 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/WASTES_gold_to_pearls/20261017-172429-direct2-i2 summary={'attempts': 6, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 6, 'passed': 0}}, 'last_outcome': 'failed'}
+
+## 2026-10-17 23:40 — both games to the title screen (user request)
+- G6 (Wastes-10, i1, Fable): died at 431 s IGT (ghast fireballs at an open start; it was cutting warped stems for a boat). 0 gold.
+- G5 (WastesB-8, i2, Fable): stopped by the operator at 2306 s IGT, alive, 20 HP. Mined 9+ nether gold ore, crafted 4 ingots
+  (3 left + 37 nuggets), dropped 1 ingot once, 0 pearls. Found a nether fortress and turned to rods/chests; the iron pickaxe
+  broke at 36:42 IGT (tunnels, pillars, bridges through netherrack). Started before cccf134 (plan-first / spectator start).
+- Both runs stopped, client.quit (saved), autoload_world cleared on both instances, games relaunched to the title screen.
+
+## 2026-10-18 ~00:00 — two from-scratch RSG runs, Astra pilot (user request)
+- Segment FULL_rsg_lives (gate: dragon dead, fail_on_death False; IGT 4 h, wall 24 h; 'continue' setup on a brand-new world:
+  world spawn, empty inventory, day 0). Arm direct2@pure-astra (gpt-6-astra over the user's Codex login; no Claude calls).
+- Worlds: RSG-1 (i1), RSGB-1 (i2), fresh seeds via scripts/new_world.py, vanilla rules. Launched with overnight/next_run.sh.
+- 2026-10-18 01:43:58 [segment FULL_rsg_lives] attempt 20261018-014357-direct2-i2 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-18 01:44:01 [segment FULL_rsg_lives] attempt 20261018-014401-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-18 01:44:08 [segment FULL_rsg_lives] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-18 01:44:09 [segment FULL_rsg_lives] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-18 01:44:09 [segment FULL_rsg_lives] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-18 01:44:10 [segment FULL_rsg_lives] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-18 01:44:11 [segment FULL_rsg_lives] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-18 01:44:11 [segment FULL_rsg_lives] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-18 01:44:13 [segment FULL_rsg_lives] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.93, margin 0.11)
+- 2026-10-18 01:44:13 [segment FULL_rsg_lives] setup -> scenario continue v0 run None
+- 2026-10-18 01:44:13 [segment FULL_rsg_lives] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 1.00, margin 0.14)
+- 2026-10-18 01:44:13 [segment FULL_rsg_lives] setup -> scenario continue v0 run None
+- 2026-10-18 07:18:29 [segment FULL_rsg_lives] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/FULL_rsg_lives/20261018-014357-direct2-i2/video.mp4 (64.1 MB, 5267 frames)
+- 2026-10-18 07:18:29 [segment FULL_rsg_lives] attempt 20261018-014357-direct2-i2 end -> failed (the stack ended: timeout_cap IGT cap of 90 minutes reached) igt=5390.3s rta=20068.94s pauses=6143 deaths=3 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i2/FULL_rsg_lives/20261018-014357-direct2-i2 summary={'attempts': 1, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 1, 'passed': 0}}, 'last_outcome': 'failed'}
+- 2026-10-18 07:49:13 [segment FULL_rsg_lives] attempt video -> /Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261018-014401-direct2-i1/video.mp4 (79.4 MB, 6100 frames)
+- 2026-10-18 07:49:13 [segment FULL_rsg_lives] attempt 20261018-014401-direct2-i1 end -> failed (the stack ended: timeout_cap IGT cap of 90 minutes reached) igt=5392.55s rta=21909.98s pauses=8528 deaths=3 evidence=/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261018-014401-direct2-i1 summary={'attempts': 2, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 2, 'passed': 0}}, 'last_outcome': 'failed'}
+- 2026-10-18 ~07:50: both FULL_rsg_lives runs ended "failed: timeout_cap IGT cap of 90 minutes reached" (supervisor ruleset
+  igt_cap_minutes=90, which overrides the segment's 4 h budget). i1 (RSG-1): 3 deaths, alive, overworld kit (iron pickaxe,
+  bucket + water bucket, flint and steel, shield, boat, furnace), no portal yet; 898 Astra calls, 6.1 h wall. i2 (RSGB-1):
+  3 deaths, ocean spawn, ~empty inventory, swimming east at the end; 739 Astra calls, 5.6 h wall. Only Astra was called.
+- 2026-10-18 18:18:27 [oracle] client.quit {"reason": "operator: free memory for the fight bench (swap 15/16 GB)"} -> ok
+
+## 2026-10-18 22:40 — paused by the user (lockstep + fight work)
+- The piloted fight bench (BENCH_fight_zombie, pure-astra-lockstep, attempt 20261018-223428-direct2-i1) was stopped after 2
+  decisions: Astra's box was right; SAM drifted onto leaves at point-blank and the fight ended aiming at the sky (12 swings,
+  2 hurt flashes, health 20 -> 16, tick cap 160). Debug frames: bench/fightdbg/, contact sheet bench/pilot_zombie1_contact.jpg.
+- Stopped: bench_night.py; no other bench, collector or series running. Instance 1 (RSG-1, bench world, doMobSpawning false,
+  mobGriefing false) unfrozen, inputs released. Instance 2's game is quit (freed memory at 18:18).
+- Record and resume recipe: rsg-agent/docs/LOCKSTEP_AND_FIGHT.md.

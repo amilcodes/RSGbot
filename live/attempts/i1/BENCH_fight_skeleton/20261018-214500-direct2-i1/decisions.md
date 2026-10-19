@@ -1,0 +1,156 @@
+# BENCH_fight_skeleton attempt 20261018-214500-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: off claude-sonnet-5-5 frame 768px
+- segment: BENCH fight: one skeleton 8 blocks away in a flat arena (bench worlds only); IGT budget 25s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `    8.6s` PICK [commander] - (no_option, 76 ms)
+- `    9.4s` SESSION chapter 1 opened in 0.0s
+- `    9.4s` COMMANDER.DIRECT2 [start] claude-fable-5-1 0.0s in 5.2k out 600, 1 img -> ok: aim and fight | look_at target=bearing:1.2 ; look dyaw=0 dpitch=2.4 ; fight style=shield ticks=400
+- `    9.4s` DECIDE #1 claude-opus-5-5 0.0s ~$0.058 ch1.1 saw "bench" why "bench" -> look_at target=bearing:1.2; look dyaw=0 dpitch=2.4; fight style=shield ticks=400 flee_hp=6
+- `    9.4s` STEP #1 prims: look_at target=bearing:1.2; look dyaw=0 dpitch=2.4; fight style=shield ticks=400 flee_hp=6
+- `    9.4s` DIRECTIVE d-06d2d16c676c from commander:direct2: accepted (ok)
+- `    9.4s` PICK [commander] direct.prims (ok, 0 ms)
+- `    9.4s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":1.1999999999999886},{"do":"look","dyaw":0.0,"dpitch":2.4},{"do":"fight","ticks":40... (by arbiter)
+- `   11.0s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:1.2; look dyaw=0 dpitc: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `   11.0s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=look_at target=bearing:1.2; look dyaw=0 dpitc: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `   32.1s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `   32.2s` ADVISE [warn] alarm: alarm.hit_taken: health 20 -> 18 within 1 s
+- `   53.7s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:1.2; look dyaw=0 dpitc: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   73.1s` END direct.prims: succeeded core.ok (55 ticks)
+- `   73.1s` ACT #1 look_at target=bearing:1.2; look dyaw=0 dpitch=2.4; fight style=shield ticks=400 flee_hp=6 -> OK ["fight: 4 swings (1 with a hurt flash on the mob), 52 ticks; ended: gone (dead or out of view); health 20 -> 20"] | moved 2.1b (dy +0.0) to -226.7 70.0 93.4; facing 0/4 -> 61/-1; 3.3s IGT
+- `   73.2s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-fable-5-1 0.0s in 9.7k out 600, 2 img -> ok: idle | wait_ticks ticks=40
+- `   73.2s` DECIDE #2 claude-opus-5-5 0.0s ~$0.080 ch1.2 saw "bench" why "bench" -> wait_ticks ticks=40
+- `   73.2s` STEP #2 prims: wait_ticks ticks=40
+- `   73.2s` DIRECTIVE d-8a9b64ca422c from commander:direct2: accepted (ok)
+- `   73.3s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 18 within 1 s
+- `   73.3s` PICK [commander] direct.prims (ok, 95 ms)
+- `   73.3s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `   76.1s` END direct.prims: failed direct.damaged (15 ticks)
+- `   76.1s` ACT #2 wait_ticks ticks=40 -> FAILED (direct.damaged) ["wait_ticks ticks=40 -> direct.damaged (health 20 -> 18 during wait_ticks)"] | moved 0.4b (dy +0.6) to -226.8 70.6 93.0; health 20 -> 18; 0.7s IGT
+- `   76.2s` COMMANDER.DIRECT2 [action_failed{wait_ticks ticks=40 -> FAILED (direct.damaged)}] claude-fable-5-1 0.0s in 12.7k out 600, 1 img -> ok: idle | wait_ticks ticks=40
+- `   76.2s` DECIDE #3 claude-opus-5-5 0.0s ~$0.063 ch1.3 saw "bench" why "bench" -> wait_ticks ticks=40
+- `   76.2s` STEP #3 prims: wait_ticks ticks=40
+- `   76.2s` DIRECTIVE d-554885c43e3f from commander:direct2: accepted (ok)
+- `   76.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `   76.2s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"dam... (by arbiter)
+- `   80.8s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `   81.6s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=40: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `   83.1s` END direct.prims: succeeded core.ok (34 ticks)
+- `   83.1s` ACT #3 wait_ticks ticks=40 -> OK ["health 18 -> 20 during the call (already being hurt when it was decided: not stopped)"] | moved 1.6b (dy -0.6) to -227.8 70.0 91.7; health 18 -> 20; 1.8s IGT
+- `   83.1s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-fable-5-1 0.0s in 17.2k out 600, 2 img -> ok: idle | wait_ticks ticks=40
+- `   83.2s` DECIDE #4 claude-opus-5-5 0.0s ~$0.082 ch1.4 saw "bench" why "bench" -> wait_ticks ticks=40
+- `   83.2s` STEP #4 prims: wait_ticks ticks=40
+- `   83.2s` DIRECTIVE d-ec794dc70037 from commander:direct2: accepted (ok)
+- `   83.2s` PICK [commander] direct.prims (ok, 0 ms)
+- `   83.2s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `   84.4s` END direct.prims: failed direct.damaged (14 ticks)
+- `   84.4s` ACT #4 wait_ticks ticks=40 -> FAILED (direct.damaged) ["wait_ticks ticks=40 -> direct.damaged (health 20 -> 18 during wait_ticks)"] | moved 0.3b (dy +0.5) to -228.1 70.5 91.5; health 20 -> 18; 0.6s IGT
+- `   84.4s` COMMANDER.DIRECT2 [action_failed{wait_ticks ticks=40 -> FAILED (direct.damaged)}] claude-fable-5-1 0.0s in 20.2k out 600, 1 img -> ok: idle | wait_ticks ticks=40
+- `   84.5s` DECIDE #5 claude-opus-5-5 0.0s ~$0.065 ch1.5 saw "bench" why "bench" -> wait_ticks ticks=40
+- `   84.5s` STEP #5 prims: wait_ticks ticks=40
+- `   84.5s` DIRECTIVE d-be537e99c663 from commander:direct2: accepted (ok)
+- `   84.5s` PICK [commander] direct.prims (ok, 0 ms)
+- `   84.5s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"dam... (by arbiter)
+- `   90.0s` ALARM alarm.hit_taken -> pause: health 19 -> 17 within 1 s
+- `   90.7s` END direct.prims: succeeded core.ok (41 ticks)
+- `   90.7s` ACT #5 wait_ticks ticks=40 -> OK ["health 18 -> 18 during the call (already being hurt when it was decided: not stopped)"] | moved 2.4b (dy -0.5) to -230.3 70.0 90.6; 2.2s IGT
+- `   90.7s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-fable-5-1 0.0s in 24.6k out 600, 2 img -> ok: idle | wait_ticks ticks=40
+- `   90.8s` DECIDE #6 claude-opus-5-5 0.0s ~$0.084 ch1.6 saw "bench" why "bench" -> wait_ticks ticks=40
+- `   90.8s` STEP #6 prims: wait_ticks ticks=40
+- `   90.8s` DIRECTIVE d-25118aaa769a from commander:direct2: accepted (ok)
+- `   90.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `   90.8s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `   92.7s` END direct.prims: failed direct.damaged (15 ticks)
+- `   92.7s` LOOP direct.prims failed 3x: direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"chunk_ticks":5,"drop_limit":3,"hazard_gate":true,"sneak_mode":
+- `   92.7s` ADVISE [warn] stuck:L3 supervisor.loop: direct.prims failed 3x: direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"chunk_ticks":5,"drop_limit":3,"hazard_gate":true,"sneak_mode":false} failed 3 times (last: failed direct.damaged)
+- `   92.7s` ACT #6 wait_ticks ticks=40 -> FAILED (direct.damaged) ["wait_ticks ticks=40 -> direct.damaged (health 19 -> 18 during wait_ticks)"] | moved 0.5b (dy +0.5) to -230.8 70.5 90.6; health 18 -> 17; 0.7s IGT
+- `   92.8s` COMMANDER.DIRECT2 [action_failed{wait_ticks ticks=40 -> FAILED (direct.damaged)}] claude-fable-5-1 0.0s in 27.8k out 600, 1 img -> ok: idle | wait_ticks ticks=40
+- `   92.8s` DECIDE #7 claude-opus-5-5 0.0s ~$0.068 ch1.7 saw "bench" why "bench" -> wait_ticks ticks=40
+- `   92.8s` STEP #7 prims: wait_ticks ticks=40
+- `   92.8s` DIRECTIVE d-2567462041ff from commander:direct2: accepted (ok)
+- `   92.8s` PICK [commander] direct.prims (ok, 2 ms)
+- `   92.8s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"dam... (by arbiter)
+- `   93.8s` ALARM alarm.hostile.skeleton_rattles -> pause: subtitle subtitles.entity.skeleton.ambient (left)
+- `   93.8s` ADVISE [warn] alarm: alarm.hostile.skeleton_rattles: subtitle subtitles.entity.skeleton.ambient (left)
+- `   98.4s` END direct.prims: succeeded core.ok (35 ticks)
+- `   98.4s` ACT #7 wait_ticks ticks=40 -> OK ["health 18 -> 15 during the call (already being hurt when it was decided: not stopped)"] | moved 2.1b (dy +0.1) to -232.8 70.6 90.9; health 17 -> 15; 1.7s IGT
+- `   98.4s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-fable-5-1 0.0s in 32.5k out 600, 2 img -> ok: idle | wait_ticks ticks=40
+- `   98.4s` DECIDE #8 claude-opus-5-5 0.0s ~$0.088 ch1.8 saw "bench" why "bench" -> wait_ticks ticks=40
+- `   98.4s` STEP #8 prims: wait_ticks ticks=40
+- `   98.4s` DIRECTIVE d-dcc5699e420d from commander:direct2: accepted (ok)
+- `   98.4s` PICK [commander] direct.prims (ok, 1 ms)
+- `   98.4s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"dam... (by arbiter)
+- `  100.3s` ALARM alarm.hit_taken -> pause: health 15 -> 13 within 1 s
+- `  102.1s` ALARM alarm.health_drop -> pause: health 15 -> 11 within 1 s
+- `  102.1s` ADVISE [warn] alarm: alarm.health_drop: health 15 -> 11 within 1 s
+- `  102.2s` END direct.prims: succeeded core.ok (37 ticks)
+- `  102.2s` ACT #8 wait_ticks ticks=40 -> OK ["health 15 -> 11 during the call (already being hurt when it was decided: not stopped)"] | moved 2.0b (dy +0.0) to -234.7 70.6 91.6; health 15 -> 11; 1.9s IGT
+- `  102.2s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] claude-fable-5-1 0.0s in 37.2k out 600, 2 img -> ok: idle | wait_ticks ticks=40
+- `  102.2s` DECIDE #9 claude-opus-5-5 0.0s ~$0.090 ch1.9 saw "bench" why "bench" -> wait_ticks ticks=40
+- `  102.2s` STEP #9 prims: wait_ticks ticks=40
+- `  102.2s` DIRECTIVE d-7582e2855571 from commander:direct2: accepted (ok)
+- `  102.2s` PICK [commander] direct.prims (ok, 1 ms)
+- `  102.2s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"dam... (by arbiter)
+- `  102.7s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=40: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  104.0s` ALARM alarm.low_health -> pause: health 9 < 10
+- `  104.0s` ADVISE [high] alarm: alarm.low_health: health 9 < 10
+- `  105.7s` ALARM alarm.hit_taken -> pause: health 9 -> 7 within 1 s
+- `  105.8s` END direct.prims: succeeded core.ok (40 ticks)
+- `  105.8s` ACT #9 wait_ticks ticks=40 -> OK ["health 11 -> 7 during the call (already being hurt when it was decided: not stopped)"] | moved 1.8b (dy -0.1) to -236.3 70.5 92.3; health 11 -> 7; 2.2s IGT
+- `  105.8s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] claude-fable-5-1 0.0s in 41.9k out 600, 2 img -> ok: idle | wait_ticks ticks=40
+- `  105.8s` DECIDE #10 claude-opus-5-5 0.0s ~$0.091 ch1.10 saw "bench" why "bench" -> wait_ticks ticks=40
+- `  105.8s` STEP #10 prims: wait_ticks ticks=40
+- `  105.8s` DIRECTIVE d-40fafcb304db from commander:direct2: accepted (ok)
+- `  105.8s` PICK [commander] direct.prims (ok, 1 ms)
+- `  105.8s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"dam... (by arbiter)
+- `  109.7s` ALARM alarm.low_health -> pause: health 6 < 10
+- `  110.5s` END direct.prims: succeeded core.ok (41 ticks)
+- `  110.5s` ACT #10 wait_ticks ticks=40 -> OK ["health 7 -> 4 during the call (already being hurt when it was decided: not stopped)"] | moved 1.9b (dy -0.2) to -237.1 70.3 93.9; target none -> grass; health 7 -> 4; 2.1s IGT
+- `  110.6s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] claude-fable-5-1 0.0s in 46.7k out 600, 2 img -> ok: idle | wait_ticks ticks=40
+- `  110.6s` DECIDE #11 claude-opus-5-5 0.0s ~$0.093 ch1.11 saw "bench" why "bench" -> wait_ticks ticks=40
+- `  110.6s` STEP #11 prims: wait_ticks ticks=40
+- `  110.6s` DIRECTIVE d-5b1b3ec0eb8a from commander:direct2: accepted (ok)
+- `  110.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  110.6s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false,"dam... (by arbiter)
+- `  113.4s` ALARM alarm.health_drop -> pause: health 6 -> 2 within 1 s
+- `  113.4s` ALARM alarm.hit_taken -> pause: health 4 -> 2 within 1 s
+- `  115.6s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=40: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  115.6s` END direct.prims: cancelled core.aborted (40 ticks)
+- `  115.6s` ACT #11 wait_ticks ticks=40 -> YIELDED (guard core.dead) ["abort condition core.dead {}"] | moved 1.7b (dy -0.3) to -237.6 70.0 95.6; target grass -> none; health 4 -> 2; 1.9s IGT
+- `  115.7s` COMMANDER.DIRECT2 [yielded{wait_ticks ticks=40 yielded after 2s (guard core.dead); it is not a failure: re-issue it to continue, or change course}] claude-fable-5-1 0.0s in 51.5k out 600, 2 img -> ok: idle | wait_ticks ticks=40
+- `  115.7s` DECIDE #12 claude-opus-5-5 0.0s ~$0.095 ch1.12 saw "bench" why "bench" -> wait_ticks ticks=40
+- `  115.7s` STEP #12 prims: wait_ticks ticks=40
+- `  115.7s` DIRECTIVE d-9367f5f151e9 from commander:direct2: accepted (ok)
+- `  116.0s` **DEATH** mob in minecraft:overworld (recoverable True)
+- `  116.4s` ACT #12 wait_ticks ticks=40 -> DROPPED (dropped: death) | did not move; 0.1s IGT
+- `  116.4s` COMMANDER.DIRECT2 [death{mob}] claude-fable-5-1 0.0s in 54.5k out 600, 1 img -> ok: idle | wait_ticks ticks=40
+- `  116.4s` DECIDE #13 claude-opus-5-5 0.0s ~$0.073 ch1.13 saw "bench" why "bench" -> wait_ticks ticks=40
+- `  116.4s` STEP #13 prims: wait_ticks ticks=40
+- `  116.4s` DIRECTIVE d-ddc1eecbce2e from commander:direct2: accepted (ok)
+- `  117.0s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=40: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  119.6s` TREE deadline core.death_recovery passed (advice only: the route is not switched)
+- `  119.6s` ADVISE [warn] supervisor.clock: core.death_recovery: recoverable death: corpse run inside the despawn window
+- `  119.6s` ADVISE [high] death: core.death_recovery recommends survival.death_recovery: recoverable death: corpse run inside the despawn window
+- `  119.6s` PICK [commander] - (no_option, 3 ms)
+- `  119.7s` ACT #13 wait_ticks ticks=40 -> DROPPED (dropped: respawn) | moved 20.7b (dy +0.9) to -223.5 70.9 80.5; facing 61/-1 -> 0/0; health 2 -> 20; 2.1s IGT
+- `  119.7s` COMMANDER.DIRECT2 [respawn] claude-fable-5-1 0.0s in 59.3k out 600, 2 img -> ok: idle | wait_ticks ticks=40
+- `  119.8s` DECIDE #14 claude-opus-5-5 0.0s ~$0.096 ch1.14 saw "bench" why "bench" -> wait_ticks ticks=40
+- `  119.8s` STEP #14 prims: wait_ticks ticks=40
+- `  119.8s` DIRECTIVE d-4484e0b76038 from commander:direct2: accepted (ok)
+- `  119.9s` PICK [commander] direct.prims (ok, 0 ms)
+- `  119.9s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  122.2s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=40: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT
+- `  124.3s` END direct.prims: succeeded core.ok (36 ticks)
+- `  124.3s` ACT #14 wait_ticks ticks=40 -> OK | moved 0.0b (dy -0.9) to -223.5 70.0 80.5; 2.1s IGT
+- `  124.3s` COMMANDER.DIRECT2 [next{actions of decision #14 done}] claude-fable-5-1 0.0s in 62.4k out 600, 1 img -> ok: idle | wait_ticks ticks=40
+- `  124.4s` DECIDE #15 claude-opus-5-5 0.0s ~$0.076 ch1.15 saw "bench" why "bench" -> wait_ticks ticks=40
+- `  124.4s` STEP #15 prims: wait_ticks ticks=40
+- `  124.4s` DIRECTIVE d-9cb45976c953 from commander:direct2: accepted (ok)
+- `  124.4s` PICK [commander] direct.prims (ok, 1 ms)
+- `  124.4s` RUN direct.prims {"actions":[{"do":"wait_ticks","ticks":40}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":false} (by arbiter)
+- `  125.3s` STUCK [L1 STEP_STALLED] direct actions=wait_ticks ticks=40: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT
+- `  128.2s` END direct.prims: cancelled core.preempted (40 ticks)
+- `  128.2s` STEP wait_ticks ticks=40: core.preempted; reissued
+- `  128.2s` DIRECTIVE d-fe2323e9e2f3 from commander:direct2: accepted (ok)

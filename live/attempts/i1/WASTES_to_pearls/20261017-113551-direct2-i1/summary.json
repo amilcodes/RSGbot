@@ -1,0 +1,565 @@
+{
+ "attempt_id": "20261017-113551-direct2-i1",
+ "segment": "WASTES_to_pearls",
+ "started": "2026-10-17T11:35:51",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 11,
+    "outcomes": {
+     "ok": 11
+    },
+    "latency_s": 108.7,
+    "tokens_in": 448724,
+    "tokens_out": 6992
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-113551-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-113551-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "pearls.warped_enderman_cell",
+  "variant": 0,
+  "run_id": "sc-20261017-113608-pearls.warped_enderman_cell-v0"
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": ">= 12 of minecraft:ender_pearl",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 2974,
+   "predicates": [
+    {
+     "predicate": ">= 12 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 2983,
+   "predicates": [
+    {
+     "predicate": ">= 12 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  }
+ },
+ "igt_s": 96.65,
+ "igt_budget_s": 1800.0,
+ "rta_s": 788.99,
+ "pauses": {
+  "count": 45,
+  "paused_s": 339.38,
+  "by_reason": {
+   "think_arbiter": 116.47,
+   "aim_check": 222.91
+  }
+ },
+ "agent_igt_estimate_s": 177.65,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "pearls",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.cobblestone_64",
+   "ow.food_hour",
+   "ow.iron_pickaxe",
+   "ow.shield",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 11,
+ "decisions": 10,
+ "skills": {
+  "direct.pie_scan": 2,
+  "direct.scan": 1,
+  "commander.reread": 1,
+  "direct.prims": 6
+ },
+ "skill_results": {
+  "direct.pie_scan:failed:direct.primitive_error": 2,
+  "direct.scan:failed:direct.primitive_error": 1,
+  "commander.reread:succeeded:core.ok": 1,
+  "direct.prims:succeeded:core.ok": 2,
+  "direct.prims:failed:direct.primitive_error": 3
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 523,
+  "violations": [],
+  "declared": [
+   "inventory: 8 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 254898.37,
+  "igt_ticks": 2983,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   62.5,
+   93.0,
+   -9.5
+  ],
+  "yaw": 0.0,
+  "pitch": 0.0,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 0,
+  "screen": null,
+  "inventory": {
+   "minecraft:stone_axe": 1,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:cobblestone": 64,
+   "minecraft:netherrack": 64,
+   "minecraft:gold_ingot": 64,
+   "minecraft:cooked_beef": 16,
+   "minecraft:golden_boots": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": 0,
+  "error": null
+ },
+ "oracle_samples": 477,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-113551-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 45,
+  "frozen_s": 339.4,
+  "oracle_calls": 90
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice",
+  "key": "1ebbae1c4d01ac44"
+ },
+ "commander": {
+  "programs": 10,
+  "steps": 10,
+  "verified": 0,
+  "failed": 1,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 7,
+   "next": 1,
+   "loop_detected": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 1,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 10,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-fable-5-1": {
+    "provider": "claude_code",
+    "calls": 11,
+    "outcomes": {
+     "ok": 11
+    },
+    "tokens_in": 42,
+    "cache_read": 408201,
+    "cache_write": 40481,
+    "tokens_out": 6992,
+    "usd_billed": 0.0,
+    "usd_shadow": 1.2617,
+    "shadow_estimated": true,
+    "latency_p50_s": 9.36,
+    "latency_p90_s": 13.93
+   }
+  },
+  "calls_by_role": {
+   "direct2": 11
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 1.2617,
+  "think_wall_s": 116.8,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 10,
+  "prefix_sha": "fccaa0c67358ceff",
+  "mode": "commander",
+  "landmarks": 0,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x1 (last: \"verify:fields_ok verify: fields_ok(f3): FAILED (f3 suspect)\")"
+  ],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 1,
+     "trail": 1
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 1,
+   "deaths": 0,
+   "stats": {
+    "observations": 51,
+    "refused": 0,
+    "samples": 1,
+    "sightings": 100,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-113551-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "bucket",
+    "cobblestone_16",
+    "cobblestone_3",
+    "cobblestone_64",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "food",
+    "gold_boots",
+    "iron_pickaxe",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "shield",
+    "stone_axe",
+    "stone_pickaxe",
+    "water_bucket",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "pearls",
+     "pearls_12",
+     "pearls_12.barter"
+    ],
+    "done_milestones": [
+     "bucket",
+     "cobblestone_16",
+     "cobblestone_3",
+     "cobblestone_64",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "food",
+     "gold_boots",
+     "iron_pickaxe",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "shield",
+     "stone_axe",
+     "stone_pickaxe",
+     "water_bucket",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 2,
+    "ops_rejected": 0,
+    "stuck": 1,
+    "code_steers": 1,
+    "status_changes": 34,
+    "longest_same_reason_streak": 2,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 15,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 3,
+   "refreshed": 11,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 1,
+    "stuck:L4": 1,
+    "stuck:L5": 1
+   },
+   "by_severity": {
+    "warn": 3
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=wait_ticks ticks=100; hotbar slot=5: nothing changed (position, facing, F3 target, inventory) for 0.8s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 15, targeting False",
+     "igt_s": 81.8,
+     "count": 11,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L5",
+     "key": "stuck:L5",
+     "severity": "warn",
+     "what": "6 decisions in a row changed nothing observable (position, facing, target, inventory, health)",
+     "why": "the current approach is not affecting the world",
+     "options": [
+      "change the approach: another target, action or place",
+      "scan, then pick a new target"
+     ],
+     "evidence": "decisions 3",
+     "igt_s": 119.8,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "ANCHOR_STALL: 31s IGT within 1 b of 62,93,-10 with no gain and no block broken",
+     "why": "layered stuck detection, layer L4",
+     "options": [
+      "leave this spot: walk somewhere new (a frontier, another tree / hillside)",
+      "if digging, check the tool and the block"
+     ],
+     "evidence": "seconds 31.0, anchor 62,93,-10",
+     "igt_s": 112.0,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 10,
+   "opus_reasons": {},
+   "actions": {
+    "pie_scan": 2,
+    "scan": 1,
+    "reread": 1,
+    "look": 3,
+    "hotbar": 3,
+    "move": 1,
+    "attack": 1,
+    "inventory": 2,
+    "wait_ticks": 2
+   },
+   "results": {
+    "FAILED": 7,
+    "OK": 2
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 2,
+     "FAILED": 3
+    },
+    "skill": {
+     "FAILED": 1
+    },
+    "v2": {
+     "FAILED": 3
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 3,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 179,
+   "notes": "Nether start ~62,93,-10 nether wastes. F3 overlay got hidden after pie_scan and cannot be restored: pie_scan/scan/reread fail. Play by frame. Wild piglins nearby: barter directly.",
+   "last_actions": [
+    "#5 pie_scan directions=0 -> FAILED (direct.primitive_error) [\"pie_scan: the profiler chart could not be read (unknown: profiler pie chart not visible)\"] | 36.2s IGT",
+    "#6 look dyaw=-90 dpitch=5 -> OK | 5.4s IGT",
+    "#7 hotbar slot=5; move keys=back ticks=10 -> FAILED (direct.primitive_error) [\"hotbar slot=5 -> direct.primitive_error (hotbar: pixel.focus_lost)\"] | 0.8s IGT",
+    "#8 attack ticks=1; hotbar slot=5 -> FAILED (direct.primitive_error) [\"hotbar slot=5 -> direct.primitive_error (hotbar: pixel.focus_lost); done before: attack ticks=1 (held 1t)\"] | 3.9s IGT",
+    "#9 inventory action=open; inventory action=close; wait_ticks ticks=20 -> FAILED (direct.primitive_error) [\"inventory action=open -> direct.primitive_error (inventory: pixel.focus_lost)\"] | 0.6s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 1.262,
+    "igt_s": 95.3,
+    "think_wall_s": 116.8,
+    "think_wall_s_per_decision": 11.68,
+    "usd_per_igt_min": 0.794,
+    "decisions_per_igt_min": 6.3,
+    "think_wall_s_per_igt_min": 73.6
+   }
+  },
+  "direct2": {
+   "turns": 11,
+   "step_turns": 10,
+   "summary_turns": 0,
+   "repair_turns": 1,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 60566,
+   "tokens": {
+    "input": 42,
+    "cache_read": 408201,
+    "cache_write": 40481,
+    "output": 6992
+   },
+   "images": 10,
+   "reflects": {
+    "start": 1,
+    "loop": 2,
+    "tree node pearls_12.barter stuck": 1,
+    "loop_detected": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {},
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 9.36,
+   "latency_p90_s": 13.93,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 37109,
+    "cache_write": 3680,
+    "output": 636
+   },
+   "chapter_summaries": [],
+   "model": "claude-fable-5-1",
+   "effort": "medium",
+   "decisions_per_igt_min": 6.3,
+   "think_wall_s_per_igt_min": 73.6
+  },
+  "arbiter_tiers": {
+   "commander": 10
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/WASTES_to_pearls/20261017-113551-direct2-i1/video.mp4",
+  "bytes": 2256983,
+  "fps_out": 4.0,
+  "frames": 2770,
+  "duplicates": 2044,
+  "skipped_late": 22,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 12,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [],
+  "skipped": null,
+  "source": "live"
+ }
+}

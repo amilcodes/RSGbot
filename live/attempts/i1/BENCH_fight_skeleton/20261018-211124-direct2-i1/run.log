@@ -1,0 +1,8 @@
+2026-10-18 21:11:26,535 WARNING rsg.vision: vision spotter unavailable (vision.enabled is false): skills use their scripted finders
+2026-10-18 21:11:40,653 INFO root: Loaded checkpoint sucessfully
+2026-10-18 21:11:41,340 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:11:41,725 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:11:43,752 INFO root: Image embeddings computed.
+2026-10-18 21:11:44,302 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-18 21:11:44,344 INFO root: Computing image embeddings for the provided image...
+2026-10-18 21:11:45,349 INFO root: Image embeddings computed.

@@ -1,0 +1,33 @@
+# BENCH_fight_zombie attempt 20261018-223428-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: BENCH fight: one zombie 6 blocks away in a flat arena (bench worlds only); IGT budget 30s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `    8.9s` PICK [commander] - (no_option, 33 ms)
+- `    9.0s` SESSION chapter 1 opened
+- `   21.0s` COMMANDER.DIRECT2 [start] gpt-6-astra 12.0s in 34.1k out 160, 1 img -> ok: Kill the zombie with the sword and shield; verify the result. | fight box=584/338/664/473 ticks=160 style=shield f
+- `   21.1s` DECIDE #1 gpt-6-astra 12.0s ~$0.000 ch1.1 saw "A zombie stands ahead on flat stone. Stone sword selected and shield visible in offhand. No prior EFFECTS or live advisories." why "The explicit benchmark is to kill this zombie, overriding the tree's log task. A shield-style fight can approach and track this single enemy while blocking b..." -> fight box=584/338/664/473 ticks=160 style=shield flee_hp=10
+- `   21.1s` STEP #1 prims: fight box=584/338/664/473 ticks=160 style=shield flee_hp=10
+- `   21.1s` DIRECTIVE d-ae518a78f1e2 from commander:direct2: accepted (ok)
+- `   21.1s` PICK [commander] direct.prims (ok, 2 ms)
+- `   21.1s` RUN direct.prims {"actions":[{"do":"fight","ticks":160,"style":"shield","flee_hp":10,"yaw":-3.42,"pitch":8.33,"box_w":0.0625,"box_h":0... (by arbiter)
+- `  104.7s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `  104.8s` ADVISE [warn] alarm: alarm.hit_taken: health 20 -> 18 within 1 s
+- `  175.9s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `  180.6s` ALARM alarm.health_drop -> pause: health 20 -> 16 within 1 s
+- `  180.6s` ADVISE [warn] alarm: alarm.health_drop: health 20 -> 16 within 1 s
+- `  181.1s` END direct.prims: succeeded core.ok (158 ticks)
+- `  181.1s` ACT #1 fight box=584/338/664/473 ticks=160 style=shield flee_hp=10 -> OK ["fight: 12 swings (2 with a hurt flash on the mob), 160 ticks; ended: tick cap (160); health 20 -> 16; mob ~3.7 blocks away at the end; health 20 -> 16 during the call (already being hurt when it was decided: not stopped)"] | moved 2.4b (dy +0.3) to -169.3 71.3 54.0; facing 0/4 -> 88/-87; target stone -> none; health 20 -> 16; 8.7s IGT
+- `  194.7s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] gpt-6-astra 13.6s in 38.3k out 183, 2 img -> ok: Reacquire the zombie, then finish with aimed sword strikes. | look dyaw=-70 dpitch=91
+- `  194.7s` REPAIR actions[0] look: look.dpitch=91 out of range [-90, 90]
+- `  207.1s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] gpt-6-astra 12.4s in 38.5k out 145 -> ok: Reacquire the zombie, then finish with aimed sword strikes. | look dyaw=-70 dpitch=90
+- `  207.2s` DECIDE #2 gpt-6-astra 12.4s ~$0.000 ch1.2 saw "Fight landed two confirmed hits but lost 4 health and ended aimed almost straight upward. The zombie is out of view and its death is unconfirmed." why "Combat tracking failed to maintain aim. Follow the damage advisories by restoring a ground-level view toward the zombie's last known direction before attacki..." -> look dyaw=-70 dpitch=90
+- `  207.2s` STEP #2 prims: look dyaw=-70 dpitch=90
+- `  207.2s` DIRECTIVE d-f02123cd719c from commander:direct2: accepted (ok)
+- `  207.3s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 16 within 1 s
+- `  207.4s` PICK [commander] direct.prims (ok, 109 ms)
+- `  207.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":-70.0,"dpitch":90.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":... (by arbiter)
+- `  212.4s` END direct.prims: succeeded core.ok (0 ticks)
+- `  212.4s` ACT #2 look dyaw=-70 dpitch=90 -> OK | did not move; facing 88/-87 -> 18/3; target none -> stone; 0.1s IGT

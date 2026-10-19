@@ -1,0 +1,94 @@
+# WASTES_to_pearls attempt 20261017-163209-direct2-i2
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: Nether wastes start with 64 gold: barter with wandering piglins for 12 ender pearls (and fire resistance); IGT budget 1800s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `  110.9s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `  110.9s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `  110.9s` **MILESTONE** ow.shield (overworld_kit)
+- `  110.9s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `  110.9s` **MILESTONE** ow.food_hour (overworld_kit)
+- `  111.0s` **MILESTONE** portal.entered_nether (portal)
+- `  114.6s` SESSION chapter 1 opened in 2.1s
+- `  122.0s` COMMANDER.DIRECT2 [start] claude-fable-5-1 7.1s in 23.2k out 508, 1 img -> ok: Find live piglins, build a 2-high booth, throw ingots one per piglin, collect pearls to 12. | scan views=8 pitch=10
+- `  122.0s` DECIDE #1 claude-fable-5-1 7.1s ~$0.098 ch1.1 saw "Open nether wastes, two zombified piglins ahead (f3, g3) walking toward me; they are neutral. Sound: piglin steps left/behind-left. Full health and food, 64 ..." why "Zombified piglins don't barter; I need live piglins (heard left/behind). A scan costs no game time and will show where the piglins are so I can set up a boot..." -> scan views=8 pitch=10
+- `  122.0s` STEP #1 v2: scan views=8 pitch=10
+- `  122.0s` DIRECTIVE d-c0c8858d31fe from commander:direct2: accepted (ok)
+- `  122.4s` PICK [commander] direct.scan (ok, 67 ms)
+- `  122.4s` RUN direct.scan {"views":8,"pitch":10.0} (by arbiter)
+- `  122.5s` STUCK [L1 STEP_STALLED] direct actions=scan views=8 pitch=10: nothing changed (position, facing, F3 target, inventory) for 1.0s IGT
+- `  122.5s` ADVISE [warn] stuck:L1: STEP_STALLED: direct actions=scan views=8 pitch=10: nothing changed (position, facing, F3 target, inventory) for 1.0s IGT
+- `  132.4s` END direct.scan: succeeded core.ok (42 ticks)
+- `  132.4s` ACT #1 scan views=8 pitch=10 -> OK | did not move; 2.5s IGT
+- `  140.4s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] claude-fable-5-1 7.7s in 30.0k out 567, 3 img -> ok: Walk east to piglins, build a 2-high booth, throw one ingot per piglin, collect pearls. | sneak on=false ; look_at target=bearing:-90 ; move keys=forward,sprint ticks=50
+- `  140.5s` DECIDE #2 claude-fable-5-1 7.7s ~$0.170 ch1.2 saw "Scan: live piglins (one with a gold helmet, one with crossbow) to the NE/E/SE about 15-25 blocks away. Zombified piglins to the south/west are neutral. Flat ..." why "Go toward the live piglins east. Stand up for travel, face east, sprint ~2.5 s, then the next frame should show them close enough to pick a booth spot. The s..." -> sneak on=False; look_at target=bearing:-90; move keys=forward,sprint ticks=50
+- `  140.5s` STEP #2 prims: sneak on=False; look_at target=bearing:-90; move keys=forward,sprint ticks=50
+- `  140.5s` DIRECTIVE d-e5bf3f433e4f from commander:direct2: accepted (ok)
+- `  140.8s` PICK [commander] direct.prims (ok, 3 ms)
+- `  140.8s` RUN direct.prims {"actions":[{"do":"sneak","on":false},{"do":"look_abs","yaw":-90.0},{"do":"move","keys":["forward","sprint"],"ticks":... (by arbiter)
+- `  141.1s` STUCK [L1 STEP_STALLED] direct actions=sneak on=False; look_at target=bearing:-90; m: nothing changed (position, facing, F3 target, inventory) for 1.0s IGT
+- `  214.7s` END direct.prims: failed core.timeout (702 ticks)
+- `  214.7s` ACT #2 sneak on=False; look_at target=bearing:-90; move keys=forward,sprint ticks=50 -> FAILED (core.timeout) ["tick budget 701 exceeded"] | moved 8.3b (dy +1.2) to -182.2 62.2 -204.7; facing 0/0 -> -90/22; target none -> netherrack; 35.2s IGT
+- `  222.0s` COMMANDER.DIRECT2 [action_failed{sneak on=False; look_at target=bearing:-90; move keys=forward,sprint ticks=50 -> FAILED (core.timeout)}] claude-fable-5-1 7.2s in 33.9k out 476, 2 img -> ok: Locate live piglins by scan, walk to within ~10 blocks, build a booth, barter. | look dpitch=-20 ; scan views=8 pitch=5
+- `  222.0s` DECIDE #3 claude-fable-5-1 7.2s ~$0.107 ch1.3 saw "A zombified piglin stands right in front of me blocking the way east; moved only 8 blocks and the move timed out. Piglin sounds (snorts, steps) to the right/..." why "The zombified piglin blocked the path. Piglins sound to the right; a free scan finds them, then I walk around the zombie toward them." -> look dpitch=-20 dyaw=0 | scan views=8 pitch=5
+- `  222.0s` STEP #3 prims: look dpitch=-20 dyaw=0
+- `  222.0s` DIRECTIVE d-bd75197ce393 from commander:direct2: accepted (ok)
+- `  222.3s` PICK [commander] direct.prims (ok, 2 ms)
+- `  222.4s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":-20.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":f... (by arbiter)
+- `  225.2s` END direct.prims: succeeded core.ok (7 ticks)
+- `  225.2s` ACT #3 look dpitch=-20 dyaw=0 -> OK | did not move; facing -90/22 -> -90/2; 0.8s IGT
+- `  225.2s` STEP #3 v2: scan views=8 pitch=5
+- `  225.2s` DIRECTIVE d-08e49cfb71d8 from commander:direct2: accepted (ok)
+- `  225.5s` PICK [commander] direct.scan (ok, 5 ms)
+- `  225.5s` RUN direct.scan {"views":8,"pitch":5.0} (by arbiter)
+- `  232.2s` END direct.scan: succeeded core.ok (41 ticks)
+- `  232.2s` ACT #3 scan views=8 pitch=5 -> OK | did not move; 2.0s IGT
+- `  240.7s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-fable-5-1 7.7s in 41.0k out 568, 3 img -> ok: Approach the SW piglin, build a booth (shelter), throw ingots, collect pearls. | look_at target=bearing:45 ; move keys=forward,sprint ticks=25
+- `  240.7s` DECIDE #4 claude-fable-5-1 7.7s ~$0.180 ch1.4 saw "Zombified piglin right in my face to the east. Live piglins: one with gold helmet ~8 blocks SW (yaw 45), one SE (yaw -45) ~15 blocks, one S. Flat netherrack ..." why "Walk SW toward the nearest live piglin, stopping ~4 blocks short so I can build a booth and hand gold. Next frame should show the piglin close ahead." -> look_at target=bearing:45; move keys=forward,sprint ticks=25
+- `  240.7s` STEP #4 prims: look_at target=bearing:45; move keys=forward,sprint ticks=25
+- `  240.7s` DIRECTIVE d-2e2469a09d06 from commander:direct2: accepted (ok)
+- `  241.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `  241.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":45.0},{"do":"move","keys":["forward","sprint"],"ticks":25}],"hazard_gate":true,"dr... (by arbiter)
+- `  247.0s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:45; move keys=forward,: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT
+- `  275.4s` STUCK [L1 STEP_STALLED] direct actions=look_at target=bearing:45; move keys=forward,: nothing changed (position, facing, F3 target, inventory) for 0.7s IGT
+- `  300.0s` END direct.prims: succeeded core.ok (556 ticks)
+- `  300.0s` ACT #4 look_at target=bearing:45; move keys=forward,sprint ticks=25 -> OK | moved 2.6b (dy -1.0) to -182.6 61.0 -202.5; facing -90/2 -> 45/18; target netherrack -> none; 28.2s IGT
+- `  309.0s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-fable-5-1 8.8s in 44.8k out 644, 2 img -> ok: Reach the piglin, build a booth, hand ingots, collect pearls. | look_at target=cell:f2 ; move keys=forward,sprint ticks=40
+- `  309.0s` DECIDE #5 claude-fable-5-1 8.8s ~$0.118 ch1.5 saw "Moved 2.6 blocks and dropped one block; a live piglin with crossbow is visible ~15 blocks ahead at f2. Server is lagging (140 ms ticks), so moves eat IGT." why "Walk straight at the visible piglin; stop ~4 blocks short. Next frame should show it close and large. Piglins retreat from zombified piglins, so getting away..." -> look_at target=cell:f2; move keys=forward,sprint ticks=40
+- `  309.0s` STEP #5 prims: look_at target=cell:f2; move keys=forward,sprint ticks=40
+- `  309.0s` DIRECTIVE d-fa3b986d15e1 from commander:direct2: accepted (ok)
+- `  309.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  309.3s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":84.99,"pitch":-1.34},{"do":"move","keys":["forward","sprint"],"ticks":40}],"hazard... (by arbiter)
+- `  315.8s` STUCK [L1 STEP_STALLED] direct actions=look_at target=cell:f2; move keys=forward,spr: nothing changed (position, facing, F3 target, inventory) for 1.0s IGT
+- `  350.4s` END direct.prims: succeeded core.ok (371 ticks)
+- `  350.4s` ACT #5 look_at target=cell:f2; move keys=forward,sprint ticks=40 -> OK | moved 11.2b (dy +0.0) to -193.8 61.0 -201.5; facing 45/10 -> 85/16; target none -> netherrack; 18.5s IGT
+- `  359.1s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-fable-5-1 8.3s in 48.6k out 564, 2 img -> ok: Get within 3-4 blocks of the piglins, hand an ingot to each, wait for drops, collect. | look_at target=cell:e2 ; move keys=forward,sprint ticks=35
+- `  359.1s` DECIDE #6 claude-fable-5-1 8.3s ~$0.116 ch1.6 saw "Two live piglins ~12-15 blocks ahead at e2/f2, a zombified piglin nearer at f2-f3 walking with them. Flat ground; lava noted 4 blocks south by the map (not v..." why "Keep closing on the piglins; aim at the left one (e2) to pass beside the zombified one. Next frame should show the piglins within ~5 blocks; then I throw gold." -> look_at target=cell:e2; move keys=forward,sprint ticks=35
+- `  360.0s` STEP #6 prims: look_at target=cell:e2; move keys=forward,sprint ticks=35
+- `  360.0s` DIRECTIVE d-8dc3a5654bef from commander:direct2: accepted (ok)
+- `  360.7s` PICK [commander] direct.prims (ok, 20 ms)
+- `  360.7s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":100.75,"pitch":-4.0},{"do":"move","keys":["forward","sprint"],"ticks":35}],"hazard... (by arbiter)
+- `  417.4s` END direct.prims: succeeded core.ok (402 ticks)
+- `  417.4s` ACT #6 look_at target=cell:e2; move keys=forward,sprint ticks=35 -> OK | moved 5.9b (dy +0.0) to -199.6 61.0 -202.6; facing 85/10 -> 101/15; 20.1s IGT
+- `  426.6s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] claude-fable-5-1 9.0s in 52.3k out 624, 2 img -> ok: Close to 3-4 blocks, hand an ingot to each piglin, wait, collect pearls. | look_at target=cell:e2 ; move keys=forward,sprint ticks=50
+- `  426.7s` DECIDE #7 claude-fable-5-1 9.0s ~$0.118 ch1.7 saw "Two live piglins ~15 blocks ahead at e2, zombified piglins at d2 and g2 nearer. Flat netherrack. Piglins keep moving off." why "Still need to close distance; a longer sprint straight at the piglins. If they stay ~15 blocks off, next step I'll throw an ingot on the ground near them to ..." -> look_at target=cell:e2; move keys=forward,sprint ticks=50
+- `  426.7s` STEP #7 prims: look_at target=cell:e2; move keys=forward,sprint ticks=50
+- `  426.7s` DIRECTIVE d-ada389bf1d60 from commander:direct2: accepted (ok)
+- `  427.0s` PICK [commander] direct.prims (ok, 2 ms)
+- `  427.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":116.36,"pitch":-4.19},{"do":"move","keys":["forward","sprint"],"ticks":50}],"hazar... (by arbiter)
+- `  435.8s` STUCK [L1 STEP_STALLED] direct actions=look_at target=cell:e2; move keys=forward,spr: nothing changed (position, facing, F3 target, inventory) for 0.9s IGT
+- `  451.9s` STUCK [L5 NO_MILESTONE] no milestone / exit-gate progress for 121s IGT
+- `  451.9s` ADVISE [warn] stuck:L5: NO_MILESTONE: no milestone / exit-gate progress for 121s IGT
+- `  451.9s` ADVISE [info] stuck:L4 supervisor.stall: level 1: no ledger progress for 121s in pearls
+- `  477.4s` END direct.prims: succeeded core.ok (516 ticks)
+- `  477.4s` ACT #7 look_at target=cell:e2; move keys=forward,sprint ticks=50 -> OK | moved 13.5b (dy +0.0) to -211.6 61.0 -208.5; facing 101/10 -> 116/16; 26.3s IGT
+- `  486.5s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-fable-5-1 8.7s in 56.3k out 567, 2 img -> ok: Find piglins with scan, get within ~8 blocks, drop one ingot on the ground, wait, then hand ingots a | scan views=8 pitch=5
+- `  486.5s` DECIDE #8 claude-fable-5-1 8.7s ~$0.121 ch1.8 saw "Zombified piglin standing on a rise right ahead; the live piglins are out of sight. Chasing them for 4 steps has not closed the gap (they retreat from the zo..." why "Stop chasing blindly. Scan (free) to find where the piglins went; then rather than walking into them, drop an ingot on the ground near them so they come to i..." -> scan views=8 pitch=5
+- `  486.6s` STEP #8 v2: scan views=8 pitch=5
+- `  486.6s` DIRECTIVE d-cb8381be4456 from commander:direct2: accepted (ok)
+- `  486.8s` PICK [commander] direct.scan (ok, 4 ms)
+- `  486.8s` RUN direct.scan {"views":8,"pitch":5.0} (by arbiter)
+- `  497.6s` END direct.scan: succeeded core.ok (50 ticks)
+- `  497.6s` ACT #8 scan views=8 pitch=5 -> OK | did not move; 2.7s IGT

@@ -1,0 +1,90 @@
+# BENCH_fight_zombie attempt 20261018-180531-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: off claude-sonnet-5-5 frame 768px
+- segment: BENCH fight: one zombie 6 blocks away in a flat arena (bench worlds only); IGT budget 20s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   14.0s` PICK [commander] - (no_option, 121 ms)
+- `   16.1s` SESSION chapter 1 opened in 0.0s
+- `   16.1s` COMMANDER.DIRECT2 [start] claude-fable-5-1 0.0s in 5.3k out 600, 1 img -> ok: action mix | fight style=shield ticks=400
+- `   16.1s` DECIDE #1 claude-opus-5-5 0.0s ~$0.059 ch1.1 saw "bench" why "bench" -> fight style=shield ticks=400 flee_hp=6
+- `   16.1s` STEP #1 prims: fight style=shield ticks=400 flee_hp=6
+- `   16.1s` DIRECTIVE d-ee2ca9b6fe48 from commander:direct2: accepted (ok)
+- `   16.2s` PICK [commander] direct.prims (ok, 5 ms)
+- `   16.2s` RUN direct.prims {"actions":[{"do":"fight","ticks":400,"style":"shield","flee_hp":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":... (by arbiter)
+- `   35.4s` END direct.prims: failed core.exception (0 ticks)
+- `   35.4s` ACT #1 fight style=shield ticks=400 flee_hp=6 -> FAILED (core.exception) ["KeyError('__torch__.torch.nn.functional.interpolate')"] | did not move; 0.8s IGT
+- `   35.4s` COMMANDER.DIRECT2 [action_failed{fight style=shield ticks=400 flee_hp=6 -> FAILED (core.exception)}] claude-fable-5-1 0.0s in 8.0k out 600, 1 img -> ok: idle | fight style=shield ticks=400
+- `   35.4s` DECIDE #2 claude-opus-5-5 0.0s ~$0.058 ch1.2 saw "bench" why "bench" -> fight style=shield ticks=400 flee_hp=6
+- `   35.5s` STEP #2 prims: fight style=shield ticks=400 flee_hp=6
+- `   35.5s` DIRECTIVE d-f2118de6fdd0 from commander:direct2: accepted (ok)
+- `   35.5s` PICK [commander] direct.prims (ok, 2 ms)
+- `   35.5s` RUN direct.prims {"actions":[{"do":"fight","ticks":400,"style":"shield","flee_hp":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":... (by arbiter)
+- `   55.1s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `   55.1s` ADVISE [warn] alarm: alarm.hit_taken: health 20 -> 18 within 1 s
+- `   84.6s` ALARM alarm.health_drop -> pause: health 20 -> 16 within 1 s
+- `   84.6s` ADVISE [warn] alarm: alarm.health_drop: health 20 -> 16 within 1 s
+- `  151.8s` ALARM alarm.hostile.zombie_groans -> pause: subtitle subtitles.entity.zombie.ambient (left)
+- `  151.8s` ADVISE [warn] alarm: alarm.hostile.zombie_groans: subtitle subtitles.entity.zombie.ambient (left)
+- `  158.4s` ALARM alarm.hit_taken -> pause: health 20 -> 18 within 1 s
+- `  168.2s` ALARM alarm.health_drop -> pause: health 20 -> 16 within 1 s
+- `  212.3s` ALARM alarm.hit_taken -> pause: health 19 -> 17 within 1 s
+- `  224.0s` ALARM alarm.health_drop -> pause: health 19 -> 15 within 1 s
+- `  249.8s` ALARM alarm.hit_taken -> pause: health 16 -> 13 within 1 s
+- `  269.3s` ALARM alarm.hostile.zombie_villager_groans -> pause: subtitle subtitles.entity.zombie_villager.ambient (left)
+- `  269.3s` ADVISE [warn] alarm: alarm.hostile.zombie_villager_groans: subtitle subtitles.entity.zombie_villager.ambient (left)
+- `  283.9s` ALARM alarm.low_health -> pause: health 8 < 10
+- `  283.9s` ADVISE [high] alarm: alarm.low_health: health 8 < 10
+- `  296.1s` ALARM alarm.health_drop -> pause: health 11 -> 7 within 1 s
+- `  296.1s` ALARM alarm.hit_taken -> pause: health 9 -> 7 within 1 s
+- `  309.6s` END direct.prims: succeeded core.ok (336 ticks)
+- `  309.6s` ACT #2 fight style=shield ticks=400 flee_hp=6 -> OK ["fight: 19 swings (0 with a hurt flash on the mob), 339 ticks; ended: low health (4 <= 6); health 20 -> 4; mob ~1.6 blocks away at the end; health 20 -> 4 during the call (already being hurt when it was decided: not stopped)"] | moved 12.9b (dy +0.0) to -197.7 69.0 101.5; facing 0/4 -> -81/1; target grass_block -> spruce_log; health 20 -> 4; 16.8s IGT
+- `  309.6s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] claude-fable-5-1 0.0s in 12.9k out 600, 2 img -> ok: idle | fight style=shield ticks=400
+- `  309.6s` DECIDE #3 claude-opus-5-5 0.0s ~$0.087 ch1.3 saw "bench" why "bench" -> fight style=shield ticks=400 flee_hp=6
+- `  309.6s` STEP #3 prims: fight style=shield ticks=400 flee_hp=6
+- `  309.6s` DIRECTIVE d-7bf8479568c9 from commander:direct2: accepted (ok)
+- `  309.7s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 11 -> 7 within 1 s; health 9 -> 7 within 1 s
+- `  309.7s` PICK [commander] direct.prims (ok, 37 ms)
+- `  309.7s` RUN direct.prims {"actions":[{"do":"fight","ticks":400,"style":"shield","flee_hp":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":... (by arbiter)
+- `  312.9s` END direct.prims: succeeded core.ok (3 ticks)
+- `  312.9s` ACT #3 fight style=shield ticks=400 flee_hp=6 -> OK ["fight: 0 swings (0 with a hurt flash on the mob), 2 ticks; ended: low health (4 <= 6); health 4 -> 4; mob ~5.8 blocks away at the end"] | did not move; facing -81/1 -> -80/-9; 0.1s IGT
+- `  313.0s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] claude-fable-5-1 0.0s in 16.1k out 600, 1 img -> ok: idle | fight style=shield ticks=400
+- `  313.0s` DECIDE #4 claude-opus-5-5 0.0s ~$0.066 ch1.4 saw "bench" why "bench" -> fight style=shield ticks=400 flee_hp=6
+- `  313.0s` STEP #4 prims: fight style=shield ticks=400 flee_hp=6
+- `  313.0s` DIRECTIVE d-1eec27d404b1 from commander:direct2: accepted (ok)
+- `  313.0s` ADVISE [warn] safety_screen: safety rule safety.low_health: low_health: would pick survival.eat
+- `  313.0s` PICK [commander] direct.prims (ok, 2 ms)
+- `  313.0s` RUN direct.prims {"actions":[{"do":"fight","ticks":400,"style":"shield","flee_hp":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":... (by arbiter)
+- `  316.9s` END direct.prims: succeeded core.ok (2 ticks)
+- `  316.9s` ACT #4 fight style=shield ticks=400 flee_hp=6 -> OK ["fight: 1 swings (1 with a hurt flash on the mob), 1 ticks; ended: low health (4 <= 6); health 4 -> 4; mob ~1.5 blocks away at the end"] | did not move; facing -80/-9 -> -77/-6; 0.1s IGT
+- `  317.1s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] claude-fable-5-1 0.0s in 19.4k out 600, 1 img -> ok: idle | fight style=shield ticks=400
+- `  317.1s` DECIDE #5 claude-opus-5-5 0.0s ~$0.067 ch1.5 saw "bench" why "bench" -> fight style=shield ticks=400 flee_hp=6
+- `  317.1s` STEP #5 prims: fight style=shield ticks=400 flee_hp=6
+- `  317.1s` DIRECTIVE d-81733d9d2ed6 from commander:direct2: accepted (ok)
+- `  317.2s` PICK [commander] direct.prims (ok, 3 ms)
+- `  317.2s` RUN direct.prims {"actions":[{"do":"fight","ticks":400,"style":"shield","flee_hp":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":... (by arbiter)
+- `  322.3s` END direct.prims: succeeded core.ok (0 ticks)
+- `  322.3s` ACT #5 fight style=shield ticks=400 flee_hp=6 -> OK ["fight: 0 swings (0 with a hurt flash on the mob), 2 ticks; ended: low health (4 <= 6); health 4 -> 4; mob ~33.3 blocks away at the end"] | did not move; 0.0s IGT
+- `  322.3s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] claude-fable-5-1 0.0s in 22.5k out 600, 1 img -> ok: idle | fight style=shield ticks=400
+- `  322.3s` DECIDE #6 claude-opus-5-5 0.0s ~$0.067 ch1.6 saw "bench" why "bench" -> fight style=shield ticks=400 flee_hp=6
+- `  322.3s` STEP #6 prims: fight style=shield ticks=400 flee_hp=6
+- `  322.3s` DIRECTIVE d-e9da9fb27bd1 from commander:direct2: accepted (ok)
+- `  322.3s` PICK [commander] direct.prims (ok, 1 ms)
+- `  322.3s` RUN direct.prims {"actions":[{"do":"fight","ticks":400,"style":"shield","flee_hp":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":... (by arbiter)
+- `  324.6s` END direct.prims: succeeded core.ok (2 ticks)
+- `  324.6s` ACT #6 fight style=shield ticks=400 flee_hp=6 -> OK ["fight: 0 swings (0 with a hurt flash on the mob), 2 ticks; ended: low health (4 <= 6); health 4 -> 4; mob ~4.0 blocks away at the end"] | did not move; facing -77/-6 -> -81/-11; target spruce_log -> spruce_leaves; 0.1s IGT
+- `  324.6s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] claude-fable-5-1 0.0s in 25.6k out 600, 1 img -> ok: idle | fight style=shield ticks=400
+- `  324.6s` DECIDE #7 claude-opus-5-5 0.0s ~$0.068 ch1.7 saw "bench" why "bench" -> fight style=shield ticks=400 flee_hp=6
+- `  324.6s` STEP #7 prims: fight style=shield ticks=400 flee_hp=6
+- `  324.6s` DIRECTIVE d-599e059c6678 from commander:direct2: accepted (ok)
+- `  324.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  324.6s` RUN direct.prims {"actions":[{"do":"fight","ticks":400,"style":"shield","flee_hp":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":... (by arbiter)
+- `  326.5s` END direct.prims: succeeded core.ok (2 ticks)
+- `  326.5s` ACT #7 fight style=shield ticks=400 flee_hp=6 -> OK ["fight: 0 swings (0 with a hurt flash on the mob), 2 ticks; ended: low health (4 <= 6); health 4 -> 4; mob ~3.8 blocks away at the end"] | did not move; facing -81/-11 -> -76/-4; target spruce_leaves -> large_fern; 0.1s IGT
+- `  326.5s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] claude-fable-5-1 0.0s in 28.8k out 600, 1 img -> ok: idle | fight style=shield ticks=400
+- `  326.5s` DECIDE #8 claude-opus-5-5 0.0s ~$0.069 ch1.8 saw "bench" why "bench" -> fight style=shield ticks=400 flee_hp=6
+- `  326.5s` STEP #8 prims: fight style=shield ticks=400 flee_hp=6
+- `  326.5s` DIRECTIVE d-1ded51e3bbfe from commander:direct2: accepted (ok)
+- `  326.6s` PICK [commander] direct.prims (ok, 1 ms)
+- `  326.6s` RUN direct.prims {"actions":[{"do":"fight","ticks":400,"style":"shield","flee_hp":6}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":... (by arbiter)

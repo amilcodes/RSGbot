@@ -581,3 +581,49 @@ Rods: FORTRESS_to_rods (fortress.blaze_bunker, no fire resistance), Opus, instan
 | P14 | WARPED_to_pearls/20261017-080353-i1 (Fable) | Warped-12 | 1800 s, ALIVE (budget) | **2 PEARLS, the night's best, no damage taken**: a calm enderman boated and killed (its pearl picked up later), then an angry second one trapped with the spare boat one block from its feet and killed; both pearls and the boat collected; later boats would not place on narrow ledges; alive at the IGT budget | |
 | P13 | WARPED_to_pearls/20261017-075107-i2 (Opus) | WarpedB-4 | 1754 s, died | few endermen seen in 29 min IGT; boats failed with the crosshair on warped roots; one boat lost in a 1-wide gap; died near the end | |
 
+### 2026-10-17 day: bartering in the nether wastes (WASTES_to_pearls, the user's ask)
+Fresh vanilla worlds; the warped scenario gives the kit + 64 gold ingots; BiomeStart moves the player onto open netherrack in the nearest nether wastes (/locatebiome, force-loaded, biome checked at the floor). Natural piglins only. Fable.
+
+| Run | Attempt | World | Lived (IGT) | How it ended | Fix after |
+|---|---|---|---|---|---|
+| W1 | WASTES_to_pearls/20261017-111440-i2 | WastesB-1 | 7 s, died | teleported into netherrack: the force-loaded chunks were read before generation finished | wait until the block count stops growing; check the body cells (a617039) |
+| W2 | 20261017-111823-i1 | Wastes-1 | stopped | no open floor at the located point (a lava cavern open from y 34 to 94); played on in the warped forest | whole height, several located areas, biome checked at the floor (a617039) |
+| W3 | 20261017-112906-i1 | Wastes-2 | stopped | a /locatebiome exceeded 5 s; warped forest again | 30 s per locate (366db37) |
+| W4 | 20261017-112912-i2 | WastesB-2 | 1800 s, ALIVE (time limit) | **6 PEARLS** from 25 ingots (+ magma cream, nether brick, gravel, quartz, string, leather, obsidian, iron boots ...), no fire resistance; one ingot then a ~6 s wait per trade; 39 ingots left | drop n= and the group throw (40d3532) |
+| W5 | 20261017-113551-i1 | Wastes-3 | stopped | the window kept gaining focus (the user at the Mac): the mod suspended remote input, the camera never moved | - |
+| W6 | 20261017-140357-i1 | Wastes-4 | stopped | a biome-start command exceeded 5 s; warped forest again | every biome command 30 s; a failed start ends the attempt (c2e2b95) |
+| W7 | 20261017-141758-i1 | Wastes-5 | ~232 s, stopped | 1 ingot used; stuck ~10 min wall on a ledge (walk, jump, mine, bridge all failed) | start beside a piglin group after a 45 s spawn wait (83f3e51) |
+| W8 | 20261017-142430-i2 | WastesB-3 | 842 s, died | 0 trades; headed for a crimson forest; a ghast hit it, shelter on a slope placed 1 block, dead | plan: dig in from ghasts, shelter only on flat ground (72c1ec9) |
+| W9 | 20261017-144148-i1 | Wastes-6 | 1434 s, died | **4 pearls + 1 FIRE RESISTANCE potion** from 23 ingots; started beside 2 piglins; piglins kept retreating from zombified ones; a magma cube killed it while it backed off crouched | plan: fight or outrun magma cubes; forward,jump over steps (6cca584) |
+| W10 | 20261017-151245-i2 | WastesB-4 | ~1190 s, stopped | started beside 2 piglins; 3 ingots then lost them; wandered toward a bastion and the lava sea, 0 pearls | step-up look-ahead (a jump onto a seen one-block step) |
+| **W11** | 20261017-160230-i1 | Wastes-7 | **271 s, PASSED** | **15 ENDER PEARLS + 2 SPLASH POTIONS OF FIRE RESISTANCE from 48 ingots, no deaths**: started beside 2 piglins (45 s spawn wait), traded steadily (7 pearls by 100 s IGT); exit gate >= 12 pearls held | first passed pearls segment |
+| W12 | 20261017-163209-i2 | WastesB-5 | 139 s, stopped | no trades yet; switched to the gold-mining segment | |
+| W13 | 20261017-163622-i1 | Wastes-8 | 13 s, stopped | hit to 10 hp at once; switched to the gold-mining segment | |
+
+The user (16:40): no gold in the kit: "safely and successfully mine for gold, and be able to defend itself with its shield and sword/axe if it does accidentally anger someone". WASTES_gold_to_pearls: same wastes start (no piglin-group placement), a crafting table instead of 64 ingots, 3600 s IGT.
+
+| Run | Attempt | World | Lived (IGT) | How it ended | Fix after |
+|---|---|---|---|---|---|
+| G1 | WASTES_gold_to_pearls/20261017-164354-i1 | Wastes-9 | ~6 min, stopped | the model saw only 300 characters of the plan; skipped nether gold ore, looked for a bastion; 0 gold | plan reaches the model whole (84376c3) |
+| G2 | 20261017-164357-i2 | WastesB-6 | 10 s, died | | |
+| G3 | 20261017-165827-i2 | WastesB-7 | crashed at import | an operator edit left a syntax error in packet.py for a few seconds | never edit while a run launches |
+| G4 | 20261017-172428-i1 | Wastes-10 | setup failed | no roofed floor within 6 blocks | roof preferred, not required (542c6a9) |
+| G5 | 20261017-172429-i2 | WastesB-8 | 2306 s, ALIVE (stopped) | mined 9+ nether gold ore, 4 ingots (3 left + 37 nuggets), 0 pearls; drifted to a fortress; iron pickaxe broke | audit fixes (cccf134) |
+| G6 | 20261017-173346-i1 | Wastes-10 | 431 s, died | ghast fireballs at an open start while cutting warped stems for a boat; 0 gold | |
+
+
+## 2026-10-18 [lockstep-fight] FULL_rsg_lives with Astra, lockstep game time, the fight action — PAUSED 22:40
+
+Full record, results and the resume recipe: rsg-agent/docs/LOCKSTEP_AND_FIGHT.md.
+
+| Item | Attempt / file | Result |
+|---|---|---|
+| FULL game 1 | FULL_rsg_lives/20261018-014401-i1 (RSG-1) | timeout_cap at 5392 s IGT (supervisor's 90-min cap); 3 deaths; overworld kit, no portal |
+| FULL game 2 | FULL_rsg_lives/20261018-014357-i2 (RSGB-1) | timeout_cap at 5390 s IGT; 3 deaths; ocean spawn, almost empty inventory |
+| Videos | videos/rsg_astra_2026-10-18/ | two timelapses, 5 real-speed fight clips (no damage dealt in any) |
+| Lockstep bench | bench/lockstep_bench.png; bench_action_mix --report | look 0 ticks, wait N = N, attack 1, move 20 = 20, 3 hits gap 12 = 25 |
+| Scripted fights | bench/fight_series.jsonl; attempts/i1/BENCH_fight_* | zombie mostly killed (55-160 ticks); skeleton ~3/7; spider poor |
+| Piloted fight (Astra) | attempts/i1/BENCH_fight_zombie/20261018-223428-direct2-i1; bench/pilot_zombie1_contact.jpg | box right; track lost at point-blank, locked onto leaves, aimed at the sky; stopped at the pause |
+| Detector data (paused) | datasets/mobs_test (12), datasets/mobs_v1 (91) | collector output; MobNet never trained |
+
+Next on resume: the fight aim band (no climbing into leaves/sky) and the arena overhang, then the piloted zombie/skeleton/spider benches, then BENCH_night_survival.

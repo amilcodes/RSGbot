@@ -1,0 +1,930 @@
+{
+ "attempt_id": "20261018-171411-direct2-i1",
+ "segment": "FULL_rsg_lives",
+ "started": "2026-10-18T17:14:11",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": false,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 9,
+    "outcomes": {
+     "ok": 9
+    },
+    "latency_s": 0.0,
+    "tokens_in": 179661,
+    "tokens_out": 5400
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261018-171411-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261018-171411-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "timeout",
+ "failure_cause": "IGT budget 12s used (12.2s)",
+ "detail": "IGT budget 12s used (12.2s)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 764642,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 764644,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 12.25,
+ "igt_budget_s": 12.0,
+ "rta_s": 107.77,
+ "pauses": {
+  "count": 72,
+  "paused_s": 13.3,
+  "by_reason": {
+   "think_arbiter": 2.59,
+   "aim_check": 10.71
+  }
+ },
+ "agent_igt_estimate_s": 18.6,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 10,
+ "decisions": 10,
+ "skills": {
+  "direct.prims": 9
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 7,
+  "direct.prims:failed:direct.damaged": 1,
+  "direct.prims:cancelled:core.preempted": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 99,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 343772.897,
+  "igt_ticks": 764644,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -237.69999998807907,
+   65.0,
+   75.42879107934208
+  ],
+  "yaw": 90.0001220703125,
+  "pitch": 18.000001907348633,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 88,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261018-171411-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 72,
+  "frozen_s": 13.55,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 235,
+  "steps": 93,
+  "step_wall_s": 19.22,
+  "barrier_wall_s": 1.02,
+  "barrier_timeouts": 0,
+  "trace": [
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358070.703
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358071.485
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358071.67
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358072.427
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358072.627
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358073.609
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358073.805
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358074.05
+   ],
+   [
+    3,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1271:_one < commander/direct_skill.py:467:run",
+    1792358075.4
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:1312:_one < commander/direct_skill.py:467:run",
+    1792358076.655
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:1312:_one < commander/direct_skill.py:467:run",
+    1792358077.827
+   ],
+   [
+    20,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1271:_one < commander/direct_skill.py:467:run",
+    1792358080.22
+   ],
+   [
+    10,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1271:_one < commander/direct_skill.py:467:run",
+    1792358082.24
+   ],
+   [
+    10,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1271:_one < commander/direct_skill.py:467:run",
+    1792358085.101
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358087.455
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358087.676
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358087.951
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358091.628
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358091.809
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358092.02
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358092.178
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358092.741
+   ],
+   [
+    3,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1271:_one < commander/direct_skill.py:467:run",
+    1792358093.89
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358094.669
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358094.877
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358095.07
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358095.21
+   ],
+   [
+    6,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1271:_one < commander/direct_skill.py:467:run",
+    1792358095.708
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358096.861
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358099.37
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358099.645
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358100.743
+   ],
+   [
+    3,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1271:_one < commander/direct_skill.py:467:run",
+    1792358101.697
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358102.715
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358103.824
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358104.131
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358105.48
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358105.815
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358106.723
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358106.95
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358107.857
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358108.033
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358109.03
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358109.247
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358110.081
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358110.241
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358111.158
+   ],
+   [
+    13,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1271:_one < commander/direct_skill.py:467:run",
+    1792358112.545
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358113.665
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358114.327
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358114.516
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358115.222
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358115.35
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358117.787
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358118.184
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358118.923
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358119.118
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358120.153
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358120.598
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358121.592
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358121.863
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358122.001
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358122.162
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358123.294
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358123.492
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358124.243
+   ],
+   [
+    4,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1271:_one < commander/direct_skill.py:467:run",
+    1792358125.9
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358127.217
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358127.381
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358127.537
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:576:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358127.641
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358127.977
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358128.652
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358128.86
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358129.493
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358129.787
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358130.737
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358130.929
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:593:_near_ground < commander/direct_skill.py:523:_ground_ahead < commander/direct_skill.py:1248:_one < commander/direct_skill.py:467:run",
+    1792358131.913
+   ],
+   [
+    3,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1271:_one < commander/direct_skill.py:467:run",
+    1792358132.482
+   ],
+   [
+    1,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:555:_probe_look < commander/direct_skill.py:1312:_one < commander/direct_skill.py:467:run",
+    1792358134.654
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:558:_probe_look < commander/direct_skill.py:1312:_one < commander/direct_skill.py:467:run",
+    1792358135.376
+   ],
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:496:run",
+    1792358135.878
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1318:_one < commander/direct_skill.py:467:run",
+    1792358136.757
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1318:_one < commander/direct_skill.py:467:run",
+    1792358138.29
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1318:_one < commander/direct_skill.py:467:run",
+    1792358139.187
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1318:_one < commander/direct_skill.py:467:run",
+    1792358140.636
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1318:_one < commander/direct_skill.py:467:run",
+    1792358142.098
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1318:_one < commander/direct_skill.py:467:run",
+    1792358143.785
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1318:_one < commander/direct_skill.py:467:run",
+    1792358144.983
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1318:_one < commander/direct_skill.py:467:run",
+    1792358147.785
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1318:_one < commander/direct_skill.py:467:run",
+    1792358151.912
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1318:_one < commander/direct_skill.py:467:run",
+    1792358154.786
+   ]
+  ]
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice",
+  "key": "1ebbae1c4d01ac44"
+ },
+ "commander": {
+  "programs": 9,
+  "steps": 9,
+  "verified": 0,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 7,
+   "action_failed": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 9,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-fable-5-1": {
+    "provider": "scripted",
+    "calls": 9,
+    "outcomes": {
+     "ok": 9
+    },
+    "tokens_in": 36,
+    "cache_read": 154179,
+    "cache_write": 25446,
+    "tokens_out": 5400,
+    "usd_billed": 0.627,
+    "usd_shadow": 0.627,
+    "shadow_estimated": false,
+    "latency_p50_s": 0.0,
+    "latency_p90_s": 0.0
+   }
+  },
+  "calls_by_role": {
+   "direct2": 9
+  },
+  "usd_billed": 0.627,
+  "usd_shadow": 0.627,
+  "think_wall_s": 2.4,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 9,
+  "prefix_sha": "e221bc991d5cc029",
+  "mode": "commander",
+  "landmarks": 1,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 4,
+     "trail": 11
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 98,
+    "refused": 0,
+    "samples": 11,
+    "sightings": 68,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261018-171411-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.333
+  },
+  "progression": {
+   "achieved": [],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "logs"
+    ],
+    "done_milestones": [],
+    "ops_accepted": 0,
+    "ops_rejected": 0,
+    "stuck": 0,
+    "code_steers": 0,
+    "status_changes": 3,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 10,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 0,
+   "refreshed": 0,
+   "yields": 0,
+   "by_source": {},
+   "by_severity": {},
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": []
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 9,
+   "opus_reasons": {},
+   "actions": {
+    "look": 1,
+    "move": 5,
+    "wait_ticks": 3
+   },
+   "results": {
+    "OK": 7,
+    "FAILED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 7,
+     "FAILED": 1
+    },
+    "skill": {},
+    "v2": {}
+   },
+   "refusals": {
+    "direct.damaged": 1
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 0,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 0,
+   "notes": "",
+   "last_actions": [
+    "#4 move keys=left ticks=10 -> OK | moved 1.6b (dy -0.5) to -229.4 71.5 75.8; 0.8s IGT",
+    "#5 move keys=right ticks=10 -> FAILED (direct.damaged) [\"move ticks=10 keys=right -> direct.damaged (health 20 -> 19 during move)\"] | moved 0.2b (dy -3.5) to -229.4 68.0 75.7; target grass_block -> stone; health 20 -> 19; 0.8s IGT",
+    "#6 move keys=forward,sprint ticks=30 -> OK | moved 8.2b (dy -3.0) to -237.6 65.0 75.4; facing 90/18 -> 90/27; health 19 -> 20; 6.2s IGT",
+    "#7 wait_ticks ticks=5 -> OK | did not move; facing 90/27 -> 90/18; 0.4s IGT",
+    "#8 wait_ticks ticks=40 -> OK | did not move; 2.2s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.627,
+    "igt_s": 12.0,
+    "think_wall_s": 2.4,
+    "think_wall_s_per_decision": 0.27,
+    "usd_per_igt_min": 3.148,
+    "decisions_per_igt_min": 45.2,
+    "think_wall_s_per_igt_min": 12.2
+   }
+  },
+  "direct2": {
+   "turns": 9,
+   "step_turns": 9,
+   "summary_turns": 0,
+   "repair_turns": 0,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 33846,
+   "tokens": {
+    "input": 36,
+    "cache_read": 154179,
+    "cache_write": 25446,
+    "output": 5400
+   },
+   "images": 13,
+   "reflects": {
+    "start": 1,
+    "damaged": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {},
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 0.0,
+   "latency_p90_s": 0.0,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 17131,
+    "cache_write": 2827,
+    "output": 600
+   },
+   "chapter_summaries": [],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 45.2,
+   "think_wall_s_per_igt_min": 12.2
+  },
+  "arbiter_tiers": {
+   "commander": 9
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261018-171411-direct2-i1/video.mp4",
+  "bytes": 2554814,
+  "fps_out": 4.0,
+  "frames": 253,
+  "duplicates": 111,
+  "skipped_late": 1,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 2,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    61.3,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

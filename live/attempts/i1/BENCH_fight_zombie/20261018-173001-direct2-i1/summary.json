@@ -1,0 +1,857 @@
+{
+ "attempt_id": "20261018-173001-direct2-i1",
+ "segment": "BENCH_fight_zombie",
+ "started": "2026-10-18T17:30:01",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": false,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 10,
+    "outcomes": {
+     "ok": 10
+    },
+    "latency_s": 0.0,
+    "tokens_in": 238402,
+    "tokens_out": 6000
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/BENCH_fight_zombie/20261018-173001-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/BENCH_fight_zombie/20261018-173001-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "stuck",
+ "failure_cause": "world frozen for 90s (oracle IGT not advancing, oracle paused=False) while the agent believed it running",
+ "detail": "world frozen for 90s (oracle IGT not advancing, oracle paused=False) while the agent believed it running",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": false,
+   "igt_ticks": 776497,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": false,
+   "igt_ticks": 776498,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 13.75,
+ "igt_budget_s": 30.0,
+ "rta_s": 165.51,
+ "pauses": {
+  "count": 19,
+  "paused_s": 1.45,
+  "by_reason": {
+   "think_arbiter": 1.45
+  }
+ },
+ "agent_igt_estimate_s": 21.45,
+ "deaths": 1,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": []
+ },
+ "executive_steps": 507,
+ "decisions": 9,
+ "skills": {
+  "direct.prims": 8
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 6,
+  "direct.prims:failed:direct.damaged": 1,
+  "direct.prims:cancelled:core.aborted": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 553,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 344781.952,
+  "igt_ticks": 776498,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -228.24136176355546,
+   72.42527412219724,
+   58.319483455400245
+  ],
+  "yaw": -7.62939453125e-06,
+  "pitch": -16.172042846679688,
+  "health": 0.0,
+  "food": 19,
+  "sneaking": false,
+  "on_ground": false,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 144,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/BENCH_fight_zombie/20261018-173001-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 19,
+  "frozen_s": 1.5,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 271,
+  "steps": 55,
+  "step_wall_s": 17.41,
+  "barrier_wall_s": 0.16,
+  "barrier_timeouts": 0,
+  "trace": [
+   [
+    2,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/fight.py:261:run_fight < commander/direct_skill.py:1179:_fight < commander/direct_skill.py:1218:_one < commander/direct_skill.py:469:run",
+    1792359022.637
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359023.833
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359024.719
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359025.434
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359026.359
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359027.291
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359028.438
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359029.984
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359030.628
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359031.625
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359032.8
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359033.902
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359034.653
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359035.487
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359036.492
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359037.771
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359038.466
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359039.228
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359040.04
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359041.207
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359041.822
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359042.563
+   ],
+   [
+    4,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359043.582
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359044.68
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359045.448
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359046.459
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359047.167
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359049.702
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359050.865
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359052.272
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359053.213
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359054.595
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359055.334
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359055.903
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359056.549
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359057.121
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359057.7
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359058.622
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359059.533
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359060.691
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359061.398
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359061.997
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359062.628
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359063.213
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359064.24
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359064.986
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359066.229
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359067.979
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359069.194
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359069.958
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359070.627
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359071.594
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359072.481
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359073.081
+   ],
+   [
+    5,
+    "bodies/pixel/actuator.py:770:wait_ticks < core/body.py:416:wait_ticks < core/bodylock.py:201:wait_ticks < motor/context.py:595:wait < commander/direct_skill.py:1348:_one < commander/direct_skill.py:469:run",
+    1792359073.826
+   ]
+  ]
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice",
+  "key": "1ebbae1c4d01ac44"
+ },
+ "commander": {
+  "programs": 10,
+  "steps": 10,
+  "verified": 0,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 6,
+   "action_failed": 1,
+   "yielded": 1,
+   "death": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 8,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-fable-5-1": {
+    "provider": "scripted",
+    "calls": 10,
+    "outcomes": {
+     "ok": 10
+    },
+    "tokens_in": 40,
+    "cache_read": 204954,
+    "cache_write": 33408,
+    "tokens_out": 6000,
+    "usd_billed": 0.7692,
+    "usd_shadow": 0.7692,
+    "shadow_estimated": false,
+    "latency_p50_s": 0.0,
+    "latency_p90_s": 0.0
+   }
+  },
+  "calls_by_role": {
+   "direct2": 10
+  },
+  "usd_billed": 0.7692,
+  "usd_shadow": 0.7692,
+  "think_wall_s": 1.3,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 10,
+  "prefix_sha": "1b581c3c7994b16e",
+  "mode": "commander",
+  "landmarks": 2,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 5,
+     "trail": 12
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 1,
+   "stats": {
+    "observations": 144,
+    "refused": 0,
+    "samples": 12,
+    "sightings": 0,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/BENCH_fight_zombie/20261018-173001-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": 20.95,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "logs"
+    ],
+    "done_milestones": [],
+    "ops_accepted": 0,
+    "ops_rejected": 0,
+    "stuck": 0,
+    "code_steers": 0,
+    "status_changes": 4,
+    "longest_same_reason_streak": 1,
+    "deaths": 1,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 11,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 7,
+   "refreshed": 11,
+   "yields": 0,
+   "by_source": {
+    "alarm": 5,
+    "stuck:L1": 1,
+    "safety_screen": 1
+   },
+   "by_severity": {
+    "warn": 5,
+    "high": 2
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.low_health",
+     "severity": "high",
+     "what": "alarm.low_health: health 1 < 10",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "eat",
+      "shelter mode=seal_and_eat",
+      "retreat"
+     ],
+     "evidence": "",
+     "igt_s": 17.2,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: health 9 < 10; health 11 -> 9 within 1 s",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 7.3,
+     "count": 5,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.health_drop",
+     "severity": "warn",
+     "what": "alarm.health_drop: health 6 -> 1 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the cause (mob, fall, fire)",
+      "retreat",
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 16.1,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "safety_screen",
+     "key": "safety:safety.low_health",
+     "severity": "warn",
+     "what": "safety rule safety.low_health: low_health: would pick survival.eat",
+     "why": "the coded safety screen's rule holds on this view",
+     "options": [
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 19.4,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=wait_ticks ticks=40: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 10, targeting False",
+     "igt_s": 7.9,
+     "count": 4,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hit_taken",
+     "severity": "warn",
+     "what": "alarm.hit_taken: health 17 -> 14 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the attacker",
+      "retreat",
+      "fight target_cls=<mob>"
+     ],
+     "evidence": "",
+     "igt_s": 7.3,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile.zombie_groans",
+     "severity": "warn",
+     "what": "alarm.hostile.zombie_groans: subtitle subtitles.entity.zombie.ambient (left)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "use_skill skill=survival.threat_response",
+      "retreat",
+      "shelter"
+     ],
+     "evidence": "",
+     "igt_s": 12.8,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 10,
+   "opus_reasons": {},
+   "actions": {
+    "fight": 1,
+    "wait_ticks": 9
+   },
+   "results": {
+    "OK": 6,
+    "FAILED": 1,
+    "YIELDED": 1,
+    "DROPPED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 6,
+     "FAILED": 1,
+     "YIELDED": 1,
+     "DROPPED": 1
+    },
+    "skill": {},
+    "v2": {}
+   },
+   "refusals": {
+    "direct.damaged": 1
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 0,
+   "loop_takeovers": 0,
+   "yields": {
+    "guard": 1
+   },
+   "notes_chars": 0,
+   "notes": "",
+   "last_actions": [
+    "#5 wait_ticks ticks=40 -> OK [\"health 15 -> 13 during the call (already being hurt when it was decided: not stopped)\"] | moved 1.8b (dy -0.3) to -227.9 72.0 63.3; health 15 -> 13; 2.0s IGT",
+    "#6 wait_ticks ticks=40 -> OK [\"health 13 -> 9 during the call (already being hurt when it was decided: not stopped)\"] | moved 2.3b (dy +0.5) to -228.7 72.5 61.2; health 13 -> 9; 2.0s IGT",
+    "#7 wait_ticks ticks=40 -> OK [\"health 9 -> 4 during the call (already being hurt when it was decided: not stopped)\"] | moved 2.0b (dy +0.0) to -229.2 72.5 59.3; health 9 -> 4; 2.2s IGT",
+    "#8 wait_ticks ticks=40 -> YIELDED (guard core.dead) [\"abort condition core.dead {}\"] | moved 0.8b (dy -0.5) to -228.9 72.0 58.6; health 4 -> 2; 1.6s IGT",
+    "#9 wait_ticks ticks=40 -> DROPPED (dropped: death) | did not move; 0.4s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.769,
+    "igt_s": 14.1,
+    "think_wall_s": 1.3,
+    "think_wall_s_per_decision": 0.13,
+    "usd_per_igt_min": 3.273,
+    "decisions_per_igt_min": 42.6,
+    "think_wall_s_per_igt_min": 5.6
+   }
+  },
+  "direct2": {
+   "turns": 10,
+   "step_turns": 10,
+   "summary_turns": 0,
+   "repair_turns": 0,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 42408,
+   "tokens": {
+    "input": 40,
+    "cache_read": 204954,
+    "cache_write": 33408,
+    "output": 6000
+   },
+   "images": 16,
+   "reflects": {
+    "start": 1,
+    "damaged": 7,
+    "death": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {},
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 0.0,
+   "latency_p90_s": 0.0,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 20495,
+    "cache_write": 3341,
+    "output": 600
+   },
+   "chapter_summaries": [],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 42.6,
+   "think_wall_s_per_igt_min": 5.6
+  },
+  "arbiter_tiers": {
+   "commander": 8
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/BENCH_fight_zombie/20261018-173001-direct2-i1/video.mp4",
+  "bytes": 3046987,
+  "fps_out": 4.0,
+  "frames": 235,
+  "duplicates": 56,
+  "skipped_late": 4,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 1,
+  "chunk_failures": [],
+  "stopped_early": "free disk fell to 4.6 GB",
+  "fps_changes": [],
+  "skipped": null,
+  "source": "live"
+ }
+}

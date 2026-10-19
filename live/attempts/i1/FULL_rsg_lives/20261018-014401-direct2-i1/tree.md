@@ -1,0 +1,71 @@
+# Objective tree (IGT 90:00, decision 893)
+
+active: run > overworld_kit > flint_and_steel
+
+- **run** (AND) Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spa: active
+  - **overworld_kit** (AND) Overworld and kit: active
+    - **logs** (LEAF) 3+ logs: done; ledger ow.logs @13:41 #161; 8 ok / 1 failed (too_many_blocks x1)
+      - note: "Three logs collected; re-aim at each newly exposed trunk because the old ray passes into leaves."
+    - **crafting_table** (LEAF) crafting table placed or held: done; inv crafting_table 1>=1 @40:41 #502
+    - **wooden_pickaxe** (LEAF) wooden pickaxe: done; inv pickaxes 1>=1 @40:41 #502
+    - **cobblestone_3** (OR) first 3 cobblestone: done; inv cobblestone 49>=3 @40:41 #502; route dig_here by code (default route)
+      - **cobblestone_3.dig_here** (LEAF) dig down where you stand: done; milestone cobblestone_3 done; 0 ok / 1 failed (damaged x1)
+      - **cobblestone_3.exposed_stone** (LEAF) mine exposed stone in view: pending
+    - **stone_pickaxe** (LEAF) stone pickaxe: done; inv stone_or_better_pickaxes 1>=1 @40:41 #502
+    - **cobblestone_16** (LEAF) cobblestone for furnace, axe and spare: done; inv cobblestone 46>=14 @40:41 #502
+    - **stone_axe** (LEAF) stone axe: done; inv stone_axe 1>=1 @40:41 #502
+    - **iron_ore** (OR) 8 iron (ore or ingots): done; inv iron_ore 9>=8 @80:00 #786; route strip_mine by model (No visible cave found; use a bounded underground probe during night.)
+      - **iron_ore.cave_walls** (LEAF) cave and ravine walls below Y 63: pending; model chose strip_mine; 136 ok / 8 failed (target_mismatch x2, out_of_reach x1, exception x1, no_progress x1, timeout x1, no_support x1, face_not_hit x1)
+        - note: "Recent failures were oak harvesting during fuel refill, not attempts to mine iron. Finish wood then seek iron."
+      - **iron_ore.strip_mine** (AND) staircase to Y 40-50 and strip-mine: done; milestone iron_ore done; 31 ok / 4 failed (no_support x2, item_missing x1, opening_found x1); split model:aim_and_mine
+        - **iron_ore.strip_mine.s.aim** (LEAF) look_at the block in the frame, then move until the F3 targe: done; F3 target iron_ore @78:48; 3 ok / 0 failed
+        - **iron_ore.strip_mine.s.mine** (LEAF) mine_target with expect= set to the item, then aim at the ne: done; milestone iron_ore done; 23 ok / 1 failed (too_many_blocks x1)
+    - **furnace** (LEAF) furnace placed: done; inv furnace 1>=1 @40:41 #502
+    - **iron_ingots** (AND) 8 iron ingots: done; inv iron_ingot 10>=8 @81:45 #806; 18 ok / 1 failed (timeout x1)
+      - note: "Four ore visibly loaded in furnace. Fuel clicks timed out; inspect settled GUI before retrying. No more ore needed."
+      - **iron_ingots.g.gather_iron_ore** (LEAF) gather 2 iron_ore (mine iron_ore with iron_pickaxe, ~2 sourc: done; milestone iron_ingots done; 3 ok / 0 failed
+      - **iron_ingots.g.smelt_iron_ingot** (LEAF) smelt 2 iron_ingot x2 from 1 coal, 2 iron_ore [furnace]: done; milestone iron_ingots done
+    - **bucket** (LEAF) bucket: done; inv bucket 1>=1 @44:39 #547
+    - **flint** (LEAF) flint: done; inv flint 1>=1 @50:18 #615; 5 ok / 0 failed
+    - **flint_and_steel** (LEAF) flint and steel: active; 105 ok / 1 failed (pillar_missed x1); late
+    - **iron_pickaxe** (LEAF) iron pickaxe: done; inv iron_pickaxe 1>=1 @44:39 #547
+    - **shield** (LEAF) shield: pending
+    - **boat** (LEAF) boat: done; inv boats 1>=1 @40:41 #502
+    - **food** (LEAF) food for an hour: pending; 115 ok / 5 failed (no_progress x1, target_occluded x1, timeout x1, primitive_error x1, pillar_missed x1); late
+    - **bed** (LEAF) bed: pending
+    - **cobblestone_64** (LEAF) 64 cobblestone: pending
+  - **portal** (AND) Portal: pending
+    - **water_bucket** (LEAF) water bucket: done; inv water_bucket 1>=1 @49:06 #602
+    - **lava_found** (OR) lava pool found: pending; route surface_lava by code (default route)
+      - **lava_found.surface_lava** (LEAF) surface lava pool: pending
+      - **lava_found.cave_lava** (LEAF) cave lava at Y 10 or below: pending
+    - **portal_frame** (LEAF) obsidian frame cast: pending
+    - **portal_lit** (LEAF) portal lit: pending
+    - **respawn_set** (LEAF) respawn set at the portal: pending
+    - **enter_nether** (LEAF) in the Nether: pending
+  - **nether_search** (AND) Nether search: pending
+    - **nether_secured** (LEAF) arrival secured: pending
+    - **gold_boots** (LEAF) gold boots on: pending
+    - **structure_bearing** (OR) bearing to a bastion or fortress: pending; route bastion_first by code (default route)
+      - **structure_bearing.bastion_first** (LEAF) bastion first (pearls are the long pole): pending
+      - **structure_bearing.fortress_first** (LEAF) fortress first: pending
+  - **pearls** (AND) Pearls: pending
+    - **pearls_12** (OR) 12 ender pearls: pending; route barter by code (default route)
+      - **pearls_12.barter** (LEAF) barter gold at a bastion booth: pending
+      - **pearls_12.warped_forest** (LEAF) endermen in a warped forest: pending
+      - **pearls_12.overworld_endermen** (LEAF) endermen in the Overworld at night: pending
+  - **fortress** (AND) Fortress: pending
+    - **blaze_rods_7** (LEAF) 7 blaze rods: pending
+  - **exit_locate** (AND) Exit and location: pending
+    - **eyes_12** (LEAF) 12+ eyes of ender: pending
+    - **back_overworld** (LEAF) back in the Overworld: pending
+    - **stronghold_estimate** (LEAF) stronghold located: pending
+  - **stronghold** (AND) Stronghold: pending
+    - **portal_room** (LEAF) portal room found: pending
+    - **in_the_end** (LEAF) in the End: pending
+  - **end_arrival** (AND) End arrival: pending
+    - **on_island** (LEAF) on the island inside the pillars: pending
+  - **dragon** (AND) Dragon: pending
+    - **dragon_killed** (LEAF) dragon killed: pending
+
+stats: ops_accepted 11, ops_rejected 2, stuck 16, code_steers 5, status_changes 196, longest_same_reason_streak 1, deaths 3, deadline_switches 0

@@ -1,0 +1,74 @@
+{
+ "id": "BENCH_fight_zombie",
+ "title": "BENCH fight: one zombie 6 blocks away in a flat arena (bench worlds only)",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [
+   "/time set 18000",
+   "/weather clear",
+   "execute as @a at @a run kill @e[type=!minecraft:player,distance=..40]",
+   "execute as @a at @a run fill ~-12 ~-1 ~-12 ~12 ~-1 ~12 minecraft:stone",
+   "execute as @a at @a run fill ~-12 ~ ~-12 ~12 ~5 ~12 minecraft:air",
+   "/clear @a",
+   "/replaceitem entity @a weapon.mainhand minecraft:stone_sword",
+   "/replaceitem entity @a weapon.offhand minecraft:shield",
+   "/effect give @a minecraft:instant_health 1 10",
+   "/effect give @a minecraft:saturation 1 10",
+   "execute as @a at @a run summon minecraft:zombie ~ ~ ~6 {PersistenceRequired:1b,IsBaby:0b}",
+   "execute as @a at @a run tp @s ~ ~ ~ 0 4"
+  ],
+  "settle_s": 2.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Bench: kill the zombie in front of you."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "dragon_dead",
+    "items": [],
+    "count": 1,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 20.0,
+ "wall_budget_s": 900.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "scripts/bench_action_mix.py --mix fight: a scripted pilot sends fight; the oracle scores the mob's health. Not a run (commands build the arena)."
+}
