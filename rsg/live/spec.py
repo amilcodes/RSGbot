@@ -617,7 +617,7 @@ def _fight_bench(mob: str, dist: int) -> tuple[str, ...]:
     )
 
 
-for _mob, _dist in (("minecraft:zombie", 6), ("minecraft:skeleton", 8)):
+for _mob, _dist in (("minecraft:zombie", 6), ("minecraft:skeleton", 8), ("minecraft:spider", 6)):
     register(
         SegmentSpec(
             id=f"BENCH_fight_{_mob.split(':')[1]}",
@@ -633,6 +633,34 @@ for _mob, _dist in (("minecraft:zombie", 6), ("minecraft:skeleton", 8)):
             notes="scripts/bench_action_mix.py --mix fight: a scripted pilot sends fight; the oracle scores the mob's health. Not a run (commands build the arena).",
         )
     )
+
+register(
+    SegmentSpec(
+        id="BENCH_night_survival",
+        title="BENCH night survival: a night in the open with a stone sword, a shield and food, natural spawning on (bench worlds only)",
+        setup=ScenarioSetup(
+            scenario="continue", settle_s=2.0, stop_scenario_after=False,
+            post_commands=(
+                "/gamerule doMobSpawning true", "/time set 13500", "/weather clear", "execute as @a at @a run kill @e[type=!minecraft:player,distance=..60]",
+                "/clear @a", "/replaceitem entity @a weapon.mainhand minecraft:stone_sword", "/replaceitem entity @a weapon.offhand minecraft:shield",
+                "/replaceitem entity @a hotbar.1 minecraft:cooked_beef 16", "/replaceitem entity @a hotbar.2 minecraft:cobblestone 32",
+                "/effect give @a minecraft:instant_health 1 10", "/effect give @a minecraft:saturation 1 10",
+            ),
+        ),
+        start_phase=PhaseId.OVERWORLD_KIT,
+        declared_kit=None,
+        goal=SegmentGoal(objectives=(), rationale=(
+            "Bench: it is night and you are in the open with a stone sword (hotbar 1), a shield in the offhand, cooked beef (hotbar 2) "
+            "and cobblestone (hotbar 3). Stay alive and kill the hostile mobs that come for you: fight one zombie, skeleton or spider "
+            "at a time (fight target=px:U/V on it, sword in hand), walk away from creepers, eat when hungry or hurt. Do not hide in a "
+            "shelter: this bench measures fighting.")),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="dragon_dead"),), fail_on_death=False),
+        igt_budget_s=300.0,
+        wall_budget_s=3 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="scripts/bench_night.py: a model pilot, the oracle counts hostile mobs killed near the player and deaths (score only).",
+    )
+)
 
 register(
     SegmentSpec(

@@ -30,6 +30,8 @@ MOB_HEIGHT = 1.9  # zombie / skeleton / creeper are 1.7-2.0 blocks: the box heig
 REACH = 2.9  # survival melee reach is 3 blocks from the eye; a little inside it
 CLOSE = 1.6  # nearer than this: back off a step (a zombie pushing in spoils the aim)
 STEP_TICKS = 2
+POINT_BLANK = 2.5  # the track dropped this close: the mob is still right in front, keep swinging ahead
+BLIND_LOOKS = 20  # for up to this many looks (~40 ticks: three sword swings) before the fight calls it gone
 SHIELD_NEAR = 4.0  # raise the shield only this close: blocking slows walking to a fifth, and a skeleton backs off faster
 MAX_CHASE = 20.0  # farther than this the 'mob' is not worth chasing (or the track slid onto something far away)
 STALL_TICKS = 60  # walking in this long without getting a block closer: it is keeping away (kiting)
@@ -199,6 +201,15 @@ class SamTracker:
     def _candidates(self, small: np.ndarray, prompts: list[tuple[tuple[float, float] | None, tuple[float, float, float, float] | None]], *, embed: bool = True) -> list[Track]:
         h, w = small.shape[:2]
         out = []
+        # a mob that was already big on screen may fill it (live 2026-10-18: at 1.1 blocks the zombie's mask broke the
+        # 15%-of-the-frame and 90%-of-its-height limits, the fight ended 'gone' with the mob alive and the player died)
+        share, tall = self.max_share, 0.9 * h
+        if self.last is not None:
+            s = self.scale
+            last_share = self.last.area * s * s / float(w * h)
+            share = min(0.6, max(share, 2.5 * last_share))
+            if self.last.height * s > 0.4 * h:
+                tall = float(h) + 1.0
         if embed:
             self._embed(small)
         for xy, box in prompts:
@@ -206,7 +217,7 @@ class SamTracker:
                 if score < self.min_score:
                     continue
                 t = track_from_mask(self._main_piece(m, xy), score)
-                if t is None or t.area < 30 or t.area > self.max_share * w * h or t.height > 0.9 * h or self._on_overlay(t, w, h):
+                if t is None or t.area < 30 or t.area > share * w * h or t.height > tall or self._on_overlay(t, w, h):
                     continue  # a speck, the ground / sky, or a screen overlay rather than a mob
                 out.append(t)
         return out
@@ -406,7 +417,8 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             if track is None:
                 lost += 1
                 log.lost_looks += 1
-                if lost >= LOST_LOOKS:
+                close = log.dist_last is not None and log.dist_last <= POINT_BLANK
+                if lost >= (BLIND_LOOKS if close else LOST_LOOKS):
                     log.end = "gone (dead or out of view)"
                     break
             else:
@@ -441,7 +453,9 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                         elif dist > REACH and log.ticks - closer_at >= STALL_TICKS:
                             log.end = f"cannot close in (stays ~{dist:.0f} blocks away)"
                             break
-            in_reach = track is not None and (dist is None or dist <= REACH)
+            # point-blank: the track dropped with the mob right in front (it fills the view): swing straight ahead
+            blind = track is None and log.dist_last is not None and log.dist_last <= POINT_BLANK and lost < BLIND_LOOKS
+            in_reach = blind or (track is not None and (dist is None or dist <= REACH))
             if in_reach and since >= cd:
                 flash_ref = redness(rgb, track.box) if track is not None else None
                 await mc.set_keys(KeyState(attack=True))  # the shield is down for the swing (it blocks the click)

@@ -160,3 +160,15 @@ async def test_a_track_that_jumps_far_away_is_not_chased():
 
     log = await run_fight(FakeMc(w), FakeBody(w), Jumpy(w), cap=400)
     assert log.end.startswith("gone (the track jumped"), log.text()
+
+
+async def test_point_blank_it_keeps_swinging_when_the_mob_fills_the_view():
+    """Live 2026-10-18: at 1.1 blocks the mask broke the size limits, the fight ended 'gone' with the zombie alive."""
+    w = FakeWorld(2.0, dies_after_hits=3)
+
+    class Blind(FakeTracker):  # the mob fills the view: never found again after the start
+        def update(self, rgb: np.ndarray) -> Track | None:
+            return None
+
+    log = await run_fight(FakeMc(w), FakeBody(w), Blind(w), cap=400)
+    assert w.hits >= 3 and log.swings >= 3, log.text()
