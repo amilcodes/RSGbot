@@ -105,6 +105,12 @@ Optional extras that buy safety: a bed (night, spawn point, End damage), a shiel
   them; if one is angry, stand under a 2-high roof (they are 3 tall) or in water. Drowned: near and in water, some throw
   tridents. Witch: potions; avoid.
 - Fight only at good health and hunger; take fights one at a time; back off to recover.
+- To kill one zombie, skeleton, husk, drowned on land, spider or piglin you angered: hold the sword or axe (hotbar),
+  then fight target=px:U/V on it (or with the crosshair on it). Code does the fighting tick by tick: keeps the crosshair
+  on the mob, walks in, raises the offhand shield when it is close, swings each time the weapon is charged, and stops
+  when it dies, at low health or at the cap; the result says how it went. A zombie usually dies in 2-4 s of game
+  time with a stone sword. Running from a zombie or a skeleton rarely works: fight it. Not for creepers (walk away),
+  endermen (the boat trap) or groups (one at a time, back to a wall).
 
 == 10. LAVA AND THE PORTAL ==
 Finding lava (the stage most runs lose time on: search smart, not long):
