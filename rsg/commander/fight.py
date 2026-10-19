@@ -30,6 +30,10 @@ MOB_HEIGHT = 1.9  # zombie / skeleton / creeper are 1.7-2.0 blocks: the box heig
 REACH = 2.9  # survival melee reach is 3 blocks from the eye; a little inside it
 CLOSE = 1.6  # nearer than this: back off a step (a zombie pushing in spoils the aim)
 STEP_TICKS = 2
+SHIELD_NEAR = 4.0  # raise the shield only this close: blocking slows walking to a fifth, and a skeleton backs off faster
+MAX_CHASE = 20.0  # farther than this the 'mob' is not worth chasing (or the track slid onto something far away)
+STALL_TICKS = 60  # walking in this long without getting a block closer: it is keeping away (kiting)
+JUMP_BLOCKS = 3.0  # a distance change this large between two looks is another object, not the mob
 AIM_TOL_DEG = 3.0  # the aim point this close to the crosshair counts as on the mob
 LOST_LOOKS = 4  # looks in a row without the mob before the fight ends (a knocked-back mob is found again)
 
@@ -327,8 +331,8 @@ def redness(rgb: np.ndarray, box: tuple[float, float, float, float]) -> float:
 
 
 async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = "shield", flee_hp: int = 6, gate: Any = None) -> FightLog:
-    """The loop (module docstring). ``gate(keys) -> str | None``: why walking with ``keys`` now is unsafe (the
-    move gate's lava / drop check), else None. The camera is on the mob when this starts (look_at it first)."""
+    """The loop (module docstring). ``gate(keys, mob_distance) -> str | None``: why walking with ``keys`` now is
+    unsafe (the move gate's lava / drop check), else None. The camera is on the mob when this starts (look_at it first)."""
     from rsg.bodies.pixel.aim import screen_aim_deltas
     from rsg.core.body import KeyState, LookMode
     from rsg.perception.vision.hints import META_FOV
@@ -371,7 +375,10 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
         log.hp1 = s.health
         return log
     since = cd  # charged at the start
-    lost = 0
+    lost = jumps = 0
+    prev_last: Any = None
+    best_dist: float | None = None  # the nearest it has been, and when (kiting check)
+    closer_at = 0
     flash_ref: float | None = None
     try:
         while log.ticks < cap:
@@ -384,16 +391,37 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                     log.end = "gone (dead or out of view)"
                     break
             else:
-                lost = 0
-                px, py = track.aim_point
-                d = screen_aim_deltas(px, py, (w, h), vfov, s.facing.pitch if s.facing is not None else None)
-                if abs(d.dyaw_deg) > 0.4 or abs(d.dpitch_deg) > 0.4:
-                    await mc.ensure_running()
-                    await body.look(d.dyaw_deg, d.dpitch_deg, LookMode.REL)
-                    if hasattr(tracker, "shift"):
-                        tracker.shift(w / 2.0 - px, h / 2.0 - py)
                 dist = None if track.touches_edge(w, h) else distance_blocks(track, h, vfov)
-                log.dist_last = dist
+                if dist is not None and log.dist_last is not None and abs(dist - log.dist_last) > JUMP_BLOCKS + 0.25 * STEP_TICKS:
+                    # the box jumped to something much nearer or farther: not the mob (live 2026-10-18: a 66-block chase).
+                    # No turn toward it; the next look searches around the mob's last place again
+                    jumps += 1
+                    log.lost_looks += 1
+                    if prev_last is not None and hasattr(tracker, "last"):
+                        tracker.last = prev_last
+                    track, dist = None, None
+                    if jumps >= LOST_LOOKS:
+                        log.end = "gone (the track jumped away)"
+                        break
+                else:
+                    lost = jumps = 0
+                    px, py = track.aim_point
+                    d = screen_aim_deltas(px, py, (w, h), vfov, s.facing.pitch if s.facing is not None else None)
+                    if abs(d.dyaw_deg) > 0.4 or abs(d.dpitch_deg) > 0.4:
+                        await mc.ensure_running()
+                        await body.look(d.dyaw_deg, d.dpitch_deg, LookMode.REL)
+                        if hasattr(tracker, "shift"):
+                            tracker.shift(w / 2.0 - px, h / 2.0 - py)
+                    log.dist_last = dist
+                    if dist is not None and dist > MAX_CHASE:
+                        log.end = f"out of reach (~{dist:.0f} blocks)"
+                        break
+                    if dist is not None:
+                        if best_dist is None or dist < best_dist - 1.0:
+                            best_dist, closer_at = dist, log.ticks
+                        elif dist > REACH and log.ticks - closer_at >= STALL_TICKS:
+                            log.end = f"cannot close in (stays ~{dist:.0f} blocks away)"
+                            break
             in_reach = track is not None and (dist is None or dist <= REACH)
             if in_reach and since >= cd:
                 flash_ref = redness(rgb, track.box) if track is not None else None
@@ -406,15 +434,15 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             else:
                 want: dict[str, bool] = {}
                 if track is not None and dist is not None and dist > REACH:
-                    why = gate(("forward",)) if gate is not None else None
+                    why = gate(("forward",), dist) if gate is not None else None
                     if why is None:
                         want["forward"] = True
                     elif not log.notes or not log.notes[-1].startswith("not walking in"):
                         log.notes.append(f"not walking in: {why}"[:160])
                 elif track is not None and dist is not None and dist < CLOSE:
                     want["back"] = True
-                if shield:
-                    want["use"] = True
+                if shield and (dist is None or dist <= SHIELD_NEAR or "forward" not in want):
+                    want["use"] = True  # far off and walking in: shield down (blocking walks at a fifth of the speed)
                 await mc.set_keys(KeyState(**want))
                 await mc.wait(STEP_TICKS)
                 log.ticks += STEP_TICKS
@@ -422,6 +450,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             s, rgb2, vfov = await look()
             if rgb2 is not None:
                 rgb = rgb2
+            prev_last = getattr(tracker, "last", None)
             track = await asyncio.to_thread(tracker.update, rgb)
             _debug_frame(rgb, track, f"look {log.looks} t{log.ticks} {track and (round(track.area), round(track.score, 2))} d={log.dist_last and round(log.dist_last, 1)}")
             if flash_ref is not None:

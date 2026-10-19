@@ -1187,12 +1187,18 @@ class DirectPrims:
         tracker = fight_tracker(self)
         not_lava = self.__dict__.setdefault("_not_lava", set())
 
-        def gate(keys: tuple[str, ...]) -> str | None:
+        def gate(keys: tuple[str, ...], mob_dist: float | None = None) -> str | None:
             s = mc.last
             if s is None or not p.hazard_gate:
                 return None
             blk = hazard_block(s, mc, keys, 4, p.drop_limit, not_lava=not_lava)
-            return None if blk is None else f"{blk[0]}: {blk[1]}"
+            if blk is None:
+                return None
+            if blk[0] == "direct.lava_ahead" and mob_dist is not None:
+                m = re.search(r"within ([\d.]+) blocks", blk[1])
+                if m is not None and abs(float(m.group(1)) - mob_dist) < 1.5:
+                    return None  # the mob's red hurt flash reads as lava in the frame (live 2026-10-18 skeleton bench)
+            return f"{blk[0]}: {blk[1]}"
 
         log = await run_fight(mc, ctx.body, tracker, cap=int(a.ticks or 200), style=a.style or "shield", flee_hp=6 if a.flee_hp is None else int(a.flee_hp), gate=gate)
         hp["notes"].append(log.text())

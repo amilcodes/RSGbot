@@ -95,14 +95,14 @@ async def test_walks_in_with_the_shield_up_swings_when_charged_and_ends_when_the
 
 async def test_stops_at_low_health_and_never_walks_in_when_the_gate_says_no():
     w = FakeWorld(8.0, dies_after_hits=99, hp=[20, 20, 18, 12, 6, 5])
-    log = await _fight(w, gate=lambda keys: "lava ahead")
+    log = await _fight(w, gate=lambda keys, d=None: "lava ahead")
     assert log.end.startswith("low health") and log.swings == 0
     assert all("forward" not in k for k in w.keys)
     assert "not walking in: lava ahead" in log.text()
 
 
 async def test_the_cap_ends_a_fight_that_never_reaches_the_mob():
-    w = FakeWorld(30.0, dies_after_hits=99)
+    w = FakeWorld(15.0, dies_after_hits=99)
     log = await _fight(w, cap=20, style="aggressive")
     assert log.end.startswith("tick cap") and log.ticks >= 20
     assert all("use" not in k for k in w.keys)  # aggressive: no shield
@@ -133,3 +133,30 @@ def test_the_tracker_prompts_where_the_mob_is_on_any_frame_size():
     assert t is not None and abs(seen[0][0] - 0.5) < 0.01 and abs(seen[0][1] - 0.5) < 0.01, seen
     assert abs((t.box[0] + t.box[2]) / 2 - 500) < 3  # back in the frame's own pixels
     assert tr.update(np.zeros((600, 1000, 3), np.uint8)) is not None
+
+
+async def test_far_off_it_walks_in_shield_down_and_gives_up_on_a_mob_that_keeps_away():
+    w = FakeWorld(9.0, dies_after_hits=99)
+
+    class Kiting(FakeTracker):  # backs off as fast as the player walks in
+        def update(self, rgb: np.ndarray) -> Track | None:
+            self.w.dist = 9.0
+            return _box_at(self.w.dist)
+
+    log = await run_fight(FakeMc(w), FakeBody(w), Kiting(w), cap=400)
+    assert log.end.startswith("cannot close in"), log.text()
+    assert ("forward",) in w.keys and ("forward", "use") not in w.keys  # far off: shield down while walking in
+
+
+async def test_a_track_that_jumps_far_away_is_not_chased():
+    w = FakeWorld(4.0, dies_after_hits=99)
+
+    class Jumpy(FakeTracker):
+        n = 0
+
+        def update(self, rgb: np.ndarray) -> Track | None:
+            self.n += 1
+            return _box_at(30.0 if self.n > 2 else 4.0)
+
+    log = await run_fight(FakeMc(w), FakeBody(w), Jumpy(w), cap=400)
+    assert log.end.startswith("gone (the track jumped"), log.text()
