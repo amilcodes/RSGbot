@@ -1,5 +1,8 @@
 # Build status (paused)
 
+> **Latest pause (2026-10-18 ~22:40): lockstep game time and the mob fight.** Where it stopped and how to resume:
+> [LOCKSTEP_AND_FIGHT.md](LOCKSTEP_AND_FIGHT.md). The rest of this file is the original module build pause of 2026-10-04.
+
 Paused on 2026-10-04 at about 21:45 EDT so the build could wait for a usage reset. This file records exactly where everything stopped and how to resume.
 
 ## Where everything stands

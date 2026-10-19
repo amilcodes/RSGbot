@@ -2586,3 +2586,29 @@ danger 1.43 vs 1.39, `ignored_real_danger` 0 vs 0. The false lava steps still fa
     mining (no piglin within ~16 blocks), crafting, trading and defending (shield up, axe, or out of sight for ~30 s).
 - **Results:** live 308, motor GUI and facts 31, commander 373+ passed (one flaky failure that did not reproduce).
   Live: G1 (Wastes-9) and G2 (WastesB-6), Fable.
+
+## 2026-10-18 22:40 [lockstep-fight] Lockstep game time and the fight action; paused with the pilot-box design half-validated
+- **Context:**
+  - The user saw "time leaking": actions cost far more IGT than needed, and no clipped fight dealt damage.
+  - They asked for a tick-speed harness, then for the agent to "smoothly fight a mob".
+  - Last: no witches, no training our own detector; a frontier model should name the mob.
+- **Evidence:**
+  - **Lockstep, verified live through the whole stack:** look and scan cost 0 ticks, wait N costs N, use/attack 1, move 20 costs 20, three hits 12 apart cost 25, an inventory click 1–4.
+  - **Scripted fight benches:**
+    - zombies are mostly killed in 55–160 ticks;
+    - skeletons about 3 kills in 7;
+    - spiders poor.
+  - **The first Astra-piloted fight:**
+    - Astra gave a correct box;
+    - SAM held the zombie to point-blank range, then locked onto the leaves overhead and aimed at the sky (12 swings, 2 hurt flashes, health 20 -> 16);
+    - Astra noticed and looked back down.
+- **Decision:**
+  - Lockstep is opt-in (`commander.lockstep`, arms `*-lockstep`).
+  - fight is a lean action in which the pilot names the mob with `box=` (or `target=`), and SAM 2 tracks it per 2-tick step.
+  - fight hands back when it loses the mob or is hit from out of view.
+  - The MobNet detector and frame collector are paused.
+- **Where it stopped and how to resume:** docs/LOCKSTEP_AND_FIGHT.md. In short:
+  - fix the leaf/sky lock with an aim band and horizon-aware reacquisition;
+  - clear the bench arena's overhang;
+  - re-run the piloted zombie, skeleton and spider benches, then BENCH_night_survival;
+  - only then use fight in real runs, after deciding the 90-minute supervisor IGT cap.
