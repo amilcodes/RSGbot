@@ -9,13 +9,14 @@ This file records, for the work of 2026-10-17 and 2026-10-18:
 - how to pick it back up.
 
 Paths starting `../live/` are in the live workspace beside this repo (see docs/LIVE_RULES.md).
+In RSGbot, the commit hashes are RSGbot's, and the copied evidence (attempt logs, notes, operator log, bench files) is under `live/` at the repo root.
 
 ## 1. Where it stopped (read this first)
 
 ### Code and machine state
 
 **Code**
-- Last code commit: `39984b6` ("fight: the pilot names the mob with a box (SAM box prompt), and fight hands back when it loses the mob or is hit from out of view").
+- Last code commit: `fbc192f` ("fight: the pilot names the mob with a box (SAM box prompt), and fight hands back when it loses the mob or is hit from out of view").
 - The working tree was clean before this doc. The full list of commits is in section 7.
 
 **Instance 1**
@@ -184,7 +185,7 @@ A lean action, `fight target=… | box=U0/V0/U1/V1 ticks=20..600 style=shield|ag
 - **Note format.** `log.text()`, e.g. "fight: 6 swings (5 with a hurt flash on the mob), 82 ticks; ended: …; health 20 -> 20; mob ~2.7 blocks away at the end".
 
 **SamTracker** (SAM 2.1 tiny via `rsg/policy_rocket/loader.build_sam2_predictor`):
-- **Frame.** Resized to 768 px wide; the prompt scale is set after the resize (a bug fixed in `6be478c`).
+- **Frame.** Resized to 768 px wide; the prompt scale is set after the resize (a bug fixed in `4e7bd40`).
 - **Start.**
   - A **box prompt** when the pilot gave one; else a point at the crosshair.
   - If nothing mob-shaped appears, a small ring of point prompts.
@@ -258,11 +259,11 @@ A lean action, `fight target=… | box=U0/V0/U1/V1 ticks=20..600 style=shield|ag
 | G1 | Wastes-9, i1 | stopped at ~6 min IGT: the model saw only 300 characters of the plan and skipped nether gold ore; 0 gold |
 | G2 | WastesB-6, i2 | died at 10 s IGT |
 | G3 | WastesB-7, i2 | crashed at import: an operator edit had a syntax error in `packet.py` for a few seconds |
-| G4 | Wastes-10, i1 | setup failed: no roofed floor within 6 blocks (the roof became preferred, not required: `542c6a9`) |
+| G4 | Wastes-10, i1 | setup failed: no roofed floor within 6 blocks (the roof became preferred, not required: `2009e86`) |
 | G5 | WastesB-8, i2 | alive at 2306 s IGT when stopped: mined 9+ nether gold ore, crafted 4 ingots (3 left + 37 nuggets), 0 pearls; drifted to a fortress; the iron pickaxe broke |
 | G6 | Wastes-10, i1 | died at 431 s IGT to ghast fireballs at an open start, cutting warped stems for a boat; 0 gold |
 
-The audit fixes from these runs (`84376c3`, `cccf134`):
+The audit fixes from these runs (`a7fbe63`, `77dbc0e`):
 - the plan reaches the model whole (GOAL block, 6000 characters, "follow the plan" first);
 - OK body notes are shown;
 - action notes are 600 characters;
@@ -305,7 +306,7 @@ The audit fixes from these runs (`84376c3`, `cccf134`):
 - losing the mob at point-blank or on knockback;
 - attackers out of view.
 
-Each is partly addressed in `14b1652`, `5b2b08d`, `c2ab276` and `39984b6`. None is solved.
+Each is partly addressed in `25c5ded`, `6be0d04`, `54c4325` and `fbc192f`. None is solved.
 
 Per-attempt fight notes are in each attempt's `decisions.md`. Scored lines are in `../live/bench/fight_series.jsonl`.
 
@@ -389,23 +390,23 @@ export RSG_FIGHT_DEBUG=$PWD/../live/bench/fightdbg   # optional: one PNG per fig
 
 | Commit | Change |
 |---|---|
-| `83f3e51`, `72c1ec9`, `6cca584`, `a178a57` | Wastes start beside piglins; plan fixes (ghasts, steps, magma cubes) |
-| `2fee52d`, `3a53cc3` | WASTES_gold_to_pearls; decisions |
-| `4245fc0`, `542c6a9` | Wastes start roof: required, then preferred |
-| `84376c3` | The plan and action notes reach the model whole |
-| `cccf134` | Audit fixes: plan first, move budgets, spectator start search, route guide facts |
-| `e248271` | FULL_rsg_lives |
-| `fa03b4e` | Lockstep micro-bench scripts |
-| `e670ddb` | Lockstep game time (flag, arms) |
-| `3c979ed` | Lockstep: turns, settles and pacing cost no ticks; exact trace |
-| `e4df627` | Lockstep ticker in the executive's extras; walk mix |
-| `fda3fad` | fight loop with SAM tracking, lean action, fight bench |
-| `6be478c` | fight: prompt position fix, box prompt first; bench tail waits |
-| `438d446` | fight: shield down from afar, chase limits, jump guard, lava at the mob ignored |
-| `1038dec` | Route guide: fight advice |
-| `072e7d2` | fight: start ring search, spiders by width; bench no spawns, aiming pilot, respawn step |
-| `14b1652` | fight: point-blank swings, relative size limits; spider and night benches |
-| `5b2b08d` | fight: colour reacquisition, kiting reset, spider centre aim |
-| `c2ab276` | fight: mask gap bridging, edge point-blank, compact starts |
-| `304b8bf` | Mob frame collector (paused) |
-| `39984b6` | fight: pilot box and hand-back |
+| `3ece0d6`, `5e9344e`, `4493f36`, `af0a963` | Wastes start beside piglins; plan fixes (ghasts, steps, magma cubes) |
+| `b6c8bad`, `131f7f1` | WASTES_gold_to_pearls; decisions |
+| `063a83a`, `2009e86` | Wastes start roof: required, then preferred |
+| `a7fbe63` | The plan and action notes reach the model whole |
+| `77dbc0e` | Audit fixes: plan first, move budgets, spectator start search, route guide facts |
+| `d5b7a9a` | FULL_rsg_lives |
+| `c6912a4` | Lockstep micro-bench scripts |
+| `39105a7` | Lockstep game time (flag, arms) |
+| `3c9ab9d` | Lockstep: turns, settles and pacing cost no ticks; exact trace |
+| `c2f62b8` | Lockstep ticker in the executive's extras; walk mix |
+| `437320c` | fight loop with SAM tracking, lean action, fight bench |
+| `4e7bd40` | fight: prompt position fix, box prompt first; bench tail waits |
+| `910ed35` | fight: shield down from afar, chase limits, jump guard, lava at the mob ignored |
+| `c4cd9a8` | Route guide: fight advice |
+| `36d4929` | fight: start ring search, spiders by width; bench no spawns, aiming pilot, respawn step |
+| `25c5ded` | fight: point-blank swings, relative size limits; spider and night benches |
+| `6be0d04` | fight: colour reacquisition, kiting reset, spider centre aim |
+| `54c4325` | fight: mask gap bridging, edge point-blank, compact starts |
+| `728ef4a` | Mob frame collector (paused) |
+| `fbc192f` | fight: pilot box and hand-back |
