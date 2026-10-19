@@ -178,10 +178,11 @@ class SamTracker:
         cx, cy = (t.box[0] + t.box[2]) / 2.0 / w, (t.box[1] + t.box[3]) / 2.0 / h
         return (cx < 0.32 and cy < 0.45) or (cx > 0.70 and cy < 0.30) or (cy > 0.90 and 0.30 < cx < 0.70) or (cy > 0.62 and (cx < 0.28 or cx > 0.72))
 
-    def _candidates(self, small: np.ndarray, prompts: list[tuple[tuple[float, float] | None, tuple[float, float, float, float] | None]]) -> list[Track]:
+    def _candidates(self, small: np.ndarray, prompts: list[tuple[tuple[float, float] | None, tuple[float, float, float, float] | None]], *, embed: bool = True) -> list[Track]:
         h, w = small.shape[:2]
         out = []
-        self._embed(small)
+        if embed:
+            self._embed(small)
         for xy, box in prompts:
             for m, score in self._prompt(xy, box):
                 if score < self.min_score:
@@ -224,8 +225,8 @@ class SamTracker:
     def start(self, rgb: np.ndarray, xy: tuple[float, float]) -> Track | None:
         """The mob under ``xy``: the largest plausible of SAM's masks there (its best-scoring one is often a part)."""
         self.last, self.misses = None, 0
+        small = self._small(rgb)  # sets self.scale for this frame's width first
         s = self.scale
-        small = self._small(rgb)
         with self._lock:
             cands = self._candidates(small, [((xy[0] * s, xy[1] * s), None)])
         # a standing mob is at least about as tall as wide (a zombie ~2.5x); a wider start is terrain or sky, unless the
@@ -246,8 +247,8 @@ class SamTracker:
     def update(self, rgb: np.ndarray) -> Track | None:
         if self.last is None:
             return None
+        small = self._small(rgb)  # sets self.scale for this frame's width first
         s = self.scale
-        small = self._small(rgb)
         h, w = small.shape[:2]
         x0, y0, x1, y1 = (v * s for v in self.last.box)
         bw, bh = x1 - x0, y1 - y0
@@ -256,15 +257,18 @@ class SamTracker:
         ax, ay = self.last.aim_point[0] * s, self.last.aim_point[1] * s
         r = 1 + self.misses
         pts = [(ax, ay), (ax, ay + 0.35 * bh), (ax - 0.6 * bw * r, ay), (ax + 0.6 * bw * r, ay), (ax, ay - 0.4 * bh * r), (ax, ay + 0.8 * bh * r)]
-        prompts = [((ax, ay), box)] + [((min(w - 1.0, max(0.0, px)), min(h - 1.0, max(0.0, py))), None) for px, py in pts]
+        points = [((min(w - 1.0, max(0.0, px)), min(h - 1.0, max(0.0, py))), None) for px, py in pts]
         best, best_d = None, None
         with self._lock:
-            cands = self._candidates(small, prompts)
-        for c in cands:
-            full = self._full(c)
-            d = self._like_last(full)
-            if d is not None and (best_d is None or d < best_d):
-                best, best_d = full, d
+            # the box prompt first (one SAM decode); the six point prompts only when it gives no close match
+            for prompts in ([((ax, ay), box)], points):
+                for c in self._candidates(small, prompts, embed=prompts is not points):
+                    full = self._full(c)
+                    d = self._like_last(full)
+                    if d is not None and (best_d is None or d < best_d):
+                        best, best_d = full, d
+                if best_d is not None and best_d < 0.6:
+                    break
         if best is None:
             self.misses += 1
             return None

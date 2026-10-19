@@ -52,7 +52,7 @@ MIXES = {
 
 def answers(mix: list[tuple[str, str]] = MIX) -> list[dict]:
     out = [{"observation": "bench", "reasoning": "bench", "plan": "action mix", "actions": [{"do": d, "args": a, "why": "bench"}], "notes": None, "summary": None} for d, a in mix]
-    tail = mix[-1] if mix and mix[-1][0] == "fight" else TAIL  # a fight bench keeps fighting
+    tail = TAIL  # after a fight bench's one fight: waits until the IGT budget (a 0-tick "no mob" fight never ends it)
     out.append({"observation": "bench", "reasoning": "bench", "plan": "idle", "actions": [{"do": tail[0], "args": tail[1], "why": "end"}], "notes": None, "summary": None})
     return out
 

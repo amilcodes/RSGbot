@@ -112,3 +112,24 @@ def test_distance_from_the_box_height_and_weapon_cooldowns():
     for d in (2.0, 5.0, 12.0):
         assert abs(distance_blocks(_box_at(d), H, 70.0) - d) < 0.05
     assert cooldown_ticks("minecraft:stone_sword") == 13 and cooldown_ticks("minecraft:iron_axe") == 25 and cooldown_ticks(None) == 5
+
+
+def test_the_tracker_prompts_where_the_mob_is_on_any_frame_size():
+    """Live 2026-10-18: the scale was read before the frame was resized to the tracker's width, so the first prompt
+    landed in the top-left corner and the fight began with 'no mob under the crosshair'."""
+    from rsg.commander.fight import SamTracker
+
+    seen: list[tuple[float, float]] = []
+
+    def seg(img: np.ndarray, xy: Any, box: Any = None) -> tuple[np.ndarray, float]:
+        m = np.zeros(img.shape[:2], bool)
+        x, y = (int(v) for v in (xy if xy is not None else ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)))
+        seen.append((x / img.shape[1], y / img.shape[0]))
+        m[max(0, y - 20):y + 40, max(0, x - 10):x + 10] = True  # a mob twice as tall as wide around the prompt
+        return m, 0.9
+
+    tr = SamTracker(segment=seg)
+    t = tr.start(np.zeros((600, 1000, 3), np.uint8), (500.0, 300.0))
+    assert t is not None and abs(seen[0][0] - 0.5) < 0.01 and abs(seen[0][1] - 0.5) < 0.01, seen
+    assert abs((t.box[0] + t.box[2]) / 2 - 500) < 3  # back in the frame's own pixels
+    assert tr.update(np.zeros((600, 1000, 3), np.uint8)) is not None
