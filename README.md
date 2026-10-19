@@ -9,9 +9,11 @@ GPT-6-Astra (through Codex), Sonnet, and learned controllers (VPT, STEVE-1, ROCK
   kept off `main` so the code stays light (`git clone --single-branch` skips them).
 - **Best so far:** wood → stone tools 3/3; a random spawn with the pre-portal kit lit its own Nether portal twice
   (once by hand with basic actions only). From a Nether start it survived up to 27 min and once reached a bastion
-  234 blocks away (it died entering it); bartering works in practice (10 pearls). In fresh warped-forest worlds (10-17)
-  the boat trap got ender pearls from endermen: 2 in one run (Fable), alive at the time limit with no damage taken. No
-  blaze rods (14 spawner runs, all dead within 90 s) or 13 pearls in one run yet.
+  234 blocks away (it died entering it). Bartering with wandering piglins in the nether wastes gave 15 pearls and 2 fire
+  resistance potions from 48 ingots in 271 s IGT (10-17). In fresh warped-forest worlds (10-17) the boat trap got ender
+  pearls from endermen: 2 in one run (Fable), alive at the time limit with no damage taken. No blaze rods (14 spawner
+  runs, all dead within 90 s) yet. Since 10-18, lockstep game time makes each action cost exactly its ticks, and a
+  `fight` action kills single zombies on benches (paused; see docs/LOCKSTEP_AND_FIGHT.md).
 
 **Full system, as it runs today.** Thick arrows are the decision loop; dashed ones are side channels.
 

@@ -1,6 +1,6 @@
 # RSG agent: what we tried and what happened
 
-Covers 2026-10-02 to 2026-10-16. All results are live runs in Minecraft Java 1.16.1 unless marked "sim". GIFs are timelapses of
+Covers 2026-10-02 to 2026-10-18. All results are live runs in Minecraft Java 1.16.1 unless marked "sim". GIFs are timelapses of
 the recorded attempt video (or of the periodic frame captures when no video was recorded); each caption gives the speed-up.
 
 ## TL;DR
@@ -13,10 +13,12 @@ the recorded attempt video (or of the periodic frame captures when no video was 
 | Random spawn + kit → own portal lit → Nether | **2 times**: once with coded portal skills, once by hand with basic actions only | 10-11 ([4.3](#43-10-1011-safety-none-route-guide-random-spawn-with-kit)) |
 | Survive the Nether arrival | **yes, since 10-15**: GPT-6-Astra 22 min alive (paused), Opus 5.5 27 min, Fable 5.1 up to 12.6 min; in fresh vanilla worlds (mobs on) up to 10 min | 10-15/16 ([4.6](#46-10-1415-pool-portal-to-the-nether-nether-starts-pie-ray-gpt-6-astra), [4.7](#47-10-16-fable-51-nether-loop-the-bastion-then-legal-fresh-worlds)) |
 | Nether arrival → bastion | **once**: Fable 5.1, 234 blocks of tunnels, stairs and a void bridge (~1 h wall), then died entering a hall of angry piglins | 10-16 ([4.7](#47-10-16-fable-51-nether-loop-the-bastion-then-legal-fresh-worlds)) |
-| Gold → pearls by bartering | practice set piece only: 10 pearls from ~38 ingots (Fable) | 10-16 |
+| Gold → pearls by bartering | **15 pearls + 2 fire resistance potions** from 48 ingots in 271 s IGT, no deaths (Fable 5.1, W11: kit with 64 gold, wandering piglins in the nether wastes); with the gold mined first, 4 ingots at best (G5) | 10-17 ([4.9](#49-10-17-day-bartering-in-the-nether-wastes-then-mining-the-gold)) |
 | Pie-ray (Shift+F3 profiler) | presence works live: chests listed 125-167 blocks out, a fortress spawner listed from the arrival | 10-15/16 |
 | Pearls from endermen (warped forest, natural mobs) | **2 pearls in one run** (Fable 5.1, P14: two boat-trap kills, no damage taken, alive at the 1800 s budget); the first pearl came at 532 s IGT (P3) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
 | Blaze rods without fire resistance | none: 14 spawner runs, all dead within 90 s (fire, knockback, blazes over the open cell) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
+| Mob fights (sword + shield, `fight`) | lockstep benches with a scripted aim: zombies mostly killed in 55-160 ticks, skeletons ~3 of 7, spiders poor; the first frontier-pilot fight drew the right box, then the tracker lost the zombie at point-blank | 10-18 ([4.10](#410-10-18-from-scratch-astra-runs-lockstep-game-time-and-the-fight-action)) |
+| From-scratch RSG, deaths allowed | two Astra runs: overworld kit (iron pickaxe, water bucket, flint and steel), no portal by the supervisor's 90-min IGT cap; 3 deaths each | 10-18 ([4.10](#410-10-18-from-scratch-astra-runs-lockstep-game-time-and-the-fight-action)) |
 | 13 pearls or 7 blaze rods in one run | never | |
 | Learned motor controllers (VPT, STEVE-1, ROCKET-3) | offline only: STEVE-1 "chop a tree" aims at logs 3-4x faster than random turning but finds them no more often; ROCKET-3 reached 16/39 targets | 10-06 ([5.2](#52-learned-low-level-controllers-track-b-offline-only)) |
 | Decider model | Opus 5.5 scored highest on replays (6.89 vs Fable 6.46, Direct v1 Sonnet 2.8-3.3) and made every live pass; GPT-6-Sol careful but ~19 s/step; Fable 5.1 piloted the 10-16 Nether loop (~10-15 s/step) | ([5.1](#51-language-models-as-the-decider)) |
@@ -30,6 +32,11 @@ decision speed (Opus about 5-8 s per step, GPT-6-Sol about 19 s, 200-800 steps p
 - Pearls: each action takes seconds of game time while a provoked enderman hits for 4-6, so only a calm enderman can be trapped safely; endermen hidden by forest walls; frame "lava" on orange plants.
 - Rods: building cover under blaze fire (knockback, fire at the feet, an open top).
 - Both: every body command is a ~0.2 s round trip while the world runs.
+
+**Since 10-18 (lockstep and fights):**
+- Lockstep game time removes the leak: a look costs 0 ticks, a 20-tick move 20, a hit 1 (`commander.lockstep`, opt-in).
+- Fights: the SAM tracker loses the mob at point-blank, on knockback and to look-alikes (green leaves for a zombie).
+- Full runs stop at the supervisor's 90-minute IGT cap whatever the segment budget.
 
 **Main blockers since 10-16 (Nether, real worlds):** Nether travel speed (a 16-block tunnel took ~7 min wall; the bastion
 234 blocks out took ~1 h); in fresh vanilla worlds (mobs on) deaths within 1-10 min to lava flows, falls and ranged mobs; no
@@ -517,6 +524,79 @@ Timelapses (live/videos/overnight_2026-10-17; the `recordings` branch):
 - `pearls_run3_first_pearl.mp4`: the trap and the first pearl (86 s).
 - `pearls_run8_calm_trap.mp4`: the calm trap and kill (49 s).
 
+### 4.9 10-17 day: bartering in the nether wastes, then mining the gold
+
+**Ask.** The user wanted bartering with wandering piglins outside bastions, on real seeds, in "a decent spot in the plain
+nether biome". Then (16:40), no gold in the kit: mine it safely, craft ingots, barter, and defend with the shield and axe.
+
+**Setup.**
+- `WASTES_to_pearls`: the kit plus 64 gold ingots; BiomeStart moves the player onto open netherrack in the nearest nether
+  wastes, waits 45 s for spawning and stands it beside the largest piglin group (none with brutes or hoglins within 16).
+- `WASTES_gold_to_pearls`: the same start with a crafting table instead of gold, 3600 s IGT, and a plan for mining (no
+  piglin within ~16 blocks), crafting, trading and defending.
+- Fresh vanilla worlds, Fable 5.1.
+
+| Run | Result |
+|---|---|
+| W1-W3, W5, W6 | start problems: teleported into netherrack before generation finished; a lava cavern at the located point; slow `/locatebiome`; the game window kept focus |
+| W4 | 6 pearls from 25 ingots, alive at 1800 s |
+| W7, W8, W10 | stuck on a ledge; a ghast (shelter on a slope); lost the piglins |
+| W9 | 4 pearls + the first fire resistance potion from 23 ingots, then a magma cube killed it backing off crouched |
+| **W11 (Wastes-7)** | **PASSED: 15 pearls and 2 splash fire resistance from 48 ingots in 271 s IGT, no deaths** |
+| G1 | the model saw only 300 characters of the plan and skipped nether gold ore |
+| G2, G6 | died at 10 s; died at 431 s to ghast fireballs at an open start |
+| G3, G4 | crashed at import (an operator edit mid-launch); no roofed floor at setup |
+| G5 (WastesB-8) | alive at 2306 s: mined 9+ nether gold ore, 4 ingots, 0 pearls; drifted to a fortress; the iron pickaxe broke |
+
+**Fixes:** the biome start waits for generation and searches the whole height of several located areas (`a617039`,
+`366db37`, `c2e2b95`); start beside piglins (`83f3e51`); plan lines for ghasts, steps and magma cubes (`72c1ec9`,
+`6cca584`, `a178a57`); `drop n=` (`40d3532`); gold from nuggets and the gold-mining segment (`2fee52d`); the plan
+reaches the model whole (it was cut to 300 characters) and the audit fixes (`84376c3`, `cccf134`); a roofed start
+preferred, not required (`4245fc0`, `542c6a9`).
+
+### 4.10 10-18: from-scratch Astra runs, lockstep game time and the fight action
+
+Full record: [LOCKSTEP_AND_FIGHT.md](LOCKSTEP_AND_FIGHT.md).
+
+**From-scratch runs** (`FULL_rsg_lives`: fresh world, deaths do not end the attempt, GPT-6-Astra over the user's Codex
+login). Both ended on the supervisor's 90-minute IGT cap (`timeout_cap`), not the segment's 4 h budget:
+
+| Game | Result |
+|---|---|
+| RSG-1 | 5393 s IGT, 3 deaths, alive; iron pickaxe, water bucket, flint and steel, shield, boat, furnace; no portal; 893 decisions, 6.1 h wall |
+| RSGB-1 | 5390 s IGT, 3 deaths; ocean spawn, almost empty inventory, swimming at the end; 732 decisions, 5.6 h wall |
+
+None of the clipped fights in these runs dealt damage, and actions spent far more game time than they needed.
+
+**Lockstep game time** (`e670ddb`, `3c979ed`, `e4df627`): the world stays frozen and time passes only through
+`tick.step`, after an input barrier. Measured through the whole stack:
+
+| Action | Ticks |
+|---|---|
+| look, scan | 0 |
+| wait N | N |
+| use / attack | 1 |
+| move 20 (look-ahead included) | 20 |
+| hit ×3, gap 12 | 25 |
+| inventory click | 1-4 |
+
+**The fight action** (`fda3fad` to `39984b6`): a per-tick loop in lockstep (2-tick steps) that tracks the mob with SAM 2,
+keeps the crosshair on it, walks in with the shield up within 4 blocks, swings when the weapon has recharged, and hands
+back to the pilot when the mob is lost or something out of view hits the player. The pilot names the mob with
+`fight box=U0/V0/U1/V1`.
+
+| Bench (stone sword + shield, one mob, scripted aim) | Result |
+|---|---|
+| Zombie (24 trials, code changing) | from the box-prompt fix on, most ended after 4-5 hurt flashes in 55-160 ticks with 0-2 HP lost; two "cannot close in" |
+| Skeleton (17) | about 3 kills in the last 7; it backs off and shoots ("cannot close in" at 6-8 blocks) or the track is lost |
+| Spider (4) | poor: 22-31 swings for 0-1 seen hurt flash, 9-15 HP lost (one oracle-confirmed kill) |
+| Zombie, Astra pilot (1) | the box was right; the track held to point-blank, then moved onto the leaves overhead and aimed at the sky (12 swings, 2 hurt flashes, 20 → 16 HP) |
+
+Paused there by the user. Next: an aim band so the track cannot climb into leaves or sky, then the piloted benches and a
+night in the open.
+
+Videos (live/videos/rsg_astra_2026-10-18; the `recordings` branch): both games' timelapses and 5 real-speed fight clips.
+
 ## 5. Alternative models and learned controllers
 
 Three kinds of experiment ran alongside the live work:
@@ -823,12 +903,15 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 
 ## 9. Open problems and next steps
 
-- Combat in real worlds (skeletons, ghasts, hoglins, piglins): the agent has no fighting routine and decides slowly.
+- Combat: the `fight` action works on benches for zombies, less for skeletons and spiders; the tracker loses the mob at
+  point-blank and to look-alikes, and has no ranged answer (ghasts, skeletons that back off). Next: an aim band, then
+  piloted benches and a night in the open ([LOCKSTEP_AND_FIGHT.md](LOCKSTEP_AND_FIGHT.md)).
+- The supervisor's 90-minute IGT cap ends full runs early; raise it or take it from the segment.
 - Pearls: repeat the calm trap many times in one run (pick up every drop, keep the boats); fewer commands per action
   (one press per action, not look-read-click loops) so a provoked enderman gets fewer free hits.
 - Blaze rods: cover that holds under fire (the roofed, crouched shelter is new and untested live past R14); an
   approach under cover (tunnel or shield up the whole way); fighting from a cell next to the spawner.
-- Bastion gold + bartering live (bartering only in practice so far).
+- Bartering from mined gold (W11 shows 48 ingots give 15 pearls; mining has reached 4 ingots).
 - Travel speed: the tunnel still reads the screen after every block with the game running (~26 s wall per block).
 - Verify live: frozen pie_scan reads, the block-by-block look-ahead, the dig guard.
 - A behind view without turning (F5 front camera) instead of most 8-way scans.
@@ -867,7 +950,7 @@ Generated from `live/operator_log.md` and each attempt's `decisions.md` (`script
 "IGT" is in-game seconds. Policy `direct2` means Direct v2; the decider is the model on its first step. Commander and Direct v1
 rows show no decider (programs and steps were Sonnet 5.5). Kit milestones (`ow.*`) are omitted because the kit already had them.
 
-<details><summary>Show all 106 attempts</summary>
+<details><summary>Show all 125 attempts</summary>
 
 | ended | segment | game | policy | decider | spawn | outcome | IGT s | deaths | decisions | portal milestones |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -1007,4 +1090,23 @@ rows show no decider (programs and steps were Sonnet 5.5). Kit milestones (`ow.*
 | 2026-10-17 07:58 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | failed (death) | 133 | 1 | 12 | portal.entered_nether |
 | 2026-10-17 09:25 | WARPED_to_pearls | i2 | direct2 | opus 5.5 | v0 | failed (death) | 1754 | 1 | 176 | portal.entered_nether |
 | 2026-10-17 09:33 | WARPED_to_pearls | i1 | direct2 | fable 5.1 | v0 | timeout (IGT budget 1800s used (1800.3s)) | 1800 | 0 | 139 | portal.entered_nether |
+| 2026-10-17 11:15 | WASTES_to_pearls | i2 | direct2 | fable 5.1 | v0 | failed (death) | 7 | 1 | 1 | portal.entered_nether |
+| 2026-10-17 11:19 | WASTES_to_pearls | i1 | direct2 | fable 5.1 | v0 | aborted (interrupted (CancelledError)) | 1 | 0 | 1 | portal.entered_nether |
+| 2026-10-17 11:31 | WASTES_to_pearls | i1 | direct2 | fable 5.1 | v0 | aborted (interrupted (CancelledError)) | 5 | 0 | 2 | portal.entered_nether |
+| 2026-10-17 11:49 | WASTES_to_pearls | i1 | direct2 | fable 5.1 | v0 | aborted (interrupted (CancelledError)) | 97 | 0 | 10 | portal.entered_nether |
+| 2026-10-17 14:10 | WASTES_to_pearls | i1 | direct2 | fable 5.1 | v0 | stopped by operator (not finalized) |  | 0 | 10 | portal.entered_nether |
+| 2026-10-17 14:21 | WASTES_to_pearls | i2 | direct2 | fable 5.1 | v0 | timeout (IGT budget 1800s used (1800.3s)) | 1800 | 0 | 180 | portal.entered_nether |
+| 2026-10-17 14:37 | WASTES_to_pearls | i1 | direct2 | fable 5.1 | v0 | aborted (interrupted (CancelledError)) | 234 | 0 | 32 | portal.entered_nether |
+| 2026-10-17 15:09 | WASTES_to_pearls | i2 | direct2 | fable 5.1 | v0 | failed (death) | 842 | 1 | 64 | portal.entered_nether |
+| 2026-10-17 15:56 | WASTES_to_pearls | i1 | direct2 | fable 5.1 | v0 | failed (death) | 1434 | 1 | 111 | portal.entered_nether |
+| 2026-10-17 16:23 | WASTES_to_pearls | i1 | direct2 | fable 5.1 | v0 | passed (exit gate held: >= 12 of minecraft:ender_pearl) | 271 | 0 | 27 | portal.entered_nether |
+| 2026-10-17 16:23 | WASTES_to_pearls | i2 | direct2 | fable 5.1 | v0 | failed (death) | 1185 | 1 | 86 | portal.entered_nether |
+| 2026-10-17 16:40 | WASTES_to_pearls | i1 | direct2 | fable 5.1 | v0 | aborted (interrupted (CancelledError)) | 17 | 0 | 2 | portal.entered_nether |
+| 2026-10-17 16:40 | WASTES_to_pearls | i2 | direct2 | fable 5.1 | v0 | aborted (interrupted (CancelledError)) | 141 | 0 | 8 | portal.entered_nether |
+| 2026-10-17 16:46 | WASTES_gold_to_pearls | i2 | direct2 | fable 5.1 | v0 | failed (death) | 10 | 1 | 1 | portal.entered_nether |
+| 2026-10-17 17:21 | WASTES_gold_to_pearls | i1 | direct2 | fable 5.1 | v0 | game_unavailable (oracle unreachable for 10 samples: PracticeNotEnabled: practice.oracle is not configured: session: the practice mod answered 'not_running' (127.0.0.1:47615: ConnectionRefusedError; the practice instan) | 572 | 0 | 36 | portal.entered_nether |
+| 2026-10-17 17:56 | WASTES_gold_to_pearls | i1 | direct2 | fable 5.1 | v0 | failed (death) | 431 | 1 | 41 | portal.entered_nether |
+| 2026-10-17 23:41 | WASTES_gold_to_pearls | i2 | direct2 | fable 5.1 | v0 | failed (the stack ended: not_configured every perception channel is unavailable: no frame: unreachable: no frame socket on 127.0.0.1:47626 ([Errno 61] Connection refused); the mod needs dev_mode, oracle.enabl) | 2325 | 0 | 286 | portal.entered_nether |
+| 2026-10-18 07:18 | FULL_rsg_lives | i2 | direct2 | gpt-6 astra | v0 | failed (the stack ended: timeout_cap IGT cap of 90 minutes reached) | 5390 | 3 | 732 |  |
+| 2026-10-18 07:49 | FULL_rsg_lives | i1 | direct2 | gpt-6 astra | v0 | failed (the stack ended: timeout_cap IGT cap of 90 minutes reached) | 5393 | 3 | 893 |  |
 </details>
