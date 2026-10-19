@@ -58,6 +58,7 @@ class Track:
     box: tuple[float, float, float, float]  # x0, y0, x1, y1
     area: float
     score: float
+    mask: Any = field(default=None, repr=False, compare=False)  # the tracker-resolution mask it came from
 
     @property
     def height(self) -> float:
@@ -65,9 +66,11 @@ class Track:
 
     @property
     def aim_point(self) -> tuple[float, float]:
-        """Upper body: a third of the way down the box (the head and chest; a swing there lands)."""
+        """Upper body: a third of the way down the box (the head and chest; a swing there lands). A box wider than
+        tall (a spider) at its centre: its hitbox is low, the top third is the back edge."""
         x0, y0, x1, y1 = self.box
-        return (x0 + x1) / 2.0, y0 + 0.33 * (y1 - y0)
+        frac = 0.5 if (x1 - x0) > (y1 - y0) else 0.33
+        return (x0 + x1) / 2.0, y0 + frac * (y1 - y0)
 
     def touches_edge(self, w: int, h: int, margin: float = 2.0) -> bool:
         x0, y0, x1, y1 = self.box
@@ -120,6 +123,8 @@ class SamTracker:
         self.last: Track | None = None
         self.misses = 0  # looks in a row without the mob (the search around the last place widens)
         self.start_aspect: float | None = None  # height / width of the first track
+        self.hist: np.ndarray | None = None  # the mob's hue / saturation histogram (finding it again)
+        self.reacquired = 0
         # one SAM user at a time: the background warm-up and a fight's first look loading it in two threads raced in
         # torch's script registry (live 2026-10-18: KeyError('__torch__.torch.nn.functional.interpolate'))
         self._lock = threading.Lock()
@@ -216,15 +221,77 @@ class SamTracker:
             for m, score in self._prompt(xy, box):
                 if score < self.min_score:
                     continue
-                t = track_from_mask(self._main_piece(m, xy), score)
+                piece = self._main_piece(m, xy)
+                t = track_from_mask(piece, score)
                 if t is None or t.area < 30 or t.area > share * w * h or t.height > tall or self._on_overlay(t, w, h):
                     continue  # a speck, the ground / sky, or a screen overlay rather than a mob
+                t.mask = piece
                 out.append(t)
         return out
 
     def _full(self, t: Track) -> Track:
         s = self.scale
-        return Track(tuple(v / s for v in t.box), t.area / (s * s), t.score)  # type: ignore[arg-type]
+        return Track(tuple(v / s for v in t.box), t.area / (s * s), t.score, t.mask)  # type: ignore[arg-type]
+
+    # -- the colour model: finding the mob again after the track drops ---------------------------------------------
+    @staticmethod
+    def _hs_hist(small: np.ndarray, mask: np.ndarray) -> np.ndarray | None:
+        import cv2
+
+        if mask is None or not mask.any():
+            return None
+        hsv = cv2.cvtColor(small, cv2.COLOR_RGB2HSV)
+        hist = cv2.calcHist([hsv], [0, 1], mask.astype(np.uint8), [30, 32], [0, 180, 0, 256])
+        cv2.normalize(hist, hist, 0, 255, cv2.NORM_MINMAX)
+        return hist
+
+    def _learn(self, small: np.ndarray, t: Track) -> None:
+        """Blend the mob's colours into the model (a moving average: the red hurt flash passes)."""
+        h = self._hs_hist(small, t.mask)
+        if h is None:
+            return
+        self.hist = h if self.hist is None else 0.8 * self.hist + 0.2 * h
+
+    def _reacquire(self, small: np.ndarray) -> Track | None:
+        """The track dropped: the frame's regions in the mob's colours (back projection of its colour model), each
+        prompted with SAM, the one most like the mob in colour and shape (live 2026-10-18: knocked back or past the
+        view's edge, the mob was given up as 'gone' while alive)."""
+        import cv2
+
+        if self.hist is None or self.last is None:
+            return None
+        h, w = small.shape[:2]
+        hsv = cv2.cvtColor(small, cv2.COLOR_RGB2HSV)
+        prob = cv2.calcBackProject([hsv], [0, 1], self.hist.astype(np.float32), [0, 180, 0, 256], 1)
+        prob = cv2.GaussianBlur(prob, (9, 9), 0)
+        if float(prob.max()) <= 0:
+            return None
+        _t, binary = cv2.threshold(prob, 0.45 * float(prob.max()), 255, cv2.THRESH_BINARY)
+        n, lab, stats, cents = cv2.connectedComponentsWithStats(binary.astype(np.uint8), connectivity=8)
+        last_small = self.last.area * self.scale * self.scale
+        blobs = []
+        for k in range(1, n):
+            a = float(stats[k, cv2.CC_STAT_AREA])
+            cx, cy = float(cents[k][0]), float(cents[k][1])
+            probe = Track((cx - 1, cy - 1, cx + 1, cy + 1), 4.0, 1.0)
+            if a < 0.1 * last_small or self._on_overlay(probe, w, h):
+                continue
+            blobs.append((a, cx, cy))
+        best, best_d = None, None
+        for _a, cx, cy in sorted(blobs, reverse=True)[:3]:
+            for c in self._candidates(small, [((cx, cy), None)], embed=False):
+                if not self._mob_like(c, h):
+                    continue
+                ratio = c.area / max(1.0, last_small)
+                if not (0.2 <= ratio <= 5.0):
+                    continue
+                hh = self._hs_hist(small, c.mask)
+                if hh is None:
+                    continue
+                d = cv2.compareHist(self.hist.astype(np.float32), hh.astype(np.float32), cv2.HISTCMP_BHATTACHARYYA)
+                if d < 0.55 and (best_d is None or d < best_d):
+                    best, best_d = c, d
+        return None if best is None else self._full(best)
 
     def _like_last(self, t: Track) -> float | None:
         """How unlike the last track ``t`` is (lower is closer); None when it cannot be the same mob."""
@@ -268,7 +335,10 @@ class SamTracker:
                 cands = [c for c in self._candidates(small, pts, embed=False) if self._mob_like(c, sh)]
         if not cands:
             return None
-        self.last = self._full(max(cands, key=lambda c: c.area))
+        pick = max(cands, key=lambda c: c.area)
+        self.hist = None
+        self._learn(small, pick)
+        self.last = self._full(pick)
         self.start_aspect = self.last.height / max(1.0, self.last.box[2] - self.last.box[0])
         return self.last
 
@@ -303,9 +373,15 @@ class SamTracker:
                         best, best_d = full, d
                 if best_d is not None and best_d < 0.6:
                     break
+            if best is None:
+                best = self._reacquire(small)
+                if best is not None:
+                    self.reacquired += 1
         if best is None:
             self.misses += 1
             return None
+        if best.mask is not None:
+            self._learn(small, best)
         self.last, self.misses = best, 0
         return best
 
@@ -448,8 +524,10 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                         log.end = f"out of reach (~{dist:.0f} blocks)"
                         break
                     if dist is not None:
-                        if best_dist is None or dist < best_dist - 1.0:
-                            best_dist, closer_at = dist, log.ticks
+                        if dist <= REACH or best_dist is None or dist < best_dist - 1.0:
+                            # in reach, or a block nearer than the best since: the clock restarts (live 2026-10-18: a
+                            # zombie knocked back to 4 blocks counted as 'cannot close in' against its old 2-block best)
+                            best_dist, closer_at = (None, log.ticks) if dist <= REACH else (dist, log.ticks)
                         elif dist > REACH and log.ticks - closer_at >= STALL_TICKS:
                             log.end = f"cannot close in (stays ~{dist:.0f} blocks away)"
                             break
