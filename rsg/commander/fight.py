@@ -172,12 +172,17 @@ class SamTracker:
     # -- candidates --------------------------------------------------------------------------------------------
     @staticmethod
     def _main_piece(mask: np.ndarray, near: tuple[float, float] | None) -> np.ndarray:
-        """The connected piece holding ``near`` (else the largest): particles and sparks are separate pieces."""
+        """The connected piece holding ``near`` (else the largest): particles and sparks are separate pieces. Small gaps
+        are bridged first (a closing): a skeleton's thin bones come out of SAM as skull, ribs and legs apart, and the
+        tracker kept the legs alone (live 2026-10-18: the distance read 4-5 blocks at 2)."""
         import cv2
 
-        n, lab, stats, _c = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
+        h, w = mask.shape[:2]
+        k = max(3, int(round(w / 160)))  # ~5 px at 768 wide: bridges bone gaps, not the gap to a particle
+        closed = cv2.morphologyEx(mask.astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (k, 2 * k + 1)))
+        n, lab, stats, _c = cv2.connectedComponentsWithStats(closed, connectivity=8)
         if n <= 2:
-            return mask
+            return closed.astype(bool)
         k = 0
         if near is not None:
             x, y = int(round(near[0])), int(round(near[1]))
@@ -335,7 +340,10 @@ class SamTracker:
                 cands = [c for c in self._candidates(small, pts, embed=False) if self._mob_like(c, sh)]
         if not cands:
             return None
-        pick = max(cands, key=lambda c: c.area)
+        # the largest COMPACT candidate: off the frame's edges and at most a tenth of it (live 2026-10-18: the largest of
+        # SAM's masks at a spider was the spider and the floor around it, and the fight tracked the floor)
+        compact = [c for c in cands if not c.touches_edge(sw, sh) and c.area <= 0.10 * sw * sh]
+        pick = max(compact or cands, key=lambda c: c.area)
         self.hist = None
         self._learn(small, pick)
         self.last = self._full(pick)
@@ -498,7 +506,9 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                     log.end = "gone (dead or out of view)"
                     break
             else:
-                dist = None if track.touches_edge(w, h) else distance_blocks(track, h, vfov)
+                # running off the view's edge: right in front of the camera (point-blank, not 'unknown': live
+                # 2026-10-18 an unknown distance switched the point-blank swings off with the skeleton at 1.3 blocks)
+                dist = min(1.2, distance_blocks(track, h, vfov) or 1.2) if track.touches_edge(w, h) else distance_blocks(track, h, vfov)
                 if dist is not None and log.dist_last is not None and abs(dist - log.dist_last) > JUMP_BLOCKS + 0.25 * STEP_TICKS:
                     # the box jumped to something much nearer or farther: not the mob (live 2026-10-18: a 66-block chase).
                     # No turn toward it; the next look searches around the mob's last place again
