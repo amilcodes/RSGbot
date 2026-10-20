@@ -93,13 +93,37 @@ class Track:
 MOB_WIDTH = 1.4  # a spider: wider than tall (its box width gives the distance)
 
 
-def distance_blocks(track: Track, frame_h: int, vfov_deg: float, mob_h: float = MOB_HEIGHT) -> float | None:
+# 1.16.1 entity sizes (width, height in blocks): a known mob's box gives its distance at its real size (a cow is 1.4 tall,
+# a pig 0.9: the zombie default made them look farther than they were). The fight learns the type from F3's "Targeted
+# Entity" or the pilot's mob=. Flyers are not held to the ground-mob limits of the world check.
+MOB_DIMS: dict[str, tuple[float, float]] = {
+    "zombie": (0.6, 1.95), "husk": (0.6, 1.95), "drowned": (0.6, 1.95), "zombie_villager": (0.6, 1.95), "witch": (0.6, 1.95),
+    "skeleton": (0.6, 1.99), "stray": (0.6, 1.99), "wither_skeleton": (0.7, 2.4), "creeper": (0.6, 1.7), "enderman": (0.6, 2.9),
+    "spider": (1.4, 0.9), "cave_spider": (0.7, 0.5), "blaze": (0.6, 1.8), "piglin": (0.6, 1.95), "zombified_piglin": (0.6, 1.95),
+    "hoglin": (1.3965, 1.4), "magma_cube": (2.04, 2.04), "slime": (2.04, 2.04), "ghast": (4.0, 4.0), "phantom": (0.9, 0.5),
+    "cow": (0.9, 1.4), "mooshroom": (0.9, 1.4), "pig": (0.9, 0.9), "sheep": (0.9, 1.3), "chicken": (0.4, 0.7), "rabbit": (0.4, 0.5),
+}
+FLYERS = frozenset({"blaze", "ghast", "phantom", "bat"})
+FLYER_CLIMB_PER_TICK = 0.5
+FLYER_WAIT_PITCH = 35.0  # a flyer this far above the view's level is waited for, not walked under
+
+
+def mob_kind(name: str | None) -> str | None:
+    """``minecraft:blaze`` / ``blaze`` -> ``blaze`` when its size is known, else None."""
+    k = str(name or "").strip().lower().removeprefix("minecraft:")
+    return k if k in MOB_DIMS else None
+
+
+def distance_blocks(track: Track, frame_h: int, vfov_deg: float, mob_h: float = MOB_HEIGHT, mob_w: float | None = None) -> float | None:
     """Distance from the box height: the view spans 2 d tan(vfov/2) blocks vertically at distance d. A box wider than
-    tall (a spider) is measured by its width instead (square pixels: the same scale on both axes)."""
+    tall is measured by its width instead (square pixels: the same scale on both axes) when the mob is wider than tall
+    (a spider: the default when the mob is unknown); a known taller-than-wide mob seen side-on (a cow) keeps its height."""
     if track.height <= 1.0 or frame_h <= 0:
         return None
     width = track.box[2] - track.box[0]
-    span = (MOB_WIDTH * frame_h / width) if width > track.height else (mob_h * frame_h / track.height)
+    wide = MOB_WIDTH if mob_w is None else mob_w
+    by_width = width > track.height and (mob_w is None or mob_w >= mob_h)
+    span = (wide * frame_h / width) if by_width else (mob_h * frame_h / track.height)
     return span / (2.0 * math.tan(math.radians(vfov_deg) / 2.0))
 
 
@@ -472,14 +496,16 @@ def world_point(s: Any, px: float, py: float, size: tuple[int, int], vfov: float
     return (pos.x - math.sin(yaw) * horiz, pos.y + EYE - dist * math.sin(pitch), pos.z + math.cos(yaw) * horiz)
 
 
-def implausible(a: tuple[float, float, float], b: tuple[float, float, float], ticks: int, dist: float, start: tuple[float, float, float] | None) -> str | None:
-    """Why the mob cannot be at world point ``b`` ``ticks`` after it was at ``a`` (None: it can)."""
+def implausible(a: tuple[float, float, float], b: tuple[float, float, float], ticks: int, dist: float, start: tuple[float, float, float] | None,
+                flyer: bool = False) -> str | None:
+    """Why the mob cannot be at world point ``b`` ``ticks`` after it was at ``a`` (None: it can). A flyer (a blaze, a
+    ghast) climbs faster and is not held near the height it started at."""
     dv, dh = abs(b[1] - a[1]), math.hypot(b[0] - a[0], b[2] - a[2])
-    if dv > WORLD_SLACK + 0.15 * dist + CLIMB_PER_TICK * ticks:
+    if dv > WORLD_SLACK + 0.15 * dist + (FLYER_CLIMB_PER_TICK if flyer else CLIMB_PER_TICK) * ticks:
         return f"rose or fell {dv:.1f} blocks in {ticks} ticks"
     if dh > WORLD_SLACK + 0.3 * dist + RUN_PER_TICK * ticks:
         return f"moved {dh:.1f} blocks in {ticks} ticks"
-    if start is not None and abs(b[1] - start[1]) > HEIGHT_RANGE:
+    if start is not None and not flyer and abs(b[1] - start[1]) > HEIGHT_RANGE:
         return f"{abs(b[1] - start[1]):.1f} blocks {'above' if b[1] > start[1] else 'below'} where the fight began"
     return None
 
@@ -503,7 +529,8 @@ def redness(rgb: np.ndarray, box: tuple[float, float, float, float]) -> float:
     return float((patch[..., 0] - (patch[..., 1] + patch[..., 2]) / 2.0).mean())
 
 
-async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = "shield", flee_hp: int = 6, gate: Any = None, start_box: tuple[float, float] | None = None) -> FightLog:
+async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = "shield", flee_hp: int = 6, gate: Any = None, start_box: tuple[float, float] | None = None,
+                    mob: str | None = None) -> FightLog:
     """The loop (module docstring). ``gate(keys, mob_distance) -> str | None``: why walking with ``keys`` now is
     unsafe (the move gate's lava / drop check), else None. The camera is on the mob when this starts (look_at it first)."""
     from rsg.bodies.pixel.aim import screen_aim_deltas
@@ -511,6 +538,11 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
     from rsg.perception.vision.hints import META_FOV
 
     log = FightLog()
+    kind = mob_kind(mob)  # the pilot's mob=, replaced by F3's targeted entity once the crosshair finds one
+
+    def dist_of(t: Track, frame_h: int, v: float) -> float | None:
+        wd, ht = MOB_DIMS[kind] if kind is not None else (None, MOB_HEIGHT)
+        return distance_blocks(t, frame_h, v, mob_h=ht, mob_w=wd)
 
     fov = getattr(body, "fov_deg", None)
 
@@ -579,9 +611,9 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             else:
                 # running off the view's edge: right in front of the camera (point-blank, not 'unknown': live
                 # 2026-10-18 an unknown distance switched the point-blank swings off with the skeleton at 1.3 blocks)
-                dist = min(1.2, distance_blocks(track, h, vfov) or 1.2) if track.touches_edge(w, h) else distance_blocks(track, h, vfov)
+                dist = min(1.2, dist_of(track, h, vfov) or 1.2) if track.touches_edge(w, h) else dist_of(track, h, vfov)
                 wp = None if track.touches_edge(w, h) else world_point(s, *track.aim_point, (w, h), vfov, dist)
-                why = implausible(where, wp, log.ticks - where_tick, dist or 0.0, where0) if (wp is not None and where is not None) else None
+                why = implausible(where, wp, log.ticks - where_tick, dist or 0.0, where0, kind in FLYERS) if (wp is not None and where is not None) else None
                 if why is not None:
                     left_why = why
                 if why is not None or (dist is not None and log.dist_last is not None and abs(dist - log.dist_last) > JUMP_BLOCKS + 0.25 * STEP_TICKS):
@@ -618,7 +650,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                             # in reach, or a block nearer than the best since: the clock restarts (live 2026-10-18: a
                             # zombie knocked back to 4 blocks counted as 'cannot close in' against its old 2-block best)
                             best_dist, closer_at = (None, log.ticks) if dist <= REACH else (dist, log.ticks)
-                        elif dist > REACH and log.ticks - closer_at >= STALL_TICKS:
+                        elif dist > REACH and log.ticks - closer_at >= STALL_TICKS * (3 if kind in FLYERS else 1):
                             log.end = f"cannot close in (stays ~{dist:.0f} blocks away)"
                             break
             # point-blank: the track dropped with the mob right in front (it fills the view): swing straight ahead
@@ -629,6 +661,8 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             # distance decides as before (live 2026-10-20 RSG-7: a fight sagged off a cow and swung at the grass)
             f3_read = getattr(s, "f3", None) is not None
             on_mob = f3_read and getattr(s, "targeted_entity", None) is not None
+            if on_mob:
+                kind = mob_kind(getattr(s, "targeted_entity", None)) or kind
             if since >= cd and in_reach and f3_read and not on_mob:
                 log.held += 1
             if since >= cd and (on_mob or (in_reach and not f3_read)):
@@ -643,8 +677,10 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                 since = 1
             else:
                 want: dict[str, bool] = {}
-                if track is not None and dist is not None and (dist > REACH or (f3_read and not on_mob and dist >= CLOSE)):
-                    # out of reach, or "in reach" by the box while the crosshair holds no entity: a step closer
+                above = kind in FLYERS and s.facing is not None and s.facing.pitch < -FLYER_WAIT_PITCH
+                if track is not None and dist is not None and not above and (dist > REACH or (f3_read and not on_mob and dist >= CLOSE)):
+                    # out of reach, or "in reach" by the box while the crosshair holds no entity: a step closer (a flyer
+                    # well above is waited for: walking under it brings it no nearer)
                     why = gate(("forward",), dist) if gate is not None else None
                     if why is None:
                         want["forward"] = True
@@ -670,7 +706,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                     log.hit_flashes += 1
                 flash_ref = None
                 if swing_dist is not None:
-                    nd = distance_blocks(track, h, vfov) if (track is not None and not track.touches_edge(w, h)) else None
+                    nd = dist_of(track, h, vfov) if (track is not None and not track.touches_edge(w, h)) else None
                     if flashed or nd is None or nd >= swing_dist + KNOCKBACK_BLOCKS:
                         misses = 0  # a flash, knockback, or no clean reading after the swing (not counted against it)
                     else:

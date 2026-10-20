@@ -518,6 +518,8 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "hit", "n": int(g.get("n", 3)), "gap": int(g.get("gap", 25))}
         if a.do == "fight":
             out = {"do": "fight", "ticks": int(g.get("ticks", 200)), "style": str(g.get("style", "shield")), "flee_hp": int(g.get("flee_hp", 6))}
+            if g.get("mob"):
+                out["mob"] = str(g["mob"]).strip().lower().removeprefix("minecraft:")[:40]
             if g.get("box"):
                 try:
                     u0, v0, u1, v1 = (float(v) for v in str(g["box"]).replace(",", "/").split("/"))

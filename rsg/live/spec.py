@@ -606,6 +606,46 @@ register(
     )
 )
 
+register(
+    SegmentSpec(
+        id="FORTRESS_rods_fireres",
+        title="Fortress start near a blaze spawner WITH fire resistance: 7 blaze rods, the fight tested in a real fortress",
+        # the user 2026-10-20: "test it in front of a blaze spawner with fire res and see if it can safely collect the
+        # rods, uncontrolled env like a real fortress". Same real-fortress start as FORTRESS_to_rods (a fresh vanilla
+        # world, fortress.blaze_bunker, ~6 blocks from the spawner, natural blazes and wither skeletons), plus the 8-minute
+        # effect of a long fire resistance potion and one more such potion to drink
+        setup=ScenarioSetup(scenario="fortress.blaze_bunker", variant=0, kit="fortress", settle_s=8.0, params={"approach_distance": 6},
+                            post_commands=("/clear @p minecraft:ender_pearl",
+                                           "/effect give @p minecraft:fire_resistance 480 0",
+                                           '/give @p minecraft:potion{Potion:"minecraft:long_fire_resistance"} 1')),
+        start_phase=PhaseId.FORTRESS,
+        declared_kit="scenario",
+        goal=SegmentGoal(
+            objectives=_ms("fortress.rods_7"),
+            rationale=(
+                "You stand on nether-brick in a real fortress about 6 blocks from a blaze spawner, facing it, with gold boots "
+                "on, a stone axe (hotbar 1), an iron pickaxe, cobblestone, food, a shield in the offhand, and FIRE RESISTANCE "
+                "for 8 minutes: blaze fireballs, fire and lava cannot hurt you while it lasts. A second potion of fire "
+                "resistance (8 min) is in your inventory: drink it (select it, use ticks=40) before the first runs out "
+                "(about 7 minutes in). Get 7 blaze rods: each blaze kill drops 0-1 rod. Blazes spawn within ~4 blocks of the "
+                "spawner while you are within 16 of it, and hover. Kill them in melee: when one comes near, fight it (box= "
+                "around it, mob=blaze), or hit it while F3 names minecraft:blaze as the targeted entity (it is then within "
+                "reach). Wait near the spawner for blazes to come to you; do not chase them over edges. Rods drop where a "
+                "blaze dies and fall to the floor below it: walk over them to pick them up, after checking the floor (fortress "
+                "bridges have open sides over lava and long drops). Fire resistance does not stop wither skeletons (tall, "
+                "black, stone sword: hits and the wither effect): fight one with the shield, or keep away from it; nor falls, "
+                "magma cubes or ghasts. Never break the spawner."
+            ),
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:blaze_rod",), count=7),)),
+        igt_budget_s=900.0,
+        wall_budget_s=4 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Kit fortress minus its pearls, plus 480 s of fire resistance and one long fire resistance potion. Fresh vanilla worlds.",
+    )
+)
+
+
 def _fight_bench(mob: str, dist: int) -> tuple[str, ...]:
     """A flat stone arena around the player (bench worlds only), night, a stone sword and a shield, full health, one
     ``mob`` ``dist`` blocks away (persistent, adult), the player facing its eyes."""

@@ -129,6 +129,7 @@ class PrimAction(BaseModel):
     roof: bool | None = None  # shelter
     style: Literal["shield", "aggressive"] | None = None  # fight
     flee_hp: int | None = Field(None, ge=0, le=19)  # fight: stop at this health or lower
+    mob: str | None = Field(None, max_length=40)  # fight: the mob's type (zombie, blaze, cow ...): its real size and how it moves
     box_w: float | None = Field(None, gt=0.0, le=1.0)  # fight: the mob's box as fractions of the image (box=)
     box_h: float | None = Field(None, gt=0.0, le=1.0)
 
@@ -1342,7 +1343,8 @@ class DirectPrims:
             return f"{blk[0]}: {blk[1]}"
 
         box = (a.box_w, a.box_h) if a.box_w and a.box_h else None
-        log = await run_fight(mc, ctx.body, tracker, cap=int(a.ticks or 200), style=a.style or "shield", flee_hp=6 if a.flee_hp is None else int(a.flee_hp), gate=gate, start_box=box)
+        log = await run_fight(mc, ctx.body, tracker, cap=int(a.ticks or 200), style=a.style or "shield", flee_hp=6 if a.flee_hp is None else int(a.flee_hp), gate=gate, start_box=box,
+                              mob=a.mob)
         hp["notes"].append(log.text())
         if log.end.startswith("no frame"):
             return Outcome.failed(ctx.call, "direct.primitive_error", log.text())

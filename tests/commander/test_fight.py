@@ -278,3 +278,23 @@ async def test_no_swing_at_all_while_f3_shows_no_entity():
     w = FakeWorld(2.0, dies_after_hits=99)
     log = await run_fight(_F3Mc(w, entity_from=0.0), FakeBody(w), FakeTracker(w), cap=60)
     assert log.swings == 0 and w.hits == 0, log.text()
+
+
+def test_a_known_mob_is_measured_at_its_real_size():
+    """A cow (1.4 tall) whose box is as tall as a 1.9-block mob at 4 blocks is nearer: 4 * 1.4 / 1.9."""
+    from rsg.commander.fight import MOB_DIMS, mob_kind
+
+    t = _box_at(4.0)
+    zombie = distance_blocks(t, H, 70.0)
+    cw, ch = MOB_DIMS[mob_kind("minecraft:cow")]
+    cow = distance_blocks(t, H, 70.0, mob_h=ch, mob_w=cw)
+    assert abs(zombie - 4.0) < 0.05 and abs(cow - 4.0 * 1.4 / 1.9) < 0.05
+    assert mob_kind("minecraft:blaze") == "blaze" and mob_kind("minecraft:boat") is None
+
+
+def test_a_flyer_may_climb_and_leave_its_start_height():
+    from rsg.commander.fight import implausible
+
+    here = (0.0, 66.0, 3.0)
+    assert implausible(here, (0.0, 70.5, 3.0), 10, 3.0, here)  # a walker 4.5 blocks up: not the mob
+    assert implausible(here, (0.0, 70.5, 3.0), 10, 3.0, here, flyer=True) is None  # a blaze rising over the spawner
