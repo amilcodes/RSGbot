@@ -1141,18 +1141,24 @@ class DirectPrims:
 
     async def _hit(self, ctx: SkillContext, mc: Any, n: int, gap: int, hp: dict[str, Any], p: Any) -> Outcome | None:
         """n separate attack clicks at the crosshair, ``gap`` ticks apart: in 1.16 a held attack button hits a mob once, and a
-        hit before the weapon's cooldown does little damage. Stops (keys released) when the player is hurt, as a move does."""
-        done = 0
+        hit before the weapon's cooldown does little damage. Stops (keys released) when the player is hurt, as a move does.
+        A click is made only while F3 names an entity under the crosshair ("Targeted Entity": what a click hits, within the
+        3-block reach), when F3 is read; otherwise it would hit the ground (live 2026-10-20 RSG-7: clicks at the grass)."""
+        done = skipped = 0
         guard = False
         with contextlib.suppress(Exception):
             s0 = await mc.snap_motor()
             off = s0.offhand
             guard = off is not None and off.stack is not None and off.stack.item == "minecraft:shield"
         for i in range(n):
-            await mc.set_keys(KeyState(attack=True))
-            await mc.wait(1)
-            await mc.set_keys(KeyState())
-            done += 1
+            sb = await mc.snap_motor()
+            if getattr(sb, "f3", None) is not None and getattr(sb, "targeted_entity", None) is None:
+                skipped += 1
+            else:
+                await mc.set_keys(KeyState(attack=True))
+                await mc.wait(1)
+                await mc.set_keys(KeyState())
+                done += 1
             stop = await poll_aborts(ctx)
             if stop is not None:
                 return stop
@@ -1170,7 +1176,8 @@ class DirectPrims:
                     await mc.wait(2)
                 else:
                     await mc.wait(max(1, gap - 1))
-        hp["notes"].append(f"hit: {done} clicks, {gap} ticks apart" + (", shield up between them" if guard and gap >= 10 and n > 1 else ""))
+        hp["notes"].append(f"hit: {done} clicks, {gap} ticks apart" + (", shield up between them" if guard and gap >= 10 and n > 1 else "")
+                           + (f"; {skipped} not clicked: F3 showed no entity under the crosshair (aim at the mob, within 3 blocks)" if skipped else ""))
         return None
 
     async def _guarded(self, ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], what: str) -> Outcome:

@@ -386,3 +386,19 @@ def test_widget_cutting_a_line_is_no_end_proof(ctx: OverlayContext, font: Bitmap
             assert line is not None and text.startswith(line.text) and line.text != text
             assert not src.last_lines.left_end_verified[11], (cut, wall)
             assert res.readout.block in (None, BlockPos(-246, 69, 47))  # never a truncated z
+
+
+def test_the_targeted_entity_lines_read_back(ctx: OverlayContext, font: BitmapFont) -> None:
+    """1.16.1 F3 prints "Targeted Entity" and the entity id while the crosshair is on one within reach (DebugHud
+    bytecode, 2026-10-20): the fight swings only then."""
+    from rsg.motor.sense import targeted_entity_from_lines
+
+    import dataclasses
+
+    sc = dataclasses.replace(SC, extra_right=("", "Targeted Entity", "minecraft:cow"))
+    px = scene(1280, 720, seed=5, kind="gradient")
+    render_f3(px, font, 2, sc.left_lines(), sc.right_lines(), layout=CAPTURED_GREY)
+    rd = F3Source(ctx).read_frame(Frame(1, px, 0.0), STAMP)
+    assert rd.status is ReadingStatus.OK
+    assert targeted_entity_from_lines(rd.value.raw_lines) == "minecraft:cow", rd.value.raw_lines[-6:]
+    assert targeted_entity_from_lines(("Targeted Block: 1, 2, 3", "minecraft:stone")) is None

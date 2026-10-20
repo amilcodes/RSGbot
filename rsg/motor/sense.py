@@ -14,6 +14,7 @@ taken *before* the Esc menu covers the overlay (see :mod:`rsg.motor.stepping`).
 
 from __future__ import annotations
 
+import re
 from typing import Any, Iterable
 
 from rsg.core.evidence import Evidence, EvidenceKind
@@ -35,6 +36,18 @@ from rsg.core.observation import (
     Subtitle,
 )
 from rsg.core.units import BlockPos, Dimension, Facing, Vec3
+
+_ENTITY_ID = re.compile(r"^minecraft:[a-z0-9_]+$")
+
+
+def targeted_entity_from_lines(lines: Iterable[str]) -> str | None:
+    """The id under F3's "Targeted Entity" heading (1.16.1 DebugHud prints the heading, then the entity type id, only
+    while the client's entity pick finds one: an entity a click would hit now, within the 3-block attack reach)."""
+    seq = [str(t).strip() for t in lines]
+    for i, t in enumerate(seq):
+        if t.startswith("Targeted Entit") and i + 1 < len(seq) and _ENTITY_ID.match(seq[i + 1]):
+            return seq[i + 1]
+    return None
 
 FOV_EXTRA_KEY = "perception.fov_detected"
 """Observation extras key under which perception may publish the FOV read from the options
@@ -119,6 +132,13 @@ class Snapshot:
     def targeted_block_id(self) -> str | None:
         f = self.f3
         return None if f is None else f.targeted_block_id
+
+    @property
+    def targeted_entity(self) -> str | None:
+        """The entity a click would hit now (F3 "Targeted Entity"), or None (live 2026-10-20 RSG-7: fights swung at the
+        grass when the tracked box sagged off a cow)."""
+        f = self.f3
+        return None if f is None else targeted_entity_from_lines(f.raw_lines)
 
     @property
     def targeted_fluid(self) -> tuple[BlockPos, str] | None:

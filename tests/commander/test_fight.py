@@ -248,3 +248,33 @@ async def test_swings_that_never_hit_hand_back():
     w = FakeWorld(2.0, dies_after_hits=99)
     log = await run_fight(_PosedMc(w), FakeBody(w), FakeTracker(w), cap=400)
     assert log.end.startswith("swinging without effect") and log.swings == 4, log.text()
+
+
+class _F3Mc(FakeMc):
+    """FakeMc whose snapshots carry an F3 read and F3's targeted entity (the cow under the crosshair from 2 blocks)."""
+
+    def __init__(self, world: FakeWorld, entity_from: float = 2.0) -> None:
+        super().__init__(world)
+        self.entity_from = entity_from
+
+    async def snap(self) -> Any:
+        s = await super().snap()
+        s.f3 = object()
+        alive = self.w.hits < self.w.dies_after  # a dead mob leaves F3's targeted entity at once
+        s.targeted_entity = "minecraft:cow" if alive and self.w.dist <= self.entity_from else None
+        return s
+
+
+async def test_with_f3_read_it_swings_only_with_an_entity_under_the_crosshair():
+    """Live 2026-10-20 RSG-7: a cow fight swung at the grass. A cow is smaller than the box distance assumes: the box says
+    'in reach' at 2.9 while the crosshair finds the cow only from 2.0; the fight steps in and swings then."""
+    w = FakeWorld(2.8, dies_after_hits=3)
+    log = await run_fight(_F3Mc(w, entity_from=2.0), FakeBody(w), FakeTracker(w), cap=400)
+    assert log.end.startswith("gone") and log.swings == 3 and w.hits == 3, log.text()
+    assert log.held >= 1 and "held back" in log.text()
+
+
+async def test_no_swing_at_all_while_f3_shows_no_entity():
+    w = FakeWorld(2.0, dies_after_hits=99)
+    log = await run_fight(_F3Mc(w, entity_from=0.0), FakeBody(w), FakeTracker(w), cap=60)
+    assert log.swings == 0 and w.hits == 0, log.text()

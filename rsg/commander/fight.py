@@ -425,13 +425,15 @@ class FightLog:
     hp0: float | None = None
     hp1: float | None = None
     dist_last: float | None = None
+    held: int = 0  # charged swings held back: F3 showed no entity under the crosshair
     notes: list[str] = field(default_factory=list)
 
     def text(self) -> str:
         hp = f"; health {self.hp0:g} -> {self.hp1:g}" if self.hp0 is not None and self.hp1 is not None else ""
         d = f"; mob ~{self.dist_last:.1f} blocks away at the end" if self.dist_last is not None and self.end != "gone" else ""
+        held = f"; {self.held} swings held back (F3 showed no entity under the crosshair)" if self.held else ""
         return (f"fight: {self.swings} swings ({self.hit_flashes} with a hurt flash on the mob), {self.ticks} ticks; "
-                f"ended: {self.end}{hp}{d}" + ("; " + "; ".join(self.notes[-3:]) if self.notes else ""))
+                f"ended: {self.end}{hp}{d}{held}" + ("; " + "; ".join(self.notes[-3:]) if self.notes else ""))
 
 
 def _debug_frame(rgb: np.ndarray, track: Track | None, label: str) -> None:
@@ -622,7 +624,14 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             # point-blank: the track dropped with the mob right in front (it fills the view): swing straight ahead
             blind = track is None and log.dist_last is not None and log.dist_last <= POINT_BLANK and lost < BLIND_LOOKS
             in_reach = blind or (track is not None and (dist is None or dist <= REACH))
-            if in_reach and since >= cd:
+            # F3's "Targeted Entity" says what a click hits now (an entity within the 3-block reach): with F3 read, swing
+            # only then, at any size of mob (a cow or pig is smaller than the box distance assumes); unread, the box
+            # distance decides as before (live 2026-10-20 RSG-7: a fight sagged off a cow and swung at the grass)
+            f3_read = getattr(s, "f3", None) is not None
+            on_mob = f3_read and getattr(s, "targeted_entity", None) is not None
+            if since >= cd and in_reach and f3_read and not on_mob:
+                log.held += 1
+            if since >= cd and (on_mob or (in_reach and not f3_read)):
                 flash_ref = redness(rgb, track.box) if track is not None else None
                 # a box running off the view (point-blank) shows no knockback and no clean flash: no evidence either way
                 swing_dist = dist if (track is not None and not blind and not track.touches_edge(w, h)) else None
@@ -634,7 +643,8 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                 since = 1
             else:
                 want: dict[str, bool] = {}
-                if track is not None and dist is not None and dist > REACH:
+                if track is not None and dist is not None and (dist > REACH or (f3_read and not on_mob and dist >= CLOSE)):
+                    # out of reach, or "in reach" by the box while the crosshair holds no entity: a step closer
                     why = gate(("forward",), dist) if gate is not None else None
                     if why is None:
                         want["forward"] = True
