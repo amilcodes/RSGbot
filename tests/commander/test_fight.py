@@ -317,3 +317,29 @@ async def test_a_read_after_the_aim_turn_confirms_the_swing():
 
     log = await run_fight(Bobbing(w, entity_from=3.0), FakeBody(w), FakeTracker(w), cap=400, mob="blaze")
     assert w.hits == 3 and log.confirmed >= 1, log.text()
+
+
+async def test_f3_naming_the_mob_off_the_box_restarts_the_track_at_the_crosshair():
+    """Live 2026-10-20 FortF-3: the box slid onto the fire drawn over a burning player's view while F3 still named the
+    blaze under the crosshair; the track starts again from the crosshair."""
+    w = FakeWorld(2.0, dies_after_hits=2)
+    starts: list[Any] = []
+
+    class Off(FakeTracker):
+        def start(self, rgb: np.ndarray, xy: tuple[float, float], box: Any = None) -> Track | None:
+            starts.append(xy)
+            return _box_at(self.w.dist)
+
+        def update(self, rgb: np.ndarray) -> Track | None:  # the box on something low in the view, off the crosshair
+            if self.w.hits >= self.w.dies_after:
+                return None
+            return Track((W / 2 - 20, H - 60, W / 2 + 20, H - 2), 40 * 58, 0.9)
+
+    log = await run_fight(_F3Mc(w, entity_from=3.0), FakeBody(w), Off(w), cap=200, mob="blaze")
+    assert log.reanchored >= 1 and len(starts) >= 2 and starts[-1] == (W / 2.0, H / 2.0), log.text()
+
+
+async def test_hit_in_melee_range_without_a_swing_it_steps_back():
+    w = FakeWorld(2.2, dies_after_hits=99, hp=[20, 20, 16, 16, 16, 16])
+    log = await run_fight(_F3Mc(w, entity_from=0.0), FakeBody(w), FakeTracker(w), cap=12)
+    assert ("back",) in w.keys or ("back", "use") in w.keys, (w.keys, log.text())

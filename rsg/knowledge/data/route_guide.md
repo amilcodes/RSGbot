@@ -261,7 +261,9 @@ Gold and pearls (bastion):
   or back off with the shield up, or stand under a 2-high roof (they are 3 tall and cannot follow) and hit their legs.
 Blaze rods (fortress):
 - Blazes (20 HP, fly, shoot 3 fire charges a volley: about 5 damage each and fire) spawn within 4 blocks of a spawner while
-  you are within 16 of it. 0-1 rod per kill; aim for 7 rods (14 powder).
+  you are within 16 of it. 0-1 rod per kill; aim for 7 rods (14 powder). A blaze within ~2 blocks also hits in melee,
+  about 4 damage a second each on Easy, and fire resistance does not stop that: two blazes on you take 20 health in a few
+  seconds. Fight one at a time, keep the shield toward the other, and step back out of reach rather than trade hits.
 - Without fire resistance, fight from a cell: shelter (one action: walls at feet and head height, a head-height window
   facing the spawner, and a roof) as close beside the spawner as you can get. Keep the shield raised toward the window
   (use ticks=40 with the axe held: a shield stops fire charges from the front, by horizontal bearing); when F3 names a

@@ -451,6 +451,7 @@ class FightLog:
     dist_last: float | None = None
     held: int = 0  # charged swings held back: F3 showed no entity under the crosshair
     confirmed: int = 0  # swings made after a re-read following the aim turn showed the entity
+    reanchored: int = 0  # tracks started again at the crosshair because F3 named an entity there
     notes: list[str] = field(default_factory=list)
 
     def text(self) -> str:
@@ -458,6 +459,7 @@ class FightLog:
         d = f"; mob ~{self.dist_last:.1f} blocks away at the end" if self.dist_last is not None and self.end != "gone" else ""
         held = f"; {self.held} swings held back (F3 showed no entity under the crosshair)" if self.held else ""
         held += f"; {self.confirmed} swung after a re-read once aimed" if self.confirmed else ""
+        held += f"; tracking restarted at the crosshair {self.reanchored}x (F3 named the mob there)" if self.reanchored else ""
         return (f"fight: {self.swings} swings ({self.hit_flashes} with a hurt flash on the mob), {self.ticks} ticks; "
                 f"ended: {self.end}{hp}{d}{held}" + ("; " + "; ".join(self.notes[-3:]) if self.notes else ""))
 
@@ -671,18 +673,28 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             # distance decides as before (live 2026-10-20 RSG-7: a fight sagged off a cow and swung at the grass)
             f3_read = getattr(s, "f3", None) is not None
             on_mob = f3_read and getattr(s, "targeted_entity", None) is not None
+            hurt_now = s.health is not None and last_hp is not None and s.health < last_hp - 0.5
             if since >= cd and in_reach and f3_read and not on_mob:
                 # that read came before this step's turn onto the aim point: read again after it (one tick in lockstep,
                 # for the crosshair ray to follow the turn) and swing if F3 now names an entity (live 2026-10-20
                 # FortF-2: 47 swings held back at a bobbing blaze whose 0.6-wide hitbox the pre-turn crosshair missed)
-                s_aim, _, _ = await look()
+                s_aim, rgb_aim, _ = await look()
                 if getattr(s_aim, "f3", None) is not None and getattr(s_aim, "targeted_entity", None) is not None:
                     s, on_mob = s_aim, True
                     log.confirmed += 1
+                    if rgb_aim is not None:
+                        rgb = rgb_aim
                 else:
                     log.held += 1
             if on_mob:
                 kind = mob_kind(getattr(s, "targeted_entity", None)) or kind
+                cx, cy = w / 2.0, h / 2.0
+                if track is None or not (track.box[0] <= cx <= track.box[2] and track.box[1] <= cy <= track.box[3]):
+                    # F3 says the mob is under the crosshair and the box is elsewhere (on smoke, a wall, the fire drawn
+                    # over a burning player's view: live 2026-10-20 FortF-3): start the track again from the crosshair
+                    again = await asyncio.to_thread(tracker.start, rgb, (cx, cy))
+                    if again is not None:
+                        track, log.reanchored = again, log.reanchored + 1
             if since >= cd and (on_mob or (in_reach and not f3_read)):
                 flash_ref = redness(rgb, track.box) if track is not None else None
                 # a box running off the view (point-blank) shows no knockback and no clean flash: no evidence either way
@@ -705,6 +717,10 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                     elif not log.notes or not log.notes[-1].startswith("not walking in"):
                         log.notes.append(f"not walking in: {why}"[:160])
                 elif track is not None and dist is not None and dist < CLOSE:
+                    want["back"] = True
+                elif hurt_now and (on_mob or (dist is not None and dist <= REACH)):
+                    # hit in melee range while no swing was ready or none landed: a step out of its reach, shield up
+                    # (live 2026-10-20 FortF-3: two blazes' melee, ~4 a second, through a held-back fight)
                     want["back"] = True
                 if shield and (dist is None or dist <= SHIELD_NEAR or "forward" not in want):
                     want["use"] = True  # far off and walking in: shield down (blocking walks at a fifth of the speed)
