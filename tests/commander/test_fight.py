@@ -343,3 +343,23 @@ async def test_hit_in_melee_range_without_a_swing_it_steps_back():
     w = FakeWorld(2.2, dies_after_hits=99, hp=[20, 20, 16, 16, 16, 16])
     log = await run_fight(_F3Mc(w, entity_from=0.0), FakeBody(w), FakeTracker(w), cap=12)
     assert ("back",) in w.keys or ("back", "use") in w.keys, (w.keys, log.text())
+
+
+async def test_a_mob_behind_a_fence_hands_back_saying_so():
+    """Live 2026-10-20 FortF-4: a blaze hovered behind the spawner balcony's fence; F3's ray hit the fence first, so no
+    entity, and the fight held 45 swings for 100 ticks without saying why."""
+    w = FakeWorld(2.8, dies_after_hits=99)
+
+    class Fenced(_F3Mc):
+        async def wait(self, n: int) -> None:  # the fence stops the walk in
+            self.w.ticks += n
+
+        async def snap(self) -> Any:
+            s = await super().snap()
+            s.position = SimpleNamespace(x=0.0, y=64.0, z=0.0)
+            s.targeted_block = SimpleNamespace(x=0, y=65, z=1)  # a fence 1 block ahead at eye height
+            s.targeted_block_id = "minecraft:nether_brick_fence"
+            return s
+
+    log = await run_fight(Fenced(w, entity_from=0.0), FakeBody(w), FakeTracker(w), cap=400, mob="blaze")
+    assert log.end.startswith("held back") and "nether_brick_fence" in log.end and log.ticks < 200, log.text()

@@ -51,6 +51,20 @@ HEIGHT_RANGE = 3.0  # a mob fought in melee stays within this many blocks of the
 # every in-reach swing at a mob lands (one swing per charge is slower than its 10-tick hurt immunity): swings that show
 # neither a hurt flash nor knockback are hitting something else
 NO_HIT_SWINGS = 4
+HELD_SWINGS = 8  # charged swings in a row held back (no entity under the crosshair): the fight hands back and says why
+
+
+def cover_between(s: Any, dist: float | None) -> str | None:
+    """The block F3's crosshair ray hits when it is nearer than the mob (the game targets an entity only before the first
+    block on the ray, and a click would hit the block): its id and distance, else None."""
+    tb, pos = getattr(s, "targeted_block", None), getattr(s, "position", None)
+    if tb is None or pos is None or dist is None:
+        return None
+    bd = math.dist((pos.x, pos.y + EYE, pos.z), (tb.x + 0.5, tb.y + 0.5, tb.z + 0.5))
+    if bd < dist - 0.3:
+        bid = str(getattr(s, "targeted_block_id", "") or "a block").removeprefix("minecraft:")
+        return f"{bid} {bd:.1f} blocks away"
+    return None
 KNOCKBACK_BLOCKS = 0.3
 
 COOLDOWN = (("_sword", 13), ("_axe", 25), ("trident", 18), ("_pickaxe", 17), ("_shovel", 20), ("_hoe", 20))
@@ -609,6 +623,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
     left_why = ""
     swing_dist: float | None = None  # the distance at the last in-reach swing, for its knockback
     misses = 0
+    held_run = 0  # charged swings held back in a row
     try:
         while log.ticks < cap:
             log.looks += 1
@@ -686,6 +701,12 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                         rgb = rgb_aim
                 else:
                     log.held += 1
+                    held_run += track is not None  # blind point-blank swings (no box) are not a box off the mob
+                    if held_run >= HELD_SWINGS:
+                        cover = cover_between(s_aim, dist)
+                        log.end = (f"held back {held_run} swings: a {cover} is between you and the mob (a click would hit it): move for a clear line, then fight again"
+                                   if cover else f"held back {held_run} swings: F3 names no entity under the crosshair (the box is not on the mob, or it is beyond the 3-block reach): look and fight again with a new box")
+                        break
             if on_mob:
                 kind = mob_kind(getattr(s, "targeted_entity", None)) or kind
                 cx, cy = w / 2.0, h / 2.0
@@ -695,6 +716,8 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                     again = await asyncio.to_thread(tracker.start, rgb, (cx, cy))
                     if again is not None:
                         track, log.reanchored = again, log.reanchored + 1
+            if on_mob:
+                held_run = 0
             if since >= cd and (on_mob or (in_reach and not f3_read)):
                 flash_ref = redness(rgb, track.box) if track is not None else None
                 # a box running off the view (point-blank) shows no knockback and no clean flash: no evidence either way
