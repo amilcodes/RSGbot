@@ -56,6 +56,11 @@ class LockstepTicker:
         self._sleep = sleep
         self._wall = wall
         self.ticks = 0  # ticks stepped in all
+        # a camera turn since the last tick: the game's own crosshair ray (F3 "Targeted Block", block breaking and
+        # placing) uses the rotation of the last tick (Entity.getPitch(tickDelta 0) is prevPitch), so a read made
+        # after a frozen turn sees the block hit at the OLD angle until one tick passes (live 2026-10-19 RSG-2: 111
+        # of 143 DROP AHEAD stops read stale targets after the look-ahead's turns)
+        self.turned = False
         self.steps = 0  # step requests (one per pass_ticks call, more when chunked)
         self.step_wall_s = 0.0
         self.barrier_wall_s = 0.0
@@ -110,6 +115,7 @@ class LockstepTicker:
                 left -= k
             self.step_wall_s += self._wall() - t0
             self.ticks += n
+            self.turned = False
             if self.trace is not None:
                 fr = [f"{f.filename.rsplit('/rsg/', 1)[-1]}:{f.lineno}:{f.name}" for f in traceback.extract_stack()[:-1] if '/rsg/' in f.filename and 'lockstep.py' not in f.filename]
                 self.trace.append((n, " < ".join(reversed(fr[-9:])), round(time.time(), 3)))

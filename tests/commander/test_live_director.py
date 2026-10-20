@@ -40,6 +40,6 @@ async def test_director_runs_a_commander_attempt_and_records_it(tmp_path: Path) 
     assert "PLAN P1" in md and "STEP 1/1 wait" in md
     rows = [json.loads(x) for x in (d / "commander.jsonl").read_text().splitlines()]
     assert any(r["kind"] == "program" for r in rows)
-    goal_block = [b.text for b in sc.requests[0].blocks if b.name == "MEMORY"][0]
-    assert "exit gate" in goal_block  # the segment goal and its gate head the objective stack
+    goal_block = [b.text for b in sc.requests[0].blocks if b.name == "GOAL"][0]
+    assert "exit gate" in goal_block  # the segment goal and its gate have their own block (2026-10-17: the plan reaches the model whole)
     assert not holder["client"].keys_down

@@ -56,7 +56,7 @@ Optional extras that buy safety: a bed (night, spawn point, End damage), a shiel
   pickaxe or the cobblestone + sticks to make one. Do not mine blocks you do not need.
 - A stone or iron axe is the best weapon early (high damage); a sword swings faster. Use whatever you have.
 
-== 5. IRON (3 for a bucket, 1 for flint and steel; 3 more for an iron pickaxe; 1 for a shield) ==
+== 5. IRON (3 for a bucket, 1 for flint and steel; 3 more for an iron pickaxe; 1 for a shield; 7 for leggings or 8 for a chestplate) ==
 - Best sources, fastest first: shipwreck treasure chests (7+ iron about 60% of the time; the map chest leads to buried
   treasure; the supply chest has food),
   buried treasure (iron ingots, gold, TNT, cooked fish; dug up from beaches), village houses and blacksmith chests (iron,
@@ -93,8 +93,9 @@ Optional extras that buy safety: a bed (night, spawn point, End damage), a shiel
 - With a bed: place it and sleep as soon as it works (no monster within 8 blocks); it skips the night and sets your spawn
   point there. Clicking a bed by day also sets the spawn point. Pick the bed back up afterwards.
 - Without a bed, the cheap safe options: (a) keep working underground (mining, smelting): night does not matter in caves
-  you have lit or sealed; (b) hole in: dig down 2 blocks, place a block over your head, and wait or smelt; open it at dawn
-  and look around before climbing out. Spending the night walking around on the surface is the risky option.
+  you have lit or sealed; (b) hole in: dig down 2 blocks, place a block over your head (or shelter), and wait or smelt
+  (wait_ticks runs up to 12000 ticks, a whole night, and ends if you are hit); open it at dawn and look around before
+  climbing out. Spending the night walking around on the surface is the risky option.
 - Phantoms appear only after about 3 nights without sleeping.
 
 == 9. MONSTERS (Easy) ==
@@ -298,7 +299,8 @@ Blaze rods (fortress):
 - Before going underground or mining a lot: a spare pickaxe or its materials, 4+ sticks, 32+ cobblestone or dirt to
   block lava and water, a few torches if you have coal.
 - Before the portal: bucket, water bucket (or a second bucket), flint and steel, iron (or stone) pickaxe + a spare,
-  32+ blocks (dirt/cobblestone for moulds), 8+ cooked food, a bed if sheep were easy. Optional: shield, gold boots.
+  32+ blocks (dirt/cobblestone for moulds), 8+ cooked food, a bed, a shield. When the iron is at hand: iron leggings or
+  a chestplate, worn. Gold ore passed while mining (Y 32 and below, iron pickaxe): smelt 4 ingots for gold boots.
 - Entering the Nether: full health and food, 64+ cobblestone, flint and steel (to relight your portal), pickaxe, axe or
   sword, food, gold boots (4 gold) if you will meet piglins, a water bucket is useless there.
 - Hunting pearls/rods: 64+ blocks to wall yourself in, food, a weapon, shield; for bartering, gold ingots/blocks.
@@ -312,8 +314,9 @@ Blaze rods (fortress):
   stop 2-3 blocks away and look down at it. Check the frame and F3 after every move near it.
 - Before mining a block beside or below lava, decide where the lava will go. If it starts to flow at you, place a
   block in its path at once, then back away.
-- If you are set on fire or step into lava: act immediately: jump and move back the way you came (lava slows you),
-  or pour the water bucket at your feet; then eat. Do it in one answer, not over several turns.
+- If you are set on fire or step into lava: act immediately: retrace back the way you came (it faces each step of your
+  own path; a "back" move goes away from where you LOOK, which may be deeper in), or look straight down and pour the
+  water bucket at your feet; then eat. A pillar places nothing while you stand in lava. Do it in one answer.
 
 == 16. ALWAYS ==
 - Falls: damage is (height - 3) HP; about 23 blocks kills from full health. Landing in water cancels fall damage.

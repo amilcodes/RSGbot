@@ -40,6 +40,19 @@ AIM_TOL_DEG = 3.0  # the aim point this close to the crosshair counts as on the 
 LOST_LOOKS = 4  # looks in a row without the mob before the fight ends (a knocked-back mob is found again)
 
 # full-strength cooldown in ticks (1.16.1: 20 / attack speed): swords 1.6/s, axes 0.8-1.0/s, the hand 4/s
+# where the track is in the world (the F3 pose, the pixel's direction, the distance estimate) must be somewhere the mob
+# can have got to: the track that reached the trees overhead (live 2026-10-19 pilot bench) or another object across the
+# field is not the mob, whatever its colours say
+EYE = 1.62
+CLIMB_PER_TICK = 0.2  # a mob rises or falls at most this fast (a jump: ~1.25 blocks in 6 ticks)
+RUN_PER_TICK = 0.45  # a mob covers at most this much ground per tick, knockback included
+WORLD_SLACK = 1.2  # blocks of estimate noise, plus a share of the distance (the box-size distance is +-30%)
+HEIGHT_RANGE = 3.0  # a mob fought in melee stays within this many blocks of the height it started at
+# every in-reach swing at a mob lands (one swing per charge is slower than its 10-tick hurt immunity): swings that show
+# neither a hurt flash nor knockback are hitting something else
+NO_HIT_SWINGS = 4
+KNOCKBACK_BLOCKS = 0.3
+
 COOLDOWN = (("_sword", 13), ("_axe", 25), ("trident", 18), ("_pickaxe", 17), ("_shovel", 20), ("_hoe", 20))
 
 
@@ -442,6 +455,33 @@ def _debug_frame(rgb: np.ndarray, track: Track | None, label: str) -> None:
     cv2.imwrite(os.path.join(d, f"{n:04d}.png"), img)
 
 
+def world_point(s: Any, px: float, py: float, size: tuple[int, int], vfov: float, dist: float | None) -> tuple[float, float, float] | None:
+    """The tracked aim point in world coordinates: the eye (F3 feet + eye height), the pixel's direction (the camera's
+    yaw / pitch plus the pixel's offset in the view) and the distance estimate. None without a pose or a distance."""
+    from rsg.bodies.pixel.aim import screen_aim_deltas
+
+    pos, fac = getattr(s, "position", None), getattr(s, "facing", None)
+    if pos is None or fac is None or dist is None:
+        return None
+    d = screen_aim_deltas(px, py, size, vfov, fac.pitch)
+    yaw = math.radians(fac.yaw + d.dyaw_deg)
+    pitch = math.radians(fac.pitch + d.dpitch_deg)  # Minecraft pitch: positive is down
+    horiz = dist * math.cos(pitch)
+    return (pos.x - math.sin(yaw) * horiz, pos.y + EYE - dist * math.sin(pitch), pos.z + math.cos(yaw) * horiz)
+
+
+def implausible(a: tuple[float, float, float], b: tuple[float, float, float], ticks: int, dist: float, start: tuple[float, float, float] | None) -> str | None:
+    """Why the mob cannot be at world point ``b`` ``ticks`` after it was at ``a`` (None: it can)."""
+    dv, dh = abs(b[1] - a[1]), math.hypot(b[0] - a[0], b[2] - a[2])
+    if dv > WORLD_SLACK + 0.15 * dist + CLIMB_PER_TICK * ticks:
+        return f"rose or fell {dv:.1f} blocks in {ticks} ticks"
+    if dh > WORLD_SLACK + 0.3 * dist + RUN_PER_TICK * ticks:
+        return f"moved {dh:.1f} blocks in {ticks} ticks"
+    if start is not None and abs(b[1] - start[1]) > HEIGHT_RANGE:
+        return f"{abs(b[1] - start[1]):.1f} blocks {'above' if b[1] > start[1] else 'below'} where the fight began"
+    return None
+
+
 def seen_last(box: tuple[float, float, float, float] | None, w: int, h: int, dist: float | None) -> str:
     """Where the mob was last seen, in words for the pilot ("left of centre, ~3 blocks")."""
     if box is None:
@@ -517,6 +557,12 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
     best_dist: float | None = None  # the nearest it has been, and when (kiting check)
     closer_at = 0
     flash_ref: float | None = None
+    where: tuple[float, float, float] | None = None  # the mob's last plausible world point, its tick, the first one
+    where_tick = 0
+    where0: tuple[float, float, float] | None = None
+    left_why = ""
+    swing_dist: float | None = None  # the distance at the last in-reach swing, for its knockback
+    misses = 0
     try:
         while log.ticks < cap:
             log.looks += 1
@@ -532,7 +578,11 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                 # running off the view's edge: right in front of the camera (point-blank, not 'unknown': live
                 # 2026-10-18 an unknown distance switched the point-blank swings off with the skeleton at 1.3 blocks)
                 dist = min(1.2, distance_blocks(track, h, vfov) or 1.2) if track.touches_edge(w, h) else distance_blocks(track, h, vfov)
-                if dist is not None and log.dist_last is not None and abs(dist - log.dist_last) > JUMP_BLOCKS + 0.25 * STEP_TICKS:
+                wp = None if track.touches_edge(w, h) else world_point(s, *track.aim_point, (w, h), vfov, dist)
+                why = implausible(where, wp, log.ticks - where_tick, dist or 0.0, where0) if (wp is not None and where is not None) else None
+                if why is not None:
+                    left_why = why
+                if why is not None or (dist is not None and log.dist_last is not None and abs(dist - log.dist_last) > JUMP_BLOCKS + 0.25 * STEP_TICKS):
                     # the box jumped to something much nearer or farther: not the mob (live 2026-10-18: a 66-block chase).
                     # No turn toward it; the next look searches around the mob's last place again
                     jumps += 1
@@ -541,10 +591,15 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                         tracker.last = prev_last
                     track, dist = None, None
                     if jumps >= LOST_LOOKS:
-                        log.end = "gone (the track jumped away)"
+                        log.end = (f"gone (the track left where the mob can be: it {left_why}); look and fight again with a new box if it is alive"
+                                   if left_why else "gone (the track jumped away)")
                         break
                 else:
                     lost = jumps = 0
+                    left_why = ""
+                    if wp is not None:
+                        where, where_tick = wp, log.ticks
+                        where0 = where0 or wp
                     px, py = track.aim_point
                     d = screen_aim_deltas(px, py, (w, h), vfov, s.facing.pitch if s.facing is not None else None)
                     if abs(d.dyaw_deg) > 0.4 or abs(d.dpitch_deg) > 0.4:
@@ -569,6 +624,8 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             in_reach = blind or (track is not None and (dist is None or dist <= REACH))
             if in_reach and since >= cd:
                 flash_ref = redness(rgb, track.box) if track is not None else None
+                # a box running off the view (point-blank) shows no knockback and no clean flash: no evidence either way
+                swing_dist = dist if (track is not None and not blind and not track.touches_edge(w, h)) else None
                 await mc.set_keys(KeyState(attack=True))  # the shield is down for the swing (it blocks the click)
                 await mc.wait(1)
                 await mc.set_keys(KeyState())
@@ -598,9 +655,21 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             track = await asyncio.to_thread(tracker.update, rgb)
             _debug_frame(rgb, track, f"look {log.looks} t{log.ticks} {track and (round(track.area), round(track.score, 2))} d={log.dist_last and round(log.dist_last, 1)}")
             if flash_ref is not None:
-                if track is not None and redness(rgb, track.box) > flash_ref + 12.0:
+                flashed = track is not None and redness(rgb, track.box) > flash_ref + 12.0
+                if flashed:
                     log.hit_flashes += 1
                 flash_ref = None
+                if swing_dist is not None:
+                    nd = distance_blocks(track, h, vfov) if (track is not None and not track.touches_edge(w, h)) else None
+                    if flashed or nd is None or nd >= swing_dist + KNOCKBACK_BLOCKS:
+                        misses = 0  # a flash, knockback, or no clean reading after the swing (not counted against it)
+                    else:
+                        misses += 1
+                        if misses >= NO_HIT_SWINGS:
+                            log.end = (f"swinging without effect ({misses} swings in reach, no hurt flash or knockback): the track is on "
+                                       "something else; look and fight again with a new box if the mob is there")
+                            break
+                    swing_dist = None
             if track is None and log.hp0 is not None and s.health is not None and last_hp is not None and s.health < last_hp - 0.5 and not (log.dist_last is not None and log.dist_last <= POINT_BLANK):
                 log.end = f"hit by something not in view (health {last_hp:g} -> {s.health:g}); look around (scan) and fight it with a box"
                 break

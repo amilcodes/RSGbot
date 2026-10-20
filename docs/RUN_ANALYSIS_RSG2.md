@@ -54,11 +54,13 @@ the region files, and the probe's own rule was replayed with exact rays.
 - **Reach.** Any read of F3's target after a frozen turn has the same lag. That includes `mine_target` checks and the
   model's own "F3 confirms ..." statements after a look.
 
-### Cause 2: the probe ran crouched, with standing geometry (part of the rest)
-- In 29 of the 143 stops the oracle shows the player crouched while the probe ran. The probe runs only when the harness
-  believes the player is standing.
-- The geometry assumes a 1.62 eye; crouched it is 1.27. The motor already knows the held-sneak eye height
-  (`facts.eye_height_for(sneak_held)`), but the probe uses the constant.
+### Cause 2 (unconfirmed): the probe may have run crouched, with standing geometry
+- In 29 of the 143 stops the oracle sample shows the player crouched. The probe runs only when the harness believes the
+  player is standing.
+- **Unconfirmed.** In lockstep, game time stands still while the model thinks. The sample taken at the stop's game tick
+  can therefore come from after the model's next `sneak on`, which costs no game time.
+- The geometry assumed a 1.62 eye. It now uses the stance the body holds (1.27 crouched), which is right either way.
+- The live probe trace (`RSG_PROBE_TRACE`) will settle it.
 
 ### Cause 3: smaller issues
 - Probing in mid-air: a move started during a jump; 4 cases had `on_ground` false.
@@ -135,3 +137,24 @@ The objective tree and the advisories derive from it, so:
 | Waiting out a night is 9+ calls | `wait_ticks` up to a full night, stopping on damage (it already does) or on a hostile alarm |
 | A silent operator pause cost 12 h | An operator pause longer than N minutes notifies the user, or ends the attempt with its summary |
 | The gate drives the route | The kit list is data. Changes (gold boots, iron armour, less food) go in `phases.yaml` and the plan, not in code |
+
+## 6. Changes made (2026-10-20; unit-tested, not yet run live)
+
+| Change | Where | Shape |
+|---|---|---|
+| A read after a camera turn passes one tick in lockstep, so the crosshair ray (F3 targeted block, click target) follows the turn | `LockstepTicker.turned`, set by `InputBatch.move_relative`; `MotorContext._lockstep_read_tick` | General: fixes the look-ahead, the staircase and tunnel lava checks, `mine_target` checks and the model's own "F3 confirms" reads together. Costs 1 tick (0.05 s) per turn-then-read |
+| The look-ahead's ray geometry uses the eye height of the stance held | `eye_height(mc)`, `top_face_hit(..., eye)` | Correct for standing and crouched alike |
+| `retrace n=`: walk back about n blocks along the trail of positions the memory keeps, facing each point | `DirectPrims._retrace`, lean menu | A general way out (lava, an edge, a mob, a dead end); no look-ahead or damage stop on the way |
+| `wait_ticks` up to 12000 (a night), read once a game second above 1200, still ends on a hit | `direct_actions.py`, chunk loop | The skill layer had capped ticks at 600 below the menu's 1200, so long waits were already being refused |
+| Iron leggings or a chestplate (when the iron is at hand) and gold boots before meeting piglins (Overworld gold if passed while mining, else nether gold ore at arrival) | the FULL plan text, `route_guide.md` | Advice, not gate items: in the global `phases.yaml` gate they stopped the coded Commander's sim run through the Overworld (`test_sim_e2e`), and the progression already gets gold boots right after the Nether arrival |
+| `fight`: the track must stay somewhere the mob can have got to, and 4 in-reach swings with no hurt flash or knockback hand back | `world_point`, `implausible`, `NO_HIT_SWINGS` in `fight.py` | Physical consistency instead of a leaf rule. Point-blank looks count neither way |
+| Route guide: retrace in lava, `wait_ticks` for a holed-in night, the armour and gold boots | `route_guide.md` | Knowledge |
+
+**Not changed**
+- The kit gate in `phases.yaml`: food points (245), 64 cobblestone, and no armour or gold-boot items. A global gate change throws off other arms.
+- The "no iron by minute 8 → staircase" deadline: a standard technique once digging reads lava correctly.
+- No pixel lava alarm became an abort: those false-fired on red flowers and orange fungus before.
+
+**Still to verify live**
+- The probe trace bench (`scripts/bench_action_mix.py --mix probe` with `RSG_PROBE_TRACE`, then `scripts/drop_truth.py`).
+- The piloted fight benches.

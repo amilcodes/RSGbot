@@ -501,11 +501,13 @@ class MotorContext:
     async def _lockstep_read_tick(self) -> None:
         """Lockstep: a read with keys held and no tick since the previous read passes one tick first. Loops
         written for a running world (hold attack, read until the block breaks) then advance a tick per read
-        instead of reading the same frozen frame forever; loops that wait explicitly pay nothing extra."""
+        instead of reading the same frozen frame forever; loops that wait explicitly pay nothing extra. A read
+        after a camera turn also passes one tick: the game's crosshair ray (F3's targeted block, what a click
+        breaks or places on) follows a turn only on the next tick (LockstepTicker.turned)."""
         ticker = self.lockstep
         if ticker is None:
             return
-        if self.keys.any_held and self._lockstep_seen is not None and ticker.ticks == self._lockstep_seen:
+        if getattr(ticker, "turned", False) or (self.keys.any_held and self._lockstep_seen is not None and ticker.ticks == self._lockstep_seen):
             await ticker.pass_ticks(1)
             self.lockstep_read_ticks += 1
         self._lockstep_seen = ticker.ticks

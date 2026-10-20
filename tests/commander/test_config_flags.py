@@ -10,7 +10,8 @@ from rsg.commander.config import ON_BY_DEFAULT, CommanderConfig, env_overrides, 
 LEGACY_BOOL = ("API_ENABLED", "SPATIAL_MEMORY", "SEARCH_POLICY", "PROGRESSION_CONTEXT", "OBJECTIVE_TREE", "SOUND_BLOCK", "CLEAN_INVENTORY",
                # the early-game study flags (docs/STUDY_EARLY_GAME.md, 2026-10-08 [study-early]): all OFF
                "CODED_RESULTS", "RESUMABLE_SKILLS", "PROGRESS_STOP", "COLLECT_LOOP", "PENDING_DROPS", "LAYERED_STUCK", "INCIDENT_CAPTURE",
-               "ROUTE_GUIDE")  # the written route guide (2026-10-11)
+               "ROUTE_GUIDE",  # the written route guide (2026-10-11)
+               "LOCKSTEP")  # lockstep game time (2026-10-18)
 LEGACY_STR = {"PROVIDER": "anthropic", "WIRE_FORM": "typed", "API_KEY_ENV": "MY_KEY", "GRANULARITY": "direct2", "CONTROL": "advisory"}
 
 

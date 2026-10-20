@@ -48,6 +48,9 @@ MIXES = {
     "fight": [("fight", "style=shield ticks=400")],
     "walk": [("look", "dyaw=180 dpitch=0"), ("move", "keys=forward ticks=20"), ("move", "keys=back ticks=20"), ("move", "keys=left ticks=10"),
              ("move", "keys=right ticks=10"), ("move", "keys=forward,sprint ticks=30"), ("wait_ticks", "ticks=5")],
+    # the forward look-ahead over natural terrain: 60 walks on spread bearings (RSG_PROBE_TRACE records each probe;
+    # scripts/probe_truth.py scores them against the blocks)
+    "probe": [x for i in range(60) for x in (("look_at", f"target=bearing:{(i * 137) % 360 - 180}"), ("move", "keys=forward ticks=40"))],
 }
 
 

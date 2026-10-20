@@ -201,3 +201,50 @@ async def test_it_hands_back_when_hit_by_something_out_of_view():
 
     log = await run_fight(FakeMc(w), FakeBody(w), Gone(w), cap=400)
     assert log.end.startswith("hit by something not in view"), log.text()
+
+
+class _PosedMc(FakeMc):
+    """FakeMc with an F3 pose (feet at the origin, facing yaw 0 / pitch 0): the world check needs one."""
+
+    async def snap(self) -> Any:
+        s = await super().snap()
+        s.position = SimpleNamespace(x=0.0, y=64.0, z=0.0)
+        return s
+
+
+def _box_up(dist: float, aim_y: float) -> Track:
+    """A mob-shaped box at ``dist`` blocks whose aim point (a third down) sits at row ``aim_y``."""
+    import math
+
+    hpx = 1.9 * H / (2.0 * dist * math.tan(math.radians(35.0)))
+    top = aim_y - hpx / 3
+    return Track((W / 2 - hpx / 4, top, W / 2 + hpx / 4, top + hpx), hpx * hpx / 2, 0.9)
+
+
+def test_a_mob_cannot_rise_or_cross_the_field_faster_than_it_moves():
+    from rsg.commander.fight import implausible
+
+    here = (0.0, 65.3, 2.5)
+    assert implausible(here, (0.3, 65.5, 2.9), 2, 2.5, here) is None  # a step and a knockback
+    assert implausible(here, (0.0, 68.2, 2.5), 2, 2.5, here)  # 3 blocks up in 2 ticks: the trees overhead
+    assert implausible(here, (6.0, 65.3, 2.5), 2, 2.5, here)  # 6 blocks across in 2 ticks
+    assert implausible(here, (0.0, 68.6, 2.5), 60, 2.5, here)  # slowly, but 3+ blocks above where it began
+
+
+async def test_a_track_that_leaves_where_the_mob_can_be_hands_back():
+    """Live 2026-10-19 pilot bench: the track moved onto the leaves overhead and the fight aimed at the sky."""
+    w = FakeWorld(2.5, dies_after_hits=99)
+
+    class Up(FakeTracker):  # from the zombie at eye level to something ~28 degrees up, 6 blocks out
+        def update(self, rgb: np.ndarray) -> Track | None:
+            return _box_up(6.0, 45.0)
+
+    log = await run_fight(_PosedMc(w), FakeBody(w), Up(w), cap=400)
+    assert log.end.startswith("gone (the track left where the mob can be"), log.text()
+
+
+async def test_swings_that_never_hit_hand_back():
+    """Every in-reach swing at a mob lands; four with no hurt flash and no knockback are hitting something else."""
+    w = FakeWorld(2.0, dies_after_hits=99)
+    log = await run_fight(_PosedMc(w), FakeBody(w), FakeTracker(w), cap=400)
+    assert log.end.startswith("swinging without effect") and log.swings == 4, log.text()

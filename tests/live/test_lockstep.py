@@ -124,3 +124,42 @@ async def test_without_lockstep_reads_never_step():
     await mc._lockstep_read_tick()
     await mc._lockstep_read_tick()
     assert mc.lockstep_read_ticks == 0
+
+
+async def test_a_read_after_a_camera_turn_passes_one_tick_so_the_crosshair_ray_follows():
+    """Live 2026-10-19 RSG-2: F3's targeted block uses the rotation of the last tick, so look-ahead reads made right
+    after frozen turns saw the block at the old angle and stopped 42% of forward moves as DROP AHEAD."""
+    log: list[Any] = []
+    t = LockstepTicker(FakeStepper(log), None, sleep=_nosleep)
+    mc = _mc(t)
+    await mc._lockstep_read_tick()
+    t.turned = True  # InputBatch.move_relative
+    await mc._lockstep_read_tick()  # after the turn: one tick, then the ray matches the camera
+    await mc._lockstep_read_tick()  # no new turn: free
+    assert log == [("step", 1)] and t.turned is False and mc.lockstep_read_ticks == 1
+
+
+def test_a_relative_turn_in_a_batch_marks_the_ticker():
+    from tests.body_pixel.test_input import rig
+
+    r = rig()
+    r.ctl.ticker = SimpleNamespace(turned=False)
+    with _nullbatch(r) as b:
+        b.move_relative(30, -10)
+    assert r.ctl.ticker.turned is True
+
+
+class _nullbatch:
+    def __init__(self, r: Any) -> None:
+        from rsg.shell.input import InputBatch
+
+        self.b = InputBatch.__new__(InputBatch)
+        self.b.c = r.ctl
+        self.b.name = "look"
+        self.b._timed = lambda f: f()
+
+    def __enter__(self) -> Any:
+        return self.b
+
+    def __exit__(self, *a: Any) -> None:
+        return None

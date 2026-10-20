@@ -49,7 +49,9 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import fnmatch
+import json
 import math
+import os
 import re
 from typing import Any, Literal
 
@@ -89,7 +91,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "hit", "shelter", "swap_hands", "fight"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "swap_hands", "fight"]
 
 
 def fight_tracker(skill: Any) -> Any:
@@ -111,7 +113,7 @@ class PrimAction(BaseModel):
     yaw: float | None = Field(None, ge=-180.0, le=180.0)
     pitch: float | None = Field(None, ge=-90.0, le=90.0)
     keys: tuple[str, ...] = ()
-    ticks: int | None = Field(None, ge=1, le=600)
+    ticks: int | None = Field(None, ge=1, le=12000)  # each action's own menu bound is tighter (wait_ticks: a night)
     expect: str | None = None
     slot: int | None = Field(None, ge=0, le=89)
     action: Literal["open", "close"] | None = None
@@ -273,7 +275,44 @@ def ground_plant(block_id: Any) -> bool:
     return bool(b) and "weeping" not in b and "tall_grass" not in b and any(g in b for g in GROUND_PLANTS)
 
 
-def top_face_hit(s: Any, tb: Any) -> bool:
+LONG_WAIT_TICKS = 1200  # wait_ticks above this reads once a game second (see the chunk loop)
+RETRACE_NEAR = 0.7  # a trail point is reached within this many blocks (horizontally)
+RETRACE_PITCH = 15.0  # the view while walking back: the way ahead and the ground just in front
+RETRACE_SPEED = 0.2  # blocks per tick walking toward a point, a little under the 0.23 of flat ground
+RETRACE_TRIES = 3  # walks toward one point before the way counts as blocked
+
+
+def retrace_waypoints(trail: list[Any], pos: Any, n: float) -> list[tuple[float, float, float]]:
+    """Points of the breadcrumb trail (``(t, x, y, z)``, oldest first) back from ``pos``, newest first, until about
+    ``n`` blocks of path are covered; points within RETRACE_NEAR of the previous one are skipped."""
+    out: list[tuple[float, float, float]] = []
+    here = (float(pos.x), float(pos.y), float(pos.z))
+    walked = 0.0
+    for sample in reversed(trail):
+        pt = (float(sample[1]), float(sample[2]), float(sample[3]))
+        d = math.dist(here, pt)
+        if d < RETRACE_NEAR:
+            continue
+        out.append(pt)
+        walked += d
+        here = pt
+        if walked >= n - 0.5:
+            break
+    return out
+
+
+def eye_height(mc: Any) -> float:
+    """The eye height of the stance the body holds now (crouched 1.27, standing 1.62): ray geometry needs the real eye
+    (live 2026-10-19 RSG-2: look-ahead stops with the player crouched while the geometry assumed standing)."""
+    sneaking = bool(getattr(mc, "sneak_held", False))
+    facts = getattr(mc, "facts", None)
+    with contextlib.suppress(Exception):
+        if facts is not None:
+            return float(facts.eye_height_for(sneaking))
+    return SNEAK_EYE if sneaking else EYE
+
+
+def top_face_hit(s: Any, tb: Any, eye: float = EYE) -> bool:
     """Whether the crosshair ray of snapshot ``s`` meets the targeted block ``tb`` on its top face: the point where the ray
     crosses the block's top plane lies inside the block's footprint. F3 names the block a ray hits, not the face; a side
     face is a wall, or the far side of a gap the ray passed over (live 2026-10-16 run 15: such a hit read as ground and a
@@ -281,7 +320,7 @@ def top_face_hit(s: Any, tb: Any) -> bool:
     pos, fac = getattr(s, "position", None), getattr(s, "facing", None)
     if pos is None or fac is None or tb is None or fac.pitch <= 0.5:
         return False
-    h = pos.y + EYE - (tb.y + 1)
+    h = pos.y + eye - (tb.y + 1)
     if h <= 0:
         return False
     t = h / math.tan(math.radians(float(fac.pitch)))
@@ -476,7 +515,7 @@ class DirectPrims:
             pinned = await hold_sneak(ctx, bool(p.sneak_mode))
             for a in p.actions:
                 try:
-                    if hp.get("sneak") and not pinned and a.do not in ("move", "sneak", "pillar", "bridge", "tunnel", "stairs"):
+                    if hp.get("sneak") and not pinned and a.do not in ("move", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace"):
                         # crouched through looks, uses and mining too, not only moves (live 2026-10-13: a look + place
                         # right after a crouched walk stood the player up and the leftover slide dropped it into lava)
                         await mc.set_keys(KeyState(sneak=True))
@@ -525,7 +564,32 @@ class DirectPrims:
         return out.model_copy(update={"detail": extra[:900]}) if extra else out
 
     # -- one primitive (None: done; an Outcome: stop the call with it) ----------------------------------------------
+    def _trace_look(self, want: float, s: Any) -> None:
+        """RSG_PROBE_TRACE=<file>: one record per look-ahead look (benches compare them with the terrain afterwards)."""
+        looks = self.__dict__.get("_probe_looks")
+        if looks is None:
+            return
+        tb, pos, fac = s.targeted_block, s.position, s.facing
+        fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
+        looks.append({"want": want, "pitch": None if fac is None else round(float(fac.pitch), 2), "yaw": None if fac is None else round(float(fac.yaw), 2),
+                      "pos": None if pos is None else [round(pos.x, 3), round(pos.y, 3), round(pos.z, 3)],
+                      "tb": None if tb is None else [tb.x, tb.y, tb.z], "id": getattr(s, "targeted_block_id", None),
+                      "fluid": None if fl is None else str(fl[1]), "top": bool(tb is not None and top_face_hit(s, tb))})
+
     async def _ground_ahead(self, ctx: SkillContext, mc: Any, pitch0: float | None) -> tuple[str | None, float | None, float | None, bool]:
+        path = os.environ.get("RSG_PROBE_TRACE")
+        if not path:
+            return await self._ground_ahead_checked(ctx, mc, pitch0)
+        self._probe_looks: list[dict[str, Any]] | None = []
+        try:
+            res = await self._ground_ahead_checked(ctx, mc, pitch0)
+        finally:
+            looks, self._probe_looks = self._probe_looks, None
+        with contextlib.suppress(Exception), open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"stop": res[0], "seen": res[2], "step": res[3], "looks": looks}) + "\n")
+        return res
+
+    async def _ground_ahead_checked(self, ctx: SkillContext, mc: Any, pitch0: float | None) -> tuple[str | None, float | None, float | None, bool]:
         """Check the ground along the walk block by block: looks at PROBE_PITCHES meet level ground at points < 1 block apart
         out to ~6 blocks, and each must land on a block's top face at a walkable height (top_face_hit). Returns (a reason
         to stop or None, the pitch to restore, the verified distance along the path or None). One shallow look cannot see a
@@ -587,16 +651,18 @@ class DirectPrims:
         # 5: each look is a turn and a read with round trips while the world runs (~19 ticks), and a 60-tick sprint used
         # 700+ server ticks of look-ahead on flat forest floor
         lvl = math.floor(feet + 1e-6) - 1  # the block the feet stand on
+        eye = eye_height(mc)
         coarse_d: float | None = None
         for pt in PROBE_COARSE:
             s = await self._probe_look(ctx, mc, yaw, pt, s)
+            self._trace_look(pt, s)
             if s.facing is None or abs(s.facing.pitch - pt) > 4.0:
                 coarse_d = None
                 break
             fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
             tb = s.targeted_block
             on_plant = tb is not None and tb.y == lvl + 1 and ground_plant(getattr(s, "targeted_block_id", None))
-            if (fl is not None and "lava" in str(fl[1])) or tb is None or s.position is None or not (on_plant or (tb.y == lvl and top_face_hit(s, tb))):
+            if (fl is not None and "lava" in str(fl[1])) or tb is None or s.position is None or not (on_plant or (tb.y == lvl and top_face_hit(s, tb, eye))):
                 coarse_d = None
                 break
             coarse_d = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
@@ -607,6 +673,7 @@ class DirectPrims:
         side_wall: float | None = None  # a feet-level block's side face seen: a step if a later look lands on its top
         for pt in PROBE_PITCHES:
             s = await self._probe_look(ctx, mc, yaw, pt, s)
+            self._trace_look(pt, s)
             if s.facing is None or abs(s.facing.pitch - pt) > 4.0:
                 break
             fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
@@ -622,7 +689,7 @@ class DirectPrims:
                 prev_drop = 0
                 continue
             if tb.y == lvl + 1:
-                if top_face_hit(s, tb):
+                if top_face_hit(s, tb, eye):
                     # a one-block step whose top the ray reached over open air: a jump climbs it (Minecraft's own
                     # auto-jump does this; live 2026-10-17 wastes runs: plain forward moves stopped at every step)
                     return max(near or 0.0, d + 0.5), None, STEP
@@ -635,7 +702,7 @@ class DirectPrims:
             drop = lvl - tb.y
             if drop > PROBE_DROP:
                 break
-            if not top_face_hit(s, tb):
+            if not top_face_hit(s, tb, eye):
                 break  # the ray struck a side face: the ground in front ends before it
             if prev_drop is not None and drop > prev_drop:
                 near = max(near or 0.0, min(d, (near or 0.0) + 1.5))  # a step down: just past its edge
@@ -1170,6 +1237,58 @@ class DirectPrims:
             return None
         return Outcome.failed(ctx.call, out.reason, f"stairs {heading}: stopped at {got} of {dy:+d} blocks, now{where} ({took}): {out.detail or out.reason}")
 
+    async def _retrace(self, ctx: SkillContext, mc: Any, n: int, p: PrimsParams, hp: dict[str, Any]) -> Outcome | None:
+        """``retrace n``: walk back about n blocks along the spatial memory's trail of positions (rsg/worldmodel/spatial.py),
+        newest first: face each point (absolute, whatever the view was), walk to it, jumping where it is higher. No
+        look-ahead and no damage stop: it is the way out, over ground the player stood on. Live 2026-10-19 RSG-2: in lava
+        at the foot of its own staircase, "move back,jump" was relative to a view just turned for the water bucket and
+        walked deeper in (13 -> 4 -> dead)."""
+        from rsg.worldmodel.spatial import EXTRAS_KEY
+
+        mem = (getattr(ctx, "extras", None) or {}).get(EXTRAS_KEY)
+        s = await mc.snap_motor()
+        if mem is None or s.position is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "retrace: no trail to follow (no position memory, or the position is unread)")
+        g = mem.grid(None)
+        pts = retrace_waypoints(list(g.trail[(g.breaks[-1] if g.breaks else 0):]), s.position, float(n))
+        if not pts:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "retrace: no point of the trail lies behind you (it restarts after a death or a teleport)")
+        start, reached = s.position, 0
+        for x, y, z in pts:
+            for _ in range(RETRACE_TRIES):
+                s = await mc.snap_motor()
+                pos = s.position
+                if pos is None or (math.hypot(x - pos.x, z - pos.z) < RETRACE_NEAR and abs(y - pos.y) < 1.2):
+                    break
+                d = math.hypot(x - pos.x, z - pos.z)
+                out = await self._one(ctx, mc, PrimAction(do="look_abs", yaw=math.degrees(math.atan2(-(x - pos.x), z - pos.z)), pitch=RETRACE_PITCH), p, hp)
+                if out is not None:
+                    return out
+                up = y > pos.y + 0.4
+                await mc.move(KeyState(forward=True, jump=up, sneak=bool(hp.get("sneak"))), max(3, min(30, int(d / RETRACE_SPEED) + (4 if up else 0))))
+                stop = await poll_aborts(ctx)
+                if stop is not None:
+                    return stop
+            else:
+                s = await mc.snap_motor()
+                if s.position is not None and math.hypot(x - s.position.x, z - s.position.z) >= RETRACE_NEAR:
+                    break  # blocked: no progress to this point in RETRACE_TRIES walks
+            reached += 1
+        prev_y = None
+        for _ in range(12):  # land first: the last walk may end in a jump
+            s = await mc.snap_motor()
+            y = s.position.y if s.position is not None else None
+            if y is not None and prev_y is not None and abs(y - prev_y) < 1e-3:
+                break
+            prev_y = y
+            await mc.wait(2)
+        now = s.position
+        back = math.dist((start.x, start.y, start.z), (now.x, now.y, now.z)) if now is not None else 0.0
+        where = f", now at {now.x:.1f} {now.y:.1f} {now.z:.1f}" if now is not None else ""
+        blocked = "" if reached == len(pts) else f"; BLOCKED at point {reached + 1} of {len(pts)} (the way back is not walkable from here: look before going on)"
+        hp["notes"].append(f"retrace: {reached} of {len(pts)} trail points, {back:.1f} blocks from where it began{where}{blocked}")
+        return None
+
     def warm_fight(self) -> None:
         """Start loading the fight tracker in the background (SAM 2's first look on MPS takes seconds to minutes)."""
         if self.__dict__.get("_fight_warm") is None:
@@ -1239,6 +1358,8 @@ class DirectPrims:
             return await self._tunnel(ctx, mc, int(a.n or 1), hp)
         if a.do == "stairs":
             return await self._stairs(ctx, mc, int(a.dy or 0), hp)
+        if a.do == "retrace":
+            return await self._retrace(ctx, mc, int(a.n or 4), p, hp)
         if a.do == "hit":
             return await self._hit(ctx, mc, int(a.n or 3), int(a.gap or 25), hp, p)
         if a.do == "fight":
@@ -1370,8 +1491,11 @@ class DirectPrims:
                 return None
             async with mc.holding(keys):
                 t0 = ctx.clock.igt_ticks()
+                # a long wait (a night walled in) reads once a game second, not every chunk: 12000 ticks in 5-tick
+                # chunks would take far longer in wall time than the night itself, and a hit still ends it within 1 s
+                chunk = p.chunk_ticks if (a.do != "wait_ticks" or want <= LONG_WAIT_TICKS) else max(p.chunk_ticks, 20)
                 while held < want:
-                    n = min(p.chunk_ticks, want - held)
+                    n = min(chunk, want - held)
                     await mc.wait(n)
                     # the game clock, not the chunk sizes: the captures below run with the keys held
                     held = max(held + n, ctx.clock.igt_ticks() - t0)

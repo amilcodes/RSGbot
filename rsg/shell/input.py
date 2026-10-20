@@ -764,6 +764,9 @@ class InputBatch:
             self._timed(lambda sx=sx, sy=sy: self.c.backend.move_relative(sx, sy))
             dx -= sx
             dy -= sy
+        ticker = getattr(self.c, "ticker", None)
+        if ticker is not None:
+            ticker.turned = True  # the crosshair ray follows on the next tick (LockstepTicker.turned)
 
     def move_to(self, x_pt: float, y_pt: float) -> None:
         """Absolute cursor move in global screen points (GUI screens)."""

@@ -1,0 +1,95 @@
+"""retrace n= (rsg/commander/direct_skill.py): walk back along the spatial memory's trail of positions, facing each point
+whatever the view was. Live 2026-10-19 RSG-2: in lava at the foot of its own staircase, "move back,jump" was relative to
+a view just turned for the water bucket and walked deeper in."""
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from rsg.commander.direct2_actions import LEAN_ACTIONS, parse_direct2
+from rsg.commander.direct_skill import retrace_waypoints
+from rsg.worldmodel.spatial import EXTRAS_KEY, SpatialMemory
+
+
+def _answer(do: str, args: str = "") -> dict:
+    return {"observation": "", "reasoning": "", "plan": "", "actions": [{"do": do, "args": args, "why": ""}], "notes": None, "summary": None}
+
+
+def test_retrace_is_on_the_lean_menu_and_parses_n():
+    ok = parse_direct2(_answer("retrace", "n=6"), actions=LEAN_ACTIONS)
+    assert not ok.errors and ok.actions[0].do == "retrace" and ok.actions[0].args.get("n") == 6, (ok.errors, ok.actions)
+
+
+def test_waypoints_run_back_along_the_trail_newest_first_and_stop_near_n_blocks():
+    trail = [(0.0, 0.5, 70.0, z + 0.5) for z in range(0, 20, 2)]  # walked south from z 0.5 to 18.5
+    here = SimpleNamespace(x=0.5, y=70.0, z=18.6)
+    pts = retrace_waypoints(trail, here, 6.0)
+    assert [p[2] for p in pts] == [16.5, 14.5, 12.5]  # the sample under the feet is skipped
+    assert retrace_waypoints([], here, 6.0) == []
+
+
+def _mem(points: list[tuple[float, float, float]]) -> SpatialMemory:
+    mem = SpatialMemory()
+    mem.dim = "overworld"
+    mem.grid("overworld").trail.extend((float(i), x, y, z) for i, (x, y, z) in enumerate(points))
+    return mem
+
+
+async def _run(w, mem, n):
+    from tests.commander.test_lean_control import _sim_direct
+
+    h, reg = await _sim_direct(w)
+    return await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "retrace", "n": n}], "hazard_gate": False}, tick_budget=2400, **{EXTRAS_KEY: mem})
+
+
+async def test_retrace_walks_back_over_flat_ground_facing_away_in_the_sim():
+    from rsg.bodies.sim.testkit import flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=5)
+    place_player(w, 0.5, 70.0, 6.5, yaw=0.0, pitch=0.0)  # faces south, away from the way it came (north)
+    out = await _run(w, _mem([(0.5, 70.0, 0.5), (0.5, 70.0, 2.5), (0.5, 70.0, 4.5), (0.5, 70.0, 6.5)]), 6)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.z - 0.5) < 0.9 and abs(w.player.x - 0.5) < 0.9, (w.player.x, w.player.z, out.detail)
+    assert "retrace: 3 of 3" in (out.detail or ""), out.detail
+
+
+async def test_retrace_climbs_back_up_a_step_it_came_down_in_the_sim():
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=6)
+    fill(w, -3, 70, -3, 3, 70, 1, "minecraft:stone")  # a platform one block up for z <= 1
+    place_player(w, 0.5, 70.0, 5.5, yaw=0.0, pitch=0.0)
+    out = await _run(w, _mem([(0.5, 71.0, 0.5), (0.5, 70.0, 2.5), (0.5, 70.0, 4.5)]), 6)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - 71.0) < 0.01 and w.player.z < 1.6, (w.player.y, w.player.z, out.detail)
+
+
+async def test_retrace_without_a_trail_says_so():
+    from rsg.bodies.sim.testkit import flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=8)
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    out = await _run(w, _mem([]), 4)
+    assert out.status is OutcomeStatus.FAILED and "no point of the trail" in (out.detail or ""), (out.reason, out.detail)
+
+
+def test_a_wait_can_last_a_night_but_not_longer():
+    """The user 2026-10-19: a "let this much time pass" action for a completely safe spot (a bed, or walled in)."""
+    assert not parse_direct2(_answer("wait_ticks", "ticks=12000"), actions=LEAN_ACTIONS).errors
+    assert parse_direct2(_answer("wait_ticks", "ticks=12001"), actions=LEAN_ACTIONS).errors
+
+
+async def test_a_long_wait_runs_its_ticks_in_game_second_reads_in_the_sim():
+    from rsg.bodies.sim.testkit import flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from tests.commander.test_lean_control import _sim_direct
+
+    w = flat_world(seed=9)
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    t0 = w.tick
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "wait_ticks", "ticks": 3000}], "hazard_gate": False}, tick_budget=12000)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert 3000 <= w.tick - t0 < 3100, w.tick - t0

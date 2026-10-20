@@ -583,8 +583,12 @@ register(
             objectives=_ms("ow.kit_complete", "portal.lit", "pearls.pearls_14", "fortress.rods_7"),
             rationale=(
                 "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty "
-                "inventory. Route: logs, then wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield); food; "
-                "gold boots if you find gold. A nether portal: bucket-cast from lava and water, or complete a ruined portal. "
+                "inventory. Route: logs, then wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; then iron "
+                "leggings or a chestplate, worn, when the iron is at hand); food. Gold boots before you meet piglins (they leave "
+                "you alone while you wear gold): from Overworld gold ore if you pass some while mining (Y 32 and below, iron "
+                "pickaxe, smelt 4 ingots), otherwise nether gold ore right after arrival, away from piglins. Nights on the "
+                "surface: sleep in your bed (it also sets your respawn point), or wall yourself in and wait_ticks until day. "
+                "A nether portal: bucket-cast from lava and water, or complete a ruined portal. "
                 "In the Nether: blaze rods from a fortress (7+) and ender pearls (12+: barter gold with piglins, or endermen in "
                 "a warped forest). Craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill "
                 "the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay alive: eat, shield up near "
