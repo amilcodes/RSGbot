@@ -99,3 +99,37 @@ def test_a_locked_screen_does_not_matter_in_full_background_play():
     assert _lock_matters_for("mod", "mod") is False  # mod input + mod frames keep working while the Mac is locked
     assert _lock_matters_for("mod", "window") is True
     assert _lock_matters_for("os", "mod") is True
+
+
+async def test_a_nearly_full_disk_ends_the_attempt_with_its_record(tmp_path, monkeypatch):
+    """Live 2026-10-20: swap grew to 23 GB mid-run and the disk fell to 527 MB free; the start-only guard never saw it."""
+    import asyncio
+
+    from rsg.live.director import _Watch
+    from rsg.live.spec import get_segment
+
+    d = SegmentDirector.__new__(SegmentDirector)
+    d.options = DirectorOptions(out_root=tmp_path, sample_period_s=0.01)
+    d.spec = get_segment("S1_wood_to_stone")
+    d.w = _Watch()
+    d.screen_lock_probe = None
+    d._op = None
+    sample = SimpleNamespace(error=None, igt_ticks=100, paused=False, alive=True, scenario=None, player=None, inventory={}, wall=0.0)
+
+    async def samp(gate=None):
+        return sample
+
+    d.arena = SimpleNamespace(sample=samp)
+    d._note_sample = lambda s: None
+    d._note_view = lambda agent: None
+    d._frozen = lambda agent, s, now: None
+    d.igt_used_s = lambda: 1.0
+    monkeypatch.setattr(dmod, "score_gate", lambda gate, s: SimpleNamespace(passed=False))
+    monkeypatch.setattr(dmod, "disk_free_gb", lambda path=None: 0.5)
+    task = asyncio.create_task(asyncio.sleep(10))
+    try:
+        out = await d._watch(SimpleNamespace(), task)
+    finally:
+        task.cancel()
+    assert out[0] == "game_unavailable" and "disk is nearly full" in out[1]
+    assert dmod.disk_free_gb.__name__ and isinstance(dmod.DISK_FLOOR_GB, float)

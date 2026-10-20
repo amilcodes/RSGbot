@@ -38,6 +38,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
+import shutil
 import time
 import traceback
 from dataclasses import dataclass, field
@@ -156,6 +158,19 @@ _FOV_MEASURED: dict[str, float] = {}
 """Client FOV measured by the pixel probe, per calibration key (once per process: a bench batch probes once)."""
 
 
+# swapfiles share the system disk: a run adds ~6 GB of swap on a loaded Mac (2026-10-20: the disk fell to 527 MB free
+# mid-run, 23 GB of swap in use). Below this much free disk the attempt ends with its record, before the Mac does
+DISK_FLOOR_GB = float(os.environ.get("RSG_DISK_FLOOR_GB", "2.0"))
+
+
+def disk_free_gb(path: Path | str | None = None) -> float | None:
+    with_path = Path(path) if path is not None else Path.home()
+    try:
+        return shutil.disk_usage(with_path).free / 1e9
+    except OSError:
+        return None
+
+
 @dataclass
 class _Watch:
     igt0: int | None = None
@@ -171,6 +186,7 @@ class _Watch:
     skill_counts: dict[str, int] = field(default_factory=dict)
     skill_status: dict[str, int] = field(default_factory=dict)
     lock_checked: float = 0.0
+    disk_checked: float = 0.0
     decisions: int = 0
     directives_submitted: int = 0
     directive_verdicts: list[str] = field(default_factory=list)
@@ -978,6 +994,11 @@ class SegmentDirector:
                 self.w.lock_checked = now
                 if await asyncio.to_thread(self.screen_lock_probe) is True:
                     return "game_unavailable", "the Mac screen is locked: no frame shows the game and no input reaches it"
+            if now - self.w.disk_checked >= 30.0:
+                self.w.disk_checked = now
+                free = disk_free_gb()
+                if free is not None and free < DISK_FLOOR_GB:
+                    return "game_unavailable", f"the disk is nearly full ({free:.1f} GB free < {DISK_FLOOR_GB:g} GB): swap cannot grow, ended to keep the Mac stable"
             used = self.igt_used_s()
             if used is not None and used >= spec.igt_budget_s:
                 return "timeout", f"IGT budget {spec.igt_budget_s:.0f}s used ({used:.1f}s)"
