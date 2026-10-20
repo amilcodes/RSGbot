@@ -450,12 +450,14 @@ class FightLog:
     hp1: float | None = None
     dist_last: float | None = None
     held: int = 0  # charged swings held back: F3 showed no entity under the crosshair
+    confirmed: int = 0  # swings made after a re-read following the aim turn showed the entity
     notes: list[str] = field(default_factory=list)
 
     def text(self) -> str:
         hp = f"; health {self.hp0:g} -> {self.hp1:g}" if self.hp0 is not None and self.hp1 is not None else ""
         d = f"; mob ~{self.dist_last:.1f} blocks away at the end" if self.dist_last is not None and self.end != "gone" else ""
         held = f"; {self.held} swings held back (F3 showed no entity under the crosshair)" if self.held else ""
+        held += f"; {self.confirmed} swung after a re-read once aimed" if self.confirmed else ""
         return (f"fight: {self.swings} swings ({self.hit_flashes} with a hurt flash on the mob), {self.ticks} ticks; "
                 f"ended: {self.end}{hp}{d}{held}" + ("; " + "; ".join(self.notes[-3:]) if self.notes else ""))
 
@@ -544,6 +546,14 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
         wd, ht = MOB_DIMS[kind] if kind is not None else (None, MOB_HEIGHT)
         return distance_blocks(t, frame_h, v, mob_h=ht, mob_w=wd)
 
+    def aim_of(t: Track) -> tuple[float, float]:
+        """A flyer's hitbox is the column at the middle of what is seen (a blaze's rods and smoke spin around it): the
+        box centre; other mobs a third down (the upper body)."""
+        if kind in FLYERS:
+            x0, y0, x1, y1 = t.box
+            return (x0 + x1) / 2.0, (y0 + y1) / 2.0
+        return t.aim_point
+
     fov = getattr(body, "fov_deg", None)
 
     async def look() -> tuple[Any, np.ndarray | None, float]:
@@ -612,7 +622,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                 # running off the view's edge: right in front of the camera (point-blank, not 'unknown': live
                 # 2026-10-18 an unknown distance switched the point-blank swings off with the skeleton at 1.3 blocks)
                 dist = min(1.2, dist_of(track, h, vfov) or 1.2) if track.touches_edge(w, h) else dist_of(track, h, vfov)
-                wp = None if track.touches_edge(w, h) else world_point(s, *track.aim_point, (w, h), vfov, dist)
+                wp = None if track.touches_edge(w, h) else world_point(s, *aim_of(track), (w, h), vfov, dist)
                 why = implausible(where, wp, log.ticks - where_tick, dist or 0.0, where0, kind in FLYERS) if (wp is not None and where is not None) else None
                 if why is not None:
                     left_why = why
@@ -634,7 +644,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                     if wp is not None:
                         where, where_tick = wp, log.ticks
                         where0 = where0 or wp
-                    px, py = track.aim_point
+                    px, py = aim_of(track)
                     d = screen_aim_deltas(px, py, (w, h), vfov, s.facing.pitch if s.facing is not None else None)
                     if abs(d.dyaw_deg) > 0.4 or abs(d.dpitch_deg) > 0.4:
                         await mc.ensure_running()
@@ -661,10 +671,18 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             # distance decides as before (live 2026-10-20 RSG-7: a fight sagged off a cow and swung at the grass)
             f3_read = getattr(s, "f3", None) is not None
             on_mob = f3_read and getattr(s, "targeted_entity", None) is not None
+            if since >= cd and in_reach and f3_read and not on_mob:
+                # that read came before this step's turn onto the aim point: read again after it (one tick in lockstep,
+                # for the crosshair ray to follow the turn) and swing if F3 now names an entity (live 2026-10-20
+                # FortF-2: 47 swings held back at a bobbing blaze whose 0.6-wide hitbox the pre-turn crosshair missed)
+                s_aim, _, _ = await look()
+                if getattr(s_aim, "f3", None) is not None and getattr(s_aim, "targeted_entity", None) is not None:
+                    s, on_mob = s_aim, True
+                    log.confirmed += 1
+                else:
+                    log.held += 1
             if on_mob:
                 kind = mob_kind(getattr(s, "targeted_entity", None)) or kind
-            if since >= cd and in_reach and f3_read and not on_mob:
-                log.held += 1
             if since >= cd and (on_mob or (in_reach and not f3_read)):
                 flash_ref = redness(rgb, track.box) if track is not None else None
                 # a box running off the view (point-blank) shows no knockback and no clean flash: no evidence either way

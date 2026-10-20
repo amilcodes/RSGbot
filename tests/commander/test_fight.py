@@ -298,3 +298,22 @@ def test_a_flyer_may_climb_and_leave_its_start_height():
     here = (0.0, 66.0, 3.0)
     assert implausible(here, (0.0, 70.5, 3.0), 10, 3.0, here)  # a walker 4.5 blocks up: not the mob
     assert implausible(here, (0.0, 70.5, 3.0), 10, 3.0, here, flyer=True) is None  # a blaze rising over the spawner
+
+
+async def test_a_read_after_the_aim_turn_confirms_the_swing():
+    """Live 2026-10-20 FortF-2: the swing decision used the read from before the step's aim turn; a bobbing blaze's thin
+    hitbox was off that crosshair, and 47 swings were held back. The fight now reads again after aiming."""
+    w = FakeWorld(2.0, dies_after_hits=3)
+
+    class Bobbing(_F3Mc):
+        n = 0
+
+        async def snap(self) -> Any:
+            s = await super().snap()
+            Bobbing.n += 1
+            if Bobbing.n % 2:  # the read before the turn: off the hitbox
+                s.targeted_entity = None
+            return s
+
+    log = await run_fight(Bobbing(w, entity_from=3.0), FakeBody(w), FakeTracker(w), cap=400, mob="blaze")
+    assert w.hits == 3 and log.confirmed >= 1, log.text()
