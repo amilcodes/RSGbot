@@ -93,3 +93,30 @@ async def test_a_long_wait_runs_its_ticks_in_game_second_reads_in_the_sim():
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "wait_ticks", "ticks": 3000}], "hazard_gate": False}, tick_budget=12000)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert 3000 <= w.tick - t0 < 3100, w.tick - t0
+
+
+async def test_plants_in_a_dip_are_ground_one_block_down_not_a_side_face():
+    """Live 2026-10-20 RSG-6 (probe trace): short grass at foot level in a one-block dip read as a side face, and a walk on
+    grassland stopped as DROP AHEAD with the ground continuing."""
+    from rsg.commander.direct_skill import DirectPrims
+
+    pos = SimpleNamespace(x=-65.603, y=65.0, z=-137.449)
+    reads = {  # pitch -> (targeted block, id), from the trace (lvl 64)
+        69.7: ((-67, 63, -138), "minecraft:grass_block"), 49.2: ((-67, 64, -139), "minecraft:grass_block"),
+        35.2: ((-67, 65, -139), "minecraft:grass"), 26.8: ((-71, 64, -140), "minecraft:grass"),
+        21.6: ((-72, 64, -140), "minecraft:grass"), 17.9: ((-73, 64, -141), "minecraft:grass_block"),
+        15.4: ((-74, 64, -141), "minecraft:grass_block"),
+    }
+
+    class Mc:
+        sneak_held = False
+
+    async def probe_look(self, ctx, mc, yaw, pitch, s=None):
+        tb, bid = reads[pitch]
+        return SimpleNamespace(facing=SimpleNamespace(yaw=yaw, pitch=pitch), position=pos, targeted_block=SimpleNamespace(x=tb[0], y=tb[1], z=tb[2]),
+                               targeted_block_id=bid, targeted_fluid=lambda: None)
+
+    dp = DirectPrims.__new__(DirectPrims)
+    dp._probe_look = probe_look.__get__(dp)
+    near, lava, wall = await dp._near_ground(None, Mc(), 118.1, 65.0, SimpleNamespace())
+    assert lava is None and near is not None and near >= 2.0, (near, lava, wall)

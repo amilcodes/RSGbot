@@ -683,10 +683,23 @@ class DirectPrims:
             if tb is None or s.position is None:
                 break
             d = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
-            if tb.y == lvl + 1 and ground_plant(getattr(s, "targeted_block_id", None)):
-                # roots, sprouts, fungi: an outline the ray stops on, no collision, and ground under it
+            if ground_plant(getattr(s, "targeted_block_id", None)):
+                # roots, sprouts, grass, fungi: an outline the ray stops on, no collision; the ground is the block under
+                # it, at any height (live 2026-10-20 RSG-6: short grass in a one-block dip read as a side face and the
+                # ground "ended" 1 block ahead)
+                g = tb.y - 1
+                if g > lvl + 1:
+                    return max(near or 0.0, d - 0.5), None, True  # on a rise of two or more: a wall in front
+                if g == lvl + 1:
+                    return max(near or 0.0, d + 0.5), None, STEP  # on a one-block step: a jump climbs it
+                drop = lvl - g
+                if drop > PROBE_DROP:
+                    break
+                if prev_drop is not None and drop > prev_drop:
+                    near = max(near or 0.0, min(d, (near or 0.0) + 1.5))  # a step down: just past its edge
+                    break
                 near = max(near or 0.0, d)
-                prev_drop = 0
+                prev_drop = drop
                 continue
             if tb.y == lvl + 1:
                 if top_face_hit(s, tb, eye):
