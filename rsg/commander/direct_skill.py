@@ -276,6 +276,7 @@ def ground_plant(block_id: Any) -> bool:
     return bool(b) and "weeping" not in b and "tall_grass" not in b and any(g in b for g in GROUND_PLANTS)
 
 
+RESPONSE_LOSS_LIMIT = 6.0  # a call decided while hurt still stops after losing this much more health in it
 LONG_WAIT_TICKS = 1200  # wait_ticks above this reads once a game second (see the chunk loop)
 RETRACE_NEAR = 0.7  # a trail point is reached within this many blocks (horizontally)
 RETRACE_PITCH = 15.0  # the view while walking back: the way ahead and the ground just in front
@@ -400,7 +401,14 @@ async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: s
             return Outcome.failed(ctx.call, "direct.damaged", f"health {ref:g} -> {h:g} during {during}: LAVA / FIRE contact, backed out {LAVA_ESCAPE_TICKS} ticks the way you came (still burning: get clear of fire, eat to heal)")
         if not stop:
             hp["lost"] = (hp.get("lost") or 0.0) + (ref - h)
-            return None
+            if hp["lost"] < RESPONSE_LOSS_LIMIT:
+                return None  # an escape at low health runs on (S2 v5: stopping the water pour at 7 -> 3 was death)
+            # decided while already hurt (the call is the response), but still losing health: the response is not
+            # working (live 2026-10-20 FortF-5: "move; use ticks=100" behind a shield, two blazes' melee from the side,
+            # 16 -> 7 in one call, knocked off the platform, dead)
+            await mc.release()
+            return Outcome.failed(ctx.call, "direct.damaged", f"health {hp.get('start', ref):g} -> {h:g} during {during}: still losing health "
+                                  f"({hp['lost']:g} in this call) although it was the response to being hurt: stopped")
         await mc.release()
         return Outcome.failed(ctx.call, "direct.damaged", f"health {ref:g} -> {h:g} during {during}")
     return None

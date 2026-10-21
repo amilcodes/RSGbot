@@ -120,3 +120,22 @@ async def test_plants_in_a_dip_are_ground_one_block_down_not_a_side_face():
     dp._probe_look = probe_look.__get__(dp)
     near, lava, wall = await dp._near_ground(None, Mc(), 118.1, 65.0, SimpleNamespace())
     assert lava is None and near is not None and near >= 2.0, (near, lava, wall)
+
+
+async def test_a_response_to_being_hurt_still_stops_when_it_keeps_losing_health():
+    """Live 2026-10-20 FortF-5: 'move; use ticks=100' decided right after a hit ran on through two blazes' melee, 16 -> 7."""
+    from rsg.commander.direct_skill import hurt
+
+    released: list[bool] = []
+    mc = SimpleNamespace(release=lambda: _note(released))
+    call = SimpleNamespace(call_id="c", skill="direct.prims")
+    ctx = SimpleNamespace(call=call)
+    hp = {"ref": 16.0, "start": 16.0}
+    s = lambda h: SimpleNamespace(health=h, hud=None)  # noqa: E731
+    assert await hurt(ctx, mc, s(13.0), hp, "use", stop=False) is None  # 3 lost: the response goes on
+    out = await hurt(ctx, mc, s(9.0), hp, "use", stop=False)  # 7 lost: stopped
+    assert out is not None and "still losing health" in out.detail and released
+
+
+async def _note(lst: list[bool]) -> None:
+    lst.append(True)
