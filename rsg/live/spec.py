@@ -648,6 +648,45 @@ register(
 )
 
 
+register(
+    SegmentSpec(
+        id="FULL_rsg_nether_gold",
+        title="FULL RSG from scratch to the Nether with the full kit, then gold mined safely there; deaths do not end it",
+        # the user 2026-10-21 (overnight, Opus 5.5): "a solid run to the nether with full intended kit, and then carefully
+        # of lava strip mine or surface mine gold once in the nether". A fresh vanilla world; 'continue' setup
+        setup=ScenarioSetup(scenario="continue", settle_s=3.0, stop_scenario_after=False),
+        start_phase=PhaseId.OVERWORLD_KIT,
+        declared_kit=None,
+        goal=SegmentGoal(
+            objectives=_ms("ow.kit_complete", "portal.lit", "nether.portal_walled", "nether.gold_boots_on"),
+            rationale=(
+                "From a fresh random-seed world (world spawn, day 0, empty inventory) get to the Nether with the full kit, then "
+                "mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a "
+                "water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron "
+                "leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets "
+                "your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, "
+                "or complete a ruined portal; light it and go in. In the Nether, first wall the portal in with cobblestone, then "
+                "gold: nether gold ore (netherrack with yellow flecks) drops 2-6 nuggets to any pickaxe; 9 nuggets make an ingot "
+                "(crafting table). Mine it where you can see it on walls near the portal, or strip-mine a 1x2 tunnel (tunnel "
+                "n=8-16) straight into a netherrack wall at a height well above the lava sea (Y 31): tunnel checks for lava "
+                "after every block and stops on it. Never dig down or toward unseen space below; a lava break means place a "
+                "block and back out (retrace). Mining gold angers every piglin within 16 blocks unless you wear gold: make gold "
+                "boots first (4 ingots) and wear them before mining near piglins. Then keep mining: 24 gold ingots is the goal "
+                "(gold boots + bartering for ender pearls later). Stay alive: eat, shield up near skeletons and piglins you "
+                "angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, "
+                "or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps."
+            ),
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:gold_ingot",), count=24),), fail_on_death=False),
+        igt_budget_s=4 * 3600.0,
+        wall_budget_s=24 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="The user 2026-10-21: overnight Opus 5.5 run to the Nether with the full kit, then gold mined safely; fixes and "
+              "restarts from a checkpoint just before a mistake allowed, sparingly. Fresh vanilla world (scripts/new_world.py).",
+    )
+)
+
+
 def _fight_bench(mob: str, dist: int) -> tuple[str, ...]:
     """A flat stone arena around the player (bench worlds only), night, a stone sword and a shield, full health, one
     ``mob`` ``dist`` blocks away (persistent, adult), the player facing its eyes."""
