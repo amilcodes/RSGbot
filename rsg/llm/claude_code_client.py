@@ -225,17 +225,31 @@ AuthProbe = Callable[[str, float], AuthStatus]
 """``(cli_path, timeout_s) -> AuthStatus``; injected in tests."""
 
 
-def make_auth_probe(*, force_subscription: bool = True, runner: Callable[..., Any] = subprocess.run) -> AuthProbe:
+AUTH_PROBE_TRIES = 3
+AUTH_PROBE_RETRY_S = 5.0
+"""A probe that times out or cannot run is tried again (a clean "loggedIn": false is final): live 2026-10-22 the cloud
+machine's claude is a bridge over an ssh tunnel, the tunnel reconnected as an attempt started, the one 20 s probe timed
+out, and the whole attempt ran with no model and ended stuck."""
+
+
+def make_auth_probe(*, force_subscription: bool = True, runner: Callable[..., Any] = subprocess.run,
+                    sleep: Callable[[float], Any] = time.sleep) -> AuthProbe:
     """A probe that runs ``<cli> auth status`` (no model call) and parses its JSON."""
 
     def probe(cli: str, timeout_s: float) -> AuthStatus:
         env = {**os.environ, **cli_env(force_subscription)}
         env.pop("CLAUDECODE", None)
-        try:
-            proc = runner([cli, "auth", "status"], capture_output=True, text=True, timeout=timeout_s, env=env, check=False)
-        except (OSError, subprocess.SubprocessError) as exc:
-            return AuthStatus(logged_in=False, detail=f"`claude auth status` failed: {type(exc).__name__}: {exc}"[:300])
-        return parse_auth_status(getattr(proc, "stdout", "") or "", getattr(proc, "returncode", 0))
+        failed = ""
+        for k in range(AUTH_PROBE_TRIES):
+            if k:
+                sleep(AUTH_PROBE_RETRY_S)
+            try:
+                proc = runner([cli, "auth", "status"], capture_output=True, text=True, timeout=timeout_s, env=env, check=False)
+            except (OSError, subprocess.SubprocessError) as exc:
+                failed = f"`claude auth status` failed: {type(exc).__name__}: {exc}"
+                continue
+            return parse_auth_status(getattr(proc, "stdout", "") or "", getattr(proc, "returncode", 0))
+        return AuthStatus(logged_in=False, detail=f"{failed} ({AUTH_PROBE_TRIES} tries)"[:300])
 
     return probe
 

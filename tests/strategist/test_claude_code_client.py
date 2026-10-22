@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import subprocess
 import types
 from pathlib import Path
 from typing import Any, Callable
@@ -449,7 +450,20 @@ def test_auth_probe_runs_status_without_api_key():
     def broken(cmd, **kw):
         raise FileNotFoundError(cmd[0])
 
-    assert not make_auth_probe(runner=broken)("/x/claude", 5.0).logged_in
+    slept: list[float] = []
+    assert not make_auth_probe(runner=broken, sleep=slept.append)("/x/claude", 5.0).logged_in
+    assert len(slept) == 2  # three tries
+
+    # live 2026-10-22: the bridge's ssh tunnel reconnected as an attempt started; one timeout must not cost the attempt
+    calls = {"n": 0}
+
+    def flaky(cmd, **kw):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise subprocess.TimeoutExpired(cmd, kw.get("timeout"))
+        return types.SimpleNamespace(stdout='{"loggedIn": true, "authMethod": "claude.ai"}', returncode=0)
+
+    assert make_auth_probe(runner=flaky, sleep=lambda s: None)("/x/claude", 5.0).logged_in and calls["n"] == 3
 
 
 def test_from_settings_reads_models_config(ruleset, tmp_path):
