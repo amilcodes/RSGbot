@@ -93,6 +93,11 @@ POOL_LAVA_MARKERS = ("lava",)
 # an action's notes reach the model whole up to this many characters (live 2026-10-17: a 200 / 220 middle cut
 # turned "FIRE / LAVA AHEAD (seen in the frame): lava at x,y,z, 1.7 blocks ahead: stopped" into "FIRE / LAVA ... go around it")
 NOTE_CHARS = 600
+HURT_MEMORY_S = 15.0
+"""Game seconds after a health loss during which the next actions are still the response to it (a hit does not stop
+them): fire burns on for 15 s after lava. Live 2026-10-22 (attempt 173758): every new decision cleared the "damaged"
+flag, a 0-tick action in between lost no health, so each escape move from a lava breach stopped at its first fire tick
+(17 -> 11 -> 7 -> 4 -> dead)."""
 MOVE_BUDGET_PER_TICK = 6  # a probed move spends a median 3x (up to ~11x) its ticks on the look-ahead turns
 
 
@@ -145,6 +150,7 @@ class DirectPlanner(CommanderPlanner):
         self.progress_key: tuple[Any, ...] | None = None
         self.last_dim: str | None = None
         self.damaged = False
+        self.hurt_igt: float | None = None  # game time of the last health loss seen (HURT_MEMORY_S)
         self.want_escalate = False
         self.dec_changed = True  # whether the current decision's actions changed anything observable
         self.noeffect_streak = 0  # decisions in a row that changed nothing (loop detector)
@@ -579,9 +585,12 @@ class DirectPlanner(CommanderPlanner):
         return Item("prims", actions, plan, self.decisions)
 
     def _being_hurt(self, view: Any) -> bool:
-        """Whether the player is being hurt as the model decides: the last actions lost health, or the HUD shows the fire
-        or lava overlay."""
+        """Whether the player is being hurt as the model decides: the last actions lost health, health was lost within the
+        last HURT_MEMORY_S of game time, or the HUD shows the fire or lava overlay."""
         if self.damaged:
+            return True
+        hurt_igt = getattr(self, "hurt_igt", None)
+        if hurt_igt is not None and igt_s(view) - hurt_igt <= HURT_MEMORY_S:
             return True
         try:
             h = view.hud.value_or_none() if view.hud.known else None
@@ -841,6 +850,7 @@ class DirectPlanner(CommanderPlanner):
             r[reason] = r.get(reason, 0) + 1
         if reason == "direct.damaged":
             self.damaged = True
+            self.hurt_igt = igt_s(view)
         if it.kind == "skill":
             key = it.plan.failure_key(reason_class(reason) if not reason.startswith("verify:") else reason)
             trust = self.builder.check.check(view, f3=None)
@@ -890,6 +900,7 @@ class DirectPlanner(CommanderPlanner):
             self.dec_changed = True  # a dropped action (an event replanned) is not a loop
         if before.get("hp") is not None and after.get("hp") is not None and after["hp"] < before["hp"] - 0.25:
             self.damaged = True  # hurt during any action (a skill too), not only a primitive's direct.damaged
+            self.hurt_igt = igt_s(view)
         note_actions(self.memory, [a.do for a in it.actions], result, reason, detail)  # the skill record (NEXT block)
         if self.tree is not None:
             self.tree.charge_actions([a.do for a in it.actions], it.kind, result, reason)

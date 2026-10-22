@@ -689,6 +689,22 @@ async def test_a_dig_stops_and_backs_out_on_lava_contact():
     assert out.reason == "direct.damaged" and "LAVA" in out.detail, out
     assert cancelled["v"] and ("keys", True, True) in calls and ("wait", LAVA_ESCAPE_TICKS) in calls
 
+    # live 2026-10-22 (attempt 173758): the overlays unread on this client, a hit from lava the first cut let out stopped
+    # the tunnel with no retreat; a hit whose cause cannot be told backs out too, one known not to be lava does not
+    for unread, backs in ((True, True), (False, False)):
+        calls.clear()
+        cancelled["v"] = False
+        state["hud"] = SimpleNamespace(health=20.0, on_fire=None if unread else False, in_lava_overlay=None if unread else False)
+
+        async def hit(unread=unread):
+            await asyncio.sleep(0.4)
+            state["hud"] = SimpleNamespace(health=17.0, on_fire=None if unread else False, in_lava_overlay=None if unread else False)
+
+        asyncio.ensure_future(hit())
+        out = await DirectPrims(None)._guarded(ctx, MC(), dig(), {"damage_stop": True}, "tunnel")
+        assert out.reason == "direct.damaged" and cancelled["v"], out
+        assert (("keys", True, True) in calls) is backs and ("backed out" in out.detail) is backs, (unread, out.detail, calls)
+
 
 async def test_a_walk_stops_at_a_cut_whose_far_wall_meets_the_look_ahead_in_the_sim():
     """Live 2026-10-16 run 15: the 15-degree look hit the far wall of a 10-deep cut at a safe-looking height and the walk
@@ -891,6 +907,12 @@ def test_frame_lava_on_ground_the_rays_verified_is_dropped_but_fire_and_lava_off
     assert burning_ahead(snap("lava", 1.6, 3.5), None, 0.0, 6.0, verified=4.0) is not None  # off the line
     assert burning_ahead(snap("fire", 0.5, 3.5), None, 0.0, 6.0, verified=4.0) is not None  # fire has no outline
     assert HazardKind.FIRE is not None
+    # an escape while burning (live 2026-10-22: moves away from a lava breach refused for lava 0.9 blocks to the side):
+    # lava beside or behind the feet does not stop it, lava on the walking line ahead still does
+    assert burning_ahead(snap("lava", 1.3, 0.9), None, 0.0, 6.0) is not None
+    assert burning_ahead(snap("lava", 1.3, 0.9), None, 0.0, 6.0, ahead_only=True) is None
+    assert burning_ahead(snap("lava", 0.5, 0.2), None, 0.0, 6.0, ahead_only=True) is None
+    assert burning_ahead(snap("lava", 0.5, 2.5), None, 0.0, 6.0, ahead_only=True) is not None
 
 
 async def test_a_boat_aimed_beyond_its_reach_is_not_used():

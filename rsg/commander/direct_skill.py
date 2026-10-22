@@ -422,13 +422,16 @@ async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: s
     return None
 
 
-def burning_ahead(snap: Any, mc: Any, heading: float, length: float, verified: float | None = None, not_lava: Any = ()) -> str | None:
+def burning_ahead(snap: Any, mc: Any, heading: float, length: float, verified: float | None = None, not_lava: Any = (), *, ahead_only: bool = False) -> str | None:
     """Fire or lava the frame shows in the walking corridor within ``length`` blocks at the feet level (one below to one
     above), as "kind at x,y,z, d blocks"; None when nothing is seen there. The F3 look-ahead cannot see fire (a fire block
     has no outline to target): live 2026-10-16 run 9 sprinted into a netherrack fire cluster, 20 -> 4, then died.
     ``verified``: the distance the look-ahead's rays found solid top faces along the path; they sample it less than a
     block apart and name lava as a fluid, so frame "lava" on the path line inside it is a false reading (live 2026-10-17
-    pearls run 4: orange-tipped warped-forest plants stopped sprint after sprint as lava)."""
+    pearls run 4: orange-tipped warped-forest plants stopped sprint after sprint as lava).
+    ``ahead_only`` (an escape: the player is being hurt): only fire or lava in the walking line ahead counts, not beside
+    or behind the feet (live 2026-10-22 attempt 173758: burning beside a lava breach, the moves away from it were
+    refused for the lava 0.9 blocks off to the side, and the player died there)."""
     pos = snap.position
     if pos is None:
         return None
@@ -447,6 +450,8 @@ def burning_ahead(snap: Any, mc: Any, heading: float, length: float, verified: f
     for kind, q in pts:
         if not (pos.y - 1.5 <= q.y <= pos.y + 1.0) or not corridor_hit(pos.x, pos.z, heading, length, q.x, q.z):
             continue
+        if ahead_only and not corridor_hit(pos.x, pos.z, heading, length, q.x, q.z, half_width=0.8, behind=-0.8):
+            continue
         d = math.hypot(q.x - pos.x, q.z - pos.z)
         if kind == "lava" and (math.floor(q.x), math.floor(q.y), math.floor(q.z)) in not_lava:
             continue  # an F3 look found something else there
@@ -462,10 +467,11 @@ def burning_ahead(snap: Any, mc: Any, heading: float, length: float, verified: f
     return f"{kind} at {q.x:.0f},{q.y:.0f},{q.z:.0f}, {d:.1f} blocks ahead"
 
 
-def hazard_block(snap: Any, mc: Any, keys: tuple[str, ...], ticks: int, drop_limit: int, *, not_lava: Any = ()) -> tuple[str, str] | None:
+def hazard_block(snap: Any, mc: Any, keys: tuple[str, ...], ticks: int, drop_limit: int, *, not_lava: Any = (), ahead_only: bool = False) -> tuple[str, str] | None:
     """(reason, detail) when a move of ``ticks`` with ``keys`` would enter visible lava or a known
     drop deeper than ``drop_limit``; None when the gate has nothing certain against it. ``not_lava``: block cells
-    (x, y, z) an F3 look found not to be lava (frame lava readings there are skipped)."""
+    (x, y, z) an F3 look found not to be lava (frame lava readings there are skipped). ``ahead_only`` (an escape while
+    being hurt): lava counts only in the walking line ahead, not beside or behind the feet (:func:`burning_ahead`)."""
     pos, fac = snap.position, snap.facing
     if pos is None or fac is None:
         return None  # nothing located: the gate never blocks on unknowns (reflexes / alarms still run)
@@ -482,7 +488,7 @@ def hazard_block(snap: Any, mc: Any, keys: tuple[str, ...], ticks: int, drop_lim
     for q in lava:
         if (math.floor(q.x), math.floor(q.y), math.floor(q.z)) in not_lava:
             continue
-        if abs(q.y - pos.y) <= 2.5 and corridor_hit(pos.x, pos.z, h, length, q.x, q.z):
+        if abs(q.y - pos.y) <= 2.5 and corridor_hit(pos.x, pos.z, h, length, q.x, q.z, **({"half_width": 0.8, "behind": -0.8} if ahead_only else {})):
             return "direct.lava_ahead", f"lava at {q.x:.0f},{q.y:.0f},{q.z:.0f} within {length:.1f} blocks along yaw {h:.0f}"
     for o in snap.hazards_of(HazardKind.DROP, HazardKind.VOID) or []:
         deep = o.kind is HazardKind.VOID or (o.depth_blocks is not None and o.depth_blocks > drop_limit)
@@ -1256,16 +1262,22 @@ class DirectPrims:
                 hit = stop_hits and h0 is not None and h is not None and h < h0 - 0.25
                 if not (lava or hit):
                     continue
+                # a hit whose cause the HUD cannot tell (the overlays unread: unvalidated on this client) may be lava the
+                # dig just let out, so it backs out along its own cut too (live 2026-10-22 attempt 173758: the first cut
+                # of a tunnel opened onto flowing lava, the hit stopped it with no plug and no retreat, and the player
+                # burned to death beside the breach)
+                unknown = getattr(hud, "in_lava_overlay", None) is None and getattr(hud, "on_fire", None) is None
                 task.cancel()
                 with contextlib.suppress(BaseException):
                     await task
                 await mc.release()
-                if lava:
+                if lava or unknown:
                     with contextlib.suppress(Exception):
                         await mc.set_keys(KeyState(back=True, jump=True))
                         await mc.wait(LAVA_ESCAPE_TICKS)
                         await mc.release()
-                what_hit = f"LAVA / FIRE contact: backed out {LAVA_ESCAPE_TICKS} ticks the way you came" if lava else "hit"
+                what_hit = (f"LAVA / FIRE contact: backed out {LAVA_ESCAPE_TICKS} ticks the way you came" if lava
+                            else f"hit (lava or fire could not be ruled out: backed out {LAVA_ESCAPE_TICKS} ticks the way you came)" if unknown else "hit")
                 return Outcome.failed(ctx.call, "direct.damaged", f"{what} stopped: {what_hit} (health {h0 if h0 is not None else '?'} -> {h if h is not None else '?'})")
         finally:
             if not task.done():
@@ -1448,7 +1460,7 @@ class DirectPrims:
             if a.do == "move" and gated:
                 s = await mc.snap_motor()
                 not_lava: set[tuple[int, int, int]] = self.__dict__.setdefault("_not_lava", set())  # kept across calls
-                blk = hazard_block(s, mc, a.keys, min(want, p.chunk_ticks), p.drop_limit, not_lava=not_lava)
+                blk = hazard_block(s, mc, a.keys, min(want, p.chunk_ticks), p.drop_limit, not_lava=not_lava, ahead_only=not p.damage_stop)
                 for _ in range(LAVA_CHECKS):
                     if blk is None or blk[0] != "direct.lava_ahead":
                         break
@@ -1460,7 +1472,7 @@ class DirectPrims:
                     not_lava.add(cell)
                     hp["notes"].append(f"frame lava at {cell[0]},{cell[1]},{cell[2]} is not lava (F3 looked): ignored")
                     s = await frozen_snap(mc)
-                    blk = hazard_block(s, mc, a.keys, min(want, p.chunk_ticks), p.drop_limit, not_lava=not_lava)
+                    blk = hazard_block(s, mc, a.keys, min(want, p.chunk_ticks), p.drop_limit, not_lava=not_lava, ahead_only=not p.damage_stop)
                 if blk is not None:
                     return Outcome.failed(ctx.call, blk[0], blk[1])
             held = 0
@@ -1510,7 +1522,7 @@ class DirectPrims:
                         with contextlib.suppress(Exception):
                             sb = await mc.snap_motor()
                             if sb.facing is not None:
-                                fire = burning_ahead(sb, mc, float(sb.facing.yaw), seg * speed + 1.5, seen, self.__dict__.get("_not_lava", ()))
+                                fire = burning_ahead(sb, mc, float(sb.facing.yaw), seg * speed + 1.5, seen, self.__dict__.get("_not_lava", ()), ahead_only=not p.damage_stop)
                                 if fire is not None:
                                     hp["notes"].append(f"FIRE / LAVA AHEAD (seen in the frame): {fire}: stopped after {held} of {want} ticks; go around it "
                                                        "(if it is not fire or lava, a move under 10 ticks is not checked)")
@@ -1541,7 +1553,7 @@ class DirectPrims:
                             break
                         last_pos = s.position
                     if gated and held < want:
-                        blk = hazard_block(s, mc, a.keys, min(want - held, p.chunk_ticks), p.drop_limit, not_lava=self.__dict__.get("_not_lava", ()))
+                        blk = hazard_block(s, mc, a.keys, min(want - held, p.chunk_ticks), p.drop_limit, not_lava=self.__dict__.get("_not_lava", ()), ahead_only=not p.damage_stop)
                         if blk is not None:
                             await mc.release()
                             return Outcome.failed(ctx.call, blk[0], blk[1] + f" ({held} of {want} ticks done)")

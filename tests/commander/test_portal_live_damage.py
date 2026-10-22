@@ -129,6 +129,14 @@ def test_the_planner_asks_for_no_damage_stop_while_the_player_is_hurt() -> None:
     assert p._being_hurt(view) is True
     view = SimpleNamespace(hud=SimpleNamespace(known=True, value_or_none=lambda: SimpleNamespace(on_fire=False, in_lava_overlay=False)))
     assert p._being_hurt(view) is False
+    # health lost within the last HURT_MEMORY_S of game time, though the last action lost none and a new decision cleared
+    # the flag (live 2026-10-22: each escape from a lava breach stopped at its first fire tick, and the player died)
+    from rsg.commander.direct import HURT_MEMORY_S
+
+    unread = lambda t: SimpleNamespace(clock=SimpleNamespace(igt_ticks=int(t * 20)), hud=SimpleNamespace(known=False))  # noqa: E731
+    p.hurt_igt = 100.0
+    assert p._being_hurt(unread(100.0 + HURT_MEMORY_S - 1)) is True
+    assert p._being_hurt(unread(100.0 + HURT_MEMORY_S + 1)) is False
 
 
 def test_a_build_portal_timeout_yields_with_how_to_resume() -> None:
