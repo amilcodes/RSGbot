@@ -30,6 +30,8 @@ MAC = sys.platform == "darwin"
 MC = Path(os.environ["RSG_MC_DIR"]) if os.environ.get("RSG_MC_DIR") else (
     Path.home() / "Library" / "Application Support" / "minecraft" if MAC else Path.home() / ".minecraft")
 VERSION = "fabric-loader-0.19.5-1.16.1"
+if not (MC / "versions" / VERSION).exists() and (MC / "versions" / "fabric-1.16.1-0.19.5").exists():
+    VERSION = "fabric-1.16.1-0.19.5"  # the same loader installed by portablemc (the Linux machine)
 JAVA = Path(os.environ["RSG_JAVA"]) if os.environ.get("RSG_JAVA") else (
     MC / "runtime" / "jre-legacy" / "mac-os" / "jre-legacy" / "jre.bundle" / "Contents" / "Home" / "bin" / "java" if MAC
     else Path("/usr/lib/jvm/java-8-openjdk-amd64/bin/java"))
