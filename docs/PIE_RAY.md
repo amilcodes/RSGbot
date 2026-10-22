@@ -1,12 +1,14 @@
 # Pie-ray (`pie_scan`): state and measurements
 
-Last updated 2026-10-22. These measurements come from the cloud machine (EC2, CPU renderer, 1280x720, GUI scale 2, about 15 fps, render distance 8).
+Last updated 2026-10-22 (11:30 UTC). These measurements come from the cloud machine (EC2, CPU renderer, 1280x720, GUI scale 2, about 15 fps, render distance 8).
 
 ## What it does
 
 1. **Presence: is a spawner or chest within render distance?**
    - Reads the profiler page tick > level > entities > blockEntities. This page lists the block entities ticking in the loaded chunks.
-   - The world must tick while the chart is read. Under lockstep a frozen frame has no client tick: "tick" falls to entry [11] at the root, out of reach of the digit keys (1-9). The scan therefore lets the world run (`LockstepTicker.running()`), for at most 35 s of game time (`PIE_FREE_MAX_TICKS`), and stops if the player is hurt.
+   - The world must tick while the chart is read. Under lockstep a frozen frame has no client tick: "tick" falls to entry [11] at the root, out of reach of the digit keys (1-9). The scan therefore lets the world run (`LockstepTicker.running()`), for at most 60 s of game time (`PIE_FREE_MAX_TICKS`), and stops if the player is hurt.
+   - Cost on the cloud machine: about 9 s of game time at render distance 8. A boost to 16 adds about 25 s: eight F3+F steps of 1 s each to watch the frame rate, then 12 s for the server to load the new chunks, all with the world running (live scans: 33-35 s boosted, 9 s not).
+   - The client reopens the chart on the page it was left on, so the scan leaves it at its root (with the world frozen) and the next scan does not climb back up in game time.
 2. **Bearing:** only when presence lists a spawner or a chest.
    - Reads the page gameRenderer > level > entities. Its "blockentities" line is block entities' share of entity drawing.
    - Spawners and chests are drawn only while they are in the view frustum, so that share rises toward them.
@@ -53,6 +55,8 @@ The in-range block entities lie at yaw -40 to -67.
 - With the measured bearings: 26-43 blocks off at about 92 blocks' range, with one outlier at 125.
 
 ## Open problems
+
+- **Render distance.** Live, a scan at render distance 16 (left on by a crashed scan, fixed in 0563805) listed a chest that the scans at 8 never saw. The boost needs 30+ fps; tunnels often run at 29. It costs ~25 s of game time per scan.
 
 - **The share is relative to entity drawing.** Facing a direction with few mobs inflates it with no block entity in view: SW read 15-20 where there is none. Untested fix: use the share of the whole frame (`pct_of_total`) or subtract the mobs' share.
 - **Noise.** One direction varied 9-28% across scans at 2.5 s averaging.
