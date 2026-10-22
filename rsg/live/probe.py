@@ -72,7 +72,31 @@ def machine(run: Callable[..., Any] = subprocess.run, disk_path: Path | None = N
         disk = round(shutil.disk_usage(str(disk_path or Path.home())).free / 1e9, 1)
     except OSError:
         pass
+    if sys.platform != "darwin":
+        free_pct, swap_free = meminfo()
+        return machine_verdict(free_pct, swap_free, disk)
     return machine_verdict(parse_memory_pressure(out(["memory_pressure"])), parse_swapusage(out(["sysctl", "vm.swapusage"])), disk)
+
+
+def meminfo(text: str | None = None) -> tuple[float | None, float | None]:
+    """Linux ``/proc/meminfo`` -> (available memory %, swap free GB): the same readings the Mac takes from
+    ``memory_pressure`` and ``vm.swapusage``. A machine with no swap and plenty of memory reads swap free as its free
+    memory (the guard asks whether memory can grow)."""
+    try:
+        text = text if text is not None else Path("/proc/meminfo").read_text()
+    except OSError:
+        return None, None
+    kb = {}
+    for line in text.splitlines():
+        k, _, v = line.partition(":")
+        parts = v.split()
+        if parts and parts[0].isdigit():
+            kb[k.strip()] = int(parts[0])
+    total, avail = kb.get("MemTotal"), kb.get("MemAvailable")
+    if not total or avail is None:
+        return None, None
+    swap_free = kb.get("SwapFree", 0) / 1e6 if kb.get("SwapTotal") else avail / 1e6
+    return round(100.0 * avail / total, 1), round(swap_free, 2)
 
 
 def readiness(state: Mapping[str, Any], need: tuple[str, ...]) -> list[str]:

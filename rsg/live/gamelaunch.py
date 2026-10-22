@@ -26,18 +26,23 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-MC = Path.home() / "Library" / "Application Support" / "minecraft"
+MAC = sys.platform == "darwin"
+MC = Path(os.environ["RSG_MC_DIR"]) if os.environ.get("RSG_MC_DIR") else (
+    Path.home() / "Library" / "Application Support" / "minecraft" if MAC else Path.home() / ".minecraft")
 VERSION = "fabric-loader-0.19.5-1.16.1"
-JAVA = MC / "runtime" / "jre-legacy" / "mac-os" / "jre-legacy" / "jre.bundle" / "Contents" / "Home" / "bin" / "java"
+JAVA = Path(os.environ["RSG_JAVA"]) if os.environ.get("RSG_JAVA") else (
+    MC / "runtime" / "jre-legacy" / "mac-os" / "jre-legacy" / "jre.bundle" / "Contents" / "Home" / "bin" / "java" if MAC
+    else Path("/usr/lib/jvm/java-8-openjdk-amd64/bin/java"))
+OS_NAME = "osx" if MAC else "linux"  # Mojang's rule / natives key for this machine
 DEFAULT_JVM = ["-Xmx2G", "-XX:+UnlockExperimentalVMOptions", "-XX:+UseG1GC", "-XX:G1NewSizePercent=20", "-XX:G1ReservePercent=20",
                "-XX:MaxGCPauseMillis=50", "-XX:G1HeapRegionSize=32M"]
 """The launcher's default JVM arguments for a profile without its own (instance 1)."""
-WINDOW = (1496, 900)
+WINDOW = (1496, 900) if MAC else (1280, 720)  # Linux (Xvfb, software GL): no 2x screen, fewer pixels to draw
 USERNAME = "Sh1ftKey"
 
 
 def _rules_ok(rules: list[dict[str, Any]] | None) -> bool:
-    """Mojang library / argument rules for macOS with no optional features."""
+    """Mojang library / argument rules for this OS (macOS or Linux) with no optional features."""
     if not rules:
         return True
     ok = False
@@ -45,7 +50,7 @@ def _rules_ok(rules: list[dict[str, Any]] | None) -> bool:
         if "features" in r:
             continue  # demo / custom resolution: handled explicitly
         os_ = r.get("os") or {}
-        match = (not os_ or os_.get("name") in (None, "osx")) and os_.get("arch") in (None, "x86_64") and "version" not in os_
+        match = (not os_ or os_.get("name") in (None, OS_NAME)) and os_.get("arch") in (None, "x86_64") and "version" not in os_
         if match:
             ok = r.get("action") == "allow"
     return ok
@@ -76,7 +81,7 @@ def build(game_dir: Path, *, jvm: list[str] | None = None, window: tuple[int, in
         if key not in seen and path.exists():
             seen.add(key)
             cp.append(str(path))
-        cl = (lib.get("natives") or {}).get("osx")
+        cl = (lib.get("natives") or {}).get(OS_NAME)
         if cl:
             na = lib["downloads"]["classifiers"][cl]
             jar = MC / "libraries" / na["path"]
@@ -90,7 +95,7 @@ def build(game_dir: Path, *, jvm: list[str] | None = None, window: tuple[int, in
                 stamp.touch()
     cp.append(str(MC / "versions" / van["id"] / f"{van['id']}.jar"))
     offline = uuid.uuid3(uuid.NAMESPACE_OID, f"OfflinePlayer:{USERNAME}").hex
-    cmd = [str(JAVA), "-XstartOnFirstThread", f"-Djava.library.path={natives}", "-Dminecraft.launcher.brand=rsg-gamelaunch",
+    cmd = [str(JAVA), *(["-XstartOnFirstThread"] if MAC else []), f"-Djava.library.path={natives}", "-Dminecraft.launcher.brand=rsg-gamelaunch",
            "-Dminecraft.launcher.version=1", f"-Dlog4j.configurationFile={MC / 'assets' / 'log_configs' / 'client-1.12.xml'}",
            *[a for a in fab.get("arguments", {}).get("jvm", []) if isinstance(a, str)], *(jvm or DEFAULT_JVM),
            "-cp", ":".join(cp), fab["mainClass"],
@@ -140,7 +145,11 @@ def main(argv: list[str] | None = None) -> int:
     logs.mkdir(parents=True, exist_ok=True)
     log = logs / f"game-i{a.instance}-{time.strftime('%Y%m%d-%H%M%S')}.log"
     with open(log, "ab") as out:
-        proc = subprocess.Popen(cmd, cwd=gd, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+        env = dict(os.environ)
+        if not MAC:
+            env.setdefault("DISPLAY", ":1")  # the Xvfb screen (live/overnight/xvfb.sh)
+            env.setdefault("ALSOFT_DRIVERS", "null")  # OpenAL with no sound card: sound events (subtitles) still play
+        proc = subprocess.Popen(cmd, cwd=gd, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True, env=env)
     res: dict[str, Any] = {"ok": True, "pid": proc.pid, "game_dir": str(gd), "world": a.world or json.loads(cfg_path.read_text()).get("autoload_world"), "log": str(log)}
     if a.wait > 0:
         res["world_loaded"] = _wait_world(a.instance, a.wait, proc)

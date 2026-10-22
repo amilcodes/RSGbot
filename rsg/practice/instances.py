@@ -25,13 +25,17 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from .config import GAME_DIR_ENV, MOD_CONFIG_RELPATH, ModConfigView
 
-APP_SUPPORT = Path.home() / "Library" / "Application Support"
+# the Mac keeps the practice game directories in Application Support; Linux (the 2026-10-21 cloud machine) in the home
+# directory. RSG_APP_SUPPORT overrides both
+APP_SUPPORT = Path(os.environ["RSG_APP_SUPPORT"]) if os.environ.get("RSG_APP_SUPPORT") else (
+    Path.home() / "Library" / "Application Support" if sys.platform == "darwin" else Path.home())
 BASE_NAME = "minecraft-rsg-practice"
 BASE_ORACLE_PORT = 47615
 PORT_STRIDE = 10
