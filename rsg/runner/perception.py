@@ -199,10 +199,15 @@ class UnavailablePerceptionWatch:
     ``NotConfiguredEncountered`` with the sources' own detail and calls ``on_unconfigured``.
     """
 
-    def __init__(self, bus: EventBus, on_unconfigured: Callable[[str], Any], *, after: int = 20) -> None:
+    def __init__(self, bus: EventBus, on_unconfigured: Callable[[str], Any], *, after: int = 20, min_s: float = 0.0, wall: Callable[[], float] = time.monotonic) -> None:
         self.bus = bus
         self.on_unconfigured = on_unconfigured
         self.after = max(1, after)
+        # and for at least this long: a client stalled for a while (a software renderer loading many chunks: live
+        # 2026-10-22, over a minute without a frame) is not an unconfigured body
+        self.min_s = float(min_s)
+        self._wall = wall
+        self._since: float | None = None
         self.streak = 0
         self.tripped = False
 
@@ -212,9 +217,13 @@ class UnavailablePerceptionWatch:
         readings = list(obs.readings.values())
         if not readings or any(r.status is not ReadingStatus.UNAVAILABLE for r in readings):
             self.streak = 0
+            self._since = None
             return
         self.streak += 1
-        if self.streak < self.after:
+        now = self._wall()
+        if self._since is None:
+            self._since = now
+        if self.streak < self.after or now - self._since < self.min_s:
             return
         self.tripped = True
         detail = next((r.detail for r in readings if r.detail), None) or "every perception channel is unavailable"

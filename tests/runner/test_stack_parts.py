@@ -324,6 +324,25 @@ def test_all_unavailable_captures_end_the_run_not_configured():
     assert [e.component for e in sink.of(NotConfiguredEncountered)] == ["perception"]
 
 
+def test_a_long_render_stall_is_not_an_unconfigured_body():
+    """Live 2026-10-22, the cloud machine: a render-distance boost stalled the software renderer for over a minute,
+    20 captures found no frame and the attempt ended NOT_CONFIGURED with the player alive. The streak must also last."""
+    from rsg.runner.perception import UnavailablePerceptionWatch
+
+    clock = {"t": 0.0}
+    ended = []
+    watch = UnavailablePerceptionWatch(EventBus(), ended.append, after=3, min_s=120.0, wall=lambda: clock["t"])
+    st = Stamp(tick=0, wall=0.0)
+    gone = Observation(frame_id=None, stamp=st, body_kind="pixel", readings={ObsChannel.F3: Reading.unavailable(provenance=Provenance.PIXEL_OVERLAY, stamp=st, source="t", detail="no frame")})
+    for _ in range(20):
+        watch(gone)
+        clock["t"] += 3.0  # one 3 s frame timeout per capture: 60 s
+    assert not ended
+    clock["t"] += 61.0
+    watch(gone)
+    assert ended == ["no frame"]
+
+
 def _stack_parts():
     from rsg.core.clock import PauseController
     from rsg.core.config import Settings

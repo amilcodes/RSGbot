@@ -100,6 +100,7 @@ class StackConfig:
     arbiter_seed: int | None = None
     cycle_ticks: int = 0  # pull mode only: world ticks per decision cycle while no lease is held
     unavailable_captures: int = 20  # consecutive all-UNAVAILABLE captures -> NOT_CONFIGURED
+    unavailable_min_s: float = 120.0  # ... lasting at least this long (wall seconds)
     arbiter_llm_client: Any = None  # tests only: an offline LlmClient for the LLM arbiter (rsg.arbiter.testing.FakeLlmProvider)
     extra_tag_exemptions: dict[str, str] = field(default_factory=dict)  # test registries only (the campaign's SimBody drivers)
     start_phase: str | None = None  # None: the phase table's first phase (overworld_kit); live segments start mid-run
@@ -326,7 +327,7 @@ def build_upper_stack(
 
         supervisor.set_terminal(AttemptOutcome.NOT_CONFIGURED, f"every perception channel is unavailable: {detail}"[:500])
 
-    watch = UnavailablePerceptionWatch(bus, unconfigured, after=cfg.unavailable_captures)
+    watch = UnavailablePerceptionWatch(bus, unconfigured, after=cfg.unavailable_captures, min_s=cfg.unavailable_min_s)
     from rsg.vision_advisor.frames import GameFrameKeeper
     from rsg.llm.limits import UsageLimitLatch
 

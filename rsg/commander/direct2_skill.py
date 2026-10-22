@@ -513,6 +513,20 @@ RD_LOAD_TICKS_PER_STEP = 30
 RD_LOAD_MAX_TICKS = 240
 """Game time for the server to load (and generate) the chunks a render-distance boost adds, per step and at most."""
 
+RD_BOOST_MIN_FPS = 30.0
+RD_KEEP_MIN_FPS = 20.0
+RD_STEP_TICKS = 20
+"""A render-distance boost starts only on a client rendering RD_BOOST_MIN_FPS or more and steps back once it falls under
+RD_KEEP_MIN_FPS (read RD_STEP_TICKS after each step). Live 2026-10-22, the cloud machine's software renderer (~6 fps in
+the Nether at 8): a boost to 16 stalled rendering for over a minute and the attempt ended "no frame"."""
+
+
+def client_fps(body: Any) -> float | None:
+    """The frame rate the client reports (the practice mod's input heartbeat), or None."""
+    st = getattr(getattr(getattr(body, "controller", None), "backend", None), "status", None) or {}
+    v = st.get("fps") if isinstance(st, dict) else None
+    return float(v) if isinstance(v, (int, float)) else None
+
 EDGE_STEPS = 4
 """Bisections per edge of the block-entity window: a 45-degree gap down to ~3 degrees."""
 
@@ -619,6 +633,7 @@ class DirectPieScan:
         from rsg.core.input_policy import PIE_DIGITS, Chord
         from rsg.core.observation import ObsChannel
         from rsg.motor.context import MotorAbort, MotorContext
+        from rsg.motor.result import MotorResult
 
         p = PieScanParams(**ctx.call.params)
         body = ctx.body
@@ -635,6 +650,7 @@ class DirectPieScan:
         y0 = p0 = None
 
         last_read: list[str] = []
+        h0: list[float | None] = [None]  # health when the scan started
 
         frozen_ok = {"v": hasattr(mc, "frozen_reads")}
 
@@ -658,6 +674,10 @@ class DirectPieScan:
                 last_read[:] = [f"{rd.status.value}: {rd.detail or ''}"[:120]]
             except Exception:  # noqa: BLE001
                 pass
+            h = getattr(s, "health", None)
+            if isinstance(h, (int, float)) and isinstance(h0[0], (int, float)) and h < h0[0] - 1.0:
+                # the world runs during the scan (lockstep: running()); a hit ends it and hands back
+                raise MotorAbort(MotorResult.failure("direct.damaged", f"hurt during the scan (health {h0[0]:.0f} -> {h:.0f}): stopped"))
             return s.value(ObsChannel.PIE_CHART)
 
         def path_of(pie: Any) -> tuple[str, ...] | None:
@@ -719,6 +739,7 @@ class DirectPieScan:
             if callable(run) and await world.enter_async_context(run()):
                 frozen_ok["v"] = False
             s0 = await mc.snap_motor()
+            h0[0] = getattr(s0, "health", None)
             slot0 = s0.selected_slot() if callable(getattr(s0, "selected_slot", None)) else None
             if s0.facing is not None:
                 y0, p0 = float(s0.facing.yaw), float(s0.facing.pitch)
@@ -727,12 +748,22 @@ class DirectPieScan:
             if isinstance(rd0, int):
                 rd_used = rd0
             if p.boost_rd and isinstance(rd0, int) and p.boost_rd > rd0 and Chord.F3_F in chords and Chord.F3_SHIFT_F in chords:
-                for _ in range(p.boost_rd - rd0):
-                    await body.press_chord(Chord.F3_F)
-                    boosted += 1
-                    await mc.wait(1)
-                rd_used = p.boost_rd
-                await mc.wait(min(RD_LOAD_MAX_TICKS, RD_LOAD_TICKS_PER_STEP * boosted))  # the server loads the new chunks
+                fps = client_fps(body)
+                if fps is not None and fps < RD_BOOST_MIN_FPS:
+                    notes.append(f"render distance left at {rd0}: the client renders {fps:.0f} fps (a boost needs {RD_BOOST_MIN_FPS:.0f}+)")
+                else:
+                    for _ in range(p.boost_rd - rd0):
+                        await body.press_chord(Chord.F3_F)
+                        boosted += 1
+                        await mc.wait(RD_STEP_TICKS)
+                        fps = client_fps(body)
+                        if fps is not None and fps < RD_KEEP_MIN_FPS:
+                            await body.press_chord(Chord.F3_SHIFT_F)
+                            boosted -= 1
+                            notes.append(f"render distance boost stopped at {rd0 + boosted}: the client fell to {fps:.0f} fps")
+                            break
+                    rd_used = rd0 + boosted
+                    await mc.wait(min(RD_LOAD_MAX_TICKS, RD_LOAD_TICKS_PER_STEP * boosted))  # the server loads the new chunks
             # Shift+F3 toggles the debug screen (on with the chart, or off): with F3 open the first press closes it, so
             # press again when no chart shows (live 2026-10-15: judging F3 from its OCR failed 2 of 5 scans)
             await body.press_chord(Chord.SHIFT_F3)
