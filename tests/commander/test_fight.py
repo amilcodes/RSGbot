@@ -30,6 +30,8 @@ class FakeWorld:
         self.turns = 0
         self.hp = list(hp or [])
         self.health = 20.0
+        self.pitch = 0.0  # the camera's pitch on the mob (positive: looking down)
+        self.pos: Any = None  # the player's feet (F3), when the test gives one
 
 
 class FakeTracker:
@@ -52,7 +54,8 @@ class FakeMc:
     async def snap(self) -> Any:
         if self.w.hp:
             self.w.health = self.w.hp.pop(0)
-        return SimpleNamespace(health=self.w.health, held_item=lambda: "minecraft:stone_sword", offhand=SimpleNamespace(stack=SimpleNamespace(item="minecraft:shield")), facing=SimpleNamespace(yaw=0.0, pitch=0.0))
+        return SimpleNamespace(health=self.w.health, held_item=lambda: "minecraft:stone_sword", offhand=SimpleNamespace(stack=SimpleNamespace(item="minecraft:shield")), facing=SimpleNamespace(yaw=0.0, pitch=self.w.pitch),
+                               position=self.w.pos)
 
     async def ensure_running(self) -> None:
         return None
@@ -61,7 +64,7 @@ class FakeMc:
         self.held = keys
         if keys.attack and self.w.dist <= REACH:
             self.w.hits += 1
-        self.w.keys.append(tuple(k for k in ("forward", "back", "use", "attack") if getattr(keys, k)))
+        self.w.keys.append(tuple(k for k in ("forward", "back", "use", "attack", "sneak") if getattr(keys, k)))
 
     async def wait(self, n: int) -> None:
         self.w.ticks += n
@@ -91,6 +94,20 @@ async def test_walks_in_with_the_shield_up_swings_when_charged_and_ends_when_the
     # a stone sword recharges in 13 ticks: 2-tick shield steps fill the gaps between swings
     gaps = [sum(2 for k in w.keys[a + 1:b] if "attack" not in k) for a, b in zip(swings, swings[1:])]
     assert all(g >= cooldown_ticks("minecraft:stone_sword") - 1 for g in gaps), gaps
+
+
+async def test_walking_in_at_a_mob_below_the_feet_is_crouched_and_at_a_level_one_is_not():
+    """Live 2026-10-22: a fight walked toward a magma cube on the basalt below and off a crevice edge (24-block fall).
+    Crouched, the player cannot step off an edge."""
+    w = FakeWorld(6.0, dies_after_hits=3)
+    w.pitch, w.pos = 40.0, SimpleNamespace(x=0.5, y=64.0, z=0.5)  # the mob well below the eye: its feet ~3.5 blocks under
+    await _fight(w)
+    walks = [k for k in w.keys if "forward" in k]
+    assert walks and all("sneak" in k for k in walks), w.keys
+    level = FakeWorld(6.0, dies_after_hits=3)
+    level.pos = SimpleNamespace(x=0.5, y=64.0, z=0.5)
+    await _fight(level)
+    assert all("sneak" not in k for k in level.keys), level.keys
 
 
 async def test_stops_at_low_health_and_never_walks_in_when_the_gate_says_no():

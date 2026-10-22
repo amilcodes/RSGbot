@@ -47,6 +47,10 @@ EYE = 1.62
 CLIMB_PER_TICK = 0.2  # a mob rises or falls at most this fast (a jump: ~1.25 blocks in 6 ticks)
 RUN_PER_TICK = 0.45  # a mob covers at most this much ground per tick, knockback included
 WORLD_SLACK = 1.2  # blocks of estimate noise, plus a share of the distance (the box-size distance is +-30%)
+LOW_MOB_BLOCKS = 0.75
+"""Walking in at a mob whose feet are this far below the player's is walking toward a drop: the walk-in is crouched, and a
+crouched player on the ground never steps off an edge (live 2026-10-22: a fight walked 2.7 blocks toward a magma cube on
+the basalt below and off a crevice edge, a 24-block fall)."""
 HEIGHT_RANGE = 3.0  # a mob fought in melee stays within this many blocks of the height it started at
 # every in-reach swing at a mob lands (one swing per charge is slower than its 10-tick hurt immunity): swings that show
 # neither a hurt flash nor knockback are hitting something else
@@ -628,6 +632,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
         while log.ticks < cap:
             log.looks += 1
             dist = None
+            wp = None
             if track is None:
                 lost += 1
                 log.lost_looks += 1
@@ -737,6 +742,12 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                     why = gate(("forward",), dist) if gate is not None else None
                     if why is None:
                         want["forward"] = True
+                        pos = getattr(s, "position", None)
+                        if wp is not None and pos is not None:
+                            ht = MOB_DIMS[kind][1] if kind is not None else MOB_HEIGHT
+                            feet = wp[1] - ht * (0.5 if kind in FLYERS else 2.0 / 3.0)  # the aim point is the box centre / upper body
+                            if feet < pos.y - LOW_MOB_BLOCKS:
+                                want["sneak"] = True
                     elif not log.notes or not log.notes[-1].startswith("not walking in"):
                         log.notes.append(f"not walking in: {why}"[:160])
                 elif track is not None and dist is not None and dist < CLOSE:
