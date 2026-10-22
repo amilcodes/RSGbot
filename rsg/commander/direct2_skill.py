@@ -914,6 +914,12 @@ class DirectPieScan:
             h0[0] = None
             with contextlib.suppress(Exception):
                 await world.aclose()
+            # the render distance back where it was before anything else can fail (live 2026-10-22: a failing read in
+            # the cleanup skipped this, and the client ran on at 16 for half an hour)
+            for _ in range(boosted):
+                with contextlib.suppress(Exception):
+                    await body.press_chord(Chord.F3_SHIFT_F)
+                    await mc.wait(1)
             with contextlib.suppress(Exception):
                 if reached:
                     for _ in range(PIE_UP_PRESSES):
@@ -926,9 +932,6 @@ class DirectPieScan:
                     await body.press_chord(Chord.F3)  # ... and on again without the chart
                     if await changed(None, reads=2) is None:
                         break
-                for _ in range(boosted):  # the render distance back where it was
-                    await body.press_chord(Chord.F3_SHIFT_F)
-                    await mc.wait(1)
                 if slot0 is not None:
                     await body.select_slot(int(slot0))  # the digit keys also picked hotbar slots
                 if bearings and y0 is not None:

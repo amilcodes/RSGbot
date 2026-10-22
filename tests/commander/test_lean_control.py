@@ -383,10 +383,23 @@ async def test_a_pie_scan_out_of_free_game_time_stops_cleanly_with_the_world_fro
         return None
 
     ticker = SimpleNamespace(running=running, turned=False, ticks=0, pass_ticks=pass_ticks)
-    out = await h.run_skill(reg.get("direct.pie_scan"), {}, lockstep=ticker)
+    monkeypatch.setattr(d2s, "client_fps", lambda body: 60.0)  # fast enough for the render-distance boost
+    rd0 = w.client.render_distance
+    rds: list[int] = []
+    press = h.body.press_chord
+
+    async def press_and_note(chord, *a, **k):
+        r = await press(chord, *a, **k)
+        rds.append(w.client.render_distance)
+        return r
+
+    monkeypatch.setattr(h.body, "press_chord", press_and_note)
+    out = await h.run_skill(reg.get("direct.pie_scan"), {"boost_rd": rd0 + 4}, lockstep=ticker)
     assert out.status is OutcomeStatus.FAILED and out.reason != "core.exception", (out.reason, out.detail)
     assert "game time" in (out.detail or ""), out.detail
     assert runs == ["run", "frozen"]
+    assert w.client.render_distance == rd0  # the boost undone although the scan stopped (live: left at 16)
+    assert max(rds) == rd0 + 4, rds  # it was boosted
 
 
 async def test_an_uncrouched_walk_stops_before_a_drop_it_sees_along_the_path_in_the_sim():
