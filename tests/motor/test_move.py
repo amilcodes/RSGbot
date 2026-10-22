@@ -350,6 +350,23 @@ async def test_lava_beside_an_opened_cell_that_runs_back_down_the_tunnel_is_plug
     assert w.block_name(w.player.dim, math.floor(r.player.x), math.floor(r.player.y), math.floor(r.player.z)) != "minecraft:lava"
 
 
+@pytest.mark.parametrize("side,dy", [(1, 0), (-1, 1), (1, 1)])
+async def test_a_lava_source_in_the_wall_of_an_opened_cell_stops_the_tunnel_before_it_flows(rig, side, dy):
+    """Live 2026-10-22 (attempt 085126): the source sat in the wall beside a cell the tunnel's lead had just opened, had not
+    flowed in when the corridor was looked at, and ran down the floor during the next break and step (20 -> 0). With the
+    feet's light up, the walls beside the open cells are looked at too."""
+    w = flat_world(seed=29, dim=Dimension.NETHER, floor="minecraft:netherrack")
+    fill(w, -6, 70, 1, 6, 74, 14, "minecraft:netherrack")
+    set_block(w, side, 70 + dy, 3, "minecraft:lava")  # in the wall beside cell 3, at feet or head height
+    give(w, (PICK, 1), ("minecraft:cobblestone", 16))
+    r = await rig(w)
+    res = await r.m.move.tunnel("south", 10, width=1, trench=False, tool=PICK)
+    assert not res.ok and res.reason in ("motor.lava_ahead", "motor.lava_exposed"), (res.reason, res.detail)
+    for _ in range(120):
+        w.step()
+    assert r.player.health == 20, (r.player.health, res.detail)
+
+
 async def test_center_and_cancel(rig):
     from rsg.bodies.sim.testkit import place_player
 

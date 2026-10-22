@@ -1591,6 +1591,12 @@ TUNNEL_LAVA_LIGHT = 8
 (lava gives light 15, one less per block: lava within ~7 blocks). Live 2026-10-22: lava held beside a cell the lead had
 opened (out of sight from behind) ran back along the 1-wide floor, and the next step walked into it (light 0 -> 15)."""
 
+TUNNEL_LIGHT_RISE = 4
+"""A rise of the feet's block light by this much since the last step, after new cells were opened ahead, stops the tunnel
+with the cell ahead plugged even when no lava is seen: something bright (lava, almost always, in netherrack) has come
+into view out of sight (live 2026-10-22, twice: light 0 -> 15 as a hidden wall source ran down the floor). A steady
+light (a portal, a lit area) never triggers it."""
+
 TUNNEL_LEAD = 3
 """Cells of the walking column a tunnel keeps open ahead of the player: each new face is broken from two to three blocks
 back, so lava it lets out is sealed (or stops the tunnel) before it reaches the feet. Live 2026-10-21 RSG-9: a head
@@ -1616,26 +1622,56 @@ async def tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, wi
         return await _tunnel(mc, heading, n, width=width, trench=trench, tool=tool, allow_outside_ring=allow_outside_ring)
 
 
+async def _feet_light(mc: MotorContext) -> int | None:
+    s, _pos, _here = await _feet(mc)
+    light = getattr(getattr(s, "f3", None), "light_block", None)
+    return light if isinstance(light, int) else None
+
+
 async def _lava_ahead(mc: MotorContext, here: BlockPos, h: Heading, cells: int) -> BlockPos | None:
-    """The first open cell ahead at feet level holding lava, looked at only when the feet's block light says lava is near
-    (no probe in a dark tunnel)."""
+    """Lava in the open cells ahead (feet level), or in the walls beside them (feet and head level), looked for only when
+    the feet's block light says lava is near (no probe in a dark tunnel). Live 2026-10-22, twice: the source sat in the
+    wall beside a cell the lead had just opened and had not flowed in yet when the corridor was looked at; it ran down the
+    floor during the next break and step."""
     s, _pos, _here = await _feet(mc)
     light = getattr(getattr(s, "f3", None), "light_block", None)
     if not (isinstance(light, int) and light >= TUNNEL_LAVA_LIGHT):
         return None
+
+    def lava(pr: Any) -> BlockPos | None:
+        """The cell lava was seen in by this probe: the probed cell, or any cell the fluid ray met on the way (lava that
+        has already run into the corridor in front of a probed wall reads as that wall being empty)."""
+        if pr.state is CellState.FLUID and pr.block_id is not None and "lava" in pr.block_id:
+            return pr.cell
+        tf = pr.snapshot.targeted_fluid if pr.snapshot is not None else None
+        return tf[0] if tf is not None and "lava" in tf[1] else None
+
+    open_cells: list[BlockPos] = []
     c = here
     for _ in range(max(1, cells)):
         c = h.step(c)
         pr = await probe_cell(mc, c, stepping=False)
-        if pr.state is CellState.FLUID and pr.block_id is not None and "lava" in pr.block_id:
-            return c
+        if (seen := lava(pr)) is not None:
+            return seen
         if pr.state is not CellState.EMPTY:
-            return None  # the open corridor ends here
+            break  # the open corridor ends here
+        open_cells.append(c)
+    for c in open_cells:
+        for side in (h.left, h.right):
+            for dy in (0, 1):
+                w = side.step(c).offset(0, dy, 0)
+                # aim at the wall cell's face on the corridor (just inside it): seen from cells back, a ray to its centre
+                # crosses the wall cells in between
+                face = Vec3((c.x + w.x) / 2.0 + 0.5 + 0.05 * (w.x - c.x), w.y + 0.5, (c.z + w.z) / 2.0 + 0.5 + 0.05 * (w.z - c.z))
+                pr = await probe_cell(mc, w, face, stepping=False)
+                if (seen := lava(pr)) is not None:
+                    return c if seen == w else seen  # the corridor cell the wall's lava flows into, or where it already is
     return None
 
 
 async def _plug(mc: MotorContext, cell: BlockPos) -> str | None:
-    """A non-flammable block placed into ``cell`` (on its floor's top face; lava there is replaced), or None."""
+    """A non-flammable block placed into ``cell`` at feet level (on its floor's top face; lava there is replaced) and one
+    on top of it at head level (lava from a source at head height cannot pour over), or None when the first fails."""
     s, _pos, _here = await _feet(mc)
     item = next((it for it in SEAL_BLOCKS if s.hotbar_index_of(it) is not None), None)
     if item is None:
@@ -1644,10 +1680,14 @@ async def _plug(mc: MotorContext, cell: BlockPos) -> str | None:
         r = await place_on(mc, BlockFace(cell.offset(0, -1, 0), Face.UP), item, allow_lava=True, stepping=False)
     except MotorAbort:
         return None
-    return item if r.ok else None
+    if not r.ok:
+        return None
+    with contextlib.suppress(MotorAbort):
+        await place_on(mc, BlockFace(cell, Face.UP), item, allow_lava=True, stepping=False)
+    return item
 
 
-async def _lava_retreat(mc: MotorContext, here: BlockPos, h: Heading, lava: BlockPos) -> MotorAbort:
+async def _lava_retreat(mc: MotorContext, here: BlockPos, h: Heading, lava: BlockPos, *, why: str | None = None) -> MotorAbort:
     """Lava in the tunnel ahead: the cell between it and the player (the cell ahead, or the lava's own cell when that is
     the next one) gets a block, the player steps back one cell when it can, and the stop says what was done."""
     nxt = h.step(here)
@@ -1662,7 +1702,8 @@ async def _lava_retreat(mc: MotorContext, here: BlockPos, h: Heading, lava: Bloc
             stepped = False
     how = (f"the cell ahead ({nxt.x},{nxt.y},{nxt.z}) is blocked with {plug.removeprefix('minecraft:')}" if plug else "no stone block in the hotbar to plug it")
     how += ", and you stepped back one cell" if stepped else ""
-    return fail("motor.lava_ahead", f"lava flowed into the tunnel at {lava.x},{lava.y},{lava.z}; {how}: back out (retrace) or dig around it from further back",
+    what = why or f"lava flowed into the tunnel at {lava.x},{lava.y},{lava.z}"
+    return fail("motor.lava_ahead", f"{what}; {how}: back out (retrace) or dig around it from further back",
                 data={"lava": [(lava.x + 0.5, lava.y + 0.5, lava.z + 0.5)], "plugged": plug, "stepped_back": stepped})
 
 
@@ -1699,17 +1740,26 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
                     await ensure_clear(mc, side.offset(0, dy, 0), tool=tool, evidence=evidence)
             front = h.step(here)
             refuse_outside_ring(mc, s, (here.x + 0.5, here.z + 0.5), (front.x + 0.5, front.z + 0.5), allow=allow_outside_ring)
+            light_prev = await _feet_light(mc)  # before this step's breaks: a rise after them is what they revealed
             ahead = front
             for k in range(min(TUNNEL_LEAD, n - done)):  # never past the cells asked for
                 ahead = h.step(ahead) if k else front
                 for dy in (1, 0):
                     cell = ahead.offset(0, dy, 0)
                     if cell not in opened:
-                        await ensure_clear(mc, cell, tool=tool, evidence=evidence)
+                        try:
+                            await ensure_clear(mc, cell, tool=tool, evidence=evidence)
+                        except MotorAbort as abort:
+                            if "lava" in f"{abort.result.reason} {abort.result.detail}".lower():
+                                raise await _lava_retreat(mc, here, h, cell, why=abort.result.detail) from abort
+                            raise
                         opened.add(cell)
             lava = await _lava_ahead(mc, here, h, min(TUNNEL_LEAD, n - done))
             if lava is not None:
                 raise await _lava_retreat(mc, here, h, lava)
+            light = await _feet_light(mc)
+            if light is not None and light - (light_prev or 0) >= TUNNEL_LIGHT_RISE:
+                raise await _lava_retreat(mc, here, h, h.step(here), why=f"the light at your feet rose from {light_prev} to {light} as the cells ahead opened (lava or fire out of sight)")
             if await _solid(mc, front.offset(0, -1, 0)) is not CellState.SOLID:
                 raise fail("motor.no_support", f"no floor under {front}")
             try:
