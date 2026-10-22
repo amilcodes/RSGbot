@@ -483,20 +483,22 @@ class FightLog:
 
 
 def _debug_frame(rgb: np.ndarray, track: Track | None, label: str) -> None:
-    """RSG_FIGHT_DEBUG=<dir>: each look's frame (quarter size) with the tracked box, the aim point and the crosshair."""
+    """RSG_FIGHT_DEBUG=<dir>: each look's frame (quarter size; RSG_FIGHT_DEBUG_SCALE=1 or 2 for larger) with the
+    tracked box, the aim point and the crosshair."""
     d = os.environ.get("RSG_FIGHT_DEBUG")
     if not d:
         return
     import cv2
 
+    k = max(1, int(os.environ.get("RSG_FIGHT_DEBUG_SCALE", "4") or 4))
     os.makedirs(d, exist_ok=True)
-    img = np.ascontiguousarray(rgb[::4, ::4, ::-1])
+    img = np.ascontiguousarray(rgb[::k, ::k, ::-1])
     h, w = img.shape[:2]
     cv2.drawMarker(img, (w // 2, h // 2), (0, 255, 255), cv2.MARKER_CROSS, 12, 1)
     if track is not None:
-        x0, y0, x1, y1 = (int(v / 4) for v in track.box)
+        x0, y0, x1, y1 = (int(v / k) for v in track.box)
         cv2.rectangle(img, (x0, y0), (x1, y1), (0, 0, 255), 1)
-        ax, ay = (int(v / 4) for v in track.aim_point)
+        ax, ay = (int(v / k) for v in track.aim_point)
         cv2.circle(img, (ax, ay), 3, (0, 255, 0), -1)
     cv2.putText(img, label[:80], (4, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1)
     n = len([f for f in os.listdir(d) if f.endswith(".png")])
