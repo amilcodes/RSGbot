@@ -349,6 +349,44 @@ async def test_pie_scan_steps_into_the_tick_block_entities_and_lists_a_spawner_i
     assert out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.UNVERIFIED), (out.reason, out.detail)
     assert "mob_spawner" in (out.detail or "") and "fortress" in (out.detail or ""), out.detail
     assert w.player.inventory.selected == slot0
+    assert w.client.pie_path == ("root",)  # left at the root: the next scan starts there
+    out = await h.run_skill(reg.get("direct.pie_scan"), {})
+    assert "mob_spawner" in (out.detail or ""), out.detail
+
+
+async def test_a_pie_scan_out_of_free_game_time_stops_cleanly_with_the_world_frozen_for_its_cleanup_in_the_sim(monkeypatch):
+    """Live 2026-10-22 (attempt 104028): the scan's free-run cap stopped it, then the cleanup's own chart read hit the cap
+    again and escaped as an unregistered reason (core.exception, 41 s of game time for nothing). The world is frozen
+    before the cleanup, and the stop is an ordinary failure that says how much game time ran."""
+    import contextlib
+    from types import SimpleNamespace
+
+    import rsg.commander.direct2_skill as d2s
+    from rsg.bodies.sim.testkit import flat_world
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=7)
+    h, reg = await _sim_direct(w)
+    d2s.install_direct2_skills(reg)
+    monkeypatch.setattr(d2s, "PIE_FREE_MAX_TICKS", 1)
+    runs: list[str] = []
+
+    @contextlib.asynccontextmanager
+    async def running():
+        runs.append("run")
+        try:
+            yield True
+        finally:
+            runs.append("frozen")
+
+    async def pass_ticks(n: int) -> None:
+        return None
+
+    ticker = SimpleNamespace(running=running, turned=False, ticks=0, pass_ticks=pass_ticks)
+    out = await h.run_skill(reg.get("direct.pie_scan"), {}, lockstep=ticker)
+    assert out.status is OutcomeStatus.FAILED and out.reason != "core.exception", (out.reason, out.detail)
+    assert "game time" in (out.detail or ""), out.detail
+    assert runs == ["run", "frozen"]
 
 
 async def test_an_uncrouched_walk_stops_before_a_drop_it_sees_along_the_path_in_the_sim():

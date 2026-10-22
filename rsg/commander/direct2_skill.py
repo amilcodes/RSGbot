@@ -54,6 +54,7 @@ REASONS = {
     "blocked": "the walking step made no progress (a wall or a hole edge)",
     "too_many_blocks": "max_blocks soft blocks broken and the target is still not reached",
     "no_facing": "target=crosshair needs an F3 facing reading",
+    "timeout": "pie_scan: the world's free game time for the scan (lockstep) ran out before the reading was done",
 }
 register_reason_codes("direct", REASONS)
 
@@ -550,9 +551,15 @@ RD_KEEP_MIN_FPS (read RD_STEP_TICKS after each step). Live 2026-10-22, the cloud
 the Nether at 8): a boost to 16 stalled rendering for over a minute and the attempt ended "no frame"."""
 
 
-PIE_FREE_MAX_TICKS = 700
+PIE_FREE_MAX_TICKS = 1200
 """Game time a pie_scan may let the world run (lockstep: running()) before it stops: live 2026-10-22, a scan on the
-cloud machine's slow client ran 144 s of game time in the Nether; the bench's player was knocked into lava during one."""
+cloud machine's slow client ran 144 s of game time in the Nether; the bench's player was knocked into lava during one.
+The presence read alone takes 33-41 s there (~6 fps in the Nether), so 35 s stopped scans that were nearly done."""
+
+PIE_UP_PRESSES = 4
+"""Key-0 presses that take the chart from any page the scan uses back to its root (the deepest is
+tick > level > entities > blockEntities). The chart reopens on the page it was left on, so a scan leaves it at the root
+and the next one starts there instead of climbing back up with the world running; at the root the key does nothing."""
 
 
 def client_fps(body: Any) -> float | None:
@@ -900,6 +907,18 @@ class DirectPieScan:
                 return Outcome.cancelled(ctx.call, r.reason, r.detail[:300])
             notes.append(f"{r.reason}: {r.detail}"[:160])
         finally:
+            # the world frozen first: the cleanup costs no game time and its reads never stop it again (live 2026-10-22:
+            # the cap fired a second time inside it); then the chart back to its root (every page lists its own header
+            # line, so the key works in a frozen frame too)
+            free_t0[0] = None
+            h0[0] = None
+            with contextlib.suppress(Exception):
+                await world.aclose()
+            with contextlib.suppress(Exception):
+                if reached:
+                    for _ in range(PIE_UP_PRESSES):
+                        await body.press_chord(PIE_DIGITS[0])
+                        await asyncio.sleep(0.15)
             try:
                 for _ in range(3):  # F3 twice leaves debug on without the chart; check it is gone (live 2026-10-16: left on)
                     await body.press_chord(Chord.F3)  # debug off (chart off) ...

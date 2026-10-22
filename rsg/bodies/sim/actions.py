@@ -223,8 +223,7 @@ class PlayerActions:
             self.chat_log = [e for e in self.chat_log if e.tick > self.tick]
             self._chat_cleared_at = self.tick
         elif chord is Chord.SHIFT_F3:
-            c.pie = not c.pie
-            c.pie_path = ("root",)
+            c.pie = not c.pie  # the chart reopens on the page it was left on, like the client's profiler path
         elif chord.value.startswith("pie+"):
             if not c.pie:
                 return None
