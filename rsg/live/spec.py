@@ -695,7 +695,10 @@ register(
                 "after every block and stops on it. Never dig down or toward unseen space below; a lava break means place a "
                 "block and back out (retrace). Mining gold angers every piglin within 16 blocks unless you wear gold: make gold "
                 "boots first (4 ingots) and wear them before mining near piglins. Then keep mining: 24 gold ingots is the goal "
-                "(gold boots + bartering for ender pearls later). Stay alive: eat, shield up near skeletons and piglins you "
+                "(gold boots + bartering for ender pearls later). Pearls also come straight from endermen (warped forests are "
+                "full of them): boat-trap one. Set your boat down on flat ground, look at an enderman's head so it comes for "
+                "you, and keep the boat between you; once it is seated in the boat it cannot teleport: hit it (shield up) "
+                "until it dies and pick up the pearl. Stay alive: eat, shield up near skeletons and piglins you "
                 "angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, "
                 "or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps."
                 + _carry_note()
