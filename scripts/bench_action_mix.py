@@ -55,6 +55,9 @@ MIXES = {
     # a scan, a 24-block tunnel west for a second viewpoint (a walk was blocked by the terrain), and a scan that crosses
     # the two bearings
     "pie": [("pie_scan", "directions=8"), ("look_at", "target=bearing:90"), ("tunnel", "n=24"), ("pie_scan", "directions=8")],
+    # one scan where the player stands (a bench world with the player boxed in at a chosen spot: two runs from two
+    # spots give two bearings to cross offline)
+    "pie1": [("pie_scan", "directions=8")],
 }
 
 
