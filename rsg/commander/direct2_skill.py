@@ -589,37 +589,6 @@ def visible_runs(vis: list[bool]) -> list[tuple[int, int]]:
     return sorted(runs, key=lambda r: -r[1])
 
 
-async def refine_window(probe: Any, y_first: float, length: int, step: float, steps: int = EDGE_STEPS) -> tuple[float, float, float]:
-    """Bisect both edges of a run of ``length`` visible samples starting at yaw ``y_first`` (spaced ``step``): ``probe(yaw)``
-    says whether the block entities draw facing ``yaw`` (None: unreadable, taken as not drawn). Returns (left edge,
-    right edge, bearing = their midpoint), unwrapped around ``y_first``. A spawner or chest is drawn only while inside the
-    view frustum, so the window is centred on it whatever the field of view."""
-    lo, hi = -step, 0.0  # left edge: lo not drawn, hi drawn (relative to y_first)
-    for _ in range(steps):
-        mid = (lo + hi) / 2.0
-        if await probe(wrap_degrees(y_first + mid)):
-            hi = mid
-        else:
-            lo = mid
-    left = (lo + hi) / 2.0
-    lo, hi = (length - 1) * step, length * step  # right edge: lo drawn, hi not drawn
-    for _ in range(steps):
-        mid = (lo + hi) / 2.0
-        if await probe(wrap_degrees(y_first + mid)):
-            lo = mid
-        else:
-            hi = mid
-    right = (lo + hi) / 2.0
-    return y_first + left, y_first + right, wrap_degrees(y_first + (left + right) / 2.0)
-
-
-HALF_HFOV_DEG = 68.0
-"""Half the horizontal field of view at the practice FOV (110 vertical) on a 16:9 game image: a structure is drawn from
-yaw T - 68 to T + 68, so each edge of the draw window alone gives T."""
-
-EDGES_AGREE_DEG = 8.0  # the bisected edges are good to ~3 degrees each: wider apart, one edge is soft
-
-
 async def refine_edges(value: Any, y_first: float, length: int, step: float, cut: float, steps: int = EDGE_STEPS) -> tuple[float, float, float, float]:
     """Bisect both edges of a run of ``length`` drawn samples starting at yaw ``y_first`` (spaced ``step``); ``value(yaw)``
     is the block-entity share facing ``yaw`` (None: unread, taken as not drawn), drawn above ``cut``. Returns (left edge,
@@ -642,16 +611,6 @@ async def refine_edges(value: Any, y_first: float, length: int, step: float, cut
     left, ljump = await side(-step, 0.0, True)  # lo not drawn, hi drawn
     right, rjump = await side(length * step, (length - 1) * step, True)  # walked from outside (lo) toward inside (hi)
     return y_first + left, y_first + right, ljump, rjump
-
-
-def edge_bearing(left: float, right: float, left_jump: float, right_jump: float, half: float = HALF_HFOV_DEG) -> tuple[float, str]:
-    """The structure's bearing from the draw window's edges: left + half and right - half, averaged when they agree, else
-    the sharper edge's (live bench 2026-10-22: over four scans the right edge sat at 42-45 while the left wandered from
-    -39 to -126; right - 68 gave -26 against the true -25)."""
-    tl, tr = wrap_degrees(left + half), wrap_degrees(right - half)
-    if abs(wrap_degrees(tl - tr)) <= EDGES_AGREE_DEG:
-        return wrap_degrees(tr + wrap_degrees(tl - tr) / 2.0), "both edges"
-    return (tr, "the right edge") if right_jump >= left_jump else (tl, "the left edge")
 
 
 def cross_bearings(a: tuple[float, float, float], b: tuple[float, float, float], *, min_angle: float = 8.0) -> tuple[float, float] | None:
@@ -929,9 +888,11 @@ class DirectPieScan:
                                         return got[1] if got is not None else None
 
                                     left, right, ljump, rjump = await refine_edges(share, bearings[i0][0], length, step, cut)
-                                    bearing, by_edge = edge_bearing(left, right, ljump, rjump)
-                                    window = (left, right, bearing)
-                                    edge_note = (by_edge, ljump, rjump)
+                                    # the window's middle: whole chunk sections are culled, so both edges run 5-30 degrees wide
+                                    # of the true ones and the middle cancels that (bench 2026-10-22 against the save's block
+                                    # entities: middles 10-14 degrees off over four scans; the edges alone up to 38)
+                                    window = (left, right, wrap_degrees((left + right) / 2.0))
+                                    edge_note = ("both edges", ljump, rjump)
         except MotorAbort as abort:
             r = abort.result
             if r.reason in ("core.cancelled", "core.aborted", "core.preempted"):
@@ -993,10 +954,8 @@ class DirectPieScan:
             window = None
         if window is not None:
             left, right, bearing = window
-            err = 360.0 / max(1, p.directions) / 2 ** (EDGE_STEPS + 1)
-            by = f"from {edge_note[0]} of the draw window" if edge_note else "the window's centre"
-            what += (f". BEARING to the spawner / chests ({by}; they are drawn only while in view, the window {wrap_degrees(left):.0f} to {wrap_degrees(right):.0f}, "
-                     f"half the field of view, ~{HALF_HFOV_DEG:.0f}, from its edge): yaw {bearing:.0f} ({compass8(bearing)}), within ~{max(3.0, 2 * err):.0f} degrees")
+            what += (f". BEARING to the middle of the spawners / chests (they are drawn only while in view: the middle of the draw window "
+                     f"{wrap_degrees(left):.0f} to {wrap_degrees(right):.0f}): yaw {bearing:.0f} ({compass8(bearing)}), within ~15 degrees")
             here = s.position
             dim = str(getattr(getattr(s, "dimension", None), "value", getattr(s, "dimension", "")) or "")
             if here is not None:
