@@ -150,6 +150,23 @@ async def test_bridge_builds_a_straight_crouched_bridge_over_a_pit_in_the_sim():
     assert "bridge: 4 blocks placed" in (out.detail or "")
 
 
+async def test_a_bridge_over_a_nether_fortress_is_refused_before_any_block_in_the_sim():
+    """The user 2026-10-22: "approach from under and mine from under"; live attempt 193017 bridged 20 blocks above a
+    fortress courtyard and pillared up into skeleton fire, then died. Nether bricks below the gap refuse the bridge."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=3)
+    fill(w, -3, 55, 3, 3, 69, 14, "minecraft:air")  # a pit from z=3 on
+    fill(w, -3, 60, 3, 3, 60, 14, "minecraft:nether_bricks")  # a fortress floor 9 blocks below the bridge
+    give(w, ("minecraft:cobblestone", 32))
+    place_player(w, 0.5, 70.0, 1.5, yaw=2.0, pitch=10.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bridge", "n": 4}], "hazard_gate": False})
+    assert out.status is OutcomeStatus.FAILED and out.reason == "direct.over_fortress", (out.reason, out.detail)
+    assert "from UNDER" in (out.detail or "") and w.block_name(w.player.dim, 0, 69, 3) == "minecraft:air"
+
+
 import pytest
 
 

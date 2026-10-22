@@ -83,6 +83,7 @@ REASONS = {
     "bridge_missed": "bridge: the block did not appear in the gap (is a block held?)",
     "bridge_dropped": "bridge: the feet went down during the bridge",
     "swap_failed": "swap_hands: the key press failed",
+    "over_fortress": "bridge refused: a nether fortress lies below the gap (approach it from under, by tunnel)",
 }
 register_reason_codes("direct", REASONS)
 
@@ -164,6 +165,12 @@ SNEAK_BRAKE_TICKS = 8
 action opened the inventory, which lets go of every key (the crouch too), the leftover drift carried the player 0.005
 blocks off the corner it hung on, and it fell 18 blocks."""
 MOVE_SEGMENT_TICKS = 40
+BRIDGE_BELOW_PITCHES = (89.5,)  # straight down from the edge, where the crouched eye is over the gap
+BRIDGE_BELOW_EVERY = 4  # blocks between those looks
+FORTRESS_BLOCKS = ("nether_brick",)  # nether_bricks, nether_brick_fence, nether_brick_stairs, nether_brick_slab
+"""A bridge over a nether fortress is refused: the user 2026-10-22, after two deaths on and over fortress roofs
+(skeletons and wither skeletons shoot the player off open bridges): "approach from under and mine from under". Live
+attempt 193017 bridged 20 blocks above a fortress courtyard and pillared up into skeleton fire, then died."""
 PROBE_PITCH = 15.0
 PROBE_PITCHES = (69.7, 49.2, 35.2, 26.8, 21.6, 17.9, 15.4)  # level ground at ~0.6, 1.4, 2.3, 3.2, 4.1, 5.0, 5.9 blocks: < 1 apart
 STEP = "step"  # _near_ground: a one-block step ahead (a jump climbs it)
@@ -837,6 +844,19 @@ class DirectPrims:
                 if now - start > reach:
                     hp["notes"].append(f"bridge: ground behind after {built} blocks, no edge to bridge from (stopped)")
                     return None
+            if k % BRIDGE_BELOW_EVERY == 0:
+                # at the edge the crouched eye hangs ~0.3 block out over the gap: straight down shows what is under it
+                below = await self._below_bridge(ctx, mc, face, y0)
+                if below is not None and any(b in below[1] for b in FORTRESS_BLOCKS):
+                    bx, by, bz = below[0]
+                    return Outcome.failed(ctx.call, "direct.over_fortress", f"bridge {k + 1}/{n}: below the gap is the nether fortress "
+                                          f"({below[1].removeprefix('minecraft:')} at {bx},{by},{bz}, {math.floor(y0) - by} blocks down; {built} placed): "
+                                          "never bridge over it (skeletons shoot you off open bridges); approach it from UNDER: tunnel "
+                                          "or dig down well away from it, then tunnel in below its floor")
+                out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": face, "pitch": pitch, "tol_deg": 0.5})  # back on the edge block
+                if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                    return out
+                s = await mc.snap_motor()
             out = await hurt(ctx, mc, s, hp, "bridge")
             if out is not None:
                 return out
@@ -871,6 +891,20 @@ class DirectPrims:
             if s.position is not None and abs(s.position.y - y0) > 0.3:
                 return Outcome.failed(ctx.call, "direct.bridge_dropped", f"bridge {k + 1}/{n}: feet {y0:.2f} -> {s.position.y:.2f} ({built} placed)")
         hp["notes"].append(f"bridge: {built} blocks placed toward yaw {travel:g}; facing back (yaw {face:g}), crouch on, standing at the edge")
+        return None
+
+    async def _below_bridge(self, ctx: SkillContext, mc: Any, yaw: float, y0: float) -> tuple[tuple[int, int, int], str] | None:
+        """The first block F3 names below the bridge's level (feet - 1) looking down from the edge, as ((x, y, z), id), or
+        None when every look lands at the bridge's level or above."""
+        floor_y = math.floor(y0 + 1e-6) - 1
+        for p in BRIDGE_BELOW_PITCHES:
+            out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": yaw, "pitch": p, "tol_deg": 1.0})
+            if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                return None
+            s = await frozen_snap(mc)
+            tb, bid = getattr(s, "targeted_block", None), getattr(s, "targeted_block_id", None)
+            if tb is not None and bid and tb.y < floor_y:
+                return (tb.x, tb.y, tb.z), str(bid)
         return None
 
     async def _attack_opening(self, mc: Any) -> Any:
