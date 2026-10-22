@@ -58,6 +58,7 @@ MIXES = {
     # one scan where the player stands (a bench world with the player boxed in at a chosen spot: two runs from two
     # spots give two bearings to cross offline)
     "pie1": [("pie_scan", "directions=8")],
+    "pie3": [("pie_scan", "directions=8")] * 3,  # repeatability at one spot
 }
 
 
