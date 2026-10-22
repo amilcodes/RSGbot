@@ -25,6 +25,7 @@ the Commander keep their registry, so their OFFERED line is unchanged).
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import math
 from dataclasses import dataclass, field
@@ -494,6 +495,10 @@ class PieScanParams(BaseModel):
     """Directions for the bearing sweep (0: presence only, the default: live 2026-10-16 the sweep's step back to root
     failed 2 of 3 times and its peak followed striders over a lava sea, while scan's per-view E counts are free)."""
     settle_ticks: int = Field(24, ge=8, le=60)
+    boost_rd: int = Field(0, ge=0, le=32)
+    """Render distance for the scan (0: as it is): raised with F3+F and lowered back with F3+Shift+F, as speedrunners
+    do for pie-ray. In singleplayer it is also the server's view distance, so the chart lists block entities in more
+    chunks (render distance x 16 blocks around) and the bearing sweep sees them drawn farther out."""
 
 
 PIE_RENDER_PATH = ("gameRenderer", "level", "entities")
@@ -502,6 +507,79 @@ COMPASS8 = ("S", "SW", "W", "NW", "N", "NE", "E", "SE")
 
 def compass8(yaw: float) -> str:
     return COMPASS8[int(((wrap_degrees(yaw) + 22.5) % 360.0) // 45.0)]
+
+
+RD_LOAD_TICKS_PER_STEP = 30
+RD_LOAD_MAX_TICKS = 240
+"""Game time for the server to load (and generate) the chunks a render-distance boost adds, per step and at most."""
+
+EDGE_STEPS = 4
+"""Bisections per edge of the block-entity window: a 45-degree gap down to ~3 degrees."""
+
+
+def visible_runs(vis: list[bool]) -> list[tuple[int, int]]:
+    """Circular runs (first index, length) of True in ``vis`` (samples at equal yaw steps), longest first; empty when
+    none or all are visible (no edge to find)."""
+    n = len(vis)
+    if n == 0 or all(vis) or not any(vis):
+        return []
+    start = next(i for i in range(n) if not vis[i])  # begin after an invisible sample: runs never wrap the list start
+    runs, i = [], 0
+    while i < n:
+        k = (start + i) % n
+        if vis[k]:
+            j = i
+            while j < n and vis[(start + j) % n]:
+                j += 1
+            runs.append((k, j - i))
+            i = j
+        else:
+            i += 1
+    return sorted(runs, key=lambda r: -r[1])
+
+
+async def refine_window(probe: Any, y_first: float, length: int, step: float, steps: int = EDGE_STEPS) -> tuple[float, float, float]:
+    """Bisect both edges of a run of ``length`` visible samples starting at yaw ``y_first`` (spaced ``step``): ``probe(yaw)``
+    says whether the block entities draw facing ``yaw`` (None: unreadable, taken as not drawn). Returns (left edge,
+    right edge, bearing = their midpoint), unwrapped around ``y_first``. A spawner or chest is drawn only while inside the
+    view frustum, so the window is centred on it whatever the field of view."""
+    lo, hi = -step, 0.0  # left edge: lo not drawn, hi drawn (relative to y_first)
+    for _ in range(steps):
+        mid = (lo + hi) / 2.0
+        if await probe(wrap_degrees(y_first + mid)):
+            hi = mid
+        else:
+            lo = mid
+    left = (lo + hi) / 2.0
+    lo, hi = (length - 1) * step, length * step  # right edge: lo drawn, hi not drawn
+    for _ in range(steps):
+        mid = (lo + hi) / 2.0
+        if await probe(wrap_degrees(y_first + mid)):
+            lo = mid
+        else:
+            hi = mid
+    right = (lo + hi) / 2.0
+    return y_first + left, y_first + right, wrap_degrees(y_first + (left + right) / 2.0)
+
+
+def cross_bearings(a: tuple[float, float, float], b: tuple[float, float, float], *, min_angle: float = 8.0) -> tuple[float, float] | None:
+    """Where two bearings (x, z, yaw) cross, ahead of both; None when nearly parallel or behind either. Minecraft yaw:
+    0 is +z (south), 90 is -x (west)."""
+    (x1, z1, y1), (x2, z2, y2) = a, b
+    d = abs(wrap_degrees(y1 - y2))
+    if min(d, 180.0 - d) < min_angle:
+        return None
+    r1, r2 = math.radians(y1), math.radians(y2)
+    dx1, dz1, dx2, dz2 = -math.sin(r1), math.cos(r1), -math.sin(r2), math.cos(r2)
+    det = dx1 * (-dz2) - dz1 * (-dx2)
+    if abs(det) < 1e-9:
+        return None
+    ex, ez = x2 - x1, z2 - z1
+    t1 = (ex * (-dz2) - ez * (-dx2)) / det
+    t2 = (dx1 * ez - dz1 * ex) / det
+    if t1 <= 0 or t2 <= 0:
+        return None
+    return x1 + t1 * dx1, z1 + t1 * dz1
 
 
 class DirectPieScan:
@@ -532,6 +610,7 @@ class DirectPieScan:
 
     def __init__(self, registry: SkillRegistry) -> None:
         self.registry = registry
+        self.fixes: list[tuple[str, float, float, float]] = []  # (dimension, x, z, bearing) of each precise bearing
 
     async def safe_idle(self, ctx: SkillContext) -> None:
         await ctx.body.release_all()
@@ -551,6 +630,7 @@ class DirectPieScan:
         found: dict[str, float | None] = {}
         reached = False
         bearings: list[tuple[float, float | None, float | None]] = []  # yaw, entities % of frame, block entities % of frame
+        window: tuple[float, float, float] | None = None  # the block-entity window's edges and its centre (the bearing)
         slot0 = None
         y0 = p0 = None
 
@@ -627,14 +707,32 @@ class DirectPieScan:
             return pie
 
         heal = getattr(body, "set_f3_heal", None)  # the body's F3 auto-heal would reopen F3 without the chart
+        world = contextlib.AsyncExitStack()
+        boosted = 0  # F3+F presses to undo
+        rd_used: int | None = None
         try:
             if heal is not None:
                 heal(False)
+            # lockstep: the chart shows each frame's own profile and a frozen frame has no client tick in it, so the world
+            # runs on its own for the scan (a few game seconds) and every read is taken with it running
+            run = getattr(ctx.extras.get("lockstep"), "running", None)
+            if callable(run) and await world.enter_async_context(run()):
+                frozen_ok["v"] = False
             s0 = await mc.snap_motor()
             slot0 = s0.selected_slot() if callable(getattr(s0, "selected_slot", None)) else None
             if s0.facing is not None:
                 y0, p0 = float(s0.facing.yaw), float(s0.facing.pitch)
             await mc.ensure_running()
+            rd0 = getattr(getattr(s0, "f3", None), "render_distance", None)
+            if isinstance(rd0, int):
+                rd_used = rd0
+            if p.boost_rd and isinstance(rd0, int) and p.boost_rd > rd0 and Chord.F3_F in chords and Chord.F3_SHIFT_F in chords:
+                for _ in range(p.boost_rd - rd0):
+                    await body.press_chord(Chord.F3_F)
+                    boosted += 1
+                    await mc.wait(1)
+                rd_used = p.boost_rd
+                await mc.wait(min(RD_LOAD_MAX_TICKS, RD_LOAD_TICKS_PER_STEP * boosted))  # the server loads the new chunks
             # Shift+F3 toggles the debug screen (on with the chart, or off): with F3 open the first press closes it, so
             # press again when no chart shows (live 2026-10-15: judging F3 from its OCR failed 2 of 5 scans)
             await body.press_chord(Chord.SHIFT_F3)
@@ -659,12 +757,14 @@ class DirectPieScan:
                     if p.directions and y0 is not None:
                         pie = await descend(await to_root(pie), PIE_RENDER_PATH)
                         if pie is not None:
-                            for k in range(p.directions):
-                                yaw = wrap_degrees(y0 + k * 360.0 / p.directions)
-                                out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": 0.0, "tol_deg": 4.0})
+
+                            async def probe(yaw: float) -> tuple[float | None, float | None] | None:
+                                """(entities, block entities) % of the frame facing ``yaw`` with the chart reopened."""
+                                nonlocal pie
+                                out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": 0.0, "tol_deg": 2.0})
                                 if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
                                     notes.append(f"turn to {yaw:.0f} failed")
-                                    continue
+                                    return None
                                 await body.press_chord(Chord.SHIFT_F3)  # off ...
                                 await mc.wait(1)
                                 await body.press_chord(Chord.SHIFT_F3)  # ... and on: the averages restart facing this way
@@ -672,10 +772,30 @@ class DirectPieScan:
                                 if pie is None or not pie.path or pie.path[-1].lower() != "entities":
                                     pie = await descend(await to_root(pie), PIE_RENDER_PATH) if pie is not None else None
                                     if pie is None:
-                                        continue
+                                        return None
                                     pie = await chart(p.settle_ticks)
                                 row = {e.name.lower(): e.pct_of_total for e in (pie.entries if pie is not None else ())}
-                                bearings.append((yaw, row.get("entities"), row.get("blockentities")))
+                                return row.get("entities"), row.get("blockentities")
+
+                            step = 360.0 / p.directions
+                            for k in range(p.directions):
+                                yaw = wrap_degrees(y0 + k * step)
+                                got = await probe(yaw)
+                                if got is not None:
+                                    bearings.append((yaw, got[0], got[1]))
+                            # the precise bearing: block entities with a renderer (a spawner, chests) are drawn only while
+                            # inside the view frustum, so the yaw window where they draw is centred on them; its edges
+                            # are bisected to ~3 degrees (the user 2026-10-22: "algorithmically nail it down")
+                            if len(bearings) == p.directions and p.directions >= 4:
+                                runs = visible_runs([(b or 0.0) > 0.0 for _y, _e, b in bearings])
+                                if runs:
+                                    i0, length = runs[0]
+
+                                    async def drawn(yaw: float) -> bool:
+                                        got = await probe(yaw)
+                                        return got is not None and (got[1] or 0.0) > 0.0
+
+                                    window = await refine_window(drawn, bearings[i0][0], length, step)
         except MotorAbort as abort:
             r = abort.result
             if r.reason in ("core.cancelled", "core.aborted", "core.preempted"):
@@ -689,6 +809,9 @@ class DirectPieScan:
                     await body.press_chord(Chord.F3)  # ... and on again without the chart
                     if await changed(None, reads=2) is None:
                         break
+                for _ in range(boosted):  # the render distance back where it was
+                    await body.press_chord(Chord.F3_SHIFT_F)
+                    await mc.wait(1)
                 if slot0 is not None:
                     await body.select_slot(int(slot0))  # the digit keys also picked hotbar slots
                 if bearings and y0 is not None:
@@ -699,6 +822,7 @@ class DirectPieScan:
             finally:
                 if heal is not None:
                     heal(True)
+                await world.aclose()
         if not reached:
             return Outcome.failed(ctx.call, "direct.primitive_error", "pie_scan: " + "; ".join(notes or ["no reading"]))
 
@@ -706,11 +830,12 @@ class DirectPieScan:
             m = PIE_MEANING.get(k if ":" in k else f"minecraft:{k}")
             return f" ({m})" if m else ""
 
+        area = f"render distance {rd_used}, ~{rd_used * 16} blocks around you" if rd_used else "the loaded chunks"
         if found:
             parts = [f"{k} {v:.0f}%{meaning(k)}" for k, v in sorted(found.items(), key=lambda kv: -(kv[1] or 0))]
-            what = "pie_scan: ticking block entities in the loaded chunks (~11 chunks, ~175 blocks around you at render distance 12): " + "; ".join(parts)
+            what = f"pie_scan: ticking block entities in the loaded chunks ({area}): " + "; ".join(parts)
         else:
-            what = "pie_scan: no ticking block entity in the loaded chunks (~11 chunks, ~175 blocks around you at render distance 12): no spawner or chest nearby"
+            what = f"pie_scan: no ticking block entity in the loaded chunks ({area}): no spawner or chest nearby"
         ent = [(y, e) for y, e, _b in bearings if e is not None]
         if len(ent) >= 3:
             vals = sorted(e for _, e in ent)
@@ -722,9 +847,28 @@ class DirectPieScan:
                 what += f". Bearing sweep, % of each frame drawing mobs: {row}; PEAK {compass8(ypk)} yaw {ypk:.0f}, {ratio:.1f}x the median: a crowd of mobs that way (a bastion's piglins, or a fortress's blazes and wither skeletons)"
             else:
                 what += f". Bearing sweep, % of each frame drawing mobs: {row}; no direction stands out (max {ratio:.1f}x the median)"
+        s = await mc.snap_motor()
+        if window is not None:
+            left, right, bearing = window
+            err = 360.0 / max(1, p.directions) / 2 ** (EDGE_STEPS + 1)
+            what += (f". BEARING to the spawner / chests (drawn only while in view; the window {wrap_degrees(left):.0f} to {wrap_degrees(right):.0f}, "
+                     f"its centre): yaw {bearing:.0f} ({compass8(bearing)}), within ~{max(2.0, 2 * err):.0f} degrees")
+            here = s.position
+            dim = str(getattr(getattr(s, "dimension", None), "value", getattr(s, "dimension", "")) or "")
+            if here is not None:
+                fix = (dim, float(here.x), float(here.z), float(bearing))
+                prev = next((f for f in reversed(self.fixes) if f[0] == dim and math.hypot(f[1] - fix[1], f[2] - fix[2]) >= 12.0), None)
+                at = cross_bearings(prev[1:], fix[1:]) if prev is not None else None
+                if at is not None:
+                    dist = math.hypot(at[0] - here.x, at[1] - here.z)
+                    what += (f". POSITION (this bearing crossed with the one from {prev[1]:.0f},{prev[2]:.0f}): x {at[0]:.0f} z {at[1]:.0f}, "
+                             f"~{dist:.0f} blocks from you")
+                else:
+                    what += (f". For the distance: go 30-40 blocks sideways (about yaw {wrap_degrees(bearing + 90):.0f} or "
+                             f"{wrap_degrees(bearing - 90):.0f}) and pie_scan directions=8 again: the two bearings cross at it")
+                self.fixes = [*self.fixes[-7:], fix]
         if notes:
             what += " [" + "; ".join(notes) + "]"
-        s = await mc.snap_motor()
         ev = s.f3_evidence(what) or s.hud_evidence(what)
         return Outcome.succeeded(ctx.call, [ev], detail=what[:900]) if ev is not None else Outcome.unverified(ctx.call, what[:900])
 

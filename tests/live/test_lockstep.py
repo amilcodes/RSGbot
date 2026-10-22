@@ -163,3 +163,31 @@ class _nullbatch:
 
     def __exit__(self, *a: Any) -> None:
         return None
+
+
+async def test_a_running_window_lets_the_world_tick_on_its_own_and_freezes_it_again():
+    """Live 2026-10-21 RSG-9: pie_scan failed in the Nether, "could not step into 'tick'": the F3 profiler chart shows
+    each frame's own profile, and a lockstep frame has no client tick in it. pie_scan runs inside ticker.running()."""
+    log: list[Any] = []
+    slept: list[float] = []
+
+    class Freezer:
+        async def unfreeze(self, owner: str) -> None:
+            log.append(("unfreeze", owner))
+
+        async def freeze(self, owner: str) -> None:
+            log.append(("freeze", owner))
+
+    async def sleep(s: float) -> None:
+        slept.append(s)
+
+    t = LockstepTicker(FakeStepper(log), None, sleep=sleep)
+    async with t.running() as free:
+        assert free is False and await t.pass_ticks(20) == 20  # no freezer: nothing to release, it steps as before
+    assert log == [("step", 20)]
+    log.clear()
+    t.freezer = Freezer()
+    async with t.running() as free:
+        assert free and await t.pass_ticks(20) == 20
+    assert log == [("unfreeze", "lockstep"), ("freeze", "lockstep")] and slept and abs(slept[-1] - 1.0) < 1e-9
+    assert not t.free and await t.pass_ticks(5) == 5 and log[-1] == ("step", 5)

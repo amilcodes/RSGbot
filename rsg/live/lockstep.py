@@ -24,10 +24,11 @@ ticks breaks a block, F5 needs a tick (key bindings are read on the client tick)
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
 import time
 import traceback
-from typing import Any, Callable, Awaitable
+from typing import Any, AsyncIterator, Callable, Awaitable
 
 from rsg.core import TICKS_PER_SECOND
 
@@ -66,6 +67,9 @@ class LockstepTicker:
         self.barrier_wall_s = 0.0
         self.barrier_timeouts = 0
         self._lock = asyncio.Lock()
+        self.freezer: Any = None  # the session's tick freezer (its ``lockstep`` owner): :meth:`running`
+        self.free = False  # inside :meth:`running`: the world runs on its own, a wait is a sleep
+        self.free_wall_s = 0.0
         # RSG_LOCKSTEP_TRACE=1: (ticks, the rsg frames that asked) per step, in the attempt summary (where ticks go)
         self.trace: list[tuple[int, str, float]] | None = [] if os.environ.get("RSG_LOCKSTEP_TRACE") == "1" else None
 
@@ -104,6 +108,11 @@ class LockstepTicker:
         n = int(n)
         if n <= 0:
             return 0
+        if self.free:
+            await self._sleep(n * TICK_S)
+            self.ticks += n
+            self.turned = False
+            return n
         async with self._lock:
             await self.barrier()
             t0 = self._wall()
@@ -121,9 +130,32 @@ class LockstepTicker:
                 self.trace.append((n, " < ".join(reversed(fr[-9:])), round(time.time(), 3)))
         return n
 
+    @contextlib.asynccontextmanager
+    async def running(self) -> AsyncIterator[bool]:
+        """The world runs on its own inside the block (the ``lockstep`` freeze released, waits sleep) and is frozen
+        again after it; yields whether it runs. For what needs client ticks in its frames: the F3 profiler chart shows
+        each frame's own profile, and a lockstep frame has no tick in it, so the chart never lists "tick" (live
+        2026-10-21 RSG-9: pie_scan failed both times in the Nether, "could not step into 'tick'")."""
+        fr = self.freezer
+        if fr is None or self.free:
+            yield self.free
+            return
+        async with self._lock:
+            await fr.unfreeze(LOCKSTEP_OWNER)
+            self.free = True
+        t0 = self._wall()
+        try:
+            yield True
+        finally:
+            async with self._lock:
+                self.free = False
+                await fr.freeze(LOCKSTEP_OWNER)
+            self.free_wall_s += self._wall() - t0
+
     def record(self) -> dict[str, Any]:
         return {
             "ticks": self.ticks,
+            "free_wall_s": round(self.free_wall_s, 2),
             "steps": self.steps,
             "step_wall_s": round(self.step_wall_s, 2),
             "barrier_wall_s": round(self.barrier_wall_s, 2),
@@ -160,6 +192,7 @@ class LockstepSession:
         controller = getattr(agent.body, "controller", None)
         backend = getattr(controller, "backend", None)
         self.ticker = LockstepTicker(stepper, backend, max_step=getattr(stepper, "max_step", 1200) or 1200)
+        self.ticker.freezer = self.freezer
         await self.freezer.freeze(LOCKSTEP_OWNER)
         if controller is not None:
             controller.ticker = self.ticker

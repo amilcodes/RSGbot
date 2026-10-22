@@ -150,6 +150,7 @@ class Direct2Planner(DirectPlanner):
     def __init__(self, cfg: CommanderConfig, deps: PlannerDeps, caller: ModelCaller) -> None:
         super().__init__(cfg, deps, caller)
         self.d2 = cfg.direct2
+        self._pie_armed = True  # the next arrival in the Nether (or a start there) runs a precise pie_scan first
         self.sound: SoundRing | None = SoundRing() if cfg.sound_block else None
         self.lean = bool(self.d2.lean)  # lean pure control: basic actions only, no skill lists, no coded picks (the arbiter waits)
         ctx = dataclasses.replace(self.builder.ctx, role="direct2 (one conversation per attempt)", clean_inventory=bool(cfg.clean_inventory), skill_menu=not self.lean)
@@ -249,6 +250,8 @@ class Direct2Planner(DirectPlanner):
             return
         if self._loop_breaker():
             return
+        if self._auto_pie_scan():
+            return
         trig = self.replan or self.next_trigger or Trigger("start" if self.decisions == 0 else "next")
         self.replan = None
         self.next_trigger = None
@@ -294,6 +297,32 @@ class Direct2Planner(DirectPlanner):
             self._provider_failed(res, trig)
             return
         self._invalid_answer(errors, "answer")
+
+    def _auto_pie_scan(self) -> bool:
+        """On every arrival in the Nether (and at a start there) a precise pie_scan runs before the next decision: are a
+        spawner or chests loaded, and their bearing to a few degrees; its result reaches the model as the step's effect.
+        The user 2026-10-22: "it should do it when entering the nether every time" (live RSG-9 never located a
+        fortress: its two pie_scans failed under lockstep, and it took basalt deltas for a bastion)."""
+        if not self.d2.auto_pie_scan or "pie_scan" not in V2_ACTIONS:
+            return False
+        view = self.view()
+        try:
+            dim = getattr(view.dimension.value_or_none(), "value", None)
+        except Exception:  # noqa: BLE001
+            dim = None
+        if dim != "minecraft:the_nether":
+            if dim is not None:
+                self._pie_armed = True
+            return False
+        if not self._pie_armed:
+            return False
+        self._pie_armed = False
+        ans = parse_direct2({"observation": "", "reasoning": "", "plan": "", "actions": [{"do": "pie_scan", "args": "directions=8", "why": "arrived in the Nether"}], "notes": None, "summary": None})
+        if ans.errors or not ans.actions:
+            return False
+        self.queue = [self._v2_item(ans.actions[0], self.geom, view)]
+        self.line("AUTO", "pie_scan directions=8 on arriving in the Nether: spawner / chests loaded nearby, and their bearing")
+        return True
 
     async def _ensure_session(self) -> str | None:
         """A live session (opened now when needed); returns an error text when none can be had."""
@@ -773,7 +802,7 @@ class Direct2Planner(DirectPlanner):
         if a.do == "scan":
             skill, params = SCAN_SKILL, {"views": int(g.get("views", 4)), "pitch": float(g.get("pitch", 0.0))}
         elif a.do == "pie_scan":
-            skill, params = PIE_SKILL, {"directions": int(g.get("directions", 0))}
+            skill, params = PIE_SKILL, {"directions": int(g.get("directions", 0)), "boost_rd": int(self.d2.pie_render_distance)}
         else:
             yaw, pitch = (None, None) if g["target"] == CROSSHAIR else resolve_target(g["target"], geom)
             skill = BLOCK_SKILL

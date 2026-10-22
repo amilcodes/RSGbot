@@ -45,7 +45,7 @@ V2_ACTIONS: dict[str, PrimSpec] = {
         ),
         PrimSpec(
             "pie_scan",
-            "pie-ray: the Shift+F3 profiler chart says whether a spawner (a Nether fortress) or chests (a bastion, fortress or ruined portal) are loaded within ~175 blocks (render distance 12); about 10 s of game time; F3 and your hotbar slot are restored. For a direction use scan: each view's E: rendered/loaded count rises toward a crowd (directions=8 adds a slower, less reliable profiler sweep)",
+            "pie-ray: the Shift+F3 profiler chart says whether a spawner (a Nether fortress) or chests (a bastion, fortress or ruined portal) are loaded within render distance (~110-175 blocks); directions=8 also measures their BEARING to a few degrees (they are drawn only while in view: the edges of that yaw window are bisected), and a second directions=8 scan 30-40 blocks sideways gives their POSITION (the two bearings cross). It runs by itself on every arrival in the Nether. 10-30 s of game time; F3, your facing and your hotbar slot are restored",
             {"directions": Arg("int", default=0, choices=("0", "4", "8"))},
             1600,
         ),

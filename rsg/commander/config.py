@@ -141,6 +141,8 @@ class Direct2Config(BaseModel):
     move_thumb_blocks: float = Field(1.0, ge=0.0)  # the previous frame goes as a thumbnail when the last batch moved this far ...
     turn_thumb_deg: float = Field(30.0, ge=0.0)  # ... or turned this much
     gather_budget_s: float = Field(20.0, gt=0.0, le=300.0)  # gather's default IGT budget in v2 (v1: 60)
+    auto_pie_scan: bool = True  # a precise pie_scan (structure presence, bearing) runs on every arrival in the Nether (the user 2026-10-22)
+    pie_render_distance: int = Field(16, ge=0, le=32)  # pie_scan raises the render distance to this for the scan (F3+F), then back
     calls_per_attempt: int = Field(500, ge=10, le=5000)  # model turns per attempt (summary and repair turns included)
     sound: bool = True  # the SOUND block (commander.sound_block)
     clean_inventory: bool = True  # INVENTORY as clean counts + hotbar map (commander.clean_inventory)

@@ -1,0 +1,45 @@
+"""pie_scan's precise bearing and position (rsg/commander/direct2_skill.py). The user 2026-10-22: locate the fortress on
+every arrival in the Nether, "algorithmically nail it down to max precision". A spawner or chest is drawn (the chart's
+gameRenderer > level > entities > blockentities share) only while inside the view frustum: the yaw window where it
+draws is centred on it, its edges are bisected, and two bearings from points apart cross at it."""
+from __future__ import annotations
+
+import math
+
+import pytest
+
+from rsg.commander.direct2_skill import cross_bearings, refine_window, visible_runs
+from rsg.core.units import wrap_degrees
+
+
+@pytest.mark.parametrize("target,half", [(37.0, 68.0), (-171.0, 68.0), (5.0, 50.0), (-95.0, 80.0)])
+async def test_the_window_centre_is_the_bearing_within_three_degrees(target: float, half: float):
+    def drawn(yaw: float) -> bool:
+        return abs(wrap_degrees(yaw - target)) <= half
+
+    async def probe(yaw: float) -> bool:
+        return drawn(yaw)
+
+    y0, step = 12.0, 45.0
+    coarse = [drawn(wrap_degrees(y0 + k * step)) for k in range(8)]
+    runs = visible_runs(coarse)
+    assert runs, coarse
+    i0, length = runs[0]
+    left, right, bearing = await refine_window(probe, wrap_degrees(y0 + i0 * step), length, step)
+    assert abs(wrap_degrees(bearing - target)) <= 3.0, (bearing, target, left, right)
+
+
+def test_runs_wrap_round_and_need_an_edge():
+    assert visible_runs([True, False, False, False, False, False, True, True]) == [(6, 3)]
+    assert visible_runs([False] * 8) == [] and visible_runs([True] * 8) == []
+
+
+def test_two_bearings_cross_at_the_structure():
+    tx, tz = 140.0, -60.0
+
+    def bearing(x: float, z: float) -> float:
+        return math.degrees(math.atan2(-(tx - x), tz - z))
+
+    at = cross_bearings((0.0, 0.0, bearing(0.0, 0.0)), (10.0, 35.0, bearing(10.0, 35.0)))
+    assert at is not None and math.hypot(at[0] - tx, at[1] - tz) < 0.5, at
+    assert cross_bearings((0.0, 0.0, 30.0), (5.0, 5.0, 31.0)) is None  # nearly parallel: no fix
