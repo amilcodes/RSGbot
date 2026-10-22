@@ -44,12 +44,12 @@ from rsg.core.units import BlockPos, Dimension, Facing, Vec3, wrap_degrees, yaw_
 
 from ..context import F3, MotorAbort, MotorContext, fail
 from ..gait import GaitTrace, SneakLatch, expected_progress, glide, ticks_to_cover, walk_distance
-from ..geometry import BlockFace, Heading, cell_feet_center, feet_block, horizontal_distance
+from ..geometry import BlockFace, Face, Heading, cell_feet_center, feet_block, horizontal_distance
 from ..hazards import FALL_CARRY_MIN_DEPTH, GROUND_PLANTS, corridor_columns, lava_check, memory, path_support, path_supported, supported_distance, survey_lava
 from ..result import MotorResult
 from ..sense import Snapshot, keep
 from .aim import look_to
-from .blocks import CellProbe, CellState, aim_at_block, break_target, guard_use_target, lava_near, probe_cell
+from .blocks import SEAL_BLOCKS, CellProbe, CellState, aim_at_block, break_target, guard_use_target, lava_near, place_on, probe_cell
 
 HAZARDS = ObsChannel.HAZARDS
 
@@ -1586,6 +1586,11 @@ def _low_near_face_point(mc: MotorContext, snap: Snapshot, cell: BlockPos, h: He
 
 # --- tunnel --------------------------------------------------------------------------------------------------------------------
 
+TUNNEL_LAVA_LIGHT = 8
+"""F3 block light at the feet at or above which the tunnel looks into its open cells ahead for lava before each step
+(lava gives light 15, one less per block: lava within ~7 blocks). Live 2026-10-22: lava held beside a cell the lead had
+opened (out of sight from behind) ran back along the 1-wide floor, and the next step walked into it (light 0 -> 15)."""
+
 TUNNEL_LEAD = 3
 """Cells of the walking column a tunnel keeps open ahead of the player: each new face is broken from two to three blocks
 back, so lava it lets out is sealed (or stops the tunnel) before it reaches the feet. Live 2026-10-21 RSG-9: a head
@@ -1611,6 +1616,56 @@ async def tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, wi
         return await _tunnel(mc, heading, n, width=width, trench=trench, tool=tool, allow_outside_ring=allow_outside_ring)
 
 
+async def _lava_ahead(mc: MotorContext, here: BlockPos, h: Heading, cells: int) -> BlockPos | None:
+    """The first open cell ahead at feet level holding lava, looked at only when the feet's block light says lava is near
+    (no probe in a dark tunnel)."""
+    s, _pos, _here = await _feet(mc)
+    light = getattr(getattr(s, "f3", None), "light_block", None)
+    if not (isinstance(light, int) and light >= TUNNEL_LAVA_LIGHT):
+        return None
+    c = here
+    for _ in range(max(1, cells)):
+        c = h.step(c)
+        pr = await probe_cell(mc, c, stepping=False)
+        if pr.state is CellState.FLUID and pr.block_id is not None and "lava" in pr.block_id:
+            return c
+        if pr.state is not CellState.EMPTY:
+            return None  # the open corridor ends here
+    return None
+
+
+async def _plug(mc: MotorContext, cell: BlockPos) -> str | None:
+    """A non-flammable block placed into ``cell`` (on its floor's top face; lava there is replaced), or None."""
+    s, _pos, _here = await _feet(mc)
+    item = next((it for it in SEAL_BLOCKS if s.hotbar_index_of(it) is not None), None)
+    if item is None:
+        return None
+    try:
+        r = await place_on(mc, BlockFace(cell.offset(0, -1, 0), Face.UP), item, allow_lava=True, stepping=False)
+    except MotorAbort:
+        return None
+    return item if r.ok else None
+
+
+async def _lava_retreat(mc: MotorContext, here: BlockPos, h: Heading, lava: BlockPos) -> MotorAbort:
+    """Lava in the tunnel ahead: the cell between it and the player (the cell ahead, or the lava's own cell when that is
+    the next one) gets a block, the player steps back one cell when it can, and the stop says what was done."""
+    nxt = h.step(here)
+    plug = await _plug(mc, nxt)
+    back = h.opposite.step(here)
+    stepped = False
+    if await _solid(mc, back.offset(0, -1, 0)) is CellState.SOLID and await _solid(mc, back) is CellState.EMPTY:
+        try:
+            await _step_into(mc, back)
+            stepped = True
+        except MotorAbort:
+            stepped = False
+    how = (f"the cell ahead ({nxt.x},{nxt.y},{nxt.z}) is blocked with {plug.removeprefix('minecraft:')}" if plug else "no stone block in the hotbar to plug it")
+    how += ", and you stepped back one cell" if stepped else ""
+    return fail("motor.lava_ahead", f"lava flowed into the tunnel at {lava.x},{lava.y},{lava.z}; {how}: back out (retrace) or dig around it from further back",
+                data={"lava": [(lava.x + 0.5, lava.y + 0.5, lava.z + 0.5)], "plugged": plug, "stepped_back": stepped})
+
+
 async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, width: int, trench: bool, tool: str | None, allow_outside_ring: bool) -> MotorResult:
     h = Heading.parse(heading)
     s, pos, here = await _feet(mc)
@@ -1630,8 +1685,13 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
             here = back
         for _ in range(n):
             mc.check_cancel()
-            r = await center(mc, here)
+            try:
+                r = await center(mc, here)
+            except MotorAbort as abort:
+                r = abort.result
             if not r.ok:
+                if "lava" in f"{r.reason} {r.detail}".lower():
+                    raise await _lava_retreat(mc, here, h, h.step(here))  # lava came down the corridor during the last step
                 raise MotorAbort(r)
             if width == 2:
                 side = h.left.step(here)
@@ -1647,11 +1707,18 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
                     if cell not in opened:
                         await ensure_clear(mc, cell, tool=tool, evidence=evidence)
                         opened.add(cell)
+            lava = await _lava_ahead(mc, here, h, min(TUNNEL_LEAD, n - done))
+            if lava is not None:
+                raise await _lava_retreat(mc, here, h, lava)
             if await _solid(mc, front.offset(0, -1, 0)) is not CellState.SOLID:
                 raise fail("motor.no_support", f"no floor under {front}")
             try:
                 s = await _step_into(mc, front)
             except MotorAbort as abort:
+                if "lava" in f"{abort.result.reason} {abort.result.detail}".lower():
+                    # the walk itself saw lava come into the corridor: plug and back off before standing still beside it
+                    _s, _p, now = await _feet(mc)
+                    raise await _lava_retreat(mc, now, h, h.step(now)) from abort
                 if abort.result.reason != "motor.no_progress":
                     raise
                 # the step was blocked: a cell read as open that is not (a stale read; a fallen block): look again, once

@@ -5,6 +5,8 @@ at that moment, so the tests check the hard rule directly: no removed block was 
 the feet or above the head of the player.
 """
 
+import math
+
 import pytest
 
 from rsg.bodies.sim.testkit import fill, flat_world, give, place_player, set_block
@@ -327,6 +329,25 @@ async def test_tunnel_breaks_each_face_from_a_few_blocks_back(rig):
     res = await r.m.move.tunnel("south", 10, width=1, trench=False, tool=PICK)
     assert res.data["cells"] <= 4 and r.player.z < 4.6, (res.reason, res.data, r.player.z)  # 2+ cells back from z 6
     assert r.player.health == 20
+
+
+async def test_lava_beside_an_opened_cell_that_runs_back_down_the_tunnel_is_plugged_before_a_step(rig):
+    """Live 2026-10-22 (attempt 075901): lava held beside a cell the tunnel's lead had opened (out of sight from 3 blocks
+    back) ran back along the 1-wide floor and the next step walked into it: 20 -> 0. Before each step the tunnel now
+    looks into its open cells when the feet's block light says lava is near, plugs the cell ahead and stops."""
+    w = flat_world(seed=23, dim=Dimension.NETHER, floor="minecraft:netherrack")
+    fill(w, -6, 70, 1, 6, 74, 14, "minecraft:netherrack")
+    set_block(w, 1, 70, 4, "minecraft:lava")  # a source in the east wall of cell 4, at feet level
+    give(w, (PICK, 1), ("minecraft:cobblestone", 16))
+    r = await rig(w)
+    res = await r.m.move.tunnel("south", 10, width=1, trench=False, tool=PICK)
+    assert not res.ok and res.reason in ("motor.lava_ahead", "motor.lava_exposed"), (res.reason, res.detail)
+    if res.reason == "motor.lava_ahead":
+        assert res.data.get("plugged") == "minecraft:cobblestone", (res.detail, res.data)
+    for _ in range(80):  # let any lava that got out run its course
+        w.step()
+    assert r.player.health == 20, (r.player.health, res.detail)
+    assert w.block_name(w.player.dim, math.floor(r.player.x), math.floor(r.player.y), math.floor(r.player.z)) != "minecraft:lava"
 
 
 async def test_center_and_cancel(rig):
