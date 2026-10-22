@@ -1692,16 +1692,20 @@ async def _lava_retreat(mc: MotorContext, here: BlockPos, h: Heading, lava: Bloc
     the next one) gets a block, the player steps back one cell when it can, and the stop says what was done."""
     nxt = h.step(here)
     plug = await _plug(mc, nxt)
-    back = h.opposite.step(here)
     stepped = False
-    if await _solid(mc, back.offset(0, -1, 0)) is CellState.SOLID and await _solid(mc, back) is CellState.EMPTY:
-        try:
-            await _step_into(mc, back)
-            stepped = True
-        except MotorAbort:
-            stepped = False
+    # back the way the tunnel came, else a side that is open (a tunnel started at a corridor's corner has solid rock
+    # behind it: live 2026-10-22 the step back went into netherrack, the corridor ran east), the side away from the lava first
+    sides = sorted((h.left.step(here), h.right.step(here)), key=lambda c: -((c.x - lava.x) ** 2 + (c.z - lava.z) ** 2))
+    for back in (h.opposite.step(here), *sides):
+        if await _solid(mc, back.offset(0, -1, 0)) is CellState.SOLID and await _solid(mc, back) is CellState.EMPTY and await _solid(mc, back.offset(0, 1, 0)) is CellState.EMPTY:
+            try:
+                await _step_into(mc, back)
+                stepped = True
+                break
+            except MotorAbort:
+                continue
     how = (f"the cell ahead ({nxt.x},{nxt.y},{nxt.z}) is blocked with {plug.removeprefix('minecraft:')}" if plug else "no stone block in the hotbar to plug it")
-    how += ", and you stepped back one cell" if stepped else ""
+    how += ", and you stepped one cell away" if stepped else ""
     what = why or f"lava flowed into the tunnel at {lava.x},{lava.y},{lava.z}"
     return fail("motor.lava_ahead", f"{what}; {how}: back out (retrace) or dig around it from further back",
                 data={"lava": [(lava.x + 0.5, lava.y + 0.5, lava.z + 0.5)], "plugged": plug, "stepped_back": stepped})
@@ -1754,6 +1758,13 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
                                 raise await _lava_retreat(mc, here, h, cell, why=abort.result.detail) from abort
                             raise
                         opened.add(cell)
+                        # after every break, before the next: the light of lava this break let into view reaches the
+                        # feet at once, the lava itself only a block every 10 ticks (live 2026-10-22, twice from one save:
+                        # a source beside the second lead cell flowed in while the third was being cut, and the player
+                        # was hit before the checks after the lead ran)
+                        light = await _feet_light(mc)
+                        if light is not None and light - (light_prev or 0) >= TUNNEL_LIGHT_RISE:
+                            raise await _lava_retreat(mc, here, h, cell, why=f"the light at your feet rose from {light_prev} to {light} when {cell.x},{cell.y},{cell.z} was opened (lava or fire out of sight)")
             lava = await _lava_ahead(mc, here, h, min(TUNNEL_LEAD, n - done))
             if lava is not None:
                 raise await _lava_retreat(mc, here, h, lava)

@@ -367,6 +367,30 @@ async def test_a_lava_source_in_the_wall_of_an_opened_cell_stops_the_tunnel_befo
     assert r.player.health == 20, (r.player.health, res.detail)
 
 
+@pytest.mark.parametrize("cell", [2, 3])
+async def test_wall_lava_beside_an_early_lead_cell_at_a_corridor_corner_is_plugged_and_the_retreat_takes_the_corridor(rig, cell):
+    """Live 2026-10-22 (attempts 173758 and 175444, the same save): the player stood at the west end of its own E-W
+    tunnel and cut south; a lava source in the east wall of the second cell, at feet level, ran in while the lead cells
+    were still being opened, and the step back went north into solid netherrack (the corridor ran east). 20 -> 0 twice.
+    Each opened lead cell is checked before the next is broken, and the retreat takes an open side when the cell behind
+    is solid."""
+    w = flat_world(seed=31, dim=Dimension.NETHER, floor="minecraft:netherrack")
+    fill(w, -6, 70, -6, 8, 74, 14, "minecraft:netherrack")
+    fill(w, 0, 70, 0, 7, 71, 0, "minecraft:air")  # the E-W corridor the player came along, from the east
+    set_block(w, 1, 70, cell, "minecraft:lava")  # in the east wall of lead cell ``cell``, at feet level
+    give(w, (PICK, 1), ("minecraft:cobblestone", 16))
+    from rsg.bodies.sim.testkit import place_player
+
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    r = await rig(w)
+    res = await r.m.move.tunnel("south", 10, width=1, trench=False, tool=PICK)
+    assert not res.ok and res.reason in ("motor.lava_ahead", "motor.lava_exposed"), (res.reason, res.detail)
+    for _ in range(160):
+        w.step()
+    assert r.player.health == 20, (r.player.health, res.detail)
+    assert "stepped one cell away" in (res.detail or "") and r.player.x > 1.0, (r.player.x, r.player.z, res.detail)  # into the corridor
+
+
 async def test_center_and_cancel(rig):
     from rsg.bodies.sim.testkit import place_player
 
