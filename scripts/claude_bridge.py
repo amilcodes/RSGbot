@@ -324,7 +324,12 @@ def client(argv: list[str]) -> int:
 
 def main() -> int:
     if len(sys.argv) > 1 and sys.argv[1] == "client":
-        return client(sys.argv[2:])
+        code = client(sys.argv[2:])
+        sys.stdout.flush()
+        sys.stderr.flush()
+        # not a normal exit: the stdin thread may be blocked in a read holding the buffer's lock, and the interpreter's
+        # shutdown then aborts (SIGABRT, "could not acquire lock for <stdin>"), which the SDK reports as exit -6
+        os._exit(code)
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("cmd", choices=("serve", "token"))
     ap.add_argument("--port", type=int, default=PORT)
