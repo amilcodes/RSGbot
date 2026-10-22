@@ -51,6 +51,9 @@ MIXES = {
     # the forward look-ahead over natural terrain: 60 walks on spread bearings (RSG_PROBE_TRACE records each probe;
     # scripts/probe_truth.py scores them against the blocks)
     "probe": [x for i in range(60) for x in (("look_at", f"target=bearing:{(i * 137) % 360 - 180}"), ("move", "keys=forward ticks=40"))],
+    # pie-ray on a Nether start (segment S3_nether_find: its scenario records the true bastion / fortress as anchors):
+    # a scan, a walk sideways for a second viewpoint, and a scan that crosses the two bearings
+    "pie": [("pie_scan", "directions=8"), ("look_at", "target=bearing:90"), ("move", "keys=forward ticks=120"), ("pie_scan", "directions=8")],
 }
 
 
