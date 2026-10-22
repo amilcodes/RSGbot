@@ -39,7 +39,7 @@ from rsg.core.outcome import Outcome, OutcomeStatus, register_reason_codes
 from rsg.core.skill import RiskClass, SkillContext, SkillRegistry, SkillSpec
 from rsg.core.units import Vec3, wrap_degrees
 
-from .direct_skill import hazard_block, hurt
+from .direct_skill import guarded, hazard_block, hurt
 from .macros import delegate, poll_aborts
 
 BLOCK_SKILL = "direct.block"
@@ -215,7 +215,9 @@ class DirectBlock:
         params: dict[str, Any] = {"x": tb.x, "y": tb.y, "z": tb.z, "expect_id": bid}
         if tool is not None:
             params["tool"] = tool
-        out = await delegate(ctx, self.registry, "motor.break_block", params)
+        # watched: the break holds attack until the block goes, through any hits and knockback (live 2026-10-22 attempt
+        # 230246: a zombie took the player 20 -> 0 during one mine_at, and the checks between blocks never ran)
+        out = await guarded(ctx, mc, delegate(ctx, self.registry, "motor.break_block", params), {"damage_stop": True}, "mine_at", back_out=False)
         if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
             return out
         run.broken.append(f"{_short(bid)} at {tb.x} {tb.y} {tb.z}" + (f" ({_short(tool)})" if tool else ""))

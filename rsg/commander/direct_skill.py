@@ -514,6 +514,60 @@ def hazard_block(snap: Any, mc: Any, keys: tuple[str, ...], ticks: int, drop_lim
     return None
 
 
+async def guarded(ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], what: str, *, back_out: bool = True) -> Outcome:
+    """Run a motor delegate (a dig, a break) while watching the live view: a new hit, or lava / fire contact, cancels
+    it, lets go of every key and hands back; on lava or fire it backs out the way it came first (live 2026-10-16 run
+    13: a tunnel walked out of its cut into a lava flow and went on, 20 -> 3, dead). A dig started while already hurt
+    (damage_stop False) stops only on lava contact. ``back_out`` False: a hit of unknown cause only stops it (no cut
+    behind to back out along: a mine_at, live 2026-10-22 attempt 230246: a break went on through a zombie's hits and
+    knockback, 20 -> 0)."""
+    task = asyncio.ensure_future(coro)
+    h0 = None
+    with contextlib.suppress(Exception):
+        hud0 = ctx.views.latest().hud
+        h0 = getattr(hud0.value_or_none(), "health", None) if hud0.known else None
+    stop_hits = bool(hp.get("damage_stop", True))
+    try:
+        while not task.done():
+            await asyncio.wait({task}, timeout=DIG_WATCH_S)
+            if task.done():
+                break
+            hud = None
+            with contextlib.suppress(Exception):
+                r = ctx.views.latest().hud
+                hud = r.value_or_none() if r.known else None
+            if hud is None:
+                continue
+            lava = bool(getattr(hud, "in_lava_overlay", False)) or (stop_hits and bool(getattr(hud, "on_fire", False)))
+            h = getattr(hud, "health", None)
+            hit = stop_hits and h0 is not None and h is not None and h < h0 - 0.25
+            if not (lava or hit):
+                continue
+            # a hit whose cause the HUD cannot tell (the overlays unread: unvalidated on this client) may be lava the
+            # dig just let out, so it backs out along its own cut too (live 2026-10-22 attempt 173758: the first cut
+            # of a tunnel opened onto flowing lava, the hit stopped it with no plug and no retreat, and the player
+            # burned to death beside the breach)
+            unknown = back_out and getattr(hud, "in_lava_overlay", None) is None and getattr(hud, "on_fire", None) is None
+            task.cancel()
+            with contextlib.suppress(BaseException):
+                await task
+            await mc.release()
+            if lava or unknown:
+                with contextlib.suppress(Exception):
+                    await mc.set_keys(KeyState(back=True, jump=True))
+                    await mc.wait(LAVA_ESCAPE_TICKS)
+                    await mc.release()
+            what_hit = (f"LAVA / FIRE contact: backed out {LAVA_ESCAPE_TICKS} ticks the way you came" if lava
+                        else f"hit (lava or fire could not be ruled out: backed out {LAVA_ESCAPE_TICKS} ticks the way you came)" if unknown else "hit")
+            return Outcome.failed(ctx.call, "direct.damaged", f"{what} stopped: {what_hit} (health {h0 if h0 is not None else '?'} -> {h if h is not None else '?'})")
+    finally:
+        if not task.done():
+            task.cancel()
+            with contextlib.suppress(BaseException):
+                await task
+    return task.result()
+
+
 class DirectPrims:
     spec = SkillSpec(
         name=SKILL,
@@ -1279,55 +1333,8 @@ class DirectPrims:
         return None
 
     async def _guarded(self, ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], what: str) -> Outcome:
-        """Run a compound dig (a motor delegate) while watching the live view: a new hit, or lava / fire contact, cancels
-        it, lets go of every key and hands back; on lava or fire it backs out the way it came first (live 2026-10-16 run
-        13: a tunnel walked out of its cut into a lava flow and went on, 20 -> 3, dead). A dig started while already hurt
-        (damage_stop False) stops only on lava contact."""
-        task = asyncio.ensure_future(coro)
-        h0 = None
-        with contextlib.suppress(Exception):
-            hud0 = ctx.views.latest().hud
-            h0 = getattr(hud0.value_or_none(), "health", None) if hud0.known else None
-        stop_hits = bool(hp.get("damage_stop", True))
-        try:
-            while not task.done():
-                await asyncio.wait({task}, timeout=DIG_WATCH_S)
-                if task.done():
-                    break
-                hud = None
-                with contextlib.suppress(Exception):
-                    r = ctx.views.latest().hud
-                    hud = r.value_or_none() if r.known else None
-                if hud is None:
-                    continue
-                lava = bool(getattr(hud, "in_lava_overlay", False)) or (stop_hits and bool(getattr(hud, "on_fire", False)))
-                h = getattr(hud, "health", None)
-                hit = stop_hits and h0 is not None and h is not None and h < h0 - 0.25
-                if not (lava or hit):
-                    continue
-                # a hit whose cause the HUD cannot tell (the overlays unread: unvalidated on this client) may be lava the
-                # dig just let out, so it backs out along its own cut too (live 2026-10-22 attempt 173758: the first cut
-                # of a tunnel opened onto flowing lava, the hit stopped it with no plug and no retreat, and the player
-                # burned to death beside the breach)
-                unknown = getattr(hud, "in_lava_overlay", None) is None and getattr(hud, "on_fire", None) is None
-                task.cancel()
-                with contextlib.suppress(BaseException):
-                    await task
-                await mc.release()
-                if lava or unknown:
-                    with contextlib.suppress(Exception):
-                        await mc.set_keys(KeyState(back=True, jump=True))
-                        await mc.wait(LAVA_ESCAPE_TICKS)
-                        await mc.release()
-                what_hit = (f"LAVA / FIRE contact: backed out {LAVA_ESCAPE_TICKS} ticks the way you came" if lava
-                            else f"hit (lava or fire could not be ruled out: backed out {LAVA_ESCAPE_TICKS} ticks the way you came)" if unknown else "hit")
-                return Outcome.failed(ctx.call, "direct.damaged", f"{what} stopped: {what_hit} (health {h0 if h0 is not None else '?'} -> {h if h is not None else '?'})")
-        finally:
-            if not task.done():
-                task.cancel()
-                with contextlib.suppress(BaseException):
-                    await task
-        return task.result()
+        """A compound dig run under :func:`guarded`."""
+        return await guarded(ctx, mc, coro, hp, what)
 
     async def _stairs(self, ctx: SkillContext, mc: Any, dy: int, hp: dict[str, Any]) -> Outcome | None:
         """``motor.staircase_up`` / ``motor.staircase_down`` to the feet level + dy toward the cardinal the player faces,

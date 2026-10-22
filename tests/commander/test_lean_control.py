@@ -722,6 +722,22 @@ async def test_a_dig_stops_and_backs_out_on_lava_contact():
         assert out.reason == "direct.damaged" and cancelled["v"], out
         assert (("keys", True, True) in calls) is backs and ("backed out" in out.detail) is backs, (unread, out.detail, calls)
 
+    # a mine_at's break (live 2026-10-22 attempt 230246: a zombie took 20 -> 0 during one break): a hit stops it and hands
+    # back, with no blind back-out (there is no cut behind it)
+    from rsg.commander.direct_skill import guarded
+
+    calls.clear()
+    cancelled["v"] = False
+    state["hud"] = SimpleNamespace(health=20.0, on_fire=None, in_lava_overlay=None)
+
+    async def zombie():
+        await asyncio.sleep(0.4)
+        state["hud"] = SimpleNamespace(health=17.0, on_fire=None, in_lava_overlay=None)
+
+    asyncio.ensure_future(zombie())
+    out = await guarded(ctx, MC(), dig(), {"damage_stop": True}, "mine_at", back_out=False)
+    assert out.reason == "direct.damaged" and cancelled["v"] and ("keys", True, True) not in calls, (out.detail, calls)
+
 
 async def test_a_walk_stops_at_a_cut_whose_far_wall_meets_the_look_ahead_in_the_sim():
     """Live 2026-10-16 run 15: the 15-degree look hit the far wall of a 10-deep cut at a safe-looking height and the walk
