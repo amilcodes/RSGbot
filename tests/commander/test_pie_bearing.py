@@ -68,3 +68,28 @@ def test_the_drawn_threshold_needs_a_clear_contrast():
     cut = be_threshold(toward)
     assert cut is not None and 6.8 < cut < 19.1
     assert be_threshold([29.99, 28.49, 27.05, 26.57, 25.75, 25.43, 25.35, 25.2]) is None  # a drifting average: no direction
+
+
+def test_a_soft_edge_does_not_pull_the_bearing():
+    """Live bench 2026-10-22 at box A (the bastion at -25): four scans, the right edge at 42-45 every time and the left at
+    -42, -39, -126 and -79; the bearing from the sharp right edge is about -26 each time."""
+    from rsg.commander.direct2_skill import edge_bearing
+
+    for left, right, lj, rj in ((-42, 42, 2.0, 9.0), (-39, 45, 1.5, 8.0), (-126, 42, 3.0, 10.0), (-79, 42, 2.0, 9.5)):
+        b, how = edge_bearing(left, right, lj, rj)
+        assert abs(b - (-25.0)) <= 5.0, (left, right, b, how)
+    b, how = edge_bearing(-93.0, 43.0, 8.0, 9.0)  # both edges where one structure would put them: averaged
+    assert how == "both edges" and abs(b - (-25.0)) <= 1.0, (b, how)
+
+
+async def test_edges_bisect_a_frustum_with_their_jumps():
+    from rsg.commander.direct2_skill import refine_edges
+
+    target, half = -25.0, 68.0
+
+    async def share(yaw: float) -> float:
+        return 19.0 if abs(wrap_degrees(yaw - target)) <= half else 6.0
+
+    left, right, lj, rj = await refine_edges(share, -90.0, 3, 45.0, 12.5)
+    assert abs(wrap_degrees(left) - (target - half)) <= 3.0 and abs(wrap_degrees(right) - (target + half)) <= 3.0, (left, right)
+    assert lj > 10 and rj > 10

@@ -613,6 +613,47 @@ async def refine_window(probe: Any, y_first: float, length: int, step: float, st
     return y_first + left, y_first + right, wrap_degrees(y_first + (left + right) / 2.0)
 
 
+HALF_HFOV_DEG = 68.0
+"""Half the horizontal field of view at the practice FOV (110 vertical) on a 16:9 game image: a structure is drawn from
+yaw T - 68 to T + 68, so each edge of the draw window alone gives T."""
+
+EDGES_AGREE_DEG = 8.0  # the bisected edges are good to ~3 degrees each: wider apart, one edge is soft
+
+
+async def refine_edges(value: Any, y_first: float, length: int, step: float, cut: float, steps: int = EDGE_STEPS) -> tuple[float, float, float, float]:
+    """Bisect both edges of a run of ``length`` drawn samples starting at yaw ``y_first`` (spaced ``step``); ``value(yaw)``
+    is the block-entity share facing ``yaw`` (None: unread, taken as not drawn), drawn above ``cut``. Returns (left edge,
+    right edge, left jump, right jump), the edges unwrapped around ``y_first``; a jump is the share just inside the edge
+    minus the share just outside it (a sharp edge is one structure entering the view; a soft one, several fading in)."""
+
+    async def side(lo: float, hi: float, inside_hi: bool) -> tuple[float, float]:
+        v_in = v_out = None
+        for _ in range(steps):
+            mid = (lo + hi) / 2.0
+            v = await value(wrap_degrees(y_first + mid))
+            drawn = v is not None and v > cut
+            if drawn == inside_hi:
+                hi, v_in = mid, v
+            else:
+                lo, v_out = mid, v
+        jump = (v_in - (v_out if v_out is not None else 0.0)) if v_in is not None else 0.0
+        return (lo + hi) / 2.0, jump
+
+    left, ljump = await side(-step, 0.0, True)  # lo not drawn, hi drawn
+    right, rjump = await side(length * step, (length - 1) * step, True)  # walked from outside (lo) toward inside (hi)
+    return y_first + left, y_first + right, ljump, rjump
+
+
+def edge_bearing(left: float, right: float, left_jump: float, right_jump: float, half: float = HALF_HFOV_DEG) -> tuple[float, str]:
+    """The structure's bearing from the draw window's edges: left + half and right - half, averaged when they agree, else
+    the sharper edge's (live bench 2026-10-22: over four scans the right edge sat at 42-45 while the left wandered from
+    -39 to -126; right - 68 gave -26 against the true -25)."""
+    tl, tr = wrap_degrees(left + half), wrap_degrees(right - half)
+    if abs(wrap_degrees(tl - tr)) <= EDGES_AGREE_DEG:
+        return wrap_degrees(tr + wrap_degrees(tl - tr) / 2.0), "both edges"
+    return (tr, "the right edge") if right_jump >= left_jump else (tl, "the left edge")
+
+
 def cross_bearings(a: tuple[float, float, float], b: tuple[float, float, float], *, min_angle: float = 8.0) -> tuple[float, float] | None:
     """Where two bearings (x, z, yaw) cross, ahead of both; None when nearly parallel or behind either. Minecraft yaw:
     0 is +z (south), 90 is -x (west)."""
@@ -682,7 +723,8 @@ class DirectPieScan:
         found: dict[str, float | None] = {}
         reached = False
         bearings: list[tuple[float, float | None, float | None]] = []  # yaw, entities % of frame, block entities % of frame
-        window: tuple[float, float, float] | None = None  # the block-entity window's edges and its centre (the bearing)
+        window: tuple[float, float, float] | None = None  # the block-entity window's edges and the bearing
+        edge_note: tuple[str, float, float] | None = None  # which edge(s) gave the bearing, and each edge's jump
         slot0 = None
         y0 = p0 = None
 
@@ -879,11 +921,14 @@ class DirectPieScan:
                                 if runs:
                                     i0, length = runs[0]
 
-                                    async def drawn(yaw: float) -> bool:
+                                    async def share(yaw: float) -> float | None:
                                         got = await probe(yaw)
-                                        return got is not None and (got[1] or 0.0) > cut
+                                        return got[1] if got is not None else None
 
-                                    window = await refine_window(drawn, bearings[i0][0], length, step)
+                                    left, right, ljump, rjump = await refine_edges(share, bearings[i0][0], length, step, cut)
+                                    bearing, by_edge = edge_bearing(left, right, ljump, rjump)
+                                    window = (left, right, bearing)
+                                    edge_note = (by_edge, ljump, rjump)
         except MotorAbort as abort:
             r = abort.result
             if r.reason in ("core.cancelled", "core.aborted", "core.preempted"):
@@ -936,15 +981,19 @@ class DirectPieScan:
             else:
                 what += f". Bearing sweep, % of each frame drawing mobs: {row}; no direction stands out (max {ratio:.1f}x the median)"
         s = await mc.snap_motor()
-        if window is not None and not WINDOW_MIN_DEG <= window[1] - window[0] <= WINDOW_MAX_DEG:
-            what += (f". The block-entity draw window is {window[1] - window[0]:.0f} degrees wide ({wrap_degrees(window[0]):.0f} to "
-                     f"{wrap_degrees(window[1]):.0f}); one structure is drawn across about the field of view (~110-140): no reliable bearing")
+        be_row = ", ".join(f"{compass8(y)}({y:.0f}) {b:.1f}" for y, _e, b in bearings if b is not None)
+        if be_row:
+            what += f". Block entities' share of the entities drawn, by direction: {be_row}"
+        if window is not None and edge_note is not None and edge_note[0] == "both edges" and not WINDOW_MIN_DEG <= window[1] - window[0] <= WINDOW_MAX_DEG:
+            what += (f". The draw window is {window[1] - window[0]:.0f} degrees wide ({wrap_degrees(window[0]):.0f} to "
+                     f"{wrap_degrees(window[1]):.0f}); one structure is drawn across about the field of view (~136): no reliable bearing")
             window = None
         if window is not None:
             left, right, bearing = window
             err = 360.0 / max(1, p.directions) / 2 ** (EDGE_STEPS + 1)
-            what += (f". BEARING to the spawner / chests (drawn only while in view; the window {wrap_degrees(left):.0f} to {wrap_degrees(right):.0f}, "
-                     f"its centre): yaw {bearing:.0f} ({compass8(bearing)}), within ~{max(2.0, 2 * err):.0f} degrees")
+            by = f"from {edge_note[0]} of the draw window" if edge_note else "the window's centre"
+            what += (f". BEARING to the spawner / chests ({by}; they are drawn only while in view, the window {wrap_degrees(left):.0f} to {wrap_degrees(right):.0f}, "
+                     f"half the field of view, ~{HALF_HFOV_DEG:.0f}, from its edge): yaw {bearing:.0f} ({compass8(bearing)}), within ~{max(3.0, 2 * err):.0f} degrees")
             here = s.position
             dim = str(getattr(getattr(s, "dimension", None), "value", getattr(s, "dimension", "")) or "")
             if here is not None:
