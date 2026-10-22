@@ -141,7 +141,9 @@ def build_live_agent(
         knowledge_mode=km or knowledge_mode or spec.knowledge_mode,  # type: ignore[arg-type]
         # the pure arm: the model decides when to give up; the IGT budget is the only end (live S2_portal 2026-10-09:
         # two attempts ended STALLED at ~480 s of a 600 s budget while the model was still casting)
-        supervisor=SupervisorConfig(executive=ExecutiveConfig(pause_for_decisions=spec.pause_decisions), **({"stall": StallConfig(max_level3_repeats=1000)} if pure_arm else {})),
+        # the director's IGT budget (from the attempt's start) ends a segment, never the ruleset's run cap on the world's
+        # IGT (live 2026-10-21 RSG-9: FULL_rsg_nether_gold, a 4 h budget, ended "IGT cap of 90 minutes reached" alive)
+        supervisor=SupervisorConfig(executive=ExecutiveConfig(pause_for_decisions=spec.pause_decisions, respect_cap=False), **({"stall": StallConfig(max_level3_repeats=1000)} if pure_arm else {})),
         pump_mode="push",
         start_phase=spec.start_phase.value,
         **overrides,

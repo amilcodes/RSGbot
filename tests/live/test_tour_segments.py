@@ -64,6 +64,20 @@ def test_tour_segment_builds_in_its_phase_and_the_goal_is_accepted(segment: str,
     assert "partial" not in verdict and "unknown_skill" not in verdict, verdict
 
 
+def test_a_segment_ends_on_its_own_budget_not_the_run_cap(tmp_path: Path) -> None:
+    """Live 2026-10-21 RSG-9: FULL_rsg_nether_gold (4 h IGT budget) ended "IGT cap of 90 minutes reached", alive."""
+    from rsg.live.agent import build_live_agent
+
+    from .test_segment_harness import _fake_body_factory
+
+    spec = get_segment("FULL_rsg_nether_gold")
+    rs = install_ruleset(Ruleset.for_mode(RunMode.VALIDATION, ProcessRole.VALIDATOR, tier=TimingTier.PAUSE, run_id="test-cap"))
+    settings = Settings(paths=PathsConfig(calibration_dir=tmp_path / "calibration", runs_dir=tmp_path / "runs"))
+    agent = build_live_agent(settings, rs, GameClock(), EventBus(run_id="t"), spec, arbiter="coded", knowledge_mode="none", body_factory=_fake_body_factory({}))
+    assert spec.igt_budget_s > rs.igt_cap_minutes * 60
+    assert agent.supervisor.config.executive.respect_cap is False
+
+
 def _sample(player: dict[str, Any] | None = None, scenario: dict[str, Any] | None = None, dragon: dict[str, Any] | None = None, seen: bool = False) -> OracleSample:
     p = {"health": 20.0, "dimension": "minecraft:the_nether", "pos": [0.0, 64.0, 0.0], "inventory": []}
     p.update(player or {})
