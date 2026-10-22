@@ -392,6 +392,17 @@ async def test_guard_fails_on_low_fps_stale_frames_and_off_screen_window(rs, ser
         await st.backend.stop_input()
 
 
+def test_the_low_fps_rule_is_for_macos_window_throttling_only(monkeypatch):
+    """Cloud machine 2026-10-22 (Linux, software renderer at ~18 fps): every action failed "renders at 18 fps (< 20)
+    while covered"; nothing throttles a window there, and a stalled client is still caught by the frame age."""
+    import rsg.shell.mod_input as mi
+
+    monkeypatch.setattr(mi.sys, "platform", "linux")
+    assert mi.ModInputGuard(object()).min_fps == 0.0  # type: ignore[arg-type]
+    monkeypatch.setattr(mi.sys, "platform", "darwin")
+    assert mi.ModInputGuard(object()).min_fps == 20.0  # type: ignore[arg-type]
+
+
 async def test_second_session_cannot_take_an_engaged_lease(rs, server):
     st = await started(rs, server)
     other = Setup(rs, server)

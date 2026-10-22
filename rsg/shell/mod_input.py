@@ -37,6 +37,7 @@ from __future__ import annotations
 import asyncio
 import itertools
 import logging
+import sys
 import threading
 import time
 from typing import Any, Awaitable, Callable, Mapping, Protocol, Sequence
@@ -525,7 +526,7 @@ class ModInputGuard:
         backend: ModInputBackend,
         window: Any = None,
         *,
-        min_fps: float = 20.0,
+        min_fps: float | None = None,
         low_fps_s: float = 2.0,
         ack_max_age_s: float = 1.0,
         max_frame_age_ms: float = 1000.0,
@@ -534,7 +535,10 @@ class ModInputGuard:
     ) -> None:
         self.backend = backend
         self.window = window
-        self.min_fps = min_fps
+        # a covered window's client is throttled by macOS (App Nap, occlusion); elsewhere a low rate is the machine's
+        # own (the cloud machine's software renderer runs at ~18 fps, 2026-10-22) and a stalled client is still caught
+        # by ``max_frame_age_ms``
+        self.min_fps = (20.0 if sys.platform == "darwin" else 0.0) if min_fps is None else min_fps
         self.low_fps_s = low_fps_s
         self.ack_max_age_s = ack_max_age_s
         self.max_frame_age_ms = max_frame_age_ms
