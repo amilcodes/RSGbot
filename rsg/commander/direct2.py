@@ -305,6 +305,8 @@ class Direct2Planner(DirectPlanner):
         fortress: its two pie_scans failed under lockstep, and it took basalt deltas for a bastion)."""
         if not self.d2.auto_pie_scan or "pie_scan" not in V2_ACTIONS:
             return False
+        if self.decisions == 0 or self.replan is not None:
+            return False  # after the first decision and with no replan pending: a pending trigger drops the queue (live 2026-10-22: "dropped: start")
         view = self.view()
         try:
             dim = getattr(view.dimension.value_or_none(), "value", None)
