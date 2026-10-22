@@ -328,6 +328,24 @@ class SegmentDirector:
         self._lockstep = sess
         self._oplog("lockstep on", "the world stays frozen; game time passes only as exact tick steps the body asks for")
 
+    async def _freeze_at_end(self) -> None:
+        """``RSG_LIVE_FREEZE_ON_END=1`` (unattended runs): the world stays frozen when the attempt ends (its own freezer
+        owner, taken before lockstep lets go of its own, so no tick runs in between). Live 2026-10-22, twice: an attempt
+        ended "no frame" with the player alive in the Nether, and the world ran on with nobody at the controls until the
+        operator froze it. The next attempt's start undoes a leftover freeze; next_run.sh unfreezes before it quits."""
+        if os.environ.get("RSG_LIVE_FREEZE_ON_END") != "1":
+            return
+        try:
+            fz = self.tick_freezer()
+            ok, why = fz.available()
+            if not ok:
+                self._oplog("world not frozen at the attempt's end", why)
+                return
+            await fz.freeze("attempt_end")
+            self._oplog("world left frozen at the attempt's end", "RSG_LIVE_FREEZE_ON_END=1")
+        except Exception as exc:  # noqa: BLE001 - the attempt's record must still be written
+            self._oplog("freezing at the attempt's end failed", f"{type(exc).__name__}: {exc}"[:200])
+
     async def _stop_lockstep(self) -> None:
         if self._lockstep is not None:
             await self._lockstep.stop()
@@ -541,6 +559,7 @@ class SegmentDirector:
             outcome, cause = "crashed", f"{type(exc).__name__}: {exc}"
             self.ev.write_json("crash.json", {"error": cause, "trace": traceback.format_exc()})
         finally:
+            await self._freeze_at_end()
             await self._stop_lockstep()
             final, final_verdict, timing = await self._finish(clock, t_wall0)
             video_rec = await self._stop_video()
