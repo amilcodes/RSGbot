@@ -143,6 +143,11 @@ class LeasedBody:
     def lease_active(self) -> bool:
         return self._lease.active
 
+    def client_fps(self) -> float | None:
+        """The client's frame rate when the body knows it (a read: no lease needed)."""
+        fn = getattr(self._lease._lock.raw_body, "client_fps", None)
+        return fn() if callable(fn) else None
+
     async def capture(self) -> Observation:
         return await self._lease._lock.raw_body.capture()  # perception is shared; no lease needed
 

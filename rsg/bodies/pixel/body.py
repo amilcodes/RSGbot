@@ -633,6 +633,12 @@ class PixelBody(ComposedBody):
         self.view.update(self._observation(None, stamp, {ObsChannel.F3: f3r}), None, seen=PixelView._captured_at(gui))
         return obs
 
+    def client_fps(self) -> float | None:
+        """The frame rate the client reports through the practice mod's input heartbeat (None for other backends)."""
+        st = getattr(getattr(self.controller, "backend", None), "status", None) or {}
+        v = st.get("fps") if isinstance(st, dict) else None
+        return float(v) if isinstance(v, (int, float)) and v > 0 else None
+
     def motor_report(self) -> dict[str, Any]:
         """Fast-path counters and latency percentiles (ms) for the bench."""
         st = self.motor_stats

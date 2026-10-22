@@ -522,9 +522,13 @@ the Nether at 8): a boost to 16 stalled rendering for over a minute and the atte
 
 
 def client_fps(body: Any) -> float | None:
-    """The frame rate the client reports (the practice mod's input heartbeat), or None."""
-    st = getattr(getattr(getattr(body, "controller", None), "backend", None), "status", None) or {}
-    v = st.get("fps") if isinstance(st, dict) else None
+    """The frame rate the client reports (the practice mod's input heartbeat; the skill's body is a lease facade, so it
+    asks the body, live 2026-10-22: reading body.controller found nothing and a boost ran at ~6 fps), or None."""
+    fn = getattr(body, "client_fps", None)
+    try:
+        v = fn() if callable(fn) else None
+    except Exception:  # noqa: BLE001
+        v = None
     return float(v) if isinstance(v, (int, float)) else None
 
 EDGE_STEPS = 4

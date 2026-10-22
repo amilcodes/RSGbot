@@ -43,3 +43,17 @@ def test_two_bearings_cross_at_the_structure():
     at = cross_bearings((0.0, 0.0, bearing(0.0, 0.0)), (10.0, 35.0, bearing(10.0, 35.0)))
     assert at is not None and math.hypot(at[0] - tx, at[1] - tz) < 0.5, at
     assert cross_bearings((0.0, 0.0, 30.0), (5.0, 5.0, 31.0)) is None  # nearly parallel: no fix
+
+
+def test_the_boost_guard_reads_the_frame_rate_through_the_skills_body_facade():
+    """Live 2026-10-22: the skill's body is a LeasedBody; reading body.controller found nothing, the guard saw an unknown
+    frame rate and boosted the software renderer (~6 fps) to render distance 16."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct2_skill import client_fps
+    from rsg.core.bodylock import LeasedBody
+
+    raw = SimpleNamespace(client_fps=lambda: 6.0)
+    lease = SimpleNamespace(_lock=SimpleNamespace(raw_body=raw), active=True, check=lambda: None)
+    assert client_fps(LeasedBody(lease)) == 6.0  # type: ignore[arg-type]
+    assert client_fps(SimpleNamespace()) is None
