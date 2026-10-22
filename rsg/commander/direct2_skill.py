@@ -506,6 +506,15 @@ PIE_RENDER_PATH = ("gameRenderer", "level", "entities")
 """The bearing sweep's page: "entities" (mobs drawn) and "blockentities" (spawners, chests drawn). Its share of the section
 rises toward them: live probes 2026-10-16, ~6% facing away from a bastion and ~19% across the arc toward it."""
 
+SWEEP_SETTLE_S = 2.5
+"""Wall seconds each frozen sweep reading averages over (it costs no game time): live bench 2026-10-22 at ~15 fps, a
+1.2 s average gave one scan a true bearing (-34 vs -35) and the next a 48-degree window the other way."""
+
+WINDOW_MIN_DEG = 80.0
+WINDOW_MAX_DEG = 200.0
+"""A single structure is drawn across about the horizontal field of view (~110-140 degrees); a draw window outside this
+range is noise or several structures: no bearing is claimed."""
+
 BE_CONTRAST = 1.8
 BE_MIN_SPREAD = 3.0
 """A sweep's block-entity shares (% of the entities section) mark a direction "drawn" above the midpoint of their
@@ -685,7 +694,7 @@ class DirectPieScan:
 
         async def chart(ticks: int = 4, *, wall: bool = False) -> Any:
             if wall:
-                await asyncio.sleep(ticks / 20.0)  # the chart averages over rendered frames: no game time needed
+                await asyncio.sleep(max(ticks / 20.0, SWEEP_SETTLE_S))  # the chart averages over rendered frames: no game time
             else:
                 await mc.wait(ticks)
             s = None
@@ -927,6 +936,10 @@ class DirectPieScan:
             else:
                 what += f". Bearing sweep, % of each frame drawing mobs: {row}; no direction stands out (max {ratio:.1f}x the median)"
         s = await mc.snap_motor()
+        if window is not None and not WINDOW_MIN_DEG <= window[1] - window[0] <= WINDOW_MAX_DEG:
+            what += (f". The block-entity draw window is {window[1] - window[0]:.0f} degrees wide ({wrap_degrees(window[0]):.0f} to "
+                     f"{wrap_degrees(window[1]):.0f}); one structure is drawn across about the field of view (~110-140): no reliable bearing")
+            window = None
         if window is not None:
             left, right, bearing = window
             err = 360.0 / max(1, p.directions) / 2 ** (EDGE_STEPS + 1)
