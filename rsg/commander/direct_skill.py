@@ -534,6 +534,15 @@ class DirectPrims:
         notes: list[str] = []
         try:
             s0 = await mc.snap_motor()
+            if getattr(s0, "profiler_chart", None) is True:
+                # a profiler chart left open (an interrupted pie_scan) hides F3's "Targeted Entity": every fight and hit
+                # would hold its swings back (live 2026-10-22 attempt 193017: 0 swings at a skeleton, then dead)
+                from rsg.core.input_policy import Chord
+
+                with contextlib.suppress(Exception):
+                    await mc.ensure_running()
+                    await ctx.body.press_chord(Chord.SHIFT_F3)
+                    notes.append("closed the F3 profiler chart left open (it hides F3's Targeted Entity line)")
             hp: dict[str, Any] = {"ref": s0.health, "notes": notes, "start": s0.health, "sneak": p.sneak_mode, "damage_stop": p.damage_stop}
             pinned = await hold_sneak(ctx, bool(p.sneak_mode))
             for a in p.actions:

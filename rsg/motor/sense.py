@@ -49,6 +49,21 @@ def targeted_entity_from_lines(lines: Iterable[str]) -> str | None:
             return seq[i + 1]
     return None
 
+def profiler_chart_from_lines(lines: Iterable[str]) -> bool | None:
+    """Whether F3's own help line says the profiler pie chart is shown ("Debug: Pie [shift]: visible" / "hidden"), or
+    None when the line is not read. Open, the chart's title shares a text band with "Targeted Entity" at GUI scale 2 and
+    that line goes unread (live 2026-10-22: a chart left open by pie_scan held back every swing of every fight)."""
+    for t in lines:
+        t = str(t)
+        if "Pie [shift]:" in t:
+            rest = t.split("Pie [shift]:", 1)[1].strip().lower()
+            if rest.startswith("visible"):
+                return True
+            if rest.startswith("hidden"):
+                return False
+    return None
+
+
 FOV_EXTRA_KEY = "perception.fov_detected"
 """Observation extras key under which perception may publish the FOV read from the options
 screen or measured from the frame. Motor treats it as the only FOV verification."""
@@ -139,6 +154,12 @@ class Snapshot:
         grass when the tracked box sagged off a cow)."""
         f = self.f3
         return None if f is None else targeted_entity_from_lines(f.raw_lines)
+
+    @property
+    def profiler_chart(self) -> bool | None:
+        """F3's "Debug: Pie [shift]" state: True when the profiler pie chart is shown (:func:`profiler_chart_from_lines`)."""
+        f = self.f3
+        return None if f is None else profiler_chart_from_lines(f.raw_lines)
 
     @property
     def targeted_fluid(self) -> tuple[BlockPos, str] | None:

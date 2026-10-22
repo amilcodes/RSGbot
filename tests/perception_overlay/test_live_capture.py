@@ -402,3 +402,20 @@ def test_the_targeted_entity_lines_read_back(ctx: OverlayContext, font: BitmapFo
     assert rd.status is ReadingStatus.OK
     assert targeted_entity_from_lines(rd.value.raw_lines) == "minecraft:cow", rd.value.raw_lines[-6:]
     assert targeted_entity_from_lines(("Targeted Block: 1, 2, 3", "minecraft:stone")) is None
+
+
+def test_the_profiler_chart_state_reads_back_from_the_f3_help_line(ctx: OverlayContext, font: BitmapFont) -> None:
+    """F3's "Debug: Pie [shift]: visible / hidden" says whether the profiler chart is open; open, it hides the
+    "Targeted Entity" line at GUI scale 2 (live 2026-10-22: every fight held its swings back for hours)."""
+    from types import SimpleNamespace
+
+    from rsg.motor.sense import Snapshot, profiler_chart_from_lines
+
+    for state, want in (("visible", True), ("hidden", False)):
+        px = scene(1280, 720, seed=7, kind="gradient")
+        left = SC.left_lines() + ["", f"Debug: Pie [shift]: {state} FPS + TPS [alt]: hidden", "For help: press F3 + Q"]
+        render_f3(px, font, 2, left, SC.right_lines(), layout=CAPTURED_GREY)
+        rd = F3Source(ctx).read_frame(Frame(1, px, 0.0), STAMP)
+        assert profiler_chart_from_lines(rd.value.raw_lines) is want, rd.value.raw_lines[-4:]
+        assert Snapshot.profiler_chart.fget(SimpleNamespace(f3=rd.value)) is want
+    assert profiler_chart_from_lines(("XYZ: 1 / 2 / 3",)) is None

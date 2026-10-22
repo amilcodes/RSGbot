@@ -932,6 +932,14 @@ class DirectPieScan:
                     await body.press_chord(Chord.F3)  # ... and on again without the chart
                     if await changed(None, reads=2) is None:
                         break
+                # the chart reader can miss a chart (a one-colour root page), F3's own line cannot: "Debug: Pie [shift]:
+                # visible" (live 2026-10-22 attempt 193017: the chart stayed open for hours and every fight held its swings)
+                for _ in range(2):
+                    s_end = await mc.snap_motor()
+                    if getattr(s_end, "profiler_chart", None) is not True:
+                        break
+                    await body.press_chord(Chord.SHIFT_F3)
+                    await mc.wait(2)
                 if slot0 is not None:
                     await body.select_slot(int(slot0))  # the digit keys also picked hotbar slots
                 if bearings and y0 is not None:
