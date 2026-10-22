@@ -317,6 +317,36 @@ def test_grabber_never_returns_a_stale_frame_when_capture_stalls(rs, fake, windo
         g.close()
 
 
+def test_grabs_skip_frames_captured_before_the_floor_the_body_set(rs):
+    """Cloud machine 2026-10-22 (software renderer): a fresh frame captured before the last turn reached the
+    client showed the old facing; after its input the body sets a capture-time floor that every grab honours."""
+    from rsg.shell.mod_frames import ModFrame
+
+    class Clock:
+        generation = 1
+        hello = {"fb": [8, 8]}
+
+        def __init__(self) -> None:
+            self.wall, self.gets = 1000.0, 0
+
+        def get(self, region: Any = None, **kw: Any) -> ModFrame:
+            self.gets += 1
+            self.wall += 30.0  # a frame captured every 30 ms
+            return ModFrame({"seq": self.gets, "wall_ms": self.wall, "fb": [8, 8]}, np.zeros((8, 8, 3), np.uint8))
+
+    cl = Clock()
+    g = ModFrameGrabber(rs.require(Channel.FRAME_MOD), client=cl)
+    g.grab((0.0, 0.0, 0.0, 0.0))
+    assert cl.gets == 1  # no floor: the first fresh frame
+    cap = ScreenCapture.__new__(ScreenCapture)
+    cap.grabber = g
+    cap.frames_not_before(1100.0)
+    g.grab((0.0, 0.0, 0.0, 0.0))
+    assert g.last.header["wall_ms"] == 1120.0 and g.after_waits == 2, (g.last.header, g.after_waits)
+    g.grab_gui(1)
+    assert cl.gets == 5 and g.after_waits == 2  # past the floor already: one frame
+
+
 def test_region_rounding_is_clamped_to_the_framebuffer(rs, fake, window):
     g = ModFrameGrabber(rs.require(Channel.FRAME_MOD), client=ModFrameClient(fake.endpoint()), window=window)
     try:

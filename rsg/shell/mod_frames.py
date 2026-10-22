@@ -491,6 +491,8 @@ class ModFrameGrabber(PrivilegedAdapter):
         self.last_gui_scale: int | None = None  # the GUI scale of the last grab_gui (None: the last grab was full resolution)
         self.last_strip_lag: int | None = None
         self.after_waits = 0  # frames grab_after skipped because they were captured before the turn
+        self.not_before_ms: float | None = None  # every grab: a frame captured at or after this wall clock (ms), set by the body after its input
+        self.floor_frames = 12  # at most this many frames read while waiting for one past ``not_before_ms``
 
     @classmethod
     def from_endpoint(cls, *tokens: CapabilityToken, endpoint: FrameEndpoint, window: Any = None, **kw: Any) -> "ModFrameGrabber":
@@ -531,7 +533,23 @@ class ModFrameGrabber(PrivilegedAdapter):
         return None
 
     def _fresh_get(self, region: list[int] | None, *, scale: int = 1, resample: str = "box") -> ModFrame:
-        """``frame.get`` of a frame newer than the last one this grabber returned (see the module docstring)."""
+        """``frame.get`` of a frame newer than the last one this grabber returned (see the module docstring),
+        captured at or after ``not_before_ms`` when that is set.
+
+        A fresh frame can still be one captured before the body's last turn reached the client (cloud machine
+        2026-10-22, software renderer: every aim-calibration read showed the facing from before its turn), so
+        the body sets the floor to the moment its input can have rendered."""
+        f = self._get_newer(region, scale=scale, resample=resample)
+        floor = self.not_before_ms
+        for _ in range(max(0, self.floor_frames - 1)):
+            w = f.header.get("wall_ms")
+            if floor is None or not isinstance(w, (int, float)) or float(w) >= floor:
+                break
+            self.after_waits += 1
+            f = self._get_newer(region, scale=scale, resample=resample)
+        return f
+
+    def _get_newer(self, region: list[int] | None, *, scale: int = 1, resample: str = "box") -> ModFrame:
         if self.client.generation != self._gen:  # a new connection (maybe a restarted game): seqs restart
             self._last_seq = None
         after = self._last_seq if (self.fresh and self._last_seq is not None) else None

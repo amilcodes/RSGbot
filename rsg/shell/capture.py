@@ -202,6 +202,12 @@ class ScreenCapture:
             px, ms, geo = self._grab_pixels()
         return self._frame(px, ms, geo)
 
+    def frames_not_before(self, wall_ms: float) -> None:
+        """Later grabs return frames captured at or after ``wall_ms`` (wall clock, ms), from a grabber that
+        knows when its frames were captured (the practice mod); a no-op for other grabbers."""
+        if hasattr(self.grabber, "not_before_ms"):
+            self.grabber.not_before_ms = float(wall_ms)
+
     async def grab_after(self, min_wall_ms: float) -> Frame:
         """A full frame captured at or after ``min_wall_ms`` (wall clock, ms) from a grabber that
         can say when its frames were captured (the practice mod: ``ModFrameGrabber.grab_after``).

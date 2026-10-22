@@ -344,6 +344,9 @@ class PixelBody(ComposedBody):
         wait = ready - self.view.wall()
         if wait > 0:
             await self._sleep(wait)
+        floor = getattr(self.capture_source, "frames_not_before", None)
+        if floor is not None:  # a frame captured earlier, though fresh, can predate the input on a slow client
+            floor((time.time() - (self.view.wall() - ready)) * 1000.0)
 
     async def capture(self) -> Observation:
         """Grab a frame and read every source. A lost window degrades to UNAVAILABLE readings.
