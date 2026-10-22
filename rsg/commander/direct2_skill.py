@@ -502,9 +502,25 @@ class PieScanParams(BaseModel):
     chunks (render distance x 16 blocks around) and the bearing sweep sees them drawn farther out."""
 
 
-PIE_RENDER_PATH = ("gameRenderer", "level")
-"""The bearing sweep's page: its "entities" (mobs drawn) and "blockentities" (spawners, chests drawn: listed only while one
-is in view) lines. Live 2026-10-22: one level deeper ("level.entities") never lists blockentities."""
+PIE_RENDER_PATH = ("gameRenderer", "level", "entities")
+"""The bearing sweep's page: "entities" (mobs drawn) and "blockentities" (spawners, chests drawn). Its share of the section
+rises toward them: live probes 2026-10-16, ~6% facing away from a bastion and ~19% across the arc toward it."""
+
+BE_CONTRAST = 1.8
+BE_MIN_SPREAD = 3.0
+"""A sweep's block-entity shares (% of the entities section) mark a direction "drawn" above the midpoint of their
+lowest and highest value, and only when the highest is BE_CONTRAST times the lowest and BE_MIN_SPREAD points above it."""
+
+
+def be_threshold(values: list[float]) -> float | None:
+    """The drawn / not-drawn threshold of a coarse sweep's block-entity shares, or None without a clear contrast."""
+    vs = [v for v in values if v is not None]
+    if len(vs) < 4:
+        return None
+    lo, hi = min(vs), max(vs)
+    if hi < BE_CONTRAST * max(lo, 0.01) or hi - lo < BE_MIN_SPREAD:
+        return None
+    return (lo + hi) / 2.0
 COMPASS8 = ("S", "SW", "W", "NW", "N", "NE", "E", "SE")
 
 
@@ -834,8 +850,10 @@ class DirectPieScan:
                                     if pie is None:
                                         return None
                                     pie = await chart(p.settle_ticks, wall=sweep_wall)
-                                row = {e.name.lower(): e.pct_of_total for e in (pie.entries if pie is not None else ())}
-                                return row.get("entities"), row.get("blockentities")
+                                ents = {e.name.lower(): e for e in (pie.entries if pie is not None else ())}
+                                ent, be = ents.get("entities"), ents.get("blockentities")
+                                # mobs: share of the whole frame; block entities: share of the entities section
+                                return (ent.pct_of_total if ent else None), (be.pct_of_parent if be else None)
 
                             step = 360.0 / p.directions
                             for k in range(p.directions):
@@ -846,14 +864,15 @@ class DirectPieScan:
                             # the precise bearing: block entities with a renderer (a spawner, chests) are drawn only while
                             # inside the view frustum, so the yaw window where they draw is centred on them; its edges
                             # are bisected to ~3 degrees (the user 2026-10-22: "algorithmically nail it down")
-                            if len(bearings) == p.directions and p.directions >= 4:
-                                runs = visible_runs([(b or 0.0) > 0.0 for _y, _e, b in bearings])
+                            cut = be_threshold([b for _y, _e, b in bearings]) if len(bearings) == p.directions and p.directions >= 4 else None
+                            if cut is not None:
+                                runs = visible_runs([(b or 0.0) > cut for _y, _e, b in bearings])
                                 if runs:
                                     i0, length = runs[0]
 
                                     async def drawn(yaw: float) -> bool:
                                         got = await probe(yaw)
-                                        return got is not None and (got[1] or 0.0) > 0.0
+                                        return got is not None and (got[1] or 0.0) > cut
 
                                     window = await refine_window(drawn, bearings[i0][0], length, step)
         except MotorAbort as abort:

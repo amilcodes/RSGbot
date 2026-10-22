@@ -57,3 +57,14 @@ def test_the_boost_guard_reads_the_frame_rate_through_the_skills_body_facade():
     lease = SimpleNamespace(_lock=SimpleNamespace(raw_body=raw), active=True, check=lambda: None)
     assert client_fps(LeasedBody(lease)) == 6.0  # type: ignore[arg-type]
     assert client_fps(SimpleNamespace()) is None
+
+
+def test_the_drawn_threshold_needs_a_clear_contrast():
+    """Live probe 2026-10-16 toward a bastion: ~6% facing away, ~19-20% across the arc toward it (block entities' share of
+    the entities section; never zero, so "listed or not" cannot be the test)."""
+    from rsg.commander.direct2_skill import be_threshold
+
+    toward = [6.15, 6.06, 4.91, 6.78, 19.51, 19.78, 19.47, 19.18]
+    cut = be_threshold(toward)
+    assert cut is not None and 6.8 < cut < 19.1
+    assert be_threshold([29.99, 28.49, 27.05, 26.57, 25.75, 25.43, 25.35, 25.2]) is None  # a drifting average: no direction
