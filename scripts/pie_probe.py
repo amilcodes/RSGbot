@@ -43,6 +43,7 @@ def wrap(a: float) -> float:
 async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--instance", type=int, default=1)
     ap.add_argument("--scenario", default=None)
     ap.add_argument("--variant", type=int, default=0)
     ap.add_argument("--kit", default=None)
@@ -68,10 +69,10 @@ async def main() -> int:
 
     octx = OverlayContext.from_assets(JarAssetSource(Settings.load().paths.client_jar_path))
     pie_reader = PieReader(octx.reader, octx.layout.pie)
-    inst = resolve_instance(1)
+    inst = resolve_instance(a.instance)
     frames = ModFrameClient(inst.frame_endpoint(), client_name="pie_probe/0.1", connect_timeout_s=3.0, io_timeout_s=10.0)
     frames.connect()
-    client = make_client(argparse.Namespace(mode="training", port=None, game_dir=None, instance=1, input=True, op="input.engage"), None)
+    client = make_client(argparse.Namespace(mode="training", port=None, game_dir=None, instance=a.instance, input=True, op="input.engage"), None)
     await client.connect()
     out: dict[str, Any] = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "args": {k: str(v) for k, v in vars(a).items()}}
     if a.scenario:
@@ -135,7 +136,10 @@ async def main() -> int:
                     for e in pie.entries:
                         if e.index is not None and e.name.lower() == name.lower():
                             idx = e.index
-                if idx is None:
+                if idx is None or idx not in DIGIT:  # only [1]-[9] have a digit key
+                    if idx is not None:
+                        out.setdefault("nav_fail", []).append({"want": name, "unreachable_index": idx, "chart": show(pie)})
+                        return None
                     await asyncio.sleep(0.6)
                     continue
                 await tap(DIGIT[idx])

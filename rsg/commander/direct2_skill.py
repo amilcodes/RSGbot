@@ -521,6 +521,11 @@ RD_KEEP_MIN_FPS (read RD_STEP_TICKS after each step). Live 2026-10-22, the cloud
 the Nether at 8): a boost to 16 stalled rendering for over a minute and the attempt ended "no frame"."""
 
 
+PIE_FREE_MAX_TICKS = 700
+"""Game time a pie_scan may let the world run (lockstep: running()) before it stops: live 2026-10-22, a scan on the
+cloud machine's slow client ran 144 s of game time in the Nether; the bench's player was knocked into lava during one."""
+
+
 def client_fps(body: Any) -> float | None:
     """The frame rate the client reports (the practice mod's input heartbeat; the skill's body is a lease facade, so it
     asks the body, live 2026-10-22: reading body.controller found nothing and a boost ran at ~6 fps), or None."""
@@ -655,6 +660,7 @@ class DirectPieScan:
 
         last_read: list[str] = []
         h0: list[float | None] = [None]  # health when the scan started
+        free_t0: list[int | None] = [None]  # game tick when the world began to run for the scan
 
         frozen_ok = {"v": hasattr(mc, "frozen_reads")}
 
@@ -678,6 +684,8 @@ class DirectPieScan:
                 last_read[:] = [f"{rd.status.value}: {rd.detail or ''}"[:120]]
             except Exception:  # noqa: BLE001
                 pass
+            if free_t0[0] is not None and ctx.clock.igt_ticks() - free_t0[0] > PIE_FREE_MAX_TICKS:
+                raise MotorAbort(MotorResult.failure("direct.timeout", f"stopped after {PIE_FREE_MAX_TICKS // 20} s of game time with the world running"))
             h = getattr(s, "health", None)
             if isinstance(h, (int, float)) and isinstance(h0[0], (int, float)) and h < h0[0] - 1.0:
                 # the world runs during the scan (lockstep: running()); a hit ends it and hands back
@@ -742,6 +750,7 @@ class DirectPieScan:
             run = getattr(ctx.extras.get("lockstep"), "running", None)
             if callable(run) and await world.enter_async_context(run()):
                 frozen_ok["v"] = False
+                free_t0[0] = ctx.clock.igt_ticks()
             s0 = await mc.snap_motor()
             h0[0] = getattr(s0, "health", None)
             slot0 = s0.selected_slot() if callable(getattr(s0, "selected_slot", None)) else None
@@ -789,7 +798,10 @@ class DirectPieScan:
                         for e in pie.entries:
                             if e.name.lower() != "unspecified":
                                 found[e.name] = max(found.get(e.name) or 0.0, e.pct_of_parent or 0.0)
-                    if p.directions and y0 is not None:
+                    structure = any(("spawner" in k or "chest" in k) for k in found)
+                    if p.directions and y0 is not None and not structure:
+                        notes.append("no spawner or chest listed: no bearing sweep")
+                    if p.directions and y0 is not None and structure:
                         pie = await descend(await to_root(pie), PIE_RENDER_PATH)
                         if pie is not None:
 
