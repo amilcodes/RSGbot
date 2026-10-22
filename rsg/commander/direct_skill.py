@@ -175,7 +175,10 @@ PROBE_COARSE = (69.7, 35.2, 21.6, 15.4)  # level ground under all four: the path
 level ground ~6 blocks ahead, so a drop or lava closer than that shows in F3's targeted block / fluid."""
 PROBE_SEG_SPRINT = 20  # ~5.6 blocks sprinting: inside the probe's reach
 PROBE_SEG_WALK = 26  # ~5.6 blocks walking
-PROBE_MIN_TICKS = 10
+PROBE_MIN_TICKS = 1
+"""Uncrouched forward moves at least this long look along the path first (the looks are frozen reads: wall time, no game
+time). Live 2026-10-22: an 8-tick step into a 1x1 hole the model took for a 3-block drop went down a 25-block shaft, the
+fourth fall of the night; under 10 ticks no move was looked along. A step down of up to PROBE_DROP still goes."""
 PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)

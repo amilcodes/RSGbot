@@ -194,7 +194,7 @@ async def test_a_move_lets_go_of_its_keys_before_the_read_that_follows_its_last_
 
         async def snap_motor(self):
             log.append(("read", None))
-            return SimpleNamespace(health=20.0)
+            return SimpleNamespace(health=20.0, position=None, facing=None)
 
         class _Hold:
             async def __aenter__(self):
@@ -217,7 +217,8 @@ async def test_a_move_lets_go_of_its_keys_before_the_read_that_follows_its_last_
         await skill._one(ctx, MC(), PrimAction(do="move", keys=("forward",), ticks=8), p, {"ref": 20.0})
     finally:
         ds.poll_aborts = saved
-    assert log == [("keys", True), ("wait", 8), ("keys", False), ("read", None)]  # one exact press, let go before the read
+    # one exact press, let go before the read (the look-ahead's reads come first: every uncrouched forward move has one)
+    assert log[-4:] == [("keys", True), ("wait", 8), ("keys", False), ("read", None)] and log.count(("keys", True)) == 1, log
 
 
 def test_scan_views_stitch_into_labelled_grids():
@@ -419,6 +420,30 @@ async def test_an_uncrouched_walk_stops_before_a_drop_it_sees_along_the_path_in_
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert abs(w.player.y - 70.0) < 0.01 and w.player.z < 8.3, (w.player.y, w.player.z)
     assert "GAP AHEAD" in (out.detail or "") or "DROP AHEAD" in (out.detail or ""), out.detail
+
+
+@pytest.mark.parametrize("deep", [True, False])
+async def test_a_short_uncrouched_step_looks_before_it_and_stops_only_above_a_deep_drop_in_the_sim(deep):
+    """Live 2026-10-22 (attempt 115946): an 8-tick step into a 1x1 hole the model took for a 3-block drop went down a
+    25-block shaft; moves under 10 ticks were not looked along. A step down within 3 blocks onto ground the looks can see
+    (a terrace; a 1x1 hole's floor is hidden behind its far wall from the rim, so it stops) still goes."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=11)
+    if deep:
+        fill(w, 0, 44, 1, 0, 69, 1, "minecraft:air")  # a 1x1 shaft right ahead
+    else:
+        fill(w, -4, 67, 1, 4, 69, 20, "minecraft:air")  # a terrace 3 blocks down from the next cell on
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)  # facing south (+Z), the hole is the next cell
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 8}], "hazard_gate": False})
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    if deep:
+        assert abs(w.player.y - 70.0) < 0.01, (w.player.y, out.detail)
+        assert "DROP AHEAD" in (out.detail or ""), out.detail
+    else:
+        assert "DROP AHEAD" not in (out.detail or ""), out.detail
 
 
 def test_lava_contact_backs_out() -> None:
@@ -772,7 +797,7 @@ async def test_a_move_with_the_shield_up_keeps_it_up_through_the_reads():
             log.append(("wait", n))
 
         async def snap_motor(self):
-            return SimpleNamespace(health=20.0)
+            return SimpleNamespace(health=20.0, position=None, facing=None)
 
     async def no_abort(_ctx):
         return None
