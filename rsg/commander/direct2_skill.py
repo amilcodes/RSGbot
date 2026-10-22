@@ -835,8 +835,11 @@ class DirectPieScan:
                 rd_used = rd0
             if p.boost_rd and isinstance(rd0, int) and p.boost_rd > rd0 and Chord.F3_F in chords and Chord.F3_SHIFT_F in chords:
                 fps = client_fps(body)
-                if fps is not None and fps < RD_BOOST_MIN_FPS:
-                    notes.append(f"render distance left at {rd0}: the client renders {fps:.0f} fps (a boost needs {RD_BOOST_MIN_FPS:.0f}+)")
+                if fps is None or fps < RD_BOOST_MIN_FPS:
+                    # unknown counts as slow: live 2026-10-22 the live stack's body did not report it, a boost to 16 ran on
+                    # the cloud machine's ~8 fps software renderer and its frame stalls ended the attempt
+                    rate = "an unknown frame rate" if fps is None else f"{fps:.0f} fps"
+                    notes.append(f"render distance left at {rd0}: the client renders {rate} (a boost needs {RD_BOOST_MIN_FPS:.0f}+)")
                 else:
                     for _ in range(p.boost_rd - rd0):
                         await body.press_chord(Chord.F3_F)
