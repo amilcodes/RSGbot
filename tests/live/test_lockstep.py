@@ -2,6 +2,8 @@
 as steps, one tick for a read made with keys held when nothing else passed time."""
 from __future__ import annotations
 
+import asyncio
+
 from types import SimpleNamespace
 from typing import Any
 
@@ -191,3 +193,11 @@ async def test_a_running_window_lets_the_world_tick_on_its_own_and_freezes_it_ag
         assert free and await t.pass_ticks(20) == 20
     assert log == [("unfreeze", "lockstep"), ("freeze", "lockstep")] and slept and abs(slept[-1] - 1.0) < 1e-9
     assert not t.free and await t.pass_ticks(5) == 5 and log[-1] == ("step", 5)
+    # a wall-clock limit freezes the world even while the block's reads hang (live 2026-10-22: frames stalled in a
+    # pie_scan and the world ran 80 s with lava 0.8 blocks away)
+    log.clear()
+    async with t.running(max_s=0.02) as free:
+        assert free
+        await asyncio.sleep(0.1)
+        assert log == [("unfreeze", "lockstep"), ("freeze", "lockstep")] and not t.free
+    assert log == [("unfreeze", "lockstep"), ("freeze", "lockstep")] and t.watchdog_freezes == 1

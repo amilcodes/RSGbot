@@ -376,7 +376,8 @@ async def test_a_pie_scan_out_of_free_game_time_stops_cleanly_with_the_world_fro
     runs: list[str] = []
 
     @contextlib.asynccontextmanager
-    async def running():
+    async def running(max_s=None):
+        assert max_s is not None and max_s <= d2s.PIE_FREE_MAX_TICKS / 20.0 + 1e-9  # the ticker freezes it even if a read hangs
         runs.append("run")
         try:
             yield True

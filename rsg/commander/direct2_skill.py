@@ -788,7 +788,7 @@ class DirectPieScan:
             # lockstep: the chart shows each frame's own profile and a frozen frame has no client tick in it, so the world
             # runs on its own for the scan (a few game seconds) and every read is taken with it running
             run = getattr(ctx.extras.get("lockstep"), "running", None)
-            if callable(run) and await world.enter_async_context(run()):
+            if callable(run) and await world.enter_async_context(run(max_s=PIE_FREE_MAX_TICKS / 20.0)):
                 frozen_ok["v"] = False
                 free_t0[0] = ctx.clock.igt_ticks()
             s0 = await mc.snap_motor()

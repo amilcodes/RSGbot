@@ -70,6 +70,7 @@ class LockstepTicker:
         self.freezer: Any = None  # the session's tick freezer (its ``lockstep`` owner): :meth:`running`
         self.free = False  # inside :meth:`running`: the world runs on its own, a wait is a sleep
         self.free_wall_s = 0.0
+        self.watchdog_freezes = 0  # running(max_s=...) windows frozen by their wall-clock limit
         # RSG_LOCKSTEP_TRACE=1: (ticks, the rsg frames that asked) per step, in the attempt summary (where ticks go)
         self.trace: list[tuple[int, str, float]] | None = [] if os.environ.get("RSG_LOCKSTEP_TRACE") == "1" else None
 
@@ -131,11 +132,15 @@ class LockstepTicker:
         return n
 
     @contextlib.asynccontextmanager
-    async def running(self) -> AsyncIterator[bool]:
+    async def running(self, max_s: float | None = None) -> AsyncIterator[bool]:
         """The world runs on its own inside the block (the ``lockstep`` freeze released, waits sleep) and is frozen
         again after it; yields whether it runs. For what needs client ticks in its frames: the F3 profiler chart shows
         each frame's own profile, and a lockstep frame has no tick in it, so the chart never lists "tick" (live
-        2026-10-21 RSG-9: pie_scan failed both times in the Nether, "could not step into 'tick'")."""
+        2026-10-21 RSG-9: pie_scan failed both times in the Nether, "could not step into 'tick'").
+
+        ``max_s``: the world is frozen again after this many wall seconds even while the block still runs (game time
+        never outruns wall time, so at most 20 ticks a second). A cap the block checks itself needs its reads to return:
+        live 2026-10-22 the frames stalled inside a pie_scan and the world ran 80 s with lava 0.8 blocks away."""
         fr = self.freezer
         if fr is None or self.free:
             yield self.free
@@ -144,18 +149,31 @@ class LockstepTicker:
             await fr.unfreeze(LOCKSTEP_OWNER)
             self.free = True
         t0 = self._wall()
+        watchdog = asyncio.ensure_future(self._freeze_after(max_s)) if max_s is not None else None
         try:
             yield True
         finally:
+            if watchdog is not None:
+                watchdog.cancel()
             async with self._lock:
-                self.free = False
-                await fr.freeze(LOCKSTEP_OWNER)
+                if self.free:
+                    self.free = False
+                    await fr.freeze(LOCKSTEP_OWNER)
             self.free_wall_s += self._wall() - t0
+
+    async def _freeze_after(self, s: float) -> None:
+        await asyncio.sleep(max(0.0, s))
+        async with self._lock:
+            if self.free and self.freezer is not None:
+                self.free = False
+                await self.freezer.freeze(LOCKSTEP_OWNER)
+                self.watchdog_freezes += 1
 
     def record(self) -> dict[str, Any]:
         return {
             "ticks": self.ticks,
             "free_wall_s": round(self.free_wall_s, 2),
+            "watchdog_freezes": self.watchdog_freezes,
             "steps": self.steps,
             "step_wall_s": round(self.step_wall_s, 2),
             "barrier_wall_s": round(self.barrier_wall_s, 2),
