@@ -714,6 +714,50 @@ register(
 )
 
 
+register(
+    SegmentSpec(
+        id="FULL_rsg_nether_rods_pearls",
+        title="Continue a run in the Nether with the kit: 12 ender pearls from warped-forest endermen, 7 blaze rods from under the fortress",
+        # the user 2026-10-22, after the RSG-9 fortress death (skeletons on the roof shot at a 1-wide bridge over lava, then
+        # corridor fights): "approach from under and mine from under until approaching the blaze spawner from under ...
+        # use warped forests to kill endermen for pearls instead of mining for so long"
+        setup=ScenarioSetup(scenario="continue", settle_s=3.0, stop_scenario_after=False),
+        start_phase=PhaseId.FORTRESS,
+        declared_kit=None,
+        goal=SegmentGoal(
+            objectives=_ms("pearls.pearls_12", "fortress.rods_7"),
+            rationale=(
+                "Continue this run in the world as the last attempt left it (read your inventory and position first). You "
+                "are in the Nether with your kit and gold boots on. Get 12 ender pearls and 7 blaze rods; gold is no longer "
+                "the goal (keep it for bartering if a bastion comes up). Pickaxes first if you have none: wood from warped "
+                "or crimson stems (axe), a crafting table, then stone pickaxes from blackstone or cobblestone. PEARLS: hunt "
+                "endermen in warped forests (blue-green fungus, many endermen) instead of mining. Boat-trap one: set your "
+                "boat on flat ground where it walks, look at its head so it comes for you, keep the boat between you; seated "
+                "in the boat it cannot teleport: hit it until it dies. Or fight one alone with the shield up. Never look at "
+                "an enderman's head unless you want it to come, and never take on two. RODS: approach the fortress from UNDER "
+                "it, never along its bridges, roofs or open corridors (skeletons and wither skeletons shoot and hit there, "
+                "and arrows knock you off edges). Find the blaze spawner's bearing with pie_scan, tunnel to below the "
+                "fortress at a safe height (well above the lava sea at Y 31), get under the spawner, and mine up toward it "
+                "from below, so you reach the spawner room through its floor with netherrack around you. Blazes spawn "
+                "within a few blocks of the spawner: from a pocket under or beside it, open one block, fight the blaze that "
+                "comes (box= around it, mob=blaze, or hit while F3 names minecraft:blaze), and close the hole with a block "
+                "when you are hurt or more than one comes. Rods drop where blazes die: collect them through your hole. "
+                "Never break the spawner. You heal only with food: hoglins in crimson forests drop porkchops (a furnace "
+                "cooks with stems or planks as fuel). If you die you respawn without your items: get them back if the "
+                "death spot is near and safe, else redo the steps."
+                + _carry_note()
+            ),
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:ender_pearl",), count=12),
+                                   GatePredicate(kind="inventory_min", items=("minecraft:blaze_rod",), count=7)), fail_on_death=False),
+        igt_budget_s=4 * 3600.0,
+        wall_budget_s=24 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="The user 2026-10-22: the next leg of the RSG-9 run after FULL_rsg_nether_gold; continue form only (RSG_CONTINUE_NOTE).",
+    )
+)
+
+
 def _fight_bench(mob: str, dist: int) -> tuple[str, ...]:
     """A flat stone arena around the player (bench worlds only), night, a stone sword and a shield, full health, one
     ``mob`` ``dist`` blocks away (persistent, adult), the player facing its eyes."""
