@@ -121,7 +121,7 @@ async def _poll_mob(instance: int, mob: str, out: list, stop: "asyncio.Event") -
         await c.close()
 
 
-def run(instance: int, lockstep: bool, igt_budget: float, mix: str = "all", segment: str = "FULL_rsg_lives") -> dict:
+def run(instance: int, lockstep: bool, igt_budget: float, mix: str = "all", segment: str = "FULL_rsg_lives", variant: int = 0) -> dict:
     os.environ.setdefault("RSG__VISION__ENABLED", "false")
     from rsg.commander.testing import FakeSessionScript, FixedCritic, FixedGlance, ScriptedCommander, fake_session_provider
     from rsg.live import __main__ as live_main
@@ -141,7 +141,7 @@ def run(instance: int, lockstep: bool, igt_budget: float, mix: str = "all", segm
     cfg = {**ARM_VARIANTS["pure"], "provider": "scripted", "lockstep": lockstep}
     cfg["direct2"] = {**cfg["direct2"], "max_actions": 1} if "max_actions" in cfg["direct2"] else dict(cfg["direct2"])
     a = live_main.parser().parse_args(["run", segment, "--arbiter", "direct2", "--mode", "training", "--background", "--instance", str(instance),
-                                       "--knowledge", "none", "--igt-budget", str(igt_budget), "--commander-config", json.dumps(cfg)])
+                                       "--knowledge", "none", "--igt-budget", str(igt_budget), "--variant", str(variant), "--commander-config", json.dumps(cfg)])
     poll: list = []
 
     async def both() -> dict:
@@ -222,6 +222,7 @@ if __name__ == "__main__":
     ap.add_argument("--report", nargs="*")
     ap.add_argument("--mix", choices=tuple(MIXES), default="all")
     ap.add_argument("--segment", default="FULL_rsg_lives")
+    ap.add_argument("--variant", type=int, default=0, help="the segment scenario's variant (a different start spot)")
     x = ap.parse_args()
     if x.report:
         report(x.report)
@@ -229,5 +230,5 @@ if __name__ == "__main__":
             if (json.loads((Path(d) / "summary.json").read_text()).get("lockstep") or {}).get("trace"):
                 exact(d)
         sys.exit(0)
-    out = run(x.instance, x.lockstep == "on", x.igt_budget, x.mix, x.segment)
+    out = run(x.instance, x.lockstep == "on", x.igt_budget, x.mix, x.segment, x.variant)
     print(json.dumps({k: out.get(k) for k in ("outcome", "detail", "igt_s", "rta_s", "evidence_dir", "lockstep", "fight_score")}, default=str))
