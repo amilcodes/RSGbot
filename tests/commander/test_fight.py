@@ -32,6 +32,7 @@ class FakeWorld:
         self.health = 20.0
         self.pitch = 0.0  # the camera's pitch on the mob (positive: looking down)
         self.pos: Any = None  # the player's feet (F3), when the test gives one
+        self.stuck = False  # walking in moves nothing (an edge, a fence)
 
 
 class FakeTracker:
@@ -68,7 +69,7 @@ class FakeMc:
 
     async def wait(self, n: int) -> None:
         self.w.ticks += n
-        if self.held is not None and self.held.forward:
+        if self.held is not None and self.held.forward and not self.w.stuck:
             self.w.dist = max(1.8, self.w.dist - 0.2 * n)
 
 
@@ -108,6 +109,21 @@ async def test_walking_in_at_a_mob_below_the_feet_is_crouched_and_at_a_level_one
     level.pos = SimpleNamespace(x=0.5, y=64.0, z=0.5)
     await _fight(level)
     assert all("sneak" not in k for k in level.keys), level.keys
+
+
+async def test_walking_in_at_an_archer_keeps_the_shield_up_and_a_walk_that_goes_nowhere_stops():
+    """Live 2026-10-22 (attempt 193017): a skeleton ~5 blocks off shot the player 6 -> 2 while the fight walked in with
+    the shield down (beyond SHIELD_NEAR) from a pillar top it could not step off."""
+    w = FakeWorld(8.0, dies_after_hits=3)
+    await _fight(w, mob="skeleton")
+    walks = [k for k in w.keys if "forward" in k]
+    assert walks and all("use" in k for k in walks), w.keys  # shield up all the way in
+    stuck = FakeWorld(6.0, dies_after_hits=99)
+    stuck.stuck, stuck.pos = True, SimpleNamespace(x=0.5, y=64.0, z=0.5)
+    log = await _fight(stuck, cap=60, mob="zombie")
+    n_fwd = sum(1 for k in stuck.keys if "forward" in k)
+    assert 0 < n_fwd <= 4, stuck.keys  # gave the walk up after a few looks with no progress
+    assert stuck.keys[-2] == ("use",) and "made no progress" in log.text(), (stuck.keys[-3:], log.text())  # [-1]: the release at the end
 
 
 async def test_stops_at_low_health_and_never_walks_in_when_the_gate_says_no():

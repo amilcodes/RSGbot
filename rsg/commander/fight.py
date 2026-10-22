@@ -122,6 +122,13 @@ MOB_DIMS: dict[str, tuple[float, float]] = {
     "cow": (0.9, 1.4), "mooshroom": (0.9, 1.4), "pig": (0.9, 0.9), "sheep": (0.9, 1.3), "chicken": (0.4, 0.7), "rabbit": (0.4, 0.5),
 }
 FLYERS = frozenset({"blaze", "ghast", "phantom", "bat"})
+RANGED = frozenset({"skeleton", "stray", "blaze", "pillager", "witch", "ghast"})
+"""Mobs that shoot: the shield stays up while walking in at any distance (lowered only for the swing). Live 2026-10-22
+(attempt 193017): a skeleton ~5 blocks off, beyond SHIELD_NEAR, shot the player 6 -> 2 while the fight walked in with
+the shield down from a pillar top it could not step off."""
+WALK_STUCK_LOOKS = 3
+"""Looks in a row with the walk-in key held and the feet moving under 0.05 blocks: the walk is going nowhere (an edge,
+a fence, a wall), so the fight stops walking and holds the shield up instead."""
 FLYER_CLIMB_PER_TICK = 0.5
 FLYER_WAIT_PITCH = 35.0  # a flyer this far above the view's level is waited for, not walked under
 
@@ -630,11 +637,14 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
     swing_dist: float | None = None  # the distance at the last in-reach swing, for its knockback
     misses = 0
     held_run = 0  # charged swings held back in a row
+    stuck_looks = 0  # looks in a row with the walk-in held and no progress (WALK_STUCK_LOOKS)
+    feet0 = None
     try:
         while log.ticks < cap:
             log.looks += 1
             dist = None
             wp = None
+            walked = False  # this turn held the walk-in key (WALK_STUCK_LOOKS)
             if track is None:
                 lost += 1
                 log.lost_looks += 1
@@ -742,6 +752,8 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                     # out of reach, or "in reach" by the box while the crosshair holds no entity: a step closer (a flyer
                     # well above is waited for: walking under it brings it no nearer)
                     why = gate(("forward",), dist) if gate is not None else None
+                    if why is None and stuck_looks >= WALK_STUCK_LOOKS:
+                        why = "the walk in made no progress (an edge, a fence or a wall): shield up instead"
                     if why is None:
                         want["forward"] = True
                         pos = getattr(s, "position", None)
@@ -758,8 +770,10 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                     # hit in melee range while no swing was ready or none landed: a step out of its reach, shield up
                     # (live 2026-10-20 FortF-3: two blazes' melee, ~4 a second, through a held-back fight)
                     want["back"] = True
-                if shield and (dist is None or dist <= SHIELD_NEAR or "forward" not in want):
-                    want["use"] = True  # far off and walking in: shield down (blocking walks at a fifth of the speed)
+                if shield and (dist is None or dist <= SHIELD_NEAR or "forward" not in want or kind in RANGED):
+                    want["use"] = True  # far off and walking in at a melee mob: shield down (blocking walks at a fifth of the speed)
+                feet0 = getattr(s, "position", None)
+                walked = bool(want.get("forward"))
                 await mc.set_keys(KeyState(**want))
                 await mc.wait(STEP_TICKS)
                 log.ticks += STEP_TICKS
@@ -767,6 +781,10 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             s, rgb2, vfov = await look()
             if rgb2 is not None:
                 rgb = rgb2
+            if walked:
+                feet1 = getattr(s, "position", None)
+                moved = None if feet0 is None or feet1 is None else math.hypot(feet1.x - feet0.x, feet1.z - feet0.z)
+                stuck_looks = stuck_looks + 1 if moved is not None and moved < 0.05 else 0
             prev_last = getattr(tracker, "last", None)
             track = await asyncio.to_thread(tracker.update, rgb)
             _debug_frame(rgb, track, f"look {log.looks} t{log.ticks} {track and (round(track.area), round(track.score, 2))} d={log.dist_last and round(log.dist_last, 1)}")
