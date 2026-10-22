@@ -50,6 +50,22 @@ def test_pie_unspecified_and_root_header(ctx: OverlayContext, font: BitmapFont) 
     assert pie.find("render").pct_of_parent == 20.0
 
 
+def test_a_legend_line_that_does_not_decode_hides_none_below_it(ctx: OverlayContext, font: BitmapFont) -> None:
+    """Live 2026-10-22 (cloud machine, purple Nether background): "[2] unspecified" did not decode, the reader stopped there,
+    and pie_scan never saw "[3] entities" (its bearing sweep failed every time)."""
+    entries = [("terrain", 85.3, 65.6), ("sky", 6.4, 4.9), ("entities", 3.4, 2.6), ("lightTex", 1.4, 1.1)]
+    frame = _pie_frame(font, entries, ("root", "gameRenderer", "level"))
+    lay = ctx.layout.pie
+    x0 = 1280 - lay.centre_right + lay.label_dx
+    y = 720 - lay.centre_bottom + lay.entries_dy + 1 * lay.entry_pitch  # the second legend line
+    rng = np.random.default_rng(7)
+    frame.pixels[y : y + 8, x0 : x0 + 60] = rng.integers(0, 255, size=(8, 60, 3), dtype=np.uint8)
+    pie = PieSource(ctx).read_frame(frame, STAMP).value
+    names = [e.name for e in pie.entries]
+    assert "sky" not in names and names == ["terrain", "entities", "lightTex"], names
+    assert pie.find("entities").index == 3
+
+
 def test_pie_not_open_is_unknown(ctx: OverlayContext) -> None:
     rd = PieSource(ctx).read_frame(Frame(1, scene(1280, 720, kind="dark"), 0.0), STAMP)
     assert rd.status is ReadingStatus.UNKNOWN and "not visible" in (rd.detail or "")

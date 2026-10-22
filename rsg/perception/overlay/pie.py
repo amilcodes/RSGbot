@@ -132,6 +132,7 @@ class PieReader:
         if legend.header is None:
             return legend
         dec = self.reader.decoder(None)
+        empty = 0
         for r in range(lay.max_entries):
             y = k + lay.entries_dy + r * lay.entry_pitch
             if (y + 8) * lay.font_scale > h:
@@ -139,10 +140,17 @@ class PieReader:
             band = self._band(pixels, x0, y, n)
             segs = segments(band.codes, gap)
             if not segs or segs[0][0] > dec.max_leading_blank:
-                break
+                empty += 1
+                if empty >= 2:  # the legend has ended (one blank band can be a line whose colour was not keyed)
+                    break
+                continue
+            empty = 0
             label = self.reader.decode_span(band, 0, min(n, segs[0][1] + dec.max_advance), mode=InkMode.MAX, starts=[0], approximate=False)
             if label.text is None:
-                break
+                # one line that does not decode (its colour against the world behind it) must not hide the lines
+                # below it: live 2026-10-22 on a purple Nether background "[2] unspecified" failed and the reader
+                # stopped, so "[3] entities" was never seen and pie_scan could not step into it
+                continue
             parent = self._right_aligned(band, segs[1:], lay.parent_pct_right - lay.label_dx)
             total = self._right_aligned(band, segs[1:], lay.total_pct_right - lay.label_dx)
             legend.rows.append((label, parent, total))
