@@ -25,6 +25,7 @@ the Commander keep their registry, so their OFFERED line is unchanged).
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import importlib
 import math
@@ -501,7 +502,9 @@ class PieScanParams(BaseModel):
     chunks (render distance x 16 blocks around) and the bearing sweep sees them drawn farther out."""
 
 
-PIE_RENDER_PATH = ("gameRenderer", "level", "entities")
+PIE_RENDER_PATH = ("gameRenderer", "level")
+"""The bearing sweep's page: its "entities" (mobs drawn) and "blockentities" (spawners, chests drawn: listed only while one
+is in view) lines. Live 2026-10-22: one level deeper ("level.entities") never lists blockentities."""
 COMPASS8 = ("S", "SW", "W", "NW", "N", "NE", "E", "SE")
 
 
@@ -664,8 +667,11 @@ class DirectPieScan:
 
         frozen_ok = {"v": hasattr(mc, "frozen_reads")}
 
-        async def chart(ticks: int = 4) -> Any:
-            await mc.wait(ticks)
+        async def chart(ticks: int = 4, *, wall: bool = False) -> Any:
+            if wall:
+                await asyncio.sleep(ticks / 20.0)  # the chart averages over rendered frames: no game time needed
+            else:
+                await mc.wait(ticks)
             s = None
             if frozen_ok["v"]:
                 # the read itself with the world frozen (the keys and the waits before it run the game): a pie_scan was
@@ -799,6 +805,13 @@ class DirectPieScan:
                             if e.name.lower() != "unspecified":
                                 found[e.name] = max(found.get(e.name) or 0.0, e.pct_of_parent or 0.0)
                     structure = any(("spawner" in k or "chest" in k) for k in found)
+                    # the presence read needed ticks in its frames; the sweep reads rendering, which a frozen world still
+                    # does every frame: freeze again (lockstep) and settle in wall time, so the sweep costs no game time
+                    sweep_wall = False
+                    if free_t0[0] is not None:
+                        await world.aclose()
+                        free_t0[0] = None
+                        sweep_wall = True
                     if p.directions and y0 is not None and not structure:
                         notes.append("no spawner or chest listed: no bearing sweep")
                     if p.directions and y0 is not None and structure:
@@ -815,12 +828,12 @@ class DirectPieScan:
                                 await body.press_chord(Chord.SHIFT_F3)  # off ...
                                 await mc.wait(1)
                                 await body.press_chord(Chord.SHIFT_F3)  # ... and on: the averages restart facing this way
-                                pie = await chart(p.settle_ticks)
-                                if pie is None or not pie.path or pie.path[-1].lower() != "entities":
+                                pie = await chart(p.settle_ticks, wall=sweep_wall)
+                                if pie is None or not pie.path or pie.path[-1].lower() != PIE_RENDER_PATH[-1].lower():
                                     pie = await descend(await to_root(pie), PIE_RENDER_PATH) if pie is not None else None
                                     if pie is None:
                                         return None
-                                    pie = await chart(p.settle_ticks)
+                                    pie = await chart(p.settle_ticks, wall=sweep_wall)
                                 row = {e.name.lower(): e.pct_of_total for e in (pie.entries if pie is not None else ())}
                                 return row.get("entities"), row.get("blockentities")
 
