@@ -309,8 +309,23 @@ async def test_plain_tunnel_and_lava_stop(rig):
     r = await rig(w)
     res = await r.m.move.tunnel("south", 8, width=1, trench=False, tool=PICK)
     assert not res.ok and res.reason in ("motor.lava_exposed", "motor.lava_ahead")
-    assert res.partial and res.data["cells"] >= 2
+    assert res.partial and res.data["cells"] >= 1
+    assert r.player.z < 2.6  # the face next to the lava was broken from 3 blocks back (TUNNEL_LEAD)
     assert w.block_name(w.player.dim, 1, 70, 1) == "minecraft:stone"  # 1 wide
+    assert r.player.health == 20
+
+
+async def test_tunnel_breaks_each_face_from_a_few_blocks_back(rig):
+    """Live 2026-10-21 RSG-9: a head block broken right in front of the player let Nether lava held behind it pour
+    onto the player (dead in under 2 s). The walking column is now cut three cells ahead: the cell that opens onto
+    the lava is broken with the player two or more blocks back."""
+    w = flat_world(seed=21, dim=Dimension.NETHER, floor="minecraft:netherrack")
+    fill(w, -6, 70, 1, 6, 74, 14, "minecraft:netherrack")
+    set_block(w, 0, 71, 7, "minecraft:lava")  # a pocket behind the head block of cell 6
+    give(w, (PICK, 1), ("minecraft:cobblestone", 16))
+    r = await rig(w)
+    res = await r.m.move.tunnel("south", 10, width=1, trench=False, tool=PICK)
+    assert res.data["cells"] <= 4 and r.player.z < 4.6, (res.reason, res.data, r.player.z)  # 2+ cells back from z 6
     assert r.player.health == 20
 
 

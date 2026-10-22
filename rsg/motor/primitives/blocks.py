@@ -452,6 +452,18 @@ async def _break_target(mc: MotorContext, target: BlockPos | BlockFace, *, tool:
     return MotorResult.success([after], detail=detail, data=data)
 
 
+async def seal_lava_opening(mc: MotorContext, target: BlockPos, feet: Vec3, snaps: list[Snapshot | None]) -> tuple[list[BlockPos], str | None, str]:
+    """After ``target`` was opened by any means (a held attack, not only :func:`break_target`): the lava that flows
+    through it toward the player (:func:`lava_into_opening` on what perception shows) and, when there is some, the
+    opening placed shut again. Returns (the lava cells, the seal item or None, why not sealed)."""
+    async with mc.frozen_reads():
+        flowing = await _lava_into_opening(mc, target, feet, snaps)
+        if not flowing:
+            return [], None, ""
+        sealed, how = await _seal_opening(mc, target, flowing)
+    return flowing, sealed, how
+
+
 SEAL_BLOCKS = (
     "minecraft:cobblestone", "minecraft:stone", "minecraft:dirt", "minecraft:netherrack", "minecraft:andesite", "minecraft:diorite",
     "minecraft:granite", "minecraft:blackstone", "minecraft:basalt", "minecraft:end_stone", "minecraft:sandstone", "minecraft:coarse_dirt",

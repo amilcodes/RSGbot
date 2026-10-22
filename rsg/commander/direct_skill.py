@@ -850,6 +850,38 @@ class DirectPrims:
         hp["notes"].append(f"bridge: {built} blocks placed toward yaw {travel:g}; facing back (yaw {face:g}), crouch on, standing at the edge")
         return None
 
+    async def _attack_opening(self, mc: Any) -> Any:
+        """The block a held attack is breaking, when opening it could let lava onto the player (at or above the feet
+        and within reach of them: :func:`rsg.motor.primitives.blocks.lava_into_opening`), else None (a mob under the
+        crosshair, a block below the feet, nothing targeted). Live 2026-10-21 RSG-9: "attack ticks=10" on the head
+        block in front of a stalled tunnel let Nether lava pour onto the player; mine_target would have sealed it."""
+        from rsg.motor.primitives.blocks import lava_into_opening
+
+        s = await mc.snap_motor()
+        tb, feet = getattr(s, "targeted_block", None), getattr(s, "position", None)
+        if tb is None or feet is None or getattr(s, "targeted_entity", None) is not None:
+            return None
+        bid = str(getattr(s, "targeted_block_id", "") or "")
+        if not bid or bid.endswith(":air") or not lava_into_opening(tb, [tb], feet):
+            return None
+        return tb
+
+    async def _attack_opened(self, mc: Any, cell: Any, s: Any) -> str:
+        """The held attack broke ``cell``: lava behind it is sealed as mine_target does, and the attack hands back."""
+        from rsg.motor.primitives.blocks import seal_lava_opening
+
+        where = f"{cell.x},{cell.y},{cell.z}"
+        try:
+            flowing, sealed, how = await seal_lava_opening(mc, cell, s.position, [s])
+        except Exception as exc:  # noqa: BLE001 - the check must not turn a done break into a failure
+            return f"attack: broke the block at {where} and stopped (the lava check behind it failed: {type(exc).__name__}); look before going on"
+        if not flowing:
+            return f"attack: broke the block at {where} and stopped there (no lava behind it)"
+        lava = ", ".join(f"{c.x},{c.y},{c.z}" for c in flowing[:2])
+        if sealed:
+            return f"attack: LAVA was held back by the block at {where} (lava at {lava}): the opening was sealed again with {sealed.removeprefix('minecraft:')}; mine around it from further back"
+        return f"attack: LAVA was held back by the block at {where} (lava at {lava}) and flows out toward you (no seal: {how}): move away from it now"
+
     async def _tunnel(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any]) -> Outcome | None:
         """``motor.tunnel_1x2`` n cells toward the cardinal the player faces, standing: a 1x2 cut with a lava check after
         every break (a break that lets lava out is sealed again). Live 2026-10-16 Fable run 6: walled in by netherrack, it dug by hand at ~2 blocks per decision."""
@@ -1519,6 +1551,7 @@ class DirectPrims:
                             # angers it (live 2026-10-17 pearls run 9)
                             await self._probe_look(ctx, mc, float(s.facing.yaw), max(float(pitch0), MOVE_REST_PITCH), s)
                 return None
+            opening = await self._attack_opening(mc) if a.do == "attack" else None
             async with mc.holding(keys):
                 t0 = ctx.clock.igt_ticks()
                 # a long wait (a night walled in) reads once a game second, not every chunk: 12000 ticks in 5-tick
@@ -1538,6 +1571,10 @@ class DirectPrims:
                     s = await mc.snap_motor()
                     # a new hit ends a wait (or a held attack) and hands back, also with no safety, as a move does (live
                     # 2026-10-17 pearls run 3: a provoked enderman hit 20 -> 14 through a 30-tick wait, then 14 -> 3)
+                    if opening is not None and getattr(s, "targeted_block", None) not in (None, opening):
+                        await mc.set_keys(KeyState())
+                        hp["notes"].append(await self._attack_opened(mc, opening, s))
+                        return None
                     out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop)
                     if out is not None:
                         return out

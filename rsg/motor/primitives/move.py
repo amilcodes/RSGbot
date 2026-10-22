@@ -1586,6 +1586,12 @@ def _low_near_face_point(mc: MotorContext, snap: Snapshot, cell: BlockPos, h: He
 
 # --- tunnel --------------------------------------------------------------------------------------------------------------------
 
+TUNNEL_LEAD = 3
+"""Cells of the walking column a tunnel keeps open ahead of the player: each new face is broken from two to three blocks
+back, so lava it lets out is sealed (or stops the tunnel) before it reaches the feet. Live 2026-10-21 RSG-9: a head
+block broken right in front of the face let a pocket of Nether lava pour onto the player, 17 -> 0 in under 2 s; Nether
+lava runs a block every 10 ticks. The far face stays within reach (its near side 2.5 blocks from the feet)."""
+
 
 async def tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, width: int = 2, trench: bool = True, tool: str | None = None, allow_outside_ring: bool = False) -> MotorResult:
     """Tunnel ``n`` cells along ``heading`` at the current feet level.
@@ -1593,7 +1599,8 @@ async def tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, wi
     ``width=2, trench=True`` (default) is the Nether pattern: the left column is cut too, with
     its floor one block lower, so lava released ahead runs into the trench while the player
     walks the high side. ``width=1`` is the plain 1x2 tunnel (tagged ``tunnel_1x2_plain``).
-    Every break is followed by a lava check; exposed lava (or an unknown hazard channel) stops
+    The walking column is cut :data:`TUNNEL_LEAD` cells ahead of the player, so every face is broken from a few blocks
+    back. Every break is followed by a lava check; exposed lava (or an unknown hazard channel) stops
     the tunnel. In the Nether the feet level must stay above the lava-sea clearance (the
     trench floor is one lower still): ``motor.below_lava_sea``. Reads are frozen under the TRAINING
     tick freeze (:meth:`MotorContext.frozen_reads`).
@@ -1611,6 +1618,7 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
     level = here.y
     evidence: list = []
     done = 0
+    opened: set[BlockPos] = set()  # walking-column cells this call cleared ahead
     try:
         if await _solid(mc, here.offset(0, -1, 0)) is not CellState.SOLID:
             # the feet cell has no floor: the player stands at an edge, held by its rim (live 2026-10-16 Fable run 7c:
@@ -1631,11 +1639,25 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
                     await ensure_clear(mc, side.offset(0, dy, 0), tool=tool, evidence=evidence)
             front = h.step(here)
             refuse_outside_ring(mc, s, (here.x + 0.5, here.z + 0.5), (front.x + 0.5, front.z + 0.5), allow=allow_outside_ring)
-            for dy in (1, 0):
-                await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence)
+            ahead = front
+            for k in range(min(TUNNEL_LEAD, n - done)):  # never past the cells asked for
+                ahead = h.step(ahead) if k else front
+                for dy in (1, 0):
+                    cell = ahead.offset(0, dy, 0)
+                    if cell not in opened:
+                        await ensure_clear(mc, cell, tool=tool, evidence=evidence)
+                        opened.add(cell)
             if await _solid(mc, front.offset(0, -1, 0)) is not CellState.SOLID:
                 raise fail("motor.no_support", f"no floor under {front}")
-            s = await _step_into(mc, front)
+            try:
+                s = await _step_into(mc, front)
+            except MotorAbort as abort:
+                if abort.result.reason != "motor.no_progress":
+                    raise
+                # the step was blocked: a cell read as open that is not (a stale read; a fallen block): look again, once
+                for dy in (1, 0):
+                    await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence)
+                s = await _step_into(mc, front)
             here = front
             done += 1
             evidence.append(s.f3_evidence(f"tunnelled to {here.x},{here.y},{here.z}"))

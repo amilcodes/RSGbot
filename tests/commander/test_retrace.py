@@ -139,3 +139,23 @@ async def test_a_response_to_being_hurt_still_stops_when_it_keeps_losing_health(
 
 async def _note(lst: list[bool]) -> None:
     lst.append(True)
+
+
+async def test_a_held_attack_that_opens_onto_lava_seals_it_and_hands_back_in_the_sim():
+    """Live 2026-10-21 RSG-9: "attack ticks=10" on the head block in front of the player let a pocket of Nether lava
+    pour down on it (dead in under 2 s). A held attack that opens a cell at or above the feet now stops after that
+    block, and lava behind it is sealed as mine_target seals it."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player, set_block
+    from rsg.core.units import Dimension
+    from tests.commander.test_lean_control import _sim_direct
+
+    w = flat_world(seed=31, dim=Dimension.NETHER, floor="minecraft:netherrack")
+    fill(w, -3, 70, 1, 3, 73, 4, "minecraft:netherrack")
+    set_block(w, 0, 71, 2, "minecraft:lava")  # behind the head block (0, 71, 1)
+    give(w, ("minecraft:iron_pickaxe", 1), ("minecraft:cobblestone", 16))
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)  # facing south at the head block
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "attack", "ticks": 60}], "hazard_gate": False}, tick_budget=600)
+    assert "LAVA" in (out.detail or ""), (out.status, out.reason, out.detail)
+    assert w.block_name(w.player.dim, 0, 71, 1) not in ("minecraft:air", "minecraft:lava"), w.block_name(w.player.dim, 0, 71, 1)
+    assert w.player.health == 20

@@ -370,7 +370,7 @@ async def test_damage_is_judged_against_the_previous_reading_not_the_start() -> 
     from rsg.commander.direct_skill import DirectPrims, PrimAction, PrimsParams
 
     clock = SimpleNamespace(t=0)
-    mc = _FakeMc(clock, [19.0, 18.0], lag=0)  # regenerated 18 -> 19, then hit back to 18
+    mc = _FakeMc(clock, [19.0, 19.0, 18.0], lag=0)  # (the attack's opening check reads first) regenerated 18 -> 19, then hit back to 18
     a = PrimAction(do="attack", ticks=20)
     p = PrimsParams(actions=[a], chunk_ticks=5)
     out = await DirectPrims(None)._one(_fake_ctx(clock), mc, a, p, {"ref": 18.0})  # type: ignore[arg-type]
