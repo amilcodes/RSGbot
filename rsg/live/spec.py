@@ -648,6 +648,29 @@ register(
 )
 
 
+def _fresh_or_continue(fresh: str) -> str:
+    """A fresh-world segment picked up in a stopped attempt's world (RSG_CONTINUE_NOTE set): the goal says so."""
+    import os
+
+    if not os.environ.get("RSG_CONTINUE_NOTE"):
+        return fresh
+    return "Continue this run in the world as the last attempt left it (read your inventory and position first): get to the Nether with the full kit, then "
+
+
+def _carry_note() -> str:
+    """The previous attempt's own summary / notes (file named by RSG_CONTINUE_NOTE), carried into a CONTINUE goal."""
+    import os
+
+    path = os.environ.get("RSG_CONTINUE_NOTE")
+    if not path:
+        return ""
+    try:
+        text = Path(path).read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    return (" YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): " + text[:6000]) if text else ""
+
+
 register(
     SegmentSpec(
         id="FULL_rsg_nether_gold",
@@ -660,8 +683,8 @@ register(
         goal=SegmentGoal(
             objectives=_ms("ow.kit_complete", "portal.lit", "nether.portal_walled", "nether.gold_boots_on"),
             rationale=(
-                "From a fresh random-seed world (world spawn, day 0, empty inventory) get to the Nether with the full kit, then "
-                "mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a "
+                _fresh_or_continue("From a fresh random-seed world (world spawn, day 0, empty inventory) get to the Nether with the full kit, then ")
+                + "mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a "
                 "water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron "
                 "leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets "
                 "your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, "
@@ -675,6 +698,7 @@ register(
                 "(gold boots + bartering for ender pearls later). Stay alive: eat, shield up near skeletons and piglins you "
                 "angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, "
                 "or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps."
+                + _carry_note()
             ),
         ),
         exit_gate=ExitGate(all_of=(GatePredicate(kind="inventory_min", items=("minecraft:gold_ingot",), count=24),), fail_on_death=False),
@@ -876,20 +900,6 @@ register(
         notes="Fresh Nether arrival (variant 7), kit portal_cast + the KIT extras + worn golden boots. Scenario anchors 'bastion' / 'fortress' are scoring only.",
     )
 )
-
-
-def _carry_note() -> str:
-    """The previous attempt's own summary / notes (file named by RSG_CONTINUE_NOTE), carried into a CONTINUE goal."""
-    import os
-
-    path = os.environ.get("RSG_CONTINUE_NOTE")
-    if not path:
-        return ""
-    try:
-        text = Path(path).read_text(encoding="utf-8").strip()
-    except OSError:
-        return ""
-    return (" YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): " + text[:6000]) if text else ""
 
 
 register(
