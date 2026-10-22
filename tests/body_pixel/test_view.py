@@ -121,6 +121,22 @@ def test_a_turn_invalidates_facings_captured_before_it_rendered():
     assert v.fresh_facing(1.0) == Facing(31.5, 5.0) and v.frame_meta()[META_FACING] == Facing(31.5, 5.0)
 
 
+def test_a_slow_client_waits_frames_not_the_fixed_settle():
+    """Cloud machine 2026-10-22 (software renderer, ~18 fps): reads 80 ms after each calibration turn showed the
+    frame from before it. A slow client waits 2.5 of its frames; a fast one keeps the configured settle."""
+    wall = ManualWall(5.0)
+    period = {"s": 1 / 18}
+    v = PixelView(fov_deg=70.0, wall=wall, turn_latency_s=0.08, input_latency_s=0.08, frame_period_s=lambda: period["s"])
+    v.mark_turned()
+    assert abs(v.render_ready_at() - (5.0 + 2.5 / 18)) < 1e-9
+    v.update(obs(F3Readout(facing=Facing(30.0, 5.0))), frame(5.1))  # after the settle, before 2.5 frames
+    assert v.fresh_facing(1.0) is None
+    v.update(obs(F3Readout(facing=Facing(31.5, 5.0))), frame(5.15))
+    assert v.fresh_facing(1.0) == Facing(31.5, 5.0)
+    period["s"] = 1 / 60
+    assert abs(v.render_ready_at() - 5.08) < 1e-9
+
+
 def test_lava_cells_from_the_f3_fluid_line_reach_the_hints_only_while_still():
     from rsg.core.units import BlockPos
     from rsg.perception.vision.hints import META_LAVA_CELLS

@@ -211,6 +211,12 @@ def _recipe_items(sources: Sequence[ObservationSource]) -> set[str]:
     return set()
 
 
+def _client_frame_period(backend: Any) -> float | None:
+    """Seconds per frame the client reports through the practice mod's input heartbeat (None for other backends)."""
+    fps = (getattr(backend, "status", None) or {}).get("fps")
+    return 1.0 / float(fps) if isinstance(fps, (int, float)) and fps > 1.0 else None
+
+
 def require_os_permissions() -> None:
     """NotConfigured unless macOS grants Screen Recording and Accessibility to this process."""
     from .doctor import require_permissions
@@ -387,6 +393,7 @@ def build_pixel_body(
         moving=lambda: bool(movement_keys & controller.held),
         turn_latency_s=(tuning or PixelTuning()).turn_settle_s,
         input_latency_s=(tuning or PixelTuning()).key_settle_s,
+        frame_period_s=lambda: _client_frame_period(controller.backend),
     )
     capture = ScreenCapture(win, grabber if grabber is not None else default_grabber(win), clock=clock, latency=latency, gui_scale=gui_scale)
     if callable(getattr(capture.grabber, "frame_meta", None)):

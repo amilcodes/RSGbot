@@ -91,6 +91,12 @@ def overlay_exclusion_rects(
     return out
 
 
+RENDER_FRAMES = 2.5
+"""A turn or tap shows from the frame after the one being rendered when it arrives: wait this many of the
+client's frames when that is longer than the configured settle (a cloud machine's software renderer at
+~18 fps, 2026-10-22: the 80 ms settle read the frame from before each calibration turn)."""
+
+
 @dataclass
 class PixelView:
     """Latest pixel-derived state the PixelBody acts on. Unknown stays None."""
@@ -123,6 +129,7 @@ class PixelView:
     turn_latency_s: float = 0.0  # pixels captured within this of a turn may still show the old facing
     input_wall: float | None = None  # last tapped key (hotbar, inventory, drop ...) sent by the body
     input_latency_s: float = 0.0  # pixels captured within this of a tap may not show its effect yet
+    frame_period_s: Callable[[], float | None] = field(default=lambda: None)  # the client's current frame time, when known
 
     # -- updates ----------------------------------------------------------------------------------
     def update_frame(self, frame: Frame) -> None:
@@ -135,9 +142,17 @@ class PixelView:
         """The body just tapped a key whose effect is rendered (hotbar selection, screens)."""
         self.input_wall = self.wall()
 
+    def _latency(self, base: float) -> float:
+        """``base``, or :data:`RENDER_FRAMES` of the client's frames when it renders slower."""
+        period = self.frame_period_s() if base > 0 else None
+        return max(base, RENDER_FRAMES * period) if period else base
+
+    def turn_latency(self) -> float:
+        return self._latency(self.turn_latency_s)
+
     def render_ready_at(self) -> float | None:
         """Earliest wall time at which a captured frame reflects every turn and tap sent so far."""
-        ts = [t + lat for t, lat in ((self.turned_wall, self.turn_latency_s), (self.input_wall, self.input_latency_s)) if t is not None and lat > 0]
+        ts = [t + lat for t, lat in ((self.turned_wall, self.turn_latency()), (self.input_wall, self._latency(self.input_latency_s))) if t is not None and lat > 0]
         return max(ts) if ts else None
 
     def mark_turned(self) -> None:
@@ -215,7 +230,7 @@ class PixelView:
         """A facing is known and was captured after the last turn had rendered."""
         if self.facing is None or self.facing_wall is None:
             return False
-        return self.turned_wall is None or self.facing_wall >= self.turned_wall + self.turn_latency_s
+        return self.turned_wall is None or self.facing_wall >= self.turned_wall + self.turn_latency()
 
     def fresh_facing(self, max_age_s: float) -> Facing | None:
         if not self.facing_valid():

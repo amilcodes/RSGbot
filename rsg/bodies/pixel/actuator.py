@@ -188,7 +188,7 @@ class PixelActuator:
         if f is None:
             v = self.view
             if v.turned_wall is not None:
-                wait = v.turned_wall + v.turn_latency_s - self._wall()
+                wait = v.turned_wall + v.turn_latency() - self._wall()
                 if wait > 0:
                     await self._sleep(wait)
             await self._refresh()
