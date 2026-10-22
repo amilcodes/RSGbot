@@ -506,9 +506,10 @@ PIE_RENDER_PATH = ("gameRenderer", "level", "entities")
 """The bearing sweep's page: "entities" (mobs drawn) and "blockentities" (spawners, chests drawn). Its share of the section
 rises toward them: live probes 2026-10-16, ~6% facing away from a bastion and ~19% across the arc toward it."""
 
-SWEEP_SETTLE_S = 2.5
+SWEEP_SETTLE_S = 5.0
 """Wall seconds each frozen sweep reading averages over (it costs no game time): live bench 2026-10-22 at ~15 fps, a
-1.2 s average gave one scan a true bearing (-34 vs -35) and the next a 48-degree window the other way."""
+1.2 s average gave one scan a true bearing (-34 vs -35) and the next a 48-degree window the other way; at 2.5 s one
+direction still read 9-28% across four scans."""
 
 WINDOW_MIN_DEG = 80.0
 WINDOW_MAX_DEG = 200.0
