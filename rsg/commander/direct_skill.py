@@ -157,7 +157,12 @@ class PrimsParams(BaseModel):
     """Crouch mode at the start of the call (the planner keeps it across calls; a ``sneak`` action changes it)."""
 
 
-SNEAK_BRAKE_TICKS = 3
+SNEAK_BRAKE_TICKS = 8
+"""Ticks a crouched move holds the crouch with no movement key before it hands back: on the ground the velocity decays by
+0.546 a tick and vanilla zeroes it under 0.003, so from the crouched walking speed (~0.065 blocks a tick) it is exactly
+0 after 6. Live 2026-10-22: after 3 brake ticks a crouched move pressed against an edge kept ~0.01 a tick; the next
+action opened the inventory, which lets go of every key (the crouch too), the leftover drift carried the player 0.005
+blocks off the corner it hung on, and it fell 18 blocks."""
 MOVE_SEGMENT_TICKS = 40
 PROBE_PITCH = 15.0
 PROBE_PITCHES = (69.7, 49.2, 35.2, 26.8, 21.6, 17.9, 15.4)  # level ground at ~0.6, 1.4, 2.3, 3.2, 4.1, 5.0, 5.9 blocks: < 1 apart

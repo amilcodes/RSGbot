@@ -84,6 +84,9 @@ async def test_a_crouched_move_brakes_before_sneak_lets_go_and_the_mode_persists
         ds.poll_aborts = ds_poll
     assert sets[0].forward and sets[0].sneak  # the mode crouched a plain move
     assert sets[-1].sneak and not sets[-1].forward and waits[-1] == SNEAK_BRAKE_TICKS
+    # the brake leaves no drift: crouched walking speed decayed by ground friction is under vanilla's zeroing cutoff (live
+    # 2026-10-22: 3 ticks left ~0.01 a tick, and a screen opening, which lets go of the crouch, slid the player off an edge)
+    assert 0.065 * 0.546 ** SNEAK_BRAKE_TICKS < 0.003
     await skill._one(ctx, MC(), PrimAction(do="sneak", on=False), p, hp)
     assert hp["sneak"] is False
 
