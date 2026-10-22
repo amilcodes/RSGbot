@@ -48,7 +48,7 @@ LINE_LIMIT = 64 * 1024 * 1024  # a user message carries base64 frames
 # -- what the server runs ------------------------------------------------------------------------------------------
 FIXED = {"--output-format": "stream-json", "--input-format": "stream-json", "--tools": "", "--permission-mode": "dontAsk"}
 REQUIRED = ("--output-format", "--input-format", "--tools", "--permission-mode", "--setting-sources=", "--no-session-persistence")
-BARE = {"--verbose", "--setting-sources=", "--no-session-persistence", "--disable-slash-commands"}
+BARE = {"--verbose", "--setting-sources=", "--no-session-persistence", "--disable-slash-commands", "--strict-mcp-config"}
 MODEL_RE = re.compile(r"^[a-z0-9][a-z0-9.\-\[\]]{1,63}$")
 VALUES: dict[str, Any] = {
     "--system-prompt": None,  # any text
@@ -59,7 +59,10 @@ VALUES: dict[str, Any] = {
     "--max-thinking-tokens": re.compile(r"^\d{1,7}$"),
     "--max-turns": re.compile(r"^\d{1,4}$"),
     "--json-schema": "json",
+    "--mcp-config": "sdk_servers",  # in-process SDK servers only: their tools run in the harness, never here
+    "--allowedTools": "mcp_tools",
 }
+TOOL_RE = re.compile(r"^mcp__[A-Za-z0-9_\-]{1,128}$")
 SIMPLE = ([("-v",), ("--version",), ("auth", "status"), ("auth", "status", "--json")])
 ENV_FORWARD = {
     "CLAUDE_AGENT_SDK_VERSION": re.compile(r"^[0-9A-Za-z.\-+]{1,32}$"),
@@ -99,11 +102,20 @@ def check_argv(argv: list[str]) -> str:
             if a in FIXED and v != FIXED[a]:
                 raise Refused(f"{a} must be {FIXED[a]!r}")
             rule = VALUES.get(a)
-            if rule == "json":
+            if rule in ("json", "sdk_servers"):
                 try:
-                    json.loads(v)
+                    doc = json.loads(v)
                 except ValueError:
                     raise Refused(f"{a} is not JSON") from None
+                if rule == "sdk_servers":
+                    servers = doc.get("mcpServers") if isinstance(doc, dict) else None
+                    if not isinstance(servers, dict) or set(doc) != {"mcpServers"} or any(
+                        not isinstance(c, dict) or c.get("type") != "sdk" or set(c) - {"type", "name"} for c in servers.values()
+                    ):
+                        raise Refused(f"{a} may only name in-process SDK servers")
+            elif rule == "mcp_tools":
+                if not all(TOOL_RE.match(t) for t in v.split(",")):
+                    raise Refused(f"{a} may only name mcp__ tools")
             elif isinstance(rule, set) and v not in rule:
                 raise Refused(f"{a} {v!r} is not allowed")
             elif isinstance(rule, re.Pattern) and not rule.match(v):

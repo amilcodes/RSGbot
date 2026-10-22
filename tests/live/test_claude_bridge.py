@@ -17,8 +17,13 @@ SESSION = ["--output-format", "stream-json", "--verbose", "--system-prompt", "SY
            "--thinking", "adaptive", "--effort", "high", "--json-schema", '{"type": "object"}', "--input-format", "stream-json"]
 
 
+SDK_TOOLS = ["--allowedTools", "mcp__rsg__probe,mcp__rsg__look", "--max-turns", "4", "--mcp-config",
+             '{"mcpServers": {"rsg": {"type": "sdk", "name": "rsg"}}}', "--strict-mcp-config"]
+
+
 def test_the_harness_session_and_the_probes_pass():
     assert cb.check_argv(SESSION) == "session"
+    assert cb.check_argv([*SESSION, *SDK_TOOLS]) == "session"  # stateless calls: tools that run in the harness
     assert cb.check_argv(["-v"]) == "simple" and cb.check_argv(["auth", "status"]) == "auth"
 
 
@@ -26,6 +31,10 @@ def test_the_harness_session_and_the_probes_pass():
     ["-p", "hi"],
     [*SESSION, "--dangerously-skip-permissions"],
     [*SESSION, "--mcp-config", '{"mcpServers": {"x": {"command": "sh"}}}'],
+    [*SESSION, "--mcp-config", '{"mcpServers": {"x": {"type": "stdio", "command": "sh"}}}'],
+    [*SESSION, "--mcp-config", '{"mcpServers": {"x": {"type": "sdk", "name": "x", "command": "sh"}}}'],
+    [*SESSION, "--allowedTools", "Bash"],
+    [*SESSION, "--allowedTools", "mcp__rsg__probe,Bash(rm:*)"],
     [*SESSION[:5], "--tools", "Bash", *SESSION[7:]],  # built-in tools
     [a if a != "dontAsk" else "bypassPermissions" for a in SESSION],
     [a for a in SESSION if a != "--setting-sources="],  # the user's settings and hooks would load
