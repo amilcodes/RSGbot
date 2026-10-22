@@ -27,6 +27,8 @@ def test_settings_defaults_and_env_override(tmp_path):
     assert s.models.strategist_cadence.every_n_decisions == 10 and not s.models.strategist_cadence.periodic_in_pause_tier and s.models.strategist_cadence.on_alarm and s.models.strategist_cadence.on_failure
     assert s.vision.enabled and s.vision.model == "claude-sonnet-5-5" and s.vision.max_calls_per_decision >= 1 and s.vision.frame_width == 768
     assert Settings.load(path=tmp_path / "missing.yaml", env={"RSG__MODELS__ARBITER": "coded"}).models.arbiter == "coded"
+    # the commander's own variables are not core settings (2026-10-22: RSG__COMMANDER__JSON stopped every live run)
+    assert Settings.load(path=tmp_path / "missing.yaml", env={"RSG__COMMANDER__JSON": '{"direct2": {"pie_render_distance": 0}}'}).models.arbiter
     assert s.client.gamma == 5.0 and s.client.entity_distance_scaling == 5.0 and not s.client.auto_jump
     assert s.client.fov_alignment == 30 and s.client.subtitles and s.client.f3_open
     assert s.run.calculator_mode.value == "strict_pixel"

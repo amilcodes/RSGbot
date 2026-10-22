@@ -367,7 +367,9 @@ class Settings(BaseModel):
             data = yaml.safe_load(cfg.read_text(encoding="utf-8")) or {}
             _refuse_secrets(data)
         for k, v in env.items():
-            if not k.startswith("RSG__"):
+            # RSG__COMMANDER__* belongs to the commander's own loader (rsg.commander.config.load_config); read here it
+            # was an unknown section and every live run refused to start (2026-10-22)
+            if not k.startswith("RSG__") or k.startswith("RSG__COMMANDER__"):
                 continue
             parts = [p.lower() for p in k[len("RSG__") :].split("__")]
             cur = data
