@@ -153,3 +153,28 @@ def test_lava_cells_from_the_f3_fluid_line_reach_the_hints_only_while_still():
     moving["on"] = False
     v.update(obs(F3Readout(facing=Facing(0.0, 0.0), dimension=Dimension.NETHER)), frame())
     assert META_LAVA_CELLS not in v.frame_meta()  # cells are per dimension
+
+
+def test_hotbar_slots_the_fast_read_could_not_match_come_from_the_full_read():
+    """Cloud machine 2026-10-22, GUI scale 2: block items' icons are drawn at full resolution, the GUI-resolution fast
+    read lost them (UNKNOWN), and shelter refused "no cobblestone in the hotbar" at 3 HP with 64 in slot 2."""
+    from rsg.bodies.pixel.body import hotbar_from_full
+    from rsg.core.items import ItemStack, SlotReading, SlotState
+    from rsg.core.observation import HudState, Observation, Reading, ReadingStatus
+    from rsg.core.provenance import Provenance
+    from rsg.core.stamp import Stamp
+
+    unk = SlotReading(state=SlotState.UNKNOWN, confidence=0.0)
+    pick = SlotReading(state=SlotState.STACK, stack=ItemStack(item="minecraft:wooden_pickaxe", count=1), confidence=0.9)
+    cobble = SlotReading(state=SlotState.STACK, stack=ItemStack(item="minecraft:cobblestone", count=64), confidence=1.0)
+    other = SlotReading(state=SlotState.STACK, stack=ItemStack(item="minecraft:stick", count=1), confidence=1.0)
+
+    def reading(hotbar):
+        return Reading(value=HudState(health=3.0, hotbar=tuple(hotbar)), status=ReadingStatus.OK, confidence=1.0, provenance=Provenance.PIXEL_HUD, stamp=Stamp(), source="t")
+
+    fast = reading([unk, pick] + [unk] * 7)
+    slow = Observation(frame_id=1, stamp=Stamp(), body_kind="pixel", readings={ObsChannel.HUD: reading([cobble, other] + [unk] * 7)})
+    out = hotbar_from_full(fast, slow)
+    assert out is not None and out.value.hotbar[0] is cobble  # filled
+    assert out.value.hotbar[1] is pick  # the fast read's own reading wins where it has one
+    assert hotbar_from_full(reading([pick] * 9), slow) is None  # nothing unknown: unchanged

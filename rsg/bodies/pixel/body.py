@@ -56,6 +56,26 @@ log = logging.getLogger(__name__)
 OBSERVE_CHANNELS: frozenset[ObsChannel] = frozenset({ObsChannel.F3, ObsChannel.SCREEN})
 
 
+def hotbar_from_full(fast: Reading[Any] | None, slow: Observation | None) -> Reading[Any] | None:
+    """The fast HUD reading with each hotbar slot it could not match taken from the latest full read (``slow``, already
+    checked fresh), or None when there is nothing to fill. At GUI scale 2 a block item's icon is drawn at full resolution,
+    not pixel-doubled, so the GUI-resolution image loses it: on the cloud machine (2026-10-22) dirt, cobblestone and
+    planks read UNKNOWN on every fast read while the full frame read them, and shelter refused "no cobblestone in the
+    hotbar" at 3 HP with 64 in slot 2."""
+    from rsg.core.items import SlotState
+
+    if fast is None or slow is None:
+        return None
+    sr = slow.readings.get(ObsChannel.HUD)
+    fh, sh = fast.value, (sr.value if sr is not None else None)
+    if fh is None or sh is None or len(fh.hotbar) != 9 or len(sh.hotbar) != 9:
+        return None
+    slots = [b if a.state is SlotState.UNKNOWN and b.state is not SlotState.UNKNOWN else a for a, b in zip(fh.hotbar, sh.hotbar)]
+    if all(x is a for x, a in zip(slots, fh.hotbar)):
+        return None
+    return fast.model_copy(update={"value": fh.model_copy(update={"hotbar": tuple(slots)})})
+
+
 class PixelBody(ComposedBody):
     """The PixelBody. Build it with :func:`rsg.bodies.pixel.build_pixel_body`."""
 
@@ -605,6 +625,10 @@ class PixelBody(ComposedBody):
                 if ch not in fr.readings:
                     readings[ch] = Reading.unknown(provenance=src.provenance, stamp=stamp, source=src.source_id, detail=f"motor fast path: no full read within {self.motor_slow_max_age_s:g} s")
         readings.update(fr.readings)
+        filled = hotbar_from_full(readings.get(ObsChannel.HUD), slow)
+        if filled is not None:
+            readings[ObsChannel.HUD] = filled
+            st["hotbar_filled"] = st.get("hotbar_filled", 0) + 1
         obs = Observation(frame_id=gui.frame_id, stamp=stamp, body_kind=self.kind.value, readings=readings, hazard_source=slow)
         self.view.update(self._observation(None, stamp, {ObsChannel.F3: f3r}), None, seen=PixelView._captured_at(gui))
         return obs
