@@ -746,7 +746,9 @@ register(
                 "comes (box= around it, mob=blaze, or hit while F3 names minecraft:blaze), and close the hole with a block "
                 "when you are hurt or more than one comes. Rods drop where blazes die: collect them through your hole. "
                 "Never break the spawner. You heal only with food: hoglins in crimson forests drop porkchops (a furnace "
-                "cooks with stems or planks as fuel), or go back through your portal for Overworld animals. If you die you respawn without your items: get them back if the "
+                "cooks with stems or planks as fuel), or go back through your portal for Overworld animals. In the Overworld "
+                "(after a death, or for food): at night wall yourself in (shelter) and wait_ticks until day; never keep "
+                "chopping or mining while a mob hits you (fight it or shelter first). If you die you respawn without your items: get them back if the "
                 "death spot is near and safe, else redo the steps."
                 + _carry_note()
             ),
