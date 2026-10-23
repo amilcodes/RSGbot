@@ -1,6 +1,6 @@
 # RSG agent: what we tried and what happened
 
-Covers 2026-10-02 to 2026-10-18. All results are live runs in Minecraft Java 1.16.1 unless marked "sim". GIFs are timelapses of
+Covers 2026-10-02 to 2026-10-22. All results are live runs in Minecraft Java 1.16.1 unless marked "sim". GIFs are timelapses of
 the recorded attempt video (or of the periodic frame captures when no video was recorded); each caption gives the speed-up.
 
 ## TL;DR
@@ -14,11 +14,12 @@ the recorded attempt video (or of the periodic frame captures when no video was 
 | Survive the Nether arrival | **yes, since 10-15**: GPT-6-Astra 22 min alive (paused), Opus 5.5 27 min, Fable 5.1 up to 12.6 min; in fresh vanilla worlds (mobs on) up to 10 min | 10-15/16 ([4.6](#46-10-1415-pool-portal-to-the-nether-nether-starts-pie-ray-gpt-6-astra), [4.7](#47-10-16-fable-51-nether-loop-the-bastion-then-legal-fresh-worlds)) |
 | Nether arrival → bastion | **once**: Fable 5.1, 234 blocks of tunnels, stairs and a void bridge (~1 h wall), then died entering a hall of angry piglins | 10-16 ([4.7](#47-10-16-fable-51-nether-loop-the-bastion-then-legal-fresh-worlds)) |
 | Gold → pearls by bartering | **15 pearls + 2 fire resistance potions** from 48 ingots in 271 s IGT, no deaths (Fable 5.1, W11: kit with 64 gold, wandering piglins in the nether wastes); with the gold mined first, 4 ingots at best (G5) | 10-17 ([4.9](#49-10-17-day-bartering-in-the-nether-wastes-then-mining-the-gold)) |
-| Pie-ray (Shift+F3 profiler) | presence works live: chests listed 125-167 blocks out, a fortress spawner listed from the arrival | 10-15/16 |
+| Pie-ray (Shift+F3 profiler) | presence works live: chests listed 125-167 blocks out, a fortress spawner listed from the arrival; since 10-22 a bearing to ~±15° (the block-entity draw window) and a position from two scans ~25-40 blocks off at ~90 blocks; 9-12 s IGT per scan ([PIE_RAY.md](PIE_RAY.md)) | 10-15/16, 10-22 |
 | Pearls from endermen (warped forest, natural mobs) | **2 pearls in one run** (Fable 5.1, P14: two boat-trap kills, no damage taken, alive at the 1800 s budget); the first pearl came at 532 s IGT (P3) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
 | Blaze rods without fire resistance | none: 14 spawner runs, all dead within 90 s (fire, knockback, blazes over the open cell) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
-| Mob fights (sword + shield, `fight`) | lockstep benches with a scripted aim: zombies mostly killed in 55-160 ticks, skeletons ~3 of 7, spiders poor; the first frontier-pilot fight drew the right box, then the tracker lost the zombie at point-blank | 10-18 ([4.10](#410-10-18-from-scratch-astra-runs-lockstep-game-time-and-the-fight-action)) |
-| From-scratch RSG, deaths allowed | two Astra runs: overworld kit (iron pickaxe, water bucket, flint and steel), no portal by the supervisor's 90-min IGT cap; 3 deaths each | 10-18 ([4.10](#410-10-18-from-scratch-astra-runs-lockstep-game-time-and-the-fight-action)) |
+| Blaze rods with fire resistance (fortress set piece) | **4 of 7** (FortF-5, GPT-6-Astra), then dead at 276 s IGT: two blazes' melee knocked the player off the platform | 10-20 ([4.11](#411-10-1920-fixes-from-the-astra-runs-and-the-first-blaze-rods)) |
+| Mob fights (sword + shield, `fight`) | lockstep benches with a scripted aim: zombies mostly killed in 55-160 ticks, skeletons ~3 of 7, spiders poor; the first frontier-pilot fight drew the right box, then the tracker lost the zombie at point-blank; 10-22: a clean skeleton bench killed it 2 of 2 (4 swings, 4 hits); live, skeleton deaths at a fortress, with fixes since (a profiler chart left open hid F3's Targeted Entity; the shield stayed down beyond 4 blocks) | 10-18 ([4.10](#410-10-18-from-scratch-astra-runs-lockstep-game-time-and-the-fight-action)), 10-22 ([4.13](#413-10-22-the-cloud-machine-rsg-9-in-the-nether-the-pie-ray-and-the-fortress)) |
+| From-scratch RSG, deaths allowed | **Opus 5.5, fresh vanilla world (RSG-9) → Nether with the full kit**: portal lit at 67 min IGT, 1 death; then gold boots. Carried on (10-22, on a cloud machine, restores after fixes): up to 10 gold ingots + 24 nuggets, 1 ender pearl, a nether fortress found. GPT-6-Astra runs (10-18/19): no portal | 10-21/22 ([4.12](#412-10-21-opus-55-from-a-fresh-world-to-the-nether-with-the-full-kit-rsg-9), [4.13](#413-10-22-the-cloud-machine-rsg-9-in-the-nether-the-pie-ray-and-the-fortress)) |
 | 13 pearls or 7 blaze rods in one run | never | |
 | Learned motor controllers (VPT, STEVE-1, ROCKET-3) | offline only: STEVE-1 "chop a tree" aims at logs 3-4x faster than random turning but finds them no more often; ROCKET-3 reached 16/39 targets | 10-06 ([5.2](#52-learned-low-level-controllers-track-b-offline-only)) |
 | Decider model | Opus 5.5 scored highest on replays (6.89 vs Fable 6.46, Direct v1 Sonnet 2.8-3.3) and made every live pass; GPT-6-Sol careful but ~19 s/step; Fable 5.1 piloted the 10-16 Nether loop (~10-15 s/step) | ([5.1](#51-language-models-as-the-decider)) |
@@ -37,6 +38,11 @@ decision speed (Opus about 5-8 s per step, GPT-6-Sol about 19 s, 200-800 steps p
 - Lockstep game time removes the leak: a look costs 0 ticks, a 20-tick move 20, a hit 1 (`commander.lockstep`, opt-in).
 - Fights: the SAM tracker loses the mob at point-blank, on knockback and to look-alikes (green leaves for a zombie).
 - Full runs stop at the supervisor's 90-minute IGT cap whatever the segment budget.
+
+**Since 10-21 (Opus from scratch, then a cloud machine):**
+- A fresh world to the Nether with the full kit works (RSG-9). In the Nether the deaths were lava breaches in tunnels, falls (a fight's walk-in, crouch drift, a shaft) and fortress skeletons; each was traced, fixed and covered by a sim test, and the run restored to a checkpoint before the mistake.
+- The model left the plan when its tools ran out: with no pickaxe it bridged over a fortress instead of tunnelling under it. Bridges over a fortress are now refused in code.
+- Pace: about 12 min of game time per wall hour (the world waits while Opus decides, ~6-25 s a step).
 
 **Main blockers since 10-16 (Nether, real worlds):** Nether travel speed (a 16-block tunnel took ~7 min wall; the bastion
 234 blocks out took ~1 h); in fresh vanilla worlds (mobs on) deaths within 1-10 min to lava flows, falls and ranged mobs; no
@@ -597,6 +603,72 @@ night in the open.
 
 Videos (live/videos/rsg_astra_2026-10-18; the `recordings` branch): both games' timelapses and 5 real-speed fight clips.
 
+### 4.11 10-19/20: fixes from the Astra runs, and the first blaze rods
+
+**From-scratch Astra runs** (`FULL_rsg_lives`, GPT-6-Astra): RSG-2 played 1,817 actions (~26 min IGT, one lava death) and then sat
+frozen on a focus pause until it was stopped. RSG-3 to RSG-8 were short checks stopped for fixes: lockstep reads after a turn
+wait one tick (`2a102bd`), plants count as ground in the look-ahead (`6f24621`), and fights and hits swing only while F3 names
+an entity under the crosshair (`6e523b0`; the user saw swings at the grass).
+
+**Fortress with fire resistance** (`FORTRESS_rods_fireres`: a fresh vanilla world, a real fortress, ~6 blocks from a blaze
+spawner, 8 min of fire resistance plus one potion, GPT-6-Astra):
+
+| Game | Result |
+|---|---|
+| FortF-1, FortF-2 | stopped early: the disk at 527 MB (swap), then 47 swings held back (the swing gate read the crosshair before the aim turn; `7e7c8bc`) |
+| FortF-3 | dead at 41 s IGT: two blazes in melee, ~3.5 HP/s through fire resistance (`98f2e92`: re-anchor on F3, step back under melee) |
+| FortF-4 | stopped by a focus pause; 0 rods, ~45 swings held behind the balcony fence (`9d4c406`: hand back with the reason) |
+| FortF-5 | **4 of 7 rods** in 20 fights, then dead at 276 s IGT: a "move; use ticks=100" decided right after a hit ran on through two blazes' melee (16 → 7) and the knockback took it off the platform (`d2fe987`) |
+
+### 4.12 10-21: Opus 5.5 from a fresh world to the Nether with the full kit (RSG-9)
+
+`FULL_rsg_nether_gold` (`f473d2c`): a fresh vanilla world (RSG-9, seed 3734618829051467594, Easy), Opus 5.5 under lockstep,
+deaths allowed; the goal: the Nether with the full kit (wood and stone tools, iron pickaxe, water bucket, flint and steel, shield,
+bed, boat, 64 cobblestone, food), then gold mined safely there. Checkpoints of the world every 15 minutes.
+
+- The overworld kit, then a portal lit at **67 min IGT** (its own cast), and through it with the full kit: the first from-scratch run
+  to reach the Nether.
+- In the Nether: gold boots made and worn, then a stalled tunnel left a head block; the model broke it with a raw `attack` and a
+  pocket of lava poured onto the player (17 → 0). Gold before it: 4 ingots, 38 nuggets and the boots.
+- The attempt ended alive at 5,396 s IGT on the supervisor's 90-minute cap, which overrode the segment's 4 h budget (`291c0f9`).
+
+### 4.13 10-22: the cloud machine, RSG-9 in the Nether, the pie-ray, and the fortress
+
+**A cloud machine.** The harness moved to a friend's EC2 instance (8 vCPU, no GPU: Mesa llvmpipe at 6-60 fps, Xvfb, 1280×720 at
+GUI scale 2): Linux support (`09d8a89`), frame and turn settles in client frames (`7a70ed4`, `d987cb7`), the low-fps input
+guard on macOS only (`82eb624`). The Claude sessions run on the user's Mac through a bridge (an allow-listed `claude` over an ssh
+reverse tunnel; `f5f0406`, `78aa515`, `024efdf`, `bcbad36`). A monitor pane showed CPU, processes and the live frame.
+
+**RSG-9 carried on** (Opus 5.5) from its checkpoints, restored only after a real fix, with the attempt's own notes carried into the
+goal (`300ffd8`). Its deaths and what changed:
+
+| Death | Cause | Fix |
+|---|---|---|
+| lava, tunnelling (twice) | a source in the wall beside a cell the tunnel had just opened ran down the corridor | the walls beside open cells probed when the feet's light rises (`fb88f21`, `3403bb6`) |
+| fall, 24 blocks | a fight walked toward a magma cube below and off a crevice edge | a walk-in toward a lower mob is crouched (`6394010`) |
+| fall, 18 blocks | a crouched move left drift; opening the inventory let go of the crouch | an 8-tick brake (`e439b0e`) |
+| fall, 25 blocks | an 8-tick step into a 1×1 hole taken for a 3-block drop | every forward move looks along its path (`4cfa6a4`) |
+| lava (twice, one save) | a source beside the 2nd lead cell flowed in before the checks after the lead; the hit cancelled the tunnel; escape moves stopped at each fire tick | light read after every break, retreat to an open side, damage memory for escapes (`e133044`, `2999bda`) |
+| wither, at a fortress | no pickaxe, so it walked the fortress roof; blaze fire, a wither skeleton, no food | goal: tools and food first (`7ecda46`) |
+| skeleton, at a fortress (twice) | it bridged over the fortress; the fight made 0 swings (a profiler chart left open hid F3's Targeted Entity) and kept the shield down beyond 4 blocks | chart closed (`7fff1de`); shield up against archers (`31dbd59`); bridges over a fortress refused (`19bd588`) |
+| zombie at night (twice) | one `mine_at` break went on through the hits and knockback, 20 → 0 | the break runs under the dig watcher (`4ede01c`) |
+
+**Best stretch:** 2 h 40 min without a death (attempt 122335): 10 gold ingots and 20 nuggets, and **1 ender pearl**: the model tried the
+boat trap the user suggested on a calm enderman in a warped forest (`3c8674b`); it never sat in the boat, the fight that followed
+ended with the enderman dead and the pearl picked up. The tunnel's new lava stop fired live (cell plugged, a step back, 20 HP).
+
+**The pie-ray** ([PIE_RAY.md](PIE_RAY.md)): presence works on every arrival (an automatic scan); a bearing from the block-entity draw
+window, ~±15° against the save's block entities; two scans cross to a position ~25-40 blocks off at ~90 blocks. The scan lets the
+world run only for the presence read, behind a wall-clock watchdog (`b52912e`); 9-12 s IGT. The render-distance boost to 16
+stalled the CPU renderer three times and is off on this machine.
+
+**The fortress.** pie_scan and a second bearing found it; then the user set the next leg: **approach it from under, mine up to the
+spawner from below, and take pearls from warped-forest endermen** instead of long mining (`FULL_rsg_nether_rods_pearls`, `e76af91`:
+12 pearls and 7 rods). The run is in that leg now, rebuilding its tools in the Overworld after the deaths above.
+
+Videos (the `recordings` branch): `timelapse_rsg9_night.mp4` (2:24, the gold hunt, the pearl and the fortress) and
+`timelapse_rsg9_r11.mp4` (1:34, the tunnel under, the lost pickaxe, the fortress death and the Overworld rebuild).
+
 ## 5. Alternative models and learned controllers
 
 Three kinds of experiment ran alongside the live work:
@@ -762,6 +834,17 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 | 10-17 | pearls P8 | freed a boated enderman by breaking the boat with its hits | aim on the boat | model | hit at the chest from ~2.5 blocks (`46bf983`) |
 | 10-17 | rods R1-R4 | blaze fire in the open on the way to the spawner | the shield never rose during a move; a 227-tick shelter | harness | shield held (`44ecd9b`); shelter sweep (`4fbbe83`, `e28128a`) |
 | 10-17 | rods R5-R14 | blaze fire: knocked off the cell, fire at the feet, blazes over the open top, fights in the open | building cover under fire | both | crouched sweep (`3c64619`), roof (`8c26851`); rods paused |
+| 10-20 | FortF-3 (Astra) | two blazes in melee through fire resistance | the track slid onto the fire overlay | harness | re-anchor on F3, step back under melee (`98f2e92`) |
+| 10-20 | FortF-5 (Astra) | knocked off the platform by blazes after 4 rods | a hurt-response call ran on, 16 → 7 | harness | stops after 6 more health lost (`d2fe987`) |
+| 10-21 | RSG-9 (Opus) | lava poured from a head block it attacked | a stalled tunnel left a head block | harness + model | tunnel cuts 3 ahead; a held attack that opens lava seals it (`11da98b`) |
+| 10-22 | RSG-9 r2-r3 (Opus) | lava ran down the tunnel from a wall source (×2) | wall lava beside an opened cell | harness | wall probes, light rise (`fb88f21`, `3403bb6`) |
+| 10-22 | RSG-9 r4 (Opus) | fight walked off a crevice edge, 24 blocks | walk-in toward a lower mob | harness | crouched walk-in (`6394010`) |
+| 10-22 | RSG-9 r5 (Opus) | slid off a corner after the inventory opened, 18 blocks | 3-tick crouch brake | harness | 8 ticks (`e439b0e`) |
+| 10-22 | RSG-9 r6 (Opus) | stepped into a 25-block shaft | short moves not looked along | harness + model | every forward move probed (`4cfa6a4`) |
+| 10-22 | RSG-9 r8-r9 (Opus) | lava breach beside the 2nd lead cell (×2, one save) | checks only after the lead; the hit cancelled the tunnel; escapes cut | harness | `e133044`, `2999bda` |
+| 10-22 | RSG-9 r10 (Opus) | wither and fire on a fortress roof | no pickaxe, so over the top | model | goal order (`7ecda46`) |
+| 10-22 | RSG-9 r11 (Opus) | skeleton at the fortress after a bridge over it | chart left open (0 swings); shield down at 5 blocks | harness + model | `7fff1de`, `31dbd59`, `19bd588` |
+| 10-22 | RSG-9 r11 (Opus) | zombie at night while chopping (×2) | one break ran through the hits | harness + model | `4ede01c`; goal: shelter at night (`5e5cf26`) |
 
 | Stall | Cost | Fix |
 |---|---|---|
@@ -781,6 +864,11 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 | Frame "lava" on orange warped fungus stopped every move at 0 ticks | pearls P10-P11 | one F3 look before a lava reading blocks a move (`a64b301`) |
 | Look-ahead: a 60-tick sprint used 700+ ticks of game time | every probed walk | coarse looks first, ground plants are ground (`8e63164`, `54c9efc`) |
 | Skill budgets ran out on a wall-time clock (a 45-tick walk over 661) | rods R7 and others | clock from server ticks (`e34ede2`) |
+| A pie_scan boosted to render distance 16 stalled the CPU renderer ("no frame") | 3 attempts (10-22) | boost only at a known 30+ fps, off on the cloud machine; wall-clock watchdog (`94b06ec`, `b52912e`) |
+| The 90-minute ruleset cap ended a 4 h segment alive | RSG-9 (10-21) | segments end on their own budget (`291c0f9`) |
+| A profiler chart left open hid F3's Targeted Entity for hours | 10-22 | read F3's own "Pie [shift]" line; closed before every action (`7fff1de`) |
+| An attempt ran with no model (the bridge's ssh tunnel reconnected at launch) | 10-22 | the login probe retries (`bcbad36`) |
+| Checkpoints held only the last autosave (`save-all` needs op level 4) | 10-22 | copy on each autosave (live/overnight/checkpoint_world.sh) |
 
 ## 7. Fix log (by area)
 
@@ -869,6 +957,28 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 
 </details>
 
+<details><summary>Lockstep, fights, the cloud machine and RSG-9 (10-19 to 10-22)</summary>
+
+- `2a102bd` `6f24621` lockstep reads a tick after a turn; plants in the look-ahead
+- `6e523b0` `5f44ca5` `7e7c8bc` `98f2e92` `9d4c406` fights: swing only on F3's Targeted Entity, real mob sizes, re-read after the aim, re-anchor, hand back with the reason
+- `d2fe987` a hurt response stops after 6 more health lost
+- `5c03c72` a run ends with its record under 2 GB free disk
+- `f473d2c` `300ffd8` `291c0f9` FULL_rsg_nether_gold; continue form with carry notes; segments end on their own budget
+- `09d8a89` `9bf4c4d` `7a70ed4` `d987cb7` `82eb624` Linux and the cloud machine (frame settles, fresh frames after input)
+- `f5f0406` `78aa515` `024efdf` `bcbad36` the Claude bridge
+- `11da98b` `fb88f21` `3403bb6` `2999bda` tunnel lava: 3-cell lead, wall probes, light read after every break, plug and retreat to an open side
+- `e133044` lava escapes: damage memory, a dig hit backs out, only lava ahead refuses a move while hurt
+- `6394010` `e439b0e` `4cfa6a4` falls: crouched walk-in to a lower mob, 8-tick crouch brake, every forward move probed
+- `60545d6` `1b54843` `2035083` `21c00f1` `39e2d79` `b852813` `97d2820` `b52912e` pie_scan under lockstep: presence, the draw-window bearing, timeouts, cleanup, watchdog
+- `94b06ec` `fcd8c5b` `2173935` render-distance boost only at a known 30+ fps (off on the cloud machine)
+- `e4cfa8f` hotbar from the full read at GUI scale 2
+- `460de62` the world left frozen when an attempt ends
+- `7fff1de` profiler chart closed before every action
+- `31dbd59` `19bd588` `4ede01c` shield up against archers; no bridges over a fortress; breaks watched for hits
+- `3c8674b` `e76af91` `7ecda46` `5e5cf26` goals: boat-trap pearls; rods from under the fortress; tools and food first; nights in shelter
+
+</details>
+
 ## 8. Lessons
 
 1. **Interventions hurt more than they helped.** The first S1 passes came when guards, gates and interrupts were removed.
@@ -946,11 +1056,11 @@ More detail:
 
 ## Appendix: every attempt
 
-Generated from `live/operator_log.md` and each attempt's `decisions.md` (`scripts/results_appendix.py`; attempts stopped before they wrote an end record show "not finalized"). Refused and crashed starts (setup errors) are left out.
+Generated from `live/operator_log.md` and each attempt's `decisions.md` (`scripts/results_appendix.py`; attempts stopped before they wrote an end record show "not finalized"). Refused and crashed starts (setup errors) are left out. Rows from 10-22 ran on the cloud machine (times converted to the Mac's EDT).
 "IGT" is in-game seconds. Policy `direct2` means Direct v2; the decider is the model on its first step. Commander and Direct v1
 rows show no decider (programs and steps were Sonnet 5.5). Kit milestones (`ow.*`) are omitted because the kit already had them.
 
-<details><summary>Show all 125 attempts</summary>
+<details><summary>Show all 158 attempts</summary>
 
 | ended | segment | game | policy | decider | spawn | outcome | IGT s | deaths | decisions | portal milestones |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -1109,4 +1219,37 @@ rows show no decider (programs and steps were Sonnet 5.5). Kit milestones (`ow.*
 | 2026-10-17 23:41 | WASTES_gold_to_pearls | i2 | direct2 | fable 5.1 | v0 | failed (the stack ended: not_configured every perception channel is unavailable: no frame: unreachable: no frame socket on 127.0.0.1:47626 ([Errno 61] Connection refused); the mod needs dev_mode, oracle.enabl) | 2325 | 0 | 286 | portal.entered_nether |
 | 2026-10-18 07:18 | FULL_rsg_lives | i2 | direct2 | gpt-6 astra | v0 | failed (the stack ended: timeout_cap IGT cap of 90 minutes reached) | 5390 | 3 | 732 |  |
 | 2026-10-18 07:49 | FULL_rsg_lives | i1 | direct2 | gpt-6 astra | v0 | failed (the stack ended: timeout_cap IGT cap of 90 minutes reached) | 5393 | 3 | 893 |  |
+| 2026-10-20 02:48 | FULL_rsg_lives | i1 | direct2 | gpt-6 astra | v0 | aborted (interrupted (CancelledError)) | 1554 | 1 | 1338 |  |
+| 2026-10-20 09:48 | FULL_rsg_lives | i1 | direct2 | gpt-6 astra | v0 | aborted (interrupted (CancelledError)) | 30 | 0 | 18 |  |
+| 2026-10-20 11:11 | FULL_rsg_lives | i1 | direct2 | gpt-6 astra | v0 | aborted (interrupted (CancelledError)) | 247 | 0 | 150 |  |
+| 2026-10-20 11:39 | FULL_rsg_lives | i1 | direct2 | gpt-6 astra | v0 | aborted (interrupted (CancelledError)) | 176 | 0 | 35 |  |
+| 2026-10-20 17:39 | FORTRESS_rods_fireres | i1 | direct2 | gpt-6 astra | v0 | aborted (interrupted (CancelledError)) | 44 | 0 | 11 | pearls.pearls_12, pearls.pearls_14, portal.entered_nether |
+| 2026-10-20 18:07 | FORTRESS_rods_fireres | i1 | direct2 | gpt-6 astra | v0 | aborted (interrupted (CancelledError)) | 18 | 0 | 14 | pearls.pearls_12, pearls.pearls_14, portal.entered_nether |
+| 2026-10-20 18:22 | FORTRESS_rods_fireres | i1 | direct2 | gpt-6 astra | v0 | failed (death) | 26 | 1 | 13 | pearls.pearls_12, pearls.pearls_14, portal.entered_nether |
+| 2026-10-20 19:03 | FORTRESS_rods_fireres | i1 | direct2 | gpt-6 astra | v0 | aborted (interrupted (CancelledError)) | 73 | 0 | 23 | pearls.pearls_12, pearls.pearls_14, portal.entered_nether |
+| 2026-10-20 20:27 | FORTRESS_rods_fireres | i1 | direct2 | gpt-6 astra | v0 | failed (death) | 258 | 1 | 125 | pearls.pearls_12, pearls.pearls_14, portal.entered_nether |
+| 2026-10-21 10:46 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | failed (the stack ended: timeout_cap IGT cap of 90 minutes reached) | 5396 | 1 | 1548 | portal.entered_nether |
+| 2026-10-22 01:01 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 12 |  |
+| 2026-10-22 01:13 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 39 |  |
+| 2026-10-22 02:32 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 590 | 4 | 253 |  |
+| 2026-10-22 03:13 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | failed (the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered fra) | 653 | 0 | 102 | portal.entered_nether |
+| 2026-10-22 03:21 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 6 | portal.entered_nether |
+| 2026-10-22 03:54 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | failed (the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered fra) | 406 | 0 | 36 | portal.entered_nether |
+| 2026-10-22 04:25 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 40 | portal.entered_nether |
+| 2026-10-22 04:44 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | failed (the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered fra) | 153 | 0 | 23 | portal.entered_nether |
+| 2026-10-22 06:39 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 1241 | 2 | 210 | portal.entered_nether |
+| 2026-10-22 07:17 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 83 | portal.entered_nether |
+| 2026-10-22 07:39 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 65 | portal.entered_nether |
+| 2026-10-22 07:59 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 59 | portal.entered_nether |
+| 2026-10-22 08:22 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 219 | 1 | 77 | portal.entered_nether |
+| 2026-10-22 11:07 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | failed (the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered fra) | 2185 | 0 | 407 | portal.entered_nether |
+| 2026-10-22 13:37 | FULL_rsg_nether_gold | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (SystemExit)) | 1764 | 2 | 338 | portal.entered_nether |
+| 2026-10-22 13:54 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 59 | portal.entered_nether |
+| 2026-10-22 14:35 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 162 | 1 | 54 | portal.entered_nether |
+| 2026-10-22 14:38 | FULL_rsg_nether_rods_pearls | i1 | direct2 | - | v0 | stuck (world frozen for 90s (oracle IGT not advancing, oracle paused=False) while the agent believed it running) | 0 | 0 | 0 | portal.entered_nether |
+| 2026-10-22 15:29 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 423 | 1 | 112 | portal.entered_nether |
+| 2026-10-22 18:38 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 442 | portal.entered_nether |
+| 2026-10-22 19:01 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 63 |  |
+| 2026-10-22 19:13 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 82 | 2 | 38 |  |
+| 2026-10-22 19:15 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 3 |  |
 </details>
