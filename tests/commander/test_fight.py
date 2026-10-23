@@ -518,3 +518,48 @@ async def test_a_skeletons_arrows_from_beyond_reach_do_not_end_the_fight():
 
     log = await run_fight(Shot(w, entity_from=0.0), FakeBody(w), Far(w), cap=80, mob="skeleton")
     assert "F3 named no entity" not in (log.end or ""), log.text()
+
+
+class _Turns(FakeBody):
+    def __init__(self, world: FakeWorld) -> None:
+        super().__init__(world)
+        self.pitches: list[float] = []
+
+    async def look(self, dyaw: float, dpitch: float, mode: Any) -> None:
+        self.pitches.append(dpitch)
+
+
+async def test_a_box_cut_by_the_views_top_does_not_pull_the_camera_up():
+    """Live 2026-10-23 RSGX-23: the zombie's red hurt flash moved the box onto the orange acacia roof beside it; the box,
+    cut by the view's top, was aimed 'a third down', above the crosshair, and the camera climbed to -50 step by step."""
+    w = FakeWorld(2.0, dies_after_hits=99)
+
+    class Roof(FakeTracker):
+        def update(self, rgb: np.ndarray) -> Track | None:
+            return Track((200, 0, 600, 300), 400 * 300, 0.9)
+
+    body = _Turns(w)
+    await run_fight(_F3Mc(w, entity_from=0.0), body, Roof(w), cap=40, mob="zombie")
+    assert body.pitches and all(abs(p) < 0.5 for p in body.pitches), body.pitches
+
+
+async def test_with_f3_naming_nothing_the_aim_at_a_ground_mob_stops_at_the_up_limit():
+    from rsg.commander.fight import WALKER_UP_DEG
+
+    w = FakeWorld(2.0, dies_after_hits=99)
+    w.pitch = -(WALKER_UP_DEG - 3.0)  # the camera already 37 degrees up
+
+    class High(FakeTracker):
+        def update(self, rgb: np.ndarray) -> Track | None:  # a box well above the crosshair, not on any edge
+            return Track((300, 10, 380, 170), 80 * 160, 0.9)
+
+    body = _Turns(w)
+    await run_fight(_F3Mc(w, entity_from=0.0), body, High(w), cap=20, mob="zombie")
+    assert body.pitches and all(p >= -3.01 for p in body.pitches), body.pitches
+
+    # a flyer is followed up
+    w2 = FakeWorld(2.0, dies_after_hits=99)
+    w2.pitch = w.pitch
+    body2 = _Turns(w2)
+    await run_fight(_F3Mc(w2, entity_from=0.0), body2, High(w2), cap=20, mob="blaze")
+    assert any(p < -5.0 for p in body2.pitches), body2.pitches

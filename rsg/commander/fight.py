@@ -137,6 +137,12 @@ WALK_STUCK_LOOKS = 3
 a fence, a wall), so the fight stops walking and holds the shield up instead."""
 FLYER_CLIMB_PER_TICK = 0.5
 FLYER_WAIT_PITCH = 35.0  # a flyer this far above the view's level is waited for, not walked under
+# a ground mob's upper body in melee is at most this far above the view's level (a zombie a block up a ledge, a block
+# away: ~34 degrees); with F3 naming nothing the aim does not turn higher (live 2026-10-23 RSGX-23: the red hurt flash
+# of a zombie beside an acacia house moved the box onto the orange roof, the camera followed it up to -50 / -57 while
+# the zombie hit from below: 8-18 swings held back, 20 -> 3 in three fights)
+WALKER_UP_DEG = 40.0
+CLIMBERS = frozenset({"spider", "cave_spider", "enderman"})  # a wall climber, or a head far above the view's level
 
 
 CLICK_PLANTS = frozenset({
@@ -612,10 +618,14 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
     def aim_of(t: Track) -> tuple[float, float]:
         """A flyer's hitbox is the column at the middle of what is seen (a blaze's rods and smoke spin around it): the
         box centre; other mobs a third down (the upper body)."""
-        if kind in FLYERS:
-            x0, y0, x1, y1 = t.box
-            return (x0 + x1) / 2.0, (y0 + y1) / 2.0
-        return t.aim_point
+        x0, y0, x1, y1 = t.box
+        x, y = ((x0 + x1) / 2.0, (y0 + y1) / 2.0) if kind in FLYERS else t.aim_point
+        if y0 <= 2.0 and y1 > h / 2.0:
+            # cut by the view's top with the crosshair's row inside it: its top is out of view, and a third down what is
+            # seen is above the upper body (a roof or the sky the box slid onto pulled the camera up step by step): the
+            # pitch stays
+            y = h / 2.0
+        return x, y
 
     fov = getattr(body, "fov_deg", None)
 
@@ -736,11 +746,18 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                         where0 = where0 or wp
                     px, py = aim_of(track)
                     d = screen_aim_deltas(px, py, (w, h), vfov, s.facing.pitch if s.facing is not None else None)
-                    if not hold_aim and (abs(d.dyaw_deg) > 0.4 or abs(d.dpitch_deg) > 0.4):
+                    dpitch, sy = d.dpitch_deg, h / 2.0 - py
+                    if (kind is not None and kind not in FLYERS and kind not in CLIMBERS and not f3_on and s.facing is not None
+                            and s.facing.pitch + dpitch < -WALKER_UP_DEG):
+                        # a ground mob is not up there (WALKER_UP_DEG): turn up no farther than the limit
+                        lim = min(0.0, -WALKER_UP_DEG - s.facing.pitch) if s.facing.pitch >= -WALKER_UP_DEG else -WALKER_UP_DEG - s.facing.pitch
+                        sy = sy * (lim / dpitch) if abs(dpitch) > 1e-6 else 0.0
+                        dpitch = lim
+                    if not hold_aim and (abs(d.dyaw_deg) > 0.4 or abs(dpitch) > 0.4):
                         await mc.ensure_running()
-                        await body.look(d.dyaw_deg, d.dpitch_deg, LookMode.REL)
+                        await body.look(d.dyaw_deg, dpitch, LookMode.REL)
                         if hasattr(tracker, "shift"):
-                            tracker.shift(w / 2.0 - px, h / 2.0 - py)
+                            tracker.shift(w / 2.0 - px, sy)
                     log.dist_last = dist
                     if dist is not None and dist > MAX_CHASE:
                         log.end = f"out of reach (~{dist:.0f} blocks)"
