@@ -370,6 +370,7 @@ async def test_guard_fails_on_low_fps_stale_frames_and_off_screen_window(rs, ser
     st = await started(rs, server)
     try:
         st.mod.fps = 8.0
+        st.guard.min_fps = 20.0  # the macOS rule (a covered, throttled window); off by default on Linux (f9edbe4)
         st.guard.low_fps_s = 0.1
         await st.settle()
         assert st.guard.check().ok  # first low reading starts the clock
