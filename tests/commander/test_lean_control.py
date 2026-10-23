@@ -1161,3 +1161,40 @@ async def test_a_tunnel_stops_at_a_fortress_wall_instead_of_cutting_into_a_corri
     assert "UNDER" in (out.detail or ""), out.detail
     assert [w.block_name(w.player.dim, 0, y, 4) for y in (70, 71)] == ["minecraft:nether_bricks"] * 2
     assert w.player.z < 4.0, w.player.z
+
+
+async def test_a_dig_underwater_stops_when_the_air_runs_low():
+    """Live 2026-10-23 FULL_rsg_village: mine_target on gravel underwater ran 26 s through the low-air alarm and the
+    drowning, 20 -> 0. The dig watcher stops a dig when the air bar falls under LOW_AIR_STOP."""
+    import asyncio
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import LOW_AIR_STOP, guarded
+
+    state = {"hud": SimpleNamespace(health=20.0, on_fire=False, in_lava_overlay=False, air=10)}
+    view = lambda: SimpleNamespace(hud=SimpleNamespace(known=True, value_or_none=lambda: state["hud"]))  # noqa: E731
+    ctx = SimpleNamespace(call=SimpleNamespace(skill="direct.prims", call_id="t", params={}), views=SimpleNamespace(latest=view))
+
+    class MC:
+        released = 0
+
+        async def release(self) -> None:
+            MC.released += 1
+
+    cancelled = {"v": False}
+
+    async def dig():
+        try:
+            await asyncio.sleep(5)
+        except asyncio.CancelledError:
+            cancelled["v"] = True
+            raise
+
+    async def breathe_out():
+        await asyncio.sleep(0.4)
+        state["hud"] = SimpleNamespace(health=20.0, on_fire=False, in_lava_overlay=False, air=LOW_AIR_STOP - 1)
+
+    asyncio.ensure_future(breathe_out())
+    out = await guarded(ctx, MC(), dig(), {"damage_stop": True}, "mine_target", back_out=False)
+    assert out.reason == "direct.low_air" and "swim up" in out.detail, out
+    assert cancelled["v"] and MC.released >= 1

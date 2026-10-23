@@ -81,6 +81,7 @@ REASONS = {
     "pillar_missed": "pillar: the block was not placed under the feet (feet did not rise)",
     "bridge_no_edge_target": "bridge: at the edge, the crosshair does not reach the side face of the block underfoot",
     "bridge_missed": "bridge: the block did not appear in the gap (is a block held?)",
+    "low_air": "a dig or break stopped: the air bar is running out underwater",
     "bridge_blocked": "bridge: backing up stopped short of the edge (a block at feet or head height on the bridging side)",
     "bridge_dropped": "bridge: the feet went down during the bridge",
     "swap_failed": "swap_hands: the key press failed",
@@ -203,6 +204,7 @@ SHELTER_CENTRE_TOL = 0.15  # blocks off the cell centre before shelter steps bac
 SHELTER_NO_CLICK = ("chest", "barrel", "furnace", "crafting", "door", "gate", "bed", "anchor", "lever", "button", "table", "anvil")
 SHELTER_BLOCKS = ("minecraft:cobblestone", "minecraft:netherrack", "minecraft:blackstone", "minecraft:basalt", "minecraft:stone", "minecraft:dirt")
 DIG_WATCH_S = 0.25  # how often a running tunnel / stairs checks the live view for hits and lava
+LOW_AIR_STOP = 4  # air bubbles (0..10): under this a running dig or break stops (the low-air alarm's threshold)
 TUNNEL_FILLS = 4  # floor holes one tunnel call fills before it gives up
 FILL_BLOCKS = frozenset({"minecraft:cobblestone", "minecraft:netherrack", "minecraft:blackstone", "minecraft:basalt", "minecraft:dirt", "minecraft:stone", "minecraft:cobbled_deepslate", "minecraft:end_stone"})
 MOVE_BLOCKED_BLOCKS = 0.15  # a probed stretch that covers less than this ran into something
@@ -544,6 +546,16 @@ async def guarded(ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], wha
             lava = bool(getattr(hud, "in_lava_overlay", False)) or (stop_hits and bool(getattr(hud, "on_fire", False)))
             h = getattr(hud, "health", None)
             hit = stop_hits and h0 is not None and h is not None and h < h0 - 0.25
+            air = getattr(hud, "air", None)
+            if air is not None and air < LOW_AIR_STOP and not lava:
+                # underwater with the air running out: drowning takes 2 HP a second once it is gone, and a dig only stops
+                # on a hit after that (live 2026-10-23 FULL_rsg_village: a mine_target on gravel underwater ran 26 s
+                # through the low-air alarm and the drowning, 20 -> 0)
+                task.cancel()
+                with contextlib.suppress(BaseException):
+                    await task
+                await mc.release()
+                return Outcome.failed(ctx.call, "direct.low_air", f"{what} stopped: air {air}/10 underwater; swim up for air now (hold jump), then finish it from above the surface or from a pocket")
             if not (lava or hit):
                 continue
             # a hit whose cause the HUD cannot tell (the overlays unread: unvalidated on this client) may be lava the
@@ -1733,7 +1745,9 @@ class DirectPrims:
             tool = best_tool(getattr(s, "hotbar", None), bid)  # as mine_at: the best hotbar tool (live 2026-10-13: 33 s
             if tool is not None:  # IGT bare-handed on one cobblestone with a water bucket held)
                 params["tool"] = tool
-            out = await delegate(ctx, self.registry, "motor.break_block", params)
+            # under the dig watcher like mine_at (a hit, lava or low air stops it; live 2026-10-23 FULL_rsg_village: 26 s of
+            # gravel underwater through the drowning, 20 -> 0)
+            out = await guarded(ctx, mc, delegate(ctx, self.registry, "motor.break_block", params), hp, "mine_target", back_out=False)
             if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
                 if "lava" in (out.detail or "") and isinstance(hp.get("notes"), list):
                     hp["notes"].append(f"mine_target: {out.detail}")  # the break let lava out (sealed or not): the model must know
