@@ -350,3 +350,20 @@ Background input (TRAINING / VALIDATION, `input_path="mod"`): the focus check be
 * *"Pass bar: 90% within a 60-min IGT cap, median 20-40 min" for the consistency campaign.* Replaced for the pause tier by the playbook's 45-90 minute budget with a declared 90-minute cap (the safe report is authoritative there). The 60-minute bar stands for the realtime tier.
 * *"Refuse to start a pause-tier run unless fact V20 is validated."* Adapted. The run refuses to start unless the *chosen* pause variant passes the startup self-test. The Esc menu is always available, and its world freeze is cited (Game Menu), so F3+Esc is used only once V20 is validated.
 * *Context order exactly "protocol, phase card, digest, options, lessons".* Adapted to stability order (lessons before the digest) for prefix caching. All listed sections are still present and bounded.
+
+## 19. Long-horizon goals and their changes
+
+A live segment's goal is plain text: `SegmentSpec.goal.rationale` in `rsg/live/spec.py`. The pilot gets it at the start of every chapter. Code does not enforce it; the exit gate (`ExitGate`) only decides when the segment is done. A continued run (`RSG_CONTINUE_NOTE`) adds the stopped attempt's own notes after the goal text.
+
+The goal is an attempt's starting condition. An attempt keeps the text it started with: a change reaches a run only at its next start or restart. A change meant for future runs therefore waits on a branch while a live run that should not see it is still going, and is merged when that run ends.
+
+Each change is listed here with its date, the reason, and its status. The run evidence behind a change is in `live/operator_log.md`.
+
+| Date | Goal(s) | Change | Why | Status |
+|---|---|---|---|---|
+| 2026-10-21 | FULL_rsg_nether_gold | New: fresh world to the Nether with the full kit, then 24 gold ingots, mined safely. | The user's overnight request. | In use. |
+| 2026-10-22 | FULL_rsg_nether_gold | Boat-trap instructions for endermen. | The user's idea for pearls. | In use. |
+| 2026-10-22 | FULL_rsg_nether_rods_pearls (new) | 12 pearls from warped-forest endermen; 7 rods with the fortress approached from under. Tools and food come before pearls and rods. Wither applies on every difficulty. Shelter at night in the Overworld, and never keep chopping while hit. | Fortress deaths on bridges and roofs; long gold mining; two night deaths while chopping. | In use (RSG-9-r11 to r14). |
+| 2026-10-23 | FULL_rsg_nether_gold, FULL_rsg_nether_rods_pearls | Food is a standing priority: keep 10+ cooked food on hand; top up before every Nether trip, the fortress and fights; with under 5 items, getting food (by day) is the next task; never go on at under 14 HP with no food. A bed by the Overworld portal as the respawn point, and later one beside the end portal; never use a bed in the Nether or the End. | RSG-9-r14 left a fortress tunnel at 13 HP with no food, hunted chickens at night and died to a creeper. Earlier deaths respawned at the world spawn about 230 blocks from the portal. | Branch `next-goals` (1aa7648). Merged when RSG-9-r14 (attempt 20261023-050138) ends, at the user's wish that the live run keeps its goal. |
+
+When a goal change makes sense: a failure that recurs across runs and comes from the pilot's priorities, not from a tool. Examples: the same risky choice, a missing standing habit, or a missing strategy. A failure that comes from a tool is fixed in code with a test; the goal text does not compensate for a broken tool.
