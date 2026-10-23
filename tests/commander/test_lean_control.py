@@ -1262,3 +1262,32 @@ def test_a_call_stopped_after_a_fight_keeps_the_fight_summary():
     out = SimpleNamespace(reason="direct.primitive_error", detail=fight)
     d = stopped_detail("fight", out, [], [fight], "warn: x")
     assert d.startswith("warn: x; fight -> direct.primitive_error") and d.count("9 swings") == 1
+
+
+async def test_water_on_the_path_is_not_a_drop():
+    """Live 2026-10-23 RSGW-56: rowing a boat along the coast, every forward move stopped 'DROP AHEAD': the look-ahead's
+    rays pass through water (F3's targeted block is the sea floor 4+ below) while F3's targeted fluid is the water itself."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import PROBE_COARSE, PROBE_PITCHES, DirectPrims
+
+    feet = 62.1  # seated in a boat on the sea (water blocks at y 62, the floor at 57)
+
+    def look(pitch: float) -> Any:
+        import math as m
+
+        d = (1.6 + 0.9) / m.tan(m.radians(pitch))  # where the ray meets the water's surface
+        z = int(0.5 + d)
+        return SimpleNamespace(position=SimpleNamespace(x=0.5, y=feet, z=0.5), facing=SimpleNamespace(yaw=0.0, pitch=pitch),
+                               targeted_block=SimpleNamespace(x=0, y=57, z=z + 4), targeted_block_id="minecraft:sand",
+                               targeted_fluid=lambda: (SimpleNamespace(x=0, y=62, z=z), "minecraft:water"))
+
+    prims = DirectPrims(None)
+
+    async def probe_look(ctx: Any, mc: Any, yaw: float, pitch: float, s: Any = None) -> Any:
+        return look(pitch)
+
+    prims._probe_look = probe_look  # type: ignore[method-assign]
+    near, lava_at, wall = await prims._near_ground(SimpleNamespace(), SimpleNamespace(sneak_held=False, facts=None), 0.0, feet, None)
+    assert lava_at is None and not wall and near is not None and near >= 3.0, (near, lava_at, wall)
+    assert PROBE_COARSE and PROBE_PITCHES

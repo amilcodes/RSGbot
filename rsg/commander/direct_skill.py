@@ -434,6 +434,13 @@ async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: s
     return None
 
 
+def on_water(fl: Any, lvl: int) -> bool:
+    """F3's targeted fluid is water at or below the level of the feet (``lvl`` + 1: the surface a boat sits in): the path
+    goes on over water, not over a drop. A fall into water does no damage, and a boat or a swim crosses it (live
+    2026-10-23 RSGW-56: rowing a boat along the coast, every forward stopped 'DROP AHEAD' at the sea floor below)."""
+    return fl is not None and "water" in str(fl[1]) and getattr(fl[0], "y", lvl + 9) <= lvl + 1
+
+
 def stopped_detail(label: str, out: Outcome, done: list[str], notes: list[str], warn: str | None) -> str:
     """The detail of a call one primitive stopped: the stop first, then the notes gathered before it (a fight's swings,
     hits and end; a profiler chart closed), which the stop used to drop (live 2026-10-23 FULL_rsg_village i2: a zombie
@@ -782,6 +789,9 @@ class DirectPrims:
                 # own look reaches it (live 2026-10-23 RSG-9-r12: a coarse look named flowing_lava 5 blocks ahead in a dip,
                 # the profile stopped at the dip's edge, the sprint went on into the lava, 20 -> 16, then dead burning)
                 return None, f"{fl[0].x},{fl[0].y},{fl[0].z}", False
+            if on_water(fl, lvl) and s.position is not None:
+                coarse_d = math.hypot(fl[0].x + 0.5 - s.position.x, fl[0].z + 0.5 - s.position.z)
+                continue
             tb = s.targeted_block
             on_plant = tb is not None and tb.y == lvl + 1 and ground_plant(getattr(s, "targeted_block_id", None))
             if tb is None or s.position is None or not (on_plant or (tb.y == lvl and top_face_hit(s, tb, eye))):
@@ -801,6 +811,9 @@ class DirectPrims:
             fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
             if fl is not None and "lava" in str(fl[1]):
                 return near, f"{fl[0].x},{fl[0].y},{fl[0].z}", False
+            if on_water(fl, lvl) and s.position is not None:
+                near = max(near or 0.0, math.hypot(fl[0].x + 0.5 - s.position.x, fl[0].z + 0.5 - s.position.z))
+                continue
             tb = s.targeted_block
             if tb is None or s.position is None:
                 break
