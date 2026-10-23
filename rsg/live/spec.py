@@ -742,6 +742,7 @@ register(
                 "until it dies and pick up the pearl. Stay alive: eat, shield up near skeletons and piglins you "
                 "angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, "
                 "or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps."
+                + FOOD_RULE + BED_RULE
                 + _carry_note()
             ),
         ),
@@ -791,6 +792,7 @@ register(
                 "(after a death, or for food): at night wall yourself in (shelter) and wait_ticks until day; never keep "
                 "chopping or mining while a mob hits you (fight it or shelter first). If you die you respawn without your items: get them back if the "
                 "death spot is near and safe, else redo the steps."
+                + FOOD_RULE + BED_RULE
                 + _carry_note()
             ),
         ),
