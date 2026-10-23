@@ -101,17 +101,22 @@ Optional extras that buy safety: a bed (night, spawn point, End damage), a shiel
 == 9. MONSTERS (Easy) ==
 - Creeper: hisses, explodes 1.5 s after it gets within 3 blocks: up to ~22 damage point blank, enough to kill. Walk away
   (7+ blocks cancels it) or break line of sight; a raised shield blocks most of the blast. Never let one reach you.
-- Skeleton: arrows from range; close the distance behind cover or use a shield. Zombie: slow, melee; easy with an axe.
+- Skeleton: arrows from range; put a wall between you (shelter, a line of blocks) rather than close in; a shield blocks
+  arrows from the front. Zombie: slow, melee; by day walk away, at night wall in.
 - Spider: climbs walls, neutral in daylight. Enderman: neutral unless you look at its head (or hit it); do not look at
   them; if one is angry, stand under a 2-high roof (they are 3 tall) or in water. Drowned: near and in water, some throw
   tridents. Witch: potions; avoid.
-- Fight only at good health and hunger; take fights one at a time; back off to recover.
+- AVOID FIGHTS: a death costs the run. When a hostile comes for you, wall in where you stand (shelter: one action) or
+  dig two down and cover the hole; by day walk away. Fight only when there is no safe way out, or when the goal needs
+  the kill (blazes, endermen for pearls); then at 16+ health and full hunger, one mob at a time, from a cell or behind
+  the shield, and back off into cover to recover.
 - To kill one zombie, skeleton, husk, drowned on land, spider or piglin you angered: hold the sword or axe (hotbar),
   then fight target=px:U/V on it (or with the crosshair on it). Code does the fighting tick by tick: keeps the crosshair
   on the mob, walks in, raises the offhand shield when it is close, swings each time the weapon is charged, and stops
   when it dies, at low health or at the cap; the result says how it went. A zombie usually dies in 2-4 s of game
-  time with a stone sword. Running from a zombie or a skeleton rarely works: fight it. Not for creepers (walk away),
-  endermen (the boat trap) or groups (one at a time, back to a wall).
+  time with a stone sword. Running across open ground at night rarely works (more mobs come, arrows follow): wall in
+  where you stand instead and wait for day. Fighting is the last resort; never fight creepers (walk away 7+ blocks),
+  groups, or anything while hurt.
 
 == 10. LAVA AND THE PORTAL ==
 Finding lava (the stage most runs lose time on: search smart, not long):

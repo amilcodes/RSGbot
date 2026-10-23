@@ -33,6 +33,8 @@ from rsg.llm.images import prepare_frame
 
 from .compile import FrameGeometry, inv_count
 
+LOW_HEALTH = 14  # the goals' SAFETY_RULE: under this, stop and wall in until health is back
+DUSK_NOTE, DAWN_SAFE = 11500, 23500  # day times: be boxed in from the first, out after the second (SAFETY_RULE)
 OPEN_SKY = 8  # F3's sky light (its level, not the time of day) at the feet: 15 in the open, low under a roof or underground
 _CONTAINER_SCREENS = frozenset({"inventory", "crafting_table", "furnace", "chest_small", "chest_large", "unknown"})  # as GameFrameKeeper's (GUI_FRAME_SCREENS)
 from .dsl import DEFAULT_MIN_CONFIDENCE, ITEM_GROUPS, unavailable_ops
@@ -48,7 +50,7 @@ def _status(r: Any) -> str:
 # the segment goal is the scenario's plan; it is sent once per chapter (later turns carry only changed blocks).
 # A 300-character cut kept only its opening sentence (live WASTES_gold 2026-10-17: the model never read
 # 'mine gold ore, craft ingots, defend' and went looking for a bastion).
-GOAL_CHARS = 6000
+GOAL_CHARS = 12000  # a continued run's goal with its carry note ran ~8800 (2026-10-23: at 6000 the notes' second half was cut)
 # the attempt's plan is the operator's: the objective tree's route choice and the generic route guide give way to it
 # (live WASTES_gold 2026-10-17: TREE named 'barter gold at a bastion booth' and switched to the warped forest when
 # stuck; the plan says to mine nether gold ore and stay out of bastions)
@@ -423,10 +425,11 @@ class PacketBuilder:
             t = dt % 24000
             line = f"day time: {t} ticks ({'day' if t < 12000 else 'dusk' if t < 13800 else 'night' if t < 22300 else 'dawn'})"
             sky = getattr(f3, "light_sky", None) if f3 is not None else None
-            if t >= 12000 and sky is not None and sky >= OPEN_SKY and "overworld" in str(getattr(dim, "value", dim) or ""):
+            if DUSK_NOTE <= t < DAWN_SAFE and sky is not None and sky >= OPEN_SKY and "overworld" in str(getattr(dim, "value", dim) or ""):
                 # live 2026-10-23 RSGX-23: out of a cobweb pocket at nightfall, the model crossed dunes for water at night
                 # (its own notes said 'avoid: the surface at night'); a creeper, a skeleton, a husk and a zombie, dead
-                line += "; you are under the open sky after dark: sleep in your bed, or wall yourself in (shelter) and wait_ticks until day"
+                line += ("; you are under the open sky " + ("with night coming (mobs from ~13000)" if t < 12000 else "after dark")
+                         + ": get into a closed box (shelter) or underground now and stay until day time 23500, or sleep in your bed")
             lines.append(line)
         else:
             lines.append("day time: unknown")
@@ -448,7 +451,12 @@ class PacketBuilder:
             parts.append(", ".join(flags))
         if h.effects:
             parts.append("effects " + ", ".join(e.effect.split(":")[-1] for e in h.effects))
-        return ", ".join(parts) + f" [{trust.tag('hud')}]"
+        out = ", ".join(parts) + f" [{trust.tag('hud')}]"
+        if h.health is not None and h.health < LOW_HEALTH:
+            # the goal's survival rule at the moment it applies (2026-10-23: both runs went on working, travelling and
+            # fighting at 3-8 health and died; the user: zero deaths, chill in a box when it is dangerous)
+            out += f"\nLOW HEALTH ({_fmt(h.health)} < {LOW_HEALTH}): stop the task, wall in (shelter), eat to food 18+, and wait_ticks inside until health is 20"
+        return out
 
     def _inventory(self, view: Any) -> str:
         inv = view.inventory
