@@ -1100,3 +1100,43 @@ async def test_closing_the_profiler_chart_while_crouched_keeps_the_debug_screen(
     chart = await close_profiler_chart(SimpleNamespace(body=Body()), Mc())
     assert chart is False and game.debug and not game.chart, (chart, game)
     assert "key.keyboard.left.shift" in pinned  # crouched again after
+
+
+def _corridor_to_a_crevice():
+    """A stone mass on the floor (top y 70), a 1x2 corridor south along x=0 (z 0..4), and a crevice across it from z=5
+    down to y=50 (a void: nothing to place a block against); the player in the corridor's last cell, facing the crevice."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+
+    w = flat_world(seed=21)
+    fill(w, -3, 70, -3, 3, 74, 10, "minecraft:stone")
+    fill(w, 0, 70, 0, 0, 71, 4, "minecraft:air")
+    fill(w, -3, 50, 5, 3, 74, 8, "minecraft:air")
+    give(w, ("minecraft:netherrack", 16))
+    place_player(w, 0.5, 70.0, 4.5, yaw=0.0, pitch=10.0)
+    return w
+
+
+async def test_seal_steps_back_and_plugs_the_tunnel_toward_an_opening_in_the_sim():
+    """Live 2026-10-23 RSG-9-r14: a tunnel broke into a fortress crevice with blazes and a wither skeleton; shelter could
+    not fill the opening over the void and put its blocks into the tunnel behind the player instead; dead."""
+    from rsg.core.outcome import OutcomeStatus
+
+    w = _corridor_to_a_crevice()
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "seal"}], "hazard_gate": False}, tick_budget=600)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert 3.0 <= w.player.z < 4.0 and abs(w.player.y - 70.0) < 0.01, (w.player.x, w.player.y, w.player.z)
+    assert [w.block_name(w.player.dim, 0, y, 4) for y in (70, 71)] == ["minecraft:netherrack"] * 2
+    assert "seal: stepped back" in (out.detail or ""), out.detail
+
+
+async def test_seal_says_so_when_the_way_back_is_blocked_in_the_sim():
+    from rsg.bodies.sim.testkit import fill
+    from rsg.core.outcome import OutcomeStatus
+
+    w = _corridor_to_a_crevice()
+    fill(w, 0, 71, 3, 0, 71, 3, "minecraft:dirt")  # a block at head height in the cell behind
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "seal"}], "hazard_gate": False}, tick_budget=600)
+    assert out.status is OutcomeStatus.FAILED and "not open" in (out.detail or ""), (out.reason, out.detail)
+    assert 4.0 <= w.player.z, w.player.z

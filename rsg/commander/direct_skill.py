@@ -93,7 +93,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "swap_hands", "fight"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight"]
 
 
 def fight_tracker(skill: Any) -> Any:
@@ -298,6 +298,7 @@ RETRACE_NEAR = 0.7  # a trail point is reached within this many blocks (horizont
 RETRACE_PITCH = 15.0  # the view while walking back: the way ahead and the ground just in front
 RETRACE_SPEED = 0.2  # blocks per tick walking toward a point, a little under the 0.23 of flat ground
 RETRACE_CROUCH_SPEED = 0.06  # crouched (1.3 blocks a second)
+SEAL_CLEAR = 0.32  # seal: the body's half width (0.3) and a margin, clear of the cell it plugs
 RETRACE_TRIES = 3  # walks toward one point before the way counts as blocked
 
 
@@ -1071,6 +1072,52 @@ class DirectPrims:
                     "iron one ~120; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle)")
         return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks{fill_note}, now{where}: {why}")
 
+    async def _seal(self, ctx: SkillContext, mc: Any, hp: dict[str, Any]) -> Outcome | None:
+        """``seal``: one cell back along the corridor, away from the way the player faces (snapped to N/E/S/W), then the
+        cell it left plugged with two stone blocks (feet and head height, on that cell's own floor): an opening ahead loses
+        its line of sight. shelter walls the four sides of the player's own cell and cannot fill an opening over a void,
+        which has no face to place against (live 2026-10-23 RSG-9-r14: a tunnel at blaze height broke into a fortress
+        crevice; shelter put its blocks into the tunnel behind the player, the way back was blocked, and blaze fire and a
+        wither skeleton took 17 -> 0)."""
+        from rsg.motor.context import MotorAbort
+        from rsg.motor.geometry import Heading
+        from rsg.motor.primitives.blocks import SEAL_BLOCKS
+        from rsg.motor.primitives.move import CellState, _feet, _plug, _solid, _step_into
+
+        s = await mc.snap_motor()
+        if not any(s.hotbar_index_of(it) is not None for it in SEAL_BLOCKS):
+            return Outcome.failed(ctx.call, "direct.primitive_error", "seal: no stone block in the hotbar (cobblestone, netherrack, dirt, basalt ...): put one there first")
+        if s.position is None or s.facing is None:
+            return Outcome.failed(ctx.call, "motor.f3_unreadable", "seal: position or facing unknown")
+        travel = cardinal(s.facing.yaw)
+        if travel is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"seal: your yaw {s.facing.yaw:.0f} is between two of N/E/S/W; look_at the bearing of the opening first")
+        h = Heading.from_yaw(travel)
+        try:
+            _s, _pos, here = await _feet(mc)
+            back = h.opposite.step(here)
+            if not (await _solid(mc, back.offset(0, -1, 0)) is CellState.SOLID and await _solid(mc, back) is CellState.EMPTY
+                    and await _solid(mc, back.offset(0, 1, 0)) is CellState.EMPTY):
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"seal: the cell behind you ({back.x},{back.y},{back.z}) is not open with a floor "
+                                      "(a block at feet or head height, or no floor): mine it first, or seal from where you can step back")
+            await _step_into(mc, back)
+            # the step ends within 0.35 of the cell's centre, but a block cannot go where the body still reaches: back off
+            # until the 0.6-wide body clears the cell it left (live sim: feet 0.28 from the cell edge, the place refused)
+            edge = (here.x + 0.5) * h.dx + (here.z + 0.5) * h.dz - 0.5  # the face between the two cells, along the heading
+            for _ in range(4):
+                pos = (await mc.snap_motor()).position
+                if pos is None or pos.x * h.dx + pos.z * h.dz <= edge - SEAL_CLEAR:
+                    break
+                await mc.move(KeyState(forward=True, sneak=True), 2)  # the step left the player facing away from the opening
+            item = await _plug(mc, here)
+        except MotorAbort as abort:
+            return Outcome.failed(ctx.call, abort.result.reason or "direct.primitive_error", f"seal: {abort.result.detail}")
+        if item is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"seal: stepped back to {back.x},{back.y},{back.z}, but the block could not be placed into "
+                                  f"{here.x},{here.y},{here.z} (look at its floor and use a block, or step back further)")
+        hp["notes"].append(f"seal: stepped back to {back.x},{back.y},{back.z} and plugged {here.x},{here.y}..{here.y + 1},{here.z} with {item.removeprefix('minecraft:')}")
+        return None
+
     async def _shelter(self, ctx: SkillContext, mc: Any, window: bool, hp: dict[str, Any], *, roof: bool = True) -> Outcome | None:
         """Wall the player into its own block: each side at feet and head height (the facing side's head cell left open with
         ``window``). No roof: from inside, the top face of a block above the eye cannot be seen to place on. Live 2026-10-17
@@ -1517,6 +1564,8 @@ class DirectPrims:
             return await self._fight(ctx, mc, a, p, hp)
         if a.do == "shelter":
             return await self._shelter(ctx, mc, a.window is not False, hp, roof=a.roof is not False)
+        if a.do == "seal":
+            return await self._seal(ctx, mc, hp)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()
