@@ -81,6 +81,7 @@ REASONS = {
     "pillar_missed": "pillar: the block was not placed under the feet (feet did not rise)",
     "bridge_no_edge_target": "bridge: at the edge, the crosshair does not reach the side face of the block underfoot",
     "bridge_missed": "bridge: the block did not appear in the gap (is a block held?)",
+    "bridge_blocked": "bridge: backing up stopped short of the edge (a block at feet or head height on the bridging side)",
     "bridge_dropped": "bridge: the feet went down during the bridge",
     "swap_failed": "swap_hands: the key press failed",
     "over_fortress": "bridge refused: a nether fortress lies below the gap (approach it from under, by tunnel)",
@@ -945,6 +946,16 @@ class DirectPrims:
             s = await mc.snap_motor()
             nb = s.targeted_block
             if nb is None or (nb.x, nb.y, nb.z) != (tb.x + ux, tb.y, tb.z + uz):
+                edge = (tb.x + 0.5) * ux + (tb.z + 0.5) * uz + 0.5  # the face of the block underfoot toward the gap
+                at = along(s.position) if s.position is not None else None
+                if at is not None and at < edge:
+                    # still on the block, short of its edge: something stopped the back-up and the crosshair met the top
+                    # face (live 2026-10-23 RSG-9-r13: basalt at head height over the next cell; five calls said "is a
+                    # block held?" with 27 netherrack in hand)
+                    bx, bz = tb.x + ux, tb.z + uz
+                    return Outcome.failed(ctx.call, "direct.bridge_blocked", f"bridge {k + 1}/{n}: backing up stopped {edge - at:.1f} block short of the "
+                                          f"edge ({built} placed): a block at your feet or head height over the next cell ({bx},{tb.y + 1}..{tb.y + 2},{bz}, "
+                                          f"bearing {travel:g}) stops you. Turn that way and mine it (or tunnel), then bridge again")
                 return Outcome.failed(ctx.call, "direct.bridge_missed", f"bridge {k + 1}/{n}: the targeted block stayed {tb.x},{tb.y},{tb.z} after the place ({built} placed; is a block held?)")
             built += 1
             if s.position is not None and abs(s.position.y - y0) > 0.3:

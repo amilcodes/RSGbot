@@ -150,6 +150,25 @@ async def test_bridge_builds_a_straight_crouched_bridge_over_a_pit_in_the_sim():
     assert "bridge: 4 blocks placed" in (out.detail or "")
 
 
+async def test_a_bridge_whose_back_up_a_block_overhead_stops_says_so_in_the_sim():
+    """Live 2026-10-23 RSG-9-r13: basalt at head height over the next cell stopped the crouched back-up short of the edge,
+    the crosshair met the top of the block underfoot, and five bridge calls said "is a block held?" with 27 netherrack
+    in hand."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=3)
+    fill(w, -3, 55, 3, 3, 69, 14, "minecraft:air")  # a pit from z=3 on; the floor top is y=70
+    fill(w, -3, 71, 4, 3, 71, 4, "minecraft:basalt")  # head height over the second cell out
+    give(w, ("minecraft:cobblestone", 32))
+    place_player(w, 0.5, 70.0, 1.5, yaw=2.0, pitch=10.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bridge", "n": 4}], "hazard_gate": False})
+    assert out.status is OutcomeStatus.FAILED and out.reason == "direct.bridge_blocked", (out.reason, out.detail)
+    assert "head height" in (out.detail or "") and "is a block held" not in (out.detail or ""), out.detail
+    assert abs(w.player.y - 70.0) < 0.01
+
+
 async def test_a_bridge_over_a_nether_fortress_is_refused_before_any_block_in_the_sim():
     """The user 2026-10-22: "approach from under and mine from under"; live attempt 193017 bridged 20 blocks above a
     fortress courtyard and pillared up into skeleton fire, then died. Nether bricks below the gap refuse the bridge."""
