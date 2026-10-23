@@ -480,3 +480,41 @@ async def test_a_held_swing_breaks_a_plant_in_front_of_the_mob_first():
 
     log = await run_fight(Grassy(w, entity_from=3.0), FakeBody(w), FakeTracker(w), cap=300, mob="cow")
     assert log.plants == 1 and w.hits == 2, log.text()
+
+
+async def test_hit_while_f3_names_nothing_under_the_box_ends_the_fight():
+    """Live 2026-10-23 FULL_rsg_village i2: in a pit the box settled on the wall; the camera stayed on stone (F3: no
+    entity) for ~56 ticks, shield up, while the zombie hit the player from the side, 12 -> 4. The fight hands back after
+    two such hits."""
+    w = FakeWorld(2.5, dies_after_hits=99)
+
+    class Bitten(_F3Mc):
+        async def snap(self) -> Any:
+            s = await super().snap()
+            s.health = 20.0 - 2.0 * (self.w.ticks // 20)  # a zombie's hit every second
+            return s
+
+    class Wall(FakeTracker):
+        def update(self, rgb: np.ndarray) -> Track | None:  # the box on the wall, out of reach by its size
+            return _box_at(5.0)
+
+    log = await run_fight(Bitten(w, entity_from=0.0), FakeBody(w), Wall(w), cap=400, mob="zombie")
+    assert "F3 named no entity" in log.end and log.hp1 is not None and log.hp1 >= 16, log.text()
+
+
+async def test_a_skeletons_arrows_from_beyond_reach_do_not_end_the_fight():
+    """The exception: a ranged mob's box far off names no entity (F3's reach is 3 blocks) while its arrows hit."""
+    w = FakeWorld(8.0, dies_after_hits=99)
+
+    class Shot(_F3Mc):
+        async def snap(self) -> Any:
+            s = await super().snap()
+            s.health = 20.0 - 2.0 * (self.w.ticks // 20)
+            return s
+
+    class Far(FakeTracker):
+        def update(self, rgb: np.ndarray) -> Track | None:
+            return _box_at(8.0)
+
+    log = await run_fight(Shot(w, entity_from=0.0), FakeBody(w), Far(w), cap=80, mob="skeleton")
+    assert "F3 named no entity" not in (log.end or ""), log.text()

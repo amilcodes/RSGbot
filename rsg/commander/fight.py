@@ -9,7 +9,8 @@ conversation: TAS input per tick, mineflayer-pvp's 20 Hz loop, ROCKET-1's segmen
 3. the distance comes from the box height (a mob ~1.9 blocks tall, the frame's vertical FOV);
 4. out of reach: walk in (shield up in the shield style); in reach, weapon charged, aim on it: one swing;
    otherwise hold the shield; two ticks per step;
-5. stop: the mob is gone (dead or out of view) for two looks in a row, health at ``flee_hp`` or lower, the cap.
+5. stop: the mob is gone (dead or out of view) for two looks in a row, health at ``flee_hp`` or lower, hit while F3
+   names nothing under the crosshair (the box is on something else), the cap.
 
 In lockstep (rsg/live/lockstep.py) every read, the tracker and every turn cost no game time: a fight costs the
 ticks it walks, swings and blocks. Without lockstep it still works, with the world running during the reads.
@@ -56,6 +57,11 @@ HEIGHT_RANGE = 3.0  # a mob fought in melee stays within this many blocks of the
 # neither a hurt flash nor knockback are hitting something else
 NO_HIT_SWINGS = 4
 HELD_SWINGS = 8  # charged swings in a row held back (no entity under the crosshair): the fight hands back and says why
+# hit this many times while F3 named no entity under the crosshair for OFF_MOB_TICKS or more: the box is on something
+# else (live 2026-10-23 FULL_rsg_village i2: in a pit the box settled on the wall, the camera stayed on stone for ~56
+# ticks with the shield up while the zombie hit the player from the side, 12 -> 4; dead while sheltering after)
+OFF_MOB_HITS = 2
+OFF_MOB_TICKS = 10
 
 
 def cover_between(s: Any, dist: float | None) -> str | None:
@@ -667,6 +673,8 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
     held_run = 0  # charged swings held back in a row
     stuck_looks = 0  # looks in a row with the walk-in held and no progress (WALK_STUCK_LOOKS)
     feet0 = None
+    named_at = 0  # the last tick F3 named an entity under the crosshair (the fight starts aimed at the mob)
+    off_hits = 0
     try:
         while log.ticks < cap:
             log.looks += 1
@@ -791,6 +799,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                         track, log.reanchored = again, log.reanchored + 1
             if on_mob:
                 held_run = 0
+                named_at = log.ticks
             if since >= cd and (on_mob or (in_reach and not f3_read)):
                 flash_ref = redness(rgb, track.box) if track is not None else None
                 # a box running off the view (point-blank) shows no knockback and no clean flash: no evidence either way
@@ -863,6 +872,19 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             if track is None and log.hp0 is not None and s.health is not None and last_hp is not None and s.health < last_hp - 0.5 and not (log.dist_last is not None and log.dist_last <= POINT_BLANK):
                 log.end = f"hit by something not in view (health {last_hp:g} -> {s.health:g}); look around (scan) and fight it with a box"
                 break
+            if getattr(s, "targeted_entity", None) is not None:
+                named_at = log.ticks
+            if (track is not None and getattr(s, "f3", None) is not None and log.ticks - named_at >= OFF_MOB_TICKS
+                    and s.health is not None and last_hp is not None and s.health < last_hp - 0.5
+                    and (kind not in RANGED or (log.dist_last is not None and log.dist_last <= REACH))):
+                # hurt while the crosshair, on the box, has named no entity for a while: what hits is not where the box is
+                # (a ranged mob's box far off is the exception: its arrows hit from beyond F3's 3-block reach)
+                off_hits += 1
+                if off_hits >= OFF_MOB_HITS:
+                    start = log.hp0 if log.hp0 is not None else last_hp
+                    log.end = (f"hit {off_hits} times while F3 named no entity under the crosshair (health {start:g} -> {s.health:g}): the box "
+                               "is on something else (a wall, a block), not on what hits you; look around (scan) and fight it with a new box")
+                    break
             if track is not None:
                 prev_box = track.box
             last_hp = s.health if s.health is not None else last_hp
