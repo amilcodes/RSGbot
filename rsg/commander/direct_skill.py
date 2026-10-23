@@ -297,6 +297,7 @@ LONG_WAIT_TICKS = 1200  # wait_ticks above this reads once a game second (see th
 RETRACE_NEAR = 0.7  # a trail point is reached within this many blocks (horizontally)
 RETRACE_PITCH = 15.0  # the view while walking back: the way ahead and the ground just in front
 RETRACE_SPEED = 0.2  # blocks per tick walking toward a point, a little under the 0.23 of flat ground
+RETRACE_CROUCH_SPEED = 0.06  # crouched (1.3 blocks a second)
 RETRACE_TRIES = 3  # walks toward one point before the way counts as blocked
 
 
@@ -1386,7 +1387,10 @@ class DirectPrims:
         newest first: face each point (absolute, whatever the view was), walk to it, jumping where it is higher. No
         look-ahead and no damage stop: it is the way out, over ground the player stood on. Live 2026-10-19 RSG-2: in lava
         at the foot of its own staircase, "move back,jump" was relative to a view just turned for the water bucket and
-        walked deeper in (13 -> 4 -> dead)."""
+        walked deeper in (13 -> 4 -> dead). It walks crouched unless it is an escape decided while being hurt
+        (``damage_stop`` False): a crouched player never walks off an edge, so ground mined or opened since the trail was
+        laid stops it (BLOCKED) instead of dropping it (live 2026-10-23 RSG-9-r13: retrace n=32 across a basalt delta walked
+        into a 20-block shaft its own stairs had opened, onto magma, 20 -> 1, dead)."""
         from rsg.worldmodel.spatial import EXTRAS_KEY
 
         mem = (getattr(ctx, "extras", None) or {}).get(EXTRAS_KEY)
@@ -1409,7 +1413,9 @@ class DirectPrims:
                 if out is not None:
                     return out
                 up = y > pos.y + 0.4
-                await mc.move(KeyState(forward=True, jump=up, sneak=bool(hp.get("sneak"))), max(3, min(30, int(d / RETRACE_SPEED) + (4 if up else 0))))
+                crouch = bool(hp.get("sneak")) or p.damage_stop
+                cap, speed = (60, RETRACE_CROUCH_SPEED) if crouch else (30, RETRACE_SPEED)
+                await mc.move(KeyState(forward=True, jump=up, sneak=crouch), max(3, min(cap, int(d / speed) + (4 if up else 0))))
                 stop = await poll_aborts(ctx)
                 if stop is not None:
                     return stop

@@ -65,6 +65,21 @@ async def test_retrace_climbs_back_up_a_step_it_came_down_in_the_sim():
     assert abs(w.player.y - 71.0) < 0.01 and w.player.z < 1.6, (w.player.y, w.player.z, out.detail)
 
 
+async def test_retrace_does_not_walk_into_a_shaft_opened_across_its_trail_in_the_sim():
+    """Live 2026-10-23 RSG-9-r13: retrace n=32 walked into a 20-block shaft the player's own stairs had opened across the
+    old trail, onto magma (20 -> 1, dead). An ordinary retrace walks crouched and stops at the edge."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=5)
+    fill(w, -1, 50, 3, 1, 69, 3, "minecraft:air")  # a 3-wide shaft across the way back at z=3
+    place_player(w, 0.5, 70.0, 6.5, yaw=0.0, pitch=0.0)
+    out = await _run(w, _mem([(0.5, 70.0, 0.5), (0.5, 70.0, 2.5), (0.5, 70.0, 4.5), (0.5, 70.0, 6.5)]), 6)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - 70.0) < 0.01 and w.player.z > 3.0, (w.player.y, w.player.z, out.detail)
+    assert "BLOCKED" in (out.detail or ""), out.detail
+
+
 async def test_retrace_without_a_trail_says_so():
     from rsg.bodies.sim.testkit import flat_world, place_player
     from rsg.core.outcome import OutcomeStatus
