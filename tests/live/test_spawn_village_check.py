@@ -25,3 +25,24 @@ def test_answers_parse_to_a_decision_or_a_failure():
     assert svc.parse_answer('{"village": false, "views": [], "what": "forest", "confidence": "high"}')["village"] is False
     assert svc.parse_answer("not json")["village"] is None
     assert svc.parse_answer('{"views": []}')["village"] is None
+
+
+def test_view_names_become_absolute_bearings_from_the_spawn_facing():
+    assert svc.bearings(170.0, ["front", "right", "behind", "left"]) == {"front": 170.0, "right": -100.0, "behind": -10.0, "left": 80.0}
+    assert svc.bearings(0.0, ["nowhere"]) == {}
+
+
+def test_the_spawn_note_tells_the_pilot_where_the_village_is(tmp_path, monkeypatch):
+    import json
+
+    from rsg.live.spec import _spawn_note
+
+    f = tmp_path / "check.json"
+    f.write_text(json.dumps({"village": True, "views": ["behind"], "what": "houses and a wheat farm", "bearings": {"behind": -12.5}}))
+    monkeypatch.setenv("RSG_SPAWN_NOTE", str(f))
+    note = _spawn_note()
+    assert "behind (F3 yaw -12.5)" in note and "wheat farm" in note
+    f.write_text(json.dumps({"village": False, "views": [], "what": "forest"}))
+    assert _spawn_note() == ""
+    monkeypatch.delenv("RSG_SPAWN_NOTE")
+    assert _spawn_note() == ""

@@ -57,6 +57,12 @@ def build_request(jpgs: list[tuple[str, bytes, int, int]]):
     return LlmRequest(system=SYSTEM, blocks=(task,), output_schema=SCHEMA, output_schema_name="village_check", max_tool_rounds=0, images=images)
 
 
+def bearings(yaw0: float, views: list[str]) -> dict[str, float]:
+    """The F3 yaw of each named view, from the spawn facing yaw0 (turning right raises the yaw)."""
+    rel = dict(VIEWS)
+    return {v: round(((yaw0 + rel[v] + 180.0) % 360.0) - 180.0, 1) for v in views if v in rel}
+
+
 def parse_answer(text: str | None) -> dict:
     """The model's JSON answer, or a failure record."""
     try:
@@ -68,8 +74,9 @@ def parse_answer(text: str | None) -> dict:
     return d
 
 
-async def capture_views(instance: int) -> list[tuple[str, bytes, int, int]]:
-    """Freeze the world, take the 4 views through the mod's input and frame socket, turn back, unfreeze."""
+async def capture_views(instance: int) -> tuple[list[tuple[str, bytes, int, int]], float]:
+    """Freeze the world, take the 4 views through the mod's input and frame socket, turn back, unfreeze. Also the spawn
+    facing's F3 yaw (the 'front' view's bearing)."""
     import cv2
 
     from rsg.practice.instances import game_dir_for
@@ -98,6 +105,7 @@ async def capture_views(instance: int) -> list[tuple[str, bytes, int, int]]:
         pl = await c.state_player(inventory=False)
         pl = pl if isinstance(pl, dict) else pl.model_dump()
         pitch0 = float(pl.get("pitch") or 0.0)  # read while the world runs: frozen, the server's copy goes stale
+        yaw0 = float(pl.get("yaw") or 0.0)
         await st.call("tick.freeze")
         lease = (await c.call("input.engage", {}))["lease"]
         turned, tilted = 0.0, 0.0
@@ -129,7 +137,7 @@ async def capture_views(instance: int) -> list[tuple[str, bytes, int, int]]:
         fc.close()
         await c.close()
         await st.close()
-    return out
+    return out, yaw0
 
 
 async def main() -> int:
@@ -140,7 +148,7 @@ async def main() -> int:
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     try:
-        views = await capture_views(a.instance)
+        views, yaw0 = await capture_views(a.instance)
     except Exception as exc:  # noqa: BLE001
         (a.out / "check.json").write_text(json.dumps({"village": None, "error": f"capture: {type(exc).__name__}: {exc}"[:300]}))
         print(f"capture failed: {exc}", file=sys.stderr)
@@ -168,6 +176,7 @@ async def main() -> int:
     except Exception as exc:  # noqa: BLE001
         ans = {"village": None, "error": f"model: {type(exc).__name__}: {exc}"[:300]}
     ans["model"] = a.model
+    ans["bearings"] = bearings(yaw0, ans.get("views") or [])  # F3 yaws of the views that show it (the run starts facing 'front')
     (a.out / "check.json").write_text(json.dumps(ans, indent=1))
     print(json.dumps(ans))
     return 0 if ans.get("village") is True else 3 if ans.get("village") is False else 2

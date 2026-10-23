@@ -648,6 +648,47 @@ register(
 )
 
 
+FOOD_RULE = (
+    " FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items "
+    "has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat "
+    "as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, "
+    "before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, "
+    "by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under "
+    "14 and no food items."
+)
+"""The user 2026-10-23, after a run at 13 HP with no food left a fortress tunnel to hunt chickens at night and died to a
+creeper: food becomes a standing priority in the long-horizon goals (docs/ARCHITECTURE.md section 19)."""
+
+BED_RULE = (
+    " A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you "
+    "sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with "
+    "full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the "
+    "End. Beds only in the Overworld: in the Nether and the End a bed explodes when used."
+)
+"""The user 2026-10-23: "a bed at portal and then bed at end portal would be valuable" (respawn by the portal: RSG-9's
+deaths respawned at the world spawn ~230 blocks away and walked back)."""
+
+
+def _spawn_note() -> str:
+    """What the look around at spawn saw (scripts/spawn_village_check.py's answer, file named by RSG_SPAWN_NOTE), for a
+    world kept because a village was in sight."""
+    import json
+    import os
+
+    path = os.environ.get("RSG_SPAWN_NOTE")
+    if not path:
+        return ""
+    try:
+        d = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    if d.get("village") is not True:
+        return ""
+    where = ", ".join(f"{v} (F3 yaw {y:g})" for v, y in (d.get("bearings") or {}).items()) or "one of the four views"
+    return (f" AT SPAWN (a look around before the run; this world was kept for it): a village shows {where}: "
+            f"{str(d.get('what') or '')[:300]}")
+
+
 def _fresh_or_continue(fresh: str) -> str:
     """A fresh-world segment picked up in a stopped attempt's world (RSG_CONTINUE_NOTE set): the goal says so."""
     import os
@@ -759,6 +800,53 @@ register(
         wall_budget_s=24 * 3600.0,
         knowledge_mode="phase_cards",
         notes="The user 2026-10-22: the next leg of the RSG-9 run after FULL_rsg_nether_gold; continue form only (RSG_CONTINUE_NOTE).",
+    )
+)
+
+
+register(
+    SegmentSpec(
+        id="FULL_rsg_village",
+        title="FULL RSG from a fresh world with a village in sight at spawn: beat the game; deaths do not end it",
+        # the user 2026-10-23: "continue working on this overnight, have a full run going on the compute or a new one";
+        # the world comes from live/overnight/find_village_world.sh (kept only when the model saw a village from spawn).
+        # FULL_rsg_lives plus the lessons of 10-21..23: food as a standing priority, a bed by the portal, pearls from
+        # warped-forest endermen, the fortress from under, seal in a tunnel that opens onto danger
+        setup=ScenarioSetup(scenario="continue", settle_s=3.0, stop_scenario_after=False),
+        start_phase=PhaseId.OVERWORLD_KIT,
+        declared_kit=None,
+        goal=SegmentGoal(
+            objectives=_ms("ow.kit_complete", "portal.lit", "pearls.pearls_14", "fortress.rods_7"),
+            rationale=(
+                "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty "
+                "inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has "
+                "one or two; break them with any tool and carry two or three: one for the respawn point, the others for the "
+                "dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms "
+                "too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron "
+                "golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings "
+                "or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the "
+                "surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from "
+                "lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped "
+                "forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep "
+                "the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods "
+                "(7+) from a fortress, approached from UNDER it, never along its bridges, roofs or open corridors: find the "
+                "spawner's bearing with pie_scan, tunnel to below it well above the lava sea (Y 31), mine up toward it, and "
+                "fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. "
+                "When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the "
+                "tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End "
+                "portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay "
+                "alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of "
+                "a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and "
+                "safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up."
+                + FOOD_RULE + BED_RULE + _spawn_note() + _carry_note()
+            ),
+        ),
+        exit_gate=ExitGate(all_of=(GatePredicate(kind="dragon_dead"),), fail_on_death=False),
+        igt_budget_s=6 * 3600.0,
+        wall_budget_s=48 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="The user 2026-10-23: a full run on the cloud machine overnight. A fresh vanilla world (Easy) kept by "
+              "find_village_world.sh; RSG_SPAWN_NOTE names the check's answer.",
     )
 )
 
