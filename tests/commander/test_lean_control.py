@@ -1228,3 +1228,18 @@ async def test_a_dig_decided_while_hurt_still_stops_when_it_keeps_losing_health(
     asyncio.ensure_future(bitten())
     out = await guarded(ctx, MC(), dig(), {"damage_stop": False}, "mine_target", back_out=False)
     assert out.reason == "direct.damaged", out
+
+
+async def test_a_sprint_jump_on_flat_ground_is_not_stopped_as_a_drop_in_the_sim():
+    """Live 2026-10-23 FULL_rsg_village: sprint-jumps over gently rising desert stopped 'the ground falls away' (the
+    look-ahead ran from the top of a jump); the pilot then strafed blind to get around the check."""
+    from rsg.bodies.sim.testkit import flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=31)
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward", "sprint", "jump"], "ticks": 120}], "hazard_gate": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert "DROP AHEAD" not in (out.detail or ""), out.detail
+    assert w.player.z > 20.0, w.player.z

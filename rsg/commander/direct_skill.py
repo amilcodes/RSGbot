@@ -1651,6 +1651,8 @@ class DirectPrims:
                     seg = min(seg_cap, want - held)
                     step = False
                     if probe:
+                        if held and "jump" in a.keys:
+                            await land(mc)  # the look-ahead measures from the feet: never from the top of a jump
                         stop_why, pitch0, seen, step = await self._ground_ahead(ctx, mc, pitch0)
                         if stop_why is not None:
                             hp["notes"].append(f"{stop_why}: stopped after {held} of {want} ticks; look at it before moving on")
@@ -1815,6 +1817,25 @@ class DirectPrims:
 
 CROUCH_MAX_BLOCKS_PER_TICK = 0.11
 """A crouched walk covers about 0.065 block per tick (walking 0.216): over this plus a little slide, the crouch was not held."""
+
+
+LAND_READS = 8  # reads (2 ticks apart) a jumping player is given to land before a look-ahead
+
+
+async def land(mc: Any) -> None:
+    """Wait until the feet stop moving up or down (a jump has landed), at most LAND_READS reads. The look-ahead judges
+    ground against the block under the feet; from the top of a jump the floor looks like a drop (live 2026-10-23
+    FULL_rsg_village: a sprint-jump over gently rising desert stopped 'the ground falls away' at y 67.2; in the sim a
+    sprint-jump on flat ground stopped 'DROP AHEAD' after 83 of 120 ticks)."""
+    prev = None
+    for _ in range(LAND_READS):
+        with contextlib.suppress(Exception):
+            pos = (await mc.snap_motor()).position
+            y = pos.y if pos is not None else None
+            if y is not None and prev is not None and abs(y - prev) < 1e-3:
+                return
+            prev = y
+        await mc.wait(2)
 
 
 async def hold_sneak(ctx: SkillContext, on: bool) -> bool:
