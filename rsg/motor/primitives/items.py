@@ -29,7 +29,7 @@ from rsg.core.ledger import LedgerDelta
 from rsg.core.observation import ObsChannel, ScreenType
 from rsg.core.units import Dimension
 
-from ..context import F3, HUD, MotorContext, fail
+from ..context import F3, HUD, MotorAbort, MotorContext, fail
 from ..result import MotorResult
 from ..sense import Snapshot, keep
 from .blocks import HAZARDS, LAVA_BUCKET, check_flammable_place, guard_use_target
@@ -66,6 +66,25 @@ def _held_or_fail(s: Snapshot) -> str | None:
     if held.state is SlotState.EMPTY or held.stack is None:
         return None
     return held.stack.item
+
+
+HELD_READS = 3  # reads of the selected slot before a use or throw is refused as unreadable
+
+
+async def _read_held(mc: MotorContext) -> tuple[Snapshot, str | None]:
+    """A HUD + F3 read and the held item (:func:`_held_or_fail`), read again a few ticks later when the selected slot
+    is unreadable: right after a hotbar switch the slot is often caught mid-redraw (live 2026-10-23 FULL_rsg_village:
+    20 uses refused as 'the selected hotbar slot is unreadable' over 4 hours, most right after 'hotbar slot=N', with
+    the slot read fine a moment later)."""
+    for k in range(HELD_READS):
+        s = await mc.snap(HUD, F3)
+        try:
+            return s, _held_or_fail(s)
+        except MotorAbort:
+            if k == HELD_READS - 1:
+                raise
+            await mc.wait(2)
+    raise AssertionError("unreachable")
 
 
 async def select(mc: MotorContext, item: str, *, variant: str | None = None, any_variant: bool = False, prefer_slot: int | None = None) -> MotorResult:
@@ -145,8 +164,7 @@ async def use(
     (or with the hazard channel unknown) unless ``allow_flammable_near_lava``; a dangerous
     targeted block (:func:`guard_use_target`).
     """
-    s = await mc.snap(HUD, F3)
-    held = _held_or_fail(s)
+    s, held = await _read_held(mc)
     if held is not None:
         refuse_item(held, s, mc)
         if held == ENDER_PEARL:
@@ -197,8 +215,7 @@ async def throw(mc: MotorContext, item: str | None = None) -> MotorResult:
         r = await select(mc, item)
         if not r.ok:
             return r
-    s = await mc.snap(HUD, F3)
-    held = _held_or_fail(s)
+    s, held = await _read_held(mc)
     if held is None:
         raise fail("motor.item_missing", "nothing in hand to throw")
     refuse_item(held, s, mc)
