@@ -1015,3 +1015,29 @@ async def test_a_walk_jumps_up_a_one_block_step_in_the_sim():
     h, reg = await _sim_direct(w)
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 40}], "hazard_gate": False}, tick_budget=900)
     assert abs(w.player.y - 71.0) < 0.01 and w.player.z > 4.0, (w.player.y, w.player.z, out.detail)
+
+
+async def test_lava_a_coarse_look_names_stops_the_walk_even_when_the_full_profile_ends_at_a_step_down_first():
+    """Live 2026-10-23 RSG-9-r12: a coarse look's F3 named flowing_lava 5 blocks ahead in a one-block dip; the full
+    profile stopped at the dip's edge (a step down) before its own look reached the lava, so the sprint went on into it."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import DirectPrims
+
+    def look(pitch: float, block: tuple[int, int, int], fluid: Any = None) -> Any:
+        return SimpleNamespace(position=SimpleNamespace(x=0.5, y=70.0, z=0.5), facing=SimpleNamespace(yaw=0.0, pitch=pitch),
+                               targeted_block=SimpleNamespace(x=block[0], y=block[1], z=block[2]), targeted_block_id="minecraft:warped_nylium",
+                               targeted_fluid=lambda: fluid)
+
+    lava = (SimpleNamespace(x=0, y=69, z=6), "minecraft:flowing_lava")
+    # level ground (top y 70 - 1 = 69) to z 3, a one-block dip from z 4 with lava in it from z 6
+    views = {69.7: look(69.7, (0, 69, 1)), 49.2: look(49.2, (0, 69, 1)), 35.2: look(35.2, (0, 69, 2)), 26.8: look(26.8, (0, 68, 5)),
+             21.6: look(21.6, (0, 68, 6), lava), 17.9: look(17.9, (0, 68, 7), lava), 15.4: look(15.4, (0, 68, 8), lava)}
+    prims = DirectPrims(None)
+
+    async def probe_look(ctx: Any, mc: Any, yaw: float, pitch: float, s: Any = None) -> Any:
+        return views[pitch]
+
+    prims._probe_look = probe_look  # type: ignore[method-assign]
+    near, lava_at, wall = await prims._near_ground(SimpleNamespace(), SimpleNamespace(sneak_held=False, facts=None), 0.0, 70.0, None)
+    assert lava_at == "0,69,6", (near, lava_at, wall)

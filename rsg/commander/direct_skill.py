@@ -753,9 +753,14 @@ class DirectPrims:
                 coarse_d = None
                 break
             fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
+            if fl is not None and "lava" in str(fl[1]):
+                # lava on the path stops the walk: the full profile below can end at a step down or a side face before its
+                # own look reaches it (live 2026-10-23 RSG-9-r12: a coarse look named flowing_lava 5 blocks ahead in a dip,
+                # the profile stopped at the dip's edge, the sprint went on into the lava, 20 -> 16, then dead burning)
+                return None, f"{fl[0].x},{fl[0].y},{fl[0].z}", False
             tb = s.targeted_block
             on_plant = tb is not None and tb.y == lvl + 1 and ground_plant(getattr(s, "targeted_block_id", None))
-            if (fl is not None and "lava" in str(fl[1])) or tb is None or s.position is None or not (on_plant or (tb.y == lvl and top_face_hit(s, tb, eye))):
+            if tb is None or s.position is None or not (on_plant or (tb.y == lvl and top_face_hit(s, tb, eye))):
                 coarse_d = None
                 break
             coarse_d = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
