@@ -175,6 +175,9 @@ def mark_point(frame: VisionFrame, x: float, y: float) -> VisionFrame:
 
 CONTAINER_SCREENS = frozenset({"inventory", "crafting_table", "furnace", "chest_small", "chest_large"})
 """Screens the model works in by clicking slots: their frame is served while one is open (never a pause menu)."""
+GUI_FRAME_SCREENS = CONTAINER_SCREENS | {"unknown"}
+"""Screens whose frame is served while open: the containers, and a screen no reader knows (a villager's trades, an anvil:
+live 2026-10-23 RSGW-56, the model had no frame of an open merchant screen for 10+ min and tried key after key blind)."""
 
 
 class GameFrameKeeper:
@@ -207,7 +210,7 @@ class GameFrameKeeper:
                 self.frame, self.frame_id, self.view_at = frame, frame.frame_id, self._clock()
                 self.gui_frame = self.gui_at = None
                 self.kept += 1
-            elif screen in CONTAINER_SCREENS:
+            elif screen in GUI_FRAME_SCREENS:
                 self.gui_frame, self.gui_at = frame, self._clock()
         except Exception:  # noqa: BLE001 - a pump check must never break a capture
             log.debug("frame keeper failed", exc_info=True)
@@ -222,4 +225,4 @@ class GameFrameKeeper:
         return self.frame, max(0.0, self._clock() - self.view_at)
 
 
-__all__ = ["FrameProvider", "GameFrameKeeper", "LastFrameProvider", "MARK_COLOUR_BGR", "encode_views", "mark_point", "pixel_frame_provider"]
+__all__ = ["FrameProvider", "GUI_FRAME_SCREENS", "GameFrameKeeper", "LastFrameProvider", "MARK_COLOUR_BGR", "encode_views", "mark_point", "pixel_frame_provider"]

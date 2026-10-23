@@ -385,3 +385,14 @@ async def test_a_closed_f3_overlay_is_left_alone_by_default_and_on_pause_screens
     await r.body.capture()
     await r.body.capture()
     assert r.body.f3_heals == 0 and r.client.f3 is False
+
+
+async def test_a_screen_no_reader_knows_is_closed_with_escape(make_rig):
+    """Live 2026-10-23 RSGW-56: a use on a villager opened its trades; the screen read 'unknown' and every close was
+    refused (pixel.cannot_close) for 10+ minutes. Esc closes any such screen in vanilla."""
+    r = await make_rig()
+    r.client.screen = "merchant"
+    st = await r.body.read_screen() if hasattr(r.body, "read_screen") else None
+    res = await r.body.close_screen()
+    assert res.ok and r.client.screen == "in_game", (res, st)
+    assert res.detail == {"closed": "unknown"}

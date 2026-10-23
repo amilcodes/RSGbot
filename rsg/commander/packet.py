@@ -33,7 +33,7 @@ from rsg.llm.images import prepare_frame
 
 from .compile import FrameGeometry, inv_count
 
-_CONTAINER_SCREENS = frozenset({"inventory", "crafting_table", "furnace", "chest_small", "chest_large"})  # as GameFrameKeeper's
+_CONTAINER_SCREENS = frozenset({"inventory", "crafting_table", "furnace", "chest_small", "chest_large", "unknown"})  # as GameFrameKeeper's (GUI_FRAME_SCREENS)
 from .dsl import DEFAULT_MIN_CONFIDENCE, ITEM_GROUPS, unavailable_ops
 from .memory import CommanderMemory, Spot, quote
 

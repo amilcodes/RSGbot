@@ -144,7 +144,7 @@ class FakeClient:
         if key == "escape":
             if self.screen == "in_game":
                 self.screen = "pause_f3esc" if "f3" in self.keys_down else "pause_menu"
-            elif self.screen in ("pause_menu", "pause_f3esc", "inventory", "chat"):
+            elif self.screen in ("pause_menu", "pause_f3esc", "inventory", "chat", "merchant"):
                 self.screen = "in_game"
             self.log.append(f"escape -> {self.screen}")
         elif key == "e":
@@ -196,6 +196,10 @@ class FakeClient:
             gs.render_container(px, k.assets, k.library, k.font, k.lang, ScreenType.INVENTORY, self.scale, dict(self.contents), recipes=self.recipes)
         elif self.screen == "chat":
             gs.render_chat_screen(px, self.scale)
+        elif self.screen == "merchant":  # a screen no reader knows (a villager's trades): the dim and a plain panel
+            px[:] = (px * 0.4).astype(px.dtype)
+            ph, pw = px.shape[0] // 2, px.shape[1] // 2
+            px[ph // 2 : ph // 2 + ph, pw // 2 : pw // 2 + pw] = 198
         elif self.screen == "title":
             px = scene(self.size[0], self.size[1], seed=5, kind="gradient")
             gs.render_title_screen(px, k.assets, k.font, k.lang, self.scale)

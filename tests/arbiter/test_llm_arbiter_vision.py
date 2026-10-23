@@ -192,3 +192,19 @@ def test_the_frame_keeper_serves_an_open_inventory_screen_until_the_game_view_re
     body.last_frame = frame(fid=4)
     keeper(obs(4, "in_game"))
     assert keeper.latest()[0].frame_id == 4 and keeper.gui_frame is None
+
+
+def test_the_frame_keeper_serves_a_screen_no_reader_knows():
+    """Live 2026-10-23 RSGW-56: a villager's trades read 'unknown'; the model had no frame of it for 10+ minutes."""
+    body = SimpleNamespace(last_frame=None)
+    keeper = GameFrameKeeper(body, clock=lambda: 10.0)
+
+    def obs(fid: int, screen: str):
+        scr = SimpleNamespace(screen=SimpleNamespace(value=screen))
+        return SimpleNamespace(frame_id=fid, screen=SimpleNamespace(value_or_none=lambda: scr))
+
+    body.last_frame = frame(fid=1)
+    keeper(obs(1, "in_game"))
+    body.last_frame = frame(fid=2)
+    keeper(obs(2, "unknown"))
+    assert keeper.latest()[0].frame_id == 2 and keeper.frame_id == 1

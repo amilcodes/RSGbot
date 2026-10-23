@@ -479,8 +479,10 @@ class PixelActuator:
             return PrimitiveResult.success(detail={"already": "in_game"})
         if st.screen in CONTAINER_SCREENS:
             res = await self._tap_logical("inventory", "close_screen", need_game=False)
-        elif st.screen is ScreenType.CHAT:
-            async with self.controller.batch("close_screen.chat") as b:
+        elif st.screen in (ScreenType.CHAT, ScreenType.UNKNOWN):
+            # Esc closes chat, and any screen no reader knows (a villager's trades, an anvil, a brewing stand: live
+            # 2026-10-23 RSGW-56, a use on a villager opened its trades; the close was refused as 'unknown' for 10+ min)
+            async with self.controller.batch(f"close_screen.{st.screen.value}") as b:
                 b.tap("escape", reservation=self._close_token)
             res = PrimitiveResult.success()
         else:
@@ -490,6 +492,14 @@ class PixelActuator:
         await self._sleep(self.tuning.screen_settle_s)
         self.view.screen_wall = None
         ok, after = await self._await_screen(lambda s: s.screen is ScreenType.IN_GAME)
+        if not ok and st.screen is ScreenType.UNKNOWN and after is not None and after.screen in (ScreenType.PAUSE_MENU, ScreenType.PAUSE_F3ESC):
+            # the 'unknown' read was the game itself and that Esc paused it: Esc again resumes
+            async with self.controller.batch("close_screen.unpause") as b:
+                b.tap("escape", reservation=self._close_token)
+            await self._sleep(self.tuning.screen_settle_s)
+            self.view.screen_wall = None
+            await self._await_screen(lambda s: s.screen is ScreenType.IN_GAME)
+            return PrimitiveResult.failure("pixel.cannot_close", detail={"screen": "in_game?", "was": "unknown (a misread game view: the Esc paused it, a second Esc resumed)"})
         if not ok:
             return PrimitiveResult.failure("pixel.cannot_close", detail={"screen": after.screen.value if after else None, "was": st.screen.value})
         return PrimitiveResult.success(detail={"closed": st.screen.value})
