@@ -645,6 +645,18 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             dist = None
             wp = None
             walked = False  # this turn held the walk-in key (WALK_STUCK_LOOKS)
+            hold_aim = False
+            if (track is not None and rgb is not None and getattr(s, "f3", None) is not None and getattr(s, "targeted_entity", None) is not None
+                    and not (track.box[0] <= w / 2.0 <= track.box[2] and track.box[1] <= h / 2.0 <= track.box[3])):
+                # F3 names an entity under the crosshair and the box is elsewhere: the crosshair is on the mob and the box
+                # is not. Start the track again from the crosshair instead of turning to the box (live 2026-10-23
+                # RSG-9-r11: in a dark cave the box slid onto the wall during the sword's cooldown, the turn to it took the
+                # crosshair 40 degrees off a zombie F3 named, and the next 8 charged swings were held back; dead)
+                again = await asyncio.to_thread(tracker.start, rgb, (w / 2.0, h / 2.0))
+                if again is not None:
+                    track, log.reanchored = again, log.reanchored + 1
+                else:
+                    hold_aim = True
             if track is None:
                 lost += 1
                 log.lost_looks += 1
@@ -680,7 +692,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                         where0 = where0 or wp
                     px, py = aim_of(track)
                     d = screen_aim_deltas(px, py, (w, h), vfov, s.facing.pitch if s.facing is not None else None)
-                    if abs(d.dyaw_deg) > 0.4 or abs(d.dpitch_deg) > 0.4:
+                    if not hold_aim and (abs(d.dyaw_deg) > 0.4 or abs(d.dpitch_deg) > 0.4):
                         await mc.ensure_running()
                         await body.look(d.dyaw_deg, d.dpitch_deg, LookMode.REL)
                         if hasattr(tracker, "shift"):

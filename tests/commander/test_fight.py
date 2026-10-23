@@ -372,6 +372,28 @@ async def test_f3_naming_the_mob_off_the_box_restarts_the_track_at_the_crosshair
     assert log.reanchored >= 1 and len(starts) >= 2 and starts[-1] == (W / 2.0, H / 2.0), log.text()
 
 
+async def test_a_box_sliding_off_a_mob_f3_names_does_not_turn_the_crosshair_away():
+    """Live 2026-10-23 RSG-9-r11: during the sword's cooldown the box slid onto a dark cave wall while F3 still named the
+    zombie under the crosshair; the turn to the box took the crosshair 40 degrees off it and 8 swings were held back."""
+    w = FakeWorld(2.0, dies_after_hits=3)
+    turns: list[float] = []
+
+    class Wall(FakeTracker):
+        def start(self, rgb: np.ndarray, xy: tuple[float, float], box: Any = None) -> Track | None:
+            return _box_at(self.w.dist)
+
+        def update(self, rgb: np.ndarray) -> Track | None:  # the box on the wall at the view's left
+            return None if self.w.hits >= self.w.dies_after else Track((20, 100, 120, 300), 100 * 200, 0.9)
+
+    class Body(FakeBody):
+        async def look(self, dyaw: float, dpitch: float, mode: Any) -> None:
+            turns.append(dyaw)
+
+    log = await run_fight(_F3Mc(w, entity_from=3.0), Body(w), Wall(w), cap=200, mob="zombie")
+    assert w.hits == 3 and log.reanchored >= 1, log.text()
+    assert all(abs(t) < 5.0 for t in turns), turns
+
+
 async def test_hit_in_melee_range_without_a_swing_it_steps_back():
     w = FakeWorld(2.2, dies_after_hits=99, hp=[20, 20, 16, 16, 16, 16])
     log = await run_fight(_F3Mc(w, entity_from=0.0), FakeBody(w), FakeTracker(w), cap=12)
