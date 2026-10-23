@@ -546,6 +546,10 @@ async def guarded(ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], wha
             lava = bool(getattr(hud, "in_lava_overlay", False)) or (stop_hits and bool(getattr(hud, "on_fire", False)))
             h = getattr(hud, "health", None)
             hit = stop_hits and h0 is not None and h is not None and h < h0 - 0.25
+            # a dig decided while already hurt is the response and runs on, but not while it keeps losing health: the
+            # limit the moves use (hurt(); live 2026-10-23 FULL_rsg_village: a mine_target started at 8 HP went on while a
+            # cave spider bit, 8 -> 0)
+            hit = hit or (not stop_hits and h0 is not None and h is not None and h0 - h >= RESPONSE_LOSS_LIMIT)
             air = getattr(hud, "air", None)
             if air is not None and air < LOW_AIR_STOP and not lava:
                 # underwater with the air running out: drowning takes 2 HP a second once it is gone, and a dig only stops

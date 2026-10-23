@@ -1198,3 +1198,33 @@ async def test_a_dig_underwater_stops_when_the_air_runs_low():
     out = await guarded(ctx, MC(), dig(), {"damage_stop": True}, "mine_target", back_out=False)
     assert out.reason == "direct.low_air" and "swim up" in out.detail, out
     assert cancelled["v"] and MC.released >= 1
+
+
+async def test_a_dig_decided_while_hurt_still_stops_when_it_keeps_losing_health():
+    """Live 2026-10-23 FULL_rsg_village: a mine_target started at 8 HP (the response, damage_stop off) went on while a cave
+    spider bit, 8 -> 0. A response stops once it has lost RESPONSE_LOSS_LIMIT more, like the moves."""
+    import asyncio
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import RESPONSE_LOSS_LIMIT, guarded
+
+    state = {"hud": SimpleNamespace(health=8.0, on_fire=False, in_lava_overlay=False, air=10)}
+    view = lambda: SimpleNamespace(hud=SimpleNamespace(known=True, value_or_none=lambda: state["hud"]))  # noqa: E731
+    ctx = SimpleNamespace(call=SimpleNamespace(skill="direct.prims", call_id="t", params={}), views=SimpleNamespace(latest=view))
+
+    class MC:
+        async def release(self) -> None:
+            return None
+
+    async def dig():
+        await asyncio.sleep(5)
+
+    async def bitten():
+        await asyncio.sleep(0.3)
+        state["hud"] = SimpleNamespace(health=7.0, on_fire=False, in_lava_overlay=False, air=10)  # a small loss: runs on
+        await asyncio.sleep(0.4)
+        state["hud"] = SimpleNamespace(health=8.0 - RESPONSE_LOSS_LIMIT, on_fire=False, in_lava_overlay=False, air=10)
+
+    asyncio.ensure_future(bitten())
+    out = await guarded(ctx, MC(), dig(), {"damage_stop": False}, "mine_target", back_out=False)
+    assert out.reason == "direct.damaged", out
