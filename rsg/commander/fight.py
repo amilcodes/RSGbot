@@ -646,7 +646,9 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             wp = None
             walked = False  # this turn held the walk-in key (WALK_STUCK_LOOKS)
             hold_aim = False
-            if (track is not None and rgb is not None and getattr(s, "f3", None) is not None and getattr(s, "targeted_entity", None) is not None
+            # F3 names an entity under the crosshair: the mob is there and within the 3-block reach, whatever the box says
+            f3_on = getattr(s, "f3", None) is not None and getattr(s, "targeted_entity", None) is not None
+            if (track is not None and rgb is not None and f3_on
                     and not (track.box[0] <= w / 2.0 <= track.box[2] and track.box[1] <= h / 2.0 <= track.box[3])):
                 # F3 names an entity under the crosshair and the box is elsewhere: the crosshair is on the mob and the box
                 # is not. Start the track again from the crosshair instead of turning to the box (live 2026-10-23
@@ -668,11 +670,17 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                 # running off the view's edge: right in front of the camera (point-blank, not 'unknown': live
                 # 2026-10-18 an unknown distance switched the point-blank swings off with the skeleton at 1.3 blocks)
                 dist = min(1.2, dist_of(track, h, vfov) or 1.2) if track.touches_edge(w, h) else dist_of(track, h, vfov)
-                wp = None if track.touches_edge(w, h) else world_point(s, *aim_of(track), (w, h), vfov, dist)
+                if f3_on:
+                    # a box (re)started at point-blank can be a piece of the mob and measure it far off (live 2026-10-23
+                    # RSG-9-r11 attempt 015521: a zombie filling the view gave a box 'at 12.9 blocks', the jump check called
+                    # it 'moved 8.7 blocks in 7 ticks' and the fight ended 'gone' after one swing with the zombie on the
+                    # player): F3's reach bounds the distance and the box is not checked for jumps
+                    dist = REACH if dist is None else min(dist, REACH)
+                wp = None if (f3_on or track.touches_edge(w, h)) else world_point(s, *aim_of(track), (w, h), vfov, dist)
                 why = implausible(where, wp, log.ticks - where_tick, dist or 0.0, where0, kind in FLYERS) if (wp is not None and where is not None) else None
                 if why is not None:
                     left_why = why
-                if why is not None or (dist is not None and log.dist_last is not None and abs(dist - log.dist_last) > JUMP_BLOCKS + 0.25 * STEP_TICKS):
+                if why is not None or (not f3_on and dist is not None and log.dist_last is not None and abs(dist - log.dist_last) > JUMP_BLOCKS + 0.25 * STEP_TICKS):
                     # the box jumped to something much nearer or farther: not the mob (live 2026-10-18: a 66-block chase).
                     # No turn toward it; the next look searches around the mob's last place again
                     jumps += 1

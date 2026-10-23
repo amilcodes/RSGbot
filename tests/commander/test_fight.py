@@ -394,6 +394,27 @@ async def test_a_box_sliding_off_a_mob_f3_names_does_not_turn_the_crosshair_away
     assert all(abs(t) < 5.0 for t in turns), turns
 
 
+async def test_a_box_restarted_on_a_piece_of_a_mob_f3_names_does_not_end_the_fight():
+    """Live 2026-10-23 RSG-9-r11 attempt 015521: at point-blank the box restarted at the crosshair was a piece of the
+    zombie measured ~13 blocks off; the jump check ended the fight 'gone' after one swing with the zombie on the player."""
+    w = FakeWorld(2.0, dies_after_hits=3)
+
+    class Piece(FakeTracker):
+        starts = 0
+
+        def start(self, rgb: np.ndarray, xy: tuple[float, float], box: Any = None) -> Track | None:
+            # the first box is the whole zombie at 2 blocks; the ones restarted at the crosshair are head-sized
+            Piece.starts += 1
+            return _box_at(self.w.dist) if Piece.starts == 1 else Track((W / 2 - 25, H / 2 - 25, W / 2 + 25, H / 2 + 25), 50 * 50, 0.9)
+
+        def update(self, rgb: np.ndarray) -> Track | None:  # then off on the wall at the view's left
+            return None if self.w.hits >= self.w.dies_after else Track((20, 100, 120, 300), 100 * 200, 0.9)
+
+    log = await run_fight(_F3Mc(w, entity_from=3.0), FakeBody(w), Piece(w), cap=200, mob="zombie")
+    assert w.hits == 3, log.text()
+    assert "left where the mob can be" not in (log.end or "") and "out of reach" not in (log.end or ""), log.text()
+
+
 async def test_hit_in_melee_range_without_a_swing_it_steps_back():
     w = FakeWorld(2.2, dies_after_hits=99, hp=[20, 20, 16, 16, 16, 16])
     log = await run_fight(_F3Mc(w, entity_from=0.0), FakeBody(w), FakeTracker(w), cap=12)
