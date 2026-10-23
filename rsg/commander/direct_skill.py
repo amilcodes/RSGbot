@@ -1379,8 +1379,19 @@ class DirectPrims:
             s0 = await mc.snap_motor()
             off = s0.offhand
             guard = off is not None and off.stack is not None and off.stack.item == "minecraft:shield"
+        from .fight import plant_in_way
+
+        plants = 0
         for i in range(n):
             sb = await mc.snap_motor()
+            if getattr(sb, "f3", None) is not None and getattr(sb, "targeted_entity", None) is None and plant_in_way(sb) is not None:
+                # a plant in front of the mob catches the click (live 2026-10-23 FULL_rsg_village: two hits at a cow refused,
+                # the crosshair on tall grass): one click breaks it, then read again
+                await mc.set_keys(KeyState(attack=True))
+                await mc.wait(1)
+                await mc.set_keys(KeyState())
+                plants += 1
+                sb = await mc.snap_motor()
             if getattr(sb, "f3", None) is not None and getattr(sb, "targeted_entity", None) is None:
                 skipped += 1
             else:
@@ -1406,6 +1417,7 @@ class DirectPrims:
                 else:
                     await mc.wait(max(1, gap - 1))
         hp["notes"].append(f"hit: {done} clicks, {gap} ticks apart" + (", shield up between them" if guard and gap >= 10 and n > 1 else "")
+                           + (f"; {plants} plant(s) in the way broken first" if plants else "")
                            + (f"; {skipped} not clicked: F3 showed no entity under the crosshair (aim at the mob, within 3 blocks)" if skipped else ""))
         return None
 

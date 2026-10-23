@@ -133,6 +133,32 @@ FLYER_CLIMB_PER_TICK = 0.5
 FLYER_WAIT_PITCH = 35.0  # a flyer this far above the view's level is waited for, not walked under
 
 
+CLICK_PLANTS = frozenset({
+    "grass", "tall_grass", "fern", "large_fern", "dead_bush", "dandelion", "poppy", "blue_orchid", "allium", "azure_bluet",
+    "oxeye_daisy", "cornflower", "lily_of_the_valley", "wither_rose", "sunflower", "lilac", "rose_bush", "peony",
+    "crimson_roots", "warped_roots", "nether_sprouts", "crimson_fungus", "warped_fungus", "brown_mushroom", "red_mushroom",
+})
+"""Plants a single click breaks at once. In 1.16 the crosshair ray stops at their outline, so one standing in front of
+a mob catches the click: F3 names the plant, not the mob (live 2026-10-23 FULL_rsg_village: two hits at a cow refused,
+the crosshair on tall grass in front of it)."""
+BLOCK_REACH = 4.5  # survival block reach from the eye
+
+
+def plant_in_way(s: Any, reach: float = BLOCK_REACH) -> str | None:
+    """F3's targeted block when it is a plant a click breaks at once (:data:`CLICK_PLANTS`, tulips) within reach of the
+    eye, else None (F3's targeted-block line reaches 20 blocks; a click only 4.5)."""
+    bid, tb, pos = getattr(s, "targeted_block_id", None), getattr(s, "targeted_block", None), getattr(s, "position", None)
+    if not bid or tb is None or pos is None:
+        return None
+    name = str(bid).removeprefix("minecraft:")
+    if name not in CLICK_PLANTS and not name.endswith("_tulip"):
+        return None
+    eye = (pos.x, pos.y + 1.62, pos.z)
+    if math.dist(eye, (tb.x + 0.5, tb.y + 0.5, tb.z + 0.5)) > reach:
+        return None
+    return name
+
+
 def mob_kind(name: str | None) -> str | None:
     """``minecraft:blaze`` / ``blaze`` -> ``blaze`` when its size is known, else None."""
     k = str(name or "").strip().lower().removeprefix("minecraft:")
@@ -475,6 +501,7 @@ class FightLog:
     hp1: float | None = None
     dist_last: float | None = None
     held: int = 0  # charged swings held back: F3 showed no entity under the crosshair
+    plants: int = 0  # plants in front of the mob broken by a click (CLICK_PLANTS)
     confirmed: int = 0  # swings made after a re-read following the aim turn showed the entity
     reanchored: int = 0  # tracks started again at the crosshair because F3 named an entity there
     notes: list[str] = field(default_factory=list)
@@ -485,6 +512,7 @@ class FightLog:
         held = f"; {self.held} swings held back (F3 showed no entity under the crosshair)" if self.held else ""
         held += f"; {self.confirmed} swung after a re-read once aimed" if self.confirmed else ""
         held += f"; tracking restarted at the crosshair {self.reanchored}x (F3 named the mob there)" if self.reanchored else ""
+        held += f"; {self.plants} plant(s) in front of the mob broken first" if self.plants else ""
         return (f"fight: {self.swings} swings ({self.hit_flashes} with a hurt flash on the mob), {self.ticks} ticks; "
                 f"ended: {self.end}{hp}{d}{held}" + ("; " + "; ".join(self.notes[-3:]) if self.notes else ""))
 
@@ -731,6 +759,14 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                 # for the crosshair ray to follow the turn) and swing if F3 now names an entity (live 2026-10-20
                 # FortF-2: 47 swings held back at a bobbing blaze whose 0.6-wide hitbox the pre-turn crosshair missed)
                 s_aim, rgb_aim, _ = await look()
+                if getattr(s_aim, "targeted_entity", None) is None and plant_in_way(s_aim) is not None:
+                    # a plant in front of the mob catches the click: one click breaks it, then read again
+                    await mc.set_keys(KeyState(attack=True))
+                    await mc.wait(1)
+                    await mc.set_keys(KeyState())
+                    log.ticks += 1
+                    log.plants += 1
+                    s_aim, rgb_aim, _ = await look()
                 if getattr(s_aim, "f3", None) is not None and getattr(s_aim, "targeted_entity", None) is not None:
                     s, on_mob = s_aim, True
                     log.confirmed += 1

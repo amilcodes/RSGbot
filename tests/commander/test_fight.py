@@ -439,3 +439,44 @@ async def test_a_mob_behind_a_fence_hands_back_saying_so():
 
     log = await run_fight(Fenced(w, entity_from=0.0), FakeBody(w), FakeTracker(w), cap=400, mob="blaze")
     assert log.end.startswith("held back") and "nether_brick_fence" in log.end and log.ticks < 200, log.text()
+
+
+def test_a_plant_in_reach_under_the_crosshair_is_named_and_a_far_one_or_a_block_is_not():
+    """Live 2026-10-23 FULL_rsg_village: two hits at a cow refused, the crosshair on tall grass in front of it."""
+    from rsg.commander.fight import plant_in_way
+
+    pos = SimpleNamespace(x=0.5, y=64.0, z=0.5)
+
+    def s(bid: str, z: int) -> Any:
+        return SimpleNamespace(targeted_block_id=bid, targeted_block=SimpleNamespace(x=0, y=64, z=z), position=pos)
+
+    assert plant_in_way(s("minecraft:tall_grass", 2)) == "tall_grass"
+    assert plant_in_way(s("minecraft:red_tulip", 1)) == "red_tulip"
+    assert plant_in_way(s("minecraft:grass_block", 2)) is None
+    assert plant_in_way(s("minecraft:grass", 9)) is None  # beyond the 4.5-block reach
+
+
+async def test_a_held_swing_breaks_a_plant_in_front_of_the_mob_first():
+    w = FakeWorld(2.0, dies_after_hits=2)
+
+    class Grassy(_F3Mc):
+        grass = True
+
+        async def snap(self) -> Any:
+            s = await super().snap()
+            s.position = SimpleNamespace(x=0.5, y=64.0, z=0.5)
+            if Grassy.grass:  # tall grass between the player and the cow: F3 names the grass, no entity
+                s.targeted_entity = None
+                s.targeted_block_id = "minecraft:tall_grass"
+                s.targeted_block = SimpleNamespace(x=0, y=64, z=1)
+            return s
+
+        async def set_keys(self, keys: Any) -> None:
+            if keys.attack and Grassy.grass:
+                Grassy.grass = False  # the click broke the grass, the cow is not hit by it
+                self.w.keys.append(("attack",))
+                return
+            await super().set_keys(keys)
+
+    log = await run_fight(Grassy(w, entity_from=3.0), FakeBody(w), FakeTracker(w), cap=300, mob="cow")
+    assert log.plants == 1 and w.hits == 2, log.text()
