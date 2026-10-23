@@ -1140,3 +1140,24 @@ async def test_seal_says_so_when_the_way_back_is_blocked_in_the_sim():
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "seal"}], "hazard_gate": False}, tick_budget=600)
     assert out.status is OutcomeStatus.FAILED and "not open" in (out.detail or ""), (out.reason, out.detail)
     assert 4.0 <= w.player.z, w.player.z
+
+
+async def test_a_tunnel_stops_at_a_fortress_wall_instead_of_cutting_into_a_corridor_in_the_sim():
+    """Live 2026-10-23 RSG-9-r14: a tunnel at fortress level cut 4 nether bricks into a corridor beside a wither skeleton
+    (20 -> 0). A tunnel never cuts a fortress wall; the stop says to go under the fortress."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=23)
+    fill(w, -3, 70, -2, 3, 74, 12, "minecraft:netherrack")
+    fill(w, 0, 70, 0, 0, 71, 0, "minecraft:air")  # the player's own cell
+    fill(w, -3, 70, 4, 3, 74, 4, "minecraft:nether_bricks")  # a fortress wall 4 blocks south
+    fill(w, -3, 70, 5, 3, 73, 7, "minecraft:air")  # the corridor behind it
+    give(w, ("minecraft:iron_pickaxe", 1))
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "tunnel", "n": 8}], "hazard_gate": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.FAILED and out.reason == "motor.fortress_ahead", (out.reason, out.detail)
+    assert "UNDER" in (out.detail or ""), out.detail
+    assert [w.block_name(w.player.dim, 0, y, 4) for y in (70, 71)] == ["minecraft:nether_bricks"] * 2
+    assert w.player.z < 4.0, w.player.z

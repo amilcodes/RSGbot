@@ -70,6 +70,7 @@ MOTOR_REASONS: dict[str, str] = {
     "fire_ahead": "fire in the cells the next move sweeps (walk_to stops before it)",
     "drop_ahead": "a drop deeper than the voluntary-drop limit ahead",
     "water_ahead": "water in the walking corridor ahead (walk_to stops before it unless allow_water)",
+    "fortress_ahead": "a tunnel reached a nether fortress wall (breaking it opens a corridor beside you): go under the fortress instead",
     "void_ahead": "a void edge ahead",
     "opening_found": "the dig broke into an air opening (cave, structure)",
     "blocked": "movement is blocked and the primitive may not dig",

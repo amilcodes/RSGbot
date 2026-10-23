@@ -1112,7 +1112,8 @@ async def _nudge_to_centre(mc: MotorContext, s: Snapshot, cell: BlockPos, goal: 
 # --- digging helpers ----------------------------------------------------------------------------------------------------
 
 
-async def ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None = None, evidence: list | None = None, stop_on_water: bool = False, broken: list[int] | None = None) -> None:
+async def ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None = None, evidence: list | None = None, stop_on_water: bool = False, broken: list[int] | None = None,
+                       refuse: tuple[str, ...] = ()) -> None:
     """Make ``cell`` passable: break it if solid, refuse lava, stop on exposed lava (reads frozen under
     the TRAINING tick freeze: :meth:`MotorContext.frozen_reads`).
 
@@ -1120,12 +1121,14 @@ async def ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None = N
     in it once broken, stops with ``motor.water_ahead`` instead of counting as passable (a staircase
     must not dig into a flooded channel: live S1b 2026-10-07, the descent got trapped in flowing water).
     ``broken`` (a one-element counter) is raised by one when the cell was broken, also when a hazard check after the
-    break then stops the caller (the block is gone either way)."""
+    break then stops the caller (the block is gone either way). ``refuse``: block id parts that stop the caller with
+    ``motor.fortress_ahead`` instead of being broken (a tunnel never cuts a fortress wall)."""
     async with mc.frozen_reads():
-        await _ensure_clear(mc, cell, tool=tool, evidence=evidence, stop_on_water=stop_on_water, broken=broken)
+        await _ensure_clear(mc, cell, tool=tool, evidence=evidence, stop_on_water=stop_on_water, broken=broken, refuse=refuse)
 
 
-async def _ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None, evidence: list | None, stop_on_water: bool, broken: list[int] | None) -> None:
+async def _ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None, evidence: list | None, stop_on_water: bool, broken: list[int] | None,
+                        refuse: tuple[str, ...] = ()) -> None:
     probe = await probe_cell(mc, cell)
     if probe.state is CellState.UNKNOWN:
         raise fail("motor.f3_unreadable", f"cannot probe {cell}")
@@ -1139,6 +1142,11 @@ async def _ensure_clear(mc: MotorContext, cell: BlockPos, *, tool: str | None, e
         return
     if probe.state is CellState.OCCLUDED:
         raise fail("motor.target_occluded", f"{probe.occluder} hides {cell}")
+    if refuse and probe.block_id is not None and any(part in probe.block_id for part in refuse):
+        raise fail("motor.fortress_ahead", f"{probe.block_id.removeprefix('minecraft:')} at {cell.x},{cell.y},{cell.z}: a nether fortress wall. Breaking it "
+                   "opens a corridor beside you (wither skeletons and blazes there kill fast). Go UNDER the fortress: stairs down 4-6 a few "
+                   "blocks away from the wall, tunnel under it, and come up into a room through its floor",
+                   data={"block": probe.block_id, "cell": (cell.x, cell.y, cell.z)})
     r = await break_target(mc, cell, tool=tool, stepping=False)
     if not r.ok:
         raise MotorAbort(r)
@@ -1669,6 +1677,12 @@ async def _lava_ahead(mc: MotorContext, here: BlockPos, h: Heading, cells: int) 
     return None
 
 
+FORTRESS_WALLS = ("nether_brick",)
+"""Blocks a tunnel never cuts: a fortress wall (nether_bricks, its fences, stairs and slabs). The user 2026-10-22: approach
+the fortress from under. Live 2026-10-23 RSG-9-r14: a tunnel at fortress level cut 4 nether bricks into a corridor beside a
+wither skeleton, 20 -> 0."""
+
+
 async def _plug(mc: MotorContext, cell: BlockPos) -> str | None:
     """A non-flammable block placed into ``cell`` at feet level (on its floor's top face; lava there is replaced) and one
     on top of it at head level (lava from a source at head height cannot pour over), or None when the first fails."""
@@ -1741,7 +1755,7 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
             if width == 2:
                 side = h.left.step(here)
                 for dy in (1, 0) + ((-1,) if trench else ()):
-                    await ensure_clear(mc, side.offset(0, dy, 0), tool=tool, evidence=evidence)
+                    await ensure_clear(mc, side.offset(0, dy, 0), tool=tool, evidence=evidence, refuse=FORTRESS_WALLS)
             front = h.step(here)
             refuse_outside_ring(mc, s, (here.x + 0.5, here.z + 0.5), (front.x + 0.5, front.z + 0.5), allow=allow_outside_ring)
             light_prev = await _feet_light(mc)  # before this step's breaks: a rise after them is what they revealed
@@ -1752,7 +1766,7 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
                     cell = ahead.offset(0, dy, 0)
                     if cell not in opened:
                         try:
-                            await ensure_clear(mc, cell, tool=tool, evidence=evidence)
+                            await ensure_clear(mc, cell, tool=tool, evidence=evidence, refuse=FORTRESS_WALLS)
                         except MotorAbort as abort:
                             if "lava" in f"{abort.result.reason} {abort.result.detail}".lower():
                                 raise await _lava_retreat(mc, here, h, cell, why=abort.result.detail) from abort
@@ -1784,7 +1798,7 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
                     raise
                 # the step was blocked: a cell read as open that is not (a stale read; a fallen block): look again, once
                 for dy in (1, 0):
-                    await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence)
+                    await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence, refuse=FORTRESS_WALLS)
                 s = await _step_into(mc, front)
             here = front
             done += 1
