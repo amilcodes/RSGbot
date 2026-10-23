@@ -1,0 +1,697 @@
+{
+ "attempt_id": "20261022-122335-direct2-i1",
+ "segment": "FULL_rsg_nether_gold",
+ "started": "2026-10-22T12:23:35",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 412,
+    "outcomes": {
+     "ok": 412
+    },
+    "latency_s": 3606.6,
+    "tokens_in": 39235535,
+    "tokens_out": 324647
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-122335-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-122335-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "failed",
+ "failure_cause": "the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered frames; is the client rendering?)",
+ "detail": "the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered frames; is the client rendering?)",
+ "exit_gate": {
+  "spec": ">= 24 of minecraft:gold_ingot",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 200634,
+   "predicates": [
+    {
+     "predicate": ">= 24 of minecraft:gold_ingot",
+     "ok": false,
+     "observed": {
+      "minecraft:gold_ingot": 10
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 200634,
+   "predicates": [
+    {
+     "predicate": ">= 24 of minecraft:gold_ingot",
+     "ok": false,
+     "observed": {
+      "minecraft:gold_ingot": 10
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 2184.6,
+ "igt_budget_s": 14400.0,
+ "rta_s": 9838.55,
+ "pauses": {
+  "count": 9418,
+  "paused_s": 6684.44,
+  "by_reason": {
+   "think_arbiter": 3647.16,
+   "aim_check": 3037.28
+  }
+ },
+ "agent_igt_estimate_s": 2191.3,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": "not_configured",
+  "detail": "every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered frames; is the client rendering?)",
+  "milestones": [
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 526,
+ "decisions": 525,
+ "skills": {
+  "commander.reread": 2,
+  "direct.pie_scan": 10,
+  "direct.prims": 462,
+  "direct.scan": 42,
+  "direct.block": 9
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 2,
+  "direct.pie_scan:succeeded:core.ok": 8,
+  "direct.prims:succeeded:core.ok": 374,
+  "direct.prims:failed:motor.no_support": 16,
+  "direct.prims:failed:direct.primitive_error": 2,
+  "direct.prims:failed:motor.no_progress": 6,
+  "direct.prims:failed:motor.item_missing": 4,
+  "direct.scan:succeeded:core.ok": 42,
+  "direct.prims:failed:motor.opening_found": 2,
+  "direct.prims:failed:direct.damaged": 2,
+  "direct.prims:unverified:core.evidence_missing": 43,
+  "direct.prims:failed:motor.below_lava_sea": 1,
+  "direct.prims:failed:direct.bridge_dropped": 1,
+  "direct.prims:failed:direct.bridge_missed": 2,
+  "direct.prims:failed:motor.face_not_hit": 1,
+  "direct.prims:failed:direct.pillar_missed": 1,
+  "direct.block:succeeded:core.ok": 5,
+  "direct.block:failed:direct.out_of_reach": 2,
+  "direct.block:failed:direct.too_many_blocks": 2,
+  "direct.prims:failed:direct.bridge_no_edge_target": 1,
+  "direct.prims:failed:motor.out_of_reach": 1,
+  "direct.pie_scan:failed:direct.primitive_error": 1,
+  "direct.prims:failed:motor.hud_unreadable": 1,
+  "direct.prims:failed:motor.lava_ahead": 4,
+  "direct.pie_scan:cancelled:supervisor.terminal": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 63285,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 115016.29,
+  "igt_ticks": 200634,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   -172.20983441926035,
+   57.0,
+   167.2744801056019
+  ],
+  "yaw": 90.013671875,
+  "pitch": 15.299773216247559,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 5,
+  "screen": null,
+  "inventory": {
+   "minecraft:flint_and_steel": 1,
+   "minecraft:netherrack": 726,
+   "minecraft:basalt": 154,
+   "minecraft:iron_ingot": 2,
+   "minecraft:stone_axe": 1,
+   "minecraft:gold_nugget": 20,
+   "minecraft:blackstone": 27,
+   "minecraft:stone_pickaxe": 2,
+   "minecraft:granite": 1,
+   "minecraft:gold_ingot": 10,
+   "minecraft:iron_ore": 2,
+   "minecraft:furnace": 1,
+   "minecraft:dirt": 20,
+   "minecraft:ender_pearl": 1,
+   "minecraft:white_bed": 1,
+   "minecraft:oak_sapling": 1,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:warped_planks": 8,
+   "minecraft:warped_wart_block": 4,
+   "minecraft:shroomlight": 1,
+   "minecraft:water_bucket": 1,
+   "minecraft:quartz": 6,
+   "minecraft:golden_boots": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null
+ },
+ "oracle_samples": 9700,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-122335-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 9418,
+  "frozen_s": 6691.35,
+  "oracle_calls": 21
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 41446,
+  "free_wall_s": 347.74,
+  "steps": 17973,
+  "step_wall_s": 1221.97,
+  "barrier_wall_s": 107.75,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 407,
+  "steps": 525,
+  "verified": 0,
+  "failed": 2,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 52,
+   "next": 347,
+   "loop_detected": 7
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 5,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 525,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 412,
+    "outcomes": {
+     "ok": 412
+    },
+    "tokens_in": 1618,
+    "cache_read": 36963291,
+    "cache_write": 2270626,
+    "tokens_out": 324647,
+    "usd_billed": 0.0,
+    "usd_shadow": 32.0571,
+    "shadow_estimated": true,
+    "latency_p50_s": 7.55,
+    "latency_p90_s": 12.86
+   }
+  },
+  "calls_by_role": {
+   "direct2": 412
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 32.0571,
+  "think_wall_s": 3646.0,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 407,
+  "prefix_sha": "5ef12e89f0daa267",
+  "mode": "commander",
+  "landmarks": 16,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x2 (last: \"verify:fields_ok verify: fields_ok(inventory): FAILED (inventory unknown)\")"
+  ],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 182,
+     "trail": 1077
+    }
+   },
+   "loop_warnings": [
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 105s; 77 blocks walked within 17 blocks of (-40, 27), 17 cells",
+     "center": [
+      -39.7,
+      26.8
+     ],
+     "radius": 16.8,
+     "cells": 17,
+     "path": 76.6,
+     "t": 359.8,
+     "dim": "the_nether"
+    },
+    {
+     "kind": "stuck_area",
+     "detail": "stuck: no progress for 91s; 66 blocks walked within 16 blocks of (-41, -28), 15 cells",
+     "center": [
+      -41.2,
+      -27.9
+     ],
+     "radius": 15.5,
+     "cells": 15,
+     "path": 65.9,
+     "t": 468.0,
+     "dim": "the_nether"
+    }
+   ],
+   "loop_replans": 2,
+   "dead_end_rejections": 0,
+   "ascii_shown": 7,
+   "deaths": 0,
+   "stats": {
+    "observations": 61710,
+    "refused": 0,
+    "samples": 1077,
+    "sightings": 71215,
+    "outcomes": 26,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-122335-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.053
+  },
+  "progression": {
+   "achieved": [
+    "bucket",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "water_bucket"
+   ],
+   "auto_landmarks": 4,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "wooden_pickaxe"
+    ],
+    "done_milestones": [
+     "bucket",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "water_bucket"
+    ],
+    "ops_accepted": 13,
+    "ops_rejected": 4,
+    "stuck": 14,
+    "code_steers": 8,
+    "status_changes": 69,
+    "longest_same_reason_streak": 2,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 562,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 67,
+   "refreshed": 167,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 10,
+    "safety_screen": 3,
+    "stuck:L5": 1,
+    "stuck:L4 supervisor.stall": 11,
+    "stuck:L4": 3,
+    "stuck:L5 watchdog": 11,
+    "alarm": 9,
+    "stuck:L2 spatial": 2,
+    "stuck:L3 supervisor.loop": 4,
+    "supervisor.clock": 11,
+    "stuck:L5 loop_breaker": 2
+   },
+   "by_severity": {
+    "warn": 61,
+    "info": 4,
+    "high": 2
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=pie_scan directions=4: nothing changed (position, facing, F3 target, inventory) for 3.0s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 60, targeting False",
+     "igt_s": 2090.9,
+     "count": 9,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L4",
+     "key": "stuck:L4",
+     "severity": "warn",
+     "what": "level 2: no ledger progress for 245s in overworld_kit",
+     "why": "the phase's stall window passed without ledger progress",
+     "options": [
+      "change the approach or the place"
+     ],
+     "evidence": "seconds 20.0, anchor -171,57,167",
+     "igt_s": 2131.4,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:ow.go_structureless",
+     "severity": "warn",
+     "what": "ow.go_structureless: stall level 2: no ledger progress for 245 s in overworld_kit",
+     "why": "a milestone deadline of the phase table expired (in guarded control its skill is forced only when it can run)",
+     "options": [
+      "its skill is offered as an option; take it, or keep your plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 2144.8,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.lava_in_view",
+     "severity": "warn",
+     "what": "alarm.lava_in_view: lava at 0.8 blocks (margin 2)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look_at the reported spot to check it",
+      "move away from it",
+      "continue: a pixel sighting can be a red flower"
+     ],
+     "evidence": "",
+     "igt_s": 2114.1,
+     "count": 6,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 407,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 2,
+    "pie_scan": 10,
+    "sneak": 46,
+    "look_at": 147,
+    "hotbar": 62,
+    "tunnel": 54,
+    "retrace": 4,
+    "look": 91,
+    "move": 135,
+    "inventory": 44,
+    "stairs": 11,
+    "mine_target": 35,
+    "scan": 42,
+    "wait_ticks": 11,
+    "click_slot": 227,
+    "use": 26,
+    "drop": 9,
+    "bridge": 8,
+    "hit": 5,
+    "fight": 3,
+    "shelter": 1,
+    "attack": 7,
+    "pillar": 7,
+    "mine_at": 9
+   },
+   "results": {
+    "FAILED": 52,
+    "OK": 472,
+    "YIELDED": 1
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 417,
+     "FAILED": 45
+    },
+    "skill": {
+     "FAILED": 2
+    },
+    "v2": {
+     "OK": 55,
+     "FAILED": 5,
+     "YIELDED": 1
+    }
+   },
+   "refusals": {
+    "direct.damaged": 2
+   },
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 57,
+   "loop_takeovers": 0,
+   "yields": {
+    "supervisor.terminal": 1
+   },
+   "notes_chars": 733,
+   "notes": "Nether. Gold boots worn, shield offhand. Gold: 10 ingots (player slot 12) + 20 nuggets (hotbar 7). Pearl 1 (slot 17). Pickaxes: ONLY 1 stone pickaxe (hotbar 9) + wooden at player slot 22. Blackstone 27 hotbar 8. Warped planks ~8 at player slot 25 (= 1 table + 4 sticks = 2 pickaxes). NO table. Water bucket slot 33. NO FOOD. Bed: NEVER in the Nether. y65 tunnels: z109.5 x-128..-172.5; x-172.5 z109..",
+   "last_actions": [
+    "#403 move keys=forward ticks=80 -> OK [\"DROP AHEAD: the ground falls away right in front of you, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 0 of 80 ticks; look at it before moving on\"] | did not move; facing 90/18 -> 90/70; 0.0s IGT",
+    "#404 sneak on=True; retrace n=4 -> OK [\"retrace: 0 of 2 trail points, 1.8 blocks from where it began, now at -160.3 57.0 167.3; BLOCKED at point 1 of 2 (the way back is not walkable from here: look before going on)\"] | moved 1.7b (dy +0.0) to -160.3 57.0 167.3; facing 90/18 -> 180/15; target none -> netherrack; 1.3s IGT",
+    "#405 sneak on=False; look_at target=bearing:90; move keys=forward ticks=60 -> OK [\"a one-block step ahead: jumped onto it\"] | moved 11.4b (dy +0.0) to -171.7 57.0 167.3; facing 180/15 -> 90/15; 4.6s IGT",
+    "#406 scan views=8 pitch=15 -> OK | did not move; 0.6s IGT",
+    "#407 pie_scan directions=4 -> YIELDED (supervisor.terminal) [\"cancelled (supervisor.terminal)\"] | 79.9s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 32.057,
+    "igt_s": 2185.4,
+    "think_wall_s": 3646.0,
+    "think_wall_s_per_decision": 8.96,
+    "usd_per_igt_min": 0.88,
+    "decisions_per_igt_min": 11.2,
+    "think_wall_s_per_igt_min": 100.1
+   }
+  },
+  "direct2": {
+   "turns": 412,
+   "step_turns": 407,
+   "summary_turns": 17,
+   "repair_turns": 5,
+   "seed_turns": 17,
+   "chapters": 18,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 155831,
+   "tokens": {
+    "input": 1618,
+    "cache_read": 36963291,
+    "cache_write": 2270626,
+    "output": 324647
+   },
+   "images": 799,
+   "reflects": {
+    "start": 1,
+    "tree node logs stuck": 1,
+    "stuck": 85,
+    "tree node logs.s.aim stuck": 1,
+    "damaged": 4,
+    "loop": 14,
+    "tree node food stuck": 1,
+    "tree node wooden_pickaxe stuck": 1,
+    "tree node wooden_pickaxe.s.place_table stuck": 1,
+    "loop_detected": 7,
+    "tree node wooden_pickaxe.s.craft stuck": 1,
+    "tree node wooden_pickaxe.s.craft.s.fill_grid stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 42
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 7.56,
+   "latency_p90_s": 12.86,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 89717,
+    "cache_write": 5511,
+    "output": 788
+   },
+   "chapter_summaries": [
+    "CHAPTER SUMMARY (Nether gold-mining leg). Goal: collect 24 gold ingots in the Nether (gold boots already worn, so piglins stay calm), and boat-trap endermen for pearls if convenient. Stay alive.\n\nState at the end: at -40.1 40.0 4.5 (Nether, warped_forest), HP 19, food 20, crouched (sneak on). Hotbar",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 2). Goal: 24 gold ingots in the Nether (gold boots worn, so piglins stay calm), and boat-trap endermen for pearls if convenient. Stay alive. State at the end: around -41.2,39.8,42.0 (Nether, warped_forest), HP 20, food 20. Hotbar: 1 flint_and_steel, 2 cobble",
+    "CHAPTER SUMMARY (Nether gold/pearl leg, chapter 3). Goal: 24 gold ingots (gold boots worn so piglins stay calm), plus pearls from endermen via the boat trap when convenient. Stay alive. State now: at about -37.5,40,-9.4 (Nether, warped_forest, a corridor under a netherrack ceiling heading N), HP 20,",
+    "CHAPTER SUMMARY (Nether gold/pearl leg, chapter 4). Goal: 24 gold ingots (gold boots are worn, so piglins stay calm), plus ender pearls via the boat trap. Stay alive.\n\nSTATE: about -36.5,39.9,-18.6 (Nether, warped_forest), on a small ledge at y40 at the N end of my short tunnel. Last action: moving ",
+    "CHAPTER SUMMARY (Nether gold/pearl leg, chapter 5). Goal: 24 gold ingots (gold boots are worn, so piglins stay calm), plus ender pearls. Stay alive.\n\nSTATE: about -44,37.8,-33.5 (Nether, warped_forest plateau), walking SE back toward the terraces. HP 20, food 20. Hotbar: 1 flint_and_steel, 2 cobbles",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 6). Goal: 24 gold ingots (gold boots worn, so piglins stay calm), plus ender pearls. Stay alive. STATE: at -40.5,45,-14.3 (Nether, warped_forest) inside a netherrack mass, standing crouched (sneak on) in cells I mined out at y45. HP 20, food 20. Hotbar: 1 fl",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 7). Goal: 24 gold ingots (gold boots worn, so piglins stay calm), plus ender pearls. Stay alive. STATE: at -40.3,43,-14.3 (Nether, warped_forest), standing (sneak off) in a small pit I mined inside a netherrack mass S of the terraces. HP 20, food 20. Hotbar:",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 8). Goal: 24 gold ingots (gold boots worn, so piglins stay calm), plus ender pearls. Stay alive. STATE: at -42.5,44,1.7 (Nether, warped_forest), standing (sneak off), at the S end of a new 1x2 tunnel I dug at x=-43, y44 from z-15 to z2. HP 20, food 20. Hotba",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 9). Goal: 24 gold ingots (gold boots worn, so piglins stay calm), plus ender pearls. Stay alive. STATE: at -87.5,68,9.7 (Nether, warped_forest/basalt_deltas border), standing (sneak off) in my y68 tunnel facing N. HP 20, food 20. A CRAFTING TABLE IS PLACED a",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 10). Goal: 24 gold ingots (gold boots worn, so piglins stay calm), plus ender pearls. Stay alive. STATE: at -61.4,68,-6.5 (Nether, warped_forest), standing (sneak off) at the E mouth of my y68 tunnel (z\u2248-6.5, x-88..-61), on the rim of an open warped-forest h",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 11). Goal: 24 gold ingots (gold boots worn, so piglins stay calm), plus ender pearls. Stay alive. STATE: at -95.4,65,61.5 (Nether, basalt_deltas) at the W end of my y65 tunnel, facing W; HP 20, food 19. The inventory screen is open and I'm moving the WOODEN ",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 12). Goal: 24 gold ingots (gold boots worn, so piglins stay calm), plus ender pearls. Stay alive. STATE: at -58.4,65,-3.6 (Nether, warped_forest), standing (sneak off) at the N mouth of my x-58.5 y65 tunnel, looking up W (yaw 120, pitch -39) at a warped fung",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 13). Goal: 24 gold ingots (gold boots worn so piglins stay calm), plus ender pearls. Stay alive.\n\nSTATE: at -60.3,69,-4.3 (Nether, warped_forest), standing (sneak off) on a netherrack ledge next to MY CRAFTING TABLE at -62,69,-6. The table screen is OPEN. HP",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 14). Goal: 24 gold ingots (gold boots are worn, so piglins stay calm), plus ender pearls. Stay alive.\n\nSTATE: at -115.5,65,77.3 (Nether, basalt_deltas), standing (sneak off) in my own 1x2 tunnel. At the end of this step: stone pickaxe selected, facing W, tun",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 15). Goal: 24 gold ingots (gold boots worn, so piglins stay calm), plus ender pearls. Stay alive.\n\nSTATE: at -128.5,65,109.5 (Nether, basalt_deltas), standing (sneak off) at the E end of my z109.5 y65 tunnel, facing W. MY CRAFTING TABLE is placed at -130,65,",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 16). Goal: 24 gold ingots (gold boots are worn, so piglins stay calm), plus ender pearls. Stay alive.\n\nSTATE: at -156.5,65,144.4 (Nether, nether_wastes), CROUCHED (sneak on) at the S end of my x-156.5 y65 tunnel. The tunnel opens S/SE onto a lower netherrack",
+    "CHAPTER SUMMARY (Nether gold leg, chapter 17). Goal: 24 gold ingots (gold boots are worn, so piglins stay calm), plus ender pearls. Stay alive.\n\nSTATE: at -160.3,57,166.3 (Nether, nether_wastes), facing S. At the end of this step: crouched (sneak on), creeping to a rim with a dark void beyond, then "
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 11.2,
+   "think_wall_s_per_igt_min": 100.1
+  },
+  "arbiter_tiers": {
+   "commander": 525
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-122335-direct2-i1/video.mp4",
+  "bytes": 45195125,
+  "fps_out": 4.0,
+  "frames": 2752,
+  "duplicates": 21,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 12,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.3,
+    0.348
+   ],
+   [
+    742.8,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

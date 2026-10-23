@@ -1,0 +1,548 @@
+{
+ "attempt_id": "20261022-072207-direct2-i1",
+ "segment": "FULL_rsg_nether_gold",
+ "started": "2026-10-22T07:22:07",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 36,
+    "outcomes": {
+     "ok": 36
+    },
+    "latency_s": 293.1,
+    "tokens_in": 2808858,
+    "tokens_out": 26867
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-072207-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-072207-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "failed",
+ "failure_cause": "the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered frames; is the client rendering?)",
+ "detail": "the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered frames; is the client rendering?)",
+ "exit_gate": {
+  "spec": ">= 24 of minecraft:gold_ingot",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 132818,
+   "predicates": [
+    {
+     "predicate": ">= 24 of minecraft:gold_ingot",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 132818,
+   "predicates": [
+    {
+     "predicate": ">= 24 of minecraft:gold_ingot",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  }
+ },
+ "igt_s": 405.9,
+ "igt_budget_s": 14400.0,
+ "rta_s": 1916.79,
+ "pauses": {
+  "count": 1269,
+  "paused_s": 1003.34,
+  "by_reason": {
+   "think_arbiter": 298.09,
+   "aim_check": 705.24
+  }
+ },
+ "agent_igt_estimate_s": 411.0,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": "not_configured",
+  "detail": "every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered frames; is the client rendering?)",
+  "milestones": [
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 52,
+ "decisions": 51,
+ "skills": {
+  "commander.reread": 1,
+  "direct.pie_scan": 2,
+  "direct.prims": 46,
+  "direct.scan": 2
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 1,
+  "direct.pie_scan:failed:direct.primitive_error": 1,
+  "direct.prims:failed:motor.no_support": 5,
+  "direct.prims:succeeded:core.ok": 39,
+  "direct.prims:failed:motor.item_missing": 1,
+  "direct.scan:succeeded:core.ok": 2,
+  "direct.prims:failed:motor.break_timeout": 1,
+  "direct.pie_scan:failed:core.timeout": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 10227,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 89006.817,
+  "igt_ticks": 132818,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   -21.576710986098917,
+   83.0,
+   4.372130914193964
+  ],
+  "yaw": 143.5498046875,
+  "pitch": -14.400002479553223,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 5,
+  "screen": null,
+  "inventory": {
+   "minecraft:flint_and_steel": 1,
+   "minecraft:cobblestone": 43,
+   "minecraft:white_bed": 1,
+   "minecraft:iron_ingot": 5,
+   "minecraft:stone_axe": 1,
+   "minecraft:water_bucket": 1,
+   "minecraft:stone_pickaxe": 2,
+   "minecraft:iron_pickaxe": 1,
+   "minecraft:cooked_mutton": 1,
+   "minecraft:andesite": 7,
+   "minecraft:granite": 1,
+   "minecraft:iron_ore": 2,
+   "minecraft:egg": 1,
+   "minecraft:oak_planks": 4,
+   "minecraft:furnace": 1,
+   "minecraft:dirt": 20,
+   "minecraft:oak_boat": 1,
+   "minecraft:oak_log": 1,
+   "minecraft:oak_sapling": 1,
+   "minecraft:netherrack": 117,
+   "minecraft:crafting_table": 1,
+   "minecraft:warped_roots": 1,
+   "minecraft:cooked_chicken": 1,
+   "minecraft:cooked_porkchop": 1,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null
+ },
+ "oracle_samples": 1886,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-072207-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 1269,
+  "frozen_s": 1004.32,
+  "oracle_calls": 6
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 5386,
+  "free_wall_s": 183.46,
+  "steps": 2477,
+  "step_wall_s": 588.72,
+  "barrier_wall_s": 28.49,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 36,
+  "steps": 51,
+  "verified": 0,
+  "failed": 1,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "action_failed": 8,
+   "next": 27
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 51,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 36,
+    "outcomes": {
+     "ok": 36
+    },
+    "tokens_in": 140,
+    "cache_read": 2633252,
+    "cache_write": 175466,
+    "tokens_out": 26867,
+    "usd_billed": 0.0,
+    "usd_shadow": 2.4683,
+    "shadow_estimated": true,
+    "latency_p50_s": 7.22,
+    "latency_p90_s": 11.51
+   }
+  },
+  "calls_by_role": {
+   "direct2": 36
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 2.4683,
+  "think_wall_s": 297.9,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 36,
+  "prefix_sha": "5ef12e89f0daa267",
+  "mode": "commander",
+  "landmarks": 10,
+  "avoid": [
+   "AVOID commander.reread at -: verify:fields_ok x1 (last: \"verify:fields_ok verify: fields_ok(inventory): FAILED (inventory unknown)\")"
+  ],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 21,
+     "trail": 135
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 10142,
+    "refused": 0,
+    "samples": 135,
+    "sightings": 13973,
+    "outcomes": 5,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-072207-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.091
+  },
+  "progression": {
+   "achieved": [
+    "bucket",
+    "crafting_table",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "lava_found",
+    "logs",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "water_bucket"
+   ],
+   "auto_landmarks": 1,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "wooden_pickaxe",
+     "wooden_pickaxe.s.place_table"
+    ],
+    "done_milestones": [
+     "bucket",
+     "crafting_table",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "lava_found",
+     "logs",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "water_bucket"
+    ],
+    "ops_accepted": 0,
+    "ops_rejected": 1,
+    "stuck": 2,
+    "code_steers": 2,
+    "status_changes": 20,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 58,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 9,
+   "refreshed": 22,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 2,
+    "stuck:L4": 1,
+    "stuck:L5": 1,
+    "stuck:L3 supervisor.loop": 1,
+    "stuck:L4 supervisor.stall": 1,
+    "alarm": 1,
+    "stuck:L5 watchdog": 1,
+    "supervisor.clock": 1
+   },
+   "by_severity": {
+    "warn": 8,
+    "info": 1
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": []
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 36,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 1,
+    "pie_scan": 2,
+    "sneak": 1,
+    "look_at": 11,
+    "tunnel": 10,
+    "hotbar": 11,
+    "look": 11,
+    "mine_target": 3,
+    "move": 5,
+    "inventory": 3,
+    "click_slot": 23,
+    "wait_ticks": 1,
+    "use": 8,
+    "scan": 2,
+    "retrace": 2
+   },
+   "results": {
+    "FAILED": 10,
+    "OK": 41
+   },
+   "results_by_kind": {
+    "prims": {
+     "FAILED": 7,
+     "OK": 39
+    },
+    "skill": {
+     "FAILED": 1
+    },
+    "v2": {
+     "FAILED": 2,
+     "OK": 2
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 5,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 593,
+   "notes": "World spawn ~2 64 84. OVERWORLD PORTAL 43 64 -12/-13. NETHER PORTAL -11 84 8 (axis z). Tunnels at Y83: x=-9 z13-43; west branch z32 x-9..-22 (sealed at x-23, lava beyond at x-28); north tunnel x=-22 from z32 to z4 (opens into a warped cavern at z4). Inventory: f&s h1, cobble34 h2, bed h3 (NEVER in Nether), iron5 h4, stone axe h5, water h6, stone pick h7, iron pick h8, mutton h9, shield offhand; ma",
+   "last_actions": [
+    "#32 scan views=8 pitch=-10 -> OK | did not move; 0.1s IGT",
+    "#33 look_at target=px:380/95 -> OK | did not move; facing 180/30 -> 143/-13; 0.1s IGT",
+    "#34 look_at target=bearing:90; look dpitch=8 dyaw=0 -> OK | did not move; facing 143/-13 -> 90/-5; 0.0s IGT",
+    "#35 look_at target=px:970/278 -> OK | did not move; facing 90/-5 -> 144/-14; 0.1s IGT",
+    "#36 pie_scan directions=8 -> FAILED (core.timeout) [\"tick budget 1600 exceeded\"] | 144.0s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 2.468,
+    "igt_s": 402.7,
+    "think_wall_s": 297.9,
+    "think_wall_s_per_decision": 8.27,
+    "usd_per_igt_min": 0.368,
+    "decisions_per_igt_min": 5.4,
+    "think_wall_s_per_igt_min": 44.4
+   }
+  },
+  "direct2": {
+   "turns": 36,
+   "step_turns": 36,
+   "summary_turns": 1,
+   "repair_turns": 0,
+   "seed_turns": 1,
+   "chapters": 2,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 151705,
+   "tokens": {
+    "input": 140,
+    "cache_read": 2633252,
+    "cache_write": 175466,
+    "output": 26867
+   },
+   "images": 66,
+   "reflects": {
+    "start": 1,
+    "tree node logs stuck": 1,
+    "stuck": 6,
+    "loop": 1,
+    "tree node wooden_pickaxe stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 2
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 7.29,
+   "latency_p90_s": 11.51,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 73146,
+    "cache_write": 4874,
+    "output": 746
+   },
+   "chapter_summaries": [
+    "SUB-GOAL: in the Nether, mine nether gold ore (netherrack with yellow flecks; any pickaxe, 2-6 nuggets each, 9 nuggets = 1 ingot at a crafting table) toward 24 gold ingots. Then make gold boots (4 ingots) before going near piglins/bastion. Bastion/fortress detector marks have shown at various bearin"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 5.4,
+   "think_wall_s_per_igt_min": 44.4
+  },
+  "arbiter_tiers": {
+   "commander": 51
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-072207-direct2-i1/video.mp4",
+  "bytes": 12377089,
+  "fps_out": 4.0,
+  "frames": 752,
+  "duplicates": 16,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 4,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.4,
+    0.312
+   ],
+   [
+    821.9,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

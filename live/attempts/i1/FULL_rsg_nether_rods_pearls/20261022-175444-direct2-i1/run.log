@@ -1,0 +1,984 @@
+2026-10-22 17:54:47,580 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-22 17:56:19,893 INFO root: Loaded checkpoint sucessfully
+2026-10-22 17:56:19,990 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:56:20,044 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:56:21,348 INFO root: Image embeddings computed.
+2026-10-22 17:56:32,007 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-188.657, y=58.0, z=120.5) facing=Facing(yaw=-3.6, pitch=2.7) eye=1.62 plane 1.00 -> 1.00 bbox=(548, 456, 712, 608) nearest=(654, 606)
+2026-10-22 17:56:37,019 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-188.657, y=58.0, z=120.5) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(488, 300, 720, 612) nearest=(562, 610)
+2026-10-22 17:56:42,059 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-189, 58, 122),) feet=Vec3(x=-188.656, y=58.12928, z=120.3) facing=Facing(yaw=-3.0, pitch=23.2) eye=1.62 plane 1.00 -> 0.76 bbox=(224, 456, 300, 468) nearest=(262, 466)
+2026-10-22 17:56:47,146 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-189, 58, 122),) feet=Vec3(x=-188.656, y=58.12928, z=120.3) facing=Facing(yaw=-3.0, pitch=23.2) eye=1.62 plane 1.00 -> 0.76 bbox=(224, 456, 300, 468) nearest=(262, 466)
+2026-10-22 17:56:52,240 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-189, 58, 122),) feet=Vec3(x=-188.656, y=58.12928, z=120.3) facing=Facing(yaw=-3.0, pitch=23.2) eye=1.62 plane 1.00 -> 0.76 bbox=(224, 456, 300, 468) nearest=(262, 466)
+2026-10-22 17:56:57,529 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-189, 58, 120),) feet=Vec3(x=-188.541, y=58.05, z=120.3) facing=Facing(yaw=-90.0, pitch=15.4) eye=1.62 plane 1.00 -> 1.00 bbox=(68, 456, 436, 468) nearest=(252, 466)
+2026-10-22 17:57:05,369 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-188.048, y=58.15225, z=120.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 456, 436, 468) nearest=(218, 466)
+2026-10-22 18:06:56,664 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7190e047e670; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:08:03,680 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 71908907e670; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:09:10,689 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 719088dd40f0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:10:17,760 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 719088dd6990; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:11:24,828 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 719088cd68f0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:12:32,550 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 719088be8f50; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:13:32,963 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 18:13:32,963 ERROR asyncio: ProcessError exception in shielded future
+future: <Future finished exception=ProcessError('Command failed with exit code -6 (exit code: -6)\nError output: Check stderr output for details')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 744, in _send_control_request
+    raise result
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 391, in _read_messages
+    async for message in self.transport.read_messages():
+    ...<114 lines>...
+        await self._message_send.send(message)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/transport/subprocess_cli.py", line 1162, in _read_messages_impl
+    raise self._exit_error
+claude_agent_sdk._errors.ProcessError: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 18:13:33,168 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:33,944 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:34,134 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:34,327 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:35,152 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:35,342 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:35,529 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:36,377 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:36,564 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:36,756 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:37,625 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:37,810 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:37,995 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:38,825 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:39,010 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:39,204 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:40,016 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:40,200 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:40,392 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:41,127 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:13:41,309 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code 1 (exit code: 1)
+Error output: Check stderr output for details
+2026-10-22 18:23:55,992 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 719088584230; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:25:03,008 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 719088584ff0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:26:10,017 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7190885d9590; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:27:17,092 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7190884507d0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:28:24,163 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 719088452490; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:29:31,913 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 7190884d9bd0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:30:38,983 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 71908839ca50; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:31:46,058 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 71908839f930; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:32:53,792 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 71908827a3f0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:34:00,864 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 71908817cff0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:35:07,939 ERROR asyncio: Exception exception in shielded future
+future: <Future finished exception=Exception('Control request timeout: initialize')>
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 152, in fail_at
+    yield cancel_scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 179, in fail_after
+    yield scope
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 738, in _send_control_request
+    await event.wait()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_backends/_asyncio.py", line 1936, in wait
+    await self._event.wait()
+  File "/usr/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError: Cancelled via cancel scope 71908817fbb0; reason: deadline exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 737, in _send_control_request
+    with anyio.fail_after(timeout):
+         ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 178, in fail_after
+    with fail_at(deadline, shield=shield, reason=reason) as scope:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/anyio/_core/_tasks.py", line 155, in fail_at
+    raise TimeoutError(reason) if reason else TimeoutError
+TimeoutError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/llm/claude_session.py", line 169, in _run
+    await client.connect()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 131, in connect
+    await self._connect_inner(prompt, actual_prompt)
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/client.py", line 244, in _connect_inner
+    await self._query.initialize()
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 358, in initialize
+    response = await self._send_control_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        request, timeout=self._initialize_timeout
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ubuntu/rsg/rsg-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_internal/query.py", line 751, in _send_control_request
+    raise Exception(f"Control request timeout: {request.get('subtype')}") from e
+Exception: Control request timeout: initialize
+2026-10-22 18:35:39,987 WARNING rsg.shell.mod_input: mod input fault: input.events: disconnected: input.events: disconnected: not connected (post never connects); call connect()

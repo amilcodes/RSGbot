@@ -1,0 +1,357 @@
+2026-10-22 04:57:21,543 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-22 04:57:29,439 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:57:31,948 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:57:34,301 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:57:36,781 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:57:39,276 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:57:41,858 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:57:45,167 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:57:47,665 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:57:50,241 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:57:53,434 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:57:56,007 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:57:58,428 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:01,467 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:04,026 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:06,552 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:09,690 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:12,269 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:14,700 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:17,842 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:20,324 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:22,875 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:26,061 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:28,572 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:31,180 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:34,993 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:37,573 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:40,096 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:43,473 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:45,979 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:48,484 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:51,741 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:54,256 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:58:56,857 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:59:00,029 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:59:04,562 ERROR claude_agent_sdk._internal.query: Fatal error in message reader: Command failed with exit code -6 (exit code: -6)
+Error output: Check stderr output for details
+2026-10-22 04:59:13,336 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 531, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 1377, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/macros.py", line 101, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 641, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 414, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 653, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 628, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: the client renders at 18 fps (< 20) while covered; keep part of the window visible, vsync off
+2026-10-22 04:59:14,214 INFO root: Loaded checkpoint sucessfully
+2026-10-22 04:59:14,403 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 04:59:14,457 INFO root: Computing image embeddings for the provided image...
+2026-10-22 04:59:15,703 INFO root: Image embeddings computed.
+2026-10-22 04:59:19,977 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 531, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 1377, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/macros.py", line 101, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 641, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 414, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 653, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 628, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: the client renders at 18 fps (< 20) while covered; keep part of the window visible, vsync off
+2026-10-22 04:59:27,312 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 531, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 1377, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/macros.py", line 101, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 641, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 414, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 653, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 628, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: the client renders at 18 fps (< 20) while covered; keep part of the window visible, vsync off
+2026-10-22 04:59:57,514 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 531, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 1377, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/macros.py", line 101, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 641, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 414, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 653, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 628, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: the client renders at 18 fps (< 20) while covered; keep part of the window visible, vsync off
+2026-10-22 05:00:06,288 ERROR rsg.core.skill: skill direct.scan raised
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct2_skill.py", line 428, in run
+    for row in await fn(mc, yaws, p.pitch):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/sweep.py", line 194, in instant_sweep
+    sw = await quick_sweep(mc, plan, channels=(F3,), start=start) if start is not None else None
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/sweep.py", line 153, in quick_sweep
+    await turns()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/sweep.py", line 146, in turns
+    frame = await port.view(wrap_degrees(f.yaw - cur.yaw), pitch - cur.pitch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/sweep.py", line 111, in view
+    ack_ms = await self.turn(dyaw, dpitch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 653, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 628, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: the client renders at 18 fps (< 20) while covered; keep part of the window visible, vsync off
+2026-10-22 05:00:27,802 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 531, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 1377, in _one
+    out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/macros.py", line 101, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 641, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 145, in look_to
+    return await _look_to(mc, target, tol_deg, stepping=stepping, max_steps=max_steps, enderman_check=enderman_check)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 211, in _look_to
+    s = await st.step(turn, verify=stale_check)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/stepping.py", line 67, in step
+    return await self._frozen_step(action, verify)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/stepping.py", line 100, in _frozen_step
+    await action()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/aim.py", line 186, in turn
+    r = await mc.look(cy, cp, LookMode.REL)  # the body's turn; under the tick freeze the frozen exact turn
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 414, in look
+    await port.turn(float(yaw_deg), float(pitch_deg))  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/sweep.py", line 102, in turn
+    await self.actuator.turn_counts(dx, dy, name="survey.turn")
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/actuator.py", line 233, in turn_counts
+    async with self.controller.batch(name) as b:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 653, in batch
+    self.check_focus(name)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/shell/input.py", line 628, in check_focus
+    raise FocusLost(st.reason)
+rsg.shell.errors.FocusLost: the client renders at 18 fps (< 20) while covered; keep part of the window visible, vsync off

@@ -1,0 +1,3 @@
+2026-10-22 07:50:53,805 WARNING rsg.vision: vision spotter unavailable (vision.enabled is false): skills use their scripted finders
+2026-10-22 07:51:08,597 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=202.5, y=68.0, z=57.5) facing=Facing(yaw=0.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(552, 464, 568, 472) nearest=(560, 470)
+2026-10-22 07:51:13,601 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=29.391, y=83.0, z=8.105) facing=Facing(yaw=0.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(880, 660, 928, 720) nearest=(904, 718)

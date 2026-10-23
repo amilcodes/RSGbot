@@ -1,0 +1,84 @@
+{
+ "id": "FULL_rsg_nether_gold",
+ "title": "FULL RSG from scratch to the Nether with the full kit, then gold mined safely there; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.portal_walled",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.gold_boots_on",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first): get to the Nether with the full kit, then mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, or complete a ruined portal; light it and go in. In the Nether, first wall the portal in with cobblestone, then gold: nether gold ore (netherrack with yellow flecks) drops 2-6 nuggets to any pickaxe; 9 nuggets make an ingot (crafting table). Mine it where you can see it on walls near the portal, or strip-mine a 1x2 tunnel (tunnel n=8-16) straight into a netherrack wall at a height well above the lava sea (Y 31): tunnel checks for lava after every block and stops on it. Never dig down or toward unseen space below; a lava break means place a block and back out (retrace). Mining gold angers every piglin within 16 blocks unless you wear gold: make gold boots first (4 ingots) and wear them before mining near piglins. Then keep mining: 24 gold ingots is the goal (gold boots + bartering for ender pearls later). Pearls also come straight from endermen (warped forests are full of them): boat-trap one. Set your boat down on flat ground, look at an enderman's head so it comes for you, and keep the boat between you; once it is seated in the boat it cannot teleport: hit it (shield up) until it dies and pick up the pearl. Stay alive: eat, shield up near skeletons and piglins you angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#72 saw: Tunneled 10 W to -123.5 68 -29.5, solid netherrack, no lava. The fortress mark is now at bearing 22. A 'Fire crackles' sound came from behind-left earlier. | why: The bearing shifted toward S as I went W, which fits a fortress to the SSW. I'll tunnel S 16 next. EFFECTS should show z about -13.5, or a stop for lava or a...\n#73 saw: At -123.5 68 -13.7 after 16 more S. Solid netherrack, HP 20. The fortress mark stays near bearing 30 however I move, so it may be noise and I can't confirm a... | why: Reflecting: I've tunneled 60 blocks on an unverified mark. pie_scan would actually measure whether a spawner or chests are loaded and their bearing. It faile...\n#74 saw: The pie_scan worked: chests are 38% of block entities within ~256 blocks (a bastion, fortress or ruined portal), and no spawner. No bearing was given for the... | why: A chest structure is loaded, most likely the bastion, which matters for gold bartering. The only directional hint is the code's steady structure mark at ~25-...\n#75 saw: The tunnel stopped at -123.5 68 -1.4: there's no floor at -124 67 -1, a hole ahead. Looking down through it I see teal warped nylium/wart, an open warped-for... | why: This opening may lead to open warped-forest ground, which is better than blind tunneling and is also enderman (pearl) country. I'll crouch so I can't fall, t...\n#76 saw: A warped wart block sits at -124 64 2, 4 below my feet and 3 S. The hole ahead is a narrow crack in the netherrack, with warped fungus canopy (teal wart) bel... | why: I don't know how deep the space under the canopy goes, so jumping down is out. Stairs down S is controlled: it digs step by step and stops on an opening belo...\n#77 saw: The crack ahead is a narrow vertical shaft. Wart blocks sit at y62-64 inside it (fungus tops), and its bottom is unknown. Stairs refuses because of the air b... | why: A crack of unknown depth isn't a safe way down. I'll bridge over it with netherrack (slot 3) for a few blocks so the tunnel can carry on S at y68 on solid fl...\n#78 saw: I bridged 3 blocks over the crack and now stand at -123.5 68 1.4 on placed netherrack, facing N, crouched. The marks now swing W (67-85); they're noisy. | why: I'll turn S, stand up, and tunnel on with the last stone pickaxe. If the crack continues, the tunnel stops again and I bridge. The next frame should show z i...\n#79 saw: At -123.5 68 4.5 the crack opens again just S (no floor at z5): it runs N-S along my line, with wart further down. The marks point W/SW (51-65). | why: Reflecting: this crack runs along my S line, so I'd keep bridging. The marks favour W/SW, so I'll turn W and tunnel 16 away from the crack, on solid floor (F...\n#80 saw: There's a hole W too: the crack widens into a ravine W/SW going down to about y60 (netherrack at -128 60 3), with warped wart and a small orange patch (maybe... | why: The ravine blocks W and S. Rather than more blind 1-block tries, I'll crouch at the rim (it holds me on the edge) and scan 8 views slightly down to see the r...\n#81 saw: The scan shows only a narrow enclosed crevice. It slopes down SW to about y60, with a few wart blocks and a small orange patch at the bottom (maybe lava). No... | why: The crevice is a slanted crack, not a useful cavern, and its bottom may hold lava. I'll bridge W over it at y68 with netherrack (25 in slot 3), then tunnel W...\n#82 saw: I bridged 3 W and stand at -127.4 68 4.5 at the new edge, facing E, crouched. The fortress mark is at 67 (WSW). | why: I'll turn W, stand, and tunnel 16 with the stone pickaxe. If the crevice is still under the next cell, the tunnel stops, and I'll bridge 1-2 more. The next f...\n#83 saw: The crevice continues W as well: no floor at -129 67 4, and it slopes down to y60 toward W/SW. I'm following a long diagonal crack. I'm at -127.4 68 4.5 on m... | why: Reflecting: bridging along a crack that runs my way wastes blocks and time. I'll step away from it: tunnel N 3 into solid rock, then W 16 parallel to the cra...\n\nPINNED NOTES: World spawn ~2 64 84. OVERWORLD PORTAL 43 64 -12/-13. NETHER PORTAL -11 84 8 (axis z). Nether tunnel Y84 along z6.5 x-62..-147. Wearing GOLD BOOTS. Gold ingots 6 (main), 11 nuggets hotbar 7. Last stone pickaxe in hotbar 9 (the first broke); 0-2 sticks left, cobblestone 14. Tunnel y68: x-113.5 z-69..-30, then W to x-123.5, then S to z-1.4, where a crack opens S into warped forest (wart at -124 64 2). pie_scan at -123,-14: chests 38% (structure within 256), no spawner. Structure marks noisy, ~SSW-SW.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: in the Nether, collect gold (goal 24 ingots) and find the bastion (barter) / fortress (rods). Gold boots are WORN.\nSTATUS (IGT ~99s of this segment): at -111.7 68.0 -68.8 (Nether, netherrack cavern labelled warped_forest), HP 20, food 18. Hotbar: 1 flint_and_steel, 2 cobblestone 17, 3 crafting_table, 4 iron_ingot 5, 5 stone_axe, 6 water_bucket, 7 gold_nugget 11, 8 iron_pickaxe, 9 stone_pickaxe. Main inventory: ~6 gold ingots (made from nuggets this chapter), bed, furnace, sticks 4, planks 4, dirt ~20, ~3-4x64 netherrack, raw beef/porkchop, potato, quartz, egg, sapling, warped roots, basalt, 7 andesite-type stone, another pickaxe, magma. Shield in the offhand. The inventory is nearly full: drop junk (egg, roots, sapling, stone, basalt) when space is needed (the drop action works only after the hotbar item is read; select it, wait a few ticks, then drop stack=true).\nDONE THIS CHAPTER: converted nuggets to ingots at a crafting table at -106 67 -81 (picked the table back up). Lesson: shift-click on the result fails when the inventory is full; put the nuggets on a free slot first. Then walked SW across the cavern to its SW corner (-111,68,-69). A calm enderman wanders in that corner/south part: never look at its head (no boat to trap it).\nPROBLEM NOW: tunnel n=16 W kept failing with motor.no_support (5 tries): I stand at the cavern's west wall where there's a 1-"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:gold_ingot"
+    ],
+    "count": 24,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-21: overnight Opus 5.5 run to the Nether with the full kit, then gold mined safely; fixes and restarts from a checkpoint just before a mistake allowed, sparingly. Fresh vanilla world (scripts/new_world.py)."
+}

@@ -1,0 +1,84 @@
+{
+ "id": "FULL_rsg_nether_gold",
+ "title": "FULL RSG from scratch to the Nether with the full kit, then gold mined safely there; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.portal_walled",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.gold_boots_on",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "From a fresh random-seed world (world spawn, day 0, empty inventory) get to the Nether with the full kit, then mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, or complete a ruined portal; light it and go in. In the Nether, first wall the portal in with cobblestone, then gold: nether gold ore (netherrack with yellow flecks) drops 2-6 nuggets to any pickaxe; 9 nuggets make an ingot (crafting table). Mine it where you can see it on walls near the portal, or strip-mine a 1x2 tunnel (tunnel n=8-16) straight into a netherrack wall at a height well above the lava sea (Y 31): tunnel checks for lava after every block and stops on it. Never dig down or toward unseen space below; a lava break means place a block and back out (retrace). Mining gold angers every piglin within 16 blocks unless you wear gold: make gold boots first (4 ingots) and wear them before mining near piglins. Then keep mining: 24 gold ingots is the goal (gold boots + bartering for ender pearls later). Stay alive: eat, shield up near skeletons and piglins you angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:gold_ingot"
+    ],
+    "count": 24,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-21: overnight Opus 5.5 run to the Nether with the full kit, then gold mined safely; fixes and restarts from a checkpoint just before a mistake allowed, sparingly. Fresh vanilla world (scripts/new_world.py)."
+}

@@ -1,0 +1,90 @@
+{
+ "id": "FULL_rsg_nether_rods_pearls",
+ "title": "Continue a run in the Nether with the kit: 12 ender pearls from warped-forest endermen, 7 blaze rods from under the fortress",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "fortress",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 8
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first). You are in the Nether with your kit and gold boots on. Get 12 ender pearls and 7 blaze rods; gold is no longer the goal (keep it for bartering if a bastion comes up). IN THIS ORDER: (1) tools: two stone pickaxes and a spare (wood from warped or crimson stems with the axe, a crafting table, sticks; heads from blackstone or cobblestone); (2) food to heal with (see below); only then (3) pearls and (4) rods. Never go to the fortress without a pickaxe and food. PEARLS: hunt endermen in warped forests (blue-green fungus, many endermen) instead of mining. Boat-trap one: set your boat on flat ground where it walks, look at its head so it comes for you, keep the boat between you; seated in the boat it cannot teleport: hit it until it dies. Or fight one alone with the shield up. Never look at an enderman's head unless you want it to come, and never take on two. RODS: approach the fortress from UNDER it, never along its bridges, roofs or open corridors (skeletons and wither skeletons shoot and hit there, and arrows knock you off edges; a wither skeleton's hit gives the wither effect on every difficulty: health drains and does not regenerate for ~10 s; blaze fireballs set the ground on fire). Find the blaze spawner's bearing with pie_scan, tunnel to below the fortress at a safe height (well above the lava sea at Y 31), get under the spawner, and mine up toward it from below, so you reach the spawner room through its floor with netherrack around you. Blazes spawn within a few blocks of the spawner: from a pocket under or beside it, open one block, fight the blaze that comes (box= around it, mob=blaze, or hit while F3 names minecraft:blaze), and close the hole with a block when you are hurt or more than one comes. Rods drop where blazes die: collect them through your hole. Never break the spawner. You heal only with food: hoglins in crimson forests drop porkchops (a furnace cooks with stems or planks as fuel), or go back through your portal for Overworld animals. If you die you respawn without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#1756 saw: I'm tangled in birch leaves around a birch trunk at -30,69,38, and every forward move jumps onto leaves and stops. | why: Fighting the canopy wastes steps. Retracing back out W onto the open grass I came across, then scanning, lets me pick a clean way around this tree cluster. N...\n#1757 saw: I'm back on open grass at -38.6,68,37.2. E and SE are dense birch forest. S and SW are open grassy plains/terraces, and there's a grassy hill NW. No stone or... | why: Reflecting: the E push into the canopy stalled, so I'm changing direction to the open plains S, where travel is fast and villages or animals are likelier. I'...\n#1758 saw: I moved 25 blocks S to -38.6,68,62.3 (plains). The DROP AHEAD looks like the usual false trigger: the frame shows only a one-block grass terrace step down. | why: This is the scan point about 25 blocks on. A free 8-way scan, level, should show stone, caves, villages or animals. Next turn: pick a direction from the thum...\n#1759 saw: Plains all round, with forest patches S and E. Far to the SW/WSW (view 2, right edge) there's a flat-topped acacia-like tree, which hints at a savanna. No st... | why: Savannas often have visible surface lava, villages and exposed stone, and the plains between are fast to cross. I'll sprint WSW about 40 blocks and scan again.\n#1760 saw: Right ahead there's a narrow crack in the grass with stone walls going down about 5 blocks (F3 stone at -76,65,83), possibly a small cave or ravine opening. ... | why: A crack like this can open into a cave, which is the best way to find iron. Before going near the edge, a level look and a scan show how big it is and where ...\n#1761 saw: Looking up at the sky by mistake. The stone crack (about 5 deep, stone at -76,65,83) is right below me to the W. Plains all round, no animals in view. | why: Reflecting: blind surface wandering hasn't found iron. The crack is exposed stone right here, so I'll staircase down into it heading W: that gets cobblestone...\n#1762 saw: I fell about 4 blocks into the stone crack. The \\\"Something trips\\\" sound plus the 2 damage (20\u219218) point to fall damage, not an attacker. I'm standing on ston... | why: The alarm came from the fall, so I'm dismissing it: no mob is in view. Reflecting: I've reached exposed stone, so this is progress. A free scan shows whether...\n#1763 saw: It's a shallow crack, not a cave: a stone floor at about y66 with dirt walls. A small stone ledge lies E, and there are no cave openings in any view. No mobs... | why: The HIGH alarm was the fall damage from the drop into the crack: no mob shows in any scan view, so I'm dismissing it. A staircase down E through the stone fl...\n#1764 saw: The stairs worked: I'm at -70.3,61,84.5 inside stone, cobblestone is up to 12, health 20, food 17. A bat screech ahead (E) suggests a cave nearby. | why: The two alarms are stale (from the fall), so I'm ignoring them. The bat points to cave air E, so I'll keep the staircase going down E: more cobblestone, and ...\n#1765 saw: The stairs stopped after 2 of 8 blocks at -68.3,59,84.5 (no progress on the next step) with stone ahead. Cobblestone is now 20, health 20, food 17. A bat is ... | why: no_progress is probably a stuck step-in, not a hazard (no lava or water reported). One retry of stairs before switching to digging by hand. The fall alarms a...\n#1766 saw: I'm at -65.3,56,84.5 in stone; this stair call made 3 more blocks and cobblestone is 29. It's dark (sky light 3), with no ore or cave visible in the frame. T... | why: The stairs do progress 2-3 blocks per call before the no_progress stop, so they're still worth calling. Iron is common at y 40-60. I'll keep descending E. Th...\n#1767 saw: I'm at -63.3,54,84.5 with light 0 (pitch dark) and cobblestone 35. Nothing but stone in view so far, and a bat is still heard nearby. | why: Each stairs call still gains 2-3 blocks and about 6 cobblestone, and F3 names any ore I cut into, even in the dark. I'll go on to about y 45, where iron is c...\n\nPINNED NOTES: Overworld respawn point: -178,67,56 (forest by a river). The oak at -184,65-67,67 can NEVER be broken. Have: stone pickaxe (hotbar 7), stone axe (hotbar 2), wooden pickaxe (hotbar 9), furnace, crafting table item, 6 sticks, 4 oak logs, 3 planks, 3 cobblestone, dirt 12, sand 3, porkchop 2 (raw). Stone crack/possible cave at -76,65,83 (plains). Pigs were around -40,69,35..45 (one killed). Dense birch forest E of x-31 near z37 (leaves block travel). River N-S around x-118..-128. DIED in the Nether at -189,68,253 (items lost). Nether FORTRESS x-160..-200, z205-260+: approach only from below with food and a pickaxe. No bed in the Nether. mine_target expect = the BLOCK name (stone). Forward-move DROP AHEAD checks often false-trigger on grass terraces. hit and fight NEVER swing (their F3 entity check fails): use raw attack ticks=2 with the crosshair on the mob, wait_ticks 20, repeat; that works. look dpitch is limited to \u00b190 per call.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SITUATION: rebuilding the kit in the Overworld after my Nether death (all Nether items lost). Respawn point -178,67,56 (forest by a river). Day 10, time ~5700, raining. Health 20, food 20. POSITION: -74.4,70.3,83.1 (plains), right beside a narrow stone crack (stone at -76,65,83, about 5 deep) that may open into a cave. My last action faces W, selects the stone pickaxe and runs stairs dy=-5 down into it. INVENTORY (verified on the inventory screen): hotbar 1 cobblestone 2, 2 stone_axe, 3 dirt 12, 4 sand 3, 5 cobblestone 1, 6 sticks 6, 7 stone_pickaxe, 8 birch_planks 1, 9 wooden_pickaxe. Main: crafting_table (slot 9), oak_log 4 (slot 10), porkchop 2 RAW (slot 11), oak_planks 2, furnace. No armour, no shield. THIS CHAPTER: hunted pigs at -37..-42, z31-45. KEY DISCOVERY: hit and fight never swing (their F3-entity check always fails), but a raw attack ticks=2 with the crosshair on the mob, then wait_ticks 20 and repeat, works: I killed a pig"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-22: the next leg of the RSG-9 run after FULL_rsg_nether_gold; continue form only (RSG_CONTINUE_NOTE)."
+}

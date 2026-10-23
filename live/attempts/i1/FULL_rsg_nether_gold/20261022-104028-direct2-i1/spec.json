@@ -1,0 +1,84 @@
+{
+ "id": "FULL_rsg_nether_gold",
+ "title": "FULL RSG from scratch to the Nether with the full kit, then gold mined safely there; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.portal_walled",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.gold_boots_on",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first): get to the Nether with the full kit, then mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, or complete a ruined portal; light it and go in. In the Nether, first wall the portal in with cobblestone, then gold: nether gold ore (netherrack with yellow flecks) drops 2-6 nuggets to any pickaxe; 9 nuggets make an ingot (crafting table). Mine it where you can see it on walls near the portal, or strip-mine a 1x2 tunnel (tunnel n=8-16) straight into a netherrack wall at a height well above the lava sea (Y 31): tunnel checks for lava after every block and stops on it. Never dig down or toward unseen space below; a lava break means place a block and back out (retrace). Mining gold angers every piglin within 16 blocks unless you wear gold: make gold boots first (4 ingots) and wear them before mining near piglins. Then keep mining: 24 gold ingots is the goal (gold boots + bartering for ender pearls later). Pearls also come straight from endermen (warped forests are full of them): boat-trap one. Set your boat down on flat ground, look at an enderman's head so it comes for you, and keep the boat between you; once it is seated in the boat it cannot teleport: hit it (shield up) until it dies and pick up the pearl. Stay alive: eat, shield up near skeletons and piglins you angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#101 saw: From the scan: W and SW are open cave ground a little lower (floor about y81-83 at x-113/-114). N and E are walls or the drop. Entity counts are highest S/SW/W. | why: The signals point SW/W (the hint at bearing about 50, the mob share), and that ground is open. A sprint toward bearing 60 gets there, with the ground check g...\n#102 saw: West is also the big cavern: its floor is netherrack at y68, 16 below me, and it stretches W/NW. My ledge at y84 ends here. | why: The cavern floor is wide open ground I could sprint across toward the W/SW signal. To get down safely, I'll dig a staircase into the solid east wall (stairs ...\n#103 saw: I'm at -97.3 75 -70.5 after 9 steps down. 'Item breaks' 17 s ago: the hotbar-3 stone pickaxe broke. Now netherrack 25 is in slot 3 and the spare stone pickax... | why: Reflect: progress toward the spawner is slow but the descent is working. The stairs likely stalled when the pickaxe broke. I'll continue down 6 more to y69 w...\n#104 saw: I'm at -91.3 69 -70.5 at the bottom of the staircase, holding the slot-9 stone pickaxe. Netherrack in slot 3 is up to 42. | why: Now I'll tunnel west at y69 under my staircase toward the cavern. Its floor was y68 at about x-107..-113, so the cut should open into it in about 15 blocks. ...\n#105 saw: I've broken into the cavern at -106.6 69 -70.5. Its floor (netherrack top at y67) is about 2 below the lip, and wide open ground runs W/NW. No lava in view. | why: A 2-block step down is safe, and standing moves handle steps of 3 or less while stopping at real drops and lava. I'll sprint WSW toward the spawner signal (b...\n#106 saw: I moved 8.7 blocks to -112.7 69 -64.3, and a netherrack wall now stands ahead WSW (-114 70 -65). It's dark here. | why: I don't know the cavern's shape, so a free scan comes first. Then I'll pick the open direction (W, NW or SW).\n#107 saw: This is the west wall of the cavern; W, SW and NW are solid. The cavern runs north as a long open floor (about y66-67), with an opening NE too. S and E are w... | why: Reflect: going SW means tunneling at about 0.5 b/s, while the cavern north is open and sprintable at about 5 b/s. The spawner's direction isn't actually know...\n#108 saw: I'm blocked by the cavern's west wall at -112.7 69 -67.7. The open floor lies lower, to the right (NNE). | why: I'll angle out from the wall into the middle of the cavern (bearing -165) and sprint. The step down is less than 3, so the move can handle it. The next frame...\n#109 saw: I'm on a ledge against the wall; the netherrack at -113 70 -69 blocks the way north. The cavern floor is lower to the right (east/northeast). | why: I'll step off the ledge eastward into the middle of the cavern first (the drop is under 3, which the move handles), then face north and sprint. The next fram...\n#110 saw: I'm on the cavern floor at -109.7 67 -73.5. The floor continues north with a small dark hole just ahead (near e4) that triggered the DROP stop. Far ahead (f1... | why: The hole is small, so I'll go around it on the left (bearing 160) and sprint north. The ground check guards me again. The next frame should show me 10+ block...\n#111 saw: At -110.6 67 -84.7 the cavern narrows into a netherrack wall north at z-86. Health 20, food 19. | why: Reflect: about 100 blocks north of the first scan spot now. The cavern is a dead end, so I'll tunnel north at y67, still well above the lava sea. I'll go ano...\n#112 saw: Tunneled 16 north to -110.5 66 -100.5, in solid netherrack, dark. Health 20, food 19. Holding the last stone pickaxe (slot 9). No lava. | why: I'll tunnel another 16 north to about z-117, about 47 blocks from the last pie_scan, then pie_scan directions=8 to see whether the spawner signal persists an...\n\nPINNED NOTES: World spawn ~2 64 84. OVERWORLD PORTAL 43 64 -12/-13. NETHER PORTAL -11 84 8 (axis z). Nether tunnel Y84 along z6.5 x-62..-147, sealed at x-148 (LAVA behind). Route north: -124 86 0 -> -128 86 -43 (pit) -> E along z-41.5 to x-112 -> N to z-56 (shaft) -> cave -> -106.5 84 -70.6 (cavern edge) -> stairs E down to -91 69 -70.5 -> tunnel W to cavern -> cavern floor y67 N to -110.6 67 -84.7 -> tunnel N at y66 to -110.5 66 -100.5. pie_scan at -107 84 -71 (render ~256b): SPAWNER loaded (fortress or treasure bastion), no bearing; mobs most SW/W. pie_scan at -102 84 7 found nothing. GOLDEN BOOTS WORN. 29 nuggets. Hotbar: 1 F&S, 2 cobble 19, 3 netherrack 64, 4 iron 5, 5 stone axe, 6 water bucket, 7 crafting table, 8 iron pickaxe (keep for gold blocks), 9 LAST stone pickaxe (tunnel uses it). Sticks 4 in inv. Bed in main inv (NEVER use in Nether). reread inventory fails: open the inventory screen.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY (chapter 4). Sub-goal: 24 gold ingots in the Nether for bartering. The golden boots are DONE and WORN (armor 1). Nether gold ore gives only ~2 nuggets per ore, too slow, so I'm searching for a BASTION (gold blocks = 9 ingots each with the IRON pickaxe; with the boots on, piglins are neutral, but don't open chests or mine gold in their view) or a fortress.\n\nState at IGT 570s: at -110.5 66.0 -100.5 (warped_forest biome label, inside solid netherrack, dark), facing north, tunneling north; health 20, food 19. Hotbar: 1 flint&steel, 2 cobblestone 19, 3 netherrack 64, 4 iron_ingot 5, 5 stone_axe, 6 water_bucket, 7 crafting_table, 8 iron_pickaxe (save it for gold blocks), 9 stone_pickaxe (the LAST stone one; the other broke at about IGT 450; tunnel/stairs use the cheapest hotbar pickaxe). Offhand shield. Main inventory: 29 gold nuggets, bed (NEVER use in the Nether), wooden pickaxe, 4 sticks, furnace, netherrack stacks, quartz, misc food (egg, potato, raw meat, 1 cooked mutton on hotbar 9 earlier, now likely in the inventory). The inventory is nearly full. To make a new stone pickaxe: 3 cobble + 2 sticks at the crafting table (cobble is only 19; blackstone also works).\n\nKey finding: pie_scan directions=8 at -107 84 -71 ("
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:gold_ingot"
+    ],
+    "count": 24,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-21: overnight Opus 5.5 run to the Nether with the full kit, then gold mined safely; fixes and restarts from a checkpoint just before a mistake allowed, sparingly. Fresh vanilla world (scripts/new_world.py)."
+}

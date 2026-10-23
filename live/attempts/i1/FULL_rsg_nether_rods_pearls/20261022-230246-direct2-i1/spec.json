@@ -1,0 +1,90 @@
+{
+ "id": "FULL_rsg_nether_rods_pearls",
+ "title": "Continue a run in the Nether with the kit: 12 ender pearls from warped-forest endermen, 7 blaze rods from under the fortress",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "fortress",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 8
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first). You are in the Nether with your kit and gold boots on. Get 12 ender pearls and 7 blaze rods; gold is no longer the goal (keep it for bartering if a bastion comes up). IN THIS ORDER: (1) tools: two stone pickaxes and a spare (wood from warped or crimson stems with the axe, a crafting table, sticks; heads from blackstone or cobblestone); (2) food to heal with (see below); only then (3) pearls and (4) rods. Never go to the fortress without a pickaxe and food. PEARLS: hunt endermen in warped forests (blue-green fungus, many endermen) instead of mining. Boat-trap one: set your boat on flat ground where it walks, look at its head so it comes for you, keep the boat between you; seated in the boat it cannot teleport: hit it until it dies. Or fight one alone with the shield up. Never look at an enderman's head unless you want it to come, and never take on two. RODS: approach the fortress from UNDER it, never along its bridges, roofs or open corridors (skeletons and wither skeletons shoot and hit there, and arrows knock you off edges; a wither skeleton's hit gives the wither effect on every difficulty: health drains and does not regenerate for ~10 s; blaze fireballs set the ground on fire). Find the blaze spawner's bearing with pie_scan, tunnel to below the fortress at a safe height (well above the lava sea at Y 31), get under the spawner, and mine up toward it from below, so you reach the spawner room through its floor with netherrack around you. Blazes spawn within a few blocks of the spawner: from a pocket under or beside it, open one block, fight the blaze that comes (box= around it, mob=blaze, or hit while F3 names minecraft:blaze), and close the hole with a block when you are hurt or more than one comes. Rods drop where blazes die: collect them through your hole. Never break the spawner. You heal only with food: hoglins in crimson forests drop porkchops (a furnace cooks with stems or planks as fuel), or go back through your portal for Overworld animals. If you die you respawn without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#52 saw: The furnace broke; its item lies ahead in the dark tunnel (the particles are the break effect). The lava alarm is the furnace flame/particles, not real lava:... | why: I'll walk 2 blocks S along my own flat tunnel to grab the furnace item. Expected: furnace +1.\n#53 saw: I'm in the dark tunnel at z105. The furnace item isn't in the inventory; I'll skip it, since a new one costs 8 of my 85 cobblestone. | why: The iron stage is done (bucket, iron pickaxe, 1 ingot kept for flint and steel). Next I need gravel, water and lava, which are best found from the surface. R...\n#54 saw: The retrace only had 20 short trail points and barely moved me. I'm facing N up my tunnel toward the staircase (it rises at z102). | why: I'll walk the staircase manually: forward+jump climbs 1-block steps. The stair runs N from z102/y33 to about z84/y51. Expected: y rising toward 51.\n#55 saw: Partway up the N staircase at -60.5,35.8,99.3. The forward+jump move blocked, probably on an uneven step or a low ceiling. | why: The stairs skill digs or walks a clean staircase up toward N and handles low ceilings. Expected: y rising by several blocks.\n#56 saw: The stairs climbed 8 blocks N to -60.5,43,91.3, now in a dirt pocket. The surface here is plains at about y66-70. | why: Digging straight on N up to the surface is quicker than finding the old crack. I'll do stairs dy=12, then more. Expected: y around 55.\n#57 saw: At y55 in stone, heading N. It's raining on the surface (sound). The surface is around y66-70. | why: Another stairs dy=12 should break out at the surface. Expected: sky light > 0 and y around 67.\n#58 saw: I'm out on the surface: rainy plains at -60.5,66,67.9 with grass terraces around. | why: Height plus an 8-way scan is the cheapest way to spot lava, water, gravel or a village. I'll pillar 4 cobblestone and scan, looking slightly down. Expected: ...\n#59 saw: The scan shows rainy grassy plains terraces in every direction, with tree clumps E and S. No lava, water, gravel or village is visible. Rain makes the sky dark. | why: Reflecting: the iron stage is done; now I need lava, water and gravel. Nothing shows from here. My earlier scan saw savanna-like trees far SW/WSW, and savann...\n#60 saw: I'm on the edge of my 4-block cobblestone pillar at -61.3,69.2,68.8. The ground is about 4 below (grass at y65-66). The forward sprint refused the drop. | why: A 4-block drop costs at most 1 HP, which is acceptable. Backward moves aren't edge-checked, so I'll face NE and back off SW, then face SW. Next frame: feet n...\n#61 saw: I'm down off the pillar at -62.5,66,70 on grass. The 1 damage came from the 4-block drop ('Something trips'), not a mob. Health 19, food 16, plains in the ra... | why: The damaged trigger was just the planned pillar hop, so I'm dismissing it. I'll level my view, face SW (yaw 45) and sprint-jump about 200 ticks toward the po...\n#62 saw: At -67.5,67.2,73.8 in plains terraces. Ahead SW there is a 1-block grass rise and no real drop in view, so the DROP AHEAD looks like the usual false trigger ... | why: I'll follow the eat advisory now (food 16 \u2192 about 20 lets health regenerate). Then I'll level my view and sprint-jump SW again. If DROP AHEAD repeats, I'll l...\n#63 saw: Level view SW: grass terraces with 1-block steps and hills to the left. No real drop is visible. The cooked pork is in the main inventory, not the hotbar, so... | why: My last answer was a wasted no-op. At health 19 and food 16 eating is not urgent; I'll eat at the next stop after moving the pork to the hotbar. Now I'll spr...\n\nPINNED NOTES: REALITY: OVERWORLD (the goal text claiming Nether is wrong). Have: bucket, iron pickaxe (hotbar 6), 1 iron ingot (for flint and steel), 2 stone pickaxes, crafting table, 2 cooked pork, 2 coal, 4 sticks, ~116 cobblestone. Need: flint (gravel), lava, water. Old mine at -61,33,102. Surfaced at -61,66,68 (plains, pillar there). Heading SW to look for savanna/lava.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY (successor read this): REALITY CHECK: the GOAL text says I'm in the Nether with gold boots; that is FALSE. F3 shows minecraft:overworld, no portal yet. Real stage: Overworld, iron done; next are flint, water and lava, then a bucket-cast portal.\nDONE this chapter: smelted 7 iron at the underground mine (-61,33,102-104). Crafted a bucket (hotbar 3) and an iron pickaxe (hotbar 6), with 1 iron ingot kept in hotbar 4 for flint and steel. Cooked 2 porkchops (cooked_porkchop 2). Recovered 2 coal and 4 sticks and the crafting table (in the inventory). The furnace item was lost/left in the tunnel near -61,33,105; I have ~116 cobblestone to craft a new one if needed.\nINVENTORY (approx.): hotbar 1 cobblestone 60, 2 stone_axe, 3 bucket, 4 iron_ingot 1, 5 cobblestone 56, 6 iron_pickaxe, 7 stone_pickaxe, 8 stone_pickaxe, 9 wooden_pickaxe; main: crafting_table, oak_log 4, sticks 4, coal 2, cooked_porkchop 2, dirt 20, andesite 13, diorite 7, sand 3, birch_planks 1. Health 20, food 16.\nPOSITION: just climbed out by a new staircase N to the surface at -61,66,68 (rainy plains with grass terraces) and pillared 4 cobblestone there (pillar at -61,66-69,67). Now at -61.3,69.2,68.8 on the pillar edge, about to drop off SW. An 8-way scan from the pillar showed only plains terraces and tree clumps E and S; no lava, water, gravel or village in view.\nPLAN: sprint SW (yaw 45) ~60 blocks toward a possible savanna (an acacia-like tree was seen far SW/WSW earlier), then pillar 4-5 and scan 8 ways again. Look for surface lava pools, water (lakes/rivers), gravel (riverbeds/beaches), villages and ruined portals. Underground at y33 I heard water flowing (E/N of the mine) but no cave was found. Once lava + water + gravel are located: get flint (break and replace gravel until it drops), craft flint and steel (1 iron + 1 flint at the table), fill the water bucket (only 1 bucket: the guide's cast method needs water + lava; with one bucket alterna"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-22: the next leg of the RSG-9 run after FULL_rsg_nether_gold; continue form only (RSG_CONTINUE_NOTE)."
+}

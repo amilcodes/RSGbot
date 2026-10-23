@@ -1,0 +1,84 @@
+{
+ "id": "FULL_rsg_nether_gold",
+ "title": "FULL RSG from scratch to the Nether with the full kit, then gold mined safely there; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.portal_walled",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.gold_boots_on",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first): get to the Nether with the full kit, then mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, or complete a ruined portal; light it and go in. In the Nether, first wall the portal in with cobblestone, then gold: nether gold ore (netherrack with yellow flecks) drops 2-6 nuggets to any pickaxe; 9 nuggets make an ingot (crafting table). Mine it where you can see it on walls near the portal, or strip-mine a 1x2 tunnel (tunnel n=8-16) straight into a netherrack wall at a height well above the lava sea (Y 31): tunnel checks for lava after every block and stops on it. Never dig down or toward unseen space below; a lava break means place a block and back out (retrace). Mining gold angers every piglin within 16 blocks unless you wear gold: make gold boots first (4 ingots) and wear them before mining near piglins. Then keep mining: 24 gold ingots is the goal (gold boots + bartering for ender pearls later). Stay alive: eat, shield up near skeletons and piglins you angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#25 saw: I'm back at -8.5 83 42.6 facing north. My tunnel enters a netherrack hill a few blocks ahead, and the floor here is my cobble fill over a gap, with a drop to... | why: I'll walk north about 9 blocks along the tunnel into the solid hill (to z ~33), then branch west with tunnel 16 through solid netherrack. Next frame: inside ...\n#26 saw: The branch tunnel went 7 blocks west to -15.6 83 32.5. Next floor cell -17 82 32 and the one below are open: the crosshair hits netherrack at -17 80 32, so i... | why: Two cobbles fill it: the first lands at y 81 on top of the y 80 block, the second at y 82. Then I'll continue the tunnel west. Next: the tunnel progresses pa...\n#27 saw: The tunnel broke out at -26.6 83 32.5 into a warped forest with flowing lava right beside me: ahead-right and down at the lower right of the frame, about 0-1... | why: Lava within a block in the Nether flows fast. Get out first: retrace 5 blocks back east along my own tunnel, which is ground I know held. Then seal the openi...\n#28 saw: I'm safe inside the west branch tunnel at -21.3 83 32.5, facing east back along it. Lava pops come from behind (west), where the tunnel opens near flowing la... | why: I'll seal the tunnel on the lava side before doing anything else. Turn west, aim at the floor one block ahead (-23 82 32) and place cobble on it to fill the ...\n#29 saw: Cobblestone placed at -23 83 32 (feet level of the tunnel, west side). The head-height gap above it is still open toward the lava side. Health 20. | why: To finish the seal I'll aim at the top face of the new cobble and place a second block at -23 84 32. Then I'll turn north and strip-tunnel through the solid ...\n#30 saw: The second cobble went down (34 left), so the west end should now be sealed. I'm facing north at the netherrack wall at -22 84 31. Health 20, no hazards. | why: The earlier tunnel failures came from breaking out into open terrain. North of here is solid netherrack, 7+ blocks east of the lava. I'll hold the stone pick...\n#31 saw: The tunnel ran 12 blocks north to -21.5 83 20.5. The walls are dark (light 0) and I see no yellow flecks. Lava pops come from the west, about 9 blocks away. ... | why: The rock here is solid, so I'll keep strip-mining north. The lava sits to the west, away from this line. Next frame: around z 4, with the walls to check.\n#32 saw: The north tunnel broke out at -21.5 83 4.4 into an open warped forest cavern. There's a possible yellow-flecked block high on the netherrack overhang at the ... | why: Strip-tunneling has given nothing in 28+ blocks, so it's time to change the approach. Open caverns show far more wall per second than a tunnel. A free scan w...\n#33 saw: The scan shows warped forest all around. There are two endermen to the S/SW, fairly close, and I must not look at their heads. The W view shows a big netherr... | why: Aiming at that fleck will make F3 name the block, if it's within targeting range, and that confirms whether it's gold ore without moving. The look is north-w...\n#34 saw: Looking NW-up I see a netherrack overhang with some quartz streaks; the crosshair hits nothing in range. The orange flecks from the earlier frame aren't clea... | why: The W view in the scan showed a large netherrack wall with small orange specks. I'll face west at a slight upward pitch to see it at full resolution, then pi...\n#35 saw: Facing west: a nylium ridge runs west, with a dark void to the right (NW) and a netherrack wall beyond it. There are orange/yellow specks on that wall at px ... | why: Aiming at the speck makes F3 name the block if it's in range, which confirms gold and gives its coordinates. The aim is to the right, away from the enderman....\n#36 saw: The specked wall is across a void and out of targeting range (F3 targets none). 50+ blocks of tunnel have produced no gold ore, and spotting gold from pixels... | why: Reflecting on the last steps: strip-mining and spotting have stalled for 36 steps, so I'm changing the approach. A bastion has gold blocks (9 ingots each) an...\n\nPINNED NOTES: World spawn ~2 64 84. OVERWORLD PORTAL 43 64 -12/-13. NETHER PORTAL -11 84 8 (axis z). Tunnels at Y83: x=-9 z13-43; west branch z32 x-9..-22 (sealed at x-23, lava beyond at x-28); north tunnel x=-22 from z32 to z4 (opens into a warped cavern at z4). Inventory: f&s h1, cobble34 h2, bed h3 (NEVER in Nether), iron5 h4, stone axe h5, water h6, stone pick h7, iron pick h8, mutton h9, shield offhand; main: spare stone pick, crafting table, log, 4 planks, wooden pick, furnace, boat. Goal: 24 gold ingots. No gold yet; strip tunnels found none in 50+ blocks, so look at open cavern walls instead.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): SUB-GOAL: in the Nether, mine nether gold ore (netherrack with yellow flecks; any pickaxe, 2-6 nuggets each, 9 nuggets = 1 ingot at a crafting table) toward 24 gold ingots. Then make gold boots (4 ingots) before going near piglins/bastion. Bastion/fortress detector marks have shown at various bearings, unreliable.\nSTATE: Health 20, food 20, IGT ~3.5 min. Position -21.3 83 32.5, inside my own west branch tunnel, facing west with cobble held, about to seal the tunnel toward lava.\nPLACES (F3): Nether portal -11 84 8 (axis z, warped forest pocket; exit east to -9 84 8). Main 1x2 tunnel at Y83, x=-9, running south from z13 to z43. Its south end exits onto a warped forest ridge where the ground is broken (holes, 2-block drops, a big open void to the NE). West branch at z=32 from x=-9 to x=-27: its west end breaks out into a warped forest with FLOWING LAVA right there (around -28..-26 83 32 and below). Seal it and don't go back that way. Quartz ore was seen near the tunnel exit at about -8 83 38.\nINVENTORY: hotbar 1 flint&steel, 2 cobblestone ~36, 3 bed (never use in the Nether), 4 iron ingot x5, 5 stone axe, 6 water bucket, 7 stone pickaxe (new), 8 iron pickaxe (save it for gold blocks), 9 cooked mutton x1; shield offhand. Main: spare "
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:gold_ingot"
+    ],
+    "count": 24,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-21: overnight Opus 5.5 run to the Nether with the full kit, then gold mined safely; fixes and restarts from a checkpoint just before a mistake allowed, sparingly. Fresh vanilla world (scripts/new_world.py)."
+}

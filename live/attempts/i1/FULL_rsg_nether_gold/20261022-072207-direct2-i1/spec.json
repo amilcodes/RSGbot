@@ -1,0 +1,84 @@
+{
+ "id": "FULL_rsg_nether_gold",
+ "title": "FULL RSG from scratch to the Nether with the full kit, then gold mined safely there; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.portal_walled",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.gold_boots_on",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first): get to the Nether with the full kit, then mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, or complete a ruined portal; light it and go in. In the Nether, first wall the portal in with cobblestone, then gold: nether gold ore (netherrack with yellow flecks) drops 2-6 nuggets to any pickaxe; 9 nuggets make an ingot (crafting table). Mine it where you can see it on walls near the portal, or strip-mine a 1x2 tunnel (tunnel n=8-16) straight into a netherrack wall at a height well above the lava sea (Y 31): tunnel checks for lava after every block and stops on it. Never dig down or toward unseen space below; a lava break means place a block and back out (retrace). Mining gold angers every piglin within 16 blocks unless you wear gold: make gold boots first (4 ingots) and wear them before mining near piglins. Then keep mining: 24 gold ingots is the goal (gold boots + bartering for ender pearls later). Stay alive: eat, shield up near skeletons and piglins you angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#1 saw: Arrived in the Nether: warped forest, standing in the portal at -10.5 84 8.4. Health 20, food 20. The view is all purple portal. My inventory counts are unkn... | why: Before I move, I'll look around (the scan costs no game time) and read the inventory. The portal's axis is z, so I'll step out east or west. Next turn I shou...\n#2 saw: I'm still inside the portal at -10.5 84 8.4 with health and food full. The inventory reread failed. All I can see is the purple portal face. | why: The scan is free and shows what is around the portal before I step out east or west. Next turn I should get 8 thumbnails of the surroundings.\n#3 saw: The portal overlay hides almost everything. The E and SE views show warped nylium ground at my level, and there's no lava in sight. | why: The portal axis is z, so I can leave east or west. I'll step about one block east while crouched, which keeps me from walking off an edge. The next frame sho...\n#4 saw: I'm out of the portal at -8.6 84 8.4, on netherrack with a warped stem to my left. A netherrack ridge rises ahead (east). The detector marks (a fortress at b... | why: Now that the overlay is gone I'll do a proper 8-view look around. It costs no game time and lets me check the fortress mark and spot gold ore and lava. Next ...\n#5 saw: The portal sits in a pocket among warped stems. There's a netherrack wall about 6 blocks south (the S view targets netherrack at -9 84 14). East opens onto a... | why: Piglins don't spawn in warped forest, so mining gold here is lower risk. A 1x2 tunnel south into the netherrack wall at Y 84 is well above the lava sea, and ...\n#6 saw: I'm at -8.5 83 12.7, one block lower than before, facing south into a netherrack passage. The crosshair is on netherrack at -9 83 13. The first tunnel stoppe... | why: The earlier stop was only the change in level, so I'll retry the tunnel from Y 83. It checks for lava as it goes. Next frame: further south, with walls to in...\n\nPINNED NOTES: World spawn ~2 64 84. OVERWORLD PORTAL 43 64 -12/-13 (lava pool just EAST of it). NETHER PORTAL -11 84 8 (axis z, warped forest pocket; exit east to -9 84 8). Kit: f&s h1, cobble h2, bed h3 (NEVER use in Nether), iron h4, stone axe h5, stone pick h6, water h7, iron pick h8, mutton h9, shield offhand, boat. Plan: tunnel south from portal at Y84 for nether gold ore."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:gold_ingot"
+    ],
+    "count": 24,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-21: overnight Opus 5.5 run to the Nether with the full kit, then gold mined safely; fixes and restarts from a checkpoint just before a mistake allowed, sparingly. Fresh vanilla world (scripts/new_world.py)."
+}

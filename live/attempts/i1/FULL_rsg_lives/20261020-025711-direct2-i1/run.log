@@ -1,0 +1,11 @@
+2026-10-20 02:57:20,317 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-20 02:57:20,582 INFO rsg.bodies.pixel.operator: operator pause: waiting: operator pause is on reason=user_input; nothing starts until it is cleared
+2026-10-20 03:08:20,616 INFO rsg.bodies.pixel.operator: operator pause: operator pause cleared; starting waited 660.0s
+2026-10-20 03:08:37,820 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-20 03:08:43,587 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-20 03:08:46,911 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:08:47,831 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:08:53,248 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:08:57,909 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:09:01,974 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:09:04,851 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)

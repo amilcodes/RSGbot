@@ -1,0 +1,158 @@
+# FORTRESS_rods_fireres attempt 20261020-181146-direct2-i1
+- strategist: none (off); knowledge none
+- skill picker: requested direct2, built commander
+- vision: on claude-sonnet-5-5 frame 768px
+- segment: Fortress start near a blaze spawner WITH fire resistance: 7 blaze rods, the fight tested in a real fortress; IGT budget 900s; variant 0
+
+t = wall seconds since the attempt started. THINK = strategist, PICK = skill picker, LOOK = vision spotter.
+- `   24.7s` **MILESTONE** ow.stone_pickaxe (overworld_kit)
+- `   24.7s` **MILESTONE** ow.bucket (overworld_kit)
+- `   24.7s` **MILESTONE** ow.iron_pickaxe (overworld_kit)
+- `   24.7s` **MILESTONE** ow.shield (overworld_kit)
+- `   24.7s` **MILESTONE** ow.cobblestone_64 (overworld_kit)
+- `   24.7s` **MILESTONE** ow.food_hour (overworld_kit)
+- `   24.7s` **MILESTONE** portal.entered_nether (portal)
+- `   24.7s` **MILESTONE** pearls.pearls_12 (pearls)
+- `   24.7s` **MILESTONE** pearls.pearls_14 (pearls)
+- `   24.8s` ADVISE [warn] invariant: INV-C recommends survival.bank_objectives: carrying 14 pearls into the fortress leg
+- `   24.8s` PICK [commander] - (no_option, 44 ms)
+- `   25.0s` SESSION chapter 1 opened
+- `   42.0s` COMMANDER.DIRECT2 [start] gpt-6-astra 17.1s in 35.1k out 303, 1 img -> ok: Inspect the platform and spawner approach, then fight blazes over solid floor and collect seven rods | scan views=8 pitch=20
+- `   42.0s` DECIDE #1 gpt-6-astra 17.1s ~$0.000 ch1.1 saw "At (-53.5,58,10.5), crouched behind nether bricks. A blaze is partly visible left of the wall; blaze crackles ahead. Axe and offhand shield equipped; 0/7 rods." why "Fire resistance permits controlled blaze fights, but the wall hides the floor and possible drops. Scan before moving. Banking advisory is deferred because no..." -> scan views=8 pitch=20
+- `   42.1s` STEP #1 v2: scan views=8 pitch=20
+- `   42.1s` DIRECTIVE d-07c447012733 from commander:direct2: accepted (ok)
+- `   42.1s` PICK [commander] direct.scan (ok, 5 ms)
+- `   42.1s` RUN direct.scan {"views":8,"pitch":20.0} (by arbiter)
+- `   48.0s` END direct.scan: succeeded core.ok (7 ticks)
+- `   48.0s` ACT #1 scan views=8 pitch=20 -> OK | did not move; 0.3s IGT
+- `   62.9s` COMMANDER.DIRECT2 [next{actions of decision #1 done}] gpt-6-astra 14.7s in 42.2k out 271, 3 img -> ok: Round the wall on solid brick, locate the spawner platform, and engage reachable blazes. | look_at target=bearing:180 ; look dpitch=28 ; sneak on=false ; move keys=forward ticks=10
+- `   62.9s` DECIDE #2 gpt-6-astra 14.7s ~$0.000 ch1.2 saw "Scan reveals a broad nether-brick walkway north and west, with a raised brick structure east. The nearby blaze is above the wall; no other hostile mob is vis..." why "Move a short distance north on the visible walkway to see around the obstructing wall. Fire resistance is active, but the elevated blaze should not be chased..." -> look_at target=bearing:180; look dpitch=28 dyaw=0; sneak on=False | move keys=forward ticks=10
+- `   62.9s` STEP #2 prims: look_at target=bearing:180; look dpitch=28 dyaw=0; sneak on=False
+- `   62.9s` DIRECTIVE d-1c332b3d6739 from commander:direct2: accepted (ok)
+- `   63.0s` PICK [commander] direct.prims (ok, 39 ms)
+- `   63.0s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-180.0},{"do":"look","dyaw":0.0,"dpitch":28.0},{"do":"sneak","on":false}],"hazard_... (by arbiter)
+- `   92.2s` END direct.prims: succeeded core.ok (3 ticks)
+- `   92.4s` ACT #2 look_at target=bearing:180; look dpitch=28 dyaw=0; sneak on=False -> OK | did not move; facing -108/-8 -> 180/20; 0.2s IGT
+- `   92.4s` STEP #2 prims: move keys=forward ticks=10
+- `   92.4s` DIRECTIVE d-e4b8a97ab9f3 from commander:direct2: accepted (ok)
+- `   92.5s` PICK [commander] direct.prims (ok, 12 ms)
+- `   92.5s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":10}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `  108.1s` END direct.prims: succeeded core.ok (27 ticks)
+- `  108.1s` ACT #2 move keys=forward ticks=10 -> OK ["a one-block step ahead: jumped onto it"] | moved 1.8b (dy +0.0) to -53.5 58.0 8.7; facing 180/20 -> 180/18; target nether_bricks -> none; 1.3s IGT
+- `  120.7s` COMMANDER.DIRECT2 [next{actions of decision #2 done}] gpt-6-astra 12.5s in 49.4k out 201, 2 img -> ok: Kill this nearby blaze, inspect for its drop, then remain near the spawner for more. | sneak on=true ; fight box=690/390/1045/708 mob=blaze ticks=120 sty
+- `  120.7s` DECIDE #3 gpt-6-astra 12.5s ~$0.000 ch1.3 saw "A blaze is now close on the brick walkway directly ahead-right. The floor beneath it is solid, with a low parapet beyond. Axe and shield remain equipped; 0/7..." why "This blaze has come onto reachable, supported ground. Crouch to constrain edge movement and fight it with the shield; fire resistance covers its fire attacks..." -> sneak on=True; fight box=690/390/1045/708 mob=blaze ticks=120 style=shield flee_hp=12
+- `  120.7s` STEP #3 prims: sneak on=True; fight box=690/390/1045/708 mob=blaze ticks=120 style=shield flee_hp=12
+- `  120.7s` DIRECTIVE d-0156a52c7a8f from commander:direct2: accepted (ok)
+- `  120.7s` ALARM alarm.lava_in_view -> pause: lava at 0.3 blocks (margin 2)
+- `  120.7s` ADVISE [warn] alarm: alarm.lava_in_view: lava at 0.3 blocks (margin 2)
+- `  120.8s` ADVISE [high] alarm: alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.3 blocks (margin 2)
+- `  120.8s` PICK [commander] direct.prims (ok, 15 ms)
+- `  120.8s` RUN direct.prims {"actions":[{"do":"sneak","on":true},{"do":"fight","ticks":120,"style":"shield","flee_hp":12,"mob":"blaze","yaw":-132... (by arbiter)
+- `  204.2s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `  204.4s` ADVISE [warn] alarm: alarm.blaze_shoots: subtitle subtitles.entity.blaze.shoot (none)
+- `  285.8s` ALARM alarm.lava_in_view -> pause: lava at 0.0 blocks (margin 2)
+- `  296.2s` END direct.prims: succeeded core.ok (152 ticks)
+- `  296.2s` ACT #3 sneak on=True; fight box=690/390/1045/708 mob=blaze ticks=120 style=shield flee_hp=12 -> OK ["fight: 2 swings (1 with a hurt flash on the mob), 120 ticks; ended: tick cap (120); health 20 -> 20; mob ~2.8 blocks away at the end; 35 swings held back (F3 showed no entity under the crosshair)"] | moved 2.6b (dy -1.2) to -55.8 57.0 9.7; facing 180/20 -> -50/44; target crimson_nylium -> nether_bricks; 7.6s IGT
+- `  309.2s` COMMANDER.DIRECT2 [next{actions of decision #3 done}] gpt-6-astra 12.9s in 53.7k out 203, 2 img -> ok: Inspect the lower walkway, reacquire the wounded blaze, then attack from a stable position. | scan views=4 pitch=0
+- `  309.2s` DECIDE #4 gpt-6-astra 12.9s ~$0.000 ch1.4 saw "Fight landed one confirmed hit but did not kill the blaze; health stayed 20. It moved us down onto brick at Y57. Fire obscures the foreground; no blaze is cl..." why "Stop pursuit and reacquire the blaze. The lava alarm may be reacting to fire, but the changed elevation warrants inspecting all sides before moving. Active f..." -> scan views=4 pitch=0
+- `  309.2s` STEP #4 v2: scan views=4 pitch=0
+- `  309.2s` DIRECTIVE d-ce65b1bef125 from commander:direct2: accepted (ok)
+- `  309.2s` ADVISE [high] alarm: alarm.blaze_shoots recommends reflex.break_line_of_sight: subtitle subtitles.entity.blaze.shoot (none)
+- `  309.2s` PICK [commander] direct.scan (ok, 6 ms)
+- `  309.2s` RUN direct.scan {"views":4,"pitch":0.0} (by arbiter)
+- `  311.0s` END direct.scan: succeeded core.ok (0 ticks)
+- `  311.0s` ACT #4 scan views=4 pitch=0 -> OK | did not move; facing -50/44 -> -140/0; 0.2s IGT
+- `  322.0s` COMMANDER.DIRECT2 [next{actions of decision #4 done}] gpt-6-astra 10.8s in 58.1k out 212, 2 img -> ok: Finish the lower blaze, collect any rod on the walkway, and repeat near the spawner. | fight box=719/292/795/399 mob=blaze ticks=80 style
+- `  322.0s` DECIDE #5 gpt-6-astra 10.8s ~$0.000 ch1.5 saw "Two blazes hover ahead by the brick steps, one lower on the left. The scan shows floor fires on a bounded brick walkway, with no visible lava pool. Health re..." why "Target the lower blaze over the walkway with a short shielded fight. The lava warning appears to match visible fire; fire resistance also covers the shooting..." -> fight box=719/292/795/399 mob=blaze ticks=80 style=shield flee_hp=12
+- `  322.0s` STEP #5 prims: fight box=719/292/795/399 mob=blaze ticks=80 style=shield flee_hp=12
+- `  322.0s` DIRECTIVE d-abe785c24225 from commander:direct2: accepted (ok)
+- `  322.0s` PICK [commander] direct.prims (ok, 1 ms)
+- `  322.0s` RUN direct.prims {"actions":[{"do":"fight","ticks":80,"style":"shield","flee_hp":12,"mob":"blaze","yaw":-116.34,"pitch":-7.66,"box_w":... (by arbiter)
+- `  373.5s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (none)
+- `  390.3s` END direct.prims: succeeded core.ok (82 ticks)
+- `  390.3s` ACT #5 fight box=719/292/795/399 mob=blaze ticks=80 style=shield flee_hp=12 -> OK ["fight: 0 swings (0 with a hurt flash on the mob), 80 ticks; ended: tick cap (80); health 20 -> 20; mob ~11.2 blocks away at the end"] | moved 2.1b (dy +0.0) to -53.7 57.0 9.1; facing -50/44 -> -108/-50; target nether_bricks -> netherrack; 4.1s IGT
+- `  405.6s` COMMANDER.DIRECT2 [next{actions of decision #5 done}] gpt-6-astra 15.2s in 65.4k out 259, 2 img -> ok: Find safe access or cover beside the spawner; let elevated blazes descend before fighting. | look dpitch=65
+- `  405.6s` DECIDE #6 gpt-6-astra 15.2s ~$0.000 ch1.6 saw "Both blazes have risen above the brick walls. The last fight made no swings and moved us to (-53.7,57,9.1); health stayed 20. Fire still obscures the lower v..." why "The blazes are out of melee reach, so further pursuit wastes time and risks footing. Inspect the steps at eye level before choosing a covered waiting positio..." -> look dpitch=65 dyaw=0
+- `  405.6s` STEP #6 prims: look dpitch=65 dyaw=0
+- `  405.6s` DIRECTIVE d-feb58a12db28 from commander:direct2: accepted (ok)
+- `  405.7s` PICK [commander] direct.prims (ok, 9 ms)
+- `  405.7s` RUN direct.prims {"actions":[{"do":"look","dyaw":0.0,"dpitch":65.0}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mode":true} (by arbiter)
+- `  411.6s` END direct.prims: succeeded core.ok (0 ticks)
+- `  411.6s` ACT #6 look dpitch=65 dyaw=0 -> OK | did not move; facing -108/-50 -> -108/15; target netherrack -> nether_bricks; 0.0s IGT
+- `  424.8s` COMMANDER.DIRECT2 [next{actions of decision #6 done}] gpt-6-astra 13.2s in 69.5k out 236, 2 img -> ok: Climb the enclosed steps to the spawner platform, then fight blazes at platform height. | look_at target=bearing:-90 ; sneak on=false ; move keys=forward,jump ticks=18
+- `  424.9s` DECIDE #7 gpt-6-astra 13.2s ~$0.000 ch1.7 saw "The lowered view reveals brick steps ascending between solid side walls. F3 targets nether bricks at (-52,57,8). Flames cover the steps, but health is unchan..." why "The enclosed steps provide supported access toward the spawner. Ascend briefly while fire resistance is active, then inspect the landing before further movem..." -> look_at target=bearing:-90; sneak on=False; move keys=forward,jump ticks=18
+- `  424.9s` STEP #7 prims: look_at target=bearing:-90; sneak on=False; move keys=forward,jump ticks=18
+- `  424.9s` DIRECTIVE d-2329e1a6bf6e from commander:direct2: accepted (ok)
+- `  424.9s` PICK [commander] direct.prims (ok, 2 ms)
+- `  424.9s` RUN direct.prims {"actions":[{"do":"look_abs","yaw":-90.0},{"do":"sneak","on":false},{"do":"move","keys":["forward","jump"],"ticks":18... (by arbiter)
+- `  442.5s` END direct.prims: succeeded core.ok (17 ticks)
+- `  442.5s` ACT #7 look_at target=bearing:-90; sneak on=False; move keys=forward,jump ticks=18 -> OK ["a one-block step ahead: jumped onto it; DROP AHEAD: the ground falls away right in front of you, then a gap or a drop of more than 3 blocks. Bridge across (bridge n=8-16), go down by digging a staircase (stairs dy=-N), or turn: stopped after 7 of 18 ticks; look at it before moving on"] | moved 0.7b (dy +1.2) to -53.0 58.2 9.1; facing -108/15 -> -90/18; 0.8s IGT
+- `  458.9s` COMMANDER.DIRECT2 [next{actions of decision #7 done}] gpt-6-astra 16.4s in 72.4k out 296, 1 img -> ok: Verify footing, establish a safe waiting position, and attack blazes only when they descend within r | sneak on=true ; look dpitch=50
+- `  459.0s` DECIDE #8 gpt-6-astra 16.4s ~$0.000 ch1.8 saw "The climb stopped on a DROP AHEAD warning at (-53.0,58.2,9.1). The spawner cage is visible ahead beyond fire. Fire resistance is confirmed; health 20 and rod..." why "Combat pursuit has produced only one confirmed hit, so switch to a stable position near the spawner. Respect the drop warning: crouch and inspect the landing..." -> sneak on=True; look dpitch=50 dyaw=0
+- `  459.0s` STEP #8 prims: sneak on=True; look dpitch=50 dyaw=0
+- `  459.0s` DIRECTIVE d-0976f9b14cd1 from commander:direct2: accepted (ok)
+- `  459.0s` PICK [commander] direct.prims (ok, 2 ms)
+- `  459.0s` RUN direct.prims {"actions":[{"do":"sneak","on":true},{"do":"look","dyaw":0.0,"dpitch":50.0}],"hazard_gate":true,"drop_limit":3,"chunk... (by arbiter)
+- `  463.0s` END direct.prims: succeeded core.ok (0 ticks)
+- `  463.0s` ACT #8 sneak on=True; look dpitch=50 dyaw=0 -> OK | did not move; facing -90/15 -> -90/64; 0.0s IGT
+- `  478.5s` COMMANDER.DIRECT2 [next{actions of decision #8 done}] gpt-6-astra 15.4s in 79.8k out 304, 2 img -> ok: Climb the verified brick step, inspect the platform, and establish a melee position. | attack ticks=1 ; move keys=forward,jump ticks=18 ; look dpitch=-50
+- `  478.5s` DECIDE #9 gpt-6-astra 15.4s ~$0.000 ch1.9 saw "The downward view shows solid nether brick immediately ahead, confirmed at (-52,57,9), with brick walls on both sides. The player is settling from the jump; ..." why "The inspected landing is solid, so a short crouched jump can climb this step without committing to the unseen platform. Clear the targeted flame with one att..." -> attack ticks=1; move keys=forward,jump ticks=18; look dpitch=-50 dyaw=0
+- `  478.5s` STEP #9 prims: attack ticks=1; move keys=forward,jump ticks=18; look dpitch=-50 dyaw=0
+- `  478.5s` DIRECTIVE d-162641c80f44 from commander:direct2: accepted (ok)
+- `  478.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  478.5s` RUN direct.prims {"actions":[{"do":"attack","ticks":1},{"do":"move","keys":["forward","jump"],"ticks":18},{"do":"look","dyaw":0.0,"dpi... (by arbiter)
+- `  479.5s` ALARM alarm.lava_in_view -> pause: lava at 0.8 blocks (margin 2)
+- `  482.8s` END direct.prims: succeeded core.ok (20 ticks)
+- `  482.8s` ACT #9 attack ticks=1; move keys=forward,jump ticks=18; look dpitch=-50 dyaw=0 -> OK | moved 1.4b (dy +0.5) to -51.3 58.0 9.1; facing -90/64 -> -90/15; 0.5s IGT
+- `  494.6s` COMMANDER.DIRECT2 [next{actions of decision #9 done}] gpt-6-astra 11.7s in 82.8k out 197, 2 img -> ok: Reach the spawner landing and wait there for reachable blazes. | move keys=forward,jump ticks=24
+- `  494.6s` DECIDE #10 gpt-6-astra 11.7s ~$0.000 ch1.10 saw "The climb advanced to (-51.3,58,9.1) on solid brick. Another raised brick step is ahead between side walls; F3 targets nether bricks at (-50,59,9). Flames re..." why "The short climb worked without damage. Continue up the visible enclosed steps, staying crouched and stopping before an unseen landing. The lava alert again o..." -> move keys=forward,jump ticks=24
+- `  494.6s` STEP #10 prims: move keys=forward,jump ticks=24
+- `  494.6s` DIRECTIVE d-7b97eea79935 from commander:direct2: accepted (ok)
+- `  494.7s` PICK [commander] direct.prims (ok, 24 ms)
+- `  494.7s` RUN direct.prims {"actions":[{"do":"move","keys":["forward","jump"],"ticks":24}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sn... (by arbiter)
+- `  502.5s` END direct.prims: succeeded core.ok (28 ticks)
+- `  502.5s` ACT #10 move keys=forward,jump ticks=24 -> OK | moved 1.1b (dy +1.8) to -50.3 59.8 9.5; 1.3s IGT
+- `  521.5s` COMMANDER.DIRECT2 [next{actions of decision #10 done}] gpt-6-astra 19.0s in 85.8k out 298, 2 img -> ok: Hold the spawner platform, fight nearby blazes, and collect drops from its floor. | move keys=forward ticks=12 ; wait_ticks ticks=100 ; scan views=4 pitch=0
+- `  521.5s` DECIDE #11 gpt-6-astra 19.0s ~$0.000 ch1.11 saw "The spawner platform is now visible: solid brick floor with perimeter walls and fences. The cage is ahead-left; no blaze is currently in view. Health remains..." why "The climb reached the intended fighting area. Move a little onto the visible floor, let blazes approach, then scan for targets. Remaining near the cage keeps..." -> move keys=forward ticks=12; wait_ticks ticks=100 | scan views=4 pitch=0
+- `  521.5s` STEP #11 prims: move keys=forward ticks=12; wait_ticks ticks=100
+- `  521.5s` DIRECTIVE d-29ec66097534 from commander:direct2: accepted (ok)
+- `  521.5s` PICK [commander] direct.prims (ok, 1 ms)
+- `  521.5s` RUN direct.prims {"actions":[{"do":"move","keys":["forward"],"ticks":12},{"do":"wait_ticks","ticks":100}],"hazard_gate":true,"drop_lim... (by arbiter)
+- `  534.0s` ALARM alarm.lava_in_view -> pause: lava at 0.8 blocks (margin 2)
+- `  539.7s` END direct.prims: failed direct.damaged (70 ticks)
+- `  539.7s` ACT #11 move keys=forward ticks=12; wait_ticks ticks=100 -> FAILED (direct.damaged) ["wait_ticks ticks=100 -> direct.damaged (health 20 -> 17 during wait_ticks); done before: move ticks=12 keys=forward (held 12t)"] | moved 0.6b (dy -0.2) to -49.7 60.0 9.6; 3.5s IGT
+- `  555.1s` COMMANDER.DIRECT2 [action_failed{move keys=forward ticks=12; wait_ticks ticks=100 -> FAILED (direct.damaged); 1 queued action(s) dropped}] gpt-6-astra 15.3s in 88.9k out 278, 1 img -> ok: Defeat the close blaze, verify health, and collect any rod before the next wave. | fight target=px:1100/190 mob=blaze ticks=80 style= ; reread fields=vitals
+- `  555.1s` DECIDE #12 gpt-6-astra 15.3s ~$0.000 ch1.12 saw "A blaze is extremely close on the right of the spawner platform. Waiting stopped after damage reported 20→17, although VITALS still says 20. Fire resistance ..." why "The close blaze can deal melee damage despite fire resistance. Stop waiting and engage it with the shield on the enclosed platform. Treat health as 17 pendin..." -> fight target=px:1100/190 mob=blaze ticks=80 style=shield flee_hp=12 | reread fields=vitals
+- `  555.1s` STEP #12 prims: fight target=px:1100/190 mob=blaze ticks=80 style=shield flee_hp=12
+- `  555.1s` DIRECTIVE d-b5e42ed7feed from commander:direct2: accepted (ok)
+- `  555.1s` ALARM alarm.hit_taken -> pause: health 20 -> 17 within 1 s
+- `  555.1s` ADVISE [warn] alarm: alarm.hit_taken: health 20 -> 17 within 1 s
+- `  555.1s` ADVISE [high] alarm: alarm.hostile recommends survival.threat_response: health 20 -> 17 within 1 s
+- `  555.1s` PICK [commander] direct.prims (ok, 3 ms)
+- `  555.1s` RUN direct.prims {"actions":[{"do":"fight","ticks":80,"style":"shield","flee_hp":12,"mob":"blaze","yaw":-33.98,"pitch":-12.28}],"hazar... (by arbiter)
+- `  598.7s` ALARM alarm.blaze_shoots -> pause: subtitle subtitles.entity.blaze.shoot (right)
+- `  610.6s` ALARM alarm.health_drop -> pause: health 15 -> 11 within 1 s
+- `  610.6s` ADVISE [warn] alarm: alarm.health_drop: health 15 -> 11 within 1 s
+- `  612.4s` END direct.prims: succeeded core.ok (41 ticks)
+- `  612.4s` ACT #12 fight target=px:1100/190 mob=blaze ticks=80 style=shield flee_hp=12 -> OK ["fight: 2 swings (0 with a hurt flash on the mob), 40 ticks; ended: low health (11 <= 12); health 17 -> 11; mob ~3.8 blocks away at the end; health 17 -> 11 during the call (already being hurt when it was decided: not stopped)"] | moved 0.9b (dy +0.0) to -48.8 60.0 9.7; facing -90/15 -> -8/-60; target nether_bricks -> nether_wart_block; health 17 -> 11; 2.2s IGT
+- `  612.4s` STEP #12 skill: reread fields=vitals
+- `  612.4s` DIRECTIVE d-4727eb253d85 from commander:direct2: accepted (ok)
+- `  612.4s` PICK [commander] commander.reread (ok, 2 ms)
+- `  612.4s` RUN commander.reread {"fields":["vitals"]} (by arbiter)
+- `  614.0s` END commander.reread: succeeded core.ok (0 ticks)
+- `  614.0s` ACT #12 reread fields=vitals -> OK | moved 0.6b (dy +0.6) to -48.3 60.6 10.0; facing -8/-60 -> -13/-38; 0.1s IGT
+- `  632.6s` COMMANDER.DIRECT2 [next{actions of decision #12 done}] gpt-6-astra 18.6s in 92.5k out 368, 2 img -> ok: Enclose safely, recover health, then use a protected melee opening to farm rods. | shelter window=false roof=true
+- `  632.7s` DECIDE #13 gpt-6-astra 18.6s ~$0.000 ch1.13 saw "A blaze died and Monster Hunter triggered, but health fell to a verified 11. No rod is recorded yet. Another blaze is audible to the right; we are beside the..." why "The health-drop advisory is urgent: fire resistance does not prevent melee damage, and open combat is losing health too quickly. Build a fully closed shelter..." -> shelter window=False roof=True
+- `  632.7s` STEP #13 prims: shelter window=False roof=True
+- `  632.7s` DIRECTIVE d-4c1fd25f34ff from commander:direct2: accepted (ok)
+- `  632.7s` PICK [commander] direct.prims (ok, 2 ms)
+- `  632.7s` RUN direct.prims {"actions":[{"do":"shelter","window":false,"roof":true}],"hazard_gate":true,"drop_limit":3,"chunk_ticks":5,"sneak_mod... (by arbiter)
+- `  639.0s` ALARM alarm.low_health -> pause: health 7 < 10
+- `  639.0s` ALARM alarm.hit_taken -> pause: health 11 -> 7 within 1 s
+- `  639.0s` ADVISE [high] alarm: alarm.low_health, alarm.hit_taken: health 7 < 10
+- `  641.1s` TREE deadline fortress.low_health passed (advice only: the route is not switched)
+- `  641.1s` TREE deadline fortress.low_health passed (advice only: the route is not switched)
+- `  641.1s` ADVISE [warn] supervisor.clock: fortress.seal_and_eat: Health under 10: seal the cell and eat.
+- `  659.2s` END direct.prims: cancelled core.preempted (51 ticks)
+- `  659.2s` STEP shelter window=False roof=True: core.preempted while hurt (health 11 -> 4); not re-issued
+- `  659.2s` ACT #13 shelter window=False roof=True -> YIELDED (damaged (health 11 -> 4); not re-issued) ["body lease revoked"] | moved 2.2b (dy -0.6) to -46.2 60.0 10.7; facing -13/-38 -> -82/66; target nether_wart_block -> nether_bricks; inventory cobblestone -1; health 11 -> 4; 2.5s IGT

@@ -1,0 +1,90 @@
+{
+ "id": "FULL_rsg_nether_rods_pearls",
+ "title": "Continue a run in the Nether with the kit: 12 ender pearls from warped-forest endermen, 7 blaze rods from under the fortress",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "fortress",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 8
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first). You are in the Nether with your kit and gold boots on. Get 12 ender pearls and 7 blaze rods; gold is no longer the goal (keep it for bartering if a bastion comes up). IN THIS ORDER: (1) tools: two stone pickaxes and a spare (wood from warped or crimson stems with the axe, a crafting table, sticks; heads from blackstone or cobblestone); (2) food to heal with (see below); only then (3) pearls and (4) rods. Never go to the fortress without a pickaxe and food. PEARLS: hunt endermen in warped forests (blue-green fungus, many endermen) instead of mining. Boat-trap one: set your boat on flat ground where it walks, look at its head so it comes for you, keep the boat between you; seated in the boat it cannot teleport: hit it until it dies. Or fight one alone with the shield up. Never look at an enderman's head unless you want it to come, and never take on two. RODS: approach the fortress from UNDER it, never along its bridges, roofs or open corridors (skeletons and wither skeletons shoot and hit there, and arrows knock you off edges; a wither skeleton's hit gives the wither effect on every difficulty: health drains and does not regenerate for ~10 s; blaze fireballs set the ground on fire). Find the blaze spawner's bearing with pie_scan, tunnel to below the fortress at a safe height (well above the lava sea at Y 31), get under the spawner, and mine up toward it from below, so you reach the spawner room through its floor with netherrack around you. Blazes spawn within a few blocks of the spawner: from a pocket under or beside it, open one block, fight the blaze that comes (box= around it, mob=blaze, or hit while F3 names minecraft:blaze), and close the hole with a block when you are hurt or more than one comes. Rods drop where blazes die: collect them through your hole. Never break the spawner. You heal only with food: hoglins in crimson forests drop porkchops (a furnace cooks with stems or planks as fuel), or go back through your portal for Overworld animals. If you die you respawn without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#27 saw: I have 2 oak logs. The trunk I cut still has logs above, at -186 68 51 and up, just behind me (W). | why: 2 logs is not enough for a table, sword and pickaxe, so I'll take 1-2 more from this trunk. I'll turn W, look up, and mine. Expected: oak_log +1-2.\n#28 saw: A zombie (cyan shirt, bottom-left) is right beside me on my left and just hit me: 20 \u2192 19. A skeleton rattles nearby. I have 2 oak logs. There's a log overhe... | why: I won't trade hits unarmed again (two deaths). The zombie is on my left (S side), so I'll sprint-jump N for 5 s to put distance between us. Then I'll turn th...\n#29 saw: I'm in a narrow leaf corridor facing N, and the way ahead is grass for about 4 blocks, then a leaf wall at z46. Health dropped 19 \u2192 17 and the attacker isn't... | why: I'm acting on the hit_taken alarm. Before choosing an escape line I need to know where the zombie is, and a scan costs no game time. The next turn's thumbnai...\n#30 saw: No mob shows in any of the 8 scan views; the attacker is probably hidden in the leaves. I'm in a leaf corridor with 2 oak logs and health 17. | why: I'm acting on the hit alarms by arming myself instead of fleeing blind, since the scan showed no zombie in view. I'll put 2 logs in the 2x2 grid and shift-cl...\n#31 saw: I have 8 oak planks in hotbar slot 9 (screen slot 44), and the inventory screen is open. | why: Sticks come from 2 planks stacked vertically, in grid slots 1 and 3. I'll pick up the planks, right-click one into each of those slots, and put the remaining...\n#32 saw: The grid shows 4 sticks ready in the result slot, and 6 planks are left in slot 44. | why: I'll take the sticks first, then start the table recipe by putting planks into grid slots 1 and 2. Next turn I'll fill slots 3 and 4, return the rest, and ta...\n#33 saw: I'm still being hit (health 15) by something unseen, probably the skeleton's arrows. The table recipe is half done: 2 planks in the grid, and the cursor hold... | why: Finishing the table takes 4 instant clicks, which is quicker than fleeing blind. Then I'll place it and make the sword. If health drops below 12, I'll close ...\n#34 saw: The crafting table is on the cursor. I have 4 sticks and 2 planks, and health is 15. | why: I'll put the table in hotbar 1, close the screen, look down at the ground ahead and place it. Next step I'll open it and craft the sword (2 planks + 1 stick).\n#35 saw: The crafting table is placed at -186,65,48 and targeted. Health is 16 and regenerating. | why: I'll open the table and lay out the sword: planks in grid slots 2 and 5 (from screen slot 45). Next step a stick goes into slot 8 and I take the result.\n#36 saw: The table screen is open with planks in grid slots 2 and 5, and the 4 sticks are in slot 44. | why: One stick in grid slot 8 completes the sword. I'll take it with a shift-click, which should land it in the hotbar. EFFECTS should show wooden_sword +1.\n#37 saw: The wooden sword is in hotbar 9 and 3 sticks are left. A zombie is groaning behind-left (S/SW side). | why: I'll close the screen, hold the sword and scan, which is free, to locate the zombie. Next step I'll fight it with the sword if it's alone.\n#38 saw: The scan shows a zombie right behind me to the S (yaw about 15-25), within 2 blocks. I'm holding the wooden sword, with health 16. | why: Running hasn't worked and the guide says to fight zombies. I'll turn to face it at chest height and fight it with the sword and the closed-loop fight action....\n\nPINNED NOTES: RESTART at spawn -174,67,68, empty kit. Crafting table at -186,65,48. Have wooden sword (hotbar 9), 3 sticks. Rainy forest, zombies + skeleton. Deaths at -188,63,69 and -170,68,77 (zombies). Next: logs \u2192 wooden pickaxe \u2192 stone tools.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY. The goal text claimed a Nether kit, but reality is the Overworld at world spawn (-174,67,68, forest with a river to the S/SW) with an EMPTY inventory (verified). The run is effectively a fresh start: wood \u2192 stone tools \u2192 iron/bucket/flint \u2192 lava portal \u2192 Nether (pearls, rods) \u2192 stronghold \u2192 End.\n\nWhat happened: the day is rainy (day time ~1700 at chapter end), and rain stops zombies burning. Several zombies roam near spawn, plus a skeleton. Death 1: killed by a zombie at -188,63,69 (river shore) while mining logs unarmed; 3 oak logs dropped there. Death 2: killed by a zombie at -170,68,77 while mining an oak; 1 birch log dropped. Both drops are probably not worth recovering (zombies there, small value, despawn in 5 min).\n\nCurrent state (step 28): at -185.3,65,51.3 in dense oak forest NW of spawn, health 19, food 20, with 2 oak logs in hotbar slot 1. A zombie is right beside me on the S side and a skeleton is nearby; I'm sprinting N (yaw 180) to escape.\n\nKnown trees: oak trunk at -186,67/68,51 (the lower 2 logs taken, more above); oak logs near -167,69,76 and -167,69,79; birch at -160,67,65 (a log remains at y67); oak at -184,66,67 (partly mined); oak at -154,67,61.\n\nNext: once 15+ blocks from any zombie (check with scan, it's free), open the inventory and craft: logs \u2192 planks (put a log in grid slot 1, take result slot 0), then a crafting table (4 planks in 2x2), sticks. Place the table and craft a wooden sword (2 planks + 1 stick vertical) first, then a wooden pickaxe (needs 3 more planks: get 1-2 more logs). Then cobblestone \u2192 stone pickaxe, axe, sword. Then iron, a bucket, flint, food (animals; a wolf and sheep may be around).\n\nAvoid: mining with a zombie within ~10 blocks; standing still unarmed when 'Zombie groans' sounds; walking into dense leaves blind. Use scan before each mining stop. Sprinting outruns zombies."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-22: the next leg of the RSG-9 run after FULL_rsg_nether_gold; continue form only (RSG_CONTINUE_NOTE)."
+}

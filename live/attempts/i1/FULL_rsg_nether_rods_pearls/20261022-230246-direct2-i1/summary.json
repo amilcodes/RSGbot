@@ -1,0 +1,636 @@
+{
+ "attempt_id": "20261022-230246-direct2-i1",
+ "segment": "FULL_rsg_nether_rods_pearls",
+ "started": "2026-10-22T23:02:46",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 39,
+    "outcomes": {
+     "ok": 39
+    },
+    "latency_s": 290.7,
+    "tokens_in": 2951372,
+    "tokens_out": 22700
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-230246-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-230246-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": ">= 12 of minecraft:ender_pearl AND >= 7 of minecraft:blaze_rod",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 255353,
+   "predicates": [
+    {
+     "predicate": ">= 12 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    },
+    {
+     "predicate": ">= 7 of minecraft:blaze_rod",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 255353,
+   "predicates": [
+    {
+     "predicate": ">= 12 of minecraft:ender_pearl",
+     "ok": false,
+     "observed": 0
+    },
+    {
+     "predicate": ">= 7 of minecraft:blaze_rod",
+     "ok": false,
+     "observed": 0
+    }
+   ]
+  }
+ },
+ "igt_s": 82.2,
+ "igt_budget_s": 14400.0,
+ "rta_s": 639.26,
+ "pauses": {
+  "count": 497,
+  "paused_s": 383.82,
+  "by_reason": {
+   "think_arbiter": 296.28,
+   "aim_check": 87.54
+  }
+ },
+ "agent_igt_estimate_s": 88.05,
+ "deaths": 2,
+ "supervisor": {
+  "phase": "fortress",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.logs"
+  ]
+ },
+ "executive_steps": 55,
+ "decisions": 50,
+ "skills": {
+  "commander.reread": 1,
+  "direct.scan": 7,
+  "direct.prims": 30,
+  "direct.block": 12
+ },
+ "skill_results": {
+  "commander.reread:succeeded:core.ok": 1,
+  "direct.scan:succeeded:core.ok": 7,
+  "direct.prims:succeeded:core.ok": 29,
+  "direct.block:failed:direct.out_of_reach": 2,
+  "direct.block:succeeded:core.ok": 6,
+  "direct.block:cancelled:core.aborted": 2,
+  "direct.block:failed:motor.cell_refilled": 1,
+  "direct.block:failed:direct.too_many_blocks": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 4117,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 144173.853,
+  "igt_ticks": 255353,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   -185.013095744654,
+   66.0,
+   50.546018394527096
+  ],
+  "yaw": 19.500244140625,
+  "pitch": 4.5,
+  "health": 12.666667938232422,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {
+   "minecraft:stick": 3,
+   "minecraft:wooden_sword": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null
+ },
+ "oracle_samples": 626,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-230246-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 497,
+  "frozen_s": 384.28,
+  "oracle_calls": 1
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 1643,
+  "free_wall_s": 0.0,
+  "watchdog_freezes": 0,
+  "steps": 847,
+  "step_wall_s": 155.84,
+  "barrier_wall_s": 11.14,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": null,
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 38,
+  "steps": 54,
+  "verified": 1,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 27,
+   "action_failed": 4,
+   "yielded": 2,
+   "death": 2,
+   "respawn": 2
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 1,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 50,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-opus-5-5": {
+    "provider": "claude_code",
+    "calls": 39,
+    "outcomes": {
+     "ok": 39
+    },
+    "tokens_in": 152,
+    "cache_read": 2771561,
+    "cache_write": 179659,
+    "tokens_out": 22700,
+    "usd_billed": 0.0,
+    "usd_shadow": 2.4462,
+    "shadow_estimated": true,
+    "latency_p50_s": 7.11,
+    "latency_p90_s": 9.3
+   }
+  },
+  "calls_by_role": {
+   "direct2": 39
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 2.4462,
+  "think_wall_s": 296.1,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 38,
+  "prefix_sha": "5ef12e89f0daa267",
+  "mode": "commander",
+  "landmarks": 5,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 27,
+     "trail": 60
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 2,
+   "stats": {
+    "observations": 3635,
+    "refused": 0,
+    "samples": 60,
+    "sightings": 879,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-230246-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "crafting_table",
+    "logs"
+   ],
+   "auto_landmarks": 2,
+   "retired_landmarks": 0,
+   "last_death_igt_s": 66.4,
+   "tree": {
+    "active": [
+     "run",
+     "fortress",
+     "blaze_rods_7"
+    ],
+    "done_milestones": [
+     "crafting_table",
+     "logs"
+    ],
+    "ops_accepted": 2,
+    "ops_rejected": 0,
+    "stuck": 2,
+    "code_steers": 2,
+    "status_changes": 14,
+    "longest_same_reason_streak": 1,
+    "deaths": 2,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 57,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 10,
+   "refreshed": 29,
+   "yields": 0,
+   "by_source": {
+    "alarm": 6,
+    "supervisor.clock": 2,
+    "death": 1,
+    "safety_screen": 1
+   },
+   "by_severity": {
+    "warn": 7,
+    "high": 3
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: subtitle subtitles.entity.zombie.ambient (left)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 15.8,
+     "count": 9,
+     "acted": ""
+    },
+    {
+     "source": "death",
+     "key": "death:core.death_recovery",
+     "severity": "high",
+     "what": "core.death_recovery recommends survival.death_recovery: recoverable death: corpse run inside the despawn window",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.death_recovery"
+     ],
+     "evidence": "",
+     "igt_s": 30.9,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.low_health",
+     "severity": "high",
+     "what": "alarm.low_health: health 6 < 10",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "eat",
+      "shelter mode=seal_and_eat",
+      "retreat"
+     ],
+     "evidence": "",
+     "igt_s": 24.9,
+     "count": 7,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hit_taken",
+     "severity": "warn",
+     "what": "alarm.hit_taken: health 16 -> 13 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the attacker",
+      "retreat",
+      "fight target_cls=<mob>"
+     ],
+     "evidence": "",
+     "igt_s": 19.6,
+     "count": 7,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile.zombie_groans",
+     "severity": "warn",
+     "what": "alarm.hostile.zombie_groans: subtitle subtitles.entity.zombie.ambient (left)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "use_skill skill=survival.threat_response",
+      "retreat",
+      "shelter"
+     ],
+     "evidence": "",
+     "igt_s": 13.0,
+     "count": 5,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile.skeleton_rattles",
+     "severity": "warn",
+     "what": "alarm.hostile.skeleton_rattles: subtitle subtitles.entity.skeleton.ambient (left)",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "use_skill skill=survival.threat_response",
+      "retreat",
+      "shelter"
+     ],
+     "evidence": "",
+     "igt_s": 75.8,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "supervisor.clock",
+     "key": "fallback:core.death_recovery",
+     "severity": "warn",
+     "what": "core.death_recovery: recoverable death: corpse run inside the despawn window",
+     "why": "a milestone deadline of the phase table expired (in guarded control its skill is forced only when it can run)",
+     "options": [
+      "its skill is offered as an option; take it, or keep your plan if it is on pace"
+     ],
+     "evidence": "",
+     "igt_s": 30.9,
+     "count": 2,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.health_drop",
+     "severity": "warn",
+     "what": "alarm.health_drop: health 6 -> 1 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the cause (mob, fall, fire)",
+      "retreat",
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 23.0,
+     "count": 2,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 38,
+   "opus_reasons": {},
+   "actions": {
+    "reread": 2,
+    "scan": 7,
+    "look_at": 13,
+    "look": 7,
+    "move": 12,
+    "mine_at": 12,
+    "wait_ticks": 1,
+    "inventory": 3,
+    "click_slot": 23,
+    "use": 2,
+    "hotbar": 1,
+    "fight": 1
+   },
+   "results": {
+    "OK": 43,
+    "FAILED": 4,
+    "YIELDED": 2,
+    "DROPPED": 4
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 29,
+     "DROPPED": 3
+    },
+    "skill": {
+     "OK": 1,
+     "DROPPED": 1
+    },
+    "v2": {
+     "OK": 13,
+     "FAILED": 4,
+     "YIELDED": 2
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 7,
+   "loop_takeovers": 0,
+   "yields": {
+    "guard": 2
+   },
+   "notes_chars": 233,
+   "notes": "RESTART at spawn -174,67,68, empty kit. Crafting table at -186,65,48. Have wooden sword (hotbar 9), 3 sticks. Rainy forest, zombies + skeleton. Deaths at -188,63,69 and -170,68,77 (zombies). Next: logs \u2192 wooden pickaxe \u2192 stone tools.",
+   "last_actions": [
+    "#35 click_slot slot=5 button=right shift=False -> OK | did not move; 0.0s IGT",
+    "#36 click_slot slot=44 button=left shift=False; click_slot slot=8 button=right shift=False; click_slot slot=44 button=left shift=False -> OK | did not move; 0.2s IGT",
+    "#36 click_slot slot=0 button=left shift=True -> OK | did not move; 0.1s IGT",
+    "#37 inventory action=close; hotbar slot=9 -> OK | did not move; 0.0s IGT",
+    "#37 scan views=8 pitch=10 -> OK | did not move; 0.0s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 2.446,
+    "igt_s": 83.0,
+    "think_wall_s": 296.1,
+    "think_wall_s_per_decision": 7.79,
+    "usd_per_igt_min": 1.768,
+    "decisions_per_igt_min": 27.5,
+    "think_wall_s_per_igt_min": 214.1
+   }
+  },
+  "direct2": {
+   "turns": 39,
+   "step_turns": 38,
+   "summary_turns": 1,
+   "repair_turns": 1,
+   "seed_turns": 1,
+   "chapters": 2,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 148129,
+   "tokens": {
+    "input": 152,
+    "cache_read": 2771561,
+    "cache_write": 179659,
+    "output": 22700
+   },
+   "images": 78,
+   "reflects": {
+    "start": 1,
+    "tree node blaze_rods_7 stuck": 1,
+    "damaged": 6,
+    "death": 2,
+    "respawn": 2,
+    "stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 7
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 7.11,
+   "latency_p90_s": 9.3,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 71066,
+    "cache_write": 4607,
+    "output": 582
+   },
+   "chapter_summaries": [
+    "CHAPTER SUMMARY. The goal text claimed a Nether kit, but reality is the Overworld at world spawn (-174,67,68, forest with a river to the S/SW) with an EMPTY inventory (verified). The run is effectively a fresh start: wood \u2192 stone tools \u2192 iron/bucket/flint \u2192 lava portal \u2192 Nether (pearls, rods) \u2192 stro"
+   ],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 27.5,
+   "think_wall_s_per_igt_min": 214.1
+  },
+  "arbiter_tiers": {
+   "commander": 50
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-230246-direct2-i1/video.mp4",
+  "bytes": 8978332,
+  "fps_out": 4.0,
+  "frames": 386,
+  "duplicates": 7,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 2,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    60.6,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

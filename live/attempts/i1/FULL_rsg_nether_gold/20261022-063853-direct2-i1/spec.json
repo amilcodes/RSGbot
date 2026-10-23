@@ -1,0 +1,84 @@
+{
+ "id": "FULL_rsg_nether_gold",
+ "title": "FULL RSG from scratch to the Nether with the full kit, then gold mined safely there; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.portal_walled",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.gold_boots_on",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first): get to the Nether with the full kit, then mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, or complete a ruined portal; light it and go in. In the Nether, first wall the portal in with cobblestone, then gold: nether gold ore (netherrack with yellow flecks) drops 2-6 nuggets to any pickaxe; 9 nuggets make an ingot (crafting table). Mine it where you can see it on walls near the portal, or strip-mine a 1x2 tunnel (tunnel n=8-16) straight into a netherrack wall at a height well above the lava sea (Y 31): tunnel checks for lava after every block and stops on it. Never dig down or toward unseen space below; a lava break means place a block and back out (retrace). Mining gold angers every piglin within 16 blocks unless you wear gold: make gold boots first (4 ingots) and wear them before mining near piglins. Then keep mining: 24 gold ingots is the goal (gold boots + bartering for ender pearls later). Stay alive: eat, shield up near skeletons and piglins you angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#1537 saw: The grid shows wool in slots 1-2, and the frame lags one click, so the third is probably in slot 3. Planks are in slot 33. | why: Pick up the planks from slot 33 and right-click one into each of slots 4, 5 and 6. Next step: put the rest back in 33 and shift-take the bed.\n#1538 saw: Wool is in grid slots 1-3. The click on slot 33 failed with a focus error, so nothing should be held. Planks (13) are still in slot 33. | why: This was a one-off focus glitch, not a stall, so I'll retry the same clicks: planks from 33 into 4, 5 and 6. The bed should then show in the result slot.\n#1539 saw: Mistake: slot 33 held the BOAT, and it went into grid slot 4. The planks (13) are actually in slot 34, sticks in 35, the wooden pickaxe in 36. Wool is in 1-3. | why: Shift-click the boat in slot 4 back to the inventory, then pick up the planks from 34 and right-click them into 4 and 5. The next frame should show planks in...\n#1540 saw: The boat is back in the inventory (slot 18). One plank shows in grid slot 4 and I'm holding the planks; the frame lags, so slot 5 probably has one too. | why: Right-click a plank into slot 6, put the rest back in slot 34, then shift-click the bed out of slot 0. The bed should land in the inventory.\n#1541 saw: The grid holds wool in 1-3 and planks in 4-6, and a white bed shows in the result slot. My shift-click may not have registered (the frame lags). | why: The loop warning comes from the screen lag, not a real stall: the recipe is complete. Shift-clicking the result again is harmless: if the bed was already tak...\n#1542 saw: The WHITE BED is crafted and sits in hotbar 3. The grid is empty; 10 planks are left in slot 34. | why: The bed is done. Close the screen and mine the table with the axe to take it along. The next frame should show crafting_table +1.\n#1543 saw: The table broke and its drop sits 1 block east, floating on the grass. Targeted block: dirt at 1 63 84. | why: Step east onto the drop to pick it up. Then place the furnace on the ground and cook. The next state should show crafting_table back in the inventory.\n#1544 saw: The crafting table is back in the inventory. I'm standing on flat grass and the crosshair is on grass_block at 3 63 83. | why: Place the furnace on that grass (hotbar 9, use), then use again (not crouched) to open it. The next frame should show the furnace screen.\n#1545 saw: The hotbar key failed with a window-focus error; nothing else changed. The crosshair is still on grass at 3 63 83. | why: This was a transient focus loss, so retry the same steps: select the furnace, place it, open it. The next frame should show the furnace screen.\n#1546 saw: The furnace screen is open. Mutton 6 is in slot 10, porkchop in 9, chicken in 8, planks (10) in 27. | why: Mutton into the input (slot 10 to 0), all the planks into fuel (27 to 1); I'll take the leftover planks back later. The furnace should light and start cooking.\n#1547 saw: Mutton 6 is in the input. The frame lags and still shows the planks held; the last click should have put them in fuel. | why: Wait a few ticks so the frame catches up and shows the fuel slot filled and the furnace lit.\n#1548 saw: The furnace is lit: mutton 6 in the input, 9 planks in fuel, the flame is burning. | why: 6 mutton take about 60 s. Day time is 10820 and beds work from about 12540, so there's time to wait it out. Wait about 1220 ticks, then shift-click the outpu...\n\nPINNED NOTES: DIED in the Nether at -121 71 -50 (lava); the whole kit was lost. Respawn/world spawn ~-166 67 68. OVERWORLD PORTAL 43 64 -12/-13 (lit; Nether side -11 84 8/9). Lava reported near 36 -6 (Overworld, by the portal), ~-180 80, ~-128 76. River with gravel at -118..-127 59-62 67-69 (flint). Have: iron pickaxe, WATER BUCKET (hotbar 7), shield (offhand), boat, BED (hotbar 3), 6 iron ingots, 2 iron ore, ~10 planks, 4 sticks, furnace (hotbar 9), table, 76 cobble, raw chicken 1, porkchop 1, mutton 6. Still need: cook the food, flint and steel (flint). Never reread while a screen is open. Goal: 24 gold ingots.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Sub-goal: REBUILD THE KIT after dying, then return to the Nether for gold (goal: 24 gold ingots; 0 now). DEATH at IGT ~80:20 (burned in Nether lava at -121 71 -50; everything lost). Respawned at world spawn (~-166 67 68). IGT now ~88:53 (5333 s), day time ~10650 (dusk ~12000, beds work from ~12500, mobs from ~13000). SINCE RESPAWN: stone tools; iron mined in a tunnel at Z 174 (Y56-58, X -83..-58); crafted an IRON PICKAXE, BUCKET (filled with water), SHIELD (offhand), OAK BOAT. THIS CHAPTER: crossed the wooded hills NE from -27 75 124 down into a flat FOREST (flowers, water/river just north around Z 80-85) at about 0..15, 85..100. Killed a PIG (porkchop 1) and 2 WHITE SHEEP (white_wool 2, mutton 4). Now fighting a THIRD WHITE SHEEP that stands ~4 blocks ahead of me at 2.5 64 92 (facing N, yaw 170). After a kill, the drops land 1-3 blocks away: walk over them and reread fields=inventory to confirm. CURRENT: health 16, food 14 (no regen below 18). INVENTORY: hotbar 1 dirt 19, 2 cobblestone 64, 3 crafting_table, 4 iron_ingot 6, 5 stone_axe (held), 6 stone_pickaxe, 7 water_bucket, 8 iron_pickaxe, 9 furnace; offhand shield; main: oak_boat, oak_planks 24, sticks 4, andesite 7, granite 1, iron_ore 2, cobble 12, wooden_pickaxe, chicken 1, porkchop 1, mutton 4, white_wool 2, egg 1. NEXT: 1) Collect the third wool. 2) Place the table (hotbar 3, look down at the ground, use; NOT crouched when opening it). TABLE SCREEN: result 0, grid 1-9, main 10-36, hotbar 37-45 (=36+n). BED: 3 white wool in 1,2,3 and 3 planks in 4,5,6, then shift-click 0. Pick the table back up (axe). 3) Place the furnace, cook the meat (input 0 = meat, fuel 1 = planks; FURNACE: input 0, fuel 1, output 2, main 3-29, hotbar 30-38), also the 2 iron ore. Eat cooked meat (use ticks=35) to reach food 18+. Pick the furnace up (pickaxe). 4) Travel NE to the OVERWORLD PORTAL at "
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:gold_ingot"
+    ],
+    "count": 24,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-21: overnight Opus 5.5 run to the Nether with the full kit, then gold mined safely; fixes and restarts from a checkpoint just before a mistake allowed, sparingly. Fresh vanilla world (scripts/new_world.py)."
+}

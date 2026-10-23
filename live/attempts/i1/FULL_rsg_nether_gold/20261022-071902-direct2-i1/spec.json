@@ -1,0 +1,84 @@
+{
+ "id": "FULL_rsg_nether_gold",
+ "title": "FULL RSG from scratch to the Nether with the full kit, then gold mined safely there; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.portal_walled",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.gold_boots_on",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first): get to the Nether with the full kit, then mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, or complete a ruined portal; light it and go in. In the Nether, first wall the portal in with cobblestone, then gold: nether gold ore (netherrack with yellow flecks) drops 2-6 nuggets to any pickaxe; 9 nuggets make an ingot (crafting table). Mine it where you can see it on walls near the portal, or strip-mine a 1x2 tunnel (tunnel n=8-16) straight into a netherrack wall at a height well above the lava sea (Y 31): tunnel checks for lava after every block and stops on it. Never dig down or toward unseen space below; a lava break means place a block and back out (retrace). Mining gold angers every piglin within 16 blocks unless you wear gold: make gold boots first (4 ingots) and wear them before mining near piglins. Then keep mining: 24 gold ingots is the goal (gold boots + bartering for ender pearls later). Stay alive: eat, shield up near skeletons and piglins you angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#91 saw: Out of the canopy at 32.5 63.0 20.5, in an open forest. A skeleton stands about 12 blocks north (near px 737/220) and is shooting at me (it missed). Health 2... | why: I'll act on the skeleton alarm. Running from skeletons rarely works, so fight it with the stone axe and keep the shield up between swings. The next frame sho...\n#92 saw: At 35.0 63.0 13.5, health 17. The fight lost the skeleton; I'm looking up at leaves. Sound puts it to the left / behind-left. \\\"Skeleton hurts\\\" suggests it ma... | why: I need to see it before acting, so scan 8 views at a level pitch (it costs no game time). Next turn I'll fight with a correct box, or leave toward the portal...\n#93 saw: The scan shows the skeleton on fire (burning in daylight) about 3-4 blocks away, between the N and NE views (~bearing -140). Health 17. | why: It is close and burning, and it's on my route to the portal (bearing ~-164). Face it at a level pitch and fight with the axe and shield; the crosshair target...\n#94 saw: At 36.5 63.0 15.4, health 17. The skeleton is burning in the sun behind-left of me; the fight skill can't lock onto it. | why: I'll stop chasing: the skeleton will burn to death soon. I'm dismissing the threat_response advisory and going straight for the portal: bearing -167, ~28 blo...\n#95 saw: The portal's obsidian is in view ahead, ~15 blocks north. The burning skeleton keeps shooting from behind-left (bearing 13..133): health 17 -> 13. The map fl... | why: Sprinting with my back to it costs 4 HP per arrow. It's burning and should die soon. I'll act on the hit alarm: turn toward its bearing (~70) and hold the sh...\n#96 saw: The shield blocked an arrow. The burning skeleton is in view about 5 blocks ahead-left (px ~440-495 / 280-465). Health 14. | why: It's visible and weakened by fire: fight it with a proper box and the shield between swings. The next frame should show it dead (bones/arrows drop).\n#97 saw: The skeleton died. At 37.7 63.0 6.1, health 15, food 17. The crosshair is on leaves (not a container). The map flags lava near 33,9 behind me (west). | why: Eat the mutton now (hunger 17, hurt). Then face the portal at 43 -12 (bearing ~-164, ~19 blocks) and walk; the forward move's checks stop at lava. The next f...\n#98 saw: Ate: food 20, health 16. The portal (obsidian with purple) is in view ahead at bearing -164, ~19 blocks, over flat grass. | why: Walk most of the way (60 ticks \u2248 13 blocks) and check the frame before stepping in. The next frame should show the portal close.\n#99 saw: At 41.0 64.1 -5.3, health 20, food 20. The portal frame stands ahead (obsidian, the purple face on its west side). A lava pool lies east of the portal, ~3 bl... | why: The portal is at x 43, z -12/-13, facing east-west. Approach on its west side away from the lava: walk to ~41.8, -12.5 (bearing -174, ~7 blocks), then step e...\n#100 saw: At 41.1 64.0 -6.7. The portal is a few blocks ahead-right, its purple face toward the west. The lava pool is east of it, behind the cobble pillar. I moved on... | why: Continue north with jump to stand at about z -12.5, west of the portal. The next frame should show the portal directly to my right (east).\n#101 saw: The portal's purple face is right beside me, ahead-right (east). I'm at 41.6 65.2 -10.2, health 20, food 20. | why: Face the portal center (43, -12.5; bearing ~-149, ~2.7 blocks) and walk in briefly, then stand still ~5 s for the teleport. The next frame should show the Ne...\n#102 saw: The purple portal overlay fills the view, but I'm still in the Overworld at 42.7 64.0 -12.6. I'm only touching the edge of the portal column at x 43, and the... | why: Step a little east (about 0.6 block, a 3-tick move) to stand fully in the portal block at x 43, without going through toward the lava at x 44+. Then hold sti...\n\nPINNED NOTES: World spawn ~2 64 84. OVERWORLD PORTAL 43 64 -12/-13 (lit, faces E-W; lava pool just EAST of it; Nether side -11 84 8/9). Lake gravel station 23 62-63 48. Have: flint_and_steel h1, cobble 51 h2 (+12 inv), bed h3, 5 iron h4, stone axe h5, stone pick h6, water bucket h7, iron pick h8, mutton 1 h9, shield offhand, boat, table, furnace, 4 planks, 4 sticks, ore-ish blocks, dirt 19, cooked pork, potato. Goal: Nether gold 24 ingots, gold boots first. F3 day time is unreliable: judge by the sky.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Sub-goal: walk from the north lake shore to the lit Overworld portal at 43 64 -12/-13 (Nether side -11 84 8/9) and enter the Nether with the full kit. There, wall the portal in with cobble, make gold boots first, then mine gold (goal 24 ingots). KIT: flint_and_steel h1, cobblestone ~51 h2 (+12 in main), white bed h3, iron ingot 5 h4, stone axe h5, stone pickaxe h6, water bucket h7, iron pickaxe h8, cooked mutton 2 h9, shield offhand, boat, crafting table, furnace, 4 planks, 4 sticks, wooden pickaxe, ~9 ore-looking blocks (maybe iron ore), dirt 19, cooked porkchop, potato, egg, granite. The tree's 'flint' node is stale: flint and steel is done. THIS CHAPTER: at night a spider and a skeleton took me 20 -> 7 at the north shore. Built a 1x1 cobble cell at 27 62 34 and roofed it (trick: jump + use to put cobble on a wall top at 28 64 34, then place the roof against its west face from below, aimed at pitch ~-47 east). Ate and waited (wait_ticks is capped at 2400 per call) to full health. The F3 'day time' does NOT match the sky: the sky was black at F3 ~5100 and blue at ~9900. Check the sky by mining the roof and looking up. At daylight (IGT ~496s) I left the cell north, crossed a small water strip by backing (keys=back), and reached the shore around 29-33, 62, 28. There I got stuck in shallow water pockets one block below the grass, under a low leaf canopy: forward / jump moves report BLOCKED, and pillar fails in water. I mined the grass step at 32 62 27 and moved into it (now at 32.3 62.2 27.3). Now trying stairs dy=1 north to climb out. NEXT: once on grass, face bea"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:gold_ingot"
+    ],
+    "count": 24,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-21: overnight Opus 5.5 run to the Nether with the full kit, then gold mined safely; fixes and restarts from a checkpoint just before a mistake allowed, sparingly. Fresh vanilla world (scripts/new_world.py)."
+}

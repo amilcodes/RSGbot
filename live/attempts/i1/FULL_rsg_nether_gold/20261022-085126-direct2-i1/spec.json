@@ -1,0 +1,84 @@
+{
+ "id": "FULL_rsg_nether_gold",
+ "title": "FULL RSG from scratch to the Nether with the full kit, then gold mined safely there; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.portal_walled",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.gold_boots_on",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first): get to the Nether with the full kit, then mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, or complete a ruined portal; light it and go in. In the Nether, first wall the portal in with cobblestone, then gold: nether gold ore (netherrack with yellow flecks) drops 2-6 nuggets to any pickaxe; 9 nuggets make an ingot (crafting table). Mine it where you can see it on walls near the portal, or strip-mine a 1x2 tunnel (tunnel n=8-16) straight into a netherrack wall at a height well above the lava sea (Y 31): tunnel checks for lava after every block and stops on it. Never dig down or toward unseen space below; a lava break means place a block and back out (retrace). Mining gold angers every piglin within 16 blocks unless you wear gold: make gold boots first (4 ingots) and wear them before mining near piglins. Then keep mining: 24 gold ingots is the goal (gold boots + bartering for ender pearls later). Stay alive: eat, shield up near skeletons and piglins you angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#12 saw: The scan shows a big warped stem directly west, voids to the N/NW, nylium terraces to the E/S, and netherrack SW. No lava visible nearby. The orange blocks a... | why: Going around the stem means the void edges to the north, so I'll cut straight through it westward. Tunnel digs a 1x2 cut and checks for lava. Next frame: me ...\n#13 saw: I'm on an edge at -60.7 84 6.8: no floor in my cell (the void with wart blocks below to the NW). The warped stem is at -62 84 6, right ahead west. Cobbleston... | why: I'll crouch at once so I can't slip off the edge. Then I'll cut the stem at feet and head height (-62 84/85 6) with the axe to open a way west, and check the...\n#14 saw: The feet-level stem block broke, and the stem's cut top shows below (y83, a floor to step on). The crosshair is on the stem at -62 85 6, head height. | why: Breaking the head-height block opens a 1x2 passage west, with the stem top below as the floor. Next frame: an opening ahead. After that I'll step in crouched...\n#15 saw: The passage through the stem is open. The stem top at -62 83 6 is the floor ahead. Beyond it are wart blocks and lower nylium with shroomlights. | why: I'll step onto the stem top crouched (an edge-safe step of about 1 block), then look level west to see what's beyond. Next frame: me at x\u2248-62, with the view ...\n#16 saw: Through the stem. A nylium ridge runs west at y84 (targeted -67 84 6), with lower netherrack terraces and glowstone to the right. No lava visible ahead. | why: The ridge is continuous for 5+ blocks. I'll stand up so the forward move's drop and lava check works, and sprint west. Next frame: further west or a stop at ...\n#17 saw: The sprint was blocked at once. I'm inside the stem column (-62 84 6), and the ridge ahead (nylium at y84, so its top is at 85) is a step up. More stem proba... | why: Tunnel digs the 1x2 cut west through whatever's there, checks for lava, and walks the cut. I have a floor now, so it shouldn't refuse. Next frame: me at x\u2248-6...\n#18 saw: At -65.5 84 6.5. A nylium ridge one block higher lies ahead west, with sprouts and a wart canopy above. The lava alarm keeps firing at 1.2 blocks, but no lav... | why: A sprint-jump climbs the 1-block step, and the ground check still stops before drops. I'm dismissing the lava alarm since the frame shows none. Next frame: m...\n#19 saw: The move was refused: lava reported at -65 85 5, right beside me to the north at head height. I can't see any in the frame (only a shroomlight at the bottom ... | why: A lava cell adjacent at head height would matter a lot, so I'll check it. Looking north, the F3 targeted block/fluid line will name it. No movement.\n#20 saw: North is an open drop into a big cavern. There's no lava next to me; the orange blocks are shroomlights, and they fooled the frame-based lava check. F3 targe... | why: Sprint moves keep stopping on shroomlights, but tunnel worked and checks for real lava per block. I'll face west and tunnel 16 at feet level through the ridg...\n#21 saw: At -70.5 84 6.5, the tunnel stopped at a 2-deep floor hole at x -72. It placed one cobble at -72 82 6, and the crosshair is on that cobble's top face. No lav... | why: One more cobble on top (at -72 83 6) completes the floor. Then the tunnel can continue west. Next frame: cobble count 31 and the floor level ahead.\n#22 saw: Inside solid netherrack at -86.5 84 6.5 after 16 blocks of tunnel west. I heard magma cube squishes and lava pops behind-left, so basalt deltas are likely so... | why: Tunnel is slow but safe. I'll go 16 more west to about x -102, about 80 blocks from the first pie_scan, and scan there for fresh coverage. Next frame: around...\n#23 saw: At -102.2 84 6.5 in the tunnel. I heard 'Item breaks' 33 s ago, so a pickaxe may have broken. The surroundings now list a possible bastion at bearing 4 (low ... | why: I'm 80 blocks from the last pie_scan, so new area is loaded. A pie_scan with 8 directions says whether chests or a spawner are near, and their bearing. Next ...\n\nPINNED NOTES: World spawn ~2 64 84. OVERWORLD PORTAL 43 64 -12/-13. NETHER PORTAL -11 84 8 (axis z). Tunnels at Y83: x=-9 z13-43; west branch z32 x-9..-22 (sealed at x-23, lava to the west); north tunnel x-22 z31->4, opens into a warped forest (endermen). pie_scan at -22 83 4: none within 128. Inventory: bed hb3, shield offhand, crafting table, 117 netherrack, 43 cobble, 20 dirt, furnace, 5 iron, food is low (1 mutton, raw meat, potato). No gold yet."
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:gold_ingot"
+    ],
+    "count": 24,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-21: overnight Opus 5.5 run to the Nether with the full kit, then gold mined safely; fixes and restarts from a checkpoint just before a mistake allowed, sparingly. Fresh vanilla world (scripts/new_world.py)."
+}

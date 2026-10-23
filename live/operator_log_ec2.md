@@ -1,0 +1,252 @@
+# Operator log (cloud machine)
+
+- 2026-10-22 04:30 UTC: EC2 bring-up. GUI scale 2 at 1280x720 (F3 covered the hotbar at scale 3). rsg-agent 1609e3d (post-input frame floor; frame-scaled settles). Walk bench played 25 s IGT in lockstep. Fresh world RSG-C1 (seed -1364367727338394389) from LinuxTest-1 via scripts/new_world.py.
+- 2026-10-22 04:56:41 [oracle] client.quit {"reason": "fresh world RSG-C1"} -> ok
+- 2026-10-22 04:57:18 [segment FULL_rsg_nether_gold] attempt 20261022-045718-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 04:57:22 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 04:57:22 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 04:57:22 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 04:57:22 [segment FULL_rsg_nether_gold] calibration copied from a render sibling -> aim_gain 8394c5a42fae56c3->fe1e25c59d218613, overlay 8394c5a42fae56c3->fe1e25c59d218613
+- 2026-10-22 04:57:23 [segment FULL_rsg_nether_gold] FOV probe -> the client renders a vertical FOV of 109.8 (declared 110; pitch 12.0 -> 18.0, match 0.85, margin 0.09)
+- 2026-10-22 04:57:23 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 04:57:26 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 05:01:37 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-045718-direct2-i1/video.mp4 (1.2 MB, 523 frames)
+- 2026-10-22 05:01:54 [oracle] client.quit {"reason": "fresh world RSG-C2"} -> ok
+- 2026-10-22 05:02:35 [segment FULL_rsg_nether_gold] attempt 20261022-050235-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 05:02:38 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 05:02:39 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 05:02:39 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 05:02:40 [segment FULL_rsg_nether_gold] FOV probe -> the client renders a vertical FOV of 109.8 (declared 110; pitch 12.0 -> 18.0, match 0.90, margin 0.06)
+- 2026-10-22 05:02:40 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 05:02:43 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 05:13:05 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-050235-direct2-i1/video.mp4 (5.0 MB, 384 frames)
+- 2026-10-22 05:23:13 [oracle] client.quit {"reason": "fresh world RSG-9-r1"} -> ok
+- 2026-10-22 05:23:44 [segment FULL_rsg_nether_gold] attempt 20261022-052344-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 05:23:47 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 05:23:47 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 05:23:48 [segment FULL_rsg_nether_gold] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.87, margin 0.09)
+- 2026-10-22 05:23:48 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 05:23:51 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 06:32:56 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-052344-direct2-i1/video.mp4 (33.7 MB, 1365 frames)
+- 2026-10-22 06:32:56 [segment FULL_rsg_nether_gold] attempt 20261022-052344-direct2-i1 end -> aborted (interrupted (CancelledError)) igt=590.1s rta=4151.45s pauses=2835 deaths=4 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-052344-direct2-i1 summary={'attempts': 1, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 1, 'passed': 0}}, 'last_outcome': 'aborted'}
+- 2026-10-22 06:38:22 [oracle] client.quit {"reason": "fresh world RSG-9-r2"} -> ok
+- 2026-10-22 06:38:53 [segment FULL_rsg_nether_gold] attempt 20261022-063853-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 06:38:57 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 06:38:57 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 06:38:58 [segment FULL_rsg_nether_gold] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.87, margin 0.09)
+- 2026-10-22 06:38:58 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 06:39:01 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 07:13:34 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-063853-direct2-i1/video.mp4 (12.9 MB, 845 frames)
+- 2026-10-22 07:13:34 [segment FULL_rsg_nether_gold] attempt 20261022-063853-direct2-i1 end -> failed (the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered fra) igt=652.8s rta=2080.16s pauses=983 deaths=0 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-063853-direct2-i1 summary={'attempts': 2, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 2, 'passed': 0}}, 'last_outcome': 'failed'}
+- 2026-10-22 07:14:44 [oracle] tick.freeze {} -> ok
+- 2026-10-22 07:18:32 [oracle] client.quit {"reason": "fresh world RSG-9-r2"} -> ok
+- 2026-10-22 07:19:02 [segment FULL_rsg_nether_gold] attempt 20261022-071902-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 07:19:06 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 07:19:06 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 07:19:06 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 07:19:08 [segment FULL_rsg_nether_gold] FOV probe inconclusive -> weak match 0.16 (texture-poor or moving scene); weak match 0.33 (texture-poor or moving scene); weak match 0.29 (texture-poor or moving scene)
+- 2026-10-22 07:19:08 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 07:19:11 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 07:21:27 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-071902-direct2-i1/video.mp4 (1.7 MB, 270 frames)
+- 2026-10-22 07:21:37 [oracle] client.quit {"reason": "fresh world RSG-9-r2"} -> ok
+- 2026-10-22 07:22:07 [segment FULL_rsg_nether_gold] attempt 20261022-072207-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 07:22:10 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 07:22:11 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 07:22:11 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 07:22:12 [segment FULL_rsg_nether_gold] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.69, margin 0.10)
+- 2026-10-22 07:22:12 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 07:22:15 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 07:54:04 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-072207-direct2-i1/video.mp4 (12.4 MB, 752 frames)
+- 2026-10-22 07:54:05 [segment FULL_rsg_nether_gold] attempt 20261022-072207-direct2-i1 end -> failed (the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered fra) igt=405.9s rta=1916.79s pauses=1269 deaths=0 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-072207-direct2-i1 summary={'attempts': 3, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 3, 'passed': 0}}, 'last_outcome': 'failed'}
+- 2026-10-22 07:55:06 [oracle] tick.freeze {} -> ok
+- 2026-10-22 07:56:28 [oracle] client.quit {"reason": "fresh world RSG-9-r2"} -> ok
+- 2026-10-22 07:59:01 [segment FULL_rsg_nether_gold] attempt 20261022-075901-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 07:59:05 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 07:59:06 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 07:59:06 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 07:59:06 [segment FULL_rsg_nether_gold] FOV probe -> the client renders a vertical FOV of 110.2 (declared 110; pitch 12.0 -> 18.0, match 0.88, margin 0.11)
+- 2026-10-22 07:59:06 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 07:59:09 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 08:25:44 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-075901-direct2-i1/video.mp4 (12.1 MB, 627 frames)
+- 2026-10-22 08:25:53 [oracle] client.quit {"reason": "fresh world RSG-9-r3"} -> ok
+- 2026-10-22 08:28:26 [segment FULL_rsg_nether_gold] attempt 20261022-082826-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 08:28:29 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 08:28:30 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 08:28:30 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 08:28:31 [segment FULL_rsg_nether_gold] FOV probe -> the client renders a vertical FOV of 110.2 (declared 110; pitch 12.0 -> 18.0, match 0.88, margin 0.11)
+- 2026-10-22 08:28:31 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 08:28:34 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 08:44:07 [segment FULL_rsg_nether_gold] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 08:44:15 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-082826-direct2-i1/video.mp4 (6.7 MB, 463 frames)
+- 2026-10-22 08:44:15 [segment FULL_rsg_nether_gold] attempt 20261022-082826-direct2-i1 end -> failed (the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered fra) igt=152.7s rta=947.75s pauses=671 deaths=0 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-082826-direct2-i1 summary={'attempts': 4, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 4, 'passed': 0}}, 'last_outcome': 'failed'}
+- 2026-10-22 08:48:53 [oracle] client.quit {"reason": "fresh world RSG-9-r3"} -> ok
+- 2026-10-22 08:51:26 [segment FULL_rsg_nether_gold] attempt 20261022-085126-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 08:51:30 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 08:51:30 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 08:51:30 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 08:51:31 [segment FULL_rsg_nether_gold] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.74, margin 0.06)
+- 2026-10-22 08:51:31 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 08:51:34 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 09:23:38 [oracle] client.quit {"reason": "pie bench done; free the CPU for the live run"} -> ok
+- 2026-10-22 10:39:45 [segment FULL_rsg_nether_gold] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 10:39:47 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-085126-direct2-i1/video.mp4 (37.2 MB, 1880 frames)
+- 2026-10-22 10:39:47 [segment FULL_rsg_nether_gold] attempt 20261022-085126-direct2-i1 end -> aborted (interrupted (CancelledError)) igt=1240.7s rta=6499.5s pauses=5910 deaths=2 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-085126-direct2-i1 summary={'attempts': 5, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 5, 'passed': 0}}, 'last_outcome': 'aborted'}
+- 2026-10-22 10:39:57 [oracle] client.quit {"reason": "fresh world RSG-9-r4"} -> ok
+- 2026-10-22 10:40:28 [segment FULL_rsg_nether_gold] attempt 20261022-104028-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 10:40:31 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 10:40:32 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 10:40:32 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 10:40:32 [segment FULL_rsg_nether_gold] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.61, margin 0.09)
+- 2026-10-22 10:40:32 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 10:40:35 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 11:17:35 [segment FULL_rsg_nether_gold] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 11:17:36 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-104028-direct2-i1/video.mp4 (10.6 MB, 904 frames)
+- 2026-10-22 11:17:48 [oracle] client.quit {"reason": "fresh world RSG-9-r4"} -> ok
+- 2026-10-22 11:18:19 [segment FULL_rsg_nether_gold] attempt 20261022-111819-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 11:18:22 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 11:18:22 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 11:18:22 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 11:18:24 [segment FULL_rsg_nether_gold] FOV probe inconclusive -> ambiguous match (margin 0.022); ambiguous match (margin 0.023); weak match 0.44 (texture-poor or moving scene)
+- 2026-10-22 11:18:24 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 11:18:27 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 11:39:21 [segment FULL_rsg_nether_gold] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 11:39:22 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-111819-direct2-i1/video.mp4 (9.1 MB, 607 frames)
+- 2026-10-22 11:39:33 [oracle] client.quit {"reason": "fresh world RSG-9-r5"} -> ok
+- 2026-10-22 11:40:04 [segment FULL_rsg_nether_gold] attempt 20261022-114004-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 11:40:07 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 11:40:07 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 11:40:07 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 11:40:09 [segment FULL_rsg_nether_gold] FOV probe inconclusive -> ambiguous match (margin 0.019); ambiguous match (margin 0.021); weak match 0.41 (texture-poor or moving scene)
+- 2026-10-22 11:40:09 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 11:40:12 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 11:59:04 [segment FULL_rsg_nether_gold] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 11:59:04 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-114004-direct2-i1/video.mp4 (8.2 MB, 557 frames)
+- 2026-10-22 11:59:16 [oracle] client.quit {"reason": "fresh world RSG-9-r6"} -> ok
+- 2026-10-22 11:59:47 [segment FULL_rsg_nether_gold] attempt 20261022-115946-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 11:59:49 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 11:59:50 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 11:59:50 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 11:59:52 [segment FULL_rsg_nether_gold] FOV probe inconclusive -> ambiguous match (margin 0.018); ambiguous match (margin 0.022); weak match 0.43 (texture-poor or moving scene)
+- 2026-10-22 11:59:52 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 11:59:55 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 12:22:52 [segment FULL_rsg_nether_gold] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 12:22:53 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-115946-direct2-i1/video.mp4 (9.3 MB, 634 frames)
+- 2026-10-22 12:22:53 [segment FULL_rsg_nether_gold] attempt 20261022-115946-direct2-i1 end -> aborted (interrupted (CancelledError)) igt=218.9s rta=1385.73s pauses=1070 deaths=1 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-115946-direct2-i1 summary={'attempts': 6, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 6, 'passed': 0}}, 'last_outcome': 'aborted'}
+- 2026-10-22 12:23:04 [oracle] client.quit {"reason": "fresh world RSG-9-r7"} -> ok
+- 2026-10-22 12:23:35 [segment FULL_rsg_nether_gold] attempt 20261022-122335-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 12:23:38 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 12:23:39 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 12:23:39 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 12:23:41 [segment FULL_rsg_nether_gold] FOV probe inconclusive -> ambiguous match (margin 0.019); ambiguous match (margin 0.021); weak match 0.43 (texture-poor or moving scene)
+- 2026-10-22 12:23:41 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 12:23:44 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 15:07:28 [segment FULL_rsg_nether_gold] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 15:07:34 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-122335-direct2-i1/video.mp4 (45.2 MB, 2752 frames)
+- 2026-10-22 15:07:34 [segment FULL_rsg_nether_gold] attempt 20261022-122335-direct2-i1 end -> failed (the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered fra) igt=2184.6s rta=9838.55s pauses=9418 deaths=0 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-122335-direct2-i1 summary={'attempts': 7, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 7, 'passed': 0}}, 'last_outcome': 'failed'}
+- 2026-10-22 15:17:42 [oracle] client.quit {"reason": "fresh world RSG-9-r7"} -> ok
+- 2026-10-22 15:24:28 [oracle] client.quit {"reason": "fresh world RSG-9-r7"} -> ok
+- 2026-10-22 15:24:59 [segment FULL_rsg_nether_gold] attempt 20261022-152459-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 15:25:02 [segment FULL_rsg_nether_gold] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 15:25:02 [segment FULL_rsg_nether_gold] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 15:25:02 [segment FULL_rsg_nether_gold] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 15:25:03 [segment FULL_rsg_nether_gold] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.75, margin 0.20)
+- 2026-10-22 15:25:03 [segment FULL_rsg_nether_gold] setup -> scenario continue v0 run None
+- 2026-10-22 15:25:06 [segment FULL_rsg_nether_gold] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 17:37:16 [segment FULL_rsg_nether_gold] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 17:37:16 [segment FULL_rsg_nether_gold] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-152459-direct2-i1/video.mp4 (41.1 MB, 2210 frames)
+- 2026-10-22 17:37:22 [segment FULL_rsg_nether_gold] attempt 20261022-152459-direct2-i1 end -> aborted (interrupted (SystemExit)) igt=1764.35s rta=7937.19s pauses=6192 deaths=2 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_gold/20261022-152459-direct2-i1 summary={'attempts': 8, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 8, 'passed': 0}}, 'last_outcome': 'aborted'}
+- 2026-10-22 17:37:28 [oracle] client.quit {"reason": "fresh world RSG-9-r8"} -> ok
+- 2026-10-22 17:37:58 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-173758-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 17:38:01 [segment FULL_rsg_nether_rods_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 17:38:02 [segment FULL_rsg_nether_rods_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 17:38:02 [segment FULL_rsg_nether_rods_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 17:38:02 [segment FULL_rsg_nether_rods_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.57, margin 0.05)
+- 2026-10-22 17:38:02 [segment FULL_rsg_nether_rods_pearls] setup -> scenario continue v0 run None
+- 2026-10-22 17:38:05 [segment FULL_rsg_nether_rods_pearls] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 17:54:02 [segment FULL_rsg_nether_rods_pearls] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 17:54:02 [segment FULL_rsg_nether_rods_pearls] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-173758-direct2-i1/video.mp4 (8.1 MB, 534 frames)
+- 2026-10-22 17:54:14 [oracle] client.quit {"reason": "fresh world RSG-9-r9"} -> ok
+- 2026-10-22 17:54:44 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-175444-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 17:54:47 [segment FULL_rsg_nether_rods_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 17:54:48 [segment FULL_rsg_nether_rods_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 17:54:48 [segment FULL_rsg_nether_rods_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 17:54:49 [segment FULL_rsg_nether_rods_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.57, margin 0.05)
+- 2026-10-22 17:54:49 [segment FULL_rsg_nether_rods_pearls] setup -> scenario continue v0 run None
+- 2026-10-22 17:54:52 [segment FULL_rsg_nether_rods_pearls] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 18:35:39 [segment FULL_rsg_nether_rods_pearls] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 18:35:40 [segment FULL_rsg_nether_rods_pearls] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-175444-direct2-i1/video.mp4 (7.0 MB, 879 frames)
+- 2026-10-22 18:35:40 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-175444-direct2-i1 end -> aborted (interrupted (CancelledError)) igt=161.65s rta=2455.03s pauses=780 deaths=1 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-175444-direct2-i1 summary={'attempts': 1, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 1, 'passed': 0}}, 'last_outcome': 'aborted'}
+- 2026-10-22 18:35:51 [oracle] client.quit {"reason": "fresh world RSG-9-r10"} -> ok
+- 2026-10-22 18:36:22 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-183622-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 18:36:45 [segment FULL_rsg_nether_rods_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 18:36:45 [segment FULL_rsg_nether_rods_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 18:36:45 [segment FULL_rsg_nether_rods_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 18:36:47 [segment FULL_rsg_nether_rods_pearls] FOV probe inconclusive -> ambiguous match (margin 0.047); ambiguous match (margin 0.044); ambiguous match (margin 0.047)
+- 2026-10-22 18:36:47 [segment FULL_rsg_nether_rods_pearls] setup -> scenario continue v0 run None
+- 2026-10-22 18:36:50 [segment FULL_rsg_nether_rods_pearls] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 18:38:42 [segment FULL_rsg_nether_rods_pearls] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 18:38:43 [segment FULL_rsg_nether_rods_pearls] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-183622-direct2-i1/video.mp4 (0.3 MB, 371 frames)
+- 2026-10-22 18:38:43 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-183622-direct2-i1 end -> stuck (world frozen for 90s (oracle IGT not advancing, oracle paused=False) while the agent believed it running) igt=0.05s rta=139.93s pauses=883 deaths=0 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-183622-direct2-i1 summary={'attempts': 2, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 2, 'passed': 0}}, 'last_outcome': 'stuck'}
+- 2026-10-22 18:46:18 [oracle] client.quit {"reason": "fresh world RSG-9-r10"} -> ok
+- 2026-10-22 18:46:49 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-184649-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 18:46:52 [segment FULL_rsg_nether_rods_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 18:46:52 [segment FULL_rsg_nether_rods_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 18:46:52 [segment FULL_rsg_nether_rods_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 18:46:54 [segment FULL_rsg_nether_rods_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.57, margin 0.05)
+- 2026-10-22 18:46:54 [segment FULL_rsg_nether_rods_pearls] setup -> scenario continue v0 run None
+- 2026-10-22 18:46:57 [segment FULL_rsg_nether_rods_pearls] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 19:29:34 [segment FULL_rsg_nether_rods_pearls] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 19:29:35 [segment FULL_rsg_nether_rods_pearls] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-184649-direct2-i1/video.mp4 (12.1 MB, 918 frames)
+- 2026-10-22 19:29:35 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-184649-direct2-i1 end -> aborted (interrupted (CancelledError)) igt=422.65s rta=2565.31s pauses=1496 deaths=1 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-184649-direct2-i1 summary={'attempts': 3, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 3, 'passed': 0}}, 'last_outcome': 'aborted'}
+- 2026-10-22 19:29:47 [oracle] client.quit {"reason": "fresh world RSG-9-r11"} -> ok
+- 2026-10-22 19:30:17 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-193017-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 19:30:20 [segment FULL_rsg_nether_rods_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 19:30:21 [segment FULL_rsg_nether_rods_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 19:30:21 [segment FULL_rsg_nether_rods_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 19:30:21 [segment FULL_rsg_nether_rods_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.57, margin 0.05)
+- 2026-10-22 19:30:21 [segment FULL_rsg_nether_rods_pearls] setup -> scenario continue v0 run None
+- 2026-10-22 19:30:24 [segment FULL_rsg_nether_rods_pearls] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 22:39:11 [segment FULL_rsg_nether_rods_pearls] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 22:39:12 [segment FULL_rsg_nether_rods_pearls] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-193017-direct2-i1/video.mp4 (46.7 MB, 3126 frames)
+- 2026-10-22 22:39:24 [oracle] client.quit {"reason": "fresh world RSG-9-r11"} -> ok
+- 2026-10-22 22:39:54 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-223954-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 22:39:57 [segment FULL_rsg_nether_rods_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 22:39:58 [segment FULL_rsg_nether_rods_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 22:39:58 [segment FULL_rsg_nether_rods_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 22:39:59 [segment FULL_rsg_nether_rods_pearls] FOV probe -> the client renders a vertical FOV of 109.5 (declared 110; pitch 12.0 -> 18.0, match 0.70, margin 0.06)
+- 2026-10-22 22:39:59 [segment FULL_rsg_nether_rods_pearls] setup -> scenario continue v0 run None
+- 2026-10-22 22:40:02 [segment FULL_rsg_nether_rods_pearls] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 23:02:03 [segment FULL_rsg_nether_rods_pearls] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 23:02:04 [segment FULL_rsg_nether_rods_pearls] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-223954-direct2-i1/video.mp4 (6.8 MB, 628 frames)
+- 2026-10-22 23:02:15 [oracle] client.quit {"reason": "fresh world RSG-9-r11"} -> ok
+- 2026-10-22 23:02:46 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-230246-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 23:02:50 [segment FULL_rsg_nether_rods_pearls] respawned from a leftover death screen before setup -> click ok; screen now in_game
+- 2026-10-22 23:02:50 [segment FULL_rsg_nether_rods_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 23:02:50 [segment FULL_rsg_nether_rods_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 23:02:50 [segment FULL_rsg_nether_rods_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 23:02:51 [segment FULL_rsg_nether_rods_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.88, margin 0.13)
+- 2026-10-22 23:02:51 [segment FULL_rsg_nether_rods_pearls] setup -> scenario continue v0 run None
+- 2026-10-22 23:02:54 [segment FULL_rsg_nether_rods_pearls] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 23:13:25 [segment FULL_rsg_nether_rods_pearls] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 23:13:26 [segment FULL_rsg_nether_rods_pearls] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-230246-direct2-i1/video.mp4 (9.0 MB, 386 frames)
+- 2026-10-22 23:13:26 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-230246-direct2-i1 end -> aborted (interrupted (CancelledError)) igt=82.2s rta=639.26s pauses=497 deaths=2 evidence=/home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-230246-direct2-i1 summary={'attempts': 4, 'passed': 0, 'by_arbiter': {'direct2': {'attempts': 4, 'passed': 0}}, 'last_outcome': 'aborted'}
+- 2026-10-22 23:13:37 [oracle] client.quit {"reason": "fresh world RSG-9-r11"} -> ok
+- 2026-10-22 23:14:08 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-231408-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 23:14:12 [segment FULL_rsg_nether_rods_pearls] respawned from a leftover death screen before setup -> click ok; screen now in_game
+- 2026-10-22 23:14:12 [segment FULL_rsg_nether_rods_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 23:14:12 [segment FULL_rsg_nether_rods_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 23:14:12 [segment FULL_rsg_nether_rods_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 23:14:13 [segment FULL_rsg_nether_rods_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.91, margin 0.15)
+- 2026-10-22 23:14:13 [segment FULL_rsg_nether_rods_pearls] setup -> scenario continue v0 run None
+- 2026-10-22 23:14:16 [segment FULL_rsg_nether_rods_pearls] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for
+- 2026-10-22 23:15:19 [segment FULL_rsg_nether_rods_pearls] world left frozen at the attempt's end -> RSG_LIVE_FREEZE_ON_END=1
+- 2026-10-22 23:15:19 [segment FULL_rsg_nether_rods_pearls] attempt video -> /home/ubuntu/rsg/live/attempts/i1/FULL_rsg_nether_rods_pearls/20261022-231408-direct2-i1/video.mp4 (5.6 MB, 244 frames)
+- 2026-10-22 23:15:31 [oracle] client.quit {"reason": "fresh world RSG-9-r11"} -> ok
+- 2026-10-22 23:16:02 [segment FULL_rsg_nether_rods_pearls] attempt 20261022-231602-direct2-i1 start -> arbiter=direct2 knowledge=none strategist=claude_code vision=on variant=0 igt_budget=14400.0s
+- 2026-10-22 23:16:05 [segment FULL_rsg_nether_rods_pearls] respawned from a leftover death screen before setup -> click ok; screen now in_game
+- 2026-10-22 23:16:05 [segment FULL_rsg_nether_rods_pearls] F3 overlay was closed; pressed F3 -> True None
+- 2026-10-22 23:16:06 [segment FULL_rsg_nether_rods_pearls] F3+B hitboxes declared off -> no hitbox line pattern on the first capture
+- 2026-10-22 23:16:06 [segment FULL_rsg_nether_rods_pearls] think pauses freeze ticks through the oracle -> training / trainer: no pause menu, the frame stays the game view
+- 2026-10-22 23:16:07 [segment FULL_rsg_nether_rods_pearls] FOV probe -> the client renders a vertical FOV of 110.0 (declared 110; pitch 12.0 -> 18.0, match 0.90, margin 0.18)
+- 2026-10-22 23:16:07 [segment FULL_rsg_nether_rods_pearls] setup -> scenario continue v0 run None
+- 2026-10-22 23:16:10 [segment FULL_rsg_nether_rods_pearls] lockstep on -> the world stays frozen; game time passes only as exact tick steps the body asks for

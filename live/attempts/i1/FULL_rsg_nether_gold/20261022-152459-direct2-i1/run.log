@@ -1,0 +1,1433 @@
+2026-10-22 15:25:01,926 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-22 15:25:02,929 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=90.0, pitch=15.3) eye=1.62 plane 1.00 -> 1.00 bbox=(484, 176, 740, 320) nearest=(534, 318)
+2026-10-22 15:25:07,937 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=90.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(484, 160, 744, 312) nearest=(530, 310)
+2026-10-22 15:25:12,993 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=90.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(484, 160, 744, 312) nearest=(530, 310)
+2026-10-22 15:25:18,917 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=90.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(484, 160, 744, 312) nearest=(530, 310)
+2026-10-22 15:25:23,922 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=90.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(192, 492, 220, 500) nearest=(206, 498)
+2026-10-22 15:25:29,017 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=90.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(484, 160, 744, 312) nearest=(530, 310)
+2026-10-22 15:25:34,044 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=90.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(488, 248, 724, 384) nearest=(534, 382)
+2026-10-22 15:25:39,071 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=135.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 420, 28, 432) nearest=(4, 430)
+2026-10-22 15:25:44,153 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=135.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(904, 168, 968, 396) nearest=(940, 394)
+2026-10-22 15:25:49,256 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=180.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(644, 0, 672, 384) nearest=(662, 382)
+2026-10-22 15:25:54,361 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=-135.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(396, 256, 444, 392) nearest=(414, 390)
+2026-10-22 15:26:03,963 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1236, 628, 1280, 660) nearest=(1272, 658)
+2026-10-22 15:26:10,598 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1264, 380, 1280, 408) nearest=(1274, 406)
+2026-10-22 15:26:15,630 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=0.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1264, 380, 1280, 408) nearest=(1274, 406)
+2026-10-22 15:26:20,738 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=45.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(704, 168, 1112, 384) nearest=(742, 382)
+2026-10-22 15:26:25,918 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=45.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(704, 168, 1152, 388) nearest=(738, 386)
+2026-10-22 15:26:30,948 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=90.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(484, 160, 744, 316) nearest=(506, 314)
+2026-10-22 15:26:36,059 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(484, 160, 744, 312) nearest=(530, 310)
+2026-10-22 15:26:41,115 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=90.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(484, 160, 744, 312) nearest=(530, 310)
+2026-10-22 15:26:46,237 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=90.0, pitch=18.0) eye=1.62 plane 1.00 -> 1.00 bbox=(484, 160, 744, 312) nearest=(530, 310)
+2026-10-22 15:26:48,831 INFO root: Loaded checkpoint sucessfully
+2026-10-22 15:26:48,923 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 15:26:48,968 INFO root: Computing image embeddings for the provided image...
+2026-10-22 15:26:50,299 INFO root: Image embeddings computed.
+2026-10-22 15:26:58,468 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(680, 136, 796, 240) nearest=(722, 238)
+2026-10-22 15:27:03,594 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=50.4, pitch=30.9) eye=1.27 plane 1.00 -> 1.00 bbox=(680, 132, 796, 240) nearest=(722, 238)
+2026-10-22 15:27:08,715 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=180.0, pitch=10.9) eye=1.27 plane 1.00 -> 1.00 bbox=(644, 0, 680, 328) nearest=(662, 326)
+2026-10-22 15:27:13,807 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-172.21, y=57.0, z=167.274) facing=Facing(yaw=180.0, pitch=10.9) eye=1.27 plane 1.00 -> 1.00 bbox=(644, 0, 680, 328) nearest=(662, 326)
+2026-10-22 15:27:18,864 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-151.9, pitch=21.6) eye=1.62 plane 1.00 -> 1.00 bbox=(456, 20, 544, 332) nearest=(530, 330)
+2026-10-22 15:27:23,940 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.839, y=58.02442, z=166.579) facing=Facing(yaw=-151.9, pitch=10.9) eye=1.62 plane 1.00 -> 1.00 bbox=(464, 20, 544, 432) nearest=(522, 430)
+2026-10-22 15:27:29,012 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.797, y=57.79674, z=166.5) facing=Facing(yaw=-151.9, pitch=-44.1) eye=1.62 plane 1.00 -> 1.00 bbox=(476, 456, 536, 516) nearest=(480, 514)
+2026-10-22 15:27:34,032 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.797, y=57.79674, z=166.5) facing=Facing(yaw=-151.9, pitch=-44.1) eye=1.62 plane 1.00 -> 1.00 bbox=(476, 456, 536, 516) nearest=(480, 514)
+2026-10-22 15:27:39,116 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.759, y=57.4952, z=166.428) facing=Facing(yaw=-142.3, pitch=-11.3) eye=1.62 plane 1.00 -> 1.00 bbox=(420, 456, 468, 468) nearest=(444, 466)
+2026-10-22 15:27:44,264 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.759, y=57.4952, z=166.428) facing=Facing(yaw=-142.3, pitch=-11.3) eye=1.62 plane 1.00 -> 1.00 bbox=(420, 456, 468, 468) nearest=(444, 466)
+2026-10-22 15:27:49,482 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.297, y=58.24919, z=166.267) facing=Facing(yaw=-128.1, pitch=49.2) eye=1.62 plane 1.00 -> 1.00 bbox=(300, 256, 412, 344) nearest=(376, 342)
+2026-10-22 15:27:54,552 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.24, y=58.2522, z=166.258) facing=Facing(yaw=-128.1, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(292, 492, 372, 516) nearest=(312, 514)
+2026-10-22 15:28:11,505 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.188, y=58.17676, z=166.249) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 508, 24, 584) nearest=(4, 582)
+2026-10-22 15:28:16,953 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.02, y=58.0, z=166.225) facing=Facing(yaw=-62.4, pitch=77.4) eye=1.27 plane 1.00 -> 1.00 bbox=(1184, 372, 1216, 400) nearest=(1202, 398)
+2026-10-22 15:28:24,929 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.016, y=58.0, z=166.225) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 420, 120, 432) nearest=(58, 430)
+2026-10-22 15:28:30,004 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.016, y=58.0, z=166.225) facing=Facing(yaw=-92.8, pitch=79.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 420, 120, 432) nearest=(58, 430)
+2026-10-22 15:28:44,986 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.016, y=58.0, z=166.225) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(588, 0, 640, 204) nearest=(624, 202)
+2026-10-22 15:28:50,085 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-171.016, y=58.0, z=166.225) facing=Facing(yaw=180.0, pitch=8.4) eye=1.62 plane 1.00 -> 0.89 bbox=(604, 0, 640, 444) nearest=(630, 442)
+2026-10-22 15:28:55,488 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-171.016, y=58.0, z=166.225) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(408, 20, 544, 268) nearest=(520, 266)
+2026-10-22 15:29:00,573 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-170.137, y=59.17676, z=164.054) facing=Facing(yaw=-157.9, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(452, 456, 516, 500) nearest=(470, 498)
+2026-10-22 15:29:05,680 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-170.137, y=59.17676, z=164.054) facing=Facing(yaw=-157.9, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(452, 456, 516, 500) nearest=(470, 498)
+2026-10-22 15:29:10,697 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-157.9, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(52, 508, 132, 516) nearest=(72, 514)
+2026-10-22 15:29:15,716 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-168.569, y=58.0, z=160.18) facing=Facing(yaw=-157.9, pitch=-30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(0, 524, 20, 544) nearest=(4, 542)
+2026-10-22 15:29:20,723 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-110.1, pitch=-30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(788, 500, 808, 508) nearest=(798, 506)
+2026-10-22 15:29:30,835 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-166.143, y=58.0, z=159.317) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(72, 692, 124, 720) nearest=(86, 718)
+2026-10-22 15:29:35,851 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-166.143, y=58.0, z=159.317) facing=Facing(yaw=180.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(28, 704, 40, 720) nearest=(34, 718)
+2026-10-22 15:29:49,377 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-166.143, y=58.0, z=159.317) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1116, 380, 1124, 392) nearest=(1120, 390)
+2026-10-22 15:29:55,397 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-166.616, y=58.0, z=159.557) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(628, 36, 648, 56) nearest=(640, 54)
+2026-10-22 15:30:05,185 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-165.696, y=58.0, z=159.535) facing=Facing(yaw=-93.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(720, 216, 732, 240) nearest=(730, 238)
+2026-10-22 15:30:15,042 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-163.543, y=58.0, z=159.507) facing=Facing(yaw=-90.1, pitch=2.7) eye=1.62 plane 1.00 -> 1.00 bbox=(680, 340, 708, 360) nearest=(706, 358)
+2026-10-22 15:30:29,220 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-160.992, y=58.0, z=159.502) facing=Facing(yaw=-90.1, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(704, 204, 728, 228) nearest=(726, 226)
+2026-10-22 15:30:34,440 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-159.514, y=58.0, z=159.501) facing=Facing(yaw=-90.1, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(316, 76, 364, 100) nearest=(354, 98)
+2026-10-22 15:30:42,880 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-158.453, y=58.0, z=159.501) facing=Facing(yaw=-90.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(712, 204, 728, 216) nearest=(726, 214)
+2026-10-22 15:30:48,254 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-156.776, y=58.0, z=159.501) facing=Facing(yaw=-90.0, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(728, 224, 756, 252) nearest=(754, 250)
+2026-10-22 15:31:22,955 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-156.361, y=58.0, z=159.501) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(16, 420, 32, 432) nearest=(26, 430)
+2026-10-22 15:31:30,030 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-156.361, y=58.0, z=159.501) facing=Facing(yaw=172.1, pitch=66.1) eye=1.27 plane 1.00 -> 1.00 bbox=(892, 496, 912, 504) nearest=(902, 502)
+2026-10-22 15:31:50,152 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-156.474, y=58.0, z=158.642) facing=Facing(yaw=177.8, pitch=10.3) eye=1.62 plane 1.00 -> 1.00 bbox=(908, 176, 964, 204) nearest=(910, 202)
+2026-10-22 15:32:01,729 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-156.487, y=58.0, z=157.394) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(980, 108, 1020, 124) nearest=(1000, 122)
+2026-10-22 15:32:13,381 INFO rsg.perception.detector.sources: lava plane: cells=1 first=((-172, 58, 157),) feet=Vec3(x=-156.494, y=58.0, z=156.47) facing=Facing(yaw=179.3, pitch=13.8) eye=1.62 plane 1.00 -> 1.00 bbox=(1000, 116, 1020, 124) nearest=(1010, 122)
+2026-10-22 15:41:51,830 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-172, 59, 155),) feet=Vec3(x=-158.299, y=58.0, z=120.519) facing=Facing(yaw=91.5, pitch=30.0) eye=1.62 plane 1.00 -> 1.00 bbox=(168, 292, 196, 304) nearest=(182, 302)
+2026-10-22 15:41:57,434 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-158.411, y=58.0, z=120.518) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(364, 420, 404, 432) nearest=(382, 430)
+2026-10-22 15:42:03,497 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-159.408, y=58.0, z=120.511) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(368, 420, 400, 432) nearest=(382, 430)
+2026-10-22 15:48:58,665 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-158.248, y=58.0, z=120.504) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(976, 392, 1068, 448) nearest=(1032, 446)
+2026-10-22 15:49:35,502 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=0.0, pitch=15.4) eye=1.62 plane 1.00 -> 1.00 bbox=(316, 308, 332, 324) nearest=(326, 322)
+2026-10-22 15:49:40,565 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-172, 59, 155),) feet=Vec3(x=-156.303, y=58.0, z=153.821) facing=Facing(yaw=0.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1168, 256, 1208, 280) nearest=(1172, 278)
+2026-10-22 15:49:45,662 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-172, 59, 155),) feet=Vec3(x=-156.303, y=58.0, z=153.885) facing=Facing(yaw=0.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1068, 308, 1084, 320) nearest=(1070, 318)
+2026-10-22 15:49:50,771 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-172, 59, 155),) feet=Vec3(x=-156.303, y=58.0, z=153.885) facing=Facing(yaw=0.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1068, 308, 1084, 320) nearest=(1070, 318)
+2026-10-22 15:49:55,887 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-172, 59, 155),) feet=Vec3(x=-156.303, y=58.0, z=153.885) facing=Facing(yaw=0.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1068, 308, 1084, 320) nearest=(1070, 318)
+2026-10-22 15:50:00,902 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-172, 59, 155),) feet=Vec3(x=-156.303, y=58.0, z=153.885) facing=Facing(yaw=0.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1068, 308, 1084, 320) nearest=(1070, 318)
+2026-10-22 15:50:44,624 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-79.8, pitch=14.8) eye=1.27 plane 1.00 -> 1.00 bbox=(472, 84, 484, 112) nearest=(478, 110)
+2026-10-22 15:50:55,902 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-79.8, pitch=14.8) eye=1.27 plane 1.00 -> 1.00 bbox=(748, 316, 768, 332) nearest=(762, 330)
+2026-10-22 15:51:01,303 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-172, 59, 155),) feet=Vec3(x=-154.3, y=58.0, z=154.733) facing=Facing(yaw=-79.8, pitch=14.8) eye=1.27 plane 1.00 -> 1.00 bbox=(752, 296, 776, 312) nearest=(774, 310)
+2026-10-22 15:51:25,440 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-77.8, pitch=49.2) eye=1.62 plane 1.00 -> 1.00 bbox=(780, 100, 808, 140) nearest=(802, 138)
+2026-10-22 15:51:33,382 INFO rsg.perception.detector.sources: lava plane: cells=2 first=((-172, 59, 155),) feet=Vec3(x=-154.263, y=59.16611, z=154.804) facing=Facing(yaw=-85.0, pitch=12.7) eye=1.62 plane 1.00 -> 1.00 bbox=(760, 316, 780, 328) nearest=(774, 326)
+2026-10-22 15:51:38,928 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-151.149, y=60.0, z=155.145) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(828, 124, 844, 144) nearest=(838, 142)
+2026-10-22 15:51:55,404 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-147.3, y=60.7532, z=155.479) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(748, 344, 764, 356) nearest=(752, 354)
+2026-10-22 15:52:44,424 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-151.96, y=59.0, z=155.3) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(476, 20, 500, 36) nearest=(498, 34)
+2026-10-22 15:52:59,550 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-155.243, y=58.0, z=155.07) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(872, 480, 920, 496) nearest=(886, 494)
+2026-10-22 15:53:39,881 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-155.7, y=58.0, z=156.7) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(824, 228, 852, 240) nearest=(830, 238)
+2026-10-22 15:53:44,888 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-157.386, y=58.0, z=159.193) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(804, 168, 980, 248) nearest=(808, 246)
+2026-10-22 15:53:50,045 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-159.518, y=58.0, z=162.346) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(812, 168, 904, 220) nearest=(834, 218)
+2026-10-22 15:53:55,109 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-159.9, y=58.0, z=162.911) facing=Facing(yaw=34.1, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(788, 236, 1032, 344) nearest=(814, 342)
+2026-10-22 15:54:00,121 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-159.9, y=58.0, z=162.911) facing=Facing(yaw=34.1, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(788, 236, 1032, 344) nearest=(814, 342)
+2026-10-22 15:54:05,159 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(1196, 272, 1280, 324) nearest=(1274, 322)
+2026-10-22 15:54:10,338 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-160.754, y=57.0, z=166.619) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(500, 0, 608, 100) nearest=(542, 98)
+2026-10-22 15:54:15,422 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-166.191, y=56.0, z=166.619) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(508, 108, 700, 236) nearest=(544, 234)
+2026-10-22 15:54:20,434 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-169.441, y=57.17676, z=166.618) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(472, 332, 516, 432) nearest=(502, 430)
+2026-10-22 15:54:33,570 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.7, y=56.0, z=166.618) facing=Facing(yaw=90.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(184, 496, 216, 504) nearest=(200, 502)
+2026-10-22 15:54:51,722 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-169.7, y=56.0, z=166.618) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(784, 168, 824, 248) nearest=(788, 246)
+2026-10-22 15:54:56,830 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.7, y=56.0, z=166.618) facing=Facing(yaw=135.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(784, 168, 824, 252) nearest=(790, 250)
+2026-10-22 15:55:01,952 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.7, y=56.0, z=166.618) facing=Facing(yaw=180.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(572, 0, 600, 264) nearest=(586, 262)
+2026-10-22 15:55:06,992 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.7, y=56.0, z=166.618) facing=Facing(yaw=-135.0, pitch=0.0) eye=1.62 plane 1.00 -> 1.00 bbox=(204, 76, 300, 180) nearest=(256, 178)
+2026-10-22 15:55:50,390 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-169.7, y=56.0, z=166.618) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(788, 168, 844, 268) nearest=(798, 266)
+2026-10-22 15:56:13,663 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=15.0, pitch=10.0) eye=1.27 plane 1.00 -> 1.00 bbox=(908, 192, 1164, 316) nearest=(930, 314)
+2026-10-22 15:56:18,733 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.962, y=56.0, z=168.297) facing=Facing(yaw=15.0, pitch=50.1) eye=1.27 plane 1.00 -> 1.00 bbox=(576, 376, 816, 580) nearest=(630, 578)
+2026-10-22 15:56:23,774 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.962, y=56.0, z=168.297) facing=Facing(yaw=15.0, pitch=50.1) eye=1.27 plane 1.00 -> 1.00 bbox=(576, 376, 816, 580) nearest=(630, 578)
+2026-10-22 15:56:37,711 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-169.633, y=56.0, z=167.05) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(712, 0, 760, 240) nearest=(722, 238)
+2026-10-22 15:56:42,738 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-169.7, y=57.16611, z=166.268) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(704, 0, 796, 272) nearest=(734, 270)
+2026-10-22 15:56:47,765 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.81, y=58.0, z=164.58) facing=Facing(yaw=150.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(684, 0, 756, 488) nearest=(716, 486)
+2026-10-22 15:56:52,853 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.81, y=58.0, z=164.58) facing=Facing(yaw=150.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(684, 0, 756, 488) nearest=(716, 486)
+2026-10-22 15:56:58,083 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-169.81, y=58.0, z=164.58) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(456, 456, 508, 492) nearest=(496, 490)
+2026-10-22 15:57:03,092 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.819, y=58.0, z=164.462) facing=Facing(yaw=-160.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(456, 456, 512, 484) nearest=(498, 482)
+2026-10-22 15:57:08,103 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.819, y=58.0, z=164.462) facing=Facing(yaw=-160.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(456, 456, 512, 484) nearest=(498, 482)
+2026-10-22 15:57:13,243 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.819, y=58.0, z=164.462) facing=Facing(yaw=-130.0, pitch=10.0) eye=1.62 plane 1.00 -> -2.11 bbox=(236, 492, 248, 508) nearest=(242, 506)
+2026-10-22 15:57:18,382 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-169.819, y=58.0, z=164.462) facing=Facing(yaw=-130.0, pitch=10.0) eye=1.62 plane 1.00 -> -2.11 bbox=(236, 492, 248, 508) nearest=(242, 506)
+2026-10-22 15:57:23,978 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-169.819, y=58.0, z=164.462) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(644, 68, 668, 96) nearest=(656, 94)
+2026-10-22 15:57:29,072 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-167.984, y=57.23152, z=164.462) facing=Facing(yaw=-150.0, pitch=10.0) eye=1.62 plane 1.00 -> -1.34 bbox=(196, 420, 332, 432) nearest=(260, 430)
+2026-10-22 15:57:34,107 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-167.197, y=58.0, z=163.833) facing=Facing(yaw=-150.0, pitch=15.4) eye=1.62 plane 1.00 -> 1.00 bbox=(96, 508, 176, 516) nearest=(114, 514)
+2026-10-22 15:57:39,236 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-167.197, y=58.0, z=163.833) facing=Facing(yaw=-150.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(48, 508, 184, 520) nearest=(72, 518)
+2026-10-22 15:57:49,703 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-165.28, y=57.0, z=163.493) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(244, 296, 264, 304) nearest=(260, 302)
+2026-10-22 15:57:54,766 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-165.064, y=57.4952, z=162.373) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(156, 76, 172, 104) nearest=(170, 102)
+2026-10-22 15:57:59,813 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-164.332, y=58.2522, z=162.236) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 420, 108, 432) nearest=(44, 430)
+2026-10-22 15:58:04,991 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-163.18, y=59.00134, z=161.282) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(0, 420, 176, 432) nearest=(88, 430)
+2026-10-22 15:58:10,033 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-162.653, y=59.0, z=160.265) facing=Facing(yaw=-160.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1252, 356, 1280, 368) nearest=(1258, 366)
+2026-10-22 15:58:15,070 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-162.653, y=59.0, z=160.265) facing=Facing(yaw=-160.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1252, 356, 1280, 368) nearest=(1258, 366)
+2026-10-22 15:58:20,162 INFO rsg.perception.detector.sources: lava plane: cells=3 first=((-172, 55, 153),) feet=Vec3(x=-162.653, y=59.0, z=160.265) facing=Facing(yaw=-160.0, pitch=10.0) eye=1.62 plane 1.00 -> 1.00 bbox=(1252, 356, 1280, 368) nearest=(1258, 366)
+2026-10-22 15:58:26,277 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-160.0, pitch=90.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 420, 84, 432) nearest=(6, 430)
+2026-10-22 15:58:31,567 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=-160.0, pitch=90.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 420, 84, 432) nearest=(18, 430)
+2026-10-22 15:58:36,697 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-162.649, y=67.0, z=160.251) facing=Facing(yaw=-160.0, pitch=90.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 420, 84, 432) nearest=(6, 430)
+2026-10-22 15:58:41,745 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-162.649, y=67.0, z=160.251) facing=Facing(yaw=-160.0, pitch=90.0) eye=1.62 plane 1.00 -> 1.00 bbox=(0, 420, 84, 432) nearest=(6, 430)
+2026-10-22 15:58:47,702 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-162.649, y=67.0, z=160.251) facing=None eye=1.62 plane 1.00 -> 1.00 bbox=(344, 376, 400, 396) nearest=(360, 394)
+2026-10-22 15:59:24,889 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-146.648, y=67.0, z=160.252) facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(1140, 672, 1164, 684) nearest=(1158, 682)
+2026-10-22 15:59:44,302 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-146.639, y=67.0, z=160.252) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(1024, 368, 1088, 396) nearest=(1030, 394)
+2026-10-22 15:59:52,869 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=79.9) eye=1.27 plane 1.00 -> 1.00 bbox=(956, 472, 1008, 508) nearest=(986, 506)
+2026-10-22 15:59:57,912 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-146.64, y=67.0, z=166.294) facing=Facing(yaw=180.0, pitch=79.9) eye=1.27 plane 1.00 -> 1.00 bbox=(916, 180, 932, 192) nearest=(920, 190)
+2026-10-22 16:00:03,074 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-146.64, y=67.0, z=168.296) facing=Facing(yaw=180.0, pitch=79.9) eye=1.27 plane 1.00 -> 1.00 bbox=(848, 100, 872, 112) nearest=(858, 110)
+2026-10-22 16:00:09,905 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-146.64, y=67.0, z=171.299) facing=Facing(yaw=180.0, pitch=79.9) eye=1.27 plane 1.00 -> 1.00 bbox=(948, 168, 1000, 196) nearest=(956, 194)
+2026-10-22 16:00:15,074 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=79.9) eye=1.27 plane 1.00 -> 1.00 bbox=(936, 92, 996, 144) nearest=(950, 142)
+2026-10-22 16:00:27,597 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-146.641, y=67.0, z=176.354) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(1196, 700, 1232, 720) nearest=(1216, 718)
+2026-10-22 16:00:45,895 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-146.641, y=67.0, z=177.285) facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(948, 24, 968, 44) nearest=(952, 42)
+2026-10-22 16:00:54,404 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(844, 24, 912, 100) nearest=(886, 98)
+2026-10-22 16:00:59,615 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-146.641, y=67.0, z=183.291) facing=Facing(yaw=180.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(836, 0, 908, 56) nearest=(870, 54)
+2026-10-22 16:03:23,740 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-146.645, y=67.0, z=220.352) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(1160, 392, 1280, 720) nearest=(1174, 718)
+2026-10-22 16:03:32,466 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-146.645, y=67.0, z=220.357) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(760, 128, 772, 152) nearest=(770, 150)
+2026-10-22 16:03:37,582 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-146.645, y=67.0, z=220.36) facing=Facing(yaw=0.0, pitch=34.9) eye=1.27 plane 1.00 -> 1.00 bbox=(848, 328, 908, 356) nearest=(864, 354)
+2026-10-22 16:03:42,707 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-146.645, y=67.0, z=220.36) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(976, 8, 1052, 64) nearest=(990, 62)
+2026-10-22 16:03:47,764 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-146.645, y=67.0, z=220.36) facing=Facing(yaw=0.0, pitch=84.9) eye=1.27 plane 1.00 -> 1.00 bbox=(976, 8, 1052, 64) nearest=(990, 62)
+2026-10-22 16:04:12,947 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-146.645, y=67.0, z=226.353) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(820, 0, 932, 144) nearest=(830, 142)
+2026-10-22 16:04:18,058 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-146.645, y=67.0, z=226.362) facing=Facing(yaw=0.0, pitch=30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(752, 168, 872, 492) nearest=(756, 490)
+2026-10-22 16:04:23,103 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-146.645, y=67.0, z=226.362) facing=Facing(yaw=0.0, pitch=30.0) eye=1.27 plane 1.00 -> 1.00 bbox=(752, 168, 872, 492) nearest=(756, 490)
+2026-10-22 16:04:38,245 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=Vec3(x=-146.645, y=67.0, z=223.849) facing=None eye=1.27 plane 1.00 -> 1.00 bbox=(1224, 588, 1280, 720) nearest=(1252, 718)
+2026-10-22 16:04:43,318 INFO rsg.perception.detector.sources: lava plane: cells=4 first=((-172, 67, 157),) feet=Vec3(x=-146.645, y=67.0, z=223.84) facing=Facing(yaw=-45.0, pitch=40.0) eye=1.27 plane 1.00 -> 1.00 bbox=(980, 372, 1280, 532) nearest=(1026, 530)
+2026-10-22 16:04:48,381 INFO rsg.perception.detector.sources: lava plane: cells=0 first=() feet=None facing=Facing(yaw=90.0, pitch=80.1) eye=1.27 plane 1.00 -> 1.00 bbox=(280, 200, 380, 232) nearest=(364, 230)
+2026-10-22 16:10:01,906 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:01,933 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:03,066 INFO root: Image embeddings computed.
+2026-10-22 16:10:03,562 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:03,567 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:04,751 INFO root: Image embeddings computed.
+2026-10-22 16:10:05,226 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:05,243 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:06,471 INFO root: Image embeddings computed.
+2026-10-22 16:10:06,940 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:06,947 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:08,178 INFO root: Image embeddings computed.
+2026-10-22 16:10:08,611 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:08,616 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:09,898 INFO root: Image embeddings computed.
+2026-10-22 16:10:10,317 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:10,322 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:11,614 INFO root: Image embeddings computed.
+2026-10-22 16:10:12,051 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:12,057 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:13,164 INFO root: Image embeddings computed.
+2026-10-22 16:10:13,572 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:13,579 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:14,757 INFO root: Image embeddings computed.
+2026-10-22 16:10:15,194 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:15,200 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:16,579 INFO root: Image embeddings computed.
+2026-10-22 16:10:17,041 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:17,046 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:18,361 INFO root: Image embeddings computed.
+2026-10-22 16:10:18,808 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:18,817 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:20,088 INFO root: Image embeddings computed.
+2026-10-22 16:10:20,498 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:20,503 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:21,658 INFO root: Image embeddings computed.
+2026-10-22 16:10:22,070 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:22,075 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:23,313 INFO root: Image embeddings computed.
+2026-10-22 16:10:23,746 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:23,755 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:25,057 INFO root: Image embeddings computed.
+2026-10-22 16:10:25,503 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:25,509 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:26,855 INFO root: Image embeddings computed.
+2026-10-22 16:10:27,301 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:27,307 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:28,589 INFO root: Image embeddings computed.
+2026-10-22 16:10:29,060 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:29,065 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:30,405 INFO root: Image embeddings computed.
+2026-10-22 16:10:31,212 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:31,217 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:32,466 INFO root: Image embeddings computed.
+2026-10-22 16:10:32,901 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:32,906 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:34,300 INFO root: Image embeddings computed.
+2026-10-22 16:10:34,749 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:34,753 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:36,073 INFO root: Image embeddings computed.
+2026-10-22 16:10:36,490 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:36,496 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:37,835 INFO root: Image embeddings computed.
+2026-10-22 16:10:38,255 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:38,260 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:39,513 INFO root: Image embeddings computed.
+2026-10-22 16:10:39,949 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:39,955 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:41,266 INFO root: Image embeddings computed.
+2026-10-22 16:10:41,681 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:41,699 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:43,003 INFO root: Image embeddings computed.
+2026-10-22 16:10:43,459 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:43,464 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:44,770 INFO root: Image embeddings computed.
+2026-10-22 16:10:45,170 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:45,175 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:46,356 INFO root: Image embeddings computed.
+2026-10-22 16:10:46,767 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:46,776 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:48,116 INFO root: Image embeddings computed.
+2026-10-22 16:10:48,574 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:48,578 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:49,967 INFO root: Image embeddings computed.
+2026-10-22 16:10:50,380 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:50,396 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:51,740 INFO root: Image embeddings computed.
+2026-10-22 16:10:52,181 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:52,189 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:53,535 INFO root: Image embeddings computed.
+2026-10-22 16:10:53,938 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:53,944 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:55,287 INFO root: Image embeddings computed.
+2026-10-22 16:10:55,705 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:55,712 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:56,920 INFO root: Image embeddings computed.
+2026-10-22 16:10:57,337 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:57,347 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:10:58,672 INFO root: Image embeddings computed.
+2026-10-22 16:10:59,468 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:10:59,478 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:00,795 INFO root: Image embeddings computed.
+2026-10-22 16:11:01,512 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:01,526 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:02,894 INFO root: Image embeddings computed.
+2026-10-22 16:11:03,260 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:03,270 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:04,619 INFO root: Image embeddings computed.
+2026-10-22 16:11:15,330 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:15,344 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:16,793 INFO root: Image embeddings computed.
+2026-10-22 16:11:17,249 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:17,256 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:18,716 INFO root: Image embeddings computed.
+2026-10-22 16:11:19,620 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:19,627 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:20,983 INFO root: Image embeddings computed.
+2026-10-22 16:11:21,856 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:21,862 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:23,270 INFO root: Image embeddings computed.
+2026-10-22 16:11:24,151 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:24,156 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:25,584 INFO root: Image embeddings computed.
+2026-10-22 16:11:26,416 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:26,422 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:27,803 INFO root: Image embeddings computed.
+2026-10-22 16:11:28,653 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:28,659 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:30,040 INFO root: Image embeddings computed.
+2026-10-22 16:11:30,923 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:30,928 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:32,282 INFO root: Image embeddings computed.
+2026-10-22 16:11:33,182 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:33,194 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:34,570 INFO root: Image embeddings computed.
+2026-10-22 16:11:35,439 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:35,445 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:36,878 INFO root: Image embeddings computed.
+2026-10-22 16:11:37,697 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:37,706 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:39,053 INFO root: Image embeddings computed.
+2026-10-22 16:11:39,823 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:39,831 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:41,238 INFO root: Image embeddings computed.
+2026-10-22 16:11:42,107 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:42,118 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:43,472 INFO root: Image embeddings computed.
+2026-10-22 16:11:44,310 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:44,323 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:45,672 INFO root: Image embeddings computed.
+2026-10-22 16:11:46,549 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:46,554 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:47,930 INFO root: Image embeddings computed.
+2026-10-22 16:11:48,822 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:48,833 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:50,212 INFO root: Image embeddings computed.
+2026-10-22 16:11:51,487 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:51,493 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:52,887 INFO root: Image embeddings computed.
+2026-10-22 16:11:54,120 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:54,128 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:55,501 INFO root: Image embeddings computed.
+2026-10-22 16:11:56,210 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:56,218 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:11:57,586 INFO root: Image embeddings computed.
+2026-10-22 16:11:58,854 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:11:58,861 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:00,187 INFO root: Image embeddings computed.
+2026-10-22 16:12:01,465 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:01,470 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:02,804 INFO root: Image embeddings computed.
+2026-10-22 16:12:03,919 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:03,926 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:05,284 INFO root: Image embeddings computed.
+2026-10-22 16:12:06,451 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:06,460 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:07,738 INFO root: Image embeddings computed.
+2026-10-22 16:12:27,290 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:27,296 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:28,674 INFO root: Image embeddings computed.
+2026-10-22 16:12:29,049 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:29,053 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:30,338 INFO root: Image embeddings computed.
+2026-10-22 16:12:30,742 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:30,748 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:32,066 INFO root: Image embeddings computed.
+2026-10-22 16:12:32,474 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:32,485 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:33,863 INFO root: Image embeddings computed.
+2026-10-22 16:12:34,258 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:34,263 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:35,620 INFO root: Image embeddings computed.
+2026-10-22 16:12:36,023 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:36,028 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:37,372 INFO root: Image embeddings computed.
+2026-10-22 16:12:37,775 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:37,782 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:39,102 INFO root: Image embeddings computed.
+2026-10-22 16:12:39,520 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:39,528 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:40,865 INFO root: Image embeddings computed.
+2026-10-22 16:12:41,266 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:41,275 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:42,636 INFO root: Image embeddings computed.
+2026-10-22 16:12:43,066 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:43,076 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:44,532 INFO root: Image embeddings computed.
+2026-10-22 16:12:44,954 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:44,960 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:46,269 INFO root: Image embeddings computed.
+2026-10-22 16:12:47,080 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:47,091 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:48,401 INFO root: Image embeddings computed.
+2026-10-22 16:12:49,206 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:49,212 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:50,568 INFO root: Image embeddings computed.
+2026-10-22 16:12:51,329 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:51,337 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:52,685 INFO root: Image embeddings computed.
+2026-10-22 16:12:53,992 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:54,007 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:55,408 INFO root: Image embeddings computed.
+2026-10-22 16:12:56,870 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:56,879 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:12:58,228 INFO root: Image embeddings computed.
+2026-10-22 16:12:59,377 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:12:59,382 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:00,688 INFO root: Image embeddings computed.
+2026-10-22 16:13:01,550 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:01,561 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:02,836 INFO root: Image embeddings computed.
+2026-10-22 16:13:03,790 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:03,803 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:05,116 INFO root: Image embeddings computed.
+2026-10-22 16:13:06,549 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:06,559 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:07,882 INFO root: Image embeddings computed.
+2026-10-22 16:13:09,376 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:09,391 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:10,771 INFO root: Image embeddings computed.
+2026-10-22 16:13:11,928 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:11,933 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:13,257 INFO root: Image embeddings computed.
+2026-10-22 16:13:14,055 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:14,064 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:15,367 INFO root: Image embeddings computed.
+2026-10-22 16:13:16,647 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:16,660 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:17,991 INFO root: Image embeddings computed.
+2026-10-22 16:13:19,137 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:19,143 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:20,508 INFO root: Image embeddings computed.
+2026-10-22 16:13:22,052 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:22,061 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:23,305 INFO root: Image embeddings computed.
+2026-10-22 16:13:24,675 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:24,681 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:26,051 INFO root: Image embeddings computed.
+2026-10-22 16:13:36,965 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:36,976 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:38,407 INFO root: Image embeddings computed.
+2026-10-22 16:13:38,884 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:38,891 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:40,287 INFO root: Image embeddings computed.
+2026-10-22 16:13:40,744 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:40,750 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:42,140 INFO root: Image embeddings computed.
+2026-10-22 16:13:42,500 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:42,505 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:43,875 INFO root: Image embeddings computed.
+2026-10-22 16:13:44,772 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:44,780 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:46,099 INFO root: Image embeddings computed.
+2026-10-22 16:13:46,607 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:46,613 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:47,999 INFO root: Image embeddings computed.
+2026-10-22 16:13:48,877 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:48,882 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:50,213 INFO root: Image embeddings computed.
+2026-10-22 16:13:51,078 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:51,084 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:52,429 INFO root: Image embeddings computed.
+2026-10-22 16:13:53,308 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:53,318 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:54,633 INFO root: Image embeddings computed.
+2026-10-22 16:13:56,165 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:56,172 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:13:57,567 INFO root: Image embeddings computed.
+2026-10-22 16:13:58,850 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:13:58,856 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:14:00,209 INFO root: Image embeddings computed.
+2026-10-22 16:14:01,305 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:14:01,320 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:14:02,648 INFO root: Image embeddings computed.
+2026-10-22 16:14:03,882 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:14:03,888 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:14:05,251 INFO root: Image embeddings computed.
+2026-10-22 16:14:06,573 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:14:06,583 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:14:07,988 INFO root: Image embeddings computed.
+2026-10-22 16:14:09,343 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:14:09,351 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:14:10,646 INFO root: Image embeddings computed.
+2026-10-22 16:14:11,943 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:14:11,950 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:14:13,371 INFO root: Image embeddings computed.
+2026-10-22 16:16:29,505 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:16:29,514 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:16:30,889 INFO root: Image embeddings computed.
+2026-10-22 16:16:31,294 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:16:31,299 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:16:32,673 INFO root: Image embeddings computed.
+2026-10-22 16:16:33,817 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:16:33,831 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:16:35,125 INFO root: Image embeddings computed.
+2026-10-22 16:16:36,152 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:16:36,167 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:16:37,517 INFO root: Image embeddings computed.
+2026-10-22 16:16:38,741 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:16:38,760 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:16:40,167 INFO root: Image embeddings computed.
+2026-10-22 16:16:41,201 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:16:41,207 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:16:42,580 INFO root: Image embeddings computed.
+2026-10-22 16:16:43,761 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:16:43,774 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:16:45,105 INFO root: Image embeddings computed.
+2026-10-22 16:16:46,262 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:16:46,271 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:16:47,566 INFO root: Image embeddings computed.
+2026-10-22 16:16:48,561 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:16:48,576 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:16:49,936 INFO root: Image embeddings computed.
+2026-10-22 16:19:15,130 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:15,136 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:16,470 INFO root: Image embeddings computed.
+2026-10-22 16:19:16,918 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:16,933 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:18,322 INFO root: Image embeddings computed.
+2026-10-22 16:19:18,776 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:18,789 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:20,169 INFO root: Image embeddings computed.
+2026-10-22 16:19:20,600 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:20,605 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:21,967 INFO root: Image embeddings computed.
+2026-10-22 16:19:22,388 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:22,394 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:23,772 INFO root: Image embeddings computed.
+2026-10-22 16:19:24,166 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:24,171 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:25,531 INFO root: Image embeddings computed.
+2026-10-22 16:19:25,924 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:25,934 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:27,255 INFO root: Image embeddings computed.
+2026-10-22 16:19:27,531 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:27,538 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:28,886 INFO root: Image embeddings computed.
+2026-10-22 16:19:29,272 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:29,283 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:30,644 INFO root: Image embeddings computed.
+2026-10-22 16:19:31,016 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:31,025 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:32,388 INFO root: Image embeddings computed.
+2026-10-22 16:19:32,781 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:32,787 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:34,175 INFO root: Image embeddings computed.
+2026-10-22 16:19:34,593 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:34,601 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:35,936 INFO root: Image embeddings computed.
+2026-10-22 16:19:36,298 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:36,303 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:37,684 INFO root: Image embeddings computed.
+2026-10-22 16:19:37,949 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:37,956 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:39,317 INFO root: Image embeddings computed.
+2026-10-22 16:19:39,591 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:39,596 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:40,961 INFO root: Image embeddings computed.
+2026-10-22 16:19:41,238 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:41,243 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:42,587 INFO root: Image embeddings computed.
+2026-10-22 16:19:42,877 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:42,883 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:44,278 INFO root: Image embeddings computed.
+2026-10-22 16:19:44,537 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:44,542 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:45,925 INFO root: Image embeddings computed.
+2026-10-22 16:19:46,201 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:46,210 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:47,566 INFO root: Image embeddings computed.
+2026-10-22 16:19:47,955 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:47,964 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:49,358 INFO root: Image embeddings computed.
+2026-10-22 16:19:49,769 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:49,775 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:51,185 INFO root: Image embeddings computed.
+2026-10-22 16:19:51,581 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:51,587 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:52,972 INFO root: Image embeddings computed.
+2026-10-22 16:19:53,394 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:53,399 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:54,733 INFO root: Image embeddings computed.
+2026-10-22 16:19:55,160 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:55,166 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:56,566 INFO root: Image embeddings computed.
+2026-10-22 16:19:57,444 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:57,450 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:19:58,853 INFO root: Image embeddings computed.
+2026-10-22 16:19:59,700 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:19:59,706 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:20:01,117 INFO root: Image embeddings computed.
+2026-10-22 16:20:02,003 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 16:20:02,009 INFO root: Computing image embeddings for the provided image...
+2026-10-22 16:20:03,341 INFO root: Image embeddings computed.
+2026-10-22 17:14:58,309 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:14:58,322 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:14:59,678 INFO root: Image embeddings computed.
+2026-10-22 17:15:00,083 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:00,092 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:01,530 INFO root: Image embeddings computed.
+2026-10-22 17:15:01,922 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:01,928 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:03,304 INFO root: Image embeddings computed.
+2026-10-22 17:15:04,108 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:04,119 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:05,495 INFO root: Image embeddings computed.
+2026-10-22 17:15:06,325 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:06,339 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:07,680 INFO root: Image embeddings computed.
+2026-10-22 17:15:08,696 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:08,702 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:10,029 INFO root: Image embeddings computed.
+2026-10-22 17:15:10,818 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:10,828 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:12,202 INFO root: Image embeddings computed.
+2026-10-22 17:15:12,981 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:12,990 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:14,392 INFO root: Image embeddings computed.
+2026-10-22 17:15:15,210 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:15,215 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:16,587 INFO root: Image embeddings computed.
+2026-10-22 17:15:17,383 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:17,395 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:18,729 INFO root: Image embeddings computed.
+2026-10-22 17:15:19,427 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:19,433 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:20,760 INFO root: Image embeddings computed.
+2026-10-22 17:15:21,454 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:21,459 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:22,800 INFO root: Image embeddings computed.
+2026-10-22 17:15:23,567 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:23,573 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:24,907 INFO root: Image embeddings computed.
+2026-10-22 17:15:25,639 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:25,644 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:27,010 INFO root: Image embeddings computed.
+2026-10-22 17:15:27,804 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:27,810 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:29,165 INFO root: Image embeddings computed.
+2026-10-22 17:15:29,972 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:29,981 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:31,323 INFO root: Image embeddings computed.
+2026-10-22 17:15:32,080 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:32,090 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:33,490 INFO root: Image embeddings computed.
+2026-10-22 17:15:33,778 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:33,785 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:35,231 INFO root: Image embeddings computed.
+2026-10-22 17:15:36,031 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:36,039 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:37,408 INFO root: Image embeddings computed.
+2026-10-22 17:15:38,192 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:38,199 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:39,598 INFO root: Image embeddings computed.
+2026-10-22 17:15:40,368 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:40,374 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:41,720 INFO root: Image embeddings computed.
+2026-10-22 17:15:42,501 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:42,507 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:43,829 INFO root: Image embeddings computed.
+2026-10-22 17:15:44,640 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:44,648 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:46,098 INFO root: Image embeddings computed.
+2026-10-22 17:15:46,825 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:46,830 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:48,199 INFO root: Image embeddings computed.
+2026-10-22 17:15:48,910 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:48,919 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:50,335 INFO root: Image embeddings computed.
+2026-10-22 17:15:51,299 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:51,308 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:52,748 INFO root: Image embeddings computed.
+2026-10-22 17:15:53,617 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:53,630 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:55,012 INFO root: Image embeddings computed.
+2026-10-22 17:15:55,906 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:15:55,910 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:15:57,328 INFO root: Image embeddings computed.
+2026-10-22 17:16:08,147 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:08,154 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:09,544 INFO root: Image embeddings computed.
+2026-10-22 17:16:09,934 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:09,946 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:11,349 INFO root: Image embeddings computed.
+2026-10-22 17:16:11,727 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:11,731 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:13,073 INFO root: Image embeddings computed.
+2026-10-22 17:16:13,422 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:13,433 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:14,761 INFO root: Image embeddings computed.
+2026-10-22 17:16:15,154 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:15,164 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:16,590 INFO root: Image embeddings computed.
+2026-10-22 17:16:16,938 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:16,947 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:18,342 INFO root: Image embeddings computed.
+2026-10-22 17:16:18,660 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:18,677 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:20,094 INFO root: Image embeddings computed.
+2026-10-22 17:16:20,440 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:20,453 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:21,855 INFO root: Image embeddings computed.
+2026-10-22 17:16:22,242 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:22,248 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:23,638 INFO root: Image embeddings computed.
+2026-10-22 17:16:24,012 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:24,028 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:25,389 INFO root: Image embeddings computed.
+2026-10-22 17:16:26,212 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:26,220 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:27,674 INFO root: Image embeddings computed.
+2026-10-22 17:16:28,086 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:28,101 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:29,495 INFO root: Image embeddings computed.
+2026-10-22 17:16:29,886 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:29,891 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:31,279 INFO root: Image embeddings computed.
+2026-10-22 17:16:31,679 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:31,688 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:33,083 INFO root: Image embeddings computed.
+2026-10-22 17:16:33,895 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:33,907 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:35,303 INFO root: Image embeddings computed.
+2026-10-22 17:16:36,122 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:36,132 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:37,539 INFO root: Image embeddings computed.
+2026-10-22 17:16:38,369 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:38,378 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:39,777 INFO root: Image embeddings computed.
+2026-10-22 17:16:40,514 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:40,520 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:41,908 INFO root: Image embeddings computed.
+2026-10-22 17:16:42,772 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:42,783 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:44,227 INFO root: Image embeddings computed.
+2026-10-22 17:16:44,565 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:44,574 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:45,920 INFO root: Image embeddings computed.
+2026-10-22 17:16:46,291 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:46,297 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:47,727 INFO root: Image embeddings computed.
+2026-10-22 17:16:48,091 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:48,100 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:49,483 INFO root: Image embeddings computed.
+2026-10-22 17:16:49,845 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:49,855 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:51,223 INFO root: Image embeddings computed.
+2026-10-22 17:16:51,998 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:52,003 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:53,430 INFO root: Image embeddings computed.
+2026-10-22 17:16:53,791 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:53,803 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:55,131 INFO root: Image embeddings computed.
+2026-10-22 17:16:55,515 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:55,520 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:56,879 INFO root: Image embeddings computed.
+2026-10-22 17:16:57,672 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:57,688 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:16:59,004 INFO root: Image embeddings computed.
+2026-10-22 17:16:59,359 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:16:59,371 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:00,853 INFO root: Image embeddings computed.
+2026-10-22 17:17:01,610 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:01,618 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:02,999 INFO root: Image embeddings computed.
+2026-10-22 17:17:03,762 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:03,771 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:05,099 INFO root: Image embeddings computed.
+2026-10-22 17:17:05,907 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:05,913 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:07,338 INFO root: Image embeddings computed.
+2026-10-22 17:17:08,097 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:08,103 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:09,485 INFO root: Image embeddings computed.
+2026-10-22 17:17:10,320 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:10,325 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:11,782 INFO root: Image embeddings computed.
+2026-10-22 17:17:12,263 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:12,271 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:13,673 INFO root: Image embeddings computed.
+2026-10-22 17:17:14,033 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:14,040 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:15,428 INFO root: Image embeddings computed.
+2026-10-22 17:17:15,797 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:15,810 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:17,219 INFO root: Image embeddings computed.
+2026-10-22 17:17:18,009 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:18,014 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:19,412 INFO root: Image embeddings computed.
+2026-10-22 17:17:19,747 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:19,755 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:21,187 INFO root: Image embeddings computed.
+2026-10-22 17:17:21,944 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:21,962 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:23,311 INFO root: Image embeddings computed.
+2026-10-22 17:17:24,111 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:24,118 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:25,481 INFO root: Image embeddings computed.
+2026-10-22 17:17:26,311 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:26,321 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:27,691 INFO root: Image embeddings computed.
+2026-10-22 17:17:28,451 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:28,461 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:29,726 INFO root: Image embeddings computed.
+2026-10-22 17:17:30,510 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:30,516 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:31,923 INFO root: Image embeddings computed.
+2026-10-22 17:17:32,693 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:32,699 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:34,114 INFO root: Image embeddings computed.
+2026-10-22 17:17:34,787 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:34,792 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:36,139 INFO root: Image embeddings computed.
+2026-10-22 17:17:36,947 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:36,953 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:38,313 INFO root: Image embeddings computed.
+2026-10-22 17:17:39,053 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:39,059 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:40,483 INFO root: Image embeddings computed.
+2026-10-22 17:17:41,319 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:41,328 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:42,693 INFO root: Image embeddings computed.
+2026-10-22 17:17:43,467 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:43,472 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:44,838 INFO root: Image embeddings computed.
+2026-10-22 17:17:45,643 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:45,652 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:47,065 INFO root: Image embeddings computed.
+2026-10-22 17:17:47,761 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:47,767 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:49,195 INFO root: Image embeddings computed.
+2026-10-22 17:17:49,955 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:49,960 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:51,374 INFO root: Image embeddings computed.
+2026-10-22 17:17:52,173 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:52,188 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:53,551 INFO root: Image embeddings computed.
+2026-10-22 17:17:54,332 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:54,337 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:56,018 INFO root: Image embeddings computed.
+2026-10-22 17:17:57,089 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:57,097 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:17:58,503 INFO root: Image embeddings computed.
+2026-10-22 17:17:59,265 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:17:59,271 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:18:00,592 INFO root: Image embeddings computed.
+2026-10-22 17:18:01,442 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:18:01,447 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:18:02,814 INFO root: Image embeddings computed.
+2026-10-22 17:18:03,482 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:18:03,497 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:18:04,894 INFO root: Image embeddings computed.
+2026-10-22 17:18:05,556 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:18:05,561 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:18:06,941 INFO root: Image embeddings computed.
+2026-10-22 17:18:08,117 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:18:08,122 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:18:09,455 INFO root: Image embeddings computed.
+2026-10-22 17:18:10,500 INFO root: For numpy array image, we assume (HxWxC) format
+2026-10-22 17:18:10,514 INFO root: Computing image embeddings for the provided image...
+2026-10-22 17:18:11,946 INFO root: Image embeddings computed.
+2026-10-22 17:37:16,310 ERROR rsg.core.skill: skill direct.prims raised
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/training/stepping.py", line 164, in _call
+    return await self._session.call(op, dict(args or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/practice/client.py", line 731, in call
+    return await self.request(op, merged)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/practice/client.py", line 684, in request
+    result = await self._send_and_wait(conn, op, a, timeout, on_progress)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/practice/client.py", line 659, in _send_and_wait
+    return await asyncio.wait_for(fut, timeout_s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/tasks.py", line 488, in wait_for
+    return await fut
+           ^^^^^^^^^
+rsg.practice.errors.PracticeDisconnected: tick.step: disconnected: closed by the client
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/skill.py", line 236, in run_skill_call
+    outcome = task.result()
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 539, in run
+    out = await self._one(ctx, mc, a, p, hp)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 1430, in _one
+    return await self._stairs(ctx, mc, int(a.dy or 0), hp)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 1297, in _stairs
+    out = await self._guarded(ctx, mc, delegate(ctx, self.registry, skill, {"target_y": max(1, min(255, y0 + dy)), "heading": heading, **({"tool": tool} if tool else {})}), hp, "stairs")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/direct_skill.py", line 1275, in _guarded
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/commander/macros.py", line 101, in delegate
+    out = await sk.run(sub)
+          ^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/skills.py", line 198, in run
+    result = await run_primitive(self._runner(mc, params))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 641, in run_primitive
+    return await coro
+           ^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/move.py", line 1233, in staircase_down
+    return await _staircase_down(mc, target_y, heading, tool=tool, max_steps=max_steps, allow_outside_ring=allow_outside_ring)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/move.py", line 1254, in _staircase_down
+    await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence, stop_on_water=True, broken=broken)
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/move.py", line 1125, in ensure_clear
+    await _ensure_clear(mc, cell, tool=tool, evidence=evidence, stop_on_water=stop_on_water, broken=broken)
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/move.py", line 1142, in _ensure_clear
+    r = await break_target(mc, cell, tool=tool, stepping=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/blocks.py", line 353, in break_target
+    return await _break_target(mc, target, tool=tool, expect_id=expect_id, allow_guarded=allow_guarded, max_ticks=max_ticks, stepping=stepping, seal_lava=seal_lava)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/primitives/blocks.py", line 394, in _break_target
+    await mc.wait(chunk)
+  File "/home/ubuntu/rsg/rsg-agent/rsg/motor/context.py", line 597, in wait
+    await self.body.wait_ticks(int(ticks))
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/bodylock.py", line 206, in wait_ticks
+    return await self._b.wait_ticks(ticks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/body.py", line 416, in wait_ticks
+    return await self._actuator.wait_ticks(ticks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/bodies/pixel/actuator.py", line 770, in wait_ticks
+    return PrimitiveResult.success(ticks_elapsed=await ticker.pass_ticks(max(0, int(ticks))))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/live/lockstep.py", line 123, in pass_ticks
+    await self.stepper.step(k)
+  File "/home/ubuntu/rsg/rsg-agent/rsg/training/stepping.py", line 184, in step
+    res = StepResult.model_validate(await self._call("tick.step", self._step_args(n), "tick.step"))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/training/stepping.py", line 168, in _call
+    raise_for_oracle_error(exc, COMPONENT, what)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/training/label_source.py", line 65, in raise_for_oracle_error
+    raise Unavailable(f"{component}: {what} failed ({code or type(exc).__name__}: {exc})") from exc
+rsg.core.errors.Unavailable: training.sync_stepping: tick.step failed (disconnected: tick.step: disconnected: closed by the client)
+2026-10-22 17:37:17,060 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:17,196 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:17,354 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:17,489 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:17,627 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:17,768 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:17,907 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:18,042 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:18,177 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:18,313 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:18,448 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:18,584 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:18,719 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:18,854 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:18,994 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:19,133 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:19,269 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:19,407 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:19,543 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:19,677 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:19,814 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:19,952 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:20,108 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:20,245 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:20,381 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:20,515 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:20,651 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:20,787 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:20,922 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:21,060 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:21,201 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:21,342 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:21,478 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:21,613 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:21,749 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:21,884 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,020 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,156 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,291 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,425 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,513 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,518 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,519 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,519 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,520 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,520 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,521 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,521 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,526 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,528 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,530 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,530 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,531 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,531 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,531 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,593 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,653 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+2026-10-22 17:37:22,784 ERROR rsg.core.events: event sink failed
+Traceback (most recent call last):
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 368, in publish
+    sink.write(ev)
+    ~~~~~~~~~~^^^^
+  File "/home/ubuntu/rsg/rsg-agent/rsg/core/events.py", line 326, in write
+    self._fh.write(json.dumps(event.to_record(), separators=(",", ":")) + "\n")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: I/O operation on closed file.

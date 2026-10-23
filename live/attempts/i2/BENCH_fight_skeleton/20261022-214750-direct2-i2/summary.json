@@ -1,0 +1,539 @@
+{
+ "attempt_id": "20261022-214750-direct2-i2",
+ "segment": "BENCH_fight_skeleton",
+ "started": "2026-10-22T21:47:50",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": false,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 6,
+    "outcomes": {
+     "ok": 6
+    },
+    "latency_s": 0.0,
+    "tokens_in": 87532,
+    "tokens_out": 3600
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/BENCH_fight_skeleton/20261022-214750-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/BENCH_fight_skeleton/20261022-214750-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "timeout",
+ "failure_cause": "IGT budget 30s used (30.2s)",
+ "detail": "IGT budget 30s used (30.2s)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 85242,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 85243,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 30.25,
+ "igt_budget_s": 30.0,
+ "rta_s": 353.02,
+ "pauses": {
+  "count": 33,
+  "paused_s": 20.51,
+  "by_reason": {
+   "think_arbiter": 0.74,
+   "aim_check": 19.76
+  }
+ },
+ "agent_igt_estimate_s": 35.9,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 8,
+ "decisions": 7,
+ "skills": {
+  "direct.prims": 6,
+  "direct.pie_scan": 1
+ },
+ "skill_results": {
+  "direct.prims:succeeded:core.ok": 5,
+  "direct.pie_scan:succeeded:core.ok": 1,
+  "direct.prims:cancelled:core.preempted": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 1760,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 139391.769,
+  "igt_ticks": 85243,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   7.6298505203312486,
+   72.0,
+   28.437315944920847
+  ],
+  "yaw": -10.64996337890625,
+  "pitch": -47.600006103515625,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": true,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": 0,
+  "screen": null,
+  "inventory": {
+   "minecraft:bone": 1,
+   "minecraft:stone_sword": 1,
+   "minecraft:shield": 1
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 342,
+ "oracle_sample_errors": 0,
+ "left_paused": true,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/BENCH_fight_skeleton/20261022-214750-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 33,
+  "frozen_s": 20.57,
+  "oracle_calls": 4
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 497,
+  "free_wall_s": 8.21,
+  "watchdog_freezes": 0,
+  "steps": 203,
+  "step_wall_s": 48.17,
+  "barrier_wall_s": 6.51,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 6,
+  "steps": 7,
+  "verified": 0,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 5
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 7,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-fable-5-1": {
+    "provider": "scripted",
+    "calls": 6,
+    "outcomes": {
+     "ok": 6
+    },
+    "tokens_in": 24,
+    "cache_read": 70838,
+    "cache_write": 16670,
+    "tokens_out": 3600,
+    "usd_billed": 0.4063,
+    "usd_shadow": 0.4063,
+    "shadow_estimated": false,
+    "latency_p50_s": 0.0,
+    "latency_p90_s": 0.0
+   }
+  },
+  "calls_by_role": {
+   "direct2": 6
+  },
+  "usd_billed": 0.4063,
+  "usd_shadow": 0.4063,
+  "think_wall_s": 0.7,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 6,
+  "prefix_sha": "5ef12e89f0daa267",
+  "mode": "commander",
+  "landmarks": 10,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 3,
+     "trail": 7
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 0,
+   "stats": {
+    "observations": 1726,
+    "refused": 0,
+    "samples": 7,
+    "sightings": 2344,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/BENCH_fight_skeleton/20261022-214750-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [
+    "bucket",
+    "enter_nether",
+    "flint",
+    "flint_and_steel",
+    "lava_found",
+    "portal_frame",
+    "portal_lit",
+    "respawn_set",
+    "water_bucket"
+   ],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "logs"
+    ],
+    "done_milestones": [
+     "bucket",
+     "enter_nether",
+     "flint",
+     "flint_and_steel",
+     "lava_found",
+     "portal_frame",
+     "portal_lit",
+     "respawn_set",
+     "water_bucket"
+    ],
+    "ops_accepted": 0,
+    "ops_rejected": 0,
+    "stuck": 0,
+    "code_steers": 0,
+    "status_changes": 13,
+    "longest_same_reason_streak": 0,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 8,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 3,
+   "refreshed": 2,
+   "yields": 0,
+   "by_source": {
+    "stuck:L1": 1,
+    "alarm": 1,
+    "stuck:L5": 1
+   },
+   "by_severity": {
+    "warn": 3
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.lava_in_view",
+     "severity": "high",
+     "what": "alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 1.4 blocks (margin 2)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "look_at the reported spot to check it",
+      "move away from it",
+      "continue: a pixel sighting can be a red flower"
+     ],
+     "evidence": "",
+     "igt_s": 23.4,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L5",
+     "key": "stuck:L5",
+     "severity": "warn",
+     "what": "NO_EFFECT_DECISIONS: 3 decisions in a row changed nothing observable",
+     "why": "layered stuck detection, layer L5",
+     "options": [
+      "change the approach for the current milestone (NEXT / TREE)",
+      "say in your reasoning what will be different"
+     ],
+     "evidence": "decisions 3",
+     "igt_s": 33.4,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=pie_scan directions=8: nothing changed (position, facing, F3 target, inventory) for 0.5s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 10, targeting False",
+     "igt_s": 16.7,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 6,
+   "opus_reasons": {},
+   "actions": {
+    "look_at": 1,
+    "look": 1,
+    "fight": 1,
+    "pie_scan": 1,
+    "wait_ticks": 5
+   },
+   "results": {
+    "OK": 6
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 5
+    },
+    "skill": {},
+    "v2": {
+     "OK": 1
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 0,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 0,
+   "notes": "",
+   "last_actions": [
+    "#1 pie_scan directions=8 -> OK | did not move; 14.2s IGT",
+    "#2 wait_ticks ticks=40 -> OK | did not move; 2.2s IGT",
+    "#3 wait_ticks ticks=40 -> OK | did not move; 1.9s IGT",
+    "#4 wait_ticks ticks=40 -> OK | did not move; 2.1s IGT",
+    "#5 wait_ticks ticks=40 -> OK | did not move; 1.8s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.406,
+    "igt_s": 30.3,
+    "think_wall_s": 0.7,
+    "think_wall_s_per_decision": 0.11,
+    "usd_per_igt_min": 0.803,
+    "decisions_per_igt_min": 11.9,
+    "think_wall_s_per_igt_min": 1.3
+   }
+  },
+  "direct2": {
+   "turns": 6,
+   "step_turns": 6,
+   "summary_turns": 0,
+   "repair_turns": 0,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 23270,
+   "tokens": {
+    "input": 24,
+    "cache_read": 70838,
+    "cache_write": 16670,
+    "output": 3600
+   },
+   "images": 7,
+   "reflects": {
+    "start": 1,
+    "loop": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {},
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 0.0,
+   "latency_p90_s": 0.0,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 11806,
+    "cache_write": 2778,
+    "output": 600
+   },
+   "chapter_summaries": [],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 11.9,
+   "think_wall_s_per_igt_min": 1.3
+  },
+  "arbiter_tiers": {
+   "commander": 7
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/BENCH_fight_skeleton/20261022-214750-direct2-i2/video.mp4",
+  "bytes": 7558570,
+  "fps_out": 4.0,
+  "frames": 1383,
+  "duplicates": 60,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 6,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [],
+  "skipped": null,
+  "source": "live"
+ }
+}

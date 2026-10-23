@@ -1,0 +1,84 @@
+{
+ "id": "FULL_rsg_nether_gold",
+ "title": "FULL RSG from scratch to the Nether with the full kit, then gold mined safely there; deaths do not end it",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "overworld_kit",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "ow.kit_complete",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "portal.lit",
+    "priority": 8
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.portal_walled",
+    "priority": 7
+   },
+   {
+    "kind": "milestone",
+    "target": "nether.gold_boots_on",
+    "priority": 6
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first): get to the Nether with the full kit, then mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, or complete a ruined portal; light it and go in. In the Nether, first wall the portal in with cobblestone, then gold: nether gold ore (netherrack with yellow flecks) drops 2-6 nuggets to any pickaxe; 9 nuggets make an ingot (crafting table). Mine it where you can see it on walls near the portal, or strip-mine a 1x2 tunnel (tunnel n=8-16) straight into a netherrack wall at a height well above the lava sea (Y 31): tunnel checks for lava after every block and stops on it. Never dig down or toward unseen space below; a lava break means place a block and back out (retrace). Mining gold angers every piglin within 16 blocks unless you wear gold: make gold boots first (4 ingots) and wear them before mining near piglins. Then keep mining: 24 gold ingots is the goal (gold boots + bartering for ender pearls later). Pearls also come straight from endermen (warped forests are full of them): boat-trap one. Set your boat down on flat ground, look at an enderman's head so it comes for you, and keep the boat between you; once it is seated in the boat it cannot teleport: hit it (shield up) until it dies and pick up the pearl. Stay alive: eat, shield up near skeletons and piglins you angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#396 saw: At -160.3,58,162.5 facing S. The floor ahead looks flat for several blocks, with a dark edge further on. The move stopped with DROP AHEAD again. | why: The drop is probably a few blocks ahead at the dark edge. Moving crouched is edge-safe: I'll creep 60 ticks (~4 blocks) to reach the edge without falling, th...\n#397 saw: Crouched at the S edge (-160.3,58,164.3). Beyond is a dark open void, with the netherrack floor ending just ahead. A zombified piglin is beside me. | why: I need to know the depth and what's below (lava sea? a lower floor? nether brick?) to decide. Looking down at pitch 70 makes F3 read the block below. Crouche...\n#398 saw: The block below ahead is netherrack at -161,56,164 (stand y57): just a 1-block step down. The open floor continues S beyond it. | why: It's a measured 1-block step. I'll stand up (crouching won't step down) and back off it facing N, as before. Then I'll walk S again standing. The next frame ...\n#399 saw: I stepped down to -160.3,57,165 with no damage, facing N. Netherrack all around. | why: Reflect: progress is slow, but the open floor is new ground. I'll keep walking S standing with the check on, in one longer move. The next frame should show z...\n#400 saw: At -160.3,57,166.3 facing S. The netherrack floor ends a block or two ahead at a dark void, with a couple of netherrack pillars at the rim. The DROP AHEAD he... | why: I'll crouch (edge-safe), creep to the rim and look down to measure what's below; then choose stairs down or a turn along the rim. The next frame should show ...\n#401 saw: Crouched at -160.3,57,169.1, facing S at pitch 60. The F3 targeted block is none, so there is no floor in reach ahead and below: a real void edge. A few neth... | why: A real void is in front of me. The crouch keeps me from walking off. A scan costs no game time and shows the void's walls and floor in every direction (gold ...\n#402 saw: The scan: S, SE and E are empty dark void with no visible floor or walls. W, NW and N are netherrack floor with zombified piglins. No gold, nether brick or b... | why: The void S/E is big and its bottom isn't visible at pitch 30. Looking straight down over the edge shows what's below (the lava sea glow, a floor, or walls wi...\n#403 saw: Straight down I see netherrack walls going into a dark shaft or void, and F3 targets nothing, so the bottom is more than 5 blocks down. No gold in view. The ... | why: Reflecting: 400+ steps without gold progress. Rim-peeking is slow and the void has no visible floor, so I won't go down it. I'll change approach: cover dista...\n#404 saw: Facing W at pitch 70: F3 targets nothing and the frame shows a hole right in front of me W as well. I'm standing on a narrow rim with drops to the S and W. H... | why: Standing on a rim with drops on two sides is risky, and the forward check won't let me go W. Retrace walks back along the ground I already stood on, which he...\n#405 saw: Back at -160.3,57,167.3, crouched, facing N on solid floor. Zombified piglins are right beside me (neutral). Retrace stopped because the step up N is not wal... | why: I'm on solid floor 2 blocks N of the rim hole. I'll try W from here with a standing move (drop check on), avoiding the piglins (no attack). If it stops at on...\n#406 saw: Moved 11.4 blocks W to -171.7,57,167.3 on flat netherrack. An orange glow shows on the left (W/SW) and block light is 6: lava is close. A netherrack slope an... | why: Lava is nearby, so I'll look before moving any further. A scan costs no game time and shows where the lava is and whether there's gold on these walls. The ne...\n#407 saw: Scan from -172,57,167: lavafalls in the distance N, NW and NE. Orange lava light on the W/SW wall, close by on my left. The S/SE side is open void. Netherrac... | why: Reflecting: 400+ steps of wandering and tunnelling found almost no gold, and peeking at rims costs many steps. I'll change approach: measure the structure di...\n\nPINNED NOTES: Nether. Gold boots worn, shield offhand. Gold: 10 ingots (player slot 12) + 20 nuggets (hotbar 7). Pearl 1 (slot 17). Pickaxes: ONLY 1 stone pickaxe (hotbar 9) + wooden at player slot 22. Blackstone 27 hotbar 8. Warped planks ~8 at player slot 25 (= 1 table + 4 sticks = 2 pickaxes). NO table. Water bucket slot 33. NO FOOD. Bed: NEVER in the Nether. y65 tunnels: z109.5 x-128..-172.5; x-172.5 z109..117.5; z117.5 x-172..-156.6; x-156.5 z117..144.4 (opens S into an open nether-wastes cavern, floor stepping down y63->57 around z147-169, many zombified piglins). Deep void S/SE of z~168 (x-160). Lavafalls N/NW/NE seen from -172,57,167; lava light on the wall W/SW of there. Gold ore once found at about -160,65,100. Goal: 24 ingots.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): CHAPTER SUMMARY (Nether gold leg, chapter 17). Goal: 24 gold ingots (gold boots are worn, so piglins stay calm), plus ender pearls. Stay alive.\n\nSTATE: at -160.3,57,166.3 (Nether, nether_wastes), facing S. At the end of this step: crouched (sneak on), creeping to a rim with a dark void beyond, then looking down to measure it. HP 20, food 20, NO FOOD.\n\nHOTBAR:\n- 1 flint_and_steel\n- 2 netherrack 22\n- 3 basalt 26\n- 4 iron_ingot 2\n- 5 stone_axe\n- 6 netherrack 64\n- 7 gold_nugget 20\n- 8 blackstone 27\n- 9 STONE PICKAXE (the LAST one)\n- Offhand: shield.\n\nMAIN INVENTORY (player-screen ids; table-screen id = +1):\n- 12 gold_ingot 10, 13 iron_ore 2, 15 furnace, 16 dirt 20, 17 ender_pearl 1\n- 19 bed (NEVER place in the Nether)\n- 22 wooden pickaxe, 25 warped planks ~8 (= 1 table + 4 sticks), 33 water_bucket, 34 quartz\n- Many netherrack stacks.\n- The inventory is full. Nuggets stack onto hotbar 7; netherrack stacks onto hotbar 2.\n\nGOLD TOTAL: 10 ingots + 20 nuggets (= 12 ingots + 2 nuggets once crafted).\n\nTHIS CHAPTER:\n- My x-156.5 y65 tunnel broke out S at z144.4 into a large open nether-wastes cavern. I stepped down terraces: y65 \u2192 63 (z147) \u2192 62 \u2192 61 (z149) \u2192 walked to -156.5,57,158.6 \u2192 -160.3,59,158.6 \u2192"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:gold_ingot"
+    ],
+    "count": 24,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-21: overnight Opus 5.5 run to the Nether with the full kit, then gold mined safely; fixes and restarts from a checkpoint just before a mistake allowed, sparingly. Fresh vanilla world (scripts/new_world.py)."
+}

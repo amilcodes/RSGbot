@@ -1,0 +1,518 @@
+{
+ "attempt_id": "20261022-075052-direct2-i2",
+ "segment": "S3_nether_find",
+ "started": "2026-10-22T07:50:52",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": false,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 1,
+    "outcomes": {
+     "ok": 1
+    },
+    "latency_s": 0.0,
+    "tokens_in": 5395,
+    "tokens_out": 600
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/home/ubuntu/rsg/live/attempts/i2/S3_nether_find/20261022-075052-direct2-i2/decisions.md",
+  "model_calls_jsonl": "/home/ubuntu/rsg/live/attempts/i2/S3_nether_find/20261022-075052-direct2-i2/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "nether.structure_search",
+  "variant": 0,
+  "run_id": "sc-20261022-075055-nether.structure_search-v0"
+ },
+ "outcome": "failed",
+ "failure_cause": "death",
+ "detail": "death",
+ "exit_gate": {
+  "spec": "within 48.0 of scenario anchor structure",
+  "watch": {
+   "passed": false,
+   "alive": false,
+   "igt_ticks": 13753,
+   "predicates": [
+    {
+     "predicate": "within 48.0 of scenario anchor structure",
+     "ok": false,
+     "observed": 89.2
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": false,
+   "igt_ticks": 13757,
+   "predicates": [
+    {
+     "predicate": "within 48.0 of scenario anchor structure",
+     "ok": false,
+     "observed": 89.2
+    }
+   ]
+  }
+ },
+ "igt_s": 11.7,
+ "igt_budget_s": 240.0,
+ "rta_s": 28.87,
+ "pauses": {
+  "count": 4,
+  "paused_s": 0.64,
+  "by_reason": {
+   "think_arbiter": 0.64
+  }
+ },
+ "agent_igt_estimate_s": 25.7,
+ "deaths": 1,
+ "supervisor": {
+  "phase": "nether_search",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.bed",
+   "ow.bucket",
+   "ow.cobblestone_64",
+   "ow.flint_and_steel",
+   "ow.food_hour",
+   "ow.iron_pickaxe",
+   "ow.shield",
+   "ow.stone_pickaxe",
+   "portal.entered_nether"
+  ]
+ },
+ "executive_steps": 3,
+ "decisions": 3,
+ "skills": {
+  "direct.pie_scan": 2
+ },
+ "skill_results": {
+  "direct.pie_scan:failed:direct.primitive_error": 1,
+  "direct.pie_scan:cancelled:core.aborted": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 73,
+  "violations": [],
+  "declared": [
+   "inventory: 10 slots (scenario)"
+  ]
+ },
+ "final_state": {
+  "wall": 88849.126,
+  "igt_ticks": 13757,
+  "paused": false,
+  "dimension": "minecraft:the_nether",
+  "pos": [
+   28.903012156577528,
+   30.335696751969742,
+   5.477358214119968
+  ],
+  "yaw": 0.0,
+  "pitch": 0.0,
+  "health": 0.0,
+  "food": 17,
+  "sneaking": false,
+  "on_ground": false,
+  "blocking": false,
+  "on_fire": true,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {},
+  "scenario_outcome": "failure",
+  "scenario_deaths": 1,
+  "error": null
+ },
+ "oracle_samples": 14,
+ "oracle_sample_errors": 0,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/home/ubuntu/rsg/live/attempts/i2/S3_nether_find/20261022-075052-direct2-i2",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 4,
+  "frozen_s": 0.65,
+  "oracle_calls": 6
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 50,
+  "free_wall_s": 11.52,
+  "steps": 0,
+  "step_wall_s": 0.0,
+  "barrier_wall_s": 0.0,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 2,
+ "client_profile": {
+  "name": "practice_lean",
+  "key": "fe1e25c59d218613"
+ },
+ "commander": {
+  "programs": 1,
+  "steps": 2,
+  "verified": 0,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 0,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 2,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:claude-fable-5-1": {
+    "provider": "scripted",
+    "calls": 1,
+    "outcomes": {
+     "ok": 1
+    },
+    "tokens_in": 4,
+    "cache_read": 3000,
+    "cache_write": 2391,
+    "tokens_out": 600,
+    "usd_billed": 0.0607,
+    "usd_shadow": 0.0607,
+    "shadow_estimated": false,
+    "latency_p50_s": 0.0,
+    "latency_p90_s": 0.0
+   }
+  },
+  "calls_by_role": {
+   "direct2": 1
+  },
+  "usd_billed": 0.0607,
+  "usd_shadow": 0.0607,
+  "think_wall_s": 0.6,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 1,
+  "prefix_sha": "5ef12e89f0daa267",
+  "mode": "commander",
+  "landmarks": 1,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "the_nether": {
+     "cells": 2,
+     "trail": 2
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 0,
+   "deaths": 1,
+   "stats": {
+    "observations": 14,
+    "refused": 0,
+    "samples": 2,
+    "sightings": 26,
+    "outcomes": 0,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/home/ubuntu/rsg/live/attempts/i2/S3_nether_find/20261022-075052-direct2-i2/spatial.json",
+   "revisit_ratio_120s": 0.0
+  },
+  "progression": {
+   "achieved": [],
+   "auto_landmarks": 0,
+   "retired_landmarks": 0,
+   "last_death_igt_s": 25.35,
+   "tree": {
+    "active": [
+     "run",
+     "nether_search",
+     "nether_secured"
+    ],
+    "done_milestones": [
+     "enter_nether"
+    ],
+    "ops_accepted": 0,
+    "ops_rejected": 0,
+    "stuck": 0,
+    "code_steers": 0,
+    "status_changes": 58,
+    "longest_same_reason_streak": 1,
+    "deaths": 1,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 4,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 4,
+   "refreshed": 7,
+   "yields": 0,
+   "by_source": {
+    "alarm": 3,
+    "stuck:L1": 1
+   },
+   "by_severity": {
+    "warn": 3,
+    "high": 1
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": [
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.lava_in_view",
+     "severity": "high",
+     "what": "alarm.lava_in_view recommends reflex.lava_ledge_guard: lava at 0.0 blocks (margin 2)",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "look_at the reported spot to check it",
+      "move away from it",
+      "continue: a pixel sighting can be a red flower"
+     ],
+     "evidence": "",
+     "igt_s": 14.4,
+     "count": 6,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.hostile",
+     "severity": "high",
+     "what": "alarm.hostile recommends survival.threat_response: health 13 -> 7 within 1 s; health 7 < 10; health 13 -> 7 within 1 s",
+     "why": "in guarded control this would be forced over your choice",
+     "options": [
+      "use_skill skill=survival.threat_response"
+     ],
+     "evidence": "",
+     "igt_s": 24.2,
+     "count": 1,
+     "acted": ""
+    },
+    {
+     "source": "stuck:L1",
+     "key": "stuck:L1",
+     "severity": "warn",
+     "what": "STEP_STALLED: direct actions=pie_scan directions=8: nothing changed (position, facing, F3 target, inventory) for 0.6s IGT",
+     "why": "layered stuck detection, layer L1",
+     "options": [
+      "check what the action is waiting for (the frame, the F3 target)",
+      "re-issue it differently or pick another action"
+     ],
+     "evidence": "still_ticks 12, targeting False",
+     "igt_s": 15.6,
+     "count": 3,
+     "acted": ""
+    },
+    {
+     "source": "alarm",
+     "key": "alarm:alarm.health_drop",
+     "severity": "warn",
+     "what": "alarm.health_drop, alarm.low_health, alarm.hit_taken: health 13 -> 7 within 1 s",
+     "why": "an alarm froze the world; the running action stopped",
+     "options": [
+      "look around for the cause (mob, fall, fire)",
+      "retreat",
+      "eat"
+     ],
+     "evidence": "",
+     "igt_s": 22.2,
+     "count": 1,
+     "acted": ""
+    }
+   ]
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 1,
+   "opus_reasons": {},
+   "actions": {
+    "pie_scan": 2
+   },
+   "results": {
+    "FAILED": 1,
+    "YIELDED": 1
+   },
+   "results_by_kind": {
+    "prims": {},
+    "skill": {},
+    "v2": {
+     "FAILED": 1,
+     "YIELDED": 1
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 0,
+   "loop_takeovers": 0,
+   "yields": {
+    "death": 1
+   },
+   "notes_chars": 0,
+   "notes": "",
+   "last_actions": [
+    "#1 pie_scan directions=8 -> FAILED (direct.primitive_error) [\"pie_scan: render distance left at 8: the client renders 15 fps (a boost needs 30+); direct.damaged: hurt during the scan (health 11 -> 7): stopped\"] | moved 2.5b (dy -5.1) to 28.9 78.1 5.8; target obsidian -> basalt; health 11 -> 8; 9.8s IGT",
+    "#1 pie_scan directions=8 -> YIELDED (death) [\"abort condition core.dead {}\"] | did not move; inventory bread -17, cobblestone -128, cooked_beef -20, flint_and_steel -1, iron_pickaxe -1, shield -1; health 8 -> 4; 1.3s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.061,
+    "igt_s": 11.2,
+    "think_wall_s": 0.6,
+    "think_wall_s_per_decision": 0.58,
+    "usd_per_igt_min": 0.327,
+    "decisions_per_igt_min": 5.4,
+    "think_wall_s_per_igt_min": 3.1
+   }
+  },
+  "direct2": {
+   "turns": 1,
+   "step_turns": 1,
+   "summary_turns": 0,
+   "repair_turns": 0,
+   "seed_turns": 0,
+   "chapters": 1,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 5991,
+   "tokens": {
+    "input": 4,
+    "cache_read": 3000,
+    "cache_write": 2391,
+    "output": 600
+   },
+   "images": 1,
+   "reflects": {
+    "start": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {},
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 0.0,
+   "latency_p90_s": 0.0,
+   "tokens_per_turn": {
+    "input": 4,
+    "cache_read": 3000,
+    "cache_write": 2391,
+    "output": 600
+   },
+   "chapter_summaries": [],
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "decisions_per_igt_min": 5.4,
+   "think_wall_s_per_igt_min": 3.1
+  },
+  "arbiter_tiers": {
+   "commander": 2
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/home/ubuntu/rsg/live/attempts/i2/S3_nether_find/20261022-075052-direct2-i2/video.mp4",
+  "bytes": 835635,
+  "fps_out": 4.0,
+  "frames": 51,
+  "duplicates": 3,
+  "skipped_late": 0,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 1,
+  "chunk_failures": [],
+  "stopped_early": null,
+  "fps_changes": [
+   [
+    13.0,
+    1.121
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}

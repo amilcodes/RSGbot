@@ -1,0 +1,17 @@
+2026-10-20 03:22:17,262 INFO rsg.vision: vision spotter: claude_code claude-sonnet-5-5 (frame width 768, jpeg, <= 2 calls per decision)
+2026-10-20 03:22:40,292 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:22:44,019 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:22:53,748 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:22:53,751 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-20 03:22:57,153 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:22:57,555 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-20 03:23:06,180 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:23:06,225 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-20 03:23:07,208 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-20 03:23:12,322 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:23:17,988 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:23:25,614 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:23:25,617 WARNING rsg.shell.mod_input: mod input fault: remote input heartbeat_timeout
+2026-10-20 03:23:26,703 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)
+2026-10-20 03:23:26,740 WARNING rsg.shell.mod_input: mod input: re-engaged after remote input heartbeat_timeout
+2026-10-20 03:23:31,718 WARNING rsg.bodies.pixel.body: the F3 overlay read closed in game for 0.2 s: pressed F3 (pixel.focus_lost)

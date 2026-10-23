@@ -1,0 +1,90 @@
+{
+ "id": "FULL_rsg_nether_rods_pearls",
+ "title": "Continue a run in the Nether with the kit: 12 ender pearls from warped-forest endermen, 7 blaze rods from under the fortress",
+ "setup": {
+  "scenario": "continue",
+  "variant": 0,
+  "kit": null,
+  "params": {},
+  "pre_commands": [],
+  "post_commands": [],
+  "settle_s": 3.0,
+  "residue_anchor": null,
+  "residue_blocks": [],
+  "residue_radius": 10,
+  "residue_dy": [
+   -3,
+   8
+  ],
+  "stop_scenario_after": false,
+  "open_floor": null,
+  "biome_start": null,
+  "anchor_set": null,
+  "anchor_restore": true
+ },
+ "start_phase": "fortress",
+ "declared_kit": null,
+ "declared_extra": {},
+ "goal": {
+  "objectives": [
+   {
+    "kind": "milestone",
+    "target": "pearls.pearls_12",
+    "priority": 9
+   },
+   {
+    "kind": "milestone",
+    "target": "fortress.rods_7",
+    "priority": 8
+   }
+  ],
+  "preferred_skills": [],
+  "option_bias": {},
+  "rationale": "Continue this run in the world as the last attempt left it (read your inventory and position first). You are in the Nether with your kit and gold boots on. Get 12 ender pearls and 7 blaze rods; gold is no longer the goal (keep it for bartering if a bastion comes up). IN THIS ORDER: (1) tools: two stone pickaxes and a spare (wood from warped or crimson stems with the axe, a crafting table, sticks; heads from blackstone or cobblestone); (2) food to heal with (see below); only then (3) pearls and (4) rods. Never go to the fortress without a pickaxe and food. PEARLS: hunt endermen in warped forests (blue-green fungus, many endermen) instead of mining. Boat-trap one: set your boat on flat ground where it walks, look at its head so it comes for you, keep the boat between you; seated in the boat it cannot teleport: hit it until it dies. Or fight one alone with the shield up. Never look at an enderman's head unless you want it to come, and never take on two. RODS: approach the fortress from UNDER it, never along its bridges, roofs or open corridors (skeletons and wither skeletons shoot and hit there, and arrows knock you off edges; a wither skeleton's hit gives the wither effect on every difficulty: health drains and does not regenerate for ~10 s; blaze fireballs set the ground on fire). Find the blaze spawner's bearing with pie_scan, tunnel to below the fortress at a safe height (well above the lava sea at Y 31), get under the spawner, and mine up toward it from below, so you reach the spawner room through its floor with netherrack around you. Blazes spawn within a few blocks of the spawner: from a pocket under or beside it, open one block, fight the blaze that comes (box= around it, mob=blaze, or hit while F3 names minecraft:blaze), and close the hole with a block when you are hurt or more than one comes. Rods drop where blazes die: collect them through your hole. Never break the spawner. You heal only with food: hoglins in crimson forests drop porkchops (a furnace cooks with stems or planks as fuel), or go back through your portal for Overworld animals. If you die you respawn without your items: get them back if the death spot is near and safe, else redo the steps. YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): YOUR LAST STEPS BEFORE THE RESTART (most recent last):\n#21 saw: The pit ahead (E) has orange patches on its floor that look like lava. The flecked blocks are down inside it with a zombified piglin, and F3 targets nothing ... | why: I'm leaving the pit alone because it holds lava. Tunnel worked in solid ground (10 blocks), so I'll turn N, where the map shows new ground, and tunnel 16 at ...\n#22 saw: The tunnel went 4 blocks N to -157,58,155 and stopped at another hole (the floor ahead is uneven). Piglins (not just zombified ones) are heard ahead and to t... | why: Piglin sounds plus loaded chests point to a bastion, which is a much richer gold source (chests, plus barter with my gold boots) than nugget mining on broken...\n#23 saw: Scan: piglins stand on ledges N, NE and NW (nether wastes, no bastion walls in sight). There's a solid netherrack face N at -157,59,150, 5 blocks away, with ... | why: Reflecting: tunnel stops at floor holes. I'll bridge over the hole N with netherrack (bridge places and checks each block), then tunnel N into the face. That...\n#24 saw: Bridge placed 1 block and I'm across the hole at -157,58,153, crouched, facing S. Lava shows to the right (W side, h3). The N face (z 150) is about 3 blocks ... | why: I'm over the hole now. Turning N, standing up and tunnelling should carry the cut into the solid face at z 150 and beyond. The lava is W, beside the route ra...\n#25 saw: The tunnel went a full 16 blocks N to -157,58,137 inside solid netherrack. No gold yet: nuggets are still 20 and netherrack went up to 48. It's dark (light 0... | why: Tunnelling works now in solid rack. Nether gold ore is common in netherrack, so I'll keep going N. The tunnel checks for lava and its next result shows any n...\n#26 saw: 32 blocks of N tunnel so far, now at -157,58,121. No gold (nuggets still 20). Both netherrack stacks are full (64/64). A ghast cries somewhere outside. No ha... | why: The tunnel is safe and steady. Nether gold veins are about 10 per chunk, so more length should hit some. I'll keep going N 16 more. The netherrack stacks are...\n#27 saw: After 48 blocks of N tunnel I'm at -157,58,105, and the face ahead is now basalt (blackstone also picked up), which suggests basalt deltas ahead. Still 20 nu... | why: Reflecting: the N line ran into basalt (deltas are slow, dangerous and poor for this). The approach is still sound, but the heading is wrong. I'll branch E i...\n#28 saw: The E branch went 16 blocks to -141,58,105, but the biome is now basalt_deltas (basalt 61, no gold). \\\"Item breaks\\\" was heard 44 s ago, so one pickaxe probabl... | why: Basalt deltas give no netherrack gold and are dangerous, so I'll go back W out of them. First I'll re-read the inventory to know whether I have spare pickaxe...\n#29 saw: I'm in basalt deltas at -141,58,105, at the east end of my tunnel. The inventory reread failed again, but the hotbar shows stone_pickaxe in slot 9 and 20 nug... | why: Rereading has now failed twice, so I'll stop retrying it; the hotbar shows enough. I'm ignoring the food STUCK flag, because food is 20 and there are no anim...\n#30 saw: I'm back at -157,58,105 (nether_wastes). Basalt is to the W at this spot. My open N-S tunnel runs S from here. I can hear footsteps somewhere nearby. | why: I'll walk S 15 blocks down my open tunnel to about z 120, which is netherrack, then tunnel W away from the basalt. The next frame should show z near 120.\n#31 saw: The W tunnel reached -173,58,120 and nuggets went 20->24, so it passed some gold. A bastion was detected at bearing ~12 (S-SW). I hear piglin steps ahead to ... | why: The W leg is giving gold, so I'll keep tunnelling W. Tunnel checks for lava after every block. I'm wearing gold boots, so piglins nearby stay calm. Next fram...\n#32 saw: At -189,58,120 after another 16 blocks W: no new gold (24 nuggets). Code reports a bastion at bearing ~9 (roughly S). I hear zombified piglins behind me. | why: Strip-mining gives about 4 nuggets per 50 blocks; 24 ingots is 216 nuggets, which is hopeless that way. Bastion chests hold ingots and gold blocks, which is ...\n\nPINNED NOTES: Nether. Tunnel N from -157,58,153 to -157,58,105 (no gold); E to -141,58,105 is basalt deltas (avoid). Tunnel W from -157,58,120 to -173,58,120 gave +4 nuggets (24 now). Lava near -167,120. A bastion was detected at bearing ~12 (S-SW) and a fortress at ~21. Inventory reread fails; trust the hotbar. Pixel/mark mine_at is unreliable. I'm wearing gold boots. Goal: 24 gold ingots; nuggets need a crafting table.\n\nLAST CHAPTER SUMMARY (may be older than the steps above): Chapter summary (Nether gold phase). Situation: Nether, overworld_kit phase label, but the real task is mining gold (goal 24 gold ingots; I have 20 gold nuggets, 2 iron ingots, flint_and_steel, stone_axe, stone_pickaxe (one more broke around IGT 160 s; spares unknown), netherrack 64+64, basalt 61, blackstone 28). Armor 1 (probably gold boots). Health 20, food 20. Inventory reread failed once; retry.\n\nStart area: about -172,57,167 (nether wastes) is broken terrain with many lavafalls (one at -172,58,157) and lava pools S/SE; void/pits S and E of -160,57,169. Visible gold-ore flecks there were all next to lava or down pits. Pixel- or mark-targeted mine_at failed 3 times (it swings the aim far off), so don't use px/mark targets; aim with look_at bearing plus relative look and confirm in F3.\n\nWhat worked: tunnel n=16 in solid netherrack (crossed one floor hole with bridge n=2 at -157,58,154). Tunnel N from -157,58,153 to -157,58,105: 48 blocks, no gold. At z 105 basalt starts (basalt deltas N). Branch E from -157,58,105 to -141,58,105: basalt deltas, no gold. Avoid deltas.\n\npie_scan at the start: chests loaded within ~128 blocks (bastion/fortress/ruined portal), no direction stood out. Piglins were seen and heard on ledges N/NE/NW of -156,58,155 (nether wastes), so a bastion may be near. Gold boots let me be near piglins; I can't barter with nuggets (craft ingots at a crafting table: 9 nuggets = 1 ingot; I h"
+ },
+ "exit_gate": {
+  "all_of": [
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:ender_pearl"
+    ],
+    "count": 12,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   },
+   {
+    "kind": "inventory_min",
+    "items": [
+     "minecraft:blaze_rod"
+    ],
+    "count": 7,
+    "dimension": null,
+    "pos": null,
+    "radius": 3.0,
+    "block": null,
+    "block_ids": [],
+    "outcome": "success",
+    "hp": 1.0,
+    "anchor": null,
+    "horizontal": true
+   }
+  ],
+  "any_of": [],
+  "fail_on_death": false,
+  "hold_s": 0.0
+ },
+ "igt_budget_s": 14400.0,
+ "wall_budget_s": 86400.0,
+ "pause_decisions": "always",
+ "knowledge_mode": "phase_cards",
+ "max_steps": null,
+ "notes": "The user 2026-10-22: the next leg of the RSG-9 run after FULL_rsg_nether_gold; continue form only (RSG_CONTINUE_NOTE)."
+}

@@ -1,0 +1,557 @@
+{
+ "attempt_id": "20261020-095032-direct2-i1",
+ "segment": "FULL_rsg_lives",
+ "started": "2026-10-20T09:50:33",
+ "arbiter": "direct2",
+ "knowledge_mode": "none",
+ "strategist": null,
+ "models": {
+  "strategist": {
+   "provider": "none",
+   "available": false,
+   "knowledge_mode": "none"
+  },
+  "arbiter": {
+   "requested": "direct2",
+   "built": "commander",
+   "model": null,
+   "provider": null
+  },
+  "vision": {
+   "enabled": true,
+   "model": "claude-sonnet-5-5",
+   "frame_width": 768,
+   "max_calls_per_decision": 2
+  }
+ },
+ "model_calls": {
+  "by_role": {
+   "commander.direct2": {
+    "calls": 151,
+    "outcomes": {
+     "ok": 151
+    },
+    "latency_s": 2698.0,
+    "tokens_in": 13510354,
+    "tokens_out": 44080
+   }
+  },
+  "usage_limit": null,
+  "decisions_md": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261020-095032-direct2-i1/decisions.md",
+  "model_calls_jsonl": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261020-095032-direct2-i1/model_calls.jsonl"
+ },
+ "usage_limit": null,
+ "scenario": {
+  "id": "continue",
+  "variant": 0,
+  "run_id": null
+ },
+ "outcome": "aborted",
+ "failure_cause": "interrupted (CancelledError)",
+ "detail": "interrupted (CancelledError)",
+ "exit_gate": {
+  "spec": "ender dragon killed (seen alive earlier in the attempt)",
+  "watch": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 5187,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  },
+  "final": {
+   "passed": false,
+   "alive": true,
+   "igt_ticks": 5188,
+   "predicates": [
+    {
+     "predicate": "ender dragon killed (seen alive earlier in the attempt)",
+     "ok": false,
+     "observed": {
+      "alive": false,
+      "health": null,
+      "phase": null,
+      "crystals": null,
+      "seen_alive": false
+     }
+    }
+   ]
+  }
+ },
+ "igt_s": 246.7,
+ "igt_budget_s": 14400.0,
+ "rta_s": 4836.59,
+ "pauses": {
+  "count": 1173,
+  "paused_s": 3039.05,
+  "by_reason": {
+   "think_arbiter": 2723.91,
+   "aim_check": 315.14
+  }
+ },
+ "agent_igt_estimate_s": 253.25,
+ "deaths": 0,
+ "supervisor": {
+  "phase": "overworld_kit",
+  "terminal": null,
+  "detail": "",
+  "milestones": [
+   "ow.boat",
+   "ow.logs",
+   "ow.stone_pickaxe"
+  ]
+ },
+ "executive_steps": 232,
+ "decisions": 232,
+ "skills": {
+  "direct.scan": 14,
+  "direct.block": 15,
+  "direct.prims": 186,
+  "commander.reread": 16
+ },
+ "skill_results": {
+  "direct.scan:succeeded:core.ok": 14,
+  "direct.block:succeeded:core.ok": 13,
+  "direct.prims:succeeded:core.ok": 180,
+  "direct.block:failed:motor.face_not_hit": 1,
+  "commander.reread:succeeded:core.ok": 16,
+  "direct.prims:unverified:core.evidence_missing": 1,
+  "direct.prims:failed:direct.primitive_error": 2,
+  "direct.prims:failed:motor.no_progress": 1,
+  "direct.block:failed:direct.out_of_reach": 1,
+  "direct.prims:failed:motor.aim_not_converged": 1,
+  "direct.prims:failed:direct.pillar_missed": 1
+ },
+ "directives": {
+  "submitted": 0,
+  "verdicts": []
+ },
+ "audit": {
+  "ok": true,
+  "observations": 13244,
+  "violations": [],
+  "declared": []
+ },
+ "final_state": {
+  "wall": 487471.871,
+  "igt_ticks": 5188,
+  "paused": false,
+  "dimension": "minecraft:overworld",
+  "pos": [
+   411.69390176587393,
+   63.0,
+   -101.6057636279845
+  ],
+  "yaw": 110.4061279296875,
+  "pitch": 35.54999542236328,
+  "health": 20.0,
+  "food": 20,
+  "sneaking": false,
+  "on_ground": true,
+  "blocking": false,
+  "on_fire": false,
+  "offhand_damage": null,
+  "screen": null,
+  "inventory": {
+   "minecraft:dirt": 7,
+   "minecraft:stone_pickaxe": 1,
+   "minecraft:cobblestone": 5,
+   "minecraft:stone_axe": 1,
+   "minecraft:spruce_planks": 20,
+   "minecraft:crafting_table": 1,
+   "minecraft:stick": 2,
+   "minecraft:wooden_pickaxe": 1,
+   "minecraft:spruce_boat": 1,
+   "minecraft:beef": 7,
+   "minecraft:leather": 2,
+   "minecraft:mutton": 4,
+   "minecraft:white_wool": 2
+  },
+  "scenario_outcome": null,
+  "scenario_deaths": null,
+  "error": null,
+  "dragon": {
+   "dragon_alive": false,
+   "health": null,
+   "phase": null,
+   "crystals_alive": null
+  }
+ },
+ "oracle_samples": 4417,
+ "oracle_sample_errors": 1,
+ "left_paused": false,
+ "llm_usage": [],
+ "fix_applied": "",
+ "evidence_dir": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261020-095032-direct2-i1",
+ "operator_pauses": {
+  "count": 0,
+  "paused_s": 0,
+  "tick_freeze": "available",
+  "intervals": [],
+  "igt_excluded_s": 0.0,
+  "wall_excluded_s": 0.0
+ },
+ "input_path": "mod",
+ "capture_path": "mod",
+ "mode": "training/trainer",
+ "think_pause": {
+  "mode": "tick_freeze",
+  "pauses": 1173,
+  "frozen_s": 3043.39,
+  "oracle_calls": 2
+ },
+ "lockstep": {
+  "on": true,
+  "ticks": 4927,
+  "steps": 1853,
+  "step_wall_s": 455.14,
+  "barrier_wall_s": 22.25,
+  "barrier_timeouts": 0
+ },
+ "flags": {
+  "commander": {
+   "progression_context": true,
+   "objective_tree": true,
+   "spatial_memory": true,
+   "search_policy": false,
+   "coded_results": false,
+   "resumable_skills": false,
+   "progress_stop": true,
+   "collect_loop": true,
+   "pending_drops": true,
+   "layered_stuck": true,
+   "incident_capture": true
+  },
+  "sentinel": false,
+  "on": [
+   "commander.progression_context",
+   "commander.objective_tree",
+   "commander.spatial_memory",
+   "commander.progress_stop",
+   "commander.collect_loop",
+   "commander.pending_drops",
+   "commander.layered_stuck",
+   "commander.incident_capture"
+  ]
+ },
+ "instance": 1,
+ "client_profile": {
+  "name": "practice",
+  "key": "1ebbae1c4d01ac44"
+ },
+ "commander": {
+  "programs": 150,
+  "steps": 231,
+  "verified": 16,
+  "failed": 0,
+  "skipped": 0,
+  "replans_by_trigger": {
+   "start": 1,
+   "next": 142,
+   "action_failed": 7,
+   "loop_detected": 1
+  },
+  "glances": 0,
+  "glance_verdicts": {},
+  "aborts_by_source": {},
+  "critic": {
+   "approve": 0,
+   "veto": 0,
+   "precondition": 0,
+   "fallback": 0
+  },
+  "repairs": 1,
+  "invalid_programs": 0,
+  "coded_decisions": 0,
+  "commander_decisions": 231,
+  "wire_form": "compact",
+  "guard_trips": [],
+  "calls_by_model": {
+   "direct2:gpt-6-astra": {
+    "provider": "codex",
+    "calls": 151,
+    "outcomes": {
+     "ok": 151
+    },
+    "tokens_in": 1062610,
+    "cache_read": 12447744,
+    "cache_write": 0,
+    "tokens_out": 44080,
+    "usd_billed": 0.0,
+    "usd_shadow": 0.0,
+    "shadow_estimated": false,
+    "latency_p50_s": 15.81,
+    "latency_p90_s": 21.54
+   }
+  },
+  "calls_by_role": {
+   "direct2": 151
+  },
+  "usd_billed": 0.0,
+  "usd_shadow": 0.0,
+  "think_wall_s": 2721.6,
+  "budget_usd": 1000000.0,
+  "fallback": null,
+  "infra": null,
+  "pause_leaks": 0,
+  "pause_checks": 150,
+  "prefix_sha": "dd892123ffca8c1a",
+  "mode": "commander",
+  "landmarks": 5,
+  "avoid": [],
+  "spatial": {
+   "dims": {
+    "overworld": {
+     "cells": 72,
+     "trail": 166
+    }
+   },
+   "loop_warnings": [],
+   "loop_replans": 0,
+   "dead_end_rejections": 0,
+   "ascii_shown": 1,
+   "deaths": 0,
+   "stats": {
+    "observations": 13219,
+    "refused": 0,
+    "samples": 166,
+    "sightings": 4341,
+    "outcomes": 1,
+    "spots": 0,
+    "transits": 0
+   },
+   "errors": 0,
+   "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261020-095032-direct2-i1/spatial.json",
+   "revisit_ratio_120s": 0.232
+  },
+  "progression": {
+   "achieved": [
+    "boat",
+    "cobblestone_16",
+    "cobblestone_3",
+    "crafting_table",
+    "furnace",
+    "logs",
+    "stone_axe",
+    "stone_pickaxe",
+    "wooden_pickaxe"
+   ],
+   "auto_landmarks": 4,
+   "retired_landmarks": 2,
+   "last_death_igt_s": null,
+   "tree": {
+    "active": [
+     "run",
+     "overworld_kit",
+     "food"
+    ],
+    "done_milestones": [
+     "boat",
+     "cobblestone_16",
+     "cobblestone_3",
+     "crafting_table",
+     "furnace",
+     "logs",
+     "stone_axe",
+     "stone_pickaxe",
+     "wooden_pickaxe"
+    ],
+    "ops_accepted": 2,
+    "ops_rejected": 1,
+    "stuck": 3,
+    "code_steers": 0,
+    "status_changes": 49,
+    "longest_same_reason_streak": 1,
+    "deaths": 0,
+    "deadline_switches": 0,
+    "writes": {
+     "tree.json": 252,
+     "tree.md": 1
+    }
+   }
+  },
+  "control": "advisory",
+  "advisory": {
+   "posted": 7,
+   "refreshed": 2,
+   "yields": 0,
+   "by_source": {
+    "stuck:L5": 5,
+    "supervisor.clock": 1,
+    "stuck:L1": 1
+   },
+   "by_severity": {
+    "warn": 3,
+    "info": 4
+   },
+   "interlocks": {},
+   "checks": 0,
+   "insisted": 0,
+   "live": []
+  },
+  "granularity": "direct2",
+  "direct": {
+   "decisions": 151,
+   "opus_reasons": {},
+   "actions": {
+    "scan": 14,
+    "mine_at": 15,
+    "move": 53,
+    "look": 34,
+    "reread": 16,
+    "inventory": 9,
+    "click_slot": 84,
+    "wait_ticks": 105,
+    "attack": 2,
+    "hotbar": 15,
+    "use": 9,
+    "look_at": 40,
+    "mine_target": 12,
+    "retrace": 2,
+    "stairs": 2,
+    "pillar": 2,
+    "sneak": 8,
+    "hit": 3,
+    "fight": 8
+   },
+   "results": {
+    "OK": 224,
+    "FAILED": 7
+   },
+   "results_by_kind": {
+    "prims": {
+     "OK": 181,
+     "FAILED": 5
+    },
+    "skill": {
+     "OK": 16
+    },
+    "v2": {
+     "OK": 27,
+     "FAILED": 2
+    }
+   },
+   "refusals": {},
+   "risky_signoffs": 0,
+   "risky_cut": 0,
+   "notes_rewrites": 14,
+   "loop_takeovers": 0,
+   "yields": {},
+   "notes_chars": 652,
+   "notes": "Spawn (258,65,4); old staircase to (251,58,8). Furnace placed (409,63,-103); player nearby (411.7,63,-101.6). Beef7 main10, mutton4 main12, white_wool2 main13, leather2 main11. Converting logs5 into20 planks now. Axe4, stonepick2, table6, boat9, dirt7 slot1, cobble5 slot3, sticks2 slot7, woodpick8. Need third white wool; only gray sheep visible nearby. Mountain stone east, no iron confirmed. Lava ",
+   "last_actions": [
+    "#148 look_at target=px:749/248; wait_ticks ticks=10 -> OK | did not move; facing 86/65 -> 110/36; target grass -> dirt; 0.3s IGT",
+    "#149 use ticks=1; inventory action=open; click_slot slot=9 button=left shift=False -> OK | did not move; target dirt -> furnace; inventory furnace -1; 0.3s IGT",
+    "#149 click_slot slot=1 button=left shift=False -> OK | did not move; 0.1s IGT",
+    "#150 wait_ticks ticks=10; click_slot slot=0 button=left shift=True; wait_ticks ticks=10 -> OK | did not move; inventory spruce_log -5, spruce_planks +20; 0.8s IGT",
+    "#150 inventory action=close -> OK | did not move; 0.3s IGT"
+   ],
+   "cost": {
+    "shadow_usd": 0.0,
+    "igt_s": 247.0,
+    "think_wall_s": 2721.6,
+    "think_wall_s_per_decision": 18.02,
+    "usd_per_igt_min": 0.0,
+    "decisions_per_igt_min": 36.7,
+    "think_wall_s_per_igt_min": 661.1
+   }
+  },
+  "direct2": {
+   "turns": 151,
+   "step_turns": 150,
+   "summary_turns": 5,
+   "repair_turns": 1,
+   "seed_turns": 5,
+   "chapters": 6,
+   "restarts": 0,
+   "restart_reasons": {},
+   "api_retries": 0,
+   "compactions": 0,
+   "context_peak": 154269,
+   "tokens": {
+    "input": 1062610,
+    "cache_read": 12447744,
+    "cache_write": 0,
+    "output": 44080
+   },
+   "images": 279,
+   "reflects": {
+    "start": 1,
+    "tree node logs stuck": 1,
+    "loop": 4,
+    "periodic review": 4,
+    "loop_detected": 1,
+    "tree node iron_ore.cave_walls stuck": 1,
+    "stuck": 6,
+    "tree node food stuck": 1
+   },
+   "infra": null,
+   "v1_fallback_at": null,
+   "scan_methods": {
+    "instant_sweep": 14
+   },
+   "lean_seeds": 0,
+   "ignored_summaries": 0,
+   "latency_p50_s": 15.81,
+   "latency_p90_s": 21.54,
+   "tokens_per_turn": {
+    "input": 7037,
+    "cache_read": 82435,
+    "cache_write": 0,
+    "output": 292
+   },
+   "chapter_summaries": [
+    "Fresh run, only 35 seconds IGT elapsed; full health20 and food20, no armor, no threats observed/heard. Goal remains beat dragon and enter exit safely. Current subgoal: obtain first 3 cobblestone, return to nearby crafting table for stone pickaxe, then stone axe/furnace and iron/food exploration.\nWor",
+    "Run remains safe and early: IGT 1:29, health20 food20, armor0, no mobs/hazards encountered. Goal beat dragon and enter exit portal. Current subgoal finish stone kit, then gather more wood and explore for food/visible iron, cave or structures. No iron, coal, food, flint, water, lava, or structures fo",
+    "Run remains safe and early, IGT 2:03, health20 food20 armor0. Goal still kill dragon and enter exit portal. Current subgoal: finish crafting a spruce boat, recover crafting table, use boat to explore open grassland across water for food and visible iron/caves. No food, iron, coal, flint, bucket, shi",
+    "Run remains safe: IGT 2:55, health20 food20 armor0, daylight tick3503. Goal kill dragon and enter exit portal. This chapter finished the spruce boat, recovered the crafting table, and crossed the broad water from taiga into plains. CURRENT feet (352.2,63,-59.8), safely on grassy shore after dismount",
+    "Run safe and early: IGT3:44, health20 food20 armor0, daylight4485. Goal remains dragon kill + exit. This chapter recovered boat, traveled inland to cows, obtained VERIFIED6 raw beef and1 leather. Current subgoal harvest one more close cow, then nearby white sheep for bed wool/mutton, cook food, insp"
+   ],
+   "model": "gpt-6-astra",
+   "effort": "high",
+   "decisions_per_igt_min": 36.7,
+   "think_wall_s_per_igt_min": 661.1
+  },
+  "arbiter_tiers": {
+   "commander": 231
+  }
+ },
+ "video": {
+  "ok": true,
+  "detail": "",
+  "path": "/Users/AmilAgrawal/Library/Application Support/Claude/scratch-workspaces/d9080dc0-6400-4a71-ba8b-e896651c820d/d48e81fa-2e2e-421b-9196-f7a0199ec441/scratch-2026-10-02-00aea5/live/attempts/i1/FULL_rsg_lives/20261020-095032-direct2-i1/video.mp4",
+  "bytes": 15447861,
+  "fps_out": 4.0,
+  "frames": 1230,
+  "duplicates": 63,
+  "skipped_late": 7,
+  "skipped_load": 0,
+  "no_frame": 0,
+  "errors": 0,
+  "chunks": 6,
+  "chunk_failures": [],
+  "stopped_early": "free disk fell to 4.1 GB",
+  "fps_changes": [
+   [
+    62.6,
+    0.419
+   ],
+   [
+    624.5,
+    0.25
+   ]
+  ],
+  "skipped": null,
+  "source": "live"
+ }
+}
