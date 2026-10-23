@@ -563,3 +563,29 @@ async def test_with_f3_naming_nothing_the_aim_at_a_ground_mob_stops_at_the_up_li
     body2 = _Turns(w2)
     await run_fight(_F3Mc(w2, entity_from=0.0), body2, High(w2), cap=20, mob="blaze")
     assert any(p < -5.0 for p in body2.pitches), body2.pitches
+
+
+async def test_a_spider_lost_off_the_views_bottom_is_followed_down_once():
+    """Live 2026-10-23 RSGX-23: in a dark mineshaft a spider ran under the view to the feet; the box drifted onto cobwebs
+    and 8 swings were held back twice while it bit from below (dead). A track lost at the bottom edge turns down once."""
+    w = FakeWorld(1.5, dies_after_hits=99)
+    n = {"updates": 0}
+
+    class Under(FakeTracker):
+        def update(self, rgb: np.ndarray) -> Track | None:
+            n["updates"] += 1
+            return Track((280, 250, 380, 360), 100 * 110, 0.9) if n["updates"] == 1 else None  # low, at the bottom: then gone
+
+    body = _Turns(w)
+    log = await run_fight(_F3Mc(w, entity_from=0.0), body, Under(w), cap=60, mob="spider")
+    assert log.followed == 1 and any(p > 20.0 for p in body.pitches), (log.text(), body.pitches)
+    assert "toward the edge" in log.text()
+
+
+def test_a_box_reaching_past_the_middle_is_not_followed_off_the_edge():
+    from rsg.commander.fight import off_edge_point
+
+    assert off_edge_point((220, 120, 420, 360), W, H, "zombie") is None  # a zombie at point-blank, legs cut by the bottom
+    assert off_edge_point((0, 100, 200, 300), W, H, "zombie") == (0.0, 200.0)  # wholly left, at the left edge
+    assert off_edge_point((300, 0, 340, 100), W, H, "zombie") is None  # a walker does not leave by the top
+    assert off_edge_point((300, 0, 340, 100), W, H, "spider") == (320.0, 0.0)

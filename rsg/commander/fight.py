@@ -516,6 +516,7 @@ class FightLog:
     plants: int = 0  # plants in front of the mob broken by a click (CLICK_PLANTS)
     confirmed: int = 0  # swings made after a re-read following the aim turn showed the entity
     reanchored: int = 0  # tracks started again at the crosshair because F3 named an entity there
+    followed: int = 0  # turns toward the view's edge a lost mob left by (off_edge_point)
     notes: list[str] = field(default_factory=list)
 
     def text(self) -> str:
@@ -525,6 +526,7 @@ class FightLog:
         held += f"; {self.confirmed} swung after a re-read once aimed" if self.confirmed else ""
         held += f"; tracking restarted at the crosshair {self.reanchored}x (F3 named the mob there)" if self.reanchored else ""
         held += f"; {self.plants} plant(s) in front of the mob broken first" if self.plants else ""
+        held += f"; turned {self.followed}x toward the edge the mob left the view by" if self.followed else ""
         return (f"fight: {self.swings} swings ({self.hit_flashes} with a hurt flash on the mob), {self.ticks} ticks; "
                 f"ended: {self.end}{hp}{d}{held}" + ("; " + "; ".join(self.notes[-3:]) if self.notes else ""))
 
@@ -578,6 +580,25 @@ def implausible(a: tuple[float, float, float], b: tuple[float, float, float], ti
         return f"moved {dh:.1f} blocks in {ticks} ticks"
     if start is not None and not flyer and abs(b[1] - start[1]) > HEIGHT_RANGE:
         return f"{abs(b[1] - start[1]):.1f} blocks {'above' if b[1] > start[1] else 'below'} where the fight began"
+    return None
+
+
+def off_edge_point(box: tuple[float, float, float, float], w: int, h: int, kind: str | None, margin: float = 2.0) -> tuple[float, float] | None:
+    """The frame point to turn onto when the track is lost and its last box lay against an edge, off-centre: the mob left
+    the view there (a spider running under the view to the feet: live 2026-10-23 RSGX-23, the box then drifted onto
+    cobwebs and 8 swings were held back twice while it bit from below, dead). The point on that edge in line with the
+    box; turning it to the centre brings what was just past the edge into view. None: the box was not at an edge, or
+    reached past the crosshair's row / column (a zombie at point-blank fills the view and is still in front)."""
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    if y1 >= h - margin and y0 > h / 2.0:
+        return min(max(cx, 0.0), w - 1.0), h - 1.0
+    if x0 <= margin and x1 < w / 2.0:
+        return 0.0, min(max(cy, 0.0), h - 1.0)
+    if x1 >= w - margin and x0 > w / 2.0:
+        return w - 1.0, min(max(cy, 0.0), h - 1.0)
+    if y0 <= margin and y1 < h / 2.0 and (kind in FLYERS or kind in CLIMBERS):  # a walker does not leave by the top
+        return min(max(cx, 0.0), w - 1.0), 0.0
     return None
 
 
@@ -684,6 +705,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
     stuck_looks = 0  # looks in a row with the walk-in held and no progress (WALK_STUCK_LOOKS)
     feet0 = None
     named_at = 0  # the last tick F3 named an entity under the crosshair (the fight starts aimed at the mob)
+    followed = False  # turned toward the edge the mob left by, this loss
     off_hits = 0
     try:
         while log.ticks < cap:
@@ -712,7 +734,18 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                 if lost >= (BLIND_LOOKS if close else LOST_LOOKS):
                     log.end = "gone (dead, or lost: " + seen_last(prev_box, w, h, log.dist_last) + "; look and fight again with a new box if it is alive)"
                     break
+                edge = off_edge_point(prev_box, w, h, kind) if (prev_box is not None and not followed) else None
+                if edge is not None:
+                    # it left the view by an edge: turn that way once, the tracker's prompt moved along
+                    followed = True
+                    log.followed += 1
+                    d = screen_aim_deltas(*edge, (w, h), vfov, s.facing.pitch if s.facing is not None else None)
+                    await mc.ensure_running()
+                    await body.look(d.dyaw_deg, d.dpitch_deg, LookMode.REL)
+                    if hasattr(tracker, "shift"):
+                        tracker.shift(w / 2.0 - edge[0], h / 2.0 - edge[1])
             else:
+                followed = False
                 # running off the view's edge: right in front of the camera (point-blank, not 'unknown': live
                 # 2026-10-18 an unknown distance switched the point-blank swings off with the skeleton at 1.3 blocks)
                 dist = min(1.2, dist_of(track, h, vfov) or 1.2) if track.touches_edge(w, h) else dist_of(track, h, vfov)
