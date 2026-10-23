@@ -33,6 +33,7 @@ from rsg.llm.images import prepare_frame
 
 from .compile import FrameGeometry, inv_count
 
+OPEN_SKY = 8  # F3's sky light (its level, not the time of day) at the feet: 15 in the open, low under a roof or underground
 _CONTAINER_SCREENS = frozenset({"inventory", "crafting_table", "furnace", "chest_small", "chest_large", "unknown"})  # as GameFrameKeeper's (GUI_FRAME_SCREENS)
 from .dsl import DEFAULT_MIN_CONFIDENCE, ITEM_GROUPS, unavailable_ops
 from .memory import CommanderMemory, Spot, quote
@@ -420,7 +421,13 @@ class PacketBuilder:
         dt = view.clock.day_time_ticks
         if dt is not None:
             t = dt % 24000
-            lines.append(f"day time: {t} ticks ({'day' if t < 12000 else 'dusk' if t < 13800 else 'night' if t < 22300 else 'dawn'})")
+            line = f"day time: {t} ticks ({'day' if t < 12000 else 'dusk' if t < 13800 else 'night' if t < 22300 else 'dawn'})"
+            sky = getattr(f3, "light_sky", None) if f3 is not None else None
+            if t >= 12000 and sky is not None and sky >= OPEN_SKY and "overworld" in str(getattr(dim, "value", dim) or ""):
+                # live 2026-10-23 RSGX-23: out of a cobweb pocket at nightfall, the model crossed dunes for water at night
+                # (its own notes said 'avoid: the surface at night'); a creeper, a skeleton, a husk and a zombie, dead
+                line += "; you are under the open sky after dark: sleep in your bed, or wall yourself in (shelter) and wait_ticks until day"
+            lines.append(line)
         else:
             lines.append("day time: unknown")
         return "\n".join(lines)

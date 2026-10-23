@@ -139,3 +139,20 @@ def test_packet_names_ops_that_cannot_work_here():
     # a detector at the floor: nothing unavailable, no line
     assert unavailable_ops(_view()) == {}
     assert "UNAVAILABLE" not in _builder().build(_view(), CommanderMemory(goal="stone tools"), "start").text()
+
+
+def test_under_the_open_sky_after_dark_the_day_time_line_says_shelter():
+    """Live 2026-10-23 RSGX-23: out of a cobweb pocket at nightfall, the model crossed dunes at night for water (its own
+    notes said to avoid the surface at night) and died to the night's mobs."""
+    from rsg.supervisor.testing import sup_view as sv
+
+    def text(day: int, sky: int, dim: Dimension = Dimension.OVERWORLD) -> str:
+        f3 = Reading.ok(F3Readout(xyz=Vec3(10.2, 70.0, -5.5), light_sky=sky, light_block=0), provenance=Provenance.SIM, stamp=Stamp(tick=400, wall=20.0), source="t")
+        ctx = PacketContext(segment="S1", f3=lambda: f3, frame=lambda: (None, None), offered=lambda: [], phase_items=lambda p: [], vfov_deg=70.0)
+        v = sv(400, day_time=day, phase="overworld_kit", position=Vec3(10.2, 70.0, -5.5), dimension=dim, facing=Facing(30.0, 5.0))
+        return PacketBuilder(ctx, image_width=768).build(v, CommanderMemory(), "start", include_image=False).text()
+
+    assert "under the open sky after dark" in text(14500, 15)
+    assert "under the open sky after dark" not in text(6000, 15)  # day
+    assert "under the open sky after dark" not in text(14500, 0)  # walled in / underground
+    assert "under the open sky after dark" not in text(14500, 15, Dimension.NETHER)
