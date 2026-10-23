@@ -434,6 +434,15 @@ async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: s
     return None
 
 
+def stopped_detail(label: str, out: Outcome, done: list[str], notes: list[str], warn: str | None) -> str:
+    """The detail of a call one primitive stopped: the stop first, then the notes gathered before it (a fight's swings,
+    hits and end; a profiler chart closed), which the stop used to drop (live 2026-10-23 FULL_rsg_village i2: a zombie
+    fight stopped by the damage check, 12 -> 4, with no word on how the fight went; the player died sheltering after)."""
+    stop = f"{label} -> {out.reason}" + (f" ({out.detail})" if out.detail else "") + (f"; done before: {', '.join(done)}" if done else "")
+    seen = [n for n in notes if n and n not in (out.detail or "")]
+    return "; ".join(x for x in (warn, stop[:900], *seen) if x)[:1400]
+
+
 def burning_ahead(snap: Any, mc: Any, heading: float, length: float, verified: float | None = None, not_lava: Any = (), *, ahead_only: bool = False) -> str | None:
     """Fire or lava the frame shows in the walking corridor within ``length`` blocks at the feet level (one below to one
     above), as "kind at x,y,z, d blocks"; None when nothing is seen there. The F3 look-ahead cannot see fire (a fire block
@@ -639,9 +648,8 @@ class DirectPrims:
                 except (ValueError, RuntimeError) as exc:  # ContractViolation / WorldPausedError are RuntimeErrors
                     out = Outcome.failed(ctx.call, "direct.primitive_error", f"{a.do}: {type(exc).__name__}: {exc}"[:600])
                 if out is not None:
-                    detail = f"{a.label()} -> {out.reason}" + (f" ({out.detail})" if out.detail else "") + (f"; done before: {', '.join(done)}" if done else "")
-                    warn = mc.warnings_text()
-                    return out.model_copy(update={"skill": ctx.call.skill, "call_id": ctx.call.call_id, "detail": ((f"{warn}; " if warn else "") + detail)[:900]})
+                    detail = stopped_detail(a.label(), out, done, notes, mc.warnings_text())
+                    return out.model_copy(update={"skill": ctx.call.skill, "call_id": ctx.call.call_id, "detail": detail})
                 held = hp.pop("held", None)
                 done.append(a.label() + (f" (held {held:.0f}t)" if held is not None else ""))
         finally:

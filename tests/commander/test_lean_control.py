@@ -1243,3 +1243,22 @@ async def test_a_sprint_jump_on_flat_ground_is_not_stopped_as_a_drop_in_the_sim(
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert "DROP AHEAD" not in (out.detail or ""), out.detail
     assert w.player.z > 20.0, w.player.z
+
+
+def test_a_call_stopped_after_a_fight_keeps_the_fight_summary():
+    """Live 2026-10-23 FULL_rsg_village i2: a zombie fight stopped by the damage check (12 -> 4) dropped the fight's own
+    summary, so neither the pilot nor the operator saw the swings, the hits or how the fight ended."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import stopped_detail
+
+    fight = "fight: 9 swings (2 with a hurt flash on the mob), 200 ticks; ended: cap; health 12 -> 4"
+    out = SimpleNamespace(reason="direct.damaged", detail="health 12 -> 4 during fight: still losing health")
+    d = stopped_detail("fight box=720/0/1280/520", out, ["look_abs"], [fight], None)
+    assert d.startswith("fight box=720/0/1280/520 -> direct.damaged (health 12 -> 4") and "done before: look_abs" in d
+    assert fight in d
+
+    # a note the stop already carries (fight's own "no frame" failure) is not repeated; a warning still leads
+    out = SimpleNamespace(reason="direct.primitive_error", detail=fight)
+    d = stopped_detail("fight", out, [], [fight], "warn: x")
+    assert d.startswith("warn: x; fight -> direct.primitive_error") and d.count("9 swings") == 1
