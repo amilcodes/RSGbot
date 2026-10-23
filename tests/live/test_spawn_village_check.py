@@ -38,7 +38,7 @@ def test_the_spawn_note_tells_the_pilot_where_the_village_is(tmp_path, monkeypat
     from rsg.live.spec import _spawn_note
 
     f = tmp_path / "check.json"
-    f.write_text(json.dumps({"village": True, "views": ["behind"], "what": "houses and a wheat farm", "bearings": {"behind": -12.5}}))
+    f.write_text(json.dumps({"village": True, "confidence": "high", "views": ["behind"], "what": "houses and a wheat farm", "bearings": {"behind": -12.5}}))
     monkeypatch.setenv("RSG_SPAWN_NOTE", str(f))
     note = _spawn_note()
     assert "behind (F3 yaw -12.5)" in note and "wheat farm" in note
@@ -46,3 +46,10 @@ def test_the_spawn_note_tells_the_pilot_where_the_village_is(tmp_path, monkeypat
     assert _spawn_note() == ""
     monkeypatch.delenv("RSG_SPAWN_NOTE")
     assert _spawn_note() == ""
+
+
+def test_only_a_confident_yes_keeps_the_world():
+    assert svc.keep({"village": True, "confidence": "high"})
+    assert not svc.keep({"village": True, "confidence": "low"})  # live RSGV-3: 'a small dark post at the horizon'
+    assert not svc.keep({"village": True, "confidence": "medium"})
+    assert not svc.keep({"village": False, "confidence": "high"})

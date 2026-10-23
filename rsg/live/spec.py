@@ -682,7 +682,7 @@ def _spawn_note() -> str:
         d = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return ""
-    if d.get("village") is not True:
+    if d.get("village") is not True or d.get("confidence") != "high":
         return ""
     where = ", ".join(f"{v} (F3 yaw {y:g})" for v, y in (d.get("bearings") or {}).items()) or "one of the four views"
     return (f" AT SPAWN (a look around before the run; this world was kept for it): a village shows {where}: "
