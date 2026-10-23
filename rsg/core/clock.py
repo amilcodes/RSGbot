@@ -192,6 +192,12 @@ class GameClock:
         self._day_reset_tick = self.igt_ticks()
         self._day_time_at_reset = 0
 
+    def set_day_time(self, day_time: int) -> None:
+        """The world's day time now (a continued run starts mid-day or at night, not at sunrise: live 2026-10-23, every
+        restarted pilot read 'day time ~0' while the world was at night, and went out)."""
+        self._day_reset_tick = self.igt_ticks()
+        self._day_time_at_reset = int(day_time) % DAY_LENGTH_TICKS
+
     # -- queries ---------------------------------------------------------------------------
     @property
     def paused(self) -> bool:

@@ -46,6 +46,18 @@ def test_exact_tick_source_and_day_time():
     assert clock.day_time_ticks() == 100
 
 
+def test_a_continued_run_starts_from_the_worlds_day_time():
+    """Live 2026-10-23: every restarted pilot read 'day time ~0' (sunrise) while its world was at night."""
+    ticks = ManualTickSource(5000)
+    clock = GameClock(tick_source=ticks)
+    clock.start()
+    clock.set_day_time(19_193)
+    assert clock.day_time_ticks() == 19_193
+    ticks.advance(5_000)
+    assert clock.day_time_ticks() == 193  # past midnight into the next morning
+    assert clock.igt_ticks() == 5_000  # the attempt's own time is unchanged
+
+
 async def test_pause_tier_think_pauses_and_records():
     ruleset = sim_ruleset(TimingTier.PAUSE)
     ticks = ManualTickSource()

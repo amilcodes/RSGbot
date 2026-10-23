@@ -517,6 +517,11 @@ class SegmentDirector:
                 self._op.start()  # operator pause: freeze / release / re-activate for the rest of the attempt
             if not clock.started:
                 clock.start()
+            day = os.environ.get("RSG_DAY_TIME", "").strip()
+            if day.lstrip("-").isdigit() and hasattr(clock, "set_day_time"):
+                # a continued run: the world's day time at the start, read by the operator's launcher from the frozen
+                # world (overnight/next_run.sh); without it the clock assumes sunrise (fresh worlds only)
+                clock.set_day_time(int(day))
             if opts.require_kill_switch and getattr(agent.body, "kill_switch", None) is None:
                 raise AttemptRefused("the operator kill switch is not armed; refusing to drive input")
             await self._ensure_running(agent)
