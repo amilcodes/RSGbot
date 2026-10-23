@@ -599,12 +599,9 @@ class DirectPrims:
             if getattr(s0, "profiler_chart", None) is True:
                 # a profiler chart left open (an interrupted pie_scan) hides F3's "Targeted Entity": every fight and hit
                 # would hold its swings back (live 2026-10-22 attempt 193017: 0 swings at a skeleton, then dead)
-                from rsg.core.input_policy import Chord
-
                 with contextlib.suppress(Exception):
-                    await mc.ensure_running()
-                    await ctx.body.press_chord(Chord.SHIFT_F3)
-                    notes.append("closed the F3 profiler chart left open (it hides F3's Targeted Entity line)")
+                    if await close_profiler_chart(ctx, mc) is not True:
+                        notes.append("closed the F3 profiler chart left open (it hides F3's Targeted Entity line)")
             hp: dict[str, Any] = {"ref": s0.health, "notes": notes, "start": s0.health, "sneak": p.sneak_mode, "damage_stop": p.damage_stop}
             pinned = await hold_sneak(ctx, bool(p.sneak_mode))
             for a in p.actions:
@@ -1745,6 +1742,42 @@ async def hold_sneak(ctx: SkillContext, on: bool) -> bool:
         r = await fn(bool(on))
         return bool(getattr(r, "ok", True))
     return False
+
+
+async def release_crouch(ctx: SkillContext) -> bool:
+    """Unpin the crouch key if sneak mode pinned it; True when it was pinned (pin it again with ``hold_sneak(ctx, True)``)."""
+    body = ctx.body
+    with contextlib.suppress(Exception):
+        if body.keymap.physical("sneak") in body.controller.pinned:
+            await hold_sneak(ctx, False)
+            return True
+    return False
+
+
+async def close_profiler_chart(ctx: SkillContext, mc: Any) -> bool | None:
+    """Close F3's profiler pie chart and keep the debug screen: F3 off and on again with the crouch key (Shift) up, then
+    the chart state F3's own line reads (None: unread). In 1.16 letting go of F3 toggles the debug screen and sets the
+    chart to whether Shift is down at that moment, and the crouch is Shift: crouched, F3 twice opens the chart again,
+    and Shift+F3 with the screen on turns the whole screen off (live 2026-10-23 RSG-9-r13: bridging crouched, every
+    chart close hid F3; actions failed f3_unreadable until a pie_scan brought it back, seven times in 20 minutes)."""
+    from rsg.core.input_policy import Chord
+
+    crouched = await release_crouch(ctx)
+    try:
+        chart: bool | None = True
+        for _ in range(2):
+            await mc.ensure_running()
+            await ctx.body.press_chord(Chord.F3)  # debug off (the chart with it) ...
+            await mc.wait(2)
+            await ctx.body.press_chord(Chord.F3)  # ... and on again, no Shift down: no chart
+            await mc.wait(2)
+            chart = getattr(await mc.snap_motor(), "profiler_chart", None)
+            if chart is not True:
+                break
+        return chart
+    finally:
+        if crouched:
+            await hold_sneak(ctx, True)
 
 
 async def crouch_check(ctx: SkillContext, mc: Any, p0: Any, held: int, hp: dict[str, Any]) -> None:

@@ -39,7 +39,7 @@ from rsg.core.outcome import Outcome, OutcomeStatus, register_reason_codes
 from rsg.core.skill import RiskClass, SkillContext, SkillRegistry, SkillSpec
 from rsg.core.units import Vec3, wrap_degrees
 
-from .direct_skill import guarded, hazard_block, hurt
+from .direct_skill import close_profiler_chart, guarded, hazard_block, hold_sneak, hurt, release_crouch
 from .macros import delegate, poll_aborts
 
 BLOCK_SKILL = "direct.block"
@@ -928,20 +928,23 @@ class DirectPieScan:
                         await body.press_chord(PIE_DIGITS[0])
                         await asyncio.sleep(0.15)
             try:
-                for _ in range(3):  # F3 twice leaves debug on without the chart; check it is gone (live 2026-10-16: left on)
-                    await body.press_chord(Chord.F3)  # debug off (chart off) ...
-                    await mc.wait(2)
-                    await body.press_chord(Chord.F3)  # ... and on again without the chart
-                    if await changed(None, reads=2) is None:
-                        break
+                # F3 twice leaves debug on without the chart, with the crouch (Shift) up: letting go of F3 shows the chart
+                # if Shift is down (live 2026-10-23 RSG-9-r13: scans crouched left the chart open, then closing it hid F3)
+                crouched = await release_crouch(ctx)
+                try:
+                    for _ in range(3):  # check it is gone (live 2026-10-16: left on)
+                        await body.press_chord(Chord.F3)  # debug off (chart off) ...
+                        await mc.wait(2)
+                        await body.press_chord(Chord.F3)  # ... and on again without the chart
+                        if await changed(None, reads=2) is None:
+                            break
+                finally:
+                    if crouched:
+                        await hold_sneak(ctx, True)
                 # the chart reader can miss a chart (a one-colour root page), F3's own line cannot: "Debug: Pie [shift]:
                 # visible" (live 2026-10-22 attempt 193017: the chart stayed open for hours and every fight held its swings)
-                for _ in range(2):
-                    s_end = await mc.snap_motor()
-                    if getattr(s_end, "profiler_chart", None) is not True:
-                        break
-                    await body.press_chord(Chord.SHIFT_F3)
-                    await mc.wait(2)
+                if getattr(await mc.snap_motor(), "profiler_chart", None) is True:
+                    await close_profiler_chart(ctx, mc)
                 if slot0 is not None:
                     await body.select_slot(int(slot0))  # the digit keys also picked hotbar slots
                 if bearings and y0 is not None:

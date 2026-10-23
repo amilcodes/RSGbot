@@ -1060,3 +1060,43 @@ async def test_lava_a_coarse_look_names_stops_the_walk_even_when_the_full_profil
     prims._probe_look = probe_look  # type: ignore[method-assign]
     near, lava_at, wall = await prims._near_ground(SimpleNamespace(), SimpleNamespace(sneak_held=False, facts=None), 0.0, 70.0, None)
     assert lava_at == "0,69,6", (near, lava_at, wall)
+
+
+async def test_closing_the_profiler_chart_while_crouched_keeps_the_debug_screen():
+    """Live 2026-10-23 RSG-9-r13: bridging crouched, every close of the profiler chart hid F3. In 1.16 letting go of F3
+    toggles the debug screen and shows the chart if Shift (the crouch key) is down; Shift+F3 with the screen on turns it
+    off. The close lifts the crouch for F3 off / on and pins it again."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import close_profiler_chart
+
+    game = SimpleNamespace(debug=True, chart=True)
+    pinned = {"key.keyboard.left.shift"}
+
+    class Body:
+        controller = SimpleNamespace(pinned=pinned)
+        keymap = SimpleNamespace(physical=lambda name: "key.keyboard.left.shift")
+        lease_active = True
+
+        async def press_chord(self, chord: Any) -> None:
+            shift = "SHIFT" in getattr(chord, "name", str(chord)) or "key.keyboard.left.shift" in pinned
+            game.debug = not game.debug
+            game.chart = game.debug and shift
+
+        async def hold_sneak(self, on: bool) -> Any:
+            (pinned.add if on else pinned.discard)("key.keyboard.left.shift")
+            return SimpleNamespace(ok=True)
+
+    class Mc:
+        async def ensure_running(self) -> None:
+            return None
+
+        async def wait(self, n: int) -> None:
+            return None
+
+        async def snap_motor(self) -> Any:
+            return SimpleNamespace(profiler_chart=game.chart if game.debug else None)
+
+    chart = await close_profiler_chart(SimpleNamespace(body=Body()), Mc())
+    assert chart is False and game.debug and not game.chart, (chart, game)
+    assert "key.keyboard.left.shift" in pinned  # crouched again after
