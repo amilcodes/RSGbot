@@ -816,19 +816,29 @@ class SegmentDirector:
             _FOV_MEASURED[key] = measured
             self._oplog("FOV probe", f"the client renders a vertical FOV of {measured:.1f} (declared {declared:g}; {detail})")
         if abs(measured - declared) > self.options.fov_tolerance_deg:
+            # one view can misread (live 2026-10-24 RSGZ-9: 122.2 with a thin margin 0.06 on a river bank, where every
+            # earlier probe of the same client read 110 +- 0.2): measure from other directions and refuse only when a
+            # second reading also disagrees
+            again, detail2 = await self._measure_fov(agent, turns=(90.0, 180.0, 270.0))
+            self._oplog("FOV probe again", f"{again if again is None else round(again, 1)} ({detail2})")
+            if again is None or abs(again - declared) <= self.options.fov_tolerance_deg:
+                _FOV_MEASURED[key] = declared if again is None else again
+                return
+            measured = again
+        if abs(measured - declared) > self.options.fov_tolerance_deg:
             raise AttemptRefused(
                 f"the client renders a vertical FOV of about {measured:.0f} but the run declares {declared:g} "
                 f"(client.fov_normal): apply the settings profile to the client, or declare RSG__CLIENT__FOV_NORMAL={round(measured)}"
             )
 
-    async def _measure_fov(self, agent: LiveAgent) -> tuple[float | None, str]:
+    async def _measure_fov(self, agent: LiveAgent, turns: tuple[float, ...] = (0.0, 90.0, 180.0)) -> tuple[float | None, str]:
         from rsg.core.body import LookMode
         from rsg.core.observation import ObsChannel
         from rsg.perception.calibration.fov_probe import estimate_vfov
 
         body = agent.body
         tries: list[str] = []
-        for turn in (0.0, 90.0, 180.0):
+        for turn in turns:
             obs = await body.observe()
             f3 = obs.get(ObsChannel.F3).value_or_none()
             fac = getattr(f3, "facing", None)

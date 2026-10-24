@@ -14,6 +14,7 @@ from rsg.live.director import AttemptRefused, DirectorOptions, SegmentDirector
 
 
 def _director(tmp_path, measured):
+    """``measured``: one value for every probe, or a list (one per probe in order)."""
     d = SegmentDirector.__new__(SegmentDirector)
     d.options = DirectorOptions(out_root=tmp_path, verify_fov=True)
     d.settings = Settings()
@@ -21,9 +22,9 @@ def _director(tmp_path, measured):
     d._oplog = lambda what, detail="": d.logged.append((what, detail))
     calls = []
 
-    async def measure(agent):
+    async def measure(agent, turns=(0.0, 90.0, 180.0)):
         calls.append(1)
-        return measured, "test"
+        return (measured[len(calls) - 1] if isinstance(measured, list) else measured), "test"
 
     d._measure_fov = measure
     agent = SimpleNamespace(body=SimpleNamespace(view=SimpleNamespace(fov_deg=110.0), observe=None, look=None))
@@ -35,9 +36,16 @@ async def test_a_client_fov_other_than_the_declared_one_refuses_the_attempt(tmp_
     d, agent, calls = _director(tmp_path, 70.0)
     with pytest.raises(AttemptRefused, match="RSG__CLIENT__FOV_NORMAL=70"):
         await d._verify_fov(agent)
-    with pytest.raises(AttemptRefused):
-        await d._verify_fov(agent)
-    assert calls == [1]  # measured once per process and profile
+    assert calls == [1, 1]  # a mismatch is confirmed from other directions before the attempt is refused
+
+
+async def test_one_misread_view_does_not_refuse_the_attempt(tmp_path, monkeypatch):
+    """Live 2026-10-24 RSGZ-9: one probe read 122.2 (thin margin, a river bank) where every earlier probe of the same
+    client read 110; the attempt was refused. A second reading from other directions settles it."""
+    monkeypatch.setattr(dmod, "_FOV_MEASURED", {})
+    d, agent, calls = _director(tmp_path, [122.2, 110.0])
+    await d._verify_fov(agent)
+    assert calls == [1, 1] and any(w == "FOV probe again" for w, _ in d.logged)
 
 
 async def test_a_matching_or_inconclusive_probe_lets_the_attempt_run(tmp_path, monkeypatch):
