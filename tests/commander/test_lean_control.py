@@ -1291,3 +1291,8 @@ async def test_water_on_the_path_is_not_a_drop():
     near, lava_at, wall = await prims._near_ground(SimpleNamespace(), SimpleNamespace(sneak_held=False, facts=None), 0.0, feet, None)
     assert lava_at is None and not wall and near is not None and near >= 3.0, (near, lava_at, wall)
     assert PROBE_COARSE and PROBE_PITCHES
+
+    # swimming at the surface (live 2026-10-24 RSGX-23): the feet at 61.9 are below the y 62 surface block
+    feet = 61.9
+    near, lava_at, wall = await prims._near_ground(SimpleNamespace(), SimpleNamespace(sneak_held=False, facts=None), 0.0, feet, None)
+    assert lava_at is None and not wall and near is not None and near >= 3.0, (near, lava_at, wall)

@@ -435,10 +435,12 @@ async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: s
 
 
 def on_water(fl: Any, lvl: int) -> bool:
-    """F3's targeted fluid is water at or below the level of the feet (``lvl`` + 1: the surface a boat sits in): the path
-    goes on over water, not over a drop. A fall into water does no damage, and a boat or a swim crosses it (live
-    2026-10-23 RSGW-56: rowing a boat along the coast, every forward stopped 'DROP AHEAD' at the sea floor below)."""
-    return fl is not None and "water" in str(fl[1]) and getattr(fl[0], "y", lvl + 9) <= lvl + 1
+    """F3's targeted fluid is water no higher than the block at the feet (``lvl`` + 1 for a boat or a walker; ``lvl`` + 2
+    for a swimmer, whose feet are below the surface block): the path goes on over water, not over a drop. A fall into
+    water does no damage, and a boat or a swim crosses it (live 2026-10-23 RSGW-56: rowing a boat along the coast, every
+    forward stopped 'DROP AHEAD' at the sea floor below; 2026-10-24 RSGX-23: swimming at the surface, feet 61.9 under the
+    y 62 surface block, the forward swim stopped at 'a submerged drop' and the pilot swam backwards to get across)."""
+    return fl is not None and "water" in str(fl[1]) and getattr(fl[0], "y", lvl + 9) <= lvl + 2
 
 
 def stopped_detail(label: str, out: Outcome, done: list[str], notes: list[str], warn: str | None) -> str:
