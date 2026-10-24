@@ -104,7 +104,7 @@ def test_dragon_dead_needs_the_dragon_seen_alive_first() -> None:
     assert not score_gate(gate, _sample(dragon={"end_loaded": None, "dragon_alive": None}, seen=True)).passed
 
 
-def test_the_pure_arms_let_a_full_inventory_read_leave_two_slots_unread(tmp_path: Path) -> None:
+def test_the_pure_arms_let_a_full_inventory_read_leave_slots_unread(tmp_path: Path) -> None:
     """Live 2026-10-24: carry-restarted FULL_rsg_village attempts never had a known inventory (an offhand shield the icon
     library could not name). The pure arms pass full_read_max_unread to the world model; other arbiters stay strict."""
     from rsg.live.agent import build_live_agent
@@ -117,6 +117,6 @@ def test_the_pure_arms_let_a_full_inventory_read_leave_two_slots_unread(tmp_path
     settings = Settings(paths=PathsConfig(calibration_dir=tmp_path / "calibration", runs_dir=tmp_path / "runs"))
     pure = build_live_agent(settings, rs, GameClock(), EventBus(run_id="t"), spec, arbiter="direct2", knowledge_mode="none",
                             body_factory=_fake_body_factory({}), commander=ARM_VARIANTS["pure-sol61-high-lockstep"])
-    assert pure.stack.world_model.config.full_read_max_unread == 2
+    assert pure.stack.world_model.config.full_read_max_unread == 8
     coded = build_live_agent(settings, rs, GameClock(), EventBus(run_id="t"), spec, arbiter="coded", knowledge_mode="none", body_factory=_fake_body_factory({}))
     assert coded.stack.world_model.config.full_read_max_unread == 0

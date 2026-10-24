@@ -55,9 +55,11 @@ ARM_VARIANTS: dict[str, dict[str, Any]] = {
         "direct": {"usd_per_attempt": 1_000_000.0},  # shadow $ only (API-equivalent; Max / ChatGPT plans are not billed per token): no cap (live 2026-10-13 04:49 ended at $60)
         "log_calls": False,  # commander/calls was ~160 MB per attempt (images twice); decisions.md / model_calls.jsonl stay
         "progress_stop": True, "collect_loop": True, "pending_drops": True, "layered_stuck": True, "incident_capture": True,
-        # two player slots the icon library cannot name do not keep the inventory unknown (live 2026-10-24: an offhand
-        # shield kept it unknown for every carry-restarted attempt; the NEXT / TREE context asked for a reread each step)
-        "full_read_max_unread": 2,
+        # player slots the icon library cannot name do not keep the inventory unknown (live 2026-10-24: every carry-restarted
+        # attempt had it unknown, the NEXT / TREE context asking for a reread each step; the rereads, once they named the
+        # slots, failed on 7 and 3: beds, the offhand shield and others, also after templates captured from x11grab
+        # screenshots, which evidently differ from the mod's frames the harness reads)
+        "full_read_max_unread": 8,
     },
 }
 # the same harness with Fable 5.1 as the deciding model (Direct v2's session and the escalation role); the user,
