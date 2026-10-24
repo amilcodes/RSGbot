@@ -3,8 +3,9 @@
 The user 2026-10-23: "its just a simple let the model quickly check in front and behind it and start the run if it sees a
 village" (beds and bread; RSG runners reset for a good spawn the same way). With the game loaded on a fresh world and the
 player at spawn: the world is frozen, the camera takes 4 level views (front, right, behind, left: 90 degrees apart, which
-covers the horizon), the camera is turned back, and one Claude call (the pilot's model, through the subscription login or
-the cloud machine's bridge) answers whether any part of a village shows. Exit 0: a village; 3: none; 2: the check failed.
+covers the horizon), the camera is turned back, and one model call answers whether any part of a village shows: Codex
+(GPT-6.1-Sol by default, the ChatGPT login; on the cloud machine through scripts/codex_bridge.py) or Claude
+(``--provider claude``). The user 2026-10-24: Claude usage limits were tight, so the default moved to Codex. Exit 0: a village; 3: none; 2: the check failed.
 The views and the answer are saved to --out.
 
     PYTHONPATH=. .venv/bin/python scripts/spawn_village_check.py --instance 1 --out ../live/screens/<world>
@@ -54,9 +55,32 @@ def build_request(jpgs: list[tuple[str, bytes, int, int]]):
 
     images = tuple(LlmImage(media_type="image/jpeg", data_b64=base64.b64encode(b).decode(), width=w, height=h, label=f"view '{name}'")
                    for name, b, w, h in jpgs)
-    task = ContextBlock(name="TASK", text="Four level views from the spawn point: front, right, behind, left (90 degrees apart). "
-                                            "Is any part of a village visible? Name the views that show it and what you see.")
+    task = ContextBlock(name="TASK", text=TASK_TEXT)
     return LlmRequest(system=SYSTEM, blocks=(task,), output_schema=SCHEMA, output_schema_name="village_check", max_tool_rounds=0, images=images)
+
+
+TASK_TEXT = ("Four level views from the spawn point: front, right, behind, left (90 degrees apart). Is any part of a village "
+             "visible? Name the views that show it and what you see.")
+
+
+def codex_content(jpgs: list[tuple[str, bytes, int, int]]) -> list[dict]:
+    """The same question as build_request for a Codex session: the task, then each view's label before its image."""
+    content: list[dict] = [{"type": "text", "text": TASK_TEXT}]
+    for name, b, _w, _h in jpgs:
+        content.append({"type": "text", "text": f"view '{name}':"})
+        content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(b).decode()}})
+    return content
+
+
+async def ask_codex(jpgs: list[tuple[str, bytes, int, int]], model: str, effort: str) -> dict:
+    from rsg.llm.codex_session import CodexSessionProvider
+
+    prov = CodexSessionProvider.from_settings(None, None, model=model, effort=effort)
+    s = await prov.open(SYSTEM, SCHEMA, name="village-check")
+    r = await s.turn(codex_content(jpgs), timeout_s=300.0)
+    if not r.ok:
+        return {"village": None, "error": f"codex: {r.error}: {r.detail}"[:300]}
+    return parse_answer(r.text)
 
 
 def keep(ans: dict) -> bool:
@@ -152,7 +176,9 @@ async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--instance", type=int, default=1)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--model", default="claude-opus-5-5")
+    ap.add_argument("--provider", choices=("codex", "claude"), default="codex")
+    ap.add_argument("--model", default=None, help="default: gpt-6.1-sol (codex) or claude-opus-5-5 (claude)")
+    ap.add_argument("--effort", default="medium", help="codex reasoning effort")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     try:
@@ -163,6 +189,13 @@ async def main() -> int:
         return 2
     for name, b, _w, _h in views:
         (a.out / f"{name}.jpg").write_bytes(b)
+    a.model = a.model or ("gpt-6.1-sol" if a.provider == "codex" else "claude-opus-5-5")
+    if a.provider == "codex":
+        try:
+            ans = await ask_codex(views, a.model, a.effort)
+        except Exception as exc:  # noqa: BLE001
+            ans = {"village": None, "error": f"model: {type(exc).__name__}: {exc}"[:300]}
+        return finish(a, ans, yaw0)
 
     from rsg.llm.claude_code_client import ClaudeCodeClient, ClaudeCodeClientConfig, make_auth_probe, resolve_cli
 
@@ -183,6 +216,11 @@ async def main() -> int:
         ans = parse_answer(res.text)
     except Exception as exc:  # noqa: BLE001
         ans = {"village": None, "error": f"model: {type(exc).__name__}: {exc}"[:300]}
+    return finish(a, ans, yaw0)
+
+
+def finish(a: argparse.Namespace, ans: dict, yaw0: float) -> int:
+    """Save and print the answer; the exit code: 0 a village (keep the world), 3 none, 2 the check failed."""
     ans["model"] = a.model
     ans["bearings"] = bearings(yaw0, ans.get("views") or [])  # F3 yaws of the views that show it (the run starts facing 'front')
     (a.out / "check.json").write_text(json.dumps(ans, indent=1))

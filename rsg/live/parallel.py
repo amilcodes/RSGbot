@@ -90,7 +90,12 @@ ARM_VARIANTS["pure-sol61-xhigh"] = {
 }
 # the same arms in lockstep (TAS-style) game time (rsg/live/lockstep.py; the user 2026-10-18: "lets really hillclimb to
 # tickspeed harness"): the world runs only for the ticks an action asks for
-for _base in ("pure", "pure-fable", "pure-astra", "pure-sol-xhigh", "pure-sol61-xhigh"):
+# GPT-6.1-Sol at high (the user 2026-10-24: "yeah drop to high"): at xhigh a decision took ~36-41 s (median), 2.5 times GPT-6-Sol's
+ARM_VARIANTS["pure-sol61-high"] = {
+    **ARM_VARIANTS["pure-sol61-xhigh"],
+    "direct2": {**ARM_VARIANTS["pure-sol61-xhigh"]["direct2"], "effort": "high", "step_timeout_s": 400.0},
+}
+for _base in ("pure", "pure-fable", "pure-astra", "pure-sol-xhigh", "pure-sol61-xhigh", "pure-sol61-high"):
     ARM_VARIANTS[f"{_base}-lockstep"] = {**ARM_VARIANTS[_base], "lockstep": True}
 """``<policy>@<variant>`` arms (e.g. ``direct2@advisory``): the same ``--arbiter`` with these CommanderConfig overrides
 merged over the run's ``commander_config`` (docs/ADVISORY_CONTROL.md section 6). A plain arm name is unchanged."""

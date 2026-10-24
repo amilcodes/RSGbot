@@ -164,3 +164,13 @@ def test_low_health_line_restates_the_survival_rule():
     low = _builder(None).build(_view(hud=HudState(health=9.0, hunger=12, air=300, underwater=False)), CommanderMemory(), "start", include_image=False).text()
     ok = _builder(None).build(_view(hud=HudState(health=12.0, hunger=12, air=300, underwater=False)), CommanderMemory(), "start", include_image=False).text()
     assert "LOW HEALTH (9.0 < 10): eat, and wall in" in low and "LOW HEALTH" not in ok
+
+
+def test_the_header_shows_the_whole_runs_game_time_for_the_pace_marks(monkeypatch):
+    """The user 2026-10-24: no pace regressions. The attempt's IGT restarts at 0 with each restart; the goal's PACE marks
+    are in the world's game time (RSG_WORLD_TICKS0 from the launcher plus this attempt's)."""
+    monkeypatch.setenv("RSG_WORLD_TICKS0", str(20 * 1200))
+    text = _builder(None).build(_view(), CommanderMemory(), "start", include_image=False).text()
+    assert "world game time 20 min" in text
+    monkeypatch.delenv("RSG_WORLD_TICKS0")
+    assert "world game time" not in _builder(None).build(_view(), CommanderMemory(), "start", include_image=False).text()

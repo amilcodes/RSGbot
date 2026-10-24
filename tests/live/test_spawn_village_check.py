@@ -53,3 +53,14 @@ def test_only_a_confident_yes_keeps_the_world():
     assert not svc.keep({"village": True, "confidence": "low"})  # live RSGV-3: 'a small dark post at the horizon'
     assert not svc.keep({"village": True, "confidence": "medium"})
     assert not svc.keep({"village": False, "confidence": "high"})
+
+
+def test_the_codex_question_labels_each_view_before_its_image():
+    """The Codex path (the default since 2026-10-24: Claude usage limits): the task first, then each view's name right
+    before its image, in the capture's order."""
+    views = [(n, b"\xff\xd8" + n.encode(), 768, 432) for n, _ in svc.VIEWS]
+    content = svc.codex_content(views)
+    assert content[0]["text"] == svc.TASK_TEXT
+    labels = [c["text"] for c in content[1::2]]
+    images = [c for c in content[2::2]]
+    assert labels == [f"view '{n}':" for n, _ in svc.VIEWS] and all(i["type"] == "image" for i in images)

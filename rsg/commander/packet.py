@@ -23,6 +23,7 @@ import re as _re
 
 import hashlib
 import math
+import os
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
@@ -397,7 +398,14 @@ class PacketBuilder:
         if self.ctx.igt_budget_s:
             left = f"; segment IGT left {max(0.0, self.ctx.igt_budget_s - (igt - self.ctx.igt_start_s)):.0f}s"
         b = self.ctx.budget_line()
-        return f"role {self.ctx.role}; segment {self.ctx.segment or 'run'}; IGT {igt:.0f}s; phase {view.phase}; stage epoch {view.stage_epoch}{left}" + (f"; {b}" if b else "")
+        world = ""
+        w0 = os.environ.get("RSG_WORLD_TICKS0", "").strip()
+        if w0.isdigit():
+            # the whole run's game time, across restarts (the attempt's IGT starts at 0 at each restart): the goal's PACE
+            # marks are in it (the user 2026-10-24: "i dont want to keep seeing these pace regressions")
+            world = f"; world game time {(int(w0) + view.clock.igt_ticks) / (TICKS_PER_SECOND * 60):.0f} min"
+        return (f"role {self.ctx.role}; segment {self.ctx.segment or 'run'}; IGT {igt:.0f}s{world}; phase {view.phase}; stage epoch {view.stage_epoch}{left}"
+                + (f"; {b}" if b else ""))
 
     def _f3(self, view: Any, f3: Any, f3r: Any, trust: Trust) -> str:
         lines = []

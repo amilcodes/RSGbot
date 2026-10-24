@@ -254,6 +254,16 @@ def get_segment(segment_id: str) -> SegmentSpec:
         raise KeyError(f"unknown segment {segment_id!r}; known: {', '.join(sorted(CATALOGUE))}") from exc
 
 
+PACE_RULE = (
+    " PACE (the header's 'world game time'; earlier runs had stone tools in 2-5 minutes and the iron kit, iron pickaxe, "
+    "bucket and flint and steel, in 11-25): stone tools by 5 minutes, the iron kit by 25, the portal lit by 45, the Nether "
+    "by 60. Behind a mark, take the faster option that is still safe: a village chest or blacksmith, a cave or ravine "
+    "with iron in view, mining down to Y 11-16 (also at night), the nearest lava you have seen rather than a better one."
+)
+"""The user 2026-10-24: "make sure we are prioritizing progress, i dont want to keep seeing these pace regressions from earlier
+runs". The marks come from the oracle records of earlier fresh attempts (RSGW-56's first run had the iron kit at 11 game
+minutes; others 20-25); the Nether by 60 is a target, not a measured best (RSG-9 reached it at ~112)."""
+
 LESSONS_RULE = (
     " LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights "
     "in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in "
@@ -611,7 +621,7 @@ register(
                 "die you respawn (at your bed, or the world spawn) without your items: keep going toward beating the game. "
                 "Get the items back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends "
                 "only when the dragon is dead or the time is up."
-                + LESSONS_RULE
+                + LESSONS_RULE + PACE_RULE
             ),
         ),
         exit_gate=ExitGate(all_of=(GatePredicate(kind="dragon_dead"),), fail_on_death=False),
@@ -758,7 +768,7 @@ register(
                 "until it dies and pick up the pearl. Stay alive: eat, shield up near skeletons and piglins you "
                 "angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, "
                 "or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps."
-                + FOOD_RULE + BED_RULE + LESSONS_RULE
+                + FOOD_RULE + BED_RULE + LESSONS_RULE + PACE_RULE
                 + _carry_note()
             ),
         ),
@@ -856,7 +866,7 @@ register(
                 "alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of "
                 "a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and "
                 "safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up."
-                + FOOD_RULE + BED_RULE + LESSONS_RULE + _spawn_note() + _carry_note()
+                + FOOD_RULE + BED_RULE + LESSONS_RULE + PACE_RULE + _spawn_note() + _carry_note()
             ),
         ),
         exit_gate=ExitGate(all_of=(GatePredicate(kind="dragon_dead"),), fail_on_death=False),
