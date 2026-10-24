@@ -126,8 +126,12 @@ Finding lava (the stage most runs lose time on: search smart, not long):
 - "Lava pops" means lava within about 16 blocks that you cannot see. NEVER dig toward a lava sound: you cannot tell where
   it is, and opening a block next to unseen lava is how runs die (it pours in, or you step into it). Use the sound only
   to choose where to LOOK: an open cave, a ravine, higher ground. If you cannot see it, go elsewhere and look again.
-- Underground: cave air from Y 1 to 10 is filled with lava, so lava lakes sit on cave floors around Y 10-11. Reach them by
-  following an open cave down where you can see ahead. Do not tunnel blind hoping to hit one.
+- Underground: cave air from Y 1 to 10 is filled with lava, so lava lakes sit on cave floors around Y 10-11. Follow an
+  open cave down where you can see ahead. When the surface search has found nothing in ~5 minutes of game time and you
+  have an iron pickaxe, go down to Y 11 (a staircase) and tunnel straight in one direction with the tunnel action, 16
+  blocks at a time: it checks every cell for lava (F3's targeted fluid and the block light) and stops, plugs and steps
+  back when lava is near, so a tunnel at Y 11 meets a cave with a lava floor in most worlds within a hundred or so
+  blocks (iron and diamonds on the way). Stand on the tunnel floor and look before you step into any opening it finds.
 Lava safety:
 - Lava contact deals 4 HP per half second and sets you on fire; unarmoured you die in about 2.5 s. Items that fall in
   are destroyed. Treat every lava block like a cliff edge.
