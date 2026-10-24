@@ -11,7 +11,9 @@ Why a slot model
 Rules
     * Full read: the player inventory screen with every player slot (armour, main,
       hotbar, offhand, the 2x2 crafting grid) and the cursor read with confidence ->
-      ``commit_full`` (supersedes older pending deltas).
+      ``commit_full`` (supersedes older pending deltas). With ``full_read_max_unread``, up to
+      that many armour / main / hotbar / offhand slots may stay unread (``unread``): the
+      counts are lower bounds by them. The grid and the cursor must always be read.
     * Partial read: the HUD hotbar/offhand, or the player grid of a chest, crafting
       table or furnace screen -> slot updates -> ``commit_partial`` for keys whose totals
       changed. Never before the first full read (the ledger refuses it too).
@@ -174,6 +176,7 @@ class InventoryTracker:
         self._baselines: dict[str, _Baseline] = {}
         self._changes: list[_Change] = []
         self._lookback = pending_lookback_ticks
+        self.unread: tuple[PlayerSlot, ...] = ()  # slots the last full read could not read (config.full_read_max_unread)
         self.stats: dict[str, int] = {"full_commits": 0, "partial_commits": 0, "evidence_refused": 0, "resolved": 0}
 
     # -- queries -----------------------------------------------------------------------------------
@@ -269,15 +272,17 @@ class InventoryTracker:
     def _try_full(self, st: ScreenState, reading: Reading[ScreenState]) -> bool:
         mapping = SCREEN_PLAYER_SLOTS[ScreenType.INVENTORY]
         read: dict[PlayerSlot, SlotContent] = {}
+        unread: list[PlayerSlot] = []
         for sid, pslot in mapping.items():
             r = st.slots.get(sid)
-            if r is None:
-                return False
-            c = slot_content(r, self._cfg.min_slot_confidence)
+            c = None if r is None else slot_content(r, self._cfg.min_slot_confidence)
             if c is None:
-                return False
+                if pslot.startswith("craft."):
+                    return False  # an unread grid slot is an item in flight: its total is unknown
+                unread.append(pslot)
+                continue
             read[pslot] = c
-        if set(read) != FULL_READ_SLOTS:
+        if len(unread) > self._cfg.full_read_max_unread or set(read) | set(unread) != FULL_READ_SLOTS:
             return False
         cursor: SlotContent | None
         if st.cursor is None:
@@ -303,16 +308,18 @@ class InventoryTracker:
             and floating == self._floating
             and not any(p.status is PendingStatus.UNVERIFIED for p in snap.pending)
         )
+        unchanged = unchanged and tuple(unread) == self.unread
         if not unchanged:  # an inventory screen held open re-reads every tick; commit only news
-            ev = self._evidence(reading, f"full inventory read: {len(counts)} item kinds")
+            ev = self._evidence(reading, f"full inventory read: {len(counts)} item kinds" + (f"; {len(unread)} slots unread ({', '.join(unread)}): counts are lower bounds" if unread else ""))
             try:
                 self._ledger.commit_full(counts, [ev], key=self._key, stamp=reading.stamp)
             except EvidenceRequired:
                 self.stats["evidence_refused"] += 1
                 return False
             self.stats["full_commits"] += 1
-            self._publish(LedgerCommitted(ledger="inventory", detail=f"full read ({len(counts)} kinds) from {reading.source}"))
-        self._slots = {s: read[s] for s in PERSISTENT_SLOTS}
+            self._publish(LedgerCommitted(ledger="inventory", detail=f"full read ({len(counts)} kinds) from {reading.source}" + (f"; unread {', '.join(unread)}" if unread else "")))
+        self._slots = {s: read[s] for s in PERSISTENT_SLOTS if s in read}
+        self.unread = tuple(unread)
         # Items in the crafting grid / on the cursor return to unknown slots on close: keep
         # them counted (the ledger has them) but block partial commits for those keys.
         for pslot in CRAFT_SLOTS:

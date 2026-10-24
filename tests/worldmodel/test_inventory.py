@@ -65,6 +65,24 @@ def test_full_read_refused_with_unknown_slot_or_unread_cursor():
     assert v.inventory.known is True
 
 
+def test_full_read_may_leave_a_few_slots_unread_when_configured():
+    """Live 2026-10-24: an offhand shield (an entity-model icon without a captured template) kept the inventory unknown
+    for every carry-restarted attempt. With full_read_max_unread the read establishes it; the counts are lower bounds."""
+    from rsg.worldmodel.config import WorldModelConfig
+
+    rig = make_rig(config=WorldModelConfig(strict=True, full_read_max_unread=2))
+    v = _full(rig, 0, {"hotbar.0": ("ender_pearl", 3), "main.9": ("bread", 5)}, unknown=["offhand", "main.17"])
+    assert v.inventory.known is True and v.item_count(PEARL) == 3 and v.item_count("minecraft:bread") == 5
+    assert any(isinstance(e, LedgerCommitted) and "unread offhand, main.17" in e.detail for e in rig.sink.events)
+    v = rig.feed(1, hud=hud([("ender_pearl", 2)]))  # partial reads commit as usual after it
+    assert v.item_count(PEARL) == 2
+    rig2 = make_rig(config=WorldModelConfig(strict=True, full_read_max_unread=2))
+    v = _full(rig2, 0, {"hotbar.0": ("ender_pearl", 3)}, unknown=["offhand", "main.17", "armor.head"])
+    assert v.inventory.known is False  # more than allowed
+    v = _full(rig2, 1, {"hotbar.0": ("ender_pearl", 3)}, unknown=["craft.1"])
+    assert v.inventory.known is False  # a grid slot is never left unread: an item in flight
+
+
 def test_hotbar_read_commits_totals_including_unseen_main_inventory():
     rig = make_rig()
     _full(rig, 0, {"hotbar.0": ("ender_pearl", 14), "main.9": ("ender_pearl", 16)})

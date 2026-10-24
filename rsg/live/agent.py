@@ -98,6 +98,7 @@ def build_live_agent(
     from rsg.runner.stack import StackConfig, build_upper_stack
     from rsg.supervisor import SupervisorConfig
     from rsg.supervisor.config import StallConfig
+    from rsg.worldmodel.config import WorldModelConfig
     from rsg.supervisor.config import ExecutiveConfig
 
     knowledge = KnowledgeBase.load(settings, ruleset=ruleset)
@@ -120,6 +121,7 @@ def build_live_agent(
     registry = build_skill_registry(policy=skill_policy)  # a learned policy (rsg.policy_rocket / policy_vpt) adds its task skills
     overrides = dict(stack_overrides or {})
     pure_arm = False
+    max_unread = 0
     if arbiter in POLICY_ARBITERS and "arbiter_factory" not in overrides:
         # the Commander (rsg.commander): Sonnet / Opus programs over the gated skills; the segment
         # goal is the root of its objective stack and the segment IGT budget scales its call budgets
@@ -134,6 +136,7 @@ def build_live_agent(
         cfg = load_config(overrides={"segment_goal": f"{goal} (exit gate: {spec.exit_gate.describe()})"[:GOAL_CHARS], "segment_items": seg_items, "igt_budget_s": spec.igt_budget_s, **(commander or {}), **step})
         overrides["arbiter_factory"] = commander_factory(cfg, clients=commander_clients)
         pure_arm = cfg.control == "advisory" and not cfg.advisory.interlocks
+        max_unread = cfg.full_read_max_unread
         overrides.setdefault("knowledge_mode", "none")
     km = overrides.pop("knowledge_mode", None) if arbiter in POLICY_ARBITERS else None
     cfg = StackConfig(
@@ -162,6 +165,7 @@ def build_live_agent(
         strategist=strategist,
         config=cfg,
         checks=(audit,),
+        world_model_config=WorldModelConfig(full_read_max_unread=max_unread) if max_unread else None,
     )
     return LiveAgent(settings, ruleset, clock, bus, body, pause, lock, knowledge, latency, stack, audit, arbiter)
 

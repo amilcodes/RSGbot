@@ -297,6 +297,10 @@ class CommanderConfig(BaseModel):
     # lockstep (TAS-style) game time (rsg/live/lockstep.py; TRAINING with the tick freeze): the world stays frozen and
     # runs only for the ticks an action asks for; reads, turns and thinking cost no game time. OFF unless an arm turns it on
     lockstep: bool = False
+    # a full inventory read may leave this many player slots unread and still establish the inventory (the counts are then
+    # lower bounds by those slots): the live agent passes it to WorldModelConfig.full_read_max_unread. 0: every slot must be
+    # read. Live 2026-10-24: carry-restarted attempts never had a known inventory (an offhand shield, other unreadable icons)
+    full_read_max_unread: int = Field(0, ge=0, le=8)
     # supervisor deadlines switch the objective tree's route (and lock the old one). False: a deadline is only a TREE line;
     # the model keeps choosing (live 2026-10-10: the surface-lava deadline locked the cave route, hours of tunnelling)
     tree_deadlines: bool = True

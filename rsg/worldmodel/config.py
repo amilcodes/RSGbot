@@ -184,6 +184,11 @@ class WorldModelConfig(BaseModel):
     # --- inventory ------------------------------------------------------------------------------
     min_slot_confidence: float = Field(default=0.6, ge=0.0, le=1.0)
     full_read_requires_cursor: bool = True
+    full_read_max_unread: int = Field(default=0, ge=0, le=8)
+    """A full read may leave up to this many armour / main / hotbar / offhand slots unread (an item the icon library
+    cannot name, such as an entity-model shield, bed or chest without a captured template) and still establish the
+    inventory: the counts are then lower bounds by those slots. 0: every slot must be read (the strict default). Live
+    2026-10-24: one offhand shield kept the inventory unknown for every restarted attempt (0 of ~40k views)."""
     armor_baseline_max_ticks: int = Field(default=40, ge=0)
     """A kept armour read needs a HUD armour value within this many ticks of it (the
     baseline that later HUD changes are compared with); otherwise it is dropped."""
