@@ -708,6 +708,18 @@ async def test_restarts_are_counted_in_a_window_not_for_the_whole_attempt(kb: An
     assert d2["restarts"] == 2 and d2["infra"] is None, d2  # a lifetime count (2 > 1) would have ended v2
 
 
+async def test_asks_without_an_answer_wait_longer_each_time_until_one_answers(kb: Any) -> None:
+    """Live 2026-10-24: the Codex bridge tunnel went down; lean control stays on v2 once its restarts are spent, and
+    each re-ask failed at once: 577 asks in a few seconds. Now each miss doubles a wait, capped; an answer resets it."""
+    ok = ans2(("look", "dyaw=5"))
+    script = FakeSessionScript([ok, FakeTurn("crash"), FakeTurn("crash"), FakeTurn("crash"), ok])
+    r = await run2(kb, cfg2(lean=True, max_restarts=0, no_answer_wait_s=0.01, no_answer_wait_max_s=0.03), clients2(script), 24)
+    waits = [x for x in lines(r, "SESSION") if "without an answer" in x]
+    assert [w.split("waiting ")[1].split("s ")[0] for w in waits] == ["0.01", "0.02", "0.03"], waits
+    assert waits[0].startswith("1 asks in a row") and waits[2].startswith("3 asks in a row")  # then an answer: no more waits
+    assert r.summary["direct2"]["infra"] is None  # lean: still Direct v2
+
+
 async def test_unrequested_summaries_are_ignored_and_images_rotate_the_chapter(kb: Any, frames: None) -> None:
     def answer(script: Any, sess: Any, content: list[dict[str, Any]]) -> dict[str, Any]:
         if "SUMMARY REQUEST" in content_text(content):

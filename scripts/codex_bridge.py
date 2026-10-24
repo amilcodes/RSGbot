@@ -47,6 +47,8 @@ Refused, frame, read_token = cb.Refused, cb.frame, cb.read_token
 
 PORT = 47711
 LINE_LIMIT = 64 * 1024 * 1024  # the header carries the step's images
+HEARTBEAT_S = 20.0  # an empty stderr frame while codex runs: a write is the only way to see a client that left
+MAX_S = 900.0  # hard cap on one codex run (the harness's step timeout is 400 s)
 MODEL_RE = re.compile(r"^[a-z0-9][a-z0-9.\-]{1,63}$")
 THREAD_RE = re.compile(r"^[0-9a-fA-F][0-9a-fA-F\-]{7,63}$")
 FILE_RE = re.compile(r"^@F\d{1,3}$")
@@ -126,8 +128,9 @@ def clean_env() -> dict[str, str]:
 
 # -- server --------------------------------------------------------------------------------------------------------
 class Server:
-    def __init__(self, codex: str, token: str, log: Path | None) -> None:
+    def __init__(self, codex: str, token: str, log: Path | None, *, heartbeat_s: float = HEARTBEAT_S, max_s: float = MAX_S) -> None:
         self.codex, self.token, self.log_path = codex, token, log
+        self.heartbeat_s, self.max_s = heartbeat_s, max_s
         self.n = 0
 
     def log(self, msg: str) -> None:
@@ -143,6 +146,7 @@ class Server:
         sid = self.n
         t0 = time.monotonic()
         proc: asyncio.subprocess.Process | None = None
+        work: Path | None = None
 
         async def send(kind: bytes, payload: bytes) -> None:
             writer.write(frame(kind, payload))
@@ -163,14 +167,26 @@ class Server:
                 self.codex, *run, cwd=str(work), env=clean_env(),
                 stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, limit=LINE_LIMIT,
             )
-            out, err = await proc.communicate(base64.b64decode(head.get("stdin") or ""))
+            # the client half-closes after the header, so a client that gave up (the harness's step timeout) is only
+            # seen on a write: an empty E frame every HEARTBEAT_S, and a hard cap. Live 2026-10-24: a Mac network blip
+            # left codex waiting on a dead stream; nothing killed it (one ran 68 min after its client had gone)
+            comm = asyncio.ensure_future(proc.communicate(base64.b64decode(head.get("stdin") or "")))
+            try:
+                while not (await asyncio.wait({comm}, timeout=self.heartbeat_s))[0]:
+                    if time.monotonic() - t0 > self.max_s:
+                        raise TimeoutError(f"codex still running after {self.max_s:.0f} s")
+                    await send(b"E", b"")
+            finally:
+                if not comm.done():
+                    proc.kill()
+                    await asyncio.wait({comm})
+            out, err = comm.result()
             if err:
                 await send(b"E", err)
             if out:
                 await send(b"O", out)
             await send(b"X", str(proc.returncode).encode())
             self.log(f"#{sid} exit {proc.returncode} after {time.monotonic() - t0:.0f} s")
-            shutil.rmtree(work, ignore_errors=True)
         except Refused as exc:
             self.log(f"#{sid} REFUSED: {exc}")
             try:
@@ -184,6 +200,8 @@ class Server:
             if proc is not None and proc.returncode is None:
                 proc.kill()
                 await proc.wait()
+            if work is not None:
+                shutil.rmtree(work, ignore_errors=True)
             writer.close()
 
 

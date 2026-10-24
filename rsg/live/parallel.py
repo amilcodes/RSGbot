@@ -93,7 +93,9 @@ ARM_VARIANTS["pure-sol61-xhigh"] = {
 # GPT-6.1-Sol at high (the user 2026-10-24: "yeah drop to high"): at xhigh a decision took ~36-41 s (median), 2.5 times GPT-6-Sol's
 ARM_VARIANTS["pure-sol61-high"] = {
     **ARM_VARIANTS["pure-sol61-xhigh"],
-    "direct2": {**ARM_VARIANTS["pure-sol61-xhigh"]["direct2"], "effort": "high", "step_timeout_s": 400.0},
+    # 240 s: 1720 answers on 2026-10-24 had p50 21 s, p99 85 s, two over 200 s; a turn stalled by a network blip
+    # never answers, and each one cost the full timeout (14 that day)
+    "direct2": {**ARM_VARIANTS["pure-sol61-xhigh"]["direct2"], "effort": "high", "step_timeout_s": 240.0},
 }
 for _base in ("pure", "pure-fable", "pure-astra", "pure-sol-xhigh", "pure-sol61-xhigh", "pure-sol61-high"):
     ARM_VARIANTS[f"{_base}-lockstep"] = {**ARM_VARIANTS[_base], "lockstep": True}

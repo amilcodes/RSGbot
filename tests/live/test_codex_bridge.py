@@ -7,6 +7,7 @@ import asyncio
 import base64
 import importlib.util
 import json
+import os
 import socket
 import struct
 import sys
@@ -105,3 +106,98 @@ async def test_a_call_runs_through_the_server_with_its_files_and_prompt(tmp_path
         out, code = await asyncio.to_thread(call)
     msg = json.loads(json.loads(out.decode().splitlines()[0])["item"]["text"])
     assert code == 0 and msg["prompt"] == "the step" and json.loads(msg["schema"]) == {"type": "object"}
+
+
+def _slow_codex(tmp_path: Path, sleep_s: float) -> Path:
+    """A codex that records its pid, sleeps, then answers (a stream stalled by a network blip)."""
+    body = tmp_path / "slow_codex.py"
+    fake = tmp_path / "codex"
+    fake.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{body}" "$@"\n')
+    body.write_text(
+        "import os, sys, time, pathlib\n"
+        f"pathlib.Path({str(tmp_path / 'pid')!r}).write_text(str(os.getpid()))\n"
+        "sys.stdin.read()\n"
+        f"time.sleep({sleep_s})\n"
+        "print('{}')\n"
+    )
+    fake.chmod(0o755)
+    return fake
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+async def test_heartbeats_keep_a_slow_call_readable(tmp_path):
+    """Empty E frames while codex runs: the client writes nothing for them and still gets the answer."""
+    srv = xb.Server(str(_slow_codex(tmp_path, 0.6)), "tok", None, heartbeat_s=0.1)
+    server = await asyncio.start_server(srv.handle, "127.0.0.1", 0, limit=xb.LINE_LIMIT)
+    port = server.sockets[0].getsockname()[1]
+    head = {"token": "tok", **xb.pack(_session_argv(tmp_path, False), b"x")}
+
+    def call() -> tuple[list[bytes], bytes, int]:
+        sock = socket.create_connection(("127.0.0.1", port))
+        sock.sendall((json.dumps(head) + "\n").encode())
+        sock.shutdown(socket.SHUT_WR)
+        f = sock.makefile("rb")
+        errs, out = [], b""
+        while True:
+            h = f.read(5)
+            kind, n = h[:1], struct.unpack(">I", h[1:])[0]
+            payload = f.read(n)
+            if kind == b"X":
+                return errs, out, int(payload)
+            if kind == b"E":
+                errs.append(payload)
+            elif kind == b"O":
+                out += payload
+
+    async with server:
+        errs, out, code = await asyncio.to_thread(call)
+    assert code == 0 and out.strip() == b"{}" and len(errs) >= 2 and set(errs) == {b""}
+
+
+async def test_a_client_that_left_gets_its_codex_killed(tmp_path):
+    """Live 2026-10-24: the harness gave up at 400 s, the stalled codex ran on for an hour. A write now finds the
+    closed connection and the server kills the run."""
+    srv = xb.Server(str(_slow_codex(tmp_path, 60)), "tok", None, heartbeat_s=0.05)
+    server = await asyncio.start_server(srv.handle, "127.0.0.1", 0, limit=xb.LINE_LIMIT)
+    port = server.sockets[0].getsockname()[1]
+    head = {"token": "tok", **xb.pack(_session_argv(tmp_path, False), b"x")}
+    async with server:
+        sock = socket.create_connection(("127.0.0.1", port))
+        sock.sendall((json.dumps(head) + "\n").encode())
+        sock.shutdown(socket.SHUT_WR)
+        for _ in range(100):
+            if (tmp_path / "pid").exists():
+                break
+            await asyncio.sleep(0.05)
+        pid = int((tmp_path / "pid").read_text())
+        sock.close()
+        for _ in range(100):
+            if not _alive(pid):
+                break
+            await asyncio.sleep(0.05)
+    assert not _alive(pid)
+
+
+async def test_a_run_past_the_cap_is_killed(tmp_path):
+    srv = xb.Server(str(_slow_codex(tmp_path, 60)), "tok", None, heartbeat_s=0.05, max_s=0.5)
+    server = await asyncio.start_server(srv.handle, "127.0.0.1", 0, limit=xb.LINE_LIMIT)
+    port = server.sockets[0].getsockname()[1]
+    head = {"token": "tok", **xb.pack(_session_argv(tmp_path, False), b"x")}
+
+    def call() -> bytes:
+        sock = socket.create_connection(("127.0.0.1", port))
+        sock.sendall((json.dumps(head) + "\n").encode())
+        sock.shutdown(socket.SHUT_WR)
+        return sock.makefile("rb").read()  # until the server closes
+
+    async with server:
+        await asyncio.wait_for(asyncio.to_thread(call), timeout=10)
+    pid = int((tmp_path / "pid").read_text())
+    assert not _alive(pid)

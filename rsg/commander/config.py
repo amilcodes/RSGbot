@@ -132,6 +132,8 @@ class Direct2Config(BaseModel):
     step_timeout_s: float = Field(90.0, gt=5.0, le=600.0)
     max_restarts: int = Field(3, ge=0, le=20)  # more session restarts than this within restart_window_steps: v1 Direct for the rest (infra:session)
     api_retry_delay_s: float = Field(2.0, ge=0.0, le=30.0)
+    no_answer_wait_s: float = Field(5.0, ge=0.0, le=60.0)  # after an ask without an answer, wait this before the next; doubles per miss
+    no_answer_wait_max_s: float = Field(120.0, ge=0.0, le=600.0)
     context: Literal["next", "tree"] = "next"  # progression context in the packet: NEXT (default) or the objective TREE
     max_actions: int = Field(4, ge=1, le=4)
     image_width: int = Field(1280, ge=512, le=1568)  # image 0, the current frame

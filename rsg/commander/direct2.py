@@ -16,6 +16,9 @@ only an 800-char note and the last 8 action lines, and Sonnet made most decision
   error is retried once after ``api_retry_delay_s``, then reseeded; an invalid answer gets one repair turn
   in the same session; more than ``max_restarts`` restarts: v1 Direct (stateless) for the rest of the
   attempt (``infra:session`` in the record).
+  Asks that come back without an answer in a row wait before the next (``no_answer_wait_s``, doubling to
+  ``no_answer_wait_max_s``): with the restart budget spent (lean control stays on v2), a dead provider
+  otherwise had the step re-asked at once, hundreds of times (live 2026-10-24, the Codex bridge tunnel down).
 * **Inputs.** After the first turn only the packet blocks whose text changed are sent (the others are
   named ``unchanged``); an EFFECTS line computed by code (what the last actions changed, blocks broken,
   IGT used); the SOUND block (every subtitle since the last step); INVENTORY as clean counts + hotbar;
@@ -172,6 +175,7 @@ class Direct2Planner(DirectPlanner):
         self.chapter_turns = 0  # step turns in the current session
         self.ctx_tokens = 0
         self.need_seed = False  # the next turn opens a session with SEED (after a rotation or a failure)
+        self.no_answer = 0  # asks in a row that came back without an answer (the next one waits first)
         self.rotate_due: str | None = None
         self.summary_asked = False
         self.sent: dict[str, str] = {}  # block name -> text the current session has seen
@@ -431,6 +435,15 @@ class Direct2Planner(DirectPlanner):
         return self.ctx_tokens > 0 and self.ctx_tokens + 6000 >= self.d2.chapter_tokens
 
     async def _ask2(self, packet: ObservationPacket, view: Any, trig: Trigger, reflect: str, *, repair: list[str] | None = None) -> tuple[CallResult | None, Direct2Answer | None, list[Item] | None, list[str]]:
+        if self.no_answer:
+            wait = min(self.d2.no_answer_wait_max_s, self.d2.no_answer_wait_s * 2 ** (self.no_answer - 1))
+            self.line("SESSION", f"{self.no_answer} asks in a row without an answer: waiting {wait:g}s before the next")
+            await asyncio.sleep(wait)
+        out = await self._ask2_turns(packet, view, trig, reflect, repair=repair)
+        self.no_answer = 0 if out[1] is not None else self.no_answer + 1
+        return out
+
+    async def _ask2_turns(self, packet: ObservationPacket, view: Any, trig: Trigger, reflect: str, *, repair: list[str] | None = None) -> tuple[CallResult | None, Direct2Answer | None, list[Item] | None, list[str]]:
         latch = self.d.latch
         if latch is not None and getattr(latch, "tripped", False):
             latch.note_skip(ROLE)
