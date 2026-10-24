@@ -76,15 +76,21 @@ ARM_VARIANTS["pure-astra"] = {
     "direct2": {**ARM_VARIANTS["pure-sol"]["direct2"], "model": "gpt-6-astra", "effort": "high", "step_timeout_s": 400.0},
 }
 # GPT-6-Sol at xhigh reasoning (the user 2026-10-23: "swap to 6.1 sol xhigh due to claude usage limits getting a bit
-# tight"; the ChatGPT login offers no 6.1 Sol: the server refuses gpt-6.1-sol, and its model list has gpt-6-sol); on the
+# tight"; Codex 0.158.0 on the ChatGPT login offered no 6.1 Sol, see pure-sol61-xhigh below); on the
 # cloud machine `codex` is scripts/codex_bridge.py to the Mac's login. A longer step timeout for the deeper reasoning
 ARM_VARIANTS["pure-sol-xhigh"] = {
     **ARM_VARIANTS["pure-sol"],
     "direct2": {**ARM_VARIANTS["pure-sol"]["direct2"], "effort": "xhigh", "step_timeout_s": 600.0},
 }
+# GPT-6.1-Sol at xhigh (the user 2026-10-24: "yeah upgrade codex and check for 6.1 sol"): Codex CLI 0.164.0 lists it on the
+# ChatGPT login (0.158.0 did not: the server answered model_not_found, as for a made-up name)
+ARM_VARIANTS["pure-sol61-xhigh"] = {
+    **ARM_VARIANTS["pure-sol-xhigh"],
+    "direct2": {**ARM_VARIANTS["pure-sol-xhigh"]["direct2"], "model": "gpt-6.1-sol"},
+}
 # the same arms in lockstep (TAS-style) game time (rsg/live/lockstep.py; the user 2026-10-18: "lets really hillclimb to
 # tickspeed harness"): the world runs only for the ticks an action asks for
-for _base in ("pure", "pure-fable", "pure-astra", "pure-sol-xhigh"):
+for _base in ("pure", "pure-fable", "pure-astra", "pure-sol-xhigh", "pure-sol61-xhigh"):
     ARM_VARIANTS[f"{_base}-lockstep"] = {**ARM_VARIANTS[_base], "lockstep": True}
 """``<policy>@<variant>`` arms (e.g. ``direct2@advisory``): the same ``--arbiter`` with these CommanderConfig overrides
 merged over the run's ``commander_config`` (docs/ADVISORY_CONTROL.md section 6). A plain arm name is unchanged."""
