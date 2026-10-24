@@ -132,6 +132,24 @@ def _snap(hazards: list[HazardObservation] | None = None) -> Any:
     return SimpleNamespace(position=Vec3(0.5, 64.0, 0.5), facing=Facing(yaw=0.0, pitch=10.0), hazards_of=lambda *k: [h for h in hz if h.kind in k])
 
 
+def test_hazard_gate_blocks_fire_on_the_path(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Live 2026-10-24 i1: the fight's gate saw only lava and drops; a piglin fight walked into a netherrack fire, 19 -> 7,
+    and the burning killed the player. Moves and fights share this gate."""
+    import rsg.motor.hazards as hz
+
+    monkeypatch.setattr(hz, "lava_evidence", lambda mc, snap: ([], False))
+    fires: list[HazardObservation] = []
+    snap = SimpleNamespace(position=Vec3(0.5, 64.0, 0.5), facing=Facing(yaw=0.0, pitch=10.0), hazards_of=lambda *k: [],
+                           hazard_items=lambda *k: [f for f in fires if f.kind in k], targeted_block=None, targeted_block_id=None)
+    assert hazard_block(snap, None, ("forward",), 20, 3) is None
+    fires.append(HazardObservation(kind=HazardKind.FIRE, position=Vec3(0.5, 64.5, 2.5), confidence=0.8))
+    blk = hazard_block(snap, None, ("forward",), 20, 3)
+    assert blk is not None and blk[0] == "direct.fire_ahead", blk
+    assert hazard_block(snap, None, ("back",), 20, 3) is None  # walking away from it
+    fires[0] = HazardObservation(kind=HazardKind.FIRE, position=Vec3(3.5, 64.5, 2.5), confidence=0.8)
+    assert hazard_block(snap, None, ("forward",), 20, 3) is None  # beside the path
+
+
 def test_hazard_gate_blocks_visible_lava_and_known_deep_drops_only(monkeypatch: pytest.MonkeyPatch) -> None:
     import rsg.motor.hazards as hz
 

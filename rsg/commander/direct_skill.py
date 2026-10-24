@@ -71,6 +71,7 @@ SKILL = "direct.prims"
 REASONS = {
     "lava_ahead": "the move's corridor holds visible lava (hard gate)",
     "drop_ahead": "the move's corridor holds a known drop deeper than the limit (hard gate)",
+    "fire_ahead": "the move's corridor holds visible fire (hard gate: it sets you on fire, 1 HP a second for 8 s)",
     "damaged": "health dropped during the primitive: keys released",
     "no_target": "mine_target: the F3 targeted-block line names no block",
     "target_mismatch": "mine_target: the targeted block is not the expected one",
@@ -507,8 +508,10 @@ def burning_ahead(snap: Any, mc: Any, heading: float, length: float, verified: f
 
 
 def hazard_block(snap: Any, mc: Any, keys: tuple[str, ...], ticks: int, drop_limit: int, *, not_lava: Any = (), ahead_only: bool = False) -> tuple[str, str] | None:
-    """(reason, detail) when a move of ``ticks`` with ``keys`` would enter visible lava or a known
-    drop deeper than ``drop_limit``; None when the gate has nothing certain against it. ``not_lava``: block cells
+    """(reason, detail) when a move of ``ticks`` with ``keys`` would enter visible lava or fire, or a known
+    drop deeper than ``drop_limit``; None when the gate has nothing certain against it. Fire as the motor's walk sees it
+    (:func:`rsg.motor.primitives.move.fire_in_path`; live 2026-10-24 i1: a piglin fight walked into a netherrack fire,
+    19 -> 7, then the burning killed the player). ``not_lava``: block cells
     (x, y, z) an F3 look found not to be lava (frame lava readings there are skipped). ``ahead_only`` (an escape while
     being hurt): lava counts only in the walking line ahead, not beside or behind the feet (:func:`burning_ahead`)."""
     pos, fac = snap.position, snap.facing
@@ -529,6 +532,16 @@ def hazard_block(snap: Any, mc: Any, keys: tuple[str, ...], ticks: int, drop_lim
             continue
         if abs(q.y - pos.y) <= 2.5 and corridor_hit(pos.x, pos.z, h, length, q.x, q.z, **({"half_width": 0.8, "behind": -0.8} if ahead_only else {})):
             return "direct.lava_ahead", f"lava at {q.x:.0f},{q.y:.0f},{q.z:.0f} within {length:.1f} blocks along yaw {h:.0f}"
+    try:
+        from rsg.motor.primitives.move import fire_in_path, fire_points
+
+        width = float(getattr(getattr(mc, "facts", None), "player_width", 0.6))
+        fire = fire_in_path(pos, h, length, fire_points(snap), half_width=width / 2.0)
+    except Exception:  # noqa: BLE001 - no hazard channel: nothing certain to block on
+        fire = []
+    if fire:
+        q = fire[0]
+        return "direct.fire_ahead", f"fire at {q.x:.0f},{q.y:.0f},{q.z:.0f} within {length:.1f} blocks along yaw {h:.0f}"
     for o in snap.hazards_of(HazardKind.DROP, HazardKind.VOID) or []:
         deep = o.kind is HazardKind.VOID or (o.depth_blocks is not None and o.depth_blocks > drop_limit)
         if not deep:
@@ -1572,7 +1585,7 @@ class DirectPrims:
             blk = hazard_block(s, mc, keys, 4, p.drop_limit, not_lava=not_lava)
             if blk is None:
                 return None
-            if blk[0] == "direct.lava_ahead" and mob_dist is not None:
+            if blk[0] in ("direct.lava_ahead", "direct.fire_ahead") and mob_dist is not None:
                 m = re.search(r"within ([\d.]+) blocks", blk[1])
                 if m is not None and abs(float(m.group(1)) - mob_dist) < 1.5:
                     return None  # the mob's red hurt flash reads as lava in the frame (live 2026-10-18 skeleton bench)

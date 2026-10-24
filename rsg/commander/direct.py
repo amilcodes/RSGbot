@@ -57,7 +57,7 @@ from .progression import note_actions
 from .prompts import prefix_hash, with_tree_ops
 
 OPUS_TRIGGERS = frozenset({"start", "death", "respawn", "phase_change", "no_progress_global", "loop_detected"})
-REFUSALS = frozenset({"lava_ahead", "drop_ahead", "refused_irreplaceable", "held_unknown", "damaged"})
+REFUSALS = frozenset({"lava_ahead", "fire_ahead", "drop_ahead", "refused_irreplaceable", "held_unknown", "damaged"})
 
 
 def step_config(cfg: CommanderConfig) -> CommanderConfig:
