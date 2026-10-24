@@ -321,7 +321,9 @@ class Reread(_Macro):
                     pass
             if out.status is OutcomeStatus.CANCELLED:
                 return out
-            slots = out.detail if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else ""
+            # a failed read says why (live 2026-10-24: every reread of two pilots failed 'inventory unknown' with no word
+            # of which slots, for hours)
+            slots = out.detail if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else f"full inventory read failed ({out.reason}): {out.detail}"
         await ctx.body.wait_ticks(2)
         ev = await _evidence(ctx, f"re-read {', '.join(p.fields)}")
         return Outcome.succeeded(ctx.call, ev, detail=slots) if ev else Outcome.unverified(ctx.call, "no fresh reading" + (f"; {slots}" if slots else ""))

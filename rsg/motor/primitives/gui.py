@@ -336,7 +336,7 @@ async def _read_open_inventory(mc: MotorContext, s: Snapshot, scr: ScreenState, 
         state["closed"] = True  # set first: a failed verify must not send a second close (Escape in game = pause menu)
         await close_screen(mc)
     if unknown and not partial_ok:
-        raise fail("motor.screen_unreadable", f"{len(unknown)} slots unreadable", data={"unknown_slots": unknown, "counts": counts})
+        raise fail("motor.screen_unreadable", f"{len(unknown)} slots unreadable: {', '.join(map(str, unknown))} (inventory screen ids: main 9-35, hotbar 36-44, armour 5-8, offhand 45)", data={"unknown_slots": unknown, "counts": counts})
     extra = {"complete": False, "unknown_slots": unknown} if unknown else {"complete": True}
     detail = f"{len(unknown)} slots unreadable; counts are lower bounds. " if unknown else ""
     return MotorResult.success([ev], detail=detail + slot_map(scr, lay), data={"counts": counts, "worn": worn, "opened": opened, **extra})

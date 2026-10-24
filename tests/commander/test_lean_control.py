@@ -685,6 +685,23 @@ async def test_reread_lists_where_each_stack_is_in_the_sim():
     assert "gold_block 4" in out.detail and "slots (inventory screen ids" in out.detail, out.detail
 
 
+async def test_a_failed_reread_says_which_slots_it_could_not_read(monkeypatch):
+    """Live 2026-10-24: two pilots' rereads failed 'inventory unknown' for hours with no word of which slots (an offhand
+    shield, among others): the motor read's failure now reaches the step's detail."""
+    from rsg.bodies.sim.testkit import flat_world, give
+    from rsg.commander.macros import install_commander_skills
+    from rsg.motor.primitives import gui
+
+    w = flat_world(seed=3)
+    give(w, ("minecraft:iron_pickaxe", 1))
+    h, reg = await _sim_direct(w)
+    install_commander_skills(reg)
+    real = gui.player_counts
+    monkeypatch.setattr(gui, "player_counts", lambda *a, **k: (real(*a, **k)[0], [45]))
+    out = await h.run_skill(reg.get("commander.reread"), {"fields": ["inventory"]}, tick_budget=600)
+    assert "full inventory read failed (motor.screen_unreadable): 1 slots unreadable: 45" in out.detail, out.detail
+
+
 async def test_a_dig_stops_and_backs_out_on_lava_contact():
     """Live 2026-10-16 run 13: a tunnel walked out of its cut into a lava flow and went on, 20 -> 3, dead."""
     import asyncio
