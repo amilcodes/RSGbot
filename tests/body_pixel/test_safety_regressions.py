@@ -396,3 +396,14 @@ async def test_a_screen_no_reader_knows_is_closed_with_escape(make_rig):
     res = await r.body.close_screen()
     assert res.ok and r.client.screen == "in_game", (res, st)
     assert res.detail == {"closed": "unknown"}
+
+
+async def test_a_screen_read_as_credits_is_closed_with_escape(make_rig):
+    """Live 2026-10-24 EC2 i1: an inventory left open under an item tooltip read as the credits screen (green attribute
+    lines on a dark frame); the close was refused (pixel.cannot_close) and every action failed not_in_game for 7 min.
+    Esc closes it (and skips the real end poem)."""
+    r = await make_rig()
+    r.client.screen = "credits"
+    res = await r.body.close_screen()
+    assert res.ok and r.client.screen == "in_game", res
+    assert res.detail == {"closed": "credits"}

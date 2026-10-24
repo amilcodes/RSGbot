@@ -144,7 +144,7 @@ class FakeClient:
         if key == "escape":
             if self.screen == "in_game":
                 self.screen = "pause_f3esc" if "f3" in self.keys_down else "pause_menu"
-            elif self.screen in ("pause_menu", "pause_f3esc", "inventory", "chat", "merchant"):
+            elif self.screen in ("pause_menu", "pause_f3esc", "inventory", "chat", "merchant", "credits"):
                 self.screen = "in_game"
             self.log.append(f"escape -> {self.screen}")
         elif key == "e":
@@ -200,6 +200,8 @@ class FakeClient:
             px[:] = (px * 0.4).astype(px.dtype)
             ph, pw = px.shape[0] // 2, px.shape[1] // 2
             px[ph // 2 : ph // 2 + ph, pw // 2 : pw // 2 + pw] = 198
+        elif self.screen == "credits":  # what an inventory under an item tooltip read as on EC2 (green lines on a dark frame)
+            gs.render_credits(px, k.font, self.scale, ["The player woke up.", "Attack Damage", "Attack Speed", "Durability", "It dreamed"])
         elif self.screen == "title":
             px = scene(self.size[0], self.size[1], seed=5, kind="gradient")
             gs.render_title_screen(px, k.assets, k.font, k.lang, self.scale)

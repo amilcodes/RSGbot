@@ -462,10 +462,14 @@ class PixelActuator:
         if not geo.contains_frame_px(*park):
             return False
         async with self.controller.batch("park_cursor") as b:
-            b.move_to(*geo.frame_to_screen(*park))
+            # twice: on X11 the client's own centring warps the pointer, and that motion event can arrive after the first
+            # move (live 2026-10-24 EC2: inventories opened by rereads kept the cursor on main slot 13; its tooltip hid the
+            # first main row and read as the credits screen, so the close was refused and the pilot was stuck)
+            for _ in range(2):
+                b.move_to(*geo.frame_to_screen(*park))
+                await b.sleep(self.tuning.cursor_settle_s, game=False)
             self.view.cursor_px = park
             self.view.cursor_centred = False
-            await b.sleep(self.tuning.cursor_settle_s, game=False)
         self.view.screen_wall = None
         return True
 
@@ -479,9 +483,11 @@ class PixelActuator:
             return PrimitiveResult.success(detail={"already": "in_game"})
         if st.screen in CONTAINER_SCREENS:
             res = await self._tap_logical("inventory", "close_screen", need_game=False)
-        elif st.screen in (ScreenType.CHAT, ScreenType.UNKNOWN):
+        elif st.screen in (ScreenType.CHAT, ScreenType.UNKNOWN, ScreenType.CREDITS):
             # Esc closes chat, and any screen no reader knows (a villager's trades, an anvil, a brewing stand: live
-            # 2026-10-23 RSGW-56, a use on a villager opened its trades; the close was refused as 'unknown' for 10+ min)
+            # 2026-10-23 RSGW-56, a use on a villager opened its trades; the close was refused as 'unknown' for 10+ min).
+            # 'Credits' too: Esc skips the real end poem, and an inventory under an item tooltip reads as credits (its
+            # green attribute lines on a dark frame; live 2026-10-24 EC2 i1: refused for 7 min, every action not_in_game)
             async with self.controller.batch(f"close_screen.{st.screen.value}") as b:
                 b.tap("escape", reservation=self._close_token)
             res = PrimitiveResult.success()
@@ -492,7 +498,7 @@ class PixelActuator:
         await self._sleep(self.tuning.screen_settle_s)
         self.view.screen_wall = None
         ok, after = await self._await_screen(lambda s: s.screen is ScreenType.IN_GAME)
-        if not ok and st.screen is ScreenType.UNKNOWN and after is not None and after.screen in (ScreenType.PAUSE_MENU, ScreenType.PAUSE_F3ESC):
+        if not ok and st.screen in (ScreenType.UNKNOWN, ScreenType.CREDITS) and after is not None and after.screen in (ScreenType.PAUSE_MENU, ScreenType.PAUSE_F3ESC):
             # the 'unknown' read was the game itself and that Esc paused it: Esc again resumes
             async with self.controller.batch("close_screen.unpause") as b:
                 b.tap("escape", reservation=self._close_token)
