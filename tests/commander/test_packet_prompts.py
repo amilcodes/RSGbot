@@ -153,7 +153,7 @@ def test_under_the_open_sky_after_dark_the_day_time_line_says_shelter():
         return PacketBuilder(ctx, image_width=768).build(v, CommanderMemory(), "start", include_image=False).text()
 
     assert "under the open sky after dark" in text(14500, 15)
-    assert "with night coming" in text(11600, 15) and "closed box" in text(11600, 15)
+    assert "under the open sky" not in text(11600, 15)  # still day
     assert "under the open sky" not in text(6000, 15) and "under the open sky" not in text(23600, 15)  # day, sunrise
     assert "under the open sky after dark" not in text(14500, 0)  # walled in / underground
     assert "under the open sky after dark" not in text(14500, 15, Dimension.NETHER)
@@ -162,5 +162,5 @@ def test_under_the_open_sky_after_dark_the_day_time_line_says_shelter():
 def test_low_health_line_restates_the_survival_rule():
     """The user 2026-10-23: zero deaths; both runs went on at 3-8 health and died."""
     low = _builder(None).build(_view(hud=HudState(health=9.0, hunger=12, air=300, underwater=False)), CommanderMemory(), "start", include_image=False).text()
-    ok = _builder(None).build(_view(hud=HudState(health=18.0, hunger=12, air=300, underwater=False)), CommanderMemory(), "start", include_image=False).text()
-    assert "LOW HEALTH (9.0 < 14): stop the task, wall in" in low and "LOW HEALTH" not in ok
+    ok = _builder(None).build(_view(hud=HudState(health=12.0, hunger=12, air=300, underwater=False)), CommanderMemory(), "start", include_image=False).text()
+    assert "LOW HEALTH (9.0 < 10): eat, and wall in" in low and "LOW HEALTH" not in ok

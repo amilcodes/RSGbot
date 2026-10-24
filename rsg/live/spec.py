@@ -254,26 +254,20 @@ def get_segment(segment_id: str) -> SegmentSpec:
         raise KeyError(f"unknown segment {segment_id!r}; known: {', '.join(sorted(CATALOGUE))}") from exc
 
 
-SAFETY_RULE = (
-    "ZERO DEATHS. A winning run never dies, and a death counts as a failed run: no time saved is worth one. Before each "
-    "step ask what could kill you in the next minute. (1) AVOID FIGHTS. When a hostile mob comes for you, do not fight it: "
-    "get where it cannot reach you first: shelter where you stand (walls and a roof in one action), or dig two down and "
-    "put a block over your head, or by day walk away from it. Fight only when there is no safe way out (it is already on "
-    "you in the open with no time to wall in, a corridor you cannot leave) or when the goal needs that kill (blazes, an "
-    "enderman for pearls); then one mob, at 16+ health, from a cell or behind the shield. (2) NIGHTS in the Overworld: by "
-    "day time 11500 be inside a closed box (shelter, or a hole with a block over your head) or deep underground with the "
-    "way in sealed, or asleep in a bed, and stay until day time 23500. No travel, chopping, hunting or item recovery at "
-    "night. (3) HURT: at health under 14, when something is hitting you, or with two or more hostiles near: stop the task, "
-    "wall in at once, eat to hunger 18+, and wait_ticks inside until health is back to 20; then go on. (4) Never let a "
-    "creeper within 7 blocks; never stand in a skeleton's open line of sight (a wall between you); dark caves, cobweb "
-    "mineshafts and the surface at night are where mobs spawn: do not linger there. (5) Go back for dropped items only by "
-    "day, at full health, when the spot is safe. "
+LESSONS_RULE = (
+    " LESSONS FROM PAST DEATHS (keep progressing: these are the risks that killed earlier runs, not reasons to stop). Nights "
+    "in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in "
+    "sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and "
+    "14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. "
+    "Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. If 5 minutes of game time "
+    "bring no new item or milestone, change the approach."
 )
-"""The user 2026-10-23 night: "these agents are dying far too much, the expected successful run has 0 deaths. why are they
-just not chilling in boxes or in ground at night or in dangerous situations? and avoiding pvp at essentially any cost unless
-necessary, or if running away is more dangerous". Tonight's deaths: fights the pilot chose (a zombie at 12 HP, a spider in
-a mineshaft, a husk and a zombie at night), the surface at night, a creeper at 3 HP while picking berries at night. The
-route guide had said 'running from a zombie or a skeleton rarely works: fight it'. Placed first in the goal."""
+"""What 2026-10-23's deaths taught, kept short and after the route (the user 2026-10-24: "i dont want to overcorrect but i
+think getting back to a similar level in priority to our prior-to-this system might be good, with still some new safeties and
+stuff but correctly balacned based on what e learned form deaths and runs"). The night before, a 'ZERO DEATHS' rule placed
+first in the goal (avoid fights, boxed in all night, heal to 20 under 14) gave ~6 h of Sol runs with 0 deaths and no iron or
+lava: nights in wait_ticks, no fight even at full health with an axe, stall warnings dismissed. The deaths it came from:
+fights at 12 HP or with no weapon, a spider in a cobweb mineshaft, night travel and item recovery, a creeper at 3 HP."""
 
 register(
     SegmentSpec(
@@ -603,13 +597,12 @@ register(
         goal=SegmentGoal(
             objectives=_ms("ow.kit_complete", "portal.lit", "pearls.pearls_14", "fortress.rods_7"),
             rationale=(
-                SAFETY_RULE
-                + "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty "
+                "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty "
                 "inventory. Route: logs, then wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; then iron "
                 "leggings or a chestplate, worn, when the iron is at hand); food. Gold boots before you meet piglins (they leave "
                 "you alone while you wear gold): from Overworld gold ore if you pass some while mining (Y 32 and below, iron "
                 "pickaxe, smelt 4 ingots), otherwise nether gold ore right after arrival, away from piglins. Nights on the "
-                "surface: sleep in your bed (it also sets your respawn point), or wall yourself in and wait_ticks until day. "
+                "surface: sleep in your bed (it also sets your respawn point), or spend it underground working (mining, smelting) with the way in sealed. "
                 "A nether portal: bucket-cast from lava and water, or complete a ruined portal. "
                 "In the Nether: blaze rods from a fortress (7+) and ender pearls (12+: barter gold with piglins, or endermen in "
                 "a warped forest). Craft eyes of ender, throw them to find the stronghold, fill the End portal and go in; kill "
@@ -618,6 +611,7 @@ register(
                 "die you respawn (at your bed, or the world spawn) without your items: keep going toward beating the game. "
                 "Get the items back if the death spot is near and safe, otherwise redo the steps you lost. The attempt ends "
                 "only when the dragon is dead or the time is up."
+                + LESSONS_RULE
             ),
         ),
         exit_gate=ExitGate(all_of=(GatePredicate(kind="dragon_dead"),), fail_on_death=False),
@@ -746,12 +740,11 @@ register(
         goal=SegmentGoal(
             objectives=_ms("ow.kit_complete", "portal.lit", "nether.portal_walled", "nether.gold_boots_on"),
             rationale=(
-                SAFETY_RULE
-                + _fresh_or_continue("From a fresh random-seed world (world spawn, day 0, empty inventory) get to the Nether with the full kit, then ")
+                _fresh_or_continue("From a fresh random-seed world (world spawn, day 0, empty inventory) get to the Nether with the full kit, then ")
                 + "mine gold there safely. The kit, all of it before the portal: wood and stone tools; iron pickaxe, bucket (a "
                 "water bucket), flint and steel, shield; a bed; a boat; 64 cobblestone; cooked food for an hour (meat). Iron "
                 "leggings or a chestplate, worn, when the iron is at hand. Nights on the surface: sleep in your bed (it also sets "
-                "your respawn point) or wall yourself in and wait_ticks until day. The portal: bucket-cast from lava and water, "
+                "your respawn point) or spend it underground working (mining, smelting) with the way in sealed. The portal: bucket-cast from lava and water, "
                 "or complete a ruined portal; light it and go in. In the Nether, first wall the portal in with cobblestone, then "
                 "gold: nether gold ore (netherrack with yellow flecks) drops 2-6 nuggets to any pickaxe; 9 nuggets make an ingot "
                 "(crafting table). Mine it where you can see it on walls near the portal, or strip-mine a 1x2 tunnel (tunnel "
@@ -765,7 +758,7 @@ register(
                 "until it dies and pick up the pearl. Stay alive: eat, shield up near skeletons and piglins you "
                 "angered, never walk into lava, get out of a ghast's sight (dig into a wall). If you die you respawn (at your bed, "
                 "or the world spawn) without your items: get them back if the death spot is near and safe, else redo the steps."
-                + FOOD_RULE + BED_RULE
+                + FOOD_RULE + BED_RULE + LESSONS_RULE
                 + _carry_note()
             ),
         ),
@@ -792,8 +785,7 @@ register(
         goal=SegmentGoal(
             objectives=_ms("pearls.pearls_12", "fortress.rods_7"),
             rationale=(
-                SAFETY_RULE
-                + "Continue this run in the world as the last attempt left it (read your inventory and position first). You "
+                "Continue this run in the world as the last attempt left it (read your inventory and position first). You "
                 "are in the Nether with your kit and gold boots on. Get 12 ender pearls and 7 blaze rods; gold is no longer "
                 "the goal (keep it for bartering if a bastion comes up). IN THIS ORDER: (1) tools: two stone pickaxes and a "
                 "spare (wood from warped or crimson stems with the axe, a crafting table, sticks; heads from blackstone or "
@@ -814,9 +806,9 @@ register(
                 "Never break the spawner. You heal only with food: hoglins in crimson forests drop porkchops (a furnace "
                 "cooks with stems or planks as fuel), or go back through your portal for Overworld animals. In the Overworld "
                 "(after a death, or for food): at night wall yourself in (shelter) and wait_ticks until day; never keep "
-                "chopping or mining while a mob hits you (wall in first). If you die you respawn without your items: get them back if the "
+                "chopping or mining while a mob hits you (fight it or shelter first). If you die you respawn without your items: get them back if the "
                 "death spot is near and safe, else redo the steps."
-                + FOOD_RULE + BED_RULE
+                + FOOD_RULE + BED_RULE + LESSONS_RULE
                 + _carry_note()
             ),
         ),
@@ -844,15 +836,14 @@ register(
         goal=SegmentGoal(
             objectives=_ms("ow.kit_complete", "portal.lit", "pearls.pearls_14", "fortress.rods_7"),
             rationale=(
-                SAFETY_RULE
-                + "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty "
+                "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty "
                 "inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has "
                 "one or two; break them with any tool and carry two or three: one for the respawn point, the others for the "
                 "dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms "
                 "too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron "
                 "golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings "
                 "or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins. Nights on the "
-                "surface: sleep in your bed, or wall yourself in and wait_ticks until day. A nether portal: bucket-cast from "
+                "surface: sleep in your bed, or spend it underground working (mining, smelting) with the way in sealed. A nether portal: bucket-cast from "
                 "lava and water, or complete a ruined portal. In the Nether: ender pearls (12+) from endermen in a warped "
                 "forest (blue-green fungus): boat-trap one (set your boat where it walks, look at its head so it comes, keep "
                 "the boat between you; seated it cannot teleport) or fight one alone with the shield; never two. Blaze rods "
@@ -865,7 +856,7 @@ register(
                 "alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of "
                 "a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and "
                 "safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up."
-                + FOOD_RULE + BED_RULE + _spawn_note() + _carry_note()
+                + FOOD_RULE + BED_RULE + LESSONS_RULE + _spawn_note() + _carry_note()
             ),
         ),
         exit_gate=ExitGate(all_of=(GatePredicate(kind="dragon_dead"),), fail_on_death=False),
