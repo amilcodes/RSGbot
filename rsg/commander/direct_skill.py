@@ -434,6 +434,15 @@ async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: s
     return None
 
 
+def fluid_of(s: Any) -> tuple[Any, str] | None:
+    """F3's targeted fluid on a snapshot: ``(position, id)`` or None. The motor Snapshot has it as a property; it was read
+    as a method behind ``callable(...)``, which a property's value never is, so every look-ahead read no fluid at all (live
+    2026-10-24: 4419 traced looks, every 'fluid' None, though F3 showed water and flowing_water: the coarse lava stop and
+    the water rules never ran live; the tests' fakes had it as a lambda)."""
+    v = getattr(s, "targeted_fluid", None)
+    return v() if callable(v) else v
+
+
 def on_water(fl: Any, lvl: int) -> bool:
     """F3's targeted fluid is water no higher than the block at the feet (``lvl`` + 1 for a boat or a walker; ``lvl`` + 2
     for a swimmer, whose feet are below the surface block): the path goes on over water, not over a drop. A fall into
@@ -696,7 +705,7 @@ class DirectPrims:
         if looks is None:
             return
         tb, pos, fac = s.targeted_block, s.position, s.facing
-        fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
+        fl = fluid_of(s)
         looks.append({"want": want, "pitch": None if fac is None else round(float(fac.pitch), 2), "yaw": None if fac is None else round(float(fac.yaw), 2),
                       "pos": None if pos is None else [round(pos.x, 3), round(pos.y, 3), round(pos.z, 3)],
                       "tb": None if tb is None else [tb.x, tb.y, tb.z], "id": getattr(s, "targeted_block_id", None),
@@ -785,7 +794,7 @@ class DirectPrims:
             if s.facing is None or abs(s.facing.pitch - pt) > 4.0:
                 coarse_d = None
                 break
-            fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
+            fl = fluid_of(s)
             if fl is not None and "lava" in str(fl[1]):
                 # lava on the path stops the walk: the full profile below can end at a step down or a side face before its
                 # own look reaches it (live 2026-10-23 RSG-9-r12: a coarse look named flowing_lava 5 blocks ahead in a dip,
@@ -810,7 +819,7 @@ class DirectPrims:
             self._trace_look(pt, s)
             if s.facing is None or abs(s.facing.pitch - pt) > 4.0:
                 break
-            fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
+            fl = fluid_of(s)
             if fl is not None and "lava" in str(fl[1]):
                 return near, f"{fl[0].x},{fl[0].y},{fl[0].z}", False
             if on_water(fl, lvl) and s.position is not None:
@@ -1361,7 +1370,7 @@ class DirectPrims:
         s = await self._probe_look(ctx, mc, yaw, pitch, s)
         verdict = None
         with contextlib.suppress(Exception):
-            fl = s.targeted_fluid() if callable(getattr(s, "targeted_fluid", None)) else None
+            fl = fluid_of(s)
             tb = s.targeted_block
             if (fl is None or "lava" not in str(fl[1])) and tb is not None and math.dist((tb.x, tb.y, tb.z), (cx, cy, cz)) <= 1.5:
                 verdict = (cx, cy, cz)

@@ -795,7 +795,10 @@ class DirectPieScan:
                 free_t0[0] = ctx.clock.igt_ticks()
             s0 = await mc.snap_motor()
             h0[0] = getattr(s0, "health", None)
-            slot0 = s0.selected_slot() if callable(getattr(s0, "selected_slot", None)) else None
+            # the motor Snapshot's selected_slot is a property: read as a method behind callable(...), it was always None and
+            # the slot the pie digits switched away from was never selected again (2026-10-24, the same slip as fluid_of)
+            slot0 = getattr(s0, "selected_slot", None)
+            slot0 = slot0() if callable(slot0) else slot0
             if s0.facing is not None:
                 y0, p0 = float(s0.facing.yaw), float(s0.facing.pitch)
             await mc.ensure_running()

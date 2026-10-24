@@ -1296,3 +1296,47 @@ async def test_water_on_the_path_is_not_a_drop():
     feet = 61.9
     near, lava_at, wall = await prims._near_ground(SimpleNamespace(), SimpleNamespace(sneak_held=False, facts=None), 0.0, feet, None)
     assert lava_at is None and not wall and near is not None and near >= 3.0, (near, lava_at, wall)
+
+
+async def test_the_look_ahead_reads_the_real_snapshots_fluid_property():
+    """Live 2026-10-24: the motor Snapshot's targeted_fluid is a property; the look-ahead read it as a method behind
+    callable(...), so all 4419 traced looks read no fluid (the coarse lava stop and the water rules never ran live).
+    Real Snapshots here, not fakes with a lambda."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import PROBE_COARSE, PROBE_PITCHES, DirectPrims, fluid_of
+    from rsg.core.observation import F3Readout, Observation, ObsChannel, Reading
+    from rsg.core.provenance import Provenance
+    from rsg.core.stamp import Stamp
+    from rsg.core.units import BlockPos, Facing, Vec3
+    from rsg.motor.sense import Snapshot
+
+    st = Stamp(tick=1, wall=1.0)
+
+    def snap(pitch: float, feet: float, block: tuple[int, int, int], fluid: tuple[tuple[int, int, int], str] | None) -> Snapshot:
+        f3 = F3Readout(xyz=Vec3(0.5, feet, 0.5), facing=Facing(0.0, pitch), targeted_block=BlockPos(*block), targeted_block_id="minecraft:sand",
+                       targeted_fluid=None if fluid is None else BlockPos(*fluid[0]), targeted_fluid_id=None if fluid is None else fluid[1])
+        obs = Observation(frame_id=None, stamp=st, body_kind="pixel", readings={ObsChannel.F3: Reading.ok(f3, provenance=Provenance.PIXEL_OVERLAY, stamp=st, source="f3")})
+        return Snapshot(obs)
+
+    assert fluid_of(snap(30.0, 70.0, (0, 69, 2), ((0, 62, 3), "minecraft:water")))[1] == "minecraft:water"
+    assert fluid_of(snap(30.0, 70.0, (0, 69, 2), ((0, 69, 2), "minecraft:empty"))) is None
+
+    import math as m
+
+    def run(feet: float, fluid_for) -> Any:
+        prims = DirectPrims(None)
+
+        async def probe_look(ctx: Any, mc: Any, yaw: float, pitch: float, s: Any = None) -> Any:
+            d = (1.6 + 0.9) / m.tan(m.radians(pitch))
+            z = int(0.5 + d)
+            return snap(pitch, feet, (0, 55, z + 4), fluid_for(z))
+
+        prims._probe_look = probe_look  # type: ignore[method-assign]
+        return prims._near_ground(SimpleNamespace(), SimpleNamespace(sneak_held=False, facts=None), 0.0, feet, None)
+
+    near, lava_at, wall = await run(61.9, lambda z: ((0, 62, z), "minecraft:water"))  # swimming at the surface
+    assert lava_at is None and near is not None and near >= 3.0, (near, lava_at, wall)
+    near, lava_at, wall = await run(70.0, lambda z: ((0, 69, z), "minecraft:lava"))  # lava on the path
+    assert lava_at is not None, (near, lava_at, wall)
+    assert PROBE_COARSE and PROBE_PITCHES
