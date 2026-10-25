@@ -9,7 +9,7 @@
   It never blocks the agent: frames are skipped when the machine is loaded or the sampler is
   late, recording stops cleanly on any error, and the disk rules below always win.
 * Disk rules (the Mac's disk is nearly full): no recording below ``min_free_bytes`` free
-  (5 GB, checked at start, every minute and at every chunk); at most ``max_bytes`` (150 MB) written per
+  (5 GB, checked at start, every minute and at every chunk); at most ``max_bytes`` (600 MB) written per
   attempt: the sampling rate is lowered to fit the attempt's expected length once the first
   chunk measured the real bytes per frame, and recording stops at the cap. The output video
   always plays at ``fps`` (a lowered sampling rate plays as a faster timelapse; the caption's
@@ -189,7 +189,9 @@ class VideoConfig:
     jpeg_quality: int = 80
     crf: int = 26
     chunk_frames: int = 240  # ~60 s of 4 fps: raw JPEGs on disk stay under ~25 MB
-    max_bytes: int = 150 * MB  # per attempt: encoded chunks + JPEGs not yet encoded
+    # per attempt: encoded chunks + JPEGs not yet encoded. 600 MB: a lockstep attempt runs many wall hours (live 2026-10-25
+    # EC2 i2: 150 MB was spent after ~7 h of a 9.5 h attempt and the last 2.6 h went unrecorded); RSG_LIVE_VIDEO_MAX_MB sets it
+    max_bytes: int = field(default_factory=lambda: int(float(os.environ.get("RSG_LIVE_VIDEO_MAX_MB", "600")) * MB))
     min_free_bytes: int = 5 * GB  # no recording below this much free disk
     disk_check_s: float = 60.0  # free disk re-checked this often (wall), whatever the sampling rate
     min_fps: float = 0.25
