@@ -17,7 +17,7 @@ Space, the frames stay live; the mod only ever has the game's own pixels.
 :class:`ModFrameGrabber` (a :class:`~rsg.shell.capture.Grabber`, ``covered_safe = True``)
     A :class:`~rsg.core.ruleset.PrivilegedAdapter` that needs a ``Channel.FRAME_MOD`` token
     (TRAINING / TRAINER and VALIDATION / VALIDATOR only). Every grab returns a frame captured
-    after the previous one (``after_seq``) and at most ``max_age_ms`` (100) old, so a repeated
+    after the previous one (``after_seq``) and at most ``max_age_ms`` (400) old, so a repeated
     picture means the client stopped rendering, never a stale capture path; when no such frame
     arrives within ``timeout_ms`` the grab raises (``timeout``) instead of returning an old frame
     (only after a reconnect, whose seqs restart, is the seq condition dropped; the age bound stays).
@@ -457,6 +457,13 @@ class ModFrameClient:
             return ModFrame(dict(body), decode_pixels(body, payload))
 
 
+MAX_AGE_MS = 400
+"""How old a grabbed frame may be (each grab also asks for a frame newer than the last). The readback is asynchronous (a
+pixel buffer: a frame is published one or two rendered frames late), so the bound must cover ~2 frame intervals of the
+slowest client: live 2026-10-25 EC2 i1 rendered a rainy taiga village at ~9 fps in software (llvmpipe); at 100 ms no frame
+ever qualified and every start was refused 'no frame ... within 3000 ms'."""
+
+
 class ModFrameGrabber(PrivilegedAdapter):
     """:class:`~rsg.shell.capture.Grabber` over the mod's own framebuffer (see the module docstring)."""
 
@@ -471,7 +478,7 @@ class ModFrameGrabber(PrivilegedAdapter):
         *tokens: CapabilityToken,
         client: ModFrameClient,
         window: Any = None,
-        max_age_ms: int = 100,
+        max_age_ms: int = MAX_AGE_MS,
         timeout_ms: int = 3000,
         full_tolerance_pt: float = 0.75,
         fresh: bool = True,

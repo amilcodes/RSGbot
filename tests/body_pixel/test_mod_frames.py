@@ -378,7 +378,9 @@ def test_full_content_region_is_the_full_framebuffer_on_retina(rs, fake, window)
         assert np.array_equal(sub, fake.image[10:50, 20:100])
         assert "after_seq" not in fake.requests[0]["args"]  # the first grab takes the latest frame
         assert fake.requests[-1]["args"]["after_seq"] == fake.seq - 1  # every later grab a newer one
-        assert fake.requests[-1]["args"]["max_age_ms"] == 100
+        from rsg.shell.mod_frames import MAX_AGE_MS
+
+        assert fake.requests[-1]["args"]["max_age_ms"] == MAX_AGE_MS == 400  # ~2 frames of a 9 fps software render
         with pytest.raises(ValueError):
             g.region_fb((x - 5, y, 10, 10))
     finally:
