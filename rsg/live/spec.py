@@ -269,7 +269,9 @@ LESSONS_RULE = (
     "in the Overworld: sleep in your bed, or spend the night underground working (mining, smelting) with the way in "
     "sealed; do not travel, hunt or go back for items on the surface at night. Fight one mob at a time, with a weapon and "
     "14+ health; walk away from creepers; wall in rather than fight a group or fight under 10 health, then eat and go on. "
-    "Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. In the Nether, fire and lava "
+    "Do not linger in dark caves or cobweb mineshafts without a pickaxe and blocks to seal with. Without a weapon or food "
+    "(after a respawn, say) do not roam caves at night: dig into a wall, seal it, wait for day, then go up for wood, food "
+    "and a weapon by a route you know. In the Nether, fire and lava "
     "kill: do not fight or sprint beside them, and without gold armour block an angry piglin off with cobblestone (or go "
     "back through the portal) instead of fighting it among fires. If 5 minutes of game time bring no new item or "
     "milestone, change the approach."
@@ -281,7 +283,9 @@ first in the goal (avoid fights, boxed in all night, heal to 20 under 14) gave ~
 lava: nights in wait_ticks, no fight even at full health with an axe, stall warnings dismissed. The deaths it came from:
 fights at 12 HP or with no weapon, a spider in a cobweb mineshaft, night travel and item recovery, a creeper at 3 HP.
 The Nether sentence: 2026-10-24 i1 (Opus), no gold on, fought an angry piglin at 19 HP beside netherrack fires; the fight
-walked it into a fire, 19 -> 7, and the burning killed it (the fight gate now also refuses fire)."""
+walked it into a fire, 19 -> 7, and the burning killed it (the fight gate now also refuses fire).
+The respawn sentence: 2026-10-25 i1 died three times in the caves round its cave-floor bed after respawning with nothing:
+a creeper at 2 HP, then zombies with skeletons at night, roaming unarmed with no food each time."""
 
 register(
     SegmentSpec(
