@@ -697,10 +697,14 @@ BED_RULE = (
     " A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you "
     "sleep; the chat says when the respawn point is set), then carry it on. A death then puts you back at the portal with "
     "full health instead of at the world spawn. Later, at the stronghold, do the same beside the end portal before the "
-    "End. Beds only in the Overworld: in the Nether and the End a bed explodes when used."
+    "End. Beds only in the Overworld: in the Nether and the End a bed explodes when used. If that portal is underground, "
+    "a death puts you there with nothing, and stone cannot be mined by hand: leave a chest by the bed with a spare stone "
+    "pickaxe, 4 sticks, a few planks and some food, and keep a way out you can walk."
 )
 """The user 2026-10-23: "a bed at portal and then bed at end portal would be valuable" (respawn by the portal: RSG-9's
-deaths respawned at the world spawn ~230 blocks away and walked back)."""
+deaths respawned at the world spawn ~230 blocks away and walked back). The underground sentence: 2026-10-25 both runs'
+portals were cast by lava at Y 11-12 with the bed beside them; each death respawned the pilot there empty-handed, walled
+in by stone it could not break (i1 three deaths in the caves, then a ghast in the Nether; i2 hours of hand-digging dirt)."""
 
 
 def _spawn_note() -> str:
