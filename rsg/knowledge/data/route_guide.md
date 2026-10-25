@@ -39,8 +39,8 @@ Optional extras that buy safety: a bed (night, spawn point, End damage), a shiel
   crimson and warped planks make no boat), bed (3 planks), shield (6 planks), and spare fuel.
 - Break the log at eye level and the ones you can reach; leave the top of tall trees. Pick dropped logs up before moving
   on. Pick the crafting table back up when you leave (it costs 4 planks every time otherwise).
-- Keep 4+ spare sticks and a few planks for the whole Overworld part of the run. A pickaxe that breaks underground with
-  no sticks leaves you stranded far from any tree.
+- Keep 4+ spare sticks and a few planks for the whole Overworld part of the run, and take 8+ logs into the Nether
+  (section 14). A pickaxe that breaks underground or in the Nether with no sticks leaves you stranded far from any tree.
 
 == 4. STONE TOOLS ==
 - Find stone: exposed in hills, cliffs, riverbanks and cave mouths, or 1-4 blocks under the grass in most biomes (dig a
@@ -217,10 +217,21 @@ Arrival:
   survives the blast: hide behind it. You can hit a fireball back. Break line of sight and keep moving.
 Finding structures:
 - Finding structures: the Nether is cut into 432 x 432-block regions (27 chunks) with one bastion (60%) or fortress
-  (40%) each; bastions never generate in basalt deltas. pie_scan lists what is loaded within ~175 blocks (a spawner:
-  a fortress or a treasure bastion; chests: a bastion, fortress or ruined portal). Use it on arrival and after every
-  ~150 blocks of travel. For the direction use scan: each view's E: rendered/loaded count rises toward a crowd of mobs
-  (a bastion's piglins and hoglins; but striders over lava and ghasts count too, so look at the thumbnail as well).
+  (40%) each; bastions never generate in basalt deltas. A region's structure starts inside the first 368 blocks of it on
+  each axis: for region R = floor(x / 432) (and the same for z), x from R*432 to R*432 + 368. pie_scan lists what is
+  loaded within the render distance, ~110 blocks at render distance 8 (~175 at 12): a spawner means a fortress (or a
+  treasure bastion), chests a bastion, fortress or ruined portal. Use it on arrival and after every ~100 blocks of
+  travel, so the readings overlap.
+- When pie_scan lists a structure, locate it before turning: pie_scan directions=8 gives its bearing (to ~15 degrees);
+  then move 30-40 blocks to the side of that bearing and take a second directions=8. The structure is where the two
+  bearings cross. Keep your heading until two readings agree: the heading you were on is what brought it into range.
+  A spawner or chest SHARE is relative to everything else loaded (it falls when more chests load), not a distance.
+  Check the estimate against the region rule above: outside this region's start box it is a neighbouring region's
+  structure. Fortress bricks (dark red, bridges on pillars) can be seen from far off: a visual scan from height helps.
+  Live 2026-10-25: a spawner showed up while bridging west along the line to this region's fortress; one directions=8
+  reading said south and the pilot turned south about 130 blocks short of it.
+- A crowd of mobs also marks a bastion: each scan view's E: rendered/loaded count rises toward its piglins and hoglins
+  (striders over lava and ghasts count too, so look at the thumbnail as well).
 - Bastions: big dark blackstone buildings; fortresses: dark red nether-brick bridges and towers (often running north-
   south or east-west). Get height or look along open areas; travel in straight lines, not circles.
 Gold and pearls (bastion):
@@ -310,7 +321,12 @@ Blaze rods (fortress):
   32+ blocks (dirt/cobblestone for moulds), 8+ cooked food, a bed, a shield. When the iron is at hand: iron leggings or
   a chestplate, worn. Gold ore passed while mining (Y 32 and below, iron pickaxe): smelt 4 ingots for gold boots.
 - Entering the Nether: full health and food, 64+ cobblestone, flint and steel (to relight your portal), pickaxe, axe or
-  sword, food, gold boots (4 gold) if you will meet piglins, a water bucket is useless there.
+  sword, food, gold boots (4 gold) if you will meet piglins, a water bucket is useless there. Wood for tools: 8+ logs
+  (or 32 planks) and a crafting table, so stone pickaxes can be made from your cobblestone on the spot (3 cobblestone +
+  2 sticks each; the Nether's crimson and warped stems are often far away). Dig netherrack with stone or wooden pickaxes
+  and keep the iron one for gold blocks, obsidian and emergencies: a 1x2 tunnel breaks two blocks per block walked, so a
+  stone pickaxe lasts ~60 blocks of tunnel and an iron one ~120. Live 2026-10-24: the iron pickaxe broke in a tunnel
+  with 3 planks and 1 stick left; the pilot walked back to the Overworld for wood.
 - Hunting pearls/rods: 64+ blocks to wall yourself in, food, a weapon, shield; for bartering, gold ingots/blocks.
 - Stronghold and End: 12-14+ eyes, pickaxe, 64+ blocks, food, beds (only from behind obsidian), a bow and arrows if
   you have them, a bucket of water for falls in the Overworld.
