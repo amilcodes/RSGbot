@@ -100,7 +100,10 @@ class StackConfig:
     arbiter_seed: int | None = None
     cycle_ticks: int = 0  # pull mode only: world ticks per decision cycle while no lease is held
     unavailable_captures: int = 20  # consecutive all-UNAVAILABLE captures -> NOT_CONFIGURED
-    unavailable_min_s: float = 120.0  # ... lasting at least this long (wall seconds)
+    # ... lasting at least this long (wall seconds). 600: on the cloud machine both games render in software (llvmpipe); a
+    # world generated on the other instance starved one client's rendering for over 2 min and ended a healthy attempt
+    # (live 2026-10-25 i1 093902: 'no frame ... within 3000 ms', 20 captures in 120 s)
+    unavailable_min_s: float = 600.0
     arbiter_llm_client: Any = None  # tests only: an offline LlmClient for the LLM arbiter (rsg.arbiter.testing.FakeLlmProvider)
     extra_tag_exemptions: dict[str, str] = field(default_factory=dict)  # test registries only (the campaign's SimBody drivers)
     start_phase: str | None = None  # None: the phase table's first phase (overworld_kit); live segments start mid-run
