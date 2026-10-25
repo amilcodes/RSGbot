@@ -219,6 +219,20 @@ async def test_staircase_up_climbs_without_breaking_overhead(rig):
     assert_never_underfoot_or_overhead(log)
 
 
+async def test_staircase_up_from_an_edge_starts_from_the_cell_that_holds_the_player(rig):
+    """Live 2026-10-24 EC2 i1: crouched on the rim of a thin pillar (x -120.2: feet cell x -121 was air over the lava sea,
+    the hitbox still on the pillar's block); stairs centred it in the floorless feet cell and it fell into the lava."""
+    w = flat_world(seed=10)
+    fill(w, -6, 70, 2, 6, 80, 14, "minecraft:stone")  # the hill to climb, south
+    fill(w, -3, 50, -3, -1, 69, 3, "minecraft:air")  # a shaft west of x 0: no floor under the feet cell x -1
+    place_player(w, -0.2, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    give(w, (PICK, 1))
+    r = await rig(w)
+    res = await r.m.move.staircase_up(73, "south", tool=PICK)
+    assert r.player.y >= 70.0, (r.player.x, r.player.y, res)  # never fell into the shaft
+    assert res.ok and int(r.player.y) == 73 and math.floor(r.player.x) == 0, (res, r.player.x)
+
+
 async def test_staircase_up_from_a_roofed_cell(rig):
     w = flat_world(seed=10)
     fill(w, -6, 70, 2, 6, 80, 14, "minecraft:stone")

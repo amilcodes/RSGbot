@@ -1187,6 +1187,24 @@ async def _feet(mc: MotorContext) -> tuple[Snapshot, Vec3, BlockPos]:
     return s, pos, feet_block(pos)
 
 
+async def _standing_cell(mc: MotorContext, pos: Vec3) -> BlockPos:
+    """The cell the player stands in: the feet cell, or, when the hitbox reaches into a neighbour and the feet cell has no
+    floor, the overlapped neighbour that does (a crouch at an edge keeps the player up on the next block). Centring in
+    the floorless feet cell walks the player off the edge: live 2026-10-24 EC2 i1, crouched at x -120.2 on the rim of a
+    thin brick pillar over the Nether's lava sea; stairs north centred it in cell x -121 (air), it fell 23 blocks into
+    the lava and burned with its kit. No floor in any overlapped cell: motor.no_support, nothing moved."""
+    here = feet_block(pos)
+    hw = mc.facts.player_width / 2.0 - 1e-3
+    cells = sorted({BlockPos(math.floor(x), here.y, math.floor(z)) for x in (pos.x - hw, pos.x + hw) for z in (pos.z - hw, pos.z + hw)},
+                   key=lambda c: (c != here, (c.x + 0.5 - pos.x) ** 2 + (c.z + 0.5 - pos.z) ** 2))
+    if len(cells) == 1:
+        return here
+    for c in cells:
+        if await _solid(mc, c.offset(0, -1, 0)) is CellState.SOLID:
+            return c
+    raise fail("motor.no_support", f"no floor under {here} nor the cells the feet overlap: you stand at an edge")
+
+
 async def _step_into(mc: MotorContext, cell: BlockPos, *, jump: bool = False, sneak: bool = True) -> Snapshot:
     """Move the feet into ``cell`` (same level, one down, or one up with ``jump``) and verify by F3."""
     s, pos, here = await _feet(mc)
@@ -1243,6 +1261,7 @@ async def staircase_down(mc: MotorContext, target_y: int, heading: Heading | str
 
 async def _staircase_down(mc: MotorContext, target_y: int, heading: Heading | str | float | None, *, tool: str | None, max_steps: int, allow_outside_ring: bool) -> MotorResult:
     s, pos, here = await _feet(mc)
+    here = await _standing_cell(mc, pos)
     h = Heading.parse(heading if heading is not None else (s.facing.yaw if s.facing else 0.0))
     if target_y < here.y:
         refuse_below_lava_sea(mc, s, target_y)
@@ -1304,6 +1323,7 @@ async def staircase_up(mc: MotorContext, target_y: int, heading: Heading | str |
 
 async def _staircase_up(mc: MotorContext, target_y: int, heading: Heading | str | float | None, *, tool: str | None, max_steps: int, allow_outside_ring: bool) -> MotorResult:
     s, pos, here = await _feet(mc)
+    here = await _standing_cell(mc, pos)
     h = Heading.parse(heading if heading is not None else (s.facing.yaw if s.facing else 0.0))
     evidence: list = []
     steps = 0
@@ -1388,6 +1408,7 @@ async def pillar_up(mc: MotorContext, n: int, item: str, *, allow_in_end: bool =
     if end_or_unknown(s) and not allow_in_end:
         where = "the End" if s.dimension is Dimension.END else "an unknown dimension"
         raise fail("motor.refused_pillar_dragon_flying", f"pillar in {where} (gate.dragon.never_on_pillar_while_flying)")
+    here = await _standing_cell(mc, pos)
     r = await center(mc, here)
     if not r.ok:
         return r
