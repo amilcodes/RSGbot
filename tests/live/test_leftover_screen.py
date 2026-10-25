@@ -49,6 +49,14 @@ async def test_a_leftover_inventory_is_closed_before_setup():
     assert d.log and "inventory" in d.log[0][1]
 
 
+async def test_a_screen_read_as_credits_or_unknown_is_closed_before_setup():
+    """Live 2026-10-24 EC2 i1: an inventory left open under an item tooltip read as the credits; the restart was refused."""
+    for scr in (ScreenType.CREDITS, ScreenType.UNKNOWN):
+        d, body = _Director(), _Body([scr, ScreenType.IN_GAME])
+        await d._ensure_running(SimpleNamespace(body=body))
+        assert body.closed == 1 and d.f3 is True, scr
+
+
 async def test_a_title_screen_still_refuses():
     d, body = _Director(), _Body([ScreenType.TITLE])
     with pytest.raises(AttemptRefused):

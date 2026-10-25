@@ -711,10 +711,13 @@ class SegmentDirector:
         scr = obs.screen.value_or_none()
         if scr is None:
             raise AttemptRefused("the screen is unreadable at the start (is the game window visible?)")
-        leftover = (ScreenType.INVENTORY, ScreenType.CRAFTING_TABLE, ScreenType.FURNACE, ScreenType.CHEST_SMALL, ScreenType.CHEST_LARGE, ScreenType.CHAT, ScreenType.ADVANCEMENTS)
+        leftover = (ScreenType.INVENTORY, ScreenType.CRAFTING_TABLE, ScreenType.FURNACE, ScreenType.CHEST_SMALL, ScreenType.CHEST_LARGE, ScreenType.CHAT, ScreenType.ADVANCEMENTS,
+                    ScreenType.CREDITS, ScreenType.UNKNOWN)
         if scr.screen in leftover:
             # a container screen the previous attempt left open (live W1 2026-10-06: a heartbeat lapse
-            # during craft_kit's inventory read left the inventory up; every later trial was refused)
+            # during craft_kit's inventory read left the inventory up; every later trial was refused). Credits / unknown:
+            # Esc (body.close_screen); live 2026-10-24 EC2 i1: an inventory under an item tooltip read as the credits
+            # and the restarted attempt was refused 'not in a world (screen credits)'.
             r = await agent.body.close_screen()
             self._oplog("closed a leftover screen before setup", f"{scr.screen.value}: {'ok' if r.ok else f'{r.reason} {r.detail}'}")
             obs = await agent.body.observe()
