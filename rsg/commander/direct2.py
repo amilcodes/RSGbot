@@ -61,6 +61,7 @@ from .prompts import prefix_hash, with_tree_ops
 from .sound import SoundRing
 
 ROLE = "direct2"
+SEED_TIMEOUT_FACTOR = 2.0  # a SEED turn's timeout: this times direct2.step_timeout_s
 REFLECT_TRIGGERS = frozenset({"start", "death", "respawn", "phase_change", "no_progress_global", "loop_detected"})
 
 
@@ -470,7 +471,10 @@ class Direct2Planner(DirectPlanner):
             content, n_images, logged_text = self._turn_content(packet, view, trig, reflect, seed=seed, repair=repair, summary=summary, scan=scan)
             n = self._next_call_no()
             self._log_request(n, logged_text, content, seed=seed, summary=summary, repair=repair is not None)
-            tr = await self.session.turn(content, timeout_s=self.d2.step_timeout_s)
+            # a SEED turn (a new session: the story, the code facts and up to max_images thumbnails at once) takes longer
+            # than a step: live 2026-10-25 GPT-6.1-Sol high, seed turns timed out at 240 s and each timeout opened the
+            # next session with another seed turn, a loop that spent half of every hour waiting
+            tr = await self.session.turn(content, timeout_s=self.d2.step_timeout_s * (SEED_TIMEOUT_FACTOR if seed else 1.0))
             res = self._account(n, tr, n_images, trig, seed=seed, summary=summary, repair=repair is not None)
             # the turn is in the session's history whatever its outcome (a retry re-sends it): count what it carries
             self.session_images += n_images

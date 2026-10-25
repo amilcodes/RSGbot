@@ -720,6 +720,26 @@ async def test_asks_without_an_answer_wait_longer_each_time_until_one_answers(kb
     assert r.summary["direct2"]["infra"] is None  # lean: still Direct v2
 
 
+async def test_a_seed_turn_gets_a_longer_timeout(kb: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Live 2026-10-25 (GPT-6.1-Sol high): seed turns timed out at the step timeout, and each timeout opened the next
+    session with another seed turn."""
+    from rsg.commander.direct2 import SEED_TIMEOUT_FACTOR
+    from rsg.llm.claude_session import SessionActor
+
+    seen: list[float] = []
+    real = SessionActor.turn
+
+    async def turn(self: Any, content: Any, timeout_s: float) -> Any:
+        seen.append(timeout_s)
+        return await real(self, content, timeout_s)
+
+    monkeypatch.setattr(SessionActor, "turn", turn)
+    ok = ans2(("look", "dyaw=5"))
+    script = FakeSessionScript([ok, FakeTurn("crash"), ok])
+    await run2(kb, cfg2(step_timeout_s=50.0), clients2(script), 6)
+    assert seen[:3] == [50.0, 50.0, 50.0 * SEED_TIMEOUT_FACTOR], seen  # two ordinary turns (the 2nd crashes), then the seed
+
+
 async def test_unrequested_summaries_are_ignored_and_images_rotate_the_chapter(kb: Any, frames: None) -> None:
     def answer(script: Any, sess: Any, content: list[dict[str, Any]]) -> dict[str, Any]:
         if "SUMMARY REQUEST" in content_text(content):
