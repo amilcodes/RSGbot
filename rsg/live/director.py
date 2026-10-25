@@ -710,7 +710,10 @@ class SegmentDirector:
         obs = await agent.body.observe()
         scr = obs.screen.value_or_none()
         if scr is None:
-            raise AttemptRefused("the screen is unreadable at the start (is the game window visible?)")
+            # say why (live 2026-10-25 EC2 i1: five starts refused with no clue in any log)
+            rd = getattr(obs, "screen", None)
+            why = f"{getattr(getattr(rd, 'status', None), 'value', getattr(rd, 'status', None))}: {getattr(rd, 'detail', '') or ''}".strip(": ")
+            raise AttemptRefused(f"the screen is unreadable at the start (is the game window visible?){': ' + why if why else ''}"[:400])
         leftover = (ScreenType.INVENTORY, ScreenType.CRAFTING_TABLE, ScreenType.FURNACE, ScreenType.CHEST_SMALL, ScreenType.CHEST_LARGE, ScreenType.CHAT, ScreenType.ADVANCEMENTS,
                     ScreenType.CREDITS, ScreenType.UNKNOWN)
         if scr.screen in leftover:
