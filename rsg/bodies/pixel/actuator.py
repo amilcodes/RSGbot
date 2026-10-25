@@ -72,6 +72,7 @@ R = TypeVar("R")
 MOVEMENT_FIELDS: tuple[str, ...] = ("forward", "back", "left", "right", "jump", "sneak", "sprint")
 BUTTON_FIELDS: dict[str, str] = {"attack": "attack", "use": "use"}
 NEUTRAL_WIDGET = "screen.neutral"
+CORNER_PX = (6.0, 6.0)  # frame pixels: the content's top-left corner, outside every panel
 CRAFT_OUTPUT_SLOT = 0  # the result slot of the inventory and crafting-table screens (protocol slot id)
 MOUSE_LOGICAL: dict[MouseButton, str] = {MouseButton.LEFT: "attack", MouseButton.RIGHT: "use", MouseButton.MIDDLE: "pick_item"}
 LEAVES_PAUSE_WIDGETS: frozenset[str] = frozenset({"pause_menu.back_to_game"})
@@ -437,6 +438,7 @@ class PixelActuator:
         if not res.ok:
             return res
         await self._sleep(self.tuning.screen_settle_s)
+        await self._park_corner()
         self.view.screen_wall = None
         if not self.has_screen_channel:
             return PrimitiveResult.success(detail={"verified": False})
@@ -445,6 +447,27 @@ class PixelActuator:
             return PrimitiveResult.failure("pixel.screen_not_opened", detail={"expected": ScreenType.INVENTORY.value, "screen": st.screen.value if st else None})
         parked = await self.park_cursor(st)
         return PrimitiveResult.success(detail={"verified": True, "parked": parked})
+
+    async def _park_corner(self) -> None:
+        """Move the cursor to the content's top-left corner (no slot or widget there) before the opened screen is read.
+
+        The client centres the cursor on main slot 13; an item there shows a tooltip, and a large one (a tool's attribute
+        lines) hides the panel enough that the screen never reads as the inventory, so park_cursor (which needs that read)
+        never ran (live 2026-10-24 EC2 i1: 'pixel.screen_not_opened' on every open, then 'not_in_game' behind the open
+        inventory, which read as the credits)."""
+        if not self.tuning.park_cursor:
+            return
+        try:
+            geo = self._verified_geometry()
+        except Exception:  # noqa: BLE001 - no window geometry: the read goes on unparked
+            return
+        if not geo.contains_frame_px(*CORNER_PX):
+            return
+        async with self.controller.batch("park_corner") as b:
+            b.move_to(*geo.frame_to_screen(*CORNER_PX))
+            await b.sleep(self.tuning.cursor_settle_s, game=False)
+        self.view.cursor_px = CORNER_PX
+        self.view.cursor_centred = False
 
     async def park_cursor(self, st: ScreenState | None) -> bool:
         """Move the cursor onto ``screen.neutral`` without clicking.

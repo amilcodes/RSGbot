@@ -576,6 +576,31 @@ async def test_capture_right_after_a_gui_click_waits_for_it_to_render(make_rig):
     assert grabs and grabs[0] >= clicked + 0.1 - 1e-3
 
 
+async def test_open_inventory_moves_the_cursor_off_the_centre_before_reading_the_screen(make_rig):
+    """Live 2026-10-24 EC2 i1: the centred cursor's tooltip (a stone pickaxe on main slot 13) kept the screen from reading
+    as the inventory, and park_cursor ran only after that read: every open failed screen_not_opened. The corner park
+    comes first."""
+    from rsg.bodies.pixel.actuator import CORNER_PX
+
+    r = await make_rig()
+    act = r.body.actuator
+    order: list[str] = []
+    real_corner, real_await = act._park_corner, act._await_screen
+
+    async def corner() -> None:
+        order.append("corner")
+        await real_corner()
+
+    async def await_screen(ok):
+        order.append(f"read@{tuple(round(v) for v in act.view.cursor_px or ())}")
+        return await real_await(ok)
+
+    act._park_corner, act._await_screen = corner, await_screen
+    res = await r.body.open_inventory()
+    assert res.ok and res.detail["parked"] is True
+    assert order[0] == "corner" and order[1] == f"read@{tuple(round(v) for v in CORNER_PX)}", order
+
+
 async def test_a_container_screen_opened_by_the_client_gets_the_cursor_parked(make_rig):
     """Regression (live run 2026-10-06): a crafting table opened with a block use centred the
     cursor on main slot 14, which then read UNKNOWN. The first capture that sees a container
