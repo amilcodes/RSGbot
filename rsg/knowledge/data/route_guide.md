@@ -86,9 +86,9 @@ Optional extras that buy safety: a bed (night, spawn point, End damage), a shiel
   smelting. Cooked meat restores far more than raw. Bread from villages and hay bales (9 wheat each; 3 wheat = 1 bread).
 - Sheep give 1 wool when killed; 3 wool of one colour + 3 planks = a bed. A bed is worth it if sheep are near.
 - Low health heals only through food: with hunger under 18 nothing comes back however long you wait. Under 10 health
-  with a mob near, get clear quickly (sprint on open ground; a zombie cannot keep up), eat anything (raw meat, apples,
-  a village's ripe carrots or potatoes as they are, bread from its wheat or hay bales) and carry on once health refills.
-  Staying perched or creeping a block at a time near the mob does not heal you and burns the day.
+  with a mob near by day, get clear quickly (sprint on open ground; a zombie cannot keep up); at night, wall in or stay
+  where mobs cannot reach. Then eat anything as soon as you can (raw meat, apples, a village's ripe carrots or potatoes
+  as they are, bread from its wheat or hay bales) and carry on once health refills. Waiting without food heals nothing.
 
 == 8. NIGHT AND SHELTER ==
 - F3 shows the day time. Dusk starts around tick 12000 (orange sky); beds work from about tick 12500; monsters spawn on
