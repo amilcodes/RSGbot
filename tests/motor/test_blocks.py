@@ -196,3 +196,19 @@ async def test_breaking_a_block_already_under_the_crosshair_does_not_re_aim(rig)
     assert s2.targeted_block == BlockPos(0, 70, 2) and looks == []
     res = await r.m.blocks.break_target(BlockPos(0, 70, 2), tool=PICK)
     assert res.ok and looks == []
+
+
+async def test_an_entity_under_the_crosshair_stops_the_break_at_once(rig, monkeypatch):
+    """Live 2026-10-25 EC2 i1: a villager between the player and a spruce log took every attack; four breaks held 600
+    ticks each and the pilot gave up on the trees. F3's Targeted Entity now stops the break before any hold."""
+    from rsg.motor.sense import Snapshot
+
+    w = flat_world(seed=1)
+    set_block(w, 0, 70, 2, "minecraft:oak_log")
+    r = await rig(w)
+    monkeypatch.setattr(Snapshot, "targeted_entity", property(lambda self: "minecraft:villager"))
+    t0 = w.tick
+    res = await r.m.blocks.break_target(BlockPos(0, 70, 2))
+    assert not res.ok and res.reason == "motor.entity_in_way", res
+    assert "villager" in res.detail and _name(w, 0, 70, 2) == "minecraft:oak_log"
+    assert w.tick - t0 < 40  # no 600-tick hold

@@ -50,6 +50,7 @@ MOTOR_REASONS: dict[str, str] = {
     "target_mismatch": "the F3 targeted block is not the intended block",
     "face_not_hit": "the crosshair ray does not hit the intended face",
     "break_timeout": "the block did not break within the allowed hold time",
+    "entity_in_way": "an entity is under the crosshair: attacks would hit it, not the block",
     "cell_refilled": "the broken cell refilled (falling block or fluid)",
     "unbreakable": "the block cannot be broken with the route's tools",
     "place_cell_occupied": "the placement cell is not empty",

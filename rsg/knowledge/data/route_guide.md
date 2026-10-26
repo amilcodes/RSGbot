@@ -92,6 +92,9 @@ Optional extras that buy safety: a bed (night, spawn point, End damage), a shiel
   and skeletons burn in sunlight.
 - With a bed: place it and sleep as soon as it works (no monster within 8 blocks); it skips the night and sets your spawn
   point there. Clicking a bed by day also sets the spawn point. Pick the bed back up afterwards.
+- Village houses have beds: at dusk, sleep in one instead of waiting the night out (same effect as your own bed), or
+  break one (by hand, quick) and carry it. Villagers wander in front of blocks and take your attacks; wait for them to
+  step away or pick another block. Hitting a villager turns the village's iron golem on you.
 - Without a bed, the cheap safe options: (a) keep working underground (mining, smelting): night does not matter in caves
   you have lit or sealed; (b) hole in: dig down 2 blocks, place a block over your head (or shelter), and wait or smelt
   (wait_ticks runs up to 12000 ticks, a whole night, and ends if you are hit); open it at dawn and look around before

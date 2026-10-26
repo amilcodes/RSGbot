@@ -36,6 +36,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Any
 
 from rsg.core.evidence import EvidenceKind
 from rsg.core.items import is_bed, is_sword
@@ -353,6 +354,16 @@ async def break_target(
         return await _break_target(mc, target, tool=tool, expect_id=expect_id, allow_guarded=allow_guarded, max_ticks=max_ticks, stepping=stepping, seal_lava=seal_lava)
 
 
+def _refuse_entity_in_way(s: Any, bid: str | None, target: BlockPos, held: int = 0) -> None:
+    """An entity F3 names under the crosshair takes the attacks, so the block never breaks (F3's targeted block still
+    names it): live 2026-10-25 EC2 i1, four mine_target / mine_at calls held attack 600 ticks each on spruce logs in a
+    village house with a villager in the way, then the pilot took the trees for unbreakable and wandered off. Punching
+    a villager also turns the village's iron golem on the player."""
+    ent = getattr(s, "targeted_entity", None)
+    if ent:
+        raise fail("motor.entity_in_way", f"{ent} is under the crosshair in front of {bid} at {target}: attacks hit it, not the block; move or wait for it to step away", data={"block_id": bid, "entity": ent, "ticks": held})
+
+
 async def _break_target(mc: MotorContext, target: BlockPos | BlockFace, *, tool: str | None, expect_id: str | None, allow_guarded: bool, max_ticks: int | None, stepping: bool | None, seal_lava: bool = True) -> MotorResult:
     want_face: Face | None = None
     if isinstance(target, BlockFace):
@@ -385,6 +396,7 @@ async def _break_target(mc: MotorContext, target: BlockPos | BlockFace, *, tool:
                 raise fail("motor.target_mismatch", f"{target} is {bid}, expected {expect_id}")
         if mc.facts.is_unbreakable(bid):
             raise fail("motor.unbreakable", f"{bid} at {target}", data={"block_id": bid})
+        _refuse_entity_in_way(s, bid, target)
         dim = s.dimension
         if mc.facts.is_piglin_guarded(bid) and dim is not Dimension.OVERWORLD and dim is not Dimension.END and not allow_guarded:
             mc.soft_refusal("motor.refused_guarded_block", f"{bid} angers piglins (gate.piglin.no_container_or_gold_near)")
@@ -401,6 +413,7 @@ async def _break_target(mc: MotorContext, target: BlockPos | BlockFace, *, tool:
                 if s2.targeted_block != target or s2.targeted_block_id != bid:
                     changed = True
                     break
+                _refuse_entity_in_way(s2, bid, target, held)
         if not changed:
             raise fail("motor.break_timeout", f"{bid} at {target} still there after {held} ticks", data={"block_id": bid, "ticks": held})
         await mc.wait(2)  # let a falling block or fluid settle into the cell
