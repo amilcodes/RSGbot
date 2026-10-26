@@ -212,3 +212,19 @@ async def test_an_entity_under_the_crosshair_stops_the_break_at_once(rig, monkey
     assert not res.ok and res.reason == "motor.entity_in_way", res
     assert "villager" in res.detail and _name(w, 0, 70, 2) == "minecraft:oak_log"
     assert w.tick - t0 < 40  # no 600-tick hold
+
+
+async def test_a_break_right_after_a_screen_lets_the_attack_cooldown_clear(rig):
+    """Vanilla 1.16 keeps attackCooldown at 10000 while a screen is open and clears it only on a tick with attack up.
+    Under lockstep a screen can close with no tick after it; live 2026-10-25 EC2 i1, a hold started then dug nothing for
+    600 ticks, six times, each right after an inventory, crafting or chest screen (a plain attack straight after worked)."""
+    w = flat_world(seed=1)
+    set_block(w, 0, 70, 2, "minecraft:oak_log")
+    r = await rig(w)
+    from rsg.motor.primitives.blocks import aim_at_block
+
+    await aim_at_block(r.mc, BlockPos(0, 70, 2))  # the crosshair already on it: the break keeps the aim, no tick
+    w.player.attack_cooldown = 10000  # a screen just closed, no tick since
+    res = await r.m.blocks.break_target(BlockPos(0, 70, 2))
+    assert res.ok, res
+    assert _name(w, 0, 70, 2) == "minecraft:air"

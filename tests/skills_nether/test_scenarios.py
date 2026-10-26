@@ -57,7 +57,6 @@ KNOWN_RED_BOOTH = {
 }
 KNOWN_RED_BUNKER = {
     1: "DEBT 10:35 [suite]: '5/7 rods after 32 observed kills' (rods not collected)",
-    5: "DEBT 10:35 [suite]: motor.f3_unreadable then death",
 }
 KNOWN_RED_WARPED = {
     1: "DEBT 10:35 [suite]: survival.cell_unplaceable, every build attempt refused motor.refused_enderman_look",

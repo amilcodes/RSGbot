@@ -4,7 +4,7 @@
    "succeeded",
    "core.ok",
    "2 minecraft:oak_log",
-   214,
+   216,
    4
   ],
   "end": [
@@ -16,10 +16,10 @@
    }
   ],
   "world": [
-   "87 block_removed (4, 70, 2) minecraft:oak_log",
-   "111 item_picked_up  minecraft:oak_log 1",
-   "188 block_removed (4, 71, 2) minecraft:oak_log",
-   "200 item_picked_up  minecraft:oak_log 1"
+   "88 block_removed (4, 70, 2) minecraft:oak_log",
+   "112 item_picked_up  minecraft:oak_log 1",
+   "190 block_removed (4, 71, 2) minecraft:oak_log",
+   "202 item_picked_up  minecraft:oak_log 1"
   ],
   "motor": [
    "look_to(<0.0,10.0>, 3.00) -> ok",
@@ -62,7 +62,7 @@
    "succeeded",
    "core.ok",
    "3 minecraft:oak_log",
-   887,
+   892,
    17
   ],
   "end": [
@@ -75,14 +75,14 @@
    }
   ],
   "world": [
-   "624 block_removed (4, 71, 0) minecraft:oak_leaves",
-   "651 block_removed (5, 71, 0) minecraft:oak_leaves",
-   "716 block_removed (6, 70, 0) minecraft:oak_log",
-   "728 item_picked_up  minecraft:oak_log 1",
-   "804 block_removed (6, 71, 0) minecraft:oak_log",
-   "814 item_picked_up  minecraft:oak_log 1",
-   "876 block_removed (6, 72, 0) minecraft:oak_log",
-   "886 item_picked_up  minecraft:oak_log 1"
+   "625 block_removed (4, 71, 0) minecraft:oak_leaves",
+   "653 block_removed (5, 71, 0) minecraft:oak_leaves",
+   "719 block_removed (6, 70, 0) minecraft:oak_log",
+   "731 item_picked_up  minecraft:oak_log 1",
+   "808 block_removed (6, 71, 0) minecraft:oak_log",
+   "818 item_picked_up  minecraft:oak_log 1",
+   "881 block_removed (6, 72, 0) minecraft:oak_log",
+   "891 item_picked_up  minecraft:oak_log 1"
   ],
   "motor": [
    "look_to(<0.0,10.0>, 3.00) -> ok",
@@ -137,7 +137,7 @@
    "succeeded",
    "core.ok",
    "2 minecraft:cobblestone",
-   129,
+   131,
    5
   ],
   "end": [
@@ -149,10 +149,10 @@
    }
   ],
   "world": [
-   "29 block_removed (1, 69, 0) minecraft:stone",
-   "57 item_picked_up  minecraft:cobblestone 1",
-   "104 block_removed (2, 69, 0) minecraft:stone",
-   "117 item_picked_up  minecraft:cobblestone 1"
+   "30 block_removed (1, 69, 0) minecraft:stone",
+   "58 item_picked_up  minecraft:cobblestone 1",
+   "106 block_removed (2, 69, 0) minecraft:stone",
+   "119 item_picked_up  minecraft:cobblestone 1"
   ],
   "motor": [
    "probe([1,71,0]) -> EMPTY",
@@ -179,7 +179,7 @@
    "succeeded",
    "core.ok",
    "3 minecraft:oak_log",
-   354,
+   358,
    7
   ],
   "end": [
@@ -191,14 +191,14 @@
    }
   ],
   "world": [
-   "69 block_removed (5, 70, 0) minecraft:dirt",
-   "134 block_removed (6, 71, 0) minecraft:oak_log",
-   "151 item_picked_up  minecraft:oak_log 1",
-   "157 item_picked_up  minecraft:dirt 1",
-   "230 block_removed (6, 72, 0) minecraft:oak_log",
-   "240 item_picked_up  minecraft:oak_log 1",
-   "302 block_removed (6, 73, 0) minecraft:oak_log",
-   "314 item_picked_up  minecraft:oak_log 1"
+   "70 block_removed (5, 70, 0) minecraft:dirt",
+   "136 block_removed (6, 71, 0) minecraft:oak_log",
+   "153 item_picked_up  minecraft:oak_log 1",
+   "159 item_picked_up  minecraft:dirt 1",
+   "233 block_removed (6, 72, 0) minecraft:oak_log",
+   "243 item_picked_up  minecraft:oak_log 1",
+   "306 block_removed (6, 73, 0) minecraft:oak_log",
+   "318 item_picked_up  minecraft:oak_log 1"
   ],
   "motor": [
    "look_to(<0.0,10.0>, 3.00) -> ok",

@@ -603,8 +603,16 @@ class MotorContext:
 
     @contextlib.asynccontextmanager
     async def holding(self, keys: KeyState) -> AsyncIterator[None]:
-        """Hold ``keys`` for the block, then restore the keys held before (also on errors)."""
+        """Hold ``keys`` for the block, then restore the keys held before (also on errors).
+
+        A hold that presses attack first lets one tick pass with attack up: vanilla 1.16 keeps attackCooldown at 10000 on
+        every tick a screen is open and clears it only on a tick with attack up, and under lockstep a screen can close
+        with no tick after it (live 2026-10-25 EC2 i1: six breaks right after an inventory, crafting or chest screen dug
+        nothing for 600 ticks each; a plain attack straight after, with the failed hold's release tick behind it, worked).
+        """
         prev = self.keys
+        if keys.attack and not prev.attack:
+            await self.wait(1)
         await self.set_keys(keys)
         try:
             yield

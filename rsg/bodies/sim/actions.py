@@ -266,6 +266,8 @@ class PlayerActions:
         if not p.alive or p.window is not None or p.screen_special is not None:
             return
         p.attack_held = True
+        if p.attack_cooldown > 0:
+            return  # vanilla doAttack: no swing until a tick with attack up clears the screen's cooldown
         hit = self.target_entity()
         # every swing (hit or air), for scenario checks such as "no swing next to lava"
         self.record(
@@ -393,8 +395,16 @@ class PlayerActions:
 
     def actions_tick(self: "SimWorld") -> None:
         p = self.player
-        if p.attack_held and p.window is None and not p.melee_this_press:
+        # vanilla 1.16 MinecraftClient.tick: every tick with a screen open sets attackCooldown to 10000, and only a tick
+        # with attack up (handleBlockBreaking(false)) clears it, so a hold that starts as a screen closes digs nothing
+        if p.window is not None or p.screen_special is not None:
+            p.attack_cooldown = 10000
+        elif not p.attack_held:
+            p.attack_cooldown = 0
+        if p.attack_held and p.window is None and not p.melee_this_press and p.attack_cooldown <= 0:
             self._mine_tick()
+        if p.attack_cooldown > 0:
+            p.attack_cooldown -= 1
         if p.use_held:
             u = p.use
             if u.kind == "shield":

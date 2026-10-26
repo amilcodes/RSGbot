@@ -85,6 +85,7 @@ class PlayerState:
         self.use_held = False
         self.attack_held = False
         self.melee_this_press = False
+        self.attack_cooldown = 0  # vanilla MinecraftClient.attackCooldown: 10000 while a screen is open
         self.use = UseState("none")
         self.place_cd = 0
         self.mining: tuple[int, int, int] | None = None
