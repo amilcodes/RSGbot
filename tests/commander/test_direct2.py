@@ -202,6 +202,8 @@ def test_tool_choice_and_soft_blocks() -> None:
 
     bar = [SlotReading(state=SlotState.STACK, stack=ItemStack(item=i, count=1)) for i in ("minecraft:wooden_pickaxe", "minecraft:stone_pickaxe", "minecraft:stone_axe")]
     assert tool_kind("minecraft:oak_log") == "axe" and tool_kind("minecraft:stone") == "pickaxe" and tool_kind("minecraft:sand") == "shovel" and tool_kind("minecraft:oak_leaves") is None
+    # a nether-brick fence is a pickaxe block, a wooden fence an axe one (live 2026-10-26 i2 held an axe on a fortress fence)
+    assert tool_kind("minecraft:nether_brick_fence") == "pickaxe" and tool_kind("minecraft:oak_fence") == "axe" and tool_kind("minecraft:crimson_fence") == "axe"
     assert best_tool(bar, "minecraft:cobblestone") == "minecraft:stone_pickaxe" and best_tool(bar, "minecraft:birch_log") == "minecraft:stone_axe"
     assert best_tool(bar, "minecraft:dirt") is None
     assert is_soft("minecraft:spruce_leaves") and is_soft("minecraft:grass_block") and not is_soft("minecraft:oak_log") and not is_soft("minecraft:stone")

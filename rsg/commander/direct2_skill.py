@@ -82,6 +82,8 @@ def tool_kind(block_id: str | None) -> str | None:
     b = str(block_id or "").removeprefix("minecraft:")
     if not b or b.endswith("_leaves"):
         return None
+    if b.startswith("nether_brick"):  # the fence too: a pickaxe block (live 2026-10-26 i2: an axe held 600 ticks on one)
+        return "pickaxe"
     if any(k in b for k in ("_log", "_wood", "_planks", "_stem", "hyphae", "crafting_table", "chest", "bookshelf", "_fence", "barrel", "pumpkin", "melon")):
         return "axe"
     if "minecraft:" + b in SHOVEL_IDS:
