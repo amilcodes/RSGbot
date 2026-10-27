@@ -177,6 +177,62 @@ async def test_a_hit_that_knocks_the_player_up_on_a_bridge_says_get_off_it_in_th
     assert "UNDER FIRE ON AN OPEN BRIDGE" in (out.detail or "") and "walk forward at yaw" in (out.detail or ""), out.detail
 
 
+async def test_a_bridge_is_refused_while_a_ghast_is_heard_and_stops_when_one_starts_in_the_sim(monkeypatch):
+    """Live 2026-10-27 EC2 i1: three deaths in four hours knocked off bridges over the lava sea, two by ghast fireballs."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.commander import direct_skill
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=3)
+    fill(w, -3, 55, 3, 3, 69, 14, "minecraft:air")
+    give(w, ("minecraft:cobblestone", 32))
+    place_player(w, 0.5, 70.0, 1.5, yaw=2.0, pitch=10.0)
+    h, reg = await _sim_direct(w)
+    heard: list[str | None] = ["Ghast cries (right)"]
+
+    async def fake(mc, last=None):
+        return heard[0]
+
+    monkeypatch.setattr(direct_skill, "ghast_heard", fake)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bridge", "n": 4}], "hazard_gate": False})
+    assert out.status is OutcomeStatus.FAILED and out.reason == "direct.bridge_ghast", (out.reason, out.detail)
+    assert "bridge refused" in (out.detail or "") and w.block_name(w.player.dim, 0, 69, 3) == "minecraft:air"
+
+    calls = [0]
+
+    async def later(mc, last=None):
+        calls[0] += 1
+        return "Ghast shoots (left)" if calls[0] > 2 else None
+
+    monkeypatch.setattr(direct_skill, "ghast_heard", later)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bridge", "n": 6}], "hazard_gate": False})
+    assert out.reason == "direct.bridge_ghast" and "UNDER FIRE ON AN OPEN BRIDGE" in (out.detail or ""), (out.reason, out.detail)
+    assert w.block_name(w.player.dim, 0, 69, 4) == "minecraft:cobblestone"  # two placed before the ghast
+
+
+async def test_ghast_heard_reads_nether_subtitles_only():
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import ghast_heard
+    from rsg.core.observation import Subtitle, SubtitleDirection
+    from rsg.core.units import Dimension
+
+    line = Subtitle(text="Ghast cries", key="subtitles.entity.ghast.ambient", direction=SubtitleDirection.RIGHT)
+
+    class Mc:
+        def __init__(self, dim):
+            self.dim = dim
+            self.snaps = 0
+
+        async def snap(self):
+            self.snaps += 1
+            return SimpleNamespace(dimension=self.dim, subtitles=(line,))
+
+    assert await ghast_heard(Mc(Dimension.NETHER)) == "Ghast cries (right)"
+    ow = Mc(Dimension.OVERWORLD)
+    assert await ghast_heard(ow, SimpleNamespace(dimension=Dimension.OVERWORLD)) is None and ow.snaps == 0
+
+
 async def test_a_bridge_whose_back_up_a_block_overhead_stops_says_so_in_the_sim():
     """Live 2026-10-23 RSG-9-r13: basalt at head height over the next cell stopped the crouched back-up short of the edge,
     the crosshair met the top of the block underfoot, and five bridge calls said "is a block held?" with 27 netherrack

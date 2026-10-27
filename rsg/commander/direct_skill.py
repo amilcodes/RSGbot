@@ -59,7 +59,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from rsg.core.body import KeyState, LookMode, MouseButton
 from rsg.core.items import IRREPLACEABLE_ITEMS, SlotState
-from rsg.core.observation import HazardKind
+from rsg.core.observation import HazardKind, subtitle_key_stem as subtitle_stem
 from rsg.core.outcome import Outcome, OutcomeStatus, register_reason_codes
 from rsg.core.skill import RiskClass, SkillContext, SkillRegistry, SkillSpec
 from rsg.core.units import wrap_degrees
@@ -86,6 +86,7 @@ REASONS = {
     "bridge_blocked": "bridge: backing up stopped short of the edge (a block at feet or head height on the bridging side)",
     "bridge_dropped": "bridge: the feet went down during the bridge",
     "bridge_knocked": "bridge: knocked up (an arrow or a blast) on the open bridge",
+    "bridge_ghast": "bridge: a ghast is heard (its blasts knock players off open bridges)",
     "swap_failed": "swap_hands: the key press failed",
     "over_fortress": "bridge refused: a nether fortress lies below the gap (approach it from under, by tunnel)",
 }
@@ -657,6 +658,29 @@ async def guarded(ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], wha
     return task.result()
 
 
+GHAST_SOUND = "entity.ghast"
+"""Subtitle key stem of every ghast sound (ambient, warn, shoot, hurt)."""
+
+
+async def ghast_heard(mc: Any, last: Any = None) -> str | None:
+    """The subtitle line of a ghast in the Nether ('Ghast cries (right)'), or None (none heard, not the Nether, or the
+    subtitles unread: the check never blocks on a missing reading). Live 2026-10-27 EC2 i1 died three times in four hours
+    knocked off bridges over the lava sea, twice by ghast fireballs; the route guide's warning alone did not stop it."""
+    from rsg.core.units import Dimension
+
+    with contextlib.suppress(Exception):
+        if last is not None and getattr(last, "dimension", None) not in (Dimension.NETHER, None):
+            return None  # no full capture outside the Nether
+        s = await mc.snap()
+        if s.dimension is not Dimension.NETHER:
+            return None
+        for line in s.subtitles or ():
+            if line.key is not None and subtitle_stem(line.key).startswith(GHAST_SOUND):
+                d = getattr(line.direction, "value", "")
+                return f"{line.text} ({d})" if d and d != "none" else str(line.text)
+    return None
+
+
 class DirectPrims:
     spec = SkillSpec(
         name=SKILL,
@@ -984,6 +1008,14 @@ class DirectPrims:
 
         mc_pos: list[Any] = [s.position]
         for k in range(n):
+            heard = await ghast_heard(mc, s)
+            if heard is not None:
+                mc_pos[0] = (await mc.snap_motor()).position
+                if built == 0:
+                    return Outcome.failed(ctx.call, "direct.bridge_ghast", f"bridge refused: a ghast is heard ({heard}). Its fireballs knock players off "
+                                          "open bridges into the lava (three deaths on 2026-10-27). Wait in cover (a tunnel, behind cobblestone) until "
+                                          "no ghast is heard, or go another way (tunnel, or around on land)")
+                return Outcome.failed(ctx.call, "direct.bridge_ghast", under_fire(k, f"a ghast is heard ({heard})"))
             out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": face, "pitch": pitch, "tol_deg": 0.5})
             if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
                 return out
