@@ -232,6 +232,11 @@ Arrival:
   never stay while a ghast is heard or seen: get onto land and into cover (a tunnel, a wall of cobblestone), then scan.
   Cross a lava sea with a 2-high cobblestone wall on the open side, or tunnel through netherrack around it. Live
   2026-10-27: a pilot pie_scanning on its bridge end at Y47 with a ghast crying behind it was blown into the lava sea.
+- Open ground is where a ghast kills: with one in view or crying, stay in your tunnel and go on by tunnel, or wait for
+  it to drift off. Caught in the open: go straight back into the cover you came from; a shelter built in place under
+  fire does not close (each blast moves you, its fire fills the cells) and burning costs 1 HP a second. Live
+  2026-10-27: a pilot left its tunnel to sprint 15 blocks over a plateau with a ghast in view, was set alight, built a
+  shelter that placed 2 blocks, and died 20 -> 0 in four actions; the whole kit was lost 320 blocks from the portal.
 Finding structures:
 - Finding structures: the Nether is cut into 432 x 432-block regions (27 chunks) with one bastion (60%) or fortress
   (40%) each; bastions never generate in basalt deltas. A region's structure starts inside the first 368 blocks of it on
