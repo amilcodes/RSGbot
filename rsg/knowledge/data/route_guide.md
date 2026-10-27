@@ -201,7 +201,8 @@ Moving in the Nether (most Nether deaths are falls and lava, not mobs):
   (cobblestone, netherrack, basalt, blackstone) and bridge n=8 to 16. The action crouches, backs to the edge and
   places each block itself, checking every one, and stops on anything odd (a drop, a missed block, ground behind);
   it ends facing back, crouched, at the new edge. Bridge in long straight lines: a bridge over the lava sea
-  (Y 31-32) from Y 35 or higher is flat and safe. Keep 16+ blocks; netherrack and basalt break in one pickaxe hit.
+  (Y 31-32) from Y 35 or higher is flat, but open to ghasts (see Ghasts below). Keep 16+ blocks; netherrack and basalt
+  break in one pickaxe hit.
   If a STEP shows "crouch check: ... walking speed", stop moving and look before the next step.
   To go down, dig a staircase (stairs dy=-8); to go up in the open, pillar n=3. Inside netherrack, climb with stairs dy=12:
   never dig straight up (a lava pocket above pours down a 1x1 shaft onto you: live 2026-10-16 run 8 died so).
@@ -226,6 +227,11 @@ Arrival:
 - The lava sea is at Y 31-32. Cross gaps by placing blocks (bridge), never by jumping. Walk along edges crouched.
 - Ghasts: fireball about every 3 s with line of sight (4 damage + a small blast that breaks netherrack). Cobblestone
   survives the blast: hide behind it. You can hit a fireball back. Break line of sight and keep moving.
+- Over the lava sea or any big drop, a fireball's blast knocks you off: a fall into the lava sea burns the whole kit.
+  Never stand still on a bridge or ledge there (no pie_scan, scan or long look-around: pie_scan alone takes ~10 s) and
+  never stay while a ghast is heard or seen: get onto land and into cover (a tunnel, a wall of cobblestone), then scan.
+  Cross a lava sea with a 2-high cobblestone wall on the open side, or tunnel through netherrack around it. Live
+  2026-10-27: a pilot pie_scanning on its bridge end at Y47 with a ghast crying behind it was blown into the lava sea.
 Finding structures:
 - Finding structures: the Nether is cut into 432 x 432-block regions (27 chunks) with one bastion (60%) or fortress
   (40%) each; bastions never generate in basalt deltas. A region's structure starts inside the first 368 blocks of it on
