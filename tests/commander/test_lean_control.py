@@ -531,6 +531,41 @@ async def test_tunnel_digs_through_a_wall_standing_in_the_sim():
     assert "tunnel: 6 blocks south" in (out.detail or ""), out.detail
 
 
+async def test_tunnel_with_no_pickaxe_digs_by_hand_and_spares_the_sword_in_the_sim():
+    """Live 2026-10-26 i2: with its last pickaxe gone, tunnel stopped on the missing pickaxe and the pilot cut ~140 blocks
+    of netherrack one mine_target per block. By hand netherrack takes 2 s a block; the sword (2 wear a block) is put away."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=7)
+    fill(w, -4, 70, 2, 4, 73, 14, "minecraft:netherrack")
+    give(w, ("minecraft:stone_sword", 1), ("minecraft:netherrack", 32))  # the sword held, slot 1
+    place_player(w, 0.5, 70.0, 0.5, yaw=4.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "tunnel", "n": 4}], "hazard_gate": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert w.player.z > 4.0, w.player.z
+    sword = next(st for st in w.player.inventory.main if st is not None and st.item == "minecraft:stone_sword")
+    assert sword.damage == 0, sword.damage
+
+
+async def test_a_pickaxe_breaking_mid_tunnel_goes_on_by_hand_in_the_sim():
+    """The same with a pickaxe that wears out after a few blocks: the cut goes on by hand and says so."""
+    from rsg.bodies.sim.inventory import SimStack
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=7)
+    fill(w, -4, 70, 2, 4, 73, 14, "minecraft:netherrack")
+    w.player.inventory.main[0] = SimStack("minecraft:wooden_pickaxe", 1, damage=w.items.get("minecraft:wooden_pickaxe").durability - 3)
+    place_player(w, 0.5, 70.0, 0.5, yaw=4.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "tunnel", "n": 6}], "hazard_gate": False}, tick_budget=4000)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert w.player.z > 6.0, w.player.z
+    assert "wooden_pickaxe broke; went on with the hand" in (out.detail or ""), out.detail
+
+
 async def test_tunnel_fills_a_one_deep_floor_hole_and_cuts_on_in_the_sim():
     """Live 2026-10-16 run 7: two cuts stopped on 1-deep holes in the floor and the model gave up on tunnelling."""
     from rsg.bodies.sim.testkit import fill, flat_world, give, place_player

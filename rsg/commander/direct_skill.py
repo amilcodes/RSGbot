@@ -283,6 +283,35 @@ def dig_pickaxe(hotbar: Any) -> str | None:
     return next((have[t] for t in DIG_PICK_ORDER if t in have), None)
 
 
+WEAR_ITEMS = ("_pickaxe", "_axe", "_sword", "_shovel", "_hoe", "shield", "bow", "flint_and_steel", "shears", "fishing_rod", "bucket")
+"""Held items a cut by hand must not use: tools and weapons wear (a sword 2 a block), the rest are kept out of the way."""
+HAND_CUT_TRIES = 2
+"""Times a tunnel or staircase goes on after its pickaxe broke (with the next one, else by hand)."""
+
+
+def bare_hand_slot(hotbar: Any) -> int | None:
+    """A hotbar index to dig by hand with: an empty slot, else one holding nothing that wears (blocks, food), else None.
+    Live 2026-10-26 i2: its last pickaxe broke in the Nether; tunnel and stairs then stopped on the missing pickaxe, and
+    the pilot cut ~140 blocks of netherrack one mine_target per block (3 decisions a cell) though the hand breaks
+    netherrack in 2 s."""
+    rows = list(hotbar or ())
+    for want_empty in (True, False):
+        for i, r in enumerate(rows):
+            item = str(getattr(getattr(r, "stack", None), "item", "") or "")
+            if (not item) == want_empty and (want_empty or not any(k in item for k in WEAR_ITEMS)):
+                return i
+    return None
+
+
+async def hand_or_pickaxe(ctx: SkillContext, mc: Any, s: Any) -> str | None:
+    """The cheapest hotbar pickaxe, or None after selecting a bare-hand slot (:func:`bare_hand_slot`) when there is none."""
+    tool = dig_pickaxe(getattr(s, "hotbar", None))
+    if tool is None and (idx := bare_hand_slot(getattr(s, "hotbar", None))) is not None and getattr(s, "selected_slot", None) != idx:
+        await mc.ensure_running()
+        await ctx.body.select_slot(idx)
+    return tool
+
+
 GROUND_PLANTS = ("warped_roots", "crimson_roots", "nether_sprouts", "warped_fungus", "crimson_fungus", "twisting_vines",
                  ":grass", ":fern", "dead_bush", "_mushroom")
 """Plants that grow on a solid block and have an outline but no collision (not weeping vines: they hang from a ceiling)."""
@@ -1088,6 +1117,7 @@ class DirectPrims:
         ux, uz = round(-math.sin(r)), round(math.cos(r))
         along = lambda q: (q.x - p0.x) * ux + (q.z - p0.z) * uz  # noqa: E731
         filled = 0
+        broke: list[str] = []  # pickaxes worn out during this cut
         while True:
             done = along(s.position) if s.position is not None else 0.0
             left = n - int(round(done))
@@ -1095,8 +1125,9 @@ class DirectPrims:
                 out = None
                 break
             # a pickaxe, always (live 2026-10-16 run 8: after a hole fill selected dirt, the cut went on with dirt in hand:
-            # 120 s IGT for 3.8 blocks, and the model gave the action up); the cheapest one (run 9 wore the iron one out)
-            tool = dig_pickaxe(getattr(s, "hotbar", None))
+            # 120 s IGT for 3.8 blocks, and the model gave the action up); the cheapest one (run 9 wore the iron one out);
+            # with none left, the hand (bare_hand_slot)
+            tool = await hand_or_pickaxe(ctx, mc, s)
             # the plain 1x2 cut: every break that lets lava out is sealed again at once (motor break_target seal_lava),
             # and it breaks 2 blocks per block walked instead of the trench's ~5 (live 2026-10-16 run 11: the trench wore
             # out three pickaxes in ~90 blocks, and the model went on digging by hand)
@@ -1104,6 +1135,10 @@ class DirectPrims:
             if out.reason == "direct.damaged":
                 return out
             s = await mc.snap_motor()
+            if (out.reason == "motor.item_missing" and tool and len(broke) < HAND_CUT_TRIES and s.position is not None
+                    and dig_pickaxe(getattr(s, "hotbar", None)) != tool):
+                broke.append(tool.removeprefix("minecraft:"))  # it broke mid-cut: go on with the next one, else by hand
+                continue
             if out.status is OutcomeStatus.SUCCEEDED or out.reason != "motor.no_support" or filled >= TUNNEL_FILLS or s.position is None:
                 break
             # a hole in the floor ahead (live 2026-10-16 run 7: two cuts stopped on 1-deep holes and the model gave up
@@ -1122,6 +1157,8 @@ class DirectPrims:
         moved = f"{along(s.position):.0f}" if s.position is not None else "?"
         where = f" at {s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}" if s.position is not None else ""
         fill_note = f", {filled} floor hole{'s' if filled != 1 else ''} filled" if filled else ""
+        if broke:
+            fill_note += f" ({' and '.join(broke)} broke; went on with {dig_pickaxe(getattr(s, 'hotbar', None)) or 'the hand'})"
         if out is None or out.status is OutcomeStatus.SUCCEEDED:
             hp["notes"].append(f"tunnel: {n} blocks {heading}{fill_note}, now{where}, standing ({int(ctx.clock.igt_ticks() - t0) / 20:.0f} s)")
             return None
@@ -1130,7 +1167,8 @@ class DirectPrims:
             why += " (a hole deeper than one block, or no block to fill it: look down at it)"
         elif out.reason == "motor.item_missing":
             why += (" (the pickaxe broke: the cut breaks 2 blocks per block walked, so a stone pickaxe lasts ~60 blocks of tunnel and an "
-                    "iron one ~120; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle)")
+                    "iron one ~120; craft stone pickaxes at a crafting table: 3 cobblestone or blackstone across the top, 2 sticks down the middle;"
+                    " tunnel again to go on by hand: netherrack ~2 s a block, stone ~7.5 s and it drops nothing)")
         return Outcome.failed(ctx.call, out.reason, f"tunnel {heading}: stopped after ~{moved} of {n} blocks{fill_note}, now{where}: {why}")
 
     async def _seal(self, ctx: SkillContext, mc: Any, hp: dict[str, Any]) -> Outcome | None:
@@ -1488,15 +1526,23 @@ class DirectPrims:
             await hold_sneak(ctx, False)
         y0 = math.floor(s.position.y + 1e-6)
         t0 = ctx.clock.igt_ticks()
-        tool = dig_pickaxe(getattr(s, "hotbar", None))
         skill = "motor.staircase_up" if dy > 0 else "motor.staircase_down"
-        out = await self._guarded(ctx, mc, delegate(ctx, self.registry, skill, {"target_y": max(1, min(255, y0 + dy)), "heading": heading, **({"tool": tool} if tool else {})}), hp, "stairs")
-        if out.reason == "direct.damaged":
-            return out
-        s = await mc.snap_motor()
+        broke: list[str] = []  # pickaxes worn out on the way: go on with the next one, else by hand (hand_or_pickaxe)
+        while True:
+            tool = await hand_or_pickaxe(ctx, mc, s)
+            out = await self._guarded(ctx, mc, delegate(ctx, self.registry, skill, {"target_y": max(1, min(255, y0 + dy)), "heading": heading, **({"tool": tool} if tool else {})}), hp, "stairs")
+            if out.reason == "direct.damaged":
+                return out
+            s = await mc.snap_motor()
+            if not (out.reason == "motor.item_missing" and tool and len(broke) < HAND_CUT_TRIES and s.position is not None
+                    and dig_pickaxe(getattr(s, "hotbar", None)) != tool):
+                break
+            broke.append(tool.removeprefix("minecraft:"))
         where = f" at {s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}" if s.position is not None else ""
         got = f"{math.floor(s.position.y + 1e-6) - y0:+d}" if s.position is not None else "?"
         took = f"{(ctx.clock.igt_ticks() - t0) / 20:.0f} s"
+        if broke:
+            took += f"; {' and '.join(broke)} broke, went on with {dig_pickaxe(getattr(s, 'hotbar', None)) or 'the hand'}"
         if out.status is OutcomeStatus.SUCCEEDED:
             hp["notes"].append(f"stairs: {got} blocks ({heading}), now{where}, standing ({took})")
             return None
