@@ -209,6 +209,10 @@ Moving in the Nether (most Nether deaths are falls and lava, not mobs):
 - Moves last exactly the ticks asked for (or until the ground check stops them). Walk the whole stretch in one move.
   Scan, pick a direction (open terrain, another biome, a structure) and commit to it for 30-60 blocks before
   re-planning; many one-block steps cost far more time than they save.
+- Going back to a place you have been (your portal, a fortress): retrace your own path (YOUR TRAVELLED PATH in your
+  notes after a restart, or the MAP's trail route). It is known ground with your bridges, tunnels and stairs; a straight
+  line over new Nether ground meets cliffs, lava and fortress walls. Live 2026-10-26: a pilot left its path for a
+  straight line to its portal and was stopped by an outcrop with no pickaxe left.
 - Basalt deltas (grey spikes, magma, small lava pools) are slow ground with no endermen, piglins or bastions. Do not
   thread between the spikes: leave in a straight line, bridging over gaps at your own height, toward the nearest
   other biome (nether wastes, warped or crimson forest, soul sand valley).
@@ -335,6 +339,10 @@ Blaze rods (fortress):
   stone pickaxe lasts ~60 blocks of tunnel and an iron one ~120. Live 2026-10-24: the iron pickaxe broke in a tunnel
   with 3 planks and 1 stick left; the pilot walked back to the Overworld for wood.
 - Hunting pearls/rods: 64+ blocks to wall yourself in, food, a weapon, shield; for bartering, gold ingots/blocks.
+  Rods need no pickaxe: the cell is built from carried blocks, the fight is the weapon's and the shield's. Keep your
+  last pickaxe for emergencies (stop tunnelling and walling in with it) and make another (3 cobblestone or blackstone +
+  2 sticks) as soon as you can. Live 2026-10-26: at a fortress with a sword, a shield and 500 netherrack, a pilot that
+  had worn out its pickaxes turned back for the Overworld instead of fighting.
 - Stronghold and End: 12-14+ eyes, pickaxe, 64+ blocks, food, beds (only from behind obsidian), a bow and arrows if
   you have them, a bucket of water for falls in the Overworld.
 - Always hold the right tool: select the pickaxe before mining stone or ore (the hand breaks stone very slowly and

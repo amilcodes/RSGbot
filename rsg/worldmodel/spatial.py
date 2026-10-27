@@ -1737,6 +1737,94 @@ def step_out_override(extras: Mapping[str, Any] | None, here: tuple[float, float
     return fy, (f"default heading unsafe ({why})" if why else "default target region already explored")
 
 
+# -- the travelled path across restarts ---------------------------------------------------------------------------
+ROUTE_DIMS = (("overworld", "Overworld"), ("the_nether", "Nether"), ("the_end", "End"))
+Route = dict[str, list[list[tuple[float, float, float]]]]
+"""Per dimension key, the path's segments (x, y, z), oldest first; a death, respawn or restart starts a segment."""
+
+
+def trail_route(data: Mapping[str, Any]) -> Route:
+    """The trail of a saved map (``spatial.json``) as segments per dimension, split at its breaks."""
+    out: Route = {}
+    for dim, g in (data.get("dims") or {}).items():
+        trail = g.get("trail") or []
+        cuts = sorted({0, *(int(i) for i in g.get("breaks") or () if 0 < int(i) < len(trail))})
+        segs = [[(float(s[1]), float(s[2]), float(s[3])) for s in trail[a:b]] for a, b in zip(cuts, cuts[1:] + [len(trail)])]
+        if any(segs):
+            out[dim_key(dim)] = [s for s in segs if s]
+    return out
+
+
+def join_routes(*routes: Route, join_blocks: float = 8.0) -> Route:
+    """Concatenate routes (oldest first); a segment starting within ``join_blocks`` of the last one's end continues it."""
+    out: Route = {}
+    for r in routes:
+        for dim, segs in r.items():
+            have = out.setdefault(dim, [])
+            for s in segs:
+                if have and have[-1] and math.dist(have[-1][-1], s[0]) <= join_blocks:
+                    have[-1] = have[-1] + list(s[1:])
+                else:
+                    have.append(list(s))
+    return out
+
+
+def thin_route(route: Route, *, max_points: int = 48, spacing: float = 16.0) -> Route:
+    """Keep a point every ``spacing`` blocks or more (each segment's ends always), widening the spacing until a
+    dimension fits in ``max_points``; past that the oldest segments go. Whole blocks."""
+
+    def thin(seg: list[tuple[float, float, float]], step: float) -> list[tuple[float, float, float]]:
+        kept = [seg[0]]
+        for p in seg[1:-1]:
+            if math.dist(p, kept[-1]) >= step:
+                kept.append(p)
+        if len(seg) > 1:
+            if len(kept) > 1 and math.dist(seg[-1], kept[-1]) < step / 2:
+                kept.pop()
+            kept.append(seg[-1])
+        return kept
+
+    out: Route = {}
+    for dim, segs in route.items():
+        step = spacing
+        while True:
+            t = [thin(s, step) for s in segs if s]
+            if sum(map(len, t)) <= max_points or step > 4096:
+                break
+            step *= 1.5
+        while len(t) > 1 and sum(map(len, t)) > max_points:
+            t.pop(0)
+        out[dim] = [[(float(round(x)), float(round(y)), float(round(z))) for x, y, z in s] for s in t]
+    return out
+
+
+def format_route(route: Route) -> str:
+    """'Nether: -16 36 22 > -40 37 30 | -100 50 -20 > ...' per dimension, one line each ('|' = a break)."""
+    lines = []
+    for key, name in ROUTE_DIMS:
+        segs = [s for s in route.get(key) or () if s]
+        if segs:
+            lines.append(f"{name}: " + " | ".join(" > ".join("%d %d %d" % p for p in s) for s in segs))
+    return "\n".join(lines)
+
+
+def parse_route(text: str) -> Route:
+    """The inverse of :func:`format_route` (lines that are not a route are skipped)."""
+    names = {name: key for key, name in ROUTE_DIMS}
+    out: Route = {}
+    for line in text.splitlines():
+        name, _, rest = line.partition(": ")
+        if name.strip() not in names:
+            continue
+        try:
+            segs = [[tuple(float(v) for v in p.split()) for p in s.split(" > ")] for s in rest.split(" | ")]
+        except ValueError:
+            continue
+        segs = [[p for p in s if len(p) == 3] for s in segs]
+        out[names[name.strip()]] = [s for s in segs if s]  # type: ignore[misc]
+    return out
+
+
 def approx_tokens(text: str) -> int:
     """A conservative token estimate: ~3.5 chars per token for prose, 1 per char of map rows."""
     n = 0

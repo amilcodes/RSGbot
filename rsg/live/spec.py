@@ -747,7 +747,8 @@ def _carry_note() -> str:
         text = Path(path).read_text(encoding="utf-8").strip()
     except OSError:
         return ""
-    return (" YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): " + text[:6000]) if text else ""
+    # 12000 (6000 until 2026-10-26: i2's 9.6k note lost its chapter summary at the cut; the travelled path adds ~1k)
+    return (" YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): " + text[:12000]) if text else ""
 
 
 register(

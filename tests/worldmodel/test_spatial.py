@@ -445,3 +445,37 @@ def test_skill_helpers_are_inert_without_a_memory_and_steer_with_one():
     alt = sp.step_out_override(ex, (0.5, 0.5), 0.0, (0.5, 30.0), entry=(0.5, 0.5))
     assert alt is not None and alt[0] == -90.0 and "explored" in alt[1]
     assert sp.step_out_override(ex, (0.5, 0.5), -90.0, (432.0, 0.5)) is None  # fresh ground: keep the default
+
+
+# -- the travelled path across restarts (carry notes) -------------------------------------------------------------
+def _saved(trail: list[tuple[float, float, float]], breaks: list[int] = (), dim: str = "the_nether") -> dict:
+    return {"dims": {dim: {"trail": [[i, x, y, z] for i, (x, y, z) in enumerate(trail)], "breaks": list(breaks)}}}
+
+
+def test_a_long_trail_thins_to_a_route_that_keeps_both_ends():
+    # live 2026-10-26 i2: 1443 Nether samples portal -> fortress, lost at the restart; the pilot then headed straight
+    # for the portal over unexplored ground
+    trail = [(-16.0 - i * 0.3, 36.0, 22.0 - i * 0.12) for i in range(1443)]
+    r = sp.thin_route(sp.trail_route(_saved(trail)), max_points=40)
+    pts = r["the_nether"][0]
+    assert len(r["the_nether"]) == 1 and 3 <= len(pts) <= 40
+    assert pts[0] == (-16.0, 36.0, 22.0) and pts[-1] == (round(-16.0 - 1442 * 0.3), 36.0, round(22.0 - 1442 * 0.12))
+    assert all(math.dist(a, b) >= 16.0 for a, b in zip(pts, pts[1:-1]))
+
+
+def test_breaks_split_the_route_and_a_restart_at_the_same_spot_continues_it():
+    a = [(float(x), 64.0, 0.0) for x in range(0, 100, 2)]
+    b = [(float(x), 64.0, 0.0) for x in range(500, 600, 2)]  # after a death: the respawn is elsewhere
+    first = sp.trail_route(_saved(a + b, breaks=[len(a)], dim="overworld"))
+    assert [len(s) for s in first["overworld"]] == [len(a), len(b)]
+    later = sp.trail_route(_saved([(599.0, 64.0, 3.0), (650.0, 64.0, 3.0)], dim="overworld"))
+    joined = sp.join_routes(first, later)
+    assert len(joined["overworld"]) == 2 and joined["overworld"][-1][-1] == (650.0, 64.0, 3.0)
+
+
+def test_a_route_round_trips_through_its_text_and_drops_the_oldest_segments_when_over_budget():
+    route = {"the_nether": [[(1.0, 2.0, 3.0), (40.0, 2.0, 3.0)], [(-5.0, 70.0, -9.0), (-60.0, 70.0, -9.0)]], "overworld": [[(0.0, 64.0, 0.0), (90.0, 64.0, 0.0)]]}
+    text = sp.format_route(route)
+    assert text.splitlines() == ["Overworld: 0 64 0 > 90 64 0", "Nether: 1 2 3 > 40 2 3 | -5 70 -9 > -60 70 -9"]
+    assert sp.parse_route("PATH (header line)\n" + text) == route
+    assert sp.thin_route(route, max_points=2)["the_nether"] == [[(-5.0, 70.0, -9.0), (-60.0, 70.0, -9.0)]]
