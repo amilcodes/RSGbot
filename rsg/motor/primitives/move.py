@@ -1624,7 +1624,16 @@ TUNNEL_LIGHT_RISE = 4
 """A rise of the feet's block light by this much since the last step, after new cells were opened ahead, stops the tunnel
 with the cell ahead plugged even when no lava is seen: something bright (lava, almost always, in netherrack) has come
 into view out of sight (live 2026-10-22, twice: light 0 -> 15 as a hidden wall source ran down the floor). A steady
-light (a portal, a lit area) never triggers it."""
+light (a portal, a lit area) never triggers it; nor does a rise that ends under :data:`TUNNEL_LIGHT_STOP`."""
+
+TUNNEL_LIGHT_STOP = 9
+"""The feet's block light a rise must reach to stop the tunnel: brighter than lit redstone ore can make it (9 at the ore,
+8 beside it), as lava within 6 blocks does. Live 2026-10-27 EC2 i1: redstone ore lit by the digging took the light 0 -> 6;
+the tunnel stopped and plugged itself, the pilot found no lava and gave up its search at that level."""
+
+
+def _light_rose(prev: int | None, light: int | None) -> bool:
+    return light is not None and light >= TUNNEL_LIGHT_STOP and light - (prev or 0) >= TUNNEL_LIGHT_RISE
 
 TUNNEL_LEAD = 3
 """Cells of the walking column a tunnel keeps open ahead of the player: each new face is broken from two to three blocks
@@ -1798,13 +1807,13 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
                         # a source beside the second lead cell flowed in while the third was being cut, and the player
                         # was hit before the checks after the lead ran)
                         light = await _feet_light(mc)
-                        if light is not None and light - (light_prev or 0) >= TUNNEL_LIGHT_RISE:
+                        if _light_rose(light_prev, light):
                             raise await _lava_retreat(mc, here, h, cell, why=f"the light at your feet rose from {light_prev} to {light} when {cell.x},{cell.y},{cell.z} was opened (lava or fire out of sight)")
             lava = await _lava_ahead(mc, here, h, min(TUNNEL_LEAD, n - done))
             if lava is not None:
                 raise await _lava_retreat(mc, here, h, lava)
             light = await _feet_light(mc)
-            if light is not None and light - (light_prev or 0) >= TUNNEL_LIGHT_RISE:
+            if _light_rose(light_prev, light):
                 raise await _lava_retreat(mc, here, h, h.step(here), why=f"the light at your feet rose from {light_prev} to {light} as the cells ahead opened (lava or fire out of sight)")
             if await _solid(mc, front.offset(0, -1, 0)) is not CellState.SOLID:
                 raise fail("motor.no_support", f"no floor under {front}")

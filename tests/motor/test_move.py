@@ -418,3 +418,34 @@ async def test_center_and_cancel(rig):
     res = await r.m.move.walk_to((8.5, 8.5))
     assert not res.ok and res.reason == "core.cancelled"
     assert KeyState() == KeyState()
+
+
+async def _tunnel_with_feet_light(rig, monkeypatch, lights: list[int]):
+    """A stone tunnel whose feet light reads ``lights`` in turn (then stays at the last): what lit redstone ore or lava
+    out of sight would show."""
+    from rsg.motor.primitives import move as move_mod
+
+    w = flat_world(seed=16)
+    fill(w, -6, 70, 1, 6, 74, 14, "minecraft:stone")
+    give(w, (PICK, 1))
+    r = await rig(w)
+    seq = list(lights)
+
+    async def feet_light(mc):
+        return seq.pop(0) if len(seq) > 1 else seq[0]
+
+    monkeypatch.setattr(move_mod, "_feet_light", feet_light)
+    return r, await r.m.move.tunnel("south", 5, width=1, tool=PICK)
+
+
+async def test_a_redstone_bright_light_rise_does_not_stop_the_tunnel(rig, monkeypatch):
+    """Live 2026-10-27 EC2 i1: lit redstone ore took the feet light 0 -> 6 and the tunnel stopped on 'lava'."""
+    r, res = await _tunnel_with_feet_light(rig, monkeypatch, [0, 0, 6])
+    assert res.ok, res
+    assert int(r.player.z) == 5
+
+
+async def test_a_lava_bright_light_rise_still_stops_the_tunnel(rig, monkeypatch):
+    r, res = await _tunnel_with_feet_light(rig, monkeypatch, [0, 0, 12])
+    assert not res.ok and res.reason == "motor.lava_ahead", res
+    assert "light at your feet rose from 0 to 12" in (res.detail or ""), res.detail
