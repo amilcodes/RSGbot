@@ -1205,6 +1205,12 @@ async def _standing_cell(mc: MotorContext, pos: Vec3) -> BlockPos:
     raise fail("motor.no_support", f"no floor under {here} nor the cells the feet overlap: you stand at an edge")
 
 
+STEP_OVERSHOOT_BLOCKS = 0.85
+"""A step that ends this close to the cell's centre (on its level), with the feet already in the next cell, is nudged back:
+the edge is 0.5 from the centre, so up to ~0.35 past it."""
+STEP_NUDGES = 3
+
+
 async def _step_into(mc: MotorContext, cell: BlockPos, *, jump: bool = False, sneak: bool = True) -> Snapshot:
     """Move the feet into ``cell`` (same level, one down, or one up with ``jump``) and verify by F3."""
     s, pos, here = await _feet(mc)
@@ -1226,6 +1232,16 @@ async def _step_into(mc: MotorContext, cell: BlockPos, *, jump: bool = False, sn
             await mc.move(KeyState(forward=True, sneak=sneak), max(1, min(6, int(d / speed) or 1)))
     s = await mc.settle(8)
     pos = s.position
+    for _ in range(STEP_NUDGES):
+        if pos is None or feet_block(pos) == cell or feet_block(pos).y != cell.y or horizontal_distance(pos, goal) > STEP_OVERSHOOT_BLOCKS:
+            break
+        # the walk's momentum carried the feet just past the cell's edge while settling: a crouched nudge back (live
+        # 2026-10-27, both EC2 instances: ~1 stairs call in 3 failed with the feet 0.1-0.3 into the next cell, some after
+        # reaching the height asked for, and the pilots took the action for broken)
+        s = await _face_heading(mc, s, yaw_to(pos, goal), mc.config.walk_pitch_deg)
+        await mc.move(KeyState(forward=True, sneak=True), 2)
+        s = await mc.settle(4)
+        pos = s.position
     if pos is None or feet_block(pos) != cell:
         raise fail("motor.no_progress", f"feet in {feet_block(pos) if pos else None}, wanted {cell}")
     return s

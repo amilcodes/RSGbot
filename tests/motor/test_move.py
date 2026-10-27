@@ -449,3 +449,25 @@ async def test_a_lava_bright_light_rise_still_stops_the_tunnel(rig, monkeypatch)
     r, res = await _tunnel_with_feet_light(rig, monkeypatch, [0, 0, 12])
     assert not res.ok and res.reason == "motor.lava_ahead", res
     assert "light at your feet rose from 0 to 12" in (res.detail or ""), res.detail
+
+
+async def test_a_step_carried_just_past_its_cell_is_nudged_back(rig, monkeypatch):
+    """Live 2026-10-27: stairs failed 'feet in (-244,65,-118), wanted (-243,65,-118)' with the player at x -243.1, the walk's
+    momentum having carried it 0.1 past the last step's edge while settling (it had climbed the 16 blocks asked for)."""
+    from rsg.motor.primitives import move as move_mod
+
+    w = flat_world(seed=16)
+    r = await rig(w)
+    cell = BlockPos(0, 70, 2)
+    orig = r.mc.settle
+    pushed = []
+
+    async def settle(n=None):
+        if not pushed:  # the first settle after the walk: momentum takes the feet 0.25 past the cell's south edge
+            pushed.append(1)
+            w.player.z = cell.z + 1.25
+        return await orig(n)
+
+    monkeypatch.setattr(r.mc, "settle", settle)
+    s = await move_mod._step_into(r.mc, cell)
+    assert move_mod.feet_block(s.position) == cell, s.position

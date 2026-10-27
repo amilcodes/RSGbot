@@ -1951,6 +1951,10 @@ async def release_crouch(ctx: SkillContext) -> bool:
     return False
 
 
+F3_RESTORE_TRIES = 3
+"""F3 presses after a chart close that left the debug screen off (each is checked by reading the position back)."""
+
+
 async def close_profiler_chart(ctx: SkillContext, mc: Any) -> bool | None:
     """Close F3's profiler pie chart and keep the debug screen: F3 off and on again with the crouch key (Shift) up, then
     the chart state F3's own line reads (None: unread). In 1.16 letting go of F3 toggles the debug screen and sets the
@@ -1971,6 +1975,15 @@ async def close_profiler_chart(ctx: SkillContext, mc: Any) -> bool | None:
             chart = getattr(await mc.snap_motor(), "profiler_chart", None)
             if chart is not True:
                 break
+        # the debug screen itself must end up on: one F3 press the client missed (a slow frame) leaves it off, chart and
+        # all (live 2026-10-27 EC2 i1: after each crouched bridge the next action closed the chart left open and lost F3,
+        # f3_unreadable, until a pie_scan brought it back; the pilot took to pie_scanning on bridge ends over the lava sea)
+        for _ in range(F3_RESTORE_TRIES):
+            if getattr(await mc.snap_motor(), "position", None) is not None:
+                break
+            await ctx.body.press_chord(Chord.F3)
+            await mc.wait(2)
+            chart = getattr(await mc.snap_motor(), "profiler_chart", None)
         return chart
     finally:
         if crouched:

@@ -1147,11 +1147,49 @@ async def test_closing_the_profiler_chart_while_crouched_keeps_the_debug_screen(
             return None
 
         async def snap_motor(self) -> Any:
-            return SimpleNamespace(profiler_chart=game.chart if game.debug else None)
+            return SimpleNamespace(profiler_chart=game.chart if game.debug else None, position=(0.5, 70.0, 0.5) if game.debug else None)
 
     chart = await close_profiler_chart(SimpleNamespace(body=Body()), Mc())
     assert chart is False and game.debug and not game.chart, (chart, game)
     assert "key.keyboard.left.shift" in pinned  # crouched again after
+
+
+async def test_closing_the_profiler_chart_brings_f3_back_when_a_press_is_missed():
+    """Live 2026-10-27 EC2 i1: after crouched bridges, each close of the chart left open lost F3 (f3_unreadable) until a
+    pie_scan brought it back. A press the client misses leaves the debug screen off; the close presses F3 once more."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import close_profiler_chart
+
+    game = SimpleNamespace(debug=True, chart=True, presses=0)
+
+    class Body:
+        controller = SimpleNamespace(pinned=set())
+        keymap = SimpleNamespace(physical=lambda name: "key.keyboard.left.shift")
+        lease_active = True
+
+        async def press_chord(self, chord: Any) -> None:
+            game.presses += 1
+            if game.presses == 1:
+                return  # the first press lost on a slow frame
+            game.debug = not game.debug
+            game.chart = False
+
+        async def hold_sneak(self, on: bool) -> Any:
+            return SimpleNamespace(ok=True)
+
+    class Mc:
+        async def ensure_running(self) -> None:
+            return None
+
+        async def wait(self, n: int) -> None:
+            return None
+
+        async def snap_motor(self) -> Any:
+            return SimpleNamespace(profiler_chart=game.chart if game.debug else None, position=(0.5, 70.0, 0.5) if game.debug else None)
+
+    chart = await close_profiler_chart(SimpleNamespace(body=Body()), Mc())
+    assert game.debug and not game.chart and chart is False, (chart, game)
 
 
 def _corridor_to_a_crevice():

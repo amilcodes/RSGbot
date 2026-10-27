@@ -948,8 +948,9 @@ class DirectPieScan:
                         await hold_sneak(ctx, True)
                 # the chart reader can miss a chart (a one-colour root page), F3's own line cannot: "Debug: Pie [shift]:
                 # visible" (live 2026-10-22 attempt 193017: the chart stayed open for hours and every fight held its swings)
-                if getattr(await mc.snap_motor(), "profiler_chart", None) is True:
-                    await close_profiler_chart(ctx, mc)
+                snap = await mc.snap_motor()
+                if getattr(snap, "profiler_chart", None) is True or getattr(snap, "position", None) is None:
+                    await close_profiler_chart(ctx, mc)  # also brings back a debug screen the presses left off
                 if slot0 is not None:
                     await body.select_slot(int(slot0))  # the digit keys also picked hotbar slots
                 if bearings and y0 is not None:
