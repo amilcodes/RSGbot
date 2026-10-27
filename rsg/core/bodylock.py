@@ -232,6 +232,19 @@ class LeasedBody:
         if fn is not None:
             fn(bool(on))
 
+    async def park_after_open(self) -> bool:
+        """``ComposedBody.park_after_open`` (False on bodies without it)."""
+        fn = getattr(self._b, "park_after_open", None)
+        return bool(await fn()) if fn is not None else False
+
+    @property
+    def sneak_pinned(self) -> bool | None:
+        """The raw body's pinned crouch (a read: no lease needed); None when the body cannot pin one. Live 2026-10-27:
+        release_crouch read ``keymap`` / ``controller``, which this facade lacks, so the crouch was never lifted for the
+        F3 presses that close the profiler chart, and each close after a crouched bridge hid F3."""
+        v = getattr(self._lease._lock.raw_body, "sneak_pinned", None)
+        return None if v is None else bool(v)
+
     async def hold_sneak(self, on: bool) -> PrimitiveResult:
         """Pin or release the crouch key (``ComposedBody.hold_sneak``); bodies without it fail, so the caller holds sneak
         per action. Live 2026-10-15: this facade lacked it, so the pinned crouch never engaged."""

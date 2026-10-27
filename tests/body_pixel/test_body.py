@@ -617,3 +617,47 @@ async def test_a_container_screen_opened_by_the_client_gets_the_cursor_parked(ma
     moves = [e for e in r.client.backend.events if e[0] == "move_to"]
     await r.body.capture()  # no second park
     assert [e for e in r.client.backend.events if e[0] == "move_to"] == moves
+
+
+async def test_park_after_open_parks_only_when_a_screen_opened(make_rig):
+    """Live 2026-10-27 EC2 i2: a furnace opened by a block use left the client-centred cursor on a stone sword; its tooltip
+    covered the panel, the screen read as the credits and every furnace click was refused. park_after_open (called after a
+    use aimed at a container block) parks the cursor, but never moves it while the screen reads in game."""
+    from rsg.bodies.pixel.actuator import CORNER_PX
+
+    r = await make_rig()
+    await r.body.capture()  # in game
+    moves = lambda: [e for e in r.client.backend.events if e[0] == "move_to"]  # noqa: E731
+    before = moves()
+    assert await r.body.actuator.park_after_open() is False and moves() == before  # no screen: the camera is left alone
+    r.client.screen = "inventory"  # a container opened by the use
+    assert await r.body.actuator.park_after_open() is True
+    geo = r.body.window.geometry()
+    after = moves()[len(before):]
+    assert any(e[1] == geo.frame_to_screen(*CORNER_PX) for e in after), after
+    assert r.body.view.cursor_centred is False
+
+
+async def test_the_leased_body_passes_the_pinned_crouch_and_the_park_through():
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import release_crouch
+    from rsg.core.bodylock import LeasedBody
+
+    calls: list = []
+
+    async def park_after_open():
+        calls.append("park")
+        return True
+
+    async def hold_sneak(on):
+        calls.append(("sneak", on))
+        return SimpleNamespace(ok=True)
+
+    raw = SimpleNamespace(sneak_pinned=True, park_after_open=park_after_open, hold_sneak=hold_sneak)
+    lock = SimpleNamespace(raw_body=raw)
+    lease = SimpleNamespace(_lock=lock, active=True, check=lambda: None)
+    body = LeasedBody(lease)  # type: ignore[arg-type]
+    assert body.sneak_pinned is True and await body.park_after_open() is True
+    # release_crouch read keymap / controller, which the facade lacks: the crouch was never lifted (live 2026-10-27)
+    assert await release_crouch(SimpleNamespace(body=body)) is True and ("sneak", False) in calls

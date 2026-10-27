@@ -658,6 +658,11 @@ async def guarded(ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], wha
     return task.result()
 
 
+GUI_BLOCKS = ("furnace", "smoker", "chest", "barrel", "crafting_table", "shulker_box", "hopper", "dispenser", "dropper",
+              "brewing_stand", "enchanting_table", "anvil", "smithing_table", "loom", "cartography_table", "grindstone", "stonecutter")
+"""Blocks whose use opens a screen (the furnace and blast furnace by 'furnace', chests and ender chests by 'chest')."""
+
+
 GHAST_SOUND = "entity.ghast"
 """Subtitle key stem of every ghast sound (ambient, warn, shoot, hurt)."""
 
@@ -1921,7 +1926,12 @@ class DirectPrims:
             far = await boat_out_of_reach(mc)
             if far is not None:
                 return Outcome.failed(ctx.call, "direct.primitive_error", far)
+            target = str((await mc.snap_motor()).targeted_block_id or "")
             out = await delegate(ctx, self.registry, "motor.use_item", {"hold_ticks": int(a.ticks or 1)})
+            if any(k in target for k in GUI_BLOCKS):
+                with contextlib.suppress(Exception):  # the client-centred cursor's tooltip hides the panel (live 2026-10-27 i2)
+                    if await ctx.body.park_after_open():
+                        hp["notes"].append(f"use: opened {target.removeprefix('minecraft:')}; the cursor was moved off its slots")
             return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL, OutcomeStatus.UNVERIFIED) else out
         if a.do == "craft_item":
             out = await delegate(ctx, self.registry, "motor.craft", {"item": a.item, "n": int(a.n or 1)})
@@ -1998,7 +2008,10 @@ async def release_crouch(ctx: SkillContext) -> bool:
     """Unpin the crouch key if sneak mode pinned it; True when it was pinned (pin it again with ``hold_sneak(ctx, True)``)."""
     body = ctx.body
     with contextlib.suppress(Exception):
-        if body.keymap.physical("sneak") in body.controller.pinned:
+        pinned = getattr(body, "sneak_pinned", None)  # the leased facade has no keymap / controller (live 2026-10-27)
+        if pinned is None:
+            pinned = body.keymap.physical("sneak") in body.controller.pinned
+        if pinned:
             await hold_sneak(ctx, False)
             return True
     return False

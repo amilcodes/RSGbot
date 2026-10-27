@@ -419,6 +419,17 @@ class ComposedBody:
     async def release_all(self) -> PrimitiveResult:
         return await self._actuator.release_all()
 
+    async def park_after_open(self) -> bool:
+        """The actuator's cursor park after a container opened by a block use (False when it has none)."""
+        fn = getattr(self._actuator, "park_after_open", None)
+        return bool(await fn()) if fn is not None else False
+
+    @property
+    def sneak_pinned(self) -> bool | None:
+        """The actuator's pinned crouch (None: it cannot pin one)."""
+        v = getattr(self._actuator, "sneak_pinned", None)
+        return None if v is None else bool(v)
+
     async def hold_sneak(self, on: bool) -> PrimitiveResult:
         """Sneak mode on an actuator that can pin the crouch key across actions (the pixel body); a failure means the
         caller holds sneak per action instead. Legal while paused: the crouch is held through think pauses by design."""

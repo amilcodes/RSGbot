@@ -469,6 +469,26 @@ class PixelActuator:
         self.view.cursor_px = CORNER_PX
         self.view.cursor_centred = False
 
+    async def park_after_open(self) -> bool:
+        """After a right-click on a container block (a furnace, a chest, a crafting table): when a screen did open, park
+        the cursor in the corner and then on the screen's neutral spot, as open_inventory does. Live 2026-10-27 EC2 i2: the
+        client centred the cursor on a stone sword in the furnace's main rows; its tooltip covered the panel, the screen
+        read as the credits (158 views) and every furnace click was refused, so no iron was smelted. Nothing moves when the
+        screen still reads in game (a pointer motion there turns the camera). True when it parked."""
+        if not self.tuning.park_cursor or not self.has_screen_channel:
+            return False
+        await self._sleep(self.tuning.screen_settle_s)
+        st = await self._screen(force=True)
+        if st is None or st.screen is ScreenType.IN_GAME:
+            return False
+        self.relock_pending = True  # the cursor is re-locked when this screen closes
+        await self._park_corner()
+        self.view.screen_wall = None
+        ok, st = await self._await_screen(lambda x: x.screen not in (ScreenType.IN_GAME, ScreenType.CREDITS, ScreenType.UNKNOWN))
+        if ok:
+            await self.park_cursor(st)
+        return True
+
     async def park_cursor(self, st: ScreenState | None) -> bool:
         """Move the cursor onto ``screen.neutral`` without clicking.
 
@@ -744,6 +764,11 @@ class PixelActuator:
         # the crouch of sneak mode stays held between actions (hold_sneak); the safety paths still release it
         released = self.controller.release_all(keep_pinned=True)
         return PrimitiveResult.success(detail={"released": released})
+
+    @property
+    def sneak_pinned(self) -> bool:
+        """The crouch key is pinned (sneak mode, :meth:`hold_sneak`)."""
+        return self.keymap.physical("sneak") in self.controller.pinned
 
     async def hold_sneak(self, on: bool) -> PrimitiveResult:
         """Sneak mode: pin the crouch key (held across actions and decisions, pressed again by every batch) or unpin and
