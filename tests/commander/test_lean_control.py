@@ -150,6 +150,33 @@ async def test_bridge_builds_a_straight_crouched_bridge_over_a_pit_in_the_sim():
     assert "bridge: 4 blocks placed" in (out.detail or "")
 
 
+async def test_a_hit_that_knocks_the_player_up_on_a_bridge_says_get_off_it_in_the_sim():
+    """Live 2026-10-27 EC2 i1: an arrow lifted the feet 42.0 -> 42.6 mid-bridge over the lava sea; the bridge said 'feet
+    went down', the pilot stood on it to turn and block, and the next hit knocked it into the lava (its second such death
+    that night). A knock-up now says UNDER FIRE and the way off."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=3)
+    fill(w, -3, 55, 3, 3, 69, 14, "minecraft:air")
+    give(w, ("minecraft:cobblestone", 32))
+    place_player(w, 0.5, 70.0, 1.5, yaw=2.0, pitch=10.0)
+    h, reg = await _sim_direct(w)
+    lifted = [0]
+    real_step = w.step
+
+    def step() -> None:
+        real_step()
+        if w.block_name(w.player.dim, 0, 69, 4) == "minecraft:cobblestone" and lifted[0] < 40:  # after the second block
+            lifted[0] += 1
+            w.player.y, w.player.vy = 70.6, 0.0  # an arrow's knock-up, held in the air through the next read
+
+    w.step = step  # type: ignore[method-assign]
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bridge", "n": 6}], "hazard_gate": False})
+    assert out.status is OutcomeStatus.FAILED and out.reason == "direct.bridge_knocked", (out.reason, out.detail)
+    assert "UNDER FIRE ON AN OPEN BRIDGE" in (out.detail or "") and "walk forward at yaw" in (out.detail or ""), out.detail
+
+
 async def test_a_bridge_whose_back_up_a_block_overhead_stops_says_so_in_the_sim():
     """Live 2026-10-23 RSG-9-r13: basalt at head height over the next cell stopped the crouched back-up short of the edge,
     the crosshair met the top of the block underfoot, and five bridge calls said "is a block held?" with 27 netherrack

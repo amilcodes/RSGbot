@@ -85,6 +85,7 @@ REASONS = {
     "low_air": "a dig or break stopped: the air bar is running out underwater",
     "bridge_blocked": "bridge: backing up stopped short of the edge (a block at feet or head height on the bridging side)",
     "bridge_dropped": "bridge: the feet went down during the bridge",
+    "bridge_knocked": "bridge: knocked up (an arrow or a blast) on the open bridge",
     "swap_failed": "swap_hands: the key press failed",
     "over_fortress": "bridge refused: a nether fortress lies below the gap (approach it from under, by tunnel)",
 }
@@ -969,6 +970,19 @@ class DirectPrims:
         along = lambda q: q.x * ux + q.z * uz  # noqa: E731 - distance along the bridge
         built = 0
         pitch = 80.0
+        start0 = along(s.position)  # where the bridge started (land): the way off it under fire
+
+        def under_fire(k: int, what: str) -> str:
+            """Hit on the open bridge: say so, and the way off (live 2026-10-27 EC2 i1, twice in two hours: a ghast blast,
+            then a skeleton's arrow knocked it off its bridge into the lava sea, its whole kit burnt; after the first arrow
+            the bridge reported 'feet went down' and the pilot stood still on it to turn and raise its shield)."""
+            here = mc_pos[0]
+            back = abs((along(here) if here is not None else start0) - start0)
+            return (f"bridge {k + 1}/{n}: {what} ({built} placed). UNDER FIRE ON AN OPEN BRIDGE: one more hit can knock you off. "
+                    f"Get off it now, moving: walk forward at yaw {face:g} (the way you face) about {back:.0f} blocks back to where "
+                    "it started; do not stand on it to turn, aim or block. Deal with the shooter from land and cover")
+
+        mc_pos: list[Any] = [s.position]
         for k in range(n):
             out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": face, "pitch": pitch, "tol_deg": 0.5})
             if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
@@ -984,6 +998,9 @@ class DirectPrims:
                 s = await mc.snap_motor()
                 if s.position is None:
                     continue
+                if s.position.y > y0 + 0.3:  # lifted: something hit the player (an arrow, a blast)
+                    mc_pos[0] = s.position
+                    return Outcome.failed(ctx.call, "direct.bridge_knocked", under_fire(k, f"feet {y0:.2f} -> {s.position.y:.2f} while backing up: knocked up by a hit"))
                 if abs(s.position.y - y0) > 0.3:
                     return Outcome.failed(ctx.call, "direct.bridge_dropped", f"bridge {k + 1}/{n}: feet {y0:.2f} -> {s.position.y:.2f} while backing up ({built} placed)")
                 now = along(s.position)
@@ -1008,7 +1025,8 @@ class DirectPrims:
                 s = await mc.snap_motor()
             out = await hurt(ctx, mc, s, hp, "bridge")
             if out is not None:
-                return out
+                mc_pos[0] = s.position
+                return out.model_copy(update={"detail": f"{out.detail}; " + under_fire(k, "hurt while bridging")})
             stop = await poll_aborts(ctx)
             if stop is not None:
                 return stop
@@ -1033,6 +1051,9 @@ class DirectPrims:
                 return out
             await mc.wait(2)
             s = await mc.snap_motor()
+            if s.position is not None and s.position.y > y0 + 0.3:
+                mc_pos[0] = s.position
+                return Outcome.failed(ctx.call, "direct.bridge_knocked", under_fire(k, f"feet {y0:.2f} -> {s.position.y:.2f}: knocked up by a hit"))
             nb = s.targeted_block
             if nb is None or (nb.x, nb.y, nb.z) != (tb.x + ux, tb.y, tb.z + uz):
                 edge = (tb.x + 0.5) * ux + (tb.z + 0.5) * uz + 0.5  # the face of the block underfoot toward the gap
