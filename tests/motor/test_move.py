@@ -471,3 +471,63 @@ async def test_a_step_carried_just_past_its_cell_is_nudged_back(rig, monkeypatch
     monkeypatch.setattr(r.mc, "settle", settle)
     s = await move_mod._step_into(r.mc, cell)
     assert move_mod.feet_block(s.position) == cell, s.position
+
+
+def _server_puts_back(monkeypatch, w, cell, times):
+    """After the motor clears ``cell`` the world sets stone there again, ``times`` times: the integrated server keeping a
+    block whose break it had not counted enough ticks for (F3 '9 tx' on EC2) and sending it back to the client."""
+    from rsg.motor.primitives import move as move_mod
+
+    orig = move_mod.ensure_clear
+    cleared = []
+
+    async def ensure_clear(mc, c, **kw):
+        await orig(mc, c, **kw)
+        if c == cell:
+            cleared.append(c)
+            if len(cleared) <= times:
+                set_block(w, c.x, c.y, c.z, "minecraft:stone")
+
+    monkeypatch.setattr(move_mod, "ensure_clear", ensure_clear)
+    return cleared
+
+
+async def test_staircase_down_breaks_again_a_head_block_the_server_put_back(rig, monkeypatch):
+    """Live 2026-10-27 EC2 i1/i2: stairs down stopped one step short ('feet in (-296,45,-171), wanted (-296,44,-170)'),
+    the next step's head and feet blocks stood again, and the pilots mined them by hand."""
+    w = flat_world(seed=6)
+    fill(w, -6, 45, -6, 6, 69, 14, "minecraft:stone")
+    give(w, (PICK, 1))
+    cleared = _server_puts_back(monkeypatch, w, BlockPos(0, 70, 2), times=1)
+    r = await rig(w)
+    res = await r.m.move.staircase_down(63, "south", tool=PICK)
+    assert res.ok, res
+    assert int(r.player.y) == 63 and res.data["steps"] == 7
+    assert len(cleared) == 2  # cleared, put back by the server, cleared again by the blocked step
+
+
+async def test_staircase_down_stops_when_the_step_stays_blocked(rig, monkeypatch):
+    from rsg.motor.primitives.move import STEP_RECLEAR_TRIES
+
+    w = flat_world(seed=6)
+    fill(w, -6, 45, -6, 6, 69, 14, "minecraft:stone")
+    give(w, (PICK, 1))
+    cleared = _server_puts_back(monkeypatch, w, BlockPos(0, 70, 2), times=99)
+    r = await rig(w)
+    res = await r.m.move.staircase_down(63, "south", tool=PICK)
+    assert not res.ok and res.reason == "motor.no_progress", res
+    assert res.partial and res.data["steps"] == 1
+    assert len(cleared) == 1 + STEP_RECLEAR_TRIES
+
+
+async def test_staircase_up_breaks_again_a_block_the_server_put_back(rig, monkeypatch):
+    w = flat_world(seed=6)
+    for k in range(1, 8):  # a rising wall of steps to the south: the k-th step's top at y 69 + k
+        fill(w, -3, 70, k, 3, 69 + k, k, "minecraft:stone")
+    give(w, (PICK, 1))
+    cleared = _server_puts_back(monkeypatch, w, BlockPos(0, 72, 1), times=1)
+    r = await rig(w)
+    res = await r.m.move.staircase_up(73, "south", tool=PICK)
+    assert res.ok, res
+    assert int(r.player.y) == 73
+    assert len(cleared) == 2

@@ -1254,6 +1254,33 @@ async def climb_into(mc: MotorContext, cell: BlockPos) -> Snapshot:
     return await _step_into(mc, cell, jump=True)
 
 
+STEP_RECLEAR_TRIES = 2
+"""Times a step that left the feet in their cell clears its cells again and steps once more."""
+
+
+async def _step_reclearing(mc: MotorContext, cell: BlockPos, clear: list[BlockPos], *, jump: bool = False, sneak: bool = True,
+                           tries: int = STEP_RECLEAR_TRIES, **clear_kw: Any) -> Snapshot:
+    """:func:`_step_into` ``cell``; a step that made no progress clears ``clear`` again (:func:`ensure_clear`) and steps
+    once more, up to ``tries`` times. A block read as broken can stand again a few ticks later: with the integrated
+    server ticking slower than the client (F3 '9 tx'), the server has not counted enough ticks of the attack, keeps the
+    block and sends it back (live 2026-10-27, both EC2 instances: stairs down stopped one cell short again and again,
+    and the pilots then mined the head and feet blocks of that step by hand). A fallen block or a stale read shows the
+    same way. Feet that left their cell are not stepped again."""
+    _s, _p, start = await _feet(mc)
+    for k in range(tries + 1):
+        try:
+            return await _step_into(mc, cell, jump=jump, sneak=sneak)
+        except MotorAbort as abort:
+            if abort.result.reason != "motor.no_progress" or k == tries:
+                raise
+            _s, _p, now = await _feet(mc)
+            if now != start:
+                raise
+        for c in clear:
+            await ensure_clear(mc, c, **clear_kw)
+    raise AssertionError("unreachable")
+
+
 # --- staircases ------------------------------------------------------------------------------------------------------------
 
 
@@ -1293,8 +1320,9 @@ async def _staircase_down(mc: MotorContext, target_y: int, heading: Heading | st
                 raise MotorAbort(r)
             front = h.step(here)
             refuse_outside_ring(mc, s, (here.x + 0.5, here.z + 0.5), (front.x + 0.5, front.z + 0.5), allow=allow_outside_ring)
-            for dy in (1, 0, -1):
-                await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence, stop_on_water=True, broken=broken)
+            column = [front.offset(0, dy, 0) for dy in (1, 0, -1)]
+            for cell in column:
+                await ensure_clear(mc, cell, tool=tool, evidence=evidence, stop_on_water=True, broken=broken)
             floor = await _floor_probe(mc, front.offset(0, -2, 0))
             tf = floor.snapshot.targeted_fluid if floor.snapshot is not None else None
             if tf is not None and "water" in tf[1] and tf[0] in {front.offset(0, dy, 0) for dy in (1, 0, -1, -2)}:
@@ -1306,7 +1334,7 @@ async def _staircase_down(mc: MotorContext, target_y: int, heading: Heading | st
                 raise fail("motor.opening_found", f"air below {front.offset(0, -1, 0)}", data={"opening": (front.x, front.y - 2, front.z)})
             if floor_state is not CellState.SOLID:
                 raise fail("motor.no_support", f"next floor {front.offset(0, -2, 0)} is {floor_state.value}")
-            s = await _step_into(mc, front.offset(0, -1, 0), sneak=False)
+            s = await _step_reclearing(mc, front.offset(0, -1, 0), column, sneak=False, tool=tool, evidence=evidence, stop_on_water=True, broken=broken)
             here = feet_block(s.position)  # type: ignore[arg-type]
             evidence.append(s.f3_evidence(f"stepped down to y {here.y}"))
             steps += 1
@@ -1355,11 +1383,12 @@ async def _staircase_up(mc: MotorContext, target_y: int, heading: Heading | str 
         if roof.state is CellState.SOLID:
             front = h.step(here)
             refuse_outside_ring(mc, s, (here.x + 0.5, here.z + 0.5), (front.x + 0.5, front.z + 0.5), allow=allow_outside_ring)
-            for dy in (0, 1, 2):
-                await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence)
+            column = [front.offset(0, dy, 0) for dy in (0, 1, 2)]
+            for cell in column:
+                await ensure_clear(mc, cell, tool=tool, evidence=evidence)
             if await _solid(mc, front.offset(0, -1, 0)) is not CellState.SOLID:
                 raise fail("motor.no_support", f"no floor under {front}")
-            s = await _step_into(mc, front)
+            s = await _step_reclearing(mc, front, column, tool=tool, evidence=evidence)
             here = front
             level_moves += 1
         while here.y < target_y and steps < max_steps and level_moves <= max_steps:
@@ -1386,16 +1415,18 @@ async def _staircase_up(mc: MotorContext, target_y: int, heading: Heading | str 
                     break
                 if await _solid(mc, front.offset(0, -1, 0)) is not CellState.SOLID:
                     raise fail("motor.no_support", f"no step and no floor at {front}")
-                for dy in (1, 2):
-                    await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence)
-                s = await _step_into(mc, front)
+                column = [front.offset(0, dy, 0) for dy in (1, 2)]
+                for cell in column:
+                    await ensure_clear(mc, cell, tool=tool, evidence=evidence)
+                s = await _step_reclearing(mc, front, column, tool=tool, evidence=evidence)
                 here = front
                 level_moves += 1
                 continue
             # SOLID: a step up
-            for dy in (1, 2, 3):
-                await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence)
-            s = await _step_into(mc, front.offset(0, 1, 0), jump=True)
+            column = [front.offset(0, dy, 0) for dy in (1, 2, 3)]
+            for cell in column:
+                await ensure_clear(mc, cell, tool=tool, evidence=evidence)
+            s = await _step_reclearing(mc, front.offset(0, 1, 0), column, jump=True, tool=tool, evidence=evidence)
             here = feet_block(s.position)  # type: ignore[arg-type]
             evidence.append(s.f3_evidence(f"stepped up to y {here.y}"))
             steps += 1
@@ -1834,18 +1865,14 @@ async def _tunnel(mc: MotorContext, heading: Heading | str | float, n: int, *, w
             if await _solid(mc, front.offset(0, -1, 0)) is not CellState.SOLID:
                 raise fail("motor.no_support", f"no floor under {front}")
             try:
-                s = await _step_into(mc, front)
+                # a blocked step clears its cells again: a block the server put back, a fallen block, a stale read
+                s = await _step_reclearing(mc, front, [front.offset(0, dy, 0) for dy in (1, 0)], tool=tool, evidence=evidence, refuse=FORTRESS_WALLS)
             except MotorAbort as abort:
                 if "lava" in f"{abort.result.reason} {abort.result.detail}".lower():
                     # the walk itself saw lava come into the corridor: plug and back off before standing still beside it
                     _s, _p, now = await _feet(mc)
                     raise await _lava_retreat(mc, now, h, h.step(now)) from abort
-                if abort.result.reason != "motor.no_progress":
-                    raise
-                # the step was blocked: a cell read as open that is not (a stale read; a fallen block): look again, once
-                for dy in (1, 0):
-                    await ensure_clear(mc, front.offset(0, dy, 0), tool=tool, evidence=evidence, refuse=FORTRESS_WALLS)
-                s = await _step_into(mc, front)
+                raise
             here = front
             done += 1
             evidence.append(s.f3_evidence(f"tunnelled to {here.x},{here.y},{here.z}"))
