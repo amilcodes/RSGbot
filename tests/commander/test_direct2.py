@@ -773,3 +773,25 @@ async def test_a_gather_cut_by_its_budget_can_be_reasked_with_more_budget(kb: An
     assert "timeout x2" in turns[2]  # two timeouts at 1 s are on the index when the 2 s re-ask is checked
     assert not any("avoid: overworld.gather" in t for t in turns), [t for t in turns if "avoid:" in t][:1]
     assert r.summary["direct"]["actions"].get("gather") == 3, lines(r, "ACT")
+
+
+def test_the_arrival_pie_scan_is_held_while_a_ghast_is_heard_and_runs_once_none_is():
+    """Live 2026-10-28 EC2 i1: restored beside a lava lake with a ghast shooting, the automatic arrival pie_scan stood the
+    player still for 4.5 s of game time and a fireball hit it (20 -> 14)."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct2 import Direct2Planner
+    from rsg.core.observation import Subtitle, SubtitleDirection
+
+    ghast = Subtitle(text="Ghast shoots", key="subtitles.entity.ghast.shoot", direction=SubtitleDirection.LEFT)
+    heard: list = [ghast]
+    nether = SimpleNamespace(value_or_none=lambda: SimpleNamespace(value="minecraft:the_nether"))
+    view = SimpleNamespace(dimension=nether, subtitles=SimpleNamespace(known=True, value=heard))
+    lines: list[tuple[str, str]] = []
+    p = SimpleNamespace(d2=SimpleNamespace(auto_pie_scan=True), decisions=1, replan=None, view=lambda: view, _pie_armed=True,
+                        _pie_held=None, queue=[], geom=None, line=lambda tag, text: lines.append((tag, text)), _v2_item=lambda a, g, v: a)
+    assert Direct2Planner._auto_pie_scan(p) is False and Direct2Planner._auto_pie_scan(p) is False
+    assert p._pie_armed and p.queue == [] and len(lines) == 1 and "held" in lines[0][1] and "Ghast shoots (left)" in lines[0][1]
+    heard.clear()
+    assert Direct2Planner._auto_pie_scan(p) is True
+    assert not p._pie_armed and len(p.queue) == 1 and "pie_scan" in str(p.queue[0])

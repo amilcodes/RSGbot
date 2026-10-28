@@ -150,11 +150,28 @@ def resolve_target(t: Any, geom: FrameGeometry | None) -> tuple[float, float]:
     return round(yaw, 2), round(pitch, 2)
 
 
+def ghast_in_view(view: Any) -> str | None:
+    """The subtitle line of a ghast in a view's subtitles ('Ghast cries (right)'), or None (none, or unread)."""
+    from .direct_skill import GHAST_SOUND, subtitle_stem
+
+    try:
+        sub = view.subtitles
+        lines = list(sub.value or ()) if sub.known else []
+    except Exception:  # noqa: BLE001 - no subtitles channel: never holds the scan back
+        return None
+    for line in lines:
+        if line.key is not None and subtitle_stem(line.key).startswith(GHAST_SOUND):
+            d = getattr(line.direction, "value", "")
+            return f"{line.text} ({d})" if d and d != "none" else str(line.text)
+    return None
+
+
 class Direct2Planner(DirectPlanner):
     def __init__(self, cfg: CommanderConfig, deps: PlannerDeps, caller: ModelCaller) -> None:
         super().__init__(cfg, deps, caller)
         self.d2 = cfg.direct2
         self._pie_armed = True  # the next arrival in the Nether (or a start there) runs a precise pie_scan first
+        self._pie_held: str | None = None  # the ghast line that last held the arrival pie_scan back
         self.sound: SoundRing | None = SoundRing() if cfg.sound_block else None
         self.lean = bool(self.d2.lean)  # lean pure control: basic actions only, no skill lists, no coded picks (the arbiter waits)
         ctx = dataclasses.replace(self.builder.ctx, role="direct2 (one conversation per attempt)", clean_inventory=bool(cfg.clean_inventory), skill_menu=not self.lean)
@@ -323,7 +340,16 @@ class Direct2Planner(DirectPlanner):
             return False
         if not self._pie_armed:
             return False
+        heard = ghast_in_view(view)
+        if heard is not None:
+            # kept armed: it runs once no ghast is heard (live 2026-10-28 EC2 i1: restored beside a lava lake with a ghast
+            # shooting, the arrival scan stood it still for 4.5 s of game time and a fireball hit it, 20 -> 14)
+            if self._pie_held != heard:
+                self.line("AUTO", f"arrival pie_scan held: a ghast is heard ({heard}); it runs once none is")
+            self._pie_held = heard
+            return False
         self._pie_armed = False
+        self._pie_held = None
         ans = parse_direct2({"observation": "", "reasoning": "", "plan": "", "actions": [{"do": "pie_scan", "args": "directions=8", "why": "arrived in the Nether"}], "notes": None, "summary": None})
         if ans.errors or not ans.actions:
             return False
