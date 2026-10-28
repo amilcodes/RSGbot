@@ -310,6 +310,11 @@ Blaze rods (fortress):
   (use ticks=40 with the axe held: a shield stops fire charges from the front, by horizontal bearing); when F3 names a
   blaze as the targeted entity it is in reach: hit n=3 gap=25 at once (20 HP, 9 per axe hit). Burning on inside the cell
   means a fire at your feet: look straight down and attack once. Pick up rods between waves.
+- Blazes also spawn by themselves on a fortress's own floors (light 11 or less), not only at its spawner. A spawner you
+  cannot find is no dead end: dig a cell into the netherrack beside a fortress walkway or courtyard where blazes are
+  heard, open a head-height window onto it and fight the ones that come into view (half of all kills drop a rod).
+  pie_scan bearings that stay parallel mean the spawner is far off: do not spend hours searching for it (live
+  2026-10-28: a pilot circled a fortress for six hours, one blaze killed, no rod).
 - Wither skeletons (fortress, 5 damage + wither) are tall: a 2-high cell or gap stops them.
 
 == 12. EYES AND THE STRONGHOLD ==
