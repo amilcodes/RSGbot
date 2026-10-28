@@ -201,7 +201,9 @@ Moving in the Nether (most Nether deaths are falls and lava, not mobs):
   (cobblestone, netherrack, basalt, blackstone) and bridge n=8 to 16. The action crouches, backs to the edge and
   places each block itself, checking every one, and stops on anything odd (a drop, a missed block, ground behind);
   it ends facing back, crouched, at the new edge. Bridge in long straight lines: a bridge over the lava sea
-  (Y 31-32) from Y 35 or higher is flat, but open to ghasts (see Ghasts below). Keep 16+ blocks; netherrack and basalt
+  (Y 31-32) from Y 35 or higher is flat, but open to ghasts (see Ghasts below). In the Nether the action stops 12
+  blocks out from land (four deaths knocked off longer ones): cross wider lava along the shore or by tunnel, and walk
+  back to land when it stops. Keep 16+ blocks; netherrack and basalt
   break in one pickaxe hit.
   If a STEP shows "crouch check: ... walking speed", stop moving and look before the next step.
   To go down, dig a staircase (stairs dy=-8); to go up in the open, pillar n=3. Inside netherrack, climb with stairs dy=12:

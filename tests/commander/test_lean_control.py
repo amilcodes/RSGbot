@@ -269,6 +269,39 @@ async def test_a_bridge_over_a_nether_fortress_is_refused_before_any_block_in_th
     assert "from UNDER" in (out.detail or "") and w.block_name(w.player.dim, 0, 69, 3) == "minecraft:air"
 
 
+async def test_a_nether_bridge_stops_at_its_limit_out_from_land_across_calls_in_the_sim(monkeypatch):
+    """Live 2026-10-27/28 EC2 i1: four deaths knocked off long bridges over the lava sea, the last 23 blocks out in legs
+    of 8. The count runs along the bridge's own blocks, so a call from the end of one knows how far out it stands; an
+    Overworld bridge has no limit. (The limit is lowered here: the sim's bridges are short.)"""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.commander import direct_skill
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    monkeypatch.setattr(direct_skill, "NETHER_BRIDGE_MAX", 4)
+    w = flat_world(seed=3, dim=Dimension.NETHER)
+    fill(w, -3, 55, 3, 3, 69, 14, "minecraft:air")  # a pit from z=3 on; the floor top is y=70
+    give(w, ("minecraft:cobblestone", 32))
+    place_player(w, 0.5, 70.0, 1.5, yaw=2.0, pitch=10.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bridge", "n": 6}], "hazard_gate": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.FAILED and out.reason == "direct.bridge_too_long", (out.reason, out.detail)
+    assert "stopped at 5/6 (4 placed)" in (out.detail or "") and "Walk back" in (out.detail or ""), out.detail
+    row = [w.block_name(w.player.dim, 0, 69, z) for z in range(3, 8)]
+    assert row == ["minecraft:cobblestone"] * 4 + ["minecraft:air"], row
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "look_abs", "yaw": 0.0}, {"do": "bridge", "n": 2}], "hazard_gate": False}, tick_budget=2400)
+    assert out.reason == "direct.bridge_too_long" and "bridge refused" in (out.detail or ""), (out.reason, out.detail)
+    assert w.block_name(w.player.dim, 0, 69, 7) == "minecraft:air"
+
+    w = flat_world(seed=3)
+    fill(w, -3, 55, 3, 3, 69, 14, "minecraft:air")
+    give(w, ("minecraft:cobblestone", 32))
+    place_player(w, 0.5, 70.0, 1.5, yaw=2.0, pitch=10.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bridge", "n": 6}], "hazard_gate": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED and "bridge: 6 blocks placed" in (out.detail or ""), (out.reason, out.detail)
+
+
 import pytest
 
 

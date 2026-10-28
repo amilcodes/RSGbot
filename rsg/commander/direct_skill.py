@@ -62,7 +62,7 @@ from rsg.core.items import IRREPLACEABLE_ITEMS, SlotState
 from rsg.core.observation import HazardKind, subtitle_key_stem as subtitle_stem
 from rsg.core.outcome import Outcome, OutcomeStatus, register_reason_codes
 from rsg.core.skill import RiskClass, SkillContext, SkillRegistry, SkillSpec
-from rsg.core.units import wrap_degrees
+from rsg.core.units import Dimension, wrap_degrees
 
 from .macros import delegate, poll_aborts
 
@@ -87,6 +87,7 @@ REASONS = {
     "bridge_dropped": "bridge: the feet went down during the bridge",
     "bridge_knocked": "bridge: knocked up (an arrow or a blast) on the open bridge",
     "bridge_ghast": "bridge: a ghast is heard (its blasts knock players off open bridges)",
+    "bridge_too_long": "bridge: a Nether bridge stops 12 blocks out from land (knocked off further out, you land in the lava)",
     "swap_failed": "swap_hands: the key press failed",
     "over_fortress": "bridge refused: a nether fortress lies below the gap (approach it from under, by tunnel)",
 }
@@ -172,6 +173,11 @@ blocks off the corner it hung on, and it fell 18 blocks."""
 MOVE_SEGMENT_TICKS = 40
 BRIDGE_BELOW_PITCHES = (89.5,)  # straight down from the edge, where the crouched eye is over the gap
 BRIDGE_BELOW_EVERY = 4  # blocks between those looks
+NETHER_BRIDGE_MAX = 12
+"""Blocks out from land a bridge in the Nether may reach (counted along the bridge's own blocks, across calls and turns).
+Live 2026-10-27/28 EC2 i1: four deaths knocked off long bridges over the lava sea (ghast fireballs, a skeleton's arrow),
+the last 23 blocks out after the ghast guard had stopped it: the walk back was the exposure. The route guide and the
+ghast guard alone did not keep the pilot off them."""
 FORTRESS_BLOCKS = ("nether_brick",)  # nether_bricks, nether_brick_fence, nether_brick_stairs, nether_brick_slab
 """A bridge over a nether fortress is refused: the user 2026-10-22, after two deaths on and over fortress roofs
 (skeletons and wither skeletons shoot the player off open bridges): "approach from under and mine from under". Live
@@ -698,6 +704,8 @@ class DirectPrims:
 
     def __init__(self, registry: SkillRegistry) -> None:
         self.registry = registry
+        self._bridge_out: dict[tuple[int, int, int], int] = {}
+        """Blocks out from land of each block a Nether bridge placed (:data:`NETHER_BRIDGE_MAX`)."""
 
     async def safe_idle(self, ctx: SkillContext) -> None:
         await ctx.body.release_all()
@@ -1083,6 +1091,15 @@ class DirectPrims:
                 tb = None
             if tb is None:
                 return Outcome.failed(ctx.call, "direct.bridge_no_edge_target", f"bridge {k + 1}/{n}: no pitch 76-84 targets the block underfoot at the edge ({built} placed)")
+            nether = s.dimension is Dimension.NETHER
+            out_from_land = self._bridge_out.get((tb.x, tb.y, tb.z), 0)  # 0: standing on land
+            if nether and out_from_land >= NETHER_BRIDGE_MAX:
+                what = "refused" if built == 0 else f"stopped at {k + 1}/{n} ({built} placed)"
+                return Outcome.failed(ctx.call, "direct.bridge_too_long", f"bridge {what}: you stand {out_from_land} blocks out from land on a Nether "
+                                      f"bridge, and Nether bridges stop at {NETHER_BRIDGE_MAX}. Further out over the lava sea, one ghast fireball or "
+                                      "arrow knocks you off into the lava (four deaths 2026-10-27/28, the last 23 blocks out). Walk back along the "
+                                      f"bridge to land now (forward at yaw {face:g}, the way you face, if it runs straight) and cross elsewhere: a "
+                                      "narrower gap, along the shore, or a tunnel through the netherrack around it")
             out = await delegate(ctx, self.registry, "motor.use_item", {"hold_ticks": 1})
             if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL, OutcomeStatus.UNVERIFIED):
                 return out
@@ -1105,6 +1122,8 @@ class DirectPrims:
                                           f"bearing {travel:g}) stops you. Turn that way and mine it (or tunnel), then bridge again")
                 return Outcome.failed(ctx.call, "direct.bridge_missed", f"bridge {k + 1}/{n}: the targeted block stayed {tb.x},{tb.y},{tb.z} after the place ({built} placed; is a block held?)")
             built += 1
+            if nether:
+                self._bridge_out[(tb.x + ux, tb.y, tb.z + uz)] = out_from_land + 1
             if s.position is not None and abs(s.position.y - y0) > 0.3:
                 return Outcome.failed(ctx.call, "direct.bridge_dropped", f"bridge {k + 1}/{n}: feet {y0:.2f} -> {s.position.y:.2f} ({built} placed)")
         hp["notes"].append(f"bridge: {built} blocks placed toward yaw {travel:g}; facing back (yaw {face:g}), crouch on, standing at the edge")
