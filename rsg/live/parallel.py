@@ -102,7 +102,13 @@ ARM_VARIANTS["pure-sol61-high"] = {
     # seed turns far more often; the bridge now kills stalled calls itself): seed turns get 2x (direct2.SEED_TIMEOUT_FACTOR)
     "direct2": {**ARM_VARIANTS["pure-sol61-xhigh"]["direct2"], "effort": "high", "step_timeout_s": 400.0},
 }
-for _base in ("pure", "pure-fable", "pure-astra", "pure-sol-xhigh", "pure-sol61-xhigh", "pure-sol61-high"):
+# GPT-6.1-Terra at high (the user 2026-10-28: "try out 6.1 terra high as the pilots"): Codex CLI 0.165.0 on the ChatGPT
+# login lists it with the same efforts as 6.1 Sol; Sol's step timeout until its own latencies are measured
+ARM_VARIANTS["pure-terra61-high"] = {
+    **ARM_VARIANTS["pure-sol61-high"],
+    "direct2": {**ARM_VARIANTS["pure-sol61-high"]["direct2"], "model": "gpt-6.1-terra"},
+}
+for _base in ("pure", "pure-fable", "pure-astra", "pure-sol-xhigh", "pure-sol61-xhigh", "pure-sol61-high", "pure-terra61-high"):
     ARM_VARIANTS[f"{_base}-lockstep"] = {**ARM_VARIANTS[_base], "lockstep": True}
 """``<policy>@<variant>`` arms (e.g. ``direct2@advisory``): the same ``--arbiter`` with these CommanderConfig overrides
 merged over the run's ``commander_config`` (docs/ADVISORY_CONTROL.md section 6). A plain arm name is unchanged."""

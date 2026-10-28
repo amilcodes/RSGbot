@@ -161,3 +161,11 @@ def test_variant_pool_defaults():
     assert par.variant_pool("S1_wood_to_stone", [4, 5]) == [4, 5]
     pool = par.variant_pool("S1_wood_to_stone")
     assert pool and all(v is None or isinstance(v, int) for v in pool)
+
+
+def test_the_terra_arm_is_sol_61_high_with_gpt_61_terra_in_lockstep():
+    base, sol = par.split_arm("direct2@pure-sol61-high-lockstep")
+    base2, terra = par.split_arm("direct2@pure-terra61-high-lockstep")
+    assert base == base2 == "direct2" and terra["lockstep"] is True
+    assert terra["direct2"] == {**sol["direct2"], "model": "gpt-6.1-terra"}
+    assert terra["direct2"]["session_provider"] == "codex" and terra["direct2"]["effort"] == "high"
