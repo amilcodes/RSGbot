@@ -174,3 +174,20 @@ async def test_a_held_attack_that_opens_onto_lava_seals_it_and_hands_back_in_the
     assert "LAVA" in (out.detail or ""), (out.status, out.reason, out.detail)
     assert w.block_name(w.player.dim, 0, 71, 1) not in ("minecraft:air", "minecraft:lava"), w.block_name(w.player.dim, 0, 71, 1)
     assert w.player.health == 20
+
+
+def test_a_retrace_from_where_the_last_ended_continues_back_instead_of_reversing_it():
+    """Live 2026-10-29 EC2 i1: a retrace climbed the stairs out of a lava flow; the next retrace followed the first one's
+    own trail points straight back down into the lava (15 -> 7, dead)."""
+    from rsg.commander.direct_skill import retrace_base
+
+    down = [(float(i), 0.5, 80.0 - i, i + 0.5) for i in range(6)]  # a staircase down south: z 0.5..5.5, y 80..75 (lava at the foot)
+    up = [(6.0 + k, 0.5, 75.0 + k, 5.5 - k) for k in (1, 2, 3)]  # the first retrace's own points, back up to z 2.5
+    trail = down + up
+    here = SimpleNamespace(x=0.5, y=78.0, z=2.6)
+    plain, _ = retrace_base(trail, 0, here, None)
+    assert [p[2] for p in retrace_waypoints(plain, here, 3.0)][:1] == [3.5]  # the old behaviour: back down toward the lava
+    chained, floor = retrace_base(trail, 0, here, (0, len(down), (0.5, 78.0, 2.5)))
+    assert floor == len(down) and [p[2] for p in retrace_waypoints(chained, here, 3.0)] == [1.5, 0.5]  # on up the stairs
+    elsewhere = SimpleNamespace(x=0.5, y=78.0, z=40.0)  # walked off since: an ordinary retrace again
+    assert retrace_base(trail, 0, elsewhere, (0, len(down), (0.5, 78.0, 2.5)))[1] == len(trail)

@@ -1546,3 +1546,46 @@ async def test_the_look_ahead_reads_the_real_snapshots_fluid_property():
     near, lava_at, wall = await run(70.0, lambda z: ((0, 69, z), "minecraft:lava"))  # lava on the path
     assert lava_at is not None, (near, lava_at, wall)
     assert PROBE_COARSE and PROBE_PITCHES
+
+
+def test_in_lava_now_reads_the_overlay_or_burning_with_lava_in_the_feet_cell():
+    """Live 2026-10-29 EC2 i1: burning in a lava flow on its own stairs, the escape move up them was refused "LAVA AHEAD"
+    for the lava in its own cell (598,70,148), feet at 598.4 70.9 148.5 (7 -> dead)."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import in_lava_now
+
+    pos = SimpleNamespace(x=598.4, y=70.9, z=148.5)
+    feet = SimpleNamespace(x=598.5, y=70.5, z=148.5)
+    ahead = SimpleNamespace(x=597.5, y=70.5, z=148.5)
+    snap = lambda **hud: SimpleNamespace(position=pos, hud=SimpleNamespace(in_lava_overlay=False, on_fire=False, **{**{}, **hud}))  # noqa: E731
+    assert in_lava_now(SimpleNamespace(position=pos, hud=SimpleNamespace(in_lava_overlay=True, on_fire=False)), [])
+    assert in_lava_now(SimpleNamespace(position=pos, hud=SimpleNamespace(in_lava_overlay=False, on_fire=True)), [feet])
+    assert not in_lava_now(SimpleNamespace(position=pos, hud=SimpleNamespace(in_lava_overlay=False, on_fire=True)), [ahead])
+    assert not in_lava_now(SimpleNamespace(position=pos, hud=SimpleNamespace(in_lava_overlay=False, on_fire=False)), [feet])
+    del snap
+
+
+async def test_an_escape_from_inside_lava_walks_on_through_lava_ahead_in_the_sim():
+    """Live 2026-10-29 EC2 i1: burning in a lava flow on its own stairs, the escape move up them was refused "LAVA AHEAD"
+    for the flowing lava around its feet (7 -> dead). Decided while hurt (damage_stop False) from a lava cell, the move
+    goes on; from dry ground, lava ahead still stops it."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+
+    def world(feet_in_lava: bool):
+        w = flat_world(seed=7)
+        fill(w, -2, 70, 1 if feet_in_lava else 2, 2, 71 if feet_in_lava else 70, 3, "minecraft:lava")  # deep enough to reach the eyes when stood in
+        place_player(w, 0.5, 70.0, 1.5, yaw=0.0, pitch=10.0)  # facing south (+Z) through it
+        return w
+
+    w = world(True)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 30}], "damage_stop": False}, tick_budget=2400)
+    assert "already standing in lava" in (out.detail or ""), (out.reason, out.detail)
+    assert w.player.z > 2.2, (w.player.z, out.detail)  # forward through the lava, not refused and not backed out (z 1.5)
+
+    w = world(False)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 30}], "damage_stop": False}, tick_budget=2400)
+    assert (out.reason == "direct.lava_ahead" or "LAVA AHEAD" in (out.detail or "")) and "already standing in lava" not in (out.detail or ""), (out.reason, out.detail)
+    assert w.player.z < 2.0, (w.player.z, out.detail)

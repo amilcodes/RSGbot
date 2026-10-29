@@ -53,6 +53,7 @@ import json
 import math
 import os
 import re
+from types import SimpleNamespace
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -361,6 +362,28 @@ def retrace_waypoints(trail: list[Any], pos: Any, n: float) -> list[tuple[float,
     return out
 
 
+RETRACE_CHAIN_NEAR = 3.0
+"""A retrace started within this many blocks of where the last one ended continues it (:func:`retrace_base`)."""
+
+
+def retrace_base(trail: list[Any], seg0: int, pos: Any, chain: tuple[int, int, tuple[float, float, float]] | None) -> tuple[list[Any], int]:
+    """The trail a retrace walks back along, and the trail length that marks where its chain began. A retrace laid down
+    trail points of its own (newest last); a second one from where the first ended would follow those back to where the
+    first began (live 2026-10-29 EC2 i1: the first retrace climbed its stairs out of a lava flow, the second walked it
+    straight back down into the lava, 15 -> 7, dead). So a retrace that starts where the last ended (``chain``: segment
+    start, trail length when the chain began, where the last retrace ended) walks back along the trail from before the
+    chain, from its point nearest the player."""
+    here = (float(pos.x), float(pos.y), float(pos.z))
+    floor = len(trail)
+    if chain is not None and chain[0] == seg0 and math.dist(chain[2], here) <= RETRACE_CHAIN_NEAR:
+        floor = min(chain[1], len(trail))
+    base = list(trail[seg0:floor])
+    if floor < len(trail) and base:
+        j = min(range(len(base)), key=lambda i: math.dist((float(base[i][1]), float(base[i][2]), float(base[i][3])), here))
+        base = base[: j + 1]
+    return base, floor
+
+
 def eye_height(mc: Any) -> float:
     """The eye height of the stance the body holds now (crouched 1.27, standing 1.62): ray geometry needs the real eye
     (live 2026-10-19 RSG-2: look-ahead stops with the player crouched while the geometry assumed standing)."""
@@ -433,6 +456,24 @@ async def frozen_snap(mc: Any) -> Any:
         return await mc.snap_motor()
     async with fr():
         return await mc.snap_motor()
+
+
+def in_lava_now(snap: Any, lava: Any = ()) -> bool:
+    """Whether the player stands in lava: the HUD's lava overlay (the eyes in lava), or burning with lava located in the
+    feet's own cell (``lava``: located points with x, y, z; live 2026-10-29 EC2 i1 stood in a lava flow on its stairs,
+    eyes clear, the F3 look naming lava in its own cell)."""
+    hud = getattr(snap, "hud", None)
+    hud = hud() if callable(hud) else hud
+    if bool(getattr(hud, "in_lava_overlay", False)):
+        return True
+    pos = getattr(snap, "position", None)
+    if pos is None or not bool(getattr(hud, "on_fire", False)):
+        return False
+    fx, fz = math.floor(pos.x), math.floor(pos.z)
+    return any(math.floor(q.x) == fx and math.floor(q.z) == fz and pos.y - 1.2 <= q.y <= pos.y + 1.0 for q in lava)
+
+
+LAVA_AT = re.compile(r"LAVA AHEAD at (-?\d+),(-?\d+),(-?\d+)")
 
 
 async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: str, *, stop: bool = True) -> Outcome | None:
@@ -521,6 +562,8 @@ def burning_ahead(snap: Any, mc: Any, heading: float, length: float, verified: f
         pass
     with contextlib.suppress(Exception):
         pts += [(str(o.kind), o.position) for o in (snap.hazards_of(HazardKind.FIRE, HazardKind.LAVA) or []) if o.position is not None]
+    if ahead_only and in_lava_now(snap, [q for kind, q in pts if "lava" in kind]):
+        pts = [(kind, q) for kind, q in pts if "lava" not in kind]  # an escape from a cell that is itself lava (in_lava_now)
     best = None
     hr = math.radians(heading)
     ux, uz = -math.sin(hr), math.cos(hr)
@@ -564,6 +607,8 @@ def hazard_block(snap: Any, mc: Any, keys: tuple[str, ...], ticks: int, drop_lim
         lava, _unlocated = lava_evidence(mc, snap)
     except Exception:  # noqa: BLE001 - no hazard channel: nothing certain to block on
         lava = []
+    if ahead_only and in_lava_now(snap, lava):
+        lava = []  # an escape from a cell that is itself lava: the way out may run through lava (in_lava_now)
     for q in lava:
         if (math.floor(q.x), math.floor(q.y), math.floor(q.z)) in not_lava:
             continue
@@ -1641,7 +1686,9 @@ class DirectPrims:
         if mem is None or s.position is None:
             return Outcome.failed(ctx.call, "direct.primitive_error", "retrace: no trail to follow (no position memory, or the position is unread)")
         g = mem.grid(None)
-        pts = retrace_waypoints(list(g.trail[(g.breaks[-1] if g.breaks else 0):]), s.position, float(n))
+        seg0 = g.breaks[-1] if g.breaks else 0
+        base, floor = retrace_base(list(g.trail), seg0, s.position, self.__dict__.get("_retrace_chain"))
+        pts = retrace_waypoints(base, s.position, float(n))
         if not pts:
             return Outcome.failed(ctx.call, "direct.primitive_error", "retrace: no point of the trail lies behind you (it restarts after a death or a teleport)")
         start, reached = s.position, 0
@@ -1676,6 +1723,7 @@ class DirectPrims:
             prev_y = y
             await mc.wait(2)
         now = s.position
+        self._retrace_chain = (seg0, floor, (float(now.x), float(now.y), float(now.z))) if now is not None else None
         back = math.dist((start.x, start.y, start.z), (now.x, now.y, now.z)) if now is not None else 0.0
         where = f", now at {now.x:.1f} {now.y:.1f} {now.z:.1f}" if now is not None else ""
         blocked = "" if reached == len(pts) else f"; BLOCKED at point {reached + 1} of {len(pts)} (the way back is not walkable from here: look before going on)"
@@ -1771,6 +1819,15 @@ class DirectPrims:
             keys = KeyState(**{k: True for k in a.keys}, **({"sneak": True} if crouched and "sneak" not in a.keys else {})) if a.do == "move" else KeyState(attack=True) if a.do == "attack" else KeyState()
             want = int(a.ticks or 1)
             gated = p.hazard_gate and not getattr(mc, "no_safety", False)
+            if a.do == "move" and not p.damage_stop:
+                # an escape decided while burning, from a cell that is itself lava: the lava-contact reflex (back out the
+                # way you came) would walk it back into the pool it is leaving (live 2026-10-29 EC2 i1, on its stairs)
+                with contextlib.suppress(Exception):
+                    from rsg.motor.hazards import lava_evidence
+
+                    s0 = await mc.snap_motor()
+                    if in_lava_now(s0, lava_evidence(mc, s0)[0]):
+                        hp["lava_escaped"] = True
             if a.do == "move" and gated:
                 s = await mc.snap_motor()
                 not_lava: set[tuple[int, int, int]] = self.__dict__.setdefault("_not_lava", set())  # kept across calls
@@ -1822,6 +1879,13 @@ class DirectPrims:
                         if held and "jump" in a.keys:
                             await land(mc)  # the look-ahead measures from the feet: never from the top of a jump
                         stop_why, pitch0, seen, step = await self._ground_ahead(ctx, mc, pitch0)
+                        m = LAVA_AT.match(stop_why or "")
+                        if m is not None and not p.damage_stop and in_lava_now(await frozen_snap(mc), [SimpleNamespace(x=int(m[1]) + 0.5, y=int(m[2]) + 0.5, z=int(m[3]) + 0.5)]):
+                            # an escape decided while burning, from a cell that is itself lava: the way out may run through
+                            # flowing lava, and standing still in it is worse (live 2026-10-29 EC2 i1: in a lava flow on its
+                            # own stairs, the move up them was refused "LAVA AHEAD" for the cell at its feet, 7 -> dead)
+                            hp["notes"].append(f"{stop_why}: walked on, already standing in lava")
+                            stop_why = None
                         if stop_why is not None:
                             hp["notes"].append(f"{stop_why}: stopped after {held} of {want} ticks; look at it before moving on")
                             break
