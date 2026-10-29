@@ -599,6 +599,32 @@ async def test_a_short_uncrouched_step_looks_before_it_and_stops_only_above_a_de
         assert "DROP AHEAD" not in (out.detail or ""), out.detail
 
 
+@pytest.mark.parametrize("keys", ["back", "left"])
+async def test_a_backward_or_sideways_walk_looks_the_way_it_goes_and_stops_before_a_drop_in_the_sim(keys):
+    """Live 2026-10-29 EC2 i2: the forward look stopped at a Nether ledge, the pilot backed off it with keys=back
+    (backward moves were not looked along) and fell from y 110 into the lava sea. Now a backward or sideways walk looks
+    the way the keys go, stops before the drop, and leaves the player facing as asked."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=11)
+    if keys == "back":
+        fill(w, -4, 40, 8, 4, 69, 20, "minecraft:air")  # a 30-block pit from z=8 on
+        yaw = 180.0  # facing north: back goes south (+Z)
+    else:
+        fill(w, 8, 40, -4, 20, 69, 4, "minecraft:air")  # a 30-block pit from x=8 on
+        yaw = 0.0  # facing south: the left hand points east (+X)
+    place_player(w, 0.5, 70.0, 0.5, yaw=yaw, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": [keys], "ticks": 60}], "hazard_gate": False}, tick_budget=900)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - 70.0) < 0.01, (w.player.y, out.detail)
+    assert (w.player.z if keys == "back" else w.player.x) < 8.3, (w.player.x, w.player.z)
+    assert (w.player.z if keys == "back" else w.player.x) > 3.0, (w.player.x, w.player.z, out.detail)  # it did walk
+    assert "DROP AHEAD" in (out.detail or "") and f"keys={keys}" in (out.detail or ""), out.detail
+    assert abs(((w.player.yaw - yaw + 180.0) % 360.0) - 180.0) < 3.0, w.player.yaw
+
+
 def test_lava_contact_backs_out() -> None:
     """Damage with the lava / fire overlay up: back + jump at once, once per call, and say so."""
     import asyncio

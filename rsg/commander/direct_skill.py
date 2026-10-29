@@ -836,31 +836,32 @@ class DirectPrims:
                       "tb": None if tb is None else [tb.x, tb.y, tb.z], "id": getattr(s, "targeted_block_id", None),
                       "fluid": None if fl is None else str(fl[1]), "top": bool(tb is not None and top_face_hit(s, tb))})
 
-    async def _ground_ahead(self, ctx: SkillContext, mc: Any, pitch0: float | None) -> tuple[str | None, float | None, float | None, bool]:
+    async def _ground_ahead(self, ctx: SkillContext, mc: Any, pitch0: float | None, yaw: float | None = None) -> tuple[str | None, float | None, float | None, bool]:
         path = os.environ.get("RSG_PROBE_TRACE")
         if not path:
-            return await self._ground_ahead_checked(ctx, mc, pitch0)
+            return await self._ground_ahead_checked(ctx, mc, pitch0, yaw)
         self._probe_looks: list[dict[str, Any]] | None = []
         try:
-            res = await self._ground_ahead_checked(ctx, mc, pitch0)
+            res = await self._ground_ahead_checked(ctx, mc, pitch0, yaw)
         finally:
             looks, self._probe_looks = self._probe_looks, None
         with contextlib.suppress(Exception), open(path, "a", encoding="utf-8") as f:
             f.write(json.dumps({"stop": res[0], "seen": res[2], "step": res[3], "looks": looks}) + "\n")
         return res
 
-    async def _ground_ahead_checked(self, ctx: SkillContext, mc: Any, pitch0: float | None) -> tuple[str | None, float | None, float | None, bool]:
+    async def _ground_ahead_checked(self, ctx: SkillContext, mc: Any, pitch0: float | None, yaw: float | None = None) -> tuple[str | None, float | None, float | None, bool]:
         """Check the ground along the walk block by block: looks at PROBE_PITCHES meet level ground at points < 1 block apart
         out to ~6 blocks, and each must land on a block's top face at a walkable height (top_face_hit). Returns (a reason
         to stop or None, the pitch to restore, the verified distance along the path or None). One shallow look cannot see a
         gap closer than where it meets the ground (live 2026-10-16: falls in runs 1-4 and 15; a simulated sweep of random
-        gaps and drops fell in 5 of 40 with a single 15-degree look plus a near profile)."""
+        gaps and drops fell in 5 of 40 with a single 15-degree look plus a near profile). ``yaw``: the way the walk goes
+        when it is not the facing (a move backwards or sideways); the camera is left turned that way."""
         s = await frozen_snap(mc)
         if s.position is None or s.facing is None:
             return None, pitch0, None, False
         if pitch0 is None:
             pitch0 = float(s.facing.pitch)
-        near, lava, wall = await self._near_ground(ctx, mc, float(s.facing.yaw), float(s.position.y), s)
+        near, lava, wall = await self._near_ground(ctx, mc, float(s.facing.yaw) if yaw is None else yaw, float(s.position.y), s)
         if lava is not None:
             return f"LAVA AHEAD at {lava}", pitch0, None, False
         if wall is STEP:
@@ -1861,8 +1862,18 @@ class DirectPrims:
                 # read, the shield never blocked, and blazes took 20 -> 6)
                 shield = "use" in a.keys
                 brake = KeyState(sneak=True, use=shield) if crouched else KeyState(use=shield)
-                # forward+jump too: live 2026-10-16 run 3 jumped forward off a shelf edge (37 blocks)
-                probe = not crouched and "forward" in a.keys and not any(k in a.keys for k in ("back", "left", "right")) and want >= PROBE_MIN_TICKS
+                # forward+jump too: live 2026-10-16 run 3 jumped forward off a shelf edge (37 blocks). Backwards and sideways
+                # too, looking the way the keys go and turning back before they go down (live 2026-10-29 EC2 i2: the forward
+                # look stopped at a ledge, the pilot backed off it with keys=back since "backward moves aren't checked", and
+                # fell from y 110 into the lava sea: rods, pearl and kit lost)
+                probe = not crouched and any(k in a.keys for k in ("forward", "back", "left", "right")) and want >= PROBE_MIN_TICKS
+                face_yaw = probe_yaw = None
+                if probe and not ("forward" in a.keys and not any(k in a.keys for k in ("back", "left", "right"))):
+                    with contextlib.suppress(Exception):
+                        fac0 = (await mc.snap_motor()).facing
+                        face_yaw = float(fac0.yaw)
+                        probe_yaw = heading_of(face_yaw, a.keys)
+                    probe = probe_yaw is not None  # forward+back cancel: nothing to look along
                 seg_cap = p.chunk_ticks if gated else MOVE_SEGMENT_TICKS
                 if probe:
                     seg_cap = min(seg_cap, PROBE_SEG_SPRINT if "sprint" in a.keys else PROBE_SEG_WALK)
@@ -1878,7 +1889,11 @@ class DirectPrims:
                     if probe:
                         if held and "jump" in a.keys:
                             await land(mc)  # the look-ahead measures from the feet: never from the top of a jump
-                        stop_why, pitch0, seen, step = await self._ground_ahead(ctx, mc, pitch0)
+                        stop_why, pitch0, seen, step = await self._ground_ahead(ctx, mc, pitch0, probe_yaw)
+                        if face_yaw is not None:
+                            await self._probe_look(ctx, mc, face_yaw, pitch0 if pitch0 is not None else 0.0)  # face as asked again
+                            if stop_why is not None:
+                                stop_why += f" (looked the way keys={','.join(a.keys)} goes, yaw {probe_yaw:.0f})"
                         m = LAVA_AT.match(stop_why or "")
                         if m is not None and not p.damage_stop and in_lava_now(await frozen_snap(mc), [SimpleNamespace(x=int(m[1]) + 0.5, y=int(m[2]) + 0.5, z=int(m[3]) + 0.5)]):
                             # an escape decided while burning, from a cell that is itself lava: the way out may run through
@@ -1902,7 +1917,7 @@ class DirectPrims:
                         with contextlib.suppress(Exception):
                             sb = await mc.snap_motor()
                             if sb.facing is not None:
-                                fire = burning_ahead(sb, mc, float(sb.facing.yaw), seg * speed + 1.5, seen, self.__dict__.get("_not_lava", ()), ahead_only=not p.damage_stop)
+                                fire = burning_ahead(sb, mc, float(sb.facing.yaw) if probe_yaw is None else probe_yaw, seg * speed + 1.5, seen, self.__dict__.get("_not_lava", ()), ahead_only=not p.damage_stop)
                                 if fire is not None:
                                     hp["notes"].append(f"FIRE / LAVA AHEAD (seen in the frame): {fire}: stopped after {held} of {want} ticks; go around it "
                                                        "(if it is not fire or lava, a move under 10 ticks is not checked)")

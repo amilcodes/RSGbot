@@ -191,8 +191,8 @@ each lava trip is a few steps, cast with water first, and never stand next to la
 
 == 11. THE NETHER ==
 Moving in the Nether (most Nether deaths are falls and lava, not mobs):
-- Travel standing, not crouched (crouched is 1.3 blocks/s, sprinting 5.6). A standing forward move checks the ground
-  ahead about once a second and stops itself before a drop of more than 3, a gap or lava (DROP / GAP / LAVA AHEAD in the
+- Travel standing, not crouched (crouched is 1.3 blocks/s, sprinting 5.6). A standing move (forward, backward or
+  sideways) checks the ground along its way about once a second and stops itself before a drop of more than 3, a gap or lava (DROP / GAP / LAVA AHEAD in the
   result): on open ground sprint (keys=forward,sprint, or forward,sprint,jump over bumps) 100-200 ticks per move.
   After a stop, look at what stopped you and go around, bridge or dig, rather than stepping forward one block at a time.
 - Basalt deltas and soul sand valleys are full of cliffs and holes; crimson/warped forests and nether wastes are easier.
