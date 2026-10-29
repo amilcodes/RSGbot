@@ -144,6 +144,9 @@ class Direct2Config(BaseModel):
     turn_thumb_deg: float = Field(30.0, ge=0.0)  # ... or turned this much
     gather_budget_s: float = Field(20.0, gt=0.0, le=300.0)  # gather's default IGT budget in v2 (v1: 60)
     auto_pie_scan: bool = True  # a precise pie_scan (structure presence, bearing) runs on every arrival in the Nether (the user 2026-10-22)
+    auto_pie_scan_at_start: bool = True  # ... and at an attempt's start there; False for a CONTINUE start (a restart or restore
+    # already in the Nether): only real arrivals scan (live 2026-10-28/29 EC2 i1: twice the start scan stood a restarted
+    # player still in the open, a ghast hit it 20 -> 14, then it met an enderman's eyes and the enderman killed it)
     pie_render_distance: int = Field(16, ge=0, le=32)  # pie_scan raises the render distance to this for the scan (F3+F), then back
     calls_per_attempt: int = Field(500, ge=10, le=5000)  # model turns per attempt (summary and repair turns included)
     sound: bool = True  # the SOUND block (commander.sound_block)

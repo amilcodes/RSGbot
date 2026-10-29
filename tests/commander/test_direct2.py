@@ -795,3 +795,20 @@ def test_the_arrival_pie_scan_is_held_while_a_ghast_is_heard_and_runs_once_none_
     heard.clear()
     assert Direct2Planner._auto_pie_scan(p) is True
     assert not p._pie_armed and len(p.queue) == 1 and "pie_scan" in str(p.queue[0])
+
+    enderman = Subtitle(text="Enderman vwoops", key="subtitles.entity.enderman.ambient", direction=SubtitleDirection.RIGHT)
+    heard.append(enderman)
+    p._pie_armed, p.queue = True, []
+    assert Direct2Planner._auto_pie_scan(p) is False and p._pie_armed and "Enderman vwoops (right)" in lines[-1][1]
+
+
+def test_a_continue_start_does_not_arm_the_arrival_pie_scan():
+    """Live 2026-10-28/29 EC2 i1: twice a restart already in the Nether ran the start scan in the open (a ghast hit, then an
+    enderman's eyes and a death); a CONTINUE start (direct2.auto_pie_scan_at_start False) scans only on real arrivals."""
+    from rsg.commander.config import CommanderConfig
+
+    from tests.commander.test_study_r3_guards import _planner
+
+    on = _planner(CommanderConfig(provider="scripted", granularity="direct2"))
+    off = _planner(CommanderConfig.model_validate({"provider": "scripted", "granularity": "direct2", "direct2": {"auto_pie_scan_at_start": False}}))
+    assert on._pie_armed is True and off._pie_armed is False
