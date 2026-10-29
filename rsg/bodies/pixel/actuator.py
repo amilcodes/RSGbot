@@ -345,6 +345,10 @@ class PixelActuator:
             b.hold_only(want, self._managed)
         return PrimitiveResult.success(detail={"held": sorted(want)})
 
+    async def refresh_held(self) -> None:
+        """Re-assert the held keys with the input watchdog (:meth:`rsg.shell.input.InputController.refresh_held`)."""
+        self.controller.refresh_held()
+
     @_guard("move")
     async def move(self, keys: KeyState, ticks: int) -> PrimitiveResult:
         duration = ticks * self.tuning.tick_s

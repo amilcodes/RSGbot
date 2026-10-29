@@ -594,6 +594,13 @@ class MotorContext:
         if ticks <= 0:
             return
         await self.ensure_running()
+        if self.keys.any_held:
+            # a hold across waits (a held attack, a break) re-asserts its keys with the input watchdog, which lets go of a
+            # key after max_hold_s of WALL time: under lockstep that is ~140 ticks (live 2026-10-29: hand breaks of stone
+            # and cobblestone never ended; a player sealed in its own shelter burned itself to death to get out)
+            fn = getattr(self.body, "refresh_held", None)
+            if fn is not None:
+                await fn()
         await self.body.wait_ticks(int(ticks))
 
     async def move(self, keys: KeyState, ticks: int) -> PrimitiveResult:

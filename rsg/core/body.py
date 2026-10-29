@@ -419,6 +419,12 @@ class ComposedBody:
     async def release_all(self) -> PrimitiveResult:
         return await self._actuator.release_all()
 
+    async def refresh_held(self) -> None:
+        """Re-assert the keys held now with the actuator's input watchdog, where it has one (a no-op otherwise)."""
+        fn = getattr(self._actuator, "refresh_held", None)
+        if fn is not None:
+            await fn()
+
     async def park_after_open(self) -> bool:
         """The actuator's cursor park after a container opened by a block use (False when it has none)."""
         fn = getattr(self._actuator, "park_after_open", None)

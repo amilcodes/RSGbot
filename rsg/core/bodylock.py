@@ -205,6 +205,11 @@ class LeasedBody:
     async def wait_ticks(self, ticks: int) -> PrimitiveResult:
         return await self._b.wait_ticks(ticks)
 
+    async def refresh_held(self) -> None:
+        fn = getattr(self._b, "refresh_held", None)
+        if fn is not None:
+            await fn()
+
     @property
     def last_frame(self) -> Any:
         """The raw body's newest captured frame (pixels; perception is shared, no lease needed), or None."""

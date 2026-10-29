@@ -236,6 +236,23 @@ async def test_a_raising_focus_probe_counts_as_focus_lost_and_never_strands_keys
     assert set(r.backend.target_releases) == {"w", "mouse.left"} and r.backend.down == set()  # ups went to the game only
 
 
+async def test_refresh_held_keeps_a_long_hold_past_the_watchdog_without_new_events():
+    """Live 2026-10-29: under lockstep 200 ticks of a held attack took ~15 s of wall time; the watchdog (10 s) let go of
+    the button ~140 ticks in, and hand breaks of stone or cobblestone never ended. A hold re-asserted through
+    refresh_held stays down and sends no new input events."""
+    r = rig(max_hold_s=2.0)
+    async with r.ctl.batch("hold") as b:
+        b.press("mouse.left")
+    downs = len(r.backend.down)
+    for _ in range(5):
+        r.wall.advance(1.5)
+        r.ctl.refresh_held()
+        assert r.ctl.enforce_max_hold() == []
+    assert r.ctl.held == frozenset({"mouse.left"}) and len(r.backend.down) == downs
+    r.wall.advance(2.5)
+    assert r.ctl.enforce_max_hold() == ["mouse.left"]  # without a refresh the watchdog still releases
+
+
 async def test_a_raising_focus_probe_aborts_batches_and_the_watchdog_and_kill_still_release():
     r = rig(max_hold_s=1.0)
     async with r.ctl.batch("hold") as b:

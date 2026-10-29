@@ -599,6 +599,15 @@ class InputController:
                 pass
         return released
 
+    def refresh_held(self) -> None:
+        """Re-assert every held key now (no input events): the caller still means to hold them. Under lockstep a long
+        hold outlasts ``max_hold_s`` of wall time while only a few game seconds pass (live 2026-10-29: 200 ticks of a
+        held attack took ~15 s; the watchdog let go ~140 ticks in and hand breaks of stone or cobblestone never ended)."""
+        with self._lock:
+            t = self._wall()
+            for k in self._held:
+                self._held[k] = t
+
     def enforce_max_hold(self, now: float | None = None) -> list[str]:
         """Release keys not re-asserted within ``max_hold_s``; returns the released keys."""
         t = self._wall() if now is None else now

@@ -127,3 +127,24 @@ async def test_skill_wrapper_runs_under_the_executor():
     out = await run_skill_call(skill, ctx)
     assert out.status is OutcomeStatus.SUCCEEDED, out
     assert not h.clock.paused
+
+
+async def test_a_hold_across_waits_reasserts_its_keys_with_the_input_watchdog():
+    """Live 2026-10-29: under lockstep a held attack outlasted the input watchdog's 10 s of wall time ~140 ticks in, and
+    hand breaks of stone or cobblestone never ended. Every wait with keys held re-asserts them (no new input events)."""
+    from rsg.core.body import KeyState
+
+    h, act = make()
+    ctx, _ = await h.context(test_call("x.y"))
+    mc = MotorContext(ctx)
+    calls: list[int] = []
+
+    async def refresh() -> None:
+        calls.append(1)
+
+    act.refresh_held = refresh  # the actuator under the leased body
+    async with mc.holding(KeyState(attack=True)):
+        await mc.wait(5)
+        await mc.wait(5)
+    await mc.wait(5)  # nothing held: no refresh
+    assert len(calls) == 2
