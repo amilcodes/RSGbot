@@ -1883,3 +1883,46 @@ async def test_a_wait_in_the_end_comes_back_on_a_fireball_in_the_sim():
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "wait_ticks", "ticks": 60}], "hazard_gate": False}, tick_budget=400)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert "wait_perch: no perch in 60 ticks" in (out.detail or ""), out.detail
+
+
+async def test_mine_target_breaks_the_block_the_eye_is_inside_in_the_sim():
+    """Live 2026-10-30 i2: gravel fell into the head cell on a staircase up; mine_target refused it ("no face of it faces
+    the eye") and the player suffocated 12 -> 7 before a raw attack broke it. Vanilla's crosshair targets the block the
+    eye is inside wherever the player looks (a ray starting inside a shape hits it): mine_target breaks it."""
+    from rsg.bodies.sim.testkit import flat_world, give, place_player, set_block
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = flat_world(seed=41, dim=Dimension.OVERWORLD, floor="minecraft:stone", floor_y=70)
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    set_block(w, 0, 71, 0, "minecraft:gravel")  # the head cell
+    give(w, ("minecraft:iron_shovel", 1))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "mine_target", "expect": "minecraft:gravel"}], "hazard_gate": False, "damage_stop": False}, tick_budget=400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert w.block_name(Dimension.OVERWORLD, 0, 71, 0).endswith(":air"), (w.block_name(Dimension.OVERWORLD, 0, 71, 0), out.detail)
+
+
+async def test_bed_setup_fills_a_lower_ground_then_bed_bomb_runs_in_the_sim():
+    """Live 2026-10-30 END-8: the island's ground east of the ring was one block lower than north and south (its top
+    at Y0, not Y0+1): the column's and the shield's supports and bed W's ground were air. bed_setup reads Y0 off the
+    bedrock ring, puts one cobblestone into each missing support, then builds as usual; bed_bomb then fires W and S."""
+    from rsg.bodies.sim.testkit import give, place_player, set_block
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=25)
+    for x in range(4, 10):
+        for z in range(-2, 3):
+            if (x, z) != (4, 2):
+                set_block(w, x, 69, z, "minecraft:air")  # east of the ring the ground's top is at Y0 = 68
+    place_player(w, 4.5, 70.0, 2.5, yaw=-90.0, pitch=20.0)
+    give(w, ("minecraft:diamond_pickaxe", 1), ("minecraft:obsidian", 4), ("minecraft:cobblestone", 16), ("minecraft:white_bed", 3))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_setup"}], "hazard_gate": False}, tick_budget=3000)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    got = {c: w.block_name(Dimension.END, *c) for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0), (5, 69, 1), (4, 69, 0), (5, 69, 2))}
+    assert [v.removeprefix("minecraft:") for v in got.values()] == ["obsidian"] * 3 + ["cobblestone"] * 3, (got, out.detail)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 2, "z": 0}, {"do": "bed_bomb", "n": 2}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert [tuple(e.data["head"]) for e in w.events("bed_exploded")] == [(6, 70, 2), (6, 71, 0)], out.detail

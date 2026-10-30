@@ -1481,8 +1481,11 @@ class DirectPrims:
 
     async def _bed_setup(self, ctx: SkillContext, mc: Any, hp: dict[str, Any]) -> Outcome | None:
         """``bed_setup``: from the ground cell END_BUILD, the one-cycle obsidian: the two-high column END_COLUMN (bottom on
-        the ground, then the top on it) and the shield END_SHIELD on the ground. A cell holding another block is mined
-        first. Each target is checked on F3's targeted block before the click; built parts are kept."""
+        the ground, then the top on it) and the shield END_SHIELD on the ground. The island's ground around the fountain
+        differs by world (live 2026-10-30 END-8: one block lower east of the ring than north and south): Y0 is read off
+        the bedrock ring, a missing support gets one cobblestone first (and so does the ground under bed W), and a cell
+        holding another block is mined. Each target is checked on F3's targeted block before the click; built parts are
+        kept."""
         got = await self._end_stance(ctx, mc, "bed_setup", END_BUILD, 2, "on the ground 4 east and 2 south of the pillar, next to the bed spots")
         if isinstance(got, Outcome):
             return got
@@ -1490,6 +1493,12 @@ class DirectPrims:
         if s.hotbar_index_of("minecraft:obsidian") is None:
             return Outcome.failed(ctx.call, "direct.primitive_error", "bed_setup: no obsidian in the hotbar (it needs 3)")
         done: list[str] = []
+        for py in (s.position.y - 0.5, s.position.y + 0.5):  # the ring cell 3 east 1 south: bedrock, its top at Y0+1
+            s2 = await self._aim_at(ctx, mc, (3.5, py, 1.5))
+            tb = s2.targeted_block
+            if tb is not None and (tb.x, tb.z) == (3, 1) and str(getattr(s2, "targeted_block_id", "") or "").endswith("bedrock"):
+                y0 = tb.y - 1
+                break
 
         def cell(rel: tuple[int, int, int]) -> tuple[int, int, int]:
             return (rel[0], y0 + rel[1], rel[2])
@@ -1502,16 +1511,26 @@ class DirectPrims:
             tb = s2.targeted_block
             return str(getattr(s2, "targeted_block_id", "") or "") if tb is not None and (tb.x, tb.y, tb.z) == target else None
 
-        async def place(support: tuple[int, int, int], point: tuple[float, float, float], into: tuple[int, int, int]) -> bool:
+        async def place(support: tuple[int, int, int], point: tuple[float, float, float], into: tuple[int, int, int], item: str = "minecraft:obsidian") -> bool:
             s2 = await self._aim_at(ctx, mc, point)
             tb = s2.targeted_block
-            if tb is None or (tb.x, tb.y, tb.z) != support:
+            slot = s2.hotbar_index_of(item)
+            if tb is None or (tb.x, tb.y, tb.z) != support or slot is None:
                 return False
             await mc.ensure_running()
-            await ctx.body.select_slot(int(s2.hotbar_index_of("minecraft:obsidian")))
+            await ctx.body.select_slot(int(slot))
             await ctx.body.use(1)
             await mc.wait(2)
-            return (await block_at(into, top(into)) or "").endswith("obsidian")
+            return (await block_at(into, top(into)) or "") == item
+
+        async def fill_under(c: tuple[int, int, int]) -> str | None:
+            """One cobblestone into ``c`` (on the block below it) when nothing solid is seen there; None, or why not."""
+            if (await read_cell(c) or ":air").endswith((":air", ":fire")):
+                below = (c[0], c[1] - 1, c[2])
+                if not await place(below, top(below), c, "minecraft:cobblestone"):
+                    return f"the ground at {c[0]},{c[1]},{c[2]} is missing and cobblestone could not go there on {below[0]},{below[1]},{below[2]} (cobblestone in the hotbar?)"
+                done.append(f"cobblestone {c[0]},{c[1]},{c[2]}")
+            return None
 
         async def read_cell(c: tuple[int, int, int]) -> str | None:
             """The block in ``c`` read on F3: its top face, else a side facing the eye (a built column covers its
@@ -1545,11 +1564,18 @@ class DirectPrims:
                 if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
                     return Outcome.failed(ctx.call, out.reason or "direct.primitive_error", f"bed_setup: could not mine {c[0]},{c[1]},{c[2]} ({bid}): {out.detail}"[:600])
                 done.append(f"mined {c[0]},{c[1]},{c[2]}")
+            if rel != END_COLUMN[1]:
+                why = await fill_under(under)
+                if why is not None:
+                    return Outcome.failed(ctx.call, "direct.primitive_error", f"bed_setup: {why}; done: {', '.join(done) or 'nothing'}")
             if not await place(under, top(under), c):
                 what = "the column's bottom" if rel == END_COLUMN[1] else "the ground"
                 return Outcome.failed(ctx.call, "direct.primitive_error", f"bed_setup: obsidian into {c[0]},{c[1]},{c[2]} failed: {what} at {under[0]},{under[1]},{under[2]} "
                                       f"was not in view to place on (a hole there? fill it with cobblestone first); done: {', '.join(done) or 'nothing'}")
             done.append(f"obsidian {c[0]},{c[1]},{c[2]}")
+        why = await fill_under(cell(END_BED_W[1]))  # bed W lies on the ground there
+        if why is not None:
+            done.append(f"no ground for bed W ({why}): bed_bomb starts on S")
         col, sh = cell(END_COLUMN[1]), cell(END_SHIELD)
         hp["notes"].append(f"bed_setup: ready ({', '.join(done) or 'already built'}): column up to {col[0]},{col[1]},{col[2]}, shield {sh[0]},{sh[1]},{sh[2]}; "
                            f"the stance for bed_bomb: pit cell {END_STANCE[0]},{y0 + 1},{END_STANCE[1]}")

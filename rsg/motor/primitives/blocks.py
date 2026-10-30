@@ -169,6 +169,14 @@ async def aim_at_block(mc: MotorContext, block: BlockPos, *, want_face: Face | N
         # 4.3 b away but whose face the crosshair hit 4.6-5.0 b away, motor.break_timeout twice)
         if hit is not None and hit[0] <= reach - 0.05:
             return s, hit[1]
+    if (math.floor(eye.x), math.floor(eye.y), math.floor(eye.z)) == (block.x, block.y, block.z) and want_face is None and faces is None:
+        # the eye is inside the block (gravel or sand fallen onto the head: suffocating). Vanilla's crosshair ray starts
+        # inside its shape (VoxelShape.raycast: a start inside is a hit) and targets it wherever the player looks; no
+        # face can face the eye (live 2026-10-30 i2: gravel fell into the head cell on a staircase up, mine_target
+        # refused it "no face faces the eye" and the player lost 12 -> 7 before a raw attack broke it)
+        if s.targeted_block == block:
+            return s, Face.UP  # breaking needs no particular face
+        raise fail("motor.face_not_hit", f"the eye is inside {block} but F3 targets {s.targeted_block}")
     if want_face is not None and want_face not in visible_faces(eye, block):
         raise fail("motor.face_not_hit", f"the {want_face.name.lower()} face of {block} faces away from the eye")
     cands = aim_candidates(eye, block, faces=[want_face] if want_face is not None else faces)
@@ -417,6 +425,20 @@ async def _break_target(mc: MotorContext, target: BlockPos | BlockFace, *, tool:
         if not changed:
             raise fail("motor.break_timeout", f"{bid} at {target} still there after {held} ticks", data={"block_id": bid, "ticks": held})
         await mc.wait(2)  # let a falling block or fluid settle into the cell
+        s3 = await mc.read(F3)
+        if s3.position is not None:
+            e3 = mc.eye(s3.position)
+            if (math.floor(e3.x), math.floor(e3.y), math.floor(e3.z)) == (target.x, target.y, target.z):
+                # the eye is inside the cell (suffocating): F3 targets whatever fills it wherever the player looks, and an
+                # aim at its centre would point at the floor. Not targeted: it is empty; targeted: refilled
+                if s3.targeted_block != target:
+                    probe = CellProbe(target, CellState.EMPTY, snapshot=s3)
+                    break
+                rid = s3.targeted_block_id
+                refills += 1
+                if refills > mc.config.break_max_refills or not (mc.facts.is_falling_block(rid) or rid == bid):
+                    raise fail("motor.cell_refilled", f"{target} holds {rid} after the attack", data={"refills": refills, "block_id": rid, "retryable": True})
+                continue
         probe = await probe_cell(mc, target, stepping=False)
         if probe.state in (CellState.EMPTY, CellState.FLUID):
             break
