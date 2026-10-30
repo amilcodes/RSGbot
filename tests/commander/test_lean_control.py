@@ -1758,3 +1758,25 @@ async def test_bed_actions_refuse_outside_the_stance_in_the_sim():
     for act in ("bed_setup", "bed_bomb"):
         out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": act}], "hazard_gate": False}, tick_budget=400)
         assert out.status is OutcomeStatus.FAILED and "stand in the cell x" in (out.detail or ""), (act, out.reason, out.detail)
+
+
+async def test_an_escape_in_the_end_steps_down_a_short_drop_a_calm_move_stops_in_the_sim():
+    """Live 2026-10-30 END-2: out of a buried platform's staircase into a dragon fireball's cloud (~6 a second), the
+    sideways sprint stopped at a 4-block drop after 1.9 blocks and the player died in the cloud. In the End a move decided
+    while being hurt steps down onto ground up to END_ESCAPE_DROP below; a calm move still stops at PROBE_DROP."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    for escape in (True, False):
+        w = flat_world(seed=31, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70)
+        fill(w, -12, 60, -12, 12, 69, 30, "minecraft:end_stone")
+        fill(w, -12, 65, 4, 12, 69, 30, "minecraft:air")  # 5 lower from z=4 on (top at 64)
+        place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 40}], "hazard_gate": False, "damage_stop": not escape}, tick_budget=900)
+        assert out.status is OutcomeStatus.SUCCEEDED, (escape, out.reason, out.detail)
+        if escape:
+            assert w.player.y < 66.0 and w.player.z > 4.5, (w.player.y, w.player.z, out.detail)
+        else:
+            assert abs(w.player.y - 70.0) < 0.01 and w.player.z < 4.3, (w.player.y, w.player.z, out.detail)

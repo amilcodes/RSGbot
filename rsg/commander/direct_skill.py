@@ -225,6 +225,11 @@ PROBE_MIN_TICKS = 1
 time). Live 2026-10-22: an 8-tick step into a 1x1 hole the model took for a 3-block drop went down a 25-block shaft, the
 fourth fall of the night; under 10 ticks no move was looked along. A step down of up to PROBE_DROP still goes."""
 PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
+END_ESCAPE_DROP = 6
+"""In the End, a move decided while being hurt (an escape: dragon's breath does ~6 a second) steps down this far onto ground
+it can see (~3 HP of fall) instead of stopping at PROBE_DROP; the void (no ground in view) still stops it (live 2026-10-30
+END-2: out of a buried platform's staircase into a fireball's cloud, the sideways sprint stopped at a 4-block drop after
+1.9 blocks, and the player died in the cloud, 20 -> 0)."""
 PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
 PROBE_UNDER_PITCH = 88.0  # the look under the player's middle before a standing move sets off
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
@@ -1054,7 +1059,7 @@ class DirectPrims:
                 if g == lvl + 1:
                     return max(near or 0.0, d + 0.5), None, STEP  # on a one-block step: a jump climbs it
                 drop = lvl - g
-                if drop > PROBE_DROP:
+                if drop > self.__dict__.get("_probe_drop", PROBE_DROP):
                     break
                 if prev_drop is not None and drop > prev_drop:
                     near = max(near or 0.0, min(d, (near or 0.0) + 1.5))  # a step down: just past its edge
@@ -1074,7 +1079,7 @@ class DirectPrims:
                 # a block above feet height, or anything after a feet-level side face: a wall or rise in front
                 return max(near or 0.0, (side_wall if side_wall is not None else d) - 0.5), None, True
             drop = lvl - tb.y
-            if drop > PROBE_DROP:
+            if drop > self.__dict__.get("_probe_drop", PROBE_DROP):
                 break
             if not top_face_hit(s, tb, eye):
                 break  # the ray struck a side face: the ground in front ends before it
@@ -2127,6 +2132,11 @@ class DirectPrims:
                 # fell from y 110 into the lava sea: rods, pearl and kit lost)
                 probe = not crouched and any(k in a.keys for k in ("forward", "back", "left", "right")) and want >= PROBE_MIN_TICKS
                 face_yaw = probe_yaw = None
+                self._probe_drop = PROBE_DROP
+                if probe and not p.damage_stop:
+                    with contextlib.suppress(Exception):
+                        if (await mc.snap_motor()).dimension is Dimension.END:
+                            self._probe_drop = END_ESCAPE_DROP  # an escape in the End: a short fall beats the breath
                 if probe and not ("forward" in a.keys and not any(k in a.keys for k in ("back", "left", "right"))):
                     with contextlib.suppress(Exception):
                         fac0 = (await mc.snap_motor()).facing
