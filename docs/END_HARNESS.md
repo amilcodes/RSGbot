@@ -14,6 +14,7 @@ Coordinates are relative to the fountain's pillar column (x 0, z 0). Y0 is the p
 | `bed_setup` | `DirectPrims._bed_setup` | From the ground cell (4, 2): a two-high obsidian column on the ground at (5, 1), then a shield obsidian on the ground at (4, 0). It mines a cell first if it holds another block, and checks every target on F3. |
 | `bed_bomb n` | `DirectPrims._bed_bomb` | From the pit cell (2, 0), up to n beds 10 ticks apart, each facing east. Bed W goes on the ground (foot (5, 2)); the next ones float one block up beside the column (foot (5, 0), clicked on the column top's north face). It reads the boss bar per bed and stops if the first bed missed. It punches out fire in the aim and tries unreadable hotbar slots (the HUD has no bed icon). |
 | `wait_perch ticks` | `DirectPrims._wait_perch` | Runs the world in 10-tick steps. It returns on the growl, a fireball shot, or a hit. Every End `wait_ticks` runs this way. |
+| `breath_check` | `DirectPrims._breath_check` | One frame each looking N, E, S and W at pitch 50 and one straight down: names the ways with the breath's magenta on the ground and the clear ones. `wait_perch` runs it on a hit or a fireball. |
 | `goto_cell x z` | `DirectPrims._goto_cell` | Walks onto a cell's centre (to within 0.18) and drops into the pit. |
 | End escapes | `END_ESCAPE_DROP` | A move made while being hurt in the End may step down up to 6 blocks. |
 | Sim beds float | `rsg/bodies/sim/actions.py` | 1.16.1 `BedBlock` has no `canPlaceAt`: only the pillow cell must be replaceable. |
@@ -126,6 +127,16 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - The pit is inside the box whenever the body sits below Y0+4.8 standing, or Y0+4.5 crouched. Bench bodies sat at Y0+3.95 to Y0+4.81.
   - Goal now: crouch in the pit while waiting; stand only for the burst (each bed hurts the dragon, which pauses the push); never stand on the ground beside the pillar while it sits.
   - **Design need:** a stance whose whole box stays below body - 2 (feet at or below Y0) and can still place and click the beds. A 2-deep hole outside the ring is the candidate.
+
+- **END-13** (a fresh world, the wingbeat detector live):
+  - **The wingbeat worked:** two perches were found from 20+ out ("Dragon flaps" replayed at three polls), and the burst took the dragon 196 → 161.
+  - **Then the pilot went deaf.** From about 207 s, every wait_perch heard no dragon sound at all, for up to 300 ticks a call. One of those calls ran while the dragon sat 6 blocks away. The pilot backed off from a perch at the rim, and later stood in two clouds.
+  - **Cause: the subtitle reader.** The game showed "Dragon flaps" as the bottom line all along (saved frames).
+    - The reader took the box's left edge from the row above the bottom entry alone.
+    - With the scene dark beside that row (the held axe, the night sky), the box seemed to run 150 columns past its edge, and a bright speck there read "' Dragon flaps >". Unreadable entries are dropped.
+    - "Dragon flaps" is almost always the bottom line, because it is re-sounded without moving. So the one sound wait_perch needs was the one lost.
+  - **Fix (54f21a5, 4811a1f).** The edge now comes from both text-free rows of every entry (above and below its text), found before any entry is decoded. A higher entry narrows the edge only when it reads whole inside the narrower box, because a dark patch above a one-entry box passed for an entry and cut it to "yer hurts".
+  - **Checked on 30 live END-13 frames:** every real entry reads (before the fix, "Dragon flaps" was lost in all three frames that showed it). `live/end/subtitle_probe.py` is the operator tool.
 
 - **Next stance: a hole (search with the bodies corrected).**
   - The bench bodies sat as low as about Y0+3.95. With that, the search excludes the standing pit (wings or head) in 14 cases.
