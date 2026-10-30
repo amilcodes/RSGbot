@@ -326,6 +326,17 @@ GROUND_PLANTS = ("warped_roots", "crimson_roots", "nether_sprouts", "warped_fung
 """Plants that grow on a solid block and have an outline but no collision (not weeping vines: they hang from a ceiling)."""
 
 
+COLUMN_PLANTS = ("twisting_vines",)
+"""Ground plants that grow up in columns out of holes: the block under the one a ray hits may be more of the plant over
+a drop, so the ground there is not verified (live 2026-10-29 EC2 i2: a forward walk read twisting vines over a gap as
+floor and fell 7 blocks, 19 -> 15; a ghast's third fireball then killed it at 3)."""
+
+
+def column_plant(block_id: Any) -> bool:
+    b = str(block_id or "")
+    return bool(b) and any(g in b for g in COLUMN_PLANTS)
+
+
 def ground_plant(block_id: Any) -> bool:
     """Whether F3's targeted block is a plant standing on the ground (live 2026-10-17 pearls run 6: warped roots and
     sprouts on forest floor read as walls, so walks ran in short checked steps, a 40-tick walk using 29 s IGT)."""
@@ -870,6 +881,10 @@ class DirectPrims:
             return None, pitch0, max(near or 0.0, PROBE_MARGIN + 0.6), False  # walk up to it: a rise is climbed, a wall is BLOCKED
         if near is not None and near >= PROBE_MARGIN + 0.6:
             return None, pitch0, near, False
+        vines = self.__dict__.get("_vines_at")
+        if vines is not None:
+            return (f"VINES AHEAD at {vines[0]},{vines[1]},{vines[2]}: twisting vines grow up out of holes, so the ground under "
+                    "them cannot be seen. Break them (mine_at; they break at once) and look again, or go around"), pitch0, None, False
         edge = f"ground you can step onto runs about {near:.0f} block{'s' if round(near) != 1 else ''} ahead" if near else "the ground falls away right in front of you"
         return (f"DROP AHEAD: {edge}, then a gap or a drop of more than {PROBE_DROP} blocks. Bridge across (bridge n=8-16), go "
                 "down by digging a staircase (stairs dy=-N), or turn"), pitch0, None, False
@@ -913,6 +928,7 @@ class DirectPrims:
         # 700+ server ticks of look-ahead on flat forest floor
         lvl = math.floor(feet + 1e-6) - 1  # the block the feet stand on
         eye = eye_height(mc)
+        self._vines_at: tuple[int, int, int] | None = None
         coarse_d: float | None = None
         for pt in PROBE_COARSE:
             s = await self._probe_look(ctx, mc, yaw, pt, s)
@@ -930,6 +946,9 @@ class DirectPrims:
                 coarse_d = math.hypot(fl[0].x + 0.5 - s.position.x, fl[0].z + 0.5 - s.position.z)
                 continue
             tb = s.targeted_block
+            if column_plant(getattr(s, "targeted_block_id", None)):
+                coarse_d = None
+                break
             on_plant = tb is not None and tb.y == lvl + 1 and ground_plant(getattr(s, "targeted_block_id", None))
             if tb is None or s.position is None or not (on_plant or (tb.y == lvl and top_face_hit(s, tb, eye))):
                 coarse_d = None
@@ -955,6 +974,9 @@ class DirectPrims:
             if tb is None or s.position is None:
                 break
             d = math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z)
+            if column_plant(getattr(s, "targeted_block_id", None)):
+                self._vines_at = (tb.x, tb.y, tb.z)  # verified only up to them
+                break
             if ground_plant(getattr(s, "targeted_block_id", None)):
                 # roots, sprouts, grass, fungi: an outline the ray stops on, no collision; the ground is the block under
                 # it, at any height (live 2026-10-20 RSG-6: short grass in a one-block dip read as a side face and the

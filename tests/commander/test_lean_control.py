@@ -1496,6 +1496,45 @@ def test_a_call_stopped_after_a_fight_keeps_the_fight_summary():
     assert d.startswith("warn: x; fight -> direct.primitive_error") and d.count("9 swings") == 1
 
 
+@pytest.mark.parametrize("plant", ["minecraft:twisting_vines_plant", "minecraft:twisting_vines", "minecraft:warped_roots"])
+async def test_twisting_vines_on_the_path_are_not_verified_ground(plant):
+    """Live 2026-10-29 EC2 i2: a forward walk in the warped forest read twisting vines over a gap as floor (the ground
+    plant rule takes the block under a plant for its ground) and fell 7 blocks, 19 -> 15; a ghast's third fireball then
+    killed it at 3. Twisting vines grow up out of holes, so the walk stops before them and says so; roots still count."""
+    import math as m
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import DirectPrims
+
+    feet = 70.0  # standing on y 69; every look meets a plant one block up (its ground would be y 69)
+
+    def look(pitch: float) -> Any:
+        d = (1.62 - 0.5) / m.tan(m.radians(pitch))  # where the ray meets the plant's middle
+        return SimpleNamespace(position=SimpleNamespace(x=0.5, y=feet, z=0.5), facing=SimpleNamespace(yaw=0.0, pitch=pitch),
+                               targeted_block=SimpleNamespace(x=0, y=70, z=int(0.5 + d)), targeted_block_id=plant,
+                               targeted_fluid=lambda: None)
+
+    prims = DirectPrims(None)
+
+    async def probe_look(ctx: Any, mc: Any, yaw: float, pitch: float, s: Any = None) -> Any:
+        return look(pitch)
+
+    prims._probe_look = probe_look  # type: ignore[method-assign]
+    mc = SimpleNamespace(sneak_held=False, facts=None, snap_motor=None)
+    near, lava_at, wall = await prims._near_ground(SimpleNamespace(), mc, 0.0, feet, None)
+    if "twisting" in plant:
+        assert near is None and lava_at is None and not wall and prims._vines_at is not None, (near, wall, prims._vines_at)
+
+        async def snap() -> Any:
+            return look(10.0)
+
+        mc.snap_motor = snap
+        stop, _pitch, seen, _step = await prims._ground_ahead_checked(SimpleNamespace(), mc, None)
+        assert stop is not None and stop.startswith("VINES AHEAD at 0,70,") and seen is None, stop
+    else:
+        assert near is not None and near >= 3.0 and prims._vines_at is None, (near, wall)
+
+
 async def test_water_on_the_path_is_not_a_drop():
     """Live 2026-10-23 RSGW-56: rowing a boat along the coast, every forward move stopped 'DROP AHEAD': the look-ahead's
     rays pass through water (F3's targeted block is the sea floor 4+ below) while F3's targeted fluid is the water itself."""
