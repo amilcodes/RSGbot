@@ -101,7 +101,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch", "goto_cell"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch", "goto_cell", "breath_check"]
 
 # The End one-cycle (the user 2026-10-30), relative to the exit fountain's pillar column (x 0, z 0; the same in every
 # world) and Y0, the pit floor's block y (the bedrock under the pit, one block below the ground's top). Vanilla 1.16.1
@@ -128,6 +128,8 @@ DRAGON_FLAP = "entity.ender_dragon.flap"  # its wingbeat: every 10 ticks while i
 PERCH_POLLS = 3  # polls in a row (WAIT_PERCH_CHUNK apart) on which a perch sound was replayed
 WAIT_PERCH_CHUNK = 10
 END_BED_GAP_TICKS = 10
+BREATH_PITCH = 50.0  # breath_check's ground views: a few blocks out each way (the End look band allows it)
+BREATH_MIN = 0.004  # the share of a view in breath magenta that counts as a cloud there
 BED_MISS_HP = 20.0  # a first bed taking less than this missed the head (under it: 33-60; a body part: ~8)
 """The dragon's hurt cooldown: a blast this many ticks after the last counts in full (sooner, only what it does over the
 last). Vanilla also sends a sitting dragon off its perch once it has taken more than 50 there (live 2026-10-30 END-6:
@@ -145,6 +147,19 @@ def fight_tracker(skill: Any) -> Any:
 
         t = skill.__dict__["_fight_tracker"] = SamTracker()
     return t
+
+
+def breath_fraction(pixels: Any) -> float:
+    """The share of a frame's world view (the boss bar's band at the top and the hotbar's at the bottom left out) in the
+    dragon's breath magenta: its particles read R and B 140+ with G under 110 (live END-12 death frame: BGR ~(184-233,
+    0-109, 193-206)); nothing else on the island is that colour (end stone pale yellow, obsidian near black)."""
+    import numpy as np
+
+    h = pixels.shape[0]
+    band = pixels[int(h * 0.08): int(h * 0.86)]
+    b, g, r = (band[..., i].astype(np.int16) for i in range(3))
+    m = (r > 140) & (b > 140) & (g < 110) & (r - g > 70) & (b - g > 70)
+    return float(m.mean()) if m.size else 0.0
 
 
 class PrimAction(BaseModel):
@@ -1710,6 +1725,44 @@ class DirectPrims:
             if why is not None:
                 break
         hp["notes"].append(f"wait_perch: {why or f'no perch in {waited} ticks'} after {waited} ticks" + (f"; heard {', '.join(heard[:4])}" if heard else ""))
+        if why is not None and why.startswith(("HURT", "FIREBALL")):
+            with contextlib.suppress(Exception):  # where the clouds are, before the dodge is decided (information only)
+                await self._breath_check(ctx, mc, hp)
+        return None
+
+    async def _breath_check(self, ctx: SkillContext, mc: Any, hp: dict[str, Any]) -> Outcome | None:
+        """``breath_check`` (the user 2026-10-30: a quick top-down look for the dragon's breath): one frame of the ground a
+        few blocks out north, east, south and west (pitch BREATH_PITCH) and one straight down, each measured for breath
+        magenta (:func:`breath_fraction`), the facing put back. Notes where the clouds lie and which ways are clear.
+        Looks only: in lockstep no game time passes (END-12 and END-13 died dodging clouds they could not see)."""
+        s0 = await frozen_snap(mc)
+        if getattr(s0, "dimension", None) is not Dimension.END:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "breath_check is for the End only")
+        facing = getattr(s0, "facing", None)
+        if facing is None:
+            return Outcome.failed(ctx.call, "motor.f3_unreadable", "breath_check: facing unknown")
+        y0, p0 = float(facing.yaw), float(facing.pitch)
+        views = (("north", 180.0, BREATH_PITCH), ("east", -90.0, BREATH_PITCH), ("south", 0.0, BREATH_PITCH), ("west", 90.0, BREATH_PITCH), ("below", y0, 89.0))
+        seen: dict[str, float | None] = {}
+        try:
+            for name, yaw, pitch in views:
+                await self._probe_look(ctx, mc, yaw, pitch)
+                with contextlib.suppress(Exception):
+                    await ctx.body.capture()
+                frame = getattr(ctx.body, "last_frame", None)
+                px = getattr(frame, "pixels", None)
+                seen[name] = breath_fraction(px) if px is not None else None
+        finally:
+            with contextlib.suppress(Exception):
+                await self._probe_look(ctx, mc, y0, p0)
+        if all(v is None for v in seen.values()):
+            hp["notes"].append("breath_check: no frame to read")
+            return None
+        parts = [f"{k} {'?' if v is None else f'{100 * v:.1f}%'}" for k, v in seen.items()]
+        clouds = [k for k, v in seen.items() if v is not None and v >= BREATH_MIN]
+        clear = [k for k, v in seen.items() if k != "below" and v is not None and v < BREATH_MIN]
+        verdict = ("PURPLE UNDER YOU: move out at once, " if "below" in clouds else "") + (f"breath {', '.join(c for c in clouds if c != 'below')}" if any(c != "below" for c in clouds) else "no breath around")
+        hp["notes"].append(f"breath_check: {verdict}; clear: {', '.join(clear) or 'none'} ({'; '.join(parts)} of each view purple)")
         return None
 
     async def _bed_bomb(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any], slots: tuple[int, ...] = ()) -> Outcome | None:
@@ -2354,6 +2407,8 @@ class DirectPrims:
             return await self._bed_bomb(ctx, mc, int(a.n or 4), hp, slots=a.slots)
         if a.do == "wait_perch":
             return await self._wait_perch(ctx, mc, int(a.ticks or 600), hp)
+        if a.do == "breath_check":
+            return await self._breath_check(ctx, mc, hp)
         if a.do == "goto_cell":
             return await self._goto_cell(ctx, mc, int(a.x or 0), int(a.z or 0), p, hp)
         if a.do == "swap_hands":

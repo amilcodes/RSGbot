@@ -1988,3 +1988,35 @@ async def test_a_dodge_soon_after_a_fireball_steps_down_a_short_drop_in_the_sim(
         else:
             assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
             assert abs(w.player.y - 70.0) < 0.01 and w.player.z < 4.3, (w.player.y, w.player.z, out.detail)
+
+
+def test_breath_fraction_counts_the_breath_magenta_in_the_world_view_only():
+    """breath_check's measure: the share of the world view in the dragon's breath magenta (live END-12 death frame:
+    particles BGR ~(184-233, 0-109, 193-206)); end stone and the boss bar's band at the top do not count."""
+    import numpy as np
+
+    from rsg.commander.direct_skill import BREATH_MIN, breath_fraction
+
+    frame = np.zeros((360, 640, 3), np.uint8)
+    frame[:] = (150, 215, 220)  # end stone, BGR
+    assert breath_fraction(frame) == 0.0
+    frame[5:20, 150:500] = (205, 55, 201)  # the boss bar's magenta, at the top: not world view
+    assert breath_fraction(frame) == 0.0
+    frame[180:220, 280:360] = (209, 55, 203)  # a breath cloud's particles in the middle of the view
+    f = breath_fraction(frame)
+    assert f >= BREATH_MIN and abs(f - (40 * 80) / (int(360 * 0.86) - int(360 * 0.08)) / 640) < 1e-6, f
+
+
+async def test_breath_check_looks_around_and_restores_the_facing_in_the_sim():
+    """The user 2026-10-30: a quick top-down look for the dragon's breath. breath_check looks a few blocks out each way and
+    straight down, notes the purple it read (or that no frame was there), and puts the facing back."""
+    from rsg.bodies.sim.testkit import flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = flat_world(seed=34, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70)
+    place_player(w, 0.5, 70.0, 0.5, yaw=30.0, pitch=25.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "breath_check"}], "hazard_gate": False}, tick_budget=400)
+    assert out.status is OutcomeStatus.SUCCEEDED and "breath_check:" in (out.detail or ""), (out.reason, out.detail)
+    assert abs(((w.player.yaw - 30.0 + 180.0) % 360.0) - 180.0) < 3.0 and abs(w.player.pitch - 25.0) < 3.0, (w.player.yaw, w.player.pitch)
