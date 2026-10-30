@@ -108,6 +108,7 @@ class StaircaseParams(_P):
     target_y: int = Field(ge=1, le=255)
     heading: HeadingName | None = None
     tool: str | None = None
+    allow_outside_ring: bool = False  # gate.end.inside_pillar_ring off (the direct pilot: from the arrival platform, around a pillar)
 
 
 class PillarParams(_P):
@@ -125,6 +126,7 @@ class TunnelParams(_P):
     heading: HeadingName
     n: int = Field(ge=1, le=256)
     tool: str | None = None
+    allow_outside_ring: bool = False
 
 
 class SelectParams(_P):
@@ -275,11 +277,11 @@ MOTOR_SKILLS: tuple[MotorSkill, ...] = (
     ),
     MotorSkill(
         _spec("motor.staircase_down", "Dig a diagonal staircase down to a target Y (never straight down)", StaircaseParams, 2400, 24000, tags=("lava_adjacent",), risk=RiskClass.MEDIUM),
-        lambda mc, p: move.staircase_down(mc, p.target_y, _heading(p.heading), tool=p.tool),
+        lambda mc, p: move.staircase_down(mc, p.target_y, _heading(p.heading), tool=p.tool, allow_outside_ring=p.allow_outside_ring),
     ),
     MotorSkill(
         _spec("motor.staircase_up", "Dig a staircase up to a target Y without breaking overhead", StaircaseParams, 2400, 24000, tags=("lava_adjacent", "jump_near_dragon"), risk=RiskClass.MEDIUM),
-        lambda mc, p: move.staircase_up(mc, p.target_y, _heading(p.heading), tool=p.tool),
+        lambda mc, p: move.staircase_up(mc, p.target_y, _heading(p.heading), tool=p.tool, allow_outside_ring=p.allow_outside_ring),
     ),
     MotorSkill(
         _spec("motor.pillar_up", "Jump-place blocks under the feet (refused in the End)", PillarParams, 400, 2400, tags=("climb_pillar", "stand_on_pillar"), risk=RiskClass.MEDIUM),
@@ -295,7 +297,7 @@ MOTOR_SKILLS: tuple[MotorSkill, ...] = (
     ),
     MotorSkill(
         _spec("motor.tunnel_1x2", "Plain 1x2 tunnel (Overworld only; gated in the Nether)", TunnelParams, 2400, 48000, tags=("tunnel_1x2_plain", "lava_adjacent"), risk=RiskClass.MEDIUM),
-        lambda mc, p: move.tunnel(mc, p.heading, p.n, width=1, trench=False, tool=p.tool),
+        lambda mc, p: move.tunnel(mc, p.heading, p.n, width=1, trench=False, tool=p.tool, allow_outside_ring=p.allow_outside_ring),
     ),
     MotorSkill(
         _spec("motor.select_item", "Put an item in the hand (hotbar key or inventory swap)", SelectParams, 100, 600, risk=RiskClass.SAFE),

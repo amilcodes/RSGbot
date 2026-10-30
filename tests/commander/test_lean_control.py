@@ -1846,3 +1846,18 @@ async def test_goto_cell_walks_onto_the_build_cell_and_down_into_the_pit_stance_
     assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 1) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 40, "z": 1}], "hazard_gate": False}, tick_budget=200)
     assert out.status is OutcomeStatus.FAILED and "at most 16" in (out.detail or ""), out.detail
+
+
+async def test_a_wait_in_the_end_comes_back_on_a_fireball_in_the_sim():
+    """Live 2026-10-30 END-5: after dodging one fireball, a wait_ticks 400 near the fountain sat through the next (20 ->
+    14, then dead). In the End a wait runs as wait_perch: it comes back on the dragon's shot, its perch growl or a hit."""
+    from rsg.bodies.sim.testkit import flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = flat_world(seed=33, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70)
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=30.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "wait_ticks", "ticks": 60}], "hazard_gate": False}, tick_budget=400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert "wait_perch: no perch in 60 ticks" in (out.detail or ""), out.detail

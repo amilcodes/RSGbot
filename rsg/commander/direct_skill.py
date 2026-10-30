@@ -91,6 +91,7 @@ REASONS = {
     "bridge_too_long": "bridge: a Nether bridge stops 12 blocks out from land (knocked off further out, you land in the lava)",
     "swap_failed": "swap_hands: the key press failed",
     "over_fortress": "bridge refused: a nether fortress lies below the gap (approach it from under, by tunnel)",
+    "own_floor": "mine refused: the block under the player's middle (dig a staircase down instead)",
 }
 register_reason_codes("direct", REASONS)
 
@@ -1356,7 +1357,9 @@ class DirectPrims:
             # the plain 1x2 cut: every break that lets lava out is sealed again at once (motor break_target seal_lava),
             # and it breaks 2 blocks per block walked instead of the trench's ~5 (live 2026-10-16 run 11: the trench wore
             # out three pickaxes in ~90 blocks, and the model went on digging by hand)
-            out = await self._guarded(ctx, mc, delegate(ctx, self.registry, "motor.tunnel_1x2", {"heading": heading, "n": left, **({"tool": tool} if tool else {})}), hp, "tunnel")
+            # the sim-era gate.end.inside_pillar_ring is not the pilot's: from the arrival platform 100 out, around an
+            # obsidian pillar, every sideways cut was refused (live 2026-10-30 END-5: ~30 decisions of hand-mining)
+            out = await self._guarded(ctx, mc, delegate(ctx, self.registry, "motor.tunnel_1x2", {"heading": heading, "n": left, "allow_outside_ring": True, **({"tool": tool} if tool else {})}), hp, "tunnel")
             if out.reason == "direct.damaged":
                 return out
             s = await mc.snap_motor()
@@ -1989,7 +1992,7 @@ class DirectPrims:
         broke: list[str] = []  # pickaxes worn out on the way: go on with the next one, else by hand (hand_or_pickaxe)
         while True:
             tool = await hand_or_pickaxe(ctx, mc, s)
-            out = await self._guarded(ctx, mc, delegate(ctx, self.registry, skill, {"target_y": max(1, min(255, y0 + dy)), "heading": heading, **({"tool": tool} if tool else {})}), hp, "stairs")
+            out = await self._guarded(ctx, mc, delegate(ctx, self.registry, skill, {"target_y": max(1, min(255, y0 + dy)), "heading": heading, "allow_outside_ring": True, **({"tool": tool} if tool else {})}), hp, "stairs")
             if out.reason == "direct.damaged":
                 return out
             s = await mc.snap_motor()
@@ -2180,6 +2183,12 @@ class DirectPrims:
             await mc.ensure_running()
             r = await body.swap_offhand()
             return None if r.ok else Outcome.failed(ctx.call, r.reason or "direct.swap_failed", r.detail or "")
+        if a.do == "wait_ticks" and not (hp.get("sneak") or ctx.clock.paused):
+            with contextlib.suppress(Exception):
+                if (await mc.snap_motor()).dimension is Dimension.END:
+                    # in the End every wait comes back on a fireball, the perch growl or a hit (live 2026-10-30 END-5: a
+                    # wait_ticks 400 near the fountain, after dodging one fireball, sat through the next: 20 -> 14, then dead)
+                    return await self._wait_perch(ctx, mc, int(a.ticks or 1), hp)
         if a.do in TIMED:
             crouched = a.do == "move" and ("sneak" in a.keys or bool(hp.get("sneak")))
             keys = KeyState(**{k: True for k in a.keys}, **({"sneak": True} if crouched and "sneak" not in a.keys else {})) if a.do == "move" else KeyState(attack=True) if a.do == "attack" else KeyState()
