@@ -1812,8 +1812,8 @@ async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
     from rsg.commander.direct_skill import DirectPrims
     from rsg.core.units import Dimension
 
-    def line(key, text):
-        return SimpleNamespace(key=key, text=text, direction=SimpleNamespace(value="left"))
+    def line(key, text, age=None):
+        return SimpleNamespace(key=key, text=text, direction=SimpleNamespace(value="left"), age_s=age)
 
     async def run(frames, ticks=200):
         seq = list(frames)
@@ -1838,11 +1838,19 @@ async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
         return out, hp["notes"][0], sum(waited)
 
     quiet = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.flap", "Dragon flaps")], health=20.0)
-    growl = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.growl", "Dragon growls")], health=20.0)
+    growl = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.growl", "Dragon growls", 0.1)], health=20.0)
+    growl_unread = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.growl", "Dragon growls")], health=20.0)
+    growl_aged = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.growl", "Dragon growls", 1.2)], health=20.0)
     shoot = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.shoot", "Dragon shoots")], health=20.0)
     hurt = SimpleNamespace(subtitles=[], health=14.0)
+    # the perched roar: the growl replayed every tick, fresh at every poll (three polls)
     out, note, t = await run([quiet, quiet, growl])
-    assert out is None and note.startswith("wait_perch: PERCHED") and t == 30 and "Dragon flaps" in note, (note, t)
+    assert out is None and note.startswith("wait_perch: PERCHED") and t == 50 and "Dragon flaps" in note, (note, t)
+    out, note, t = await run([quiet, growl_unread])
+    assert note.startswith("wait_perch: PERCHED") and t == 50, (note, t)
+    # a flying dragon's single growl (live 2026-10-30 END-8: "PERCHED" 38 blocks out): fresh once, then ageing
+    out, note, t = await run([quiet, growl, growl_aged, growl_aged, quiet], ticks=100)
+    assert "no perch in 100 ticks" in note and "Dragon growls" in note, (note, t)
     out, note, t = await run([quiet, shoot])
     assert note.startswith("wait_perch: FIREBALL") and t == 20, note
     out, note, t = await run([hurt])

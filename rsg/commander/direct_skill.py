@@ -1637,14 +1637,17 @@ class DirectPrims:
 
     async def _wait_perch(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any]) -> Outcome | None:
         """``wait_perch ticks``: let the world run in WAIT_PERCH_CHUNK-tick steps, reading the subtitles and health after
-        each, until the dragon growls (it does so as it perches and roars at a player within 20 blocks), a fireball is
-        shot, the player is hurt, or the ticks run out (the user 2026-10-30: be ready for the perch by observation; a wait
-        per decision checked one frame every 2 s of game time at ~10 s a decision)."""
+        each, until the perched dragon roars (vanilla SittingAttackingPhase plays the growl every tick for 40 ticks at a
+        player within 20 blocks: a growl still fresh at three polls in a row, or seen at four when its age is unread; a
+        flying dragon growls once every 10-20 s, live 2026-10-30 END-8 came back "PERCHED" 38 blocks out on one), a
+        fireball is shot, the player is hurt, or the ticks run out (the user 2026-10-30: be ready for the perch by
+        observation; a wait per decision checked one frame every 2 s of game time at ~10 s a decision)."""
         s0 = await frozen_snap(mc)
         if s0.dimension is not Dimension.END:
             return Outcome.failed(ctx.call, "direct.primitive_error", "wait_perch is for the End only")
         h0, waited, why = s0.health, 0, None
         heard: list[str] = []
+        fresh_run = seen_run = 0  # polls in a row with a fresh growl / with any growl
         while waited < ticks:
             await mc.ensure_running()
             await mc.wait(WAIT_PERCH_CHUNK)
@@ -1653,16 +1656,23 @@ class DirectPrims:
             if stop is not None:
                 return stop
             s = await mc.snap()
+            growl = None
             for line in getattr(s, "subtitles", None) or ():
                 key = subtitle_stem(line.key) if line.key is not None else ""
                 d = getattr(line.direction, "value", "")
                 text = f"{line.text}" + (f" ({d})" if d and d != "none" else "")
                 if key.startswith(DRAGON_GROWL):
-                    why = f"PERCHED: '{text}' (the dragon roars as it perches with you within 20 blocks)"
+                    growl = (text, getattr(line, "age_s", None))
+                    if text not in heard:
+                        heard.append(text)
                 elif key.startswith(DRAGON_SHOOT):
                     why = f"FIREBALL: '{text}': sprint 8+ blocks sideways now, out of where it lands"
                 elif key.startswith("entity.ender_dragon") and text not in heard:
                     heard.append(text)
+            seen_run = seen_run + 1 if growl is not None else 0
+            fresh_run = fresh_run + 1 if growl is not None and growl[1] is not None and growl[1] <= 0.5 else 0
+            if why is None and growl is not None and (fresh_run >= 3 or (growl[1] is None and seen_run >= 4)):
+                why = f"PERCHED: '{growl[0]}' goes on (the perched dragon roars at a player within 20 blocks)"
             if why is None and h0 is not None and s.health is not None and s.health < h0:
                 why = f"HURT: health {h0:g} -> {s.health:g} (purple cloud? step out of it)"
             if why is not None:
