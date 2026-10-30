@@ -1801,6 +1801,21 @@ class DirectPrims:
                 await mc.wait(1)
             s = await self._aim_at(ctx, mc, (foot[0] + 0.02, foot[1] + 0.3, foot[2] + 0.5))
             tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
+            if tb is not None and (tb.x, tb.y, tb.z) == foot and bid.endswith(":fire"):
+                # a blast's fire burns in the foot cell itself (live 2026-10-30 END-11: ground under the S foot in that
+                # world; bed 3 "not placed", the dragon lifting off at 128 HP): punch it out and place again, once
+                s = await self._aim_at(ctx, mc, (foot[0] + 0.5, foot[1] + 0.02, foot[2] + 0.5))
+                await mc.ensure_running()
+                await mc.set_keys(KeyState(attack=True))
+                await mc.wait(1)
+                await mc.set_keys(KeyState())
+                got_aim, s = await aim_place(spot)
+                if got_aim == "place":
+                    await mc.ensure_running()
+                    await ctx.body.use(1)
+                    await mc.wait(1)
+                s = await self._aim_at(ctx, mc, (foot[0] + 0.02, foot[1] + 0.3, foot[2] + 0.5))
+                tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
             if tb is None or (tb.x, tb.y, tb.z) != foot or not bid.endswith("_bed"):
                 if tb is not None and (tb.x, tb.y, tb.z) == foot and not bid.endswith(":air"):
                     blasts.append(f"bed {k + 1}: hotbar slot {idx + 1} placed {bid} on the {spot} spot, not a bed: mine it off, then bed_bomb again")
