@@ -581,10 +581,10 @@ register(
     )
 )
 
-END_BEDS = ("/replaceitem entity @p main.5 minecraft:bow 1", "/replaceitem entity @p main.6 minecraft:water_bucket 1",
+END_BEDS = ("/replaceitem entity @p container.14 minecraft:bow 1", "/replaceitem entity @p container.15 minecraft:water_bucket 1",
             "/replaceitem entity @p hotbar.1 minecraft:white_bed 1", "/replaceitem entity @p hotbar.3 minecraft:white_bed 1",
-            "/replaceitem entity @p hotbar.7 minecraft:white_bed 1", "/replaceitem entity @p main.1 minecraft:white_bed 1",
-            "/replaceitem entity @p main.3 minecraft:white_bed 1", "/replaceitem entity @p main.4 minecraft:white_bed 1")
+            "/replaceitem entity @p hotbar.7 minecraft:white_bed 1", "/replaceitem entity @p container.10 minecraft:white_bed 1",
+            "/replaceitem entity @p container.12 minecraft:white_bed 1", "/replaceitem entity @p container.13 minecraft:white_bed 1")
 """The dragon kit rearranged for the one-cycle: 7 beds, 4 of them in the hotbar (1, 3, 4, 7; bed_bomb uses hotbar beds)
 and 3 in the inventory, the bow and the water bucket moved to the inventory: what a run that kept the village's beds
 carries into the End (the user 2026-10-30: save beds from the village spawn for the one-cycle)."""
@@ -639,9 +639,9 @@ register(
                             post_commands=END_BEDS),
         start_phase=PhaseId.END_ARRIVAL,
         declared_kit="scenario",
-        declared_extra={"main.5": ("minecraft:bow", 1), "main.6": ("minecraft:water_bucket", 1), "hotbar.1": ("minecraft:white_bed", 1),
-                        "hotbar.3": ("minecraft:white_bed", 1), "hotbar.7": ("minecraft:white_bed", 1), "main.1": ("minecraft:white_bed", 1),
-                        "main.3": ("minecraft:white_bed", 1), "main.4": ("minecraft:white_bed", 1)},
+        declared_extra={"main.14": ("minecraft:bow", 1), "main.15": ("minecraft:water_bucket", 1), "hotbar.1": ("minecraft:white_bed", 1),
+                        "hotbar.3": ("minecraft:white_bed", 1), "hotbar.7": ("minecraft:white_bed", 1), "main.10": ("minecraft:white_bed", 1),
+                        "main.12": ("minecraft:white_bed", 1), "main.13": ("minecraft:white_bed", 1)},
         goal=SegmentGoal(objectives=_ms("end.inside_ring", "dragon.first_perch", "dragon.killed"), rationale=END_ONE_CYCLE_GOAL),
         exit_gate=_DRAGON_DEAD,
         igt_budget_s=1200.0,
