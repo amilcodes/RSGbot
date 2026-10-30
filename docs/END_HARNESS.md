@@ -102,8 +102,13 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - Rule now: from a buried platform go straight up to the surface, never tunnel, and keep off the z 0 line beyond the tower at (42, 0). A world reload (a new entity) would also clear the cache.
 - **Layout gap:** the column and shield sit on the straight east-axis line into the pit, so `goto_cell x=2 z=0` from the east got blocked; the pilot went round by z -1.
 
+- **END-10:** the pilot approached on the surface and stayed visible, and the dragon **roared at it**. That is the first seen perch since END-6, and it fits the cache finding. The pilot reached the pit with the head over the spots, but `bed_bomb` found no beds.
+  - The HUD had no bed template, so it read the beds as unknown or end stone.
+  - The goal had numbered hotbar slots 0-based (beds "1, 3, 4, 7"), while the pilot counts 1-9 (beds 2, 4, 5, 8).
+  - It improvised and died in the breath.
+  - Fixed: `bed_bomb slots=`; goal slots now 1-9; the bed icon is now captured on EC2 (`live/end/capture_bed_icon.py --area`), and a fresh HUD context reads all four beds.
+
 ## Next
 
 1. A live attempt with the W+S layout and the east-axis watch spot.
 2. Landing-strike perception: purple particles at the head, per tick in lockstep, from the pit, aimed at the S bed placed beforehand. A bed below the head's box survives the landing, because the dragon destroys only blocks inside its head, neck and body boxes.
-3. A bed icon template for the HUD.
