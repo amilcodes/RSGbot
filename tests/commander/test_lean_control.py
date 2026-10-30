@@ -2016,7 +2016,8 @@ async def test_the_run_in_goes_north_of_the_bed_craters_into_the_pit_in_the_sim(
     never craters): the old way in, goto_cell x=5 z=-2, ended in the crater under a ring 3 blocks up, and the pilot
     backed off from a perch at the rim. run_in keeps out of the blasts: from the east watch spot it sprints to 6,-6 and
     1,-5, over the ring at x 1 z -3 and down into the bowl at 1,-1, then into the pit 2,0, crouched. From the north it
-    skips the first leg; from the top of a 2-high watch pillar it steps off first."""
+    skips the first leg; from the top of a 2- or 4-high watch pillar it steps off first (a run-in moves as an End escape:
+    drops up to 6, hits do not stop it)."""
     from rsg.bodies.sim.testkit import fill, place_player
     from rsg.core.outcome import OutcomeStatus
     from rsg.core.units import Dimension
@@ -2030,8 +2031,10 @@ async def test_the_run_in_goes_north_of_the_bed_craters_into_the_pit_in_the_sim(
     old = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 5, "z": -2}, {"do": "goto_cell", "x": 2, "z": 0}], "hazard_gate": False}, tick_budget=2400)
     assert old.status is OutcomeStatus.FAILED, (old.reason, old.detail)
     fill(w, 22, 70, 0, 22, 71, 0, "minecraft:cobblestone")  # a 2-high watch pillar (out of the clouds on the ground)
-    for start in ((26.5, 0.5), (4.5, -12.5), (22.5, 0.5)):
-        place_player(w, start[0], 72.0 if start[0] == 22.5 else 70.0, start[1], yaw=90.0, pitch=20.0)
+    fill(w, 20, 70, 4, 20, 73, 4, "minecraft:cobblestone")  # a 4-high one (live END-15: run_in refused its 4-block step off)
+    tops = {(22.5, 0.5): 72.0, (20.5, 4.5): 74.0}
+    for start in ((26.5, 0.5), (4.5, -12.5), (22.5, 0.5), (20.5, 4.5)):
+        place_player(w, start[0], tops.get(start, 70.0), start[1], yaw=90.0, pitch=20.0)
         out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "run_in"}], "hazard_gate": False}, tick_budget=3600)
         assert out.status is OutcomeStatus.SUCCEEDED, (start, out.reason, out.detail)
         assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 0) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
@@ -2175,3 +2178,32 @@ async def test_pillar_waits_out_a_knockback_before_it_jumps_in_the_sim():
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "hotbar", "slot": 1}, {"do": "pillar", "n": 1}], "hazard_gate": False, "damage_stop": False}, tick_budget=200)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert abs(w.player.y - 73.0) < 0.01 and int(w.player.x // 1) == 0, (w.player.x, w.player.y, out.detail)
+
+
+async def test_bed_bomb_aims_again_when_the_first_aim_lands_on_the_shield_in_the_sim():
+    """Live 2026-10-30 END-15: at a perched roar bed_bomb came back "the S spot is not in view (aimed at obsidian, the
+    shield)" twice; the pilot's next try put two beds on the head (200 -> 104). The first long turn can settle on the
+    shield's top edge just under the S ray: bed_bomb aims again, then a little higher on the same face."""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = _end_fountain(seed=36)
+    place_player(w, 4.5, 70.0, 2.5, yaw=-90.0, pitch=20.0)
+    give(w, ("minecraft:diamond_pickaxe", 1), ("minecraft:obsidian", 4), ("minecraft:cobblestone", 16), ("minecraft:white_bed", 3))
+    h, reg = await _sim_direct(w)
+    prims = reg.get("direct.prims")
+    out = await h.run_skill(prims, {"actions": [{"do": "bed_setup"}, {"do": "goto_cell", "x": 2, "z": 0}], "hazard_gate": False}, tick_budget=3000)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    real = prims._aim_at
+    misses = []
+
+    async def aim(ctx, mc, point, s=None):
+        if point[2] == 1.0 and not misses:  # the S click point (its z is the column top's north face): onto the shield
+            misses.append(point)
+            return await real(ctx, mc, (4.5, 70.95, 0.5), s)
+        return await real(ctx, mc, point, s)
+
+    prims._aim_at = aim
+    out = await h.run_skill(prims, {"actions": [{"do": "bed_bomb", "n": 2}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED and misses, (out.reason, out.detail)
+    assert any(tuple(e.data["head"]) == (6, 71, 0) for e in w.events("bed_exploded")), out.detail

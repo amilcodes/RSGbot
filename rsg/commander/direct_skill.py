@@ -1006,7 +1006,7 @@ class DirectPrims:
         if s.facing is None or abs(s.facing.pitch - PROBE_UNDER_PITCH) > 4.0 or on_water(fluid_of(s), lvl):
             return None, s
         tb = s.targeted_block
-        if tb is not None and tb.y >= lvl - PROBE_DROP:
+        if tb is not None and tb.y >= lvl - getattr(self, "_probe_drop", PROBE_DROP):  # (an End escape or run-in allows more)
             return None, s
         below = "nothing within 20 blocks" if tb is None else f"the next block is {lvl - tb.y} down"
         return (f"DROP UNDER YOU: no ground under your middle ({below}): you are on an edge, held by its rim or the crouch. A "
@@ -1114,7 +1114,7 @@ class DirectPrims:
                 if drop > self.__dict__.get("_probe_drop", PROBE_DROP):
                     break
                 if prev_drop is not None and drop > prev_drop:
-                    near = max(near or 0.0, min(d, (near or 0.0) + 1.5))  # a step down: just past its edge
+                    near = max(near or 0.0, min(d, (near or 0.0) + self._step_past()))  # a step down: just past its edge
                     break
                 near = max(near or 0.0, d)
                 prev_drop = drop
@@ -1136,13 +1136,19 @@ class DirectPrims:
             if not top_face_hit(s, tb, eye):
                 break  # the ray struck a side face: the ground in front ends before it
             if prev_drop is not None and drop > prev_drop:
-                near = max(near or 0.0, min(d, (near or 0.0) + 1.5))  # a step down: just past its edge
+                near = max(near or 0.0, min(d, (near or 0.0) + self._step_past()))  # a step down: just past its edge
                 break
             near = max(near or 0.0, d)
             prev_drop = drop
         if side_wall is not None:
             return max(near or 0.0, side_wall - 0.5), None, True
         return near, None, False
+
+    def _step_past(self) -> float:
+        """How far past a step down's verified top the walk may go: 1.5 (to its edge), 2.0 on an escape or a run-in, so
+        a centred player steps off (live 2026-10-30 END-15: from the middle of its 1-wide watch pillar the top read 0
+        out, its edge 1.5, and the walk needs 1.6: run_in could not step off)."""
+        return 2.0 if self.__dict__.get("_probe_drop", PROBE_DROP) > PROBE_DROP else 1.5
 
     async def _pillar(self, ctx: SkillContext, mc: Any, n: int) -> Outcome | None:
         """Pillar n blocks: look straight down, then per block press jump and use together for PILLAR_PRESS_TICKS and
@@ -1763,12 +1769,18 @@ class DirectPrims:
             legs = list(END_LANE)
         else:
             return Outcome.failed(ctx.call, "direct.primitive_error", f"run_in comes in from the east or the north of the pillar (now at {x:.1f} {z:.1f}): go round to the east first")
-        for i, (cx, cz) in enumerate(legs):
-            last = i == len(legs) - 1
-            out = await self._goto_cell(ctx, mc, cx, cz, p, hp, limit=RUN_IN_MAX if i == 0 else GOTO_MAX, sprint=not last, settle=last)
-            if out is not None:
-                hp["notes"].append(f"run_in: stopped on the leg to {cx},{cz}")
-                return out
+        # moved as an End escape (live 2026-10-30 END-15: waiting on its 4-high watch pillar, the first step off it was a
+        # 4-block drop and run_in refused it as a calm move during a perch): drops up to END_ESCAPE_DROP, hits do not stop it
+        hp["run_in"] = True
+        try:
+            for i, (cx, cz) in enumerate(legs):
+                last = i == len(legs) - 1
+                out = await self._goto_cell(ctx, mc, cx, cz, p, hp, limit=RUN_IN_MAX if i == 0 else GOTO_MAX, sprint=not last, settle=last)
+                if out is not None:
+                    hp["notes"].append(f"run_in: stopped on the leg to {cx},{cz}")
+                    return out
+        finally:
+            hp["run_in"] = False
         hp["sneak"] = True
         await hold_sneak(ctx, True)
         hp["notes"].append("run_in: in the pit, crouched")
@@ -1927,21 +1939,27 @@ class DirectPrims:
             """Aim at the spot's click point (one punch first if a blast left fire in the way): ("bed", s) a bed is
             already on the foot, ("place", s) the clicked block is in view, ("blocked", s) neither."""
             foot, owner, pt = spots[spot]
-            for _ in range(2):
-                s2 = await self._aim_at(ctx, mc, pt)
+            # the aim again from the nearer facing, then a point higher on the same face: the first long turn can settle
+            # a little off, onto the shield's top edge just under the S ray (live 2026-10-30 END-15: "S not in view"
+            # twice at a perched roar; the pilot's own retry then put two beds on the head, 200 -> 104)
+            points = (pt, pt, (pt[0], pt[1] + 0.15, pt[2]))
+            punched = False
+            for q in points:
+                s2 = await self._aim_at(ctx, mc, q)
                 tb, bid = s2.targeted_block, str(getattr(s2, "targeted_block_id", "") or "")
-                if tb is not None and bid.endswith(":fire"):
+                if tb is not None and bid.endswith(":fire") and not punched:
                     # a blast leaves fire about (live 2026-10-30 END-6: bed 2 found fire on the spot): one punch puts it out
+                    punched = True
                     await mc.ensure_running()
                     await mc.set_keys(KeyState(attack=True))
                     await mc.wait(1)
                     await mc.set_keys(KeyState())
-                    continue
+                    s2 = await self._aim_at(ctx, mc, q)
+                    tb, bid = s2.targeted_block, str(getattr(s2, "targeted_block_id", "") or "")
                 if tb is not None and (tb.x, tb.y, tb.z) == foot and bid.endswith("_bed"):
                     return "bed", s2
                 if tb is not None and (tb.x, tb.y, tb.z) == owner and not bid.endswith(":air"):
                     return "place", s2
-                return "blocked", s2
             return "blocked", s2
 
         bar0 = bar = await dragon_bar()
@@ -2613,7 +2631,7 @@ class DirectPrims:
                 # was heard (live 2026-10-30 END-12: two sideways dodges stopped at drops, then 20 -> 14 -> 6 -> dead)
                 fired = self.__dict__.get("_fireball_tick")
                 dodge = fired is not None and 0 <= ctx.clock.igt_ticks() - fired <= FIREBALL_DODGE_TICKS
-                if probe and (not p.damage_stop or dodge):
+                if probe and (not p.damage_stop or dodge or hp.get("run_in")):  # run_in: a committed sprint into the pit
                     with contextlib.suppress(Exception):
                         if (await mc.snap_motor()).dimension is Dimension.END:
                             self._probe_drop = END_ESCAPE_DROP

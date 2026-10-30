@@ -149,6 +149,14 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - **END-14's death (tick 10963).** At the north watch spot the dragon kept strafing it, and the shots burst at its feet on its pillar. The cloud waits 20 ticks before it hurts. wait_perch now comes back on a fresh "Explosion" nearby (1.16.1 gives the burst the shared generic subtitle), so pillar n=1 can beat it. The last pillar n=2 slid off the top with the hit's knockback and the block went nowhere. pillar now waits out a knockback crouched and steps back onto its cell first.
   - **Escapes:** a sprint out of a cloud at 20 health was a calm move and stopped at a drop (20 -> 14). The next, at 14, was stopped by the response-loss limit after 1.3 blocks (14 -> 8). Purple under you now makes the next move an escape, and an End escape runs on while the cloud hurts.
 
+- **END-15** (a fresh world on bc140f6): **the best burst yet, 200 -> 152 -> 104 (96 in one perch)**, with two S beds from the stance and 2 HP lost.
+  - The chain worked live: a roar at the first perch (the visibility cache set to visible), bed_setup first try, PERCHED by the wingbeat, run_in over the north ring into the bowl, then the burst at the roar.
+  - **Snags:**
+    - run_in could not step off the pilot's 4-high watch pillar. It is now an End escape and steps 2.0 past a step down.
+    - bed_bomb's first aim at S landed on the shield's edge twice. It now re-aims.
+    - The first W bed went off while the dragon was still landing (4 damage).
+    - Fire on the S foot cell stopped bed 3.
+
 - **Next stance: a hole (search with the bodies corrected).**
   - The bench bodies sat as low as about Y0+3.95. With that, the search excludes the standing pit (wings or head) in 14 cases.
   - The best diggable stance is a hole two deep at (4, 0), feet at Y0, with one obsidian at (5, Y0+2, -1). The bed's foot is (5, Y0+2, 0) and its pillow (6, Y0+2, 0), clicked on that obsidian's south face from inside the hole.
