@@ -1727,24 +1727,46 @@ def _end_fountain(seed: int = 21):
 
 async def test_bed_setup_builds_the_one_cycle_cover_in_the_sim():
     """The user 2026-10-30: at the fountain, place the obsidian for a one-cycle, then back off and wait. bed_setup, from
-    the ground cell 4 east 3 south of the pillar, digs the two ground cells under the bed spot (5 and 6 east, 3 south) and
-    refills them with obsidian, then puts the shield obsidian on the ground at 5 east 2 south (live/end/bed_cover_search.py:
-    1 HP to the player in the pit stance and 50-55 to the head per bed). A second call keeps what is built."""
+    the ground cell 4 east 2 south of the pillar, stands a two-high obsidian column on the ground at 5 east 1 south (the
+    floating bed S is clicked on its top's north face) and a shield obsidian on the ground at 4 east 0 south
+    (live/end/layout_check.py: 1 HP to the player in the pit stance per bed). A second call keeps what is built."""
     from rsg.bodies.sim.testkit import give, place_player
     from rsg.core.outcome import OutcomeStatus
     from rsg.core.units import Dimension
 
     w = _end_fountain()
-    place_player(w, 4.5, 70.0, 3.5, yaw=-90.0, pitch=20.0)  # the build cell, on the ground west of the bed spot
+    place_player(w, 4.5, 70.0, 2.5, yaw=-90.0, pitch=20.0)  # the build cell, on the ground west of the column
     give(w, ("minecraft:diamond_pickaxe", 1), ("minecraft:obsidian", 4))
     h, reg = await _sim_direct(w)
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_setup"}], "hazard_gate": False}, tick_budget=2400)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
-    got = {c: w.block_name(Dimension.END, *c) for c in ((6, 69, 3), (5, 69, 3), (5, 70, 2))}
+    got = {c: w.block_name(Dimension.END, *c) for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0))}
     assert all(v.endswith("obsidian") for v in got.values()), (got, out.detail)
     assert "bed_setup: ready" in (out.detail or ""), out.detail
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_setup"}], "hazard_gate": False}, tick_budget=1200)
     assert out.status is OutcomeStatus.SUCCEEDED and "already built" in (out.detail or ""), (out.reason, out.detail)
+
+
+async def test_bed_bomb_fires_the_ground_bed_then_the_floating_bed_in_the_sim():
+    """From the pit stance (2 east, 0 south): the first bed on the ground spot W (foot 5 east 2 south), the next ones
+    floating one block up beside the column (foot 5 east 0 south, clicked on the column top's north face), each pillow one
+    cell east, each clicked END_BED_GAP_TICKS after the last blast; the obsidian keeps the player's loss small."""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=24)
+    for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 2.5, 69.0, 0.5, yaw=-90.0, pitch=0.0)
+    give(w, ("minecraft:white_bed", 3), ("minecraft:cooked_beef", 4))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_bomb", "n": 3}], "hazard_gate": False, "damage_stop": False}, tick_budget=1200)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    heads = [tuple(e.data["head"]) for e in w.events("bed_exploded")]
+    assert heads == [(6, 70, 2), (6, 71, 0), (6, 71, 0)], (heads, out.detail)
+    assert "bed 1 (W) exploded" in (out.detail or "") and "bed 3 (S) exploded" in (out.detail or ""), out.detail
+    assert w.player.health >= 14.0, (w.player.health, out.detail)
 
 
 async def test_bed_actions_refuse_outside_the_stance_in_the_sim():
@@ -1838,12 +1860,12 @@ async def test_goto_cell_walks_onto_the_build_cell_and_down_into_the_pit_stance_
     w = _end_fountain(seed=23)
     place_player(w, 9.5, 70.0, 0.5, yaw=90.0, pitch=20.0)  # on the ground east of the ring, facing west
     h, reg = await _sim_direct(w)
-    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 4, "z": 3}], "hazard_gate": False}, tick_budget=1200)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 4, "z": 2}], "hazard_gate": False}, tick_budget=1200)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
-    assert (int(w.player.x // 1), int(w.player.z // 1)) == (4, 3) and abs(w.player.x - 4.5) <= 0.3 and abs(w.player.z - 3.5) <= 0.3, (w.player.x, w.player.z, out.detail)
-    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 2, "z": 1}], "hazard_gate": False}, tick_budget=1200)
+    assert (int(w.player.x // 1), int(w.player.z // 1)) == (4, 2) and abs(w.player.x - 4.5) <= 0.3 and abs(w.player.z - 2.5) <= 0.3, (w.player.x, w.player.z, out.detail)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 2, "z": 0}], "hazard_gate": False}, tick_budget=1200)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
-    assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 1) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
+    assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 0) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 40, "z": 1}], "hazard_gate": False}, tick_budget=200)
     assert out.status is OutcomeStatus.FAILED and "at most 16" in (out.detail or ""), out.detail
 

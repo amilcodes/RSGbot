@@ -658,7 +658,9 @@ class PlayerActions:
             facing = _facing_index(p.yaw)
             dx, dz = ((0, 1), (-1, 0), (0, -1), (1, 0))[facing]
             hx, hz = x + dx, z + dz
-            if not reg.REPLACEABLE[st.get(hx, y, hz)] or not reg.SOLID[st.get(x, y - 1, z)] or not reg.SOLID[st.get(hx, y - 1, hz)]:
+            # 1.16.1 BedBlock.getPlacementState: only the head cell must be replaceable; BedBlock has no canPlaceAt, so a
+            # bed floats (the End one-cycle's bed beside an obsidian column, one block off the ground)
+            if not reg.REPLACEABLE[st.get(hx, y, hz)]:
                 return False
             if AABB(hx, y, hz, hx + 1, y + d.height, hz + 1).intersects(p.box()):
                 return False

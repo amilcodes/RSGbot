@@ -336,10 +336,13 @@ Blaze rods (fortress):
   void. Endermen everywhere: never let the crosshair rest level over open ground (their eyes); look down at the ground
   or up at the sky. The harness moves level looks 20 degrees down in the End.
 - The fast kill is the ONE CYCLE with beds (keep the village's beds for it, 5+): beds explode in the End (power 5);
-  one under the perched dragon's head takes ~50 of its 200 HP, 4 kill it, each at least half a second after the last.
-  Crystals can stay up. bed_setup (on the ground 4 east, 3 south of the pillar, 3 obsidian) builds the cover; then
-  wait about 15 blocks east, inside 20 blocks; when the dragon comes down onto the pillar, stand in the pit cell 2 east,
-  1 south of the pillar and, once its head hangs low over the bed spot (it turns toward you), bed_bomb n=4.
+  one just under the perched dragon's head takes 40-60 of its 200 HP, each at least half a second after the last. It
+  flies off a perch once it has taken more than 50 there and the crystals heal it between perches, so a perch is one
+  burst: a first bed of ~45 (it stays), a strong one (it lifts off), one more as it rises (~40). Crystals can stay up.
+  bed_setup (on the ground 4 east, 2 south of the pillar, 3 obsidian) stands a two-high obsidian column 5 east, 1 south
+  and a shield 4 east, 0 south; then wait 20-25 blocks east on the pillar's east-west line (it lands from the far side,
+  its head toward you); when it spirals down, sprint into the pit cell 2 east of the pillar (z 0) and, once its head
+  hangs low over the column, bed_bomb n=3.
 - The dragon perches with chance 1 in (crystals alive + 3) per lap; it stays while a player is within 20 blocks (up to
   four 10-second breaths), else it leaves after 5 s. Its breath and its fireballs leave PURPLE clouds (about 3 hearts a
   second): step out of purple at once; the pit by the pillar is outside the perch breath. Arrows do nothing to a perched

@@ -2,68 +2,91 @@
 
 Started 2026-10-30 on instance 1, at the user's request: a strong End harness. It should do a one-cycle with beds kept from the village, never look at an enderman, avoid the dragon's breath, watch for the perch, and place two obsidian at the fountain before backing off to wait.
 
+Coordinates are relative to the fountain's pillar column (x 0, z 0). Y0 is the pit floor's block y; the ground's top block is at Y0+1 and feet on the ground are at Y0+2.
+
 ## What is built
 
 | Piece | Where | What it does |
 |---|---|---|
-| `END_one_cycle` | `rsg/live/spec.py` | A fresh vanilla world (`live/end/end_run.sh`) and the natural obsidian platform at (100, 49, 0). All crystals stand. The kit is the dragon kit with 7 beds and 4 obsidian. |
-| `END_one_cycle_continue` | `rsg/live/spec.py` | Resumes an End world in place on the same frozen game (`restart_run.sh`, KEEP_GAME). There is no setup; the carry note gives the state. |
-| End look band | `direct_skill.end_pitch` | No look, scan or move rest stays within 20 degrees of level. That is where endermen's eyes are. |
-| `bed_setup` | `DirectPrims._bed_setup` | Built from the ground cell 4 east, 3 south of the pillar. It digs out the two ground blocks under the bed spot (5 and 6 east, 3 south) and puts obsidian in their place, then places one obsidian shield on the ground at 5 east, 2 south. Every target is checked on F3. |
-| `bed_bomb n` | `DirectPrims._bed_bomb` | From the pit cell 2 east, 1 south: places a bed on the obsidian spot facing east and clicks it. Beds are fired 10 ticks apart (the dragon's hurt cooldown). It reads the boss bar per bed and stops if the first bed misses. It punches out the fire each blast leaves, and tries unreadable hotbar slots, because the HUD has no bed icon. |
-| `wait_perch ticks` | `DirectPrims._wait_perch` | Runs the world in 10-tick steps. It returns on the growl (the perched dragon roars at a player within 20 blocks), a fireball shot, or a hit. Every `wait_ticks` in the End runs this way. |
-| `goto_cell x z` | `DirectPrims._goto_cell` | Moves onto a cell's centre, within 0.18, from up to 16 blocks away. It drops into the pit. |
-| End escapes | `END_ESCAPE_DROP` | A move made while being hurt in the End may step down up to 6 blocks onto visible ground. |
-| Ring gate off | `motor` `allow_outside_ring` | The pilot's tunnel and stairs may cut outside the pillar ring. The sim-era gate refused every sideways cut around an obsidian pillar. |
+| `END_one_cycle` | `rsg/live/spec.py` | A fresh vanilla world (`live/end/end_run.sh`) and the natural obsidian platform. All crystals stand. The kit is the dragon kit with 7 beds and 4 obsidian. |
+| `END_one_cycle_continue` | `rsg/live/spec.py` | Resumes an End world in place (`restart_run.sh`, KEEP_GAME). |
+| End look band | `direct_skill.end_pitch` | No look, scan or move rest stays within 20 degrees of level, where endermen's eyes are. |
+| `bed_setup` | `DirectPrims._bed_setup` | From the ground cell (4, 2): a two-high obsidian column on the ground at (5, 1), then a shield obsidian on the ground at (4, 0). It mines a cell first if it holds another block, and checks every target on F3. |
+| `bed_bomb n` | `DirectPrims._bed_bomb` | From the pit cell (2, 0), up to n beds 10 ticks apart, each facing east. Bed W goes on the ground (foot (5, 2)); the next ones float one block up beside the column (foot (5, 0), clicked on the column top's north face). It reads the boss bar per bed and stops if the first bed missed. It punches out fire in the aim and tries unreadable hotbar slots (the HUD has no bed icon). |
+| `wait_perch ticks` | `DirectPrims._wait_perch` | Runs the world in 10-tick steps. It returns on the growl, a fireball shot, or a hit. Every End `wait_ticks` runs this way. |
+| `goto_cell x z` | `DirectPrims._goto_cell` | Walks onto a cell's centre (to within 0.18) and drops into the pit. |
+| End escapes | `END_ESCAPE_DROP` | A move made while being hurt in the End may step down up to 6 blocks. |
+| Sim beds float | `rsg/bodies/sim/actions.py` | 1.16.1 `BedBlock` has no `canPlaceAt`: only the pillow cell must be replaceable. |
 
-Tools:
-- `live/end/perch_bench.py` measures perches with the operator oracle.
-- `live/end/bed_cover_search.py` searches cover layouts with vanilla 1.16.1 explosion maths: `getExposure` rays, the damage formula, and Easy scaling for the player.
+Tools (operator only; oracle data never reaches the pilot):
+- `live/end/perch_bench.py` measures the perch.
+- `live/end/takeoff_bench.py` logs the approach, landing and scan tick by tick, then optionally hits the head with a zero-fuse TNT (~51, over the 50 cap) and logs the takeoff. Use `--land` to force a landing.
+- `live/end/bed_head_search.py`, `w_search.py` and `layout_check.py` cover the layout search on the head spread, the first-bed search, and a per-layout check. They use vanilla 1.16.1 explosion maths: `getExposure`, the damage formula, and Easy scaling for the player.
+- The yarn-mapped 1.16.1 sources are on EC2 in `~/rsg/live/end/src/`, extracted from the loom sources jar.
 
-## Measured (oracle, operator only)
+## Vanilla 1.16.1 facts (source-read, bench-confirmed)
 
-**The fountain.** It is the same in every world, with only Y varying.
-- The pit floor is at Y0, a 5x5 with the corners cut.
-- The bedrock ring is at Y0+1, level with the ground; the ground surface is at Y0+2.
-- The pillar is at (0, Y0+1..Y0+4, 0), and the perch target is Y0+5.
+**The 50 cap.** `EnderDragonEntity.damagePart` keeps a counter of the HP the dragon lost while sitting. When it passes 50 (25% of max), the counter resets and the dragon goes to TAKEOFF. Damage in other phases (landing, takeoff) is not counted. The counter is never reset otherwise, so an earlier perch's damage carries over.
+
+**The hurt cooldown.** A hit within 10 ticks of the last full hit deals only what it exceeds the last one by.
 
 **The perch.**
-- The body sits about at the pillar top: (-0.2, Y0+4.8, 0) on the bench, (0, Y0+5.5, 1.1) live.
-- The head is 6.5-6.7 blocks out, with its bottom at Y0+3.8 to Y0+4.5.
-- The dragon can land facing away from the player. It turns toward the nearest player only in 25-tick scanning windows, and stops turning within 10 degrees of the player's bearing.
-- Between scans it roars for 40 ticks, then breathes for 200 ticks.
-- It stays while it can see a player within 20 blocks, for up to four breaths. If it sees no one, it leaves after 5 s.
+- The head part (1x1x1) sits 6.5 out from the body along its facing, with its bottom 1.0 below the body: Y0+3.8 to Y0+4.5.
+- The landing ends within 1 block of the pillar block's centre (0.5, Y0+5, 0.5).
 
-**Breath and fireballs.**
-- The breath cloud during a perch has radius 5, centred 2.5 blocks beyond the head.
-- A fireball cloud grows from radius 3 to 7 over 30 s and does about 6 per second.
-- The perched dragon needs line of sight to a player. A covered hole stops the clouds, but then the dragon flies off.
+**The landing approach.**
+- `LandingApproachPhase` paths in from the node nearest a point 40 blocks *opposite* the player (any player within 128 of the portal). The dragon lands flying toward the player, head on the player's side.
+- With the player in the pit at (2.5, 0.5), all three natural landings put the head at about (6.4-6.9, ~0). That is right over the S spot.
+- In its last 4 landing ticks the head sweeps the same arc, about 1 block higher than its perched height.
 
-## The live result (END-6)
+**The scan.**
+- `SittingScanningPhase` turns toward the player only while the facing is more than 10 degrees off. It aims from the *head* to the player, but stops by the *body's* bearing.
+- With the player in the pit, between the body and the head, a first scan can spin the head away: 2 of 3 bench perches ended with the head south-west.
+- The next scan converges to within 10 degrees.
+- If no player is within 20 blocks during the first 25 scan ticks, a player who shows up later gets an immediate roar with no turning.
 
-The dragon perched with the pilot in the pit stance.
-- bed_bomb took it 197 -> 160.
-- The pilot punched out the fire on the spot, then took it 162 -> 123, then 119.
-- The dragon then took off.
-- Each bed cost the player 1 HP.
+**The cycle.** Each cycle runs: scan (25 ticks), roar (40 ticks, the growl sound), then breath (200 ticks; the cloud spawns at tick 10). After four breaths the dragon takes off.
 
-The head was 2.5 blocks north of and 3 blocks above the pillow, so a bed did about 37 against the 55 the bench geometry predicted.
+**The wings and head.**
+- While perched, the wings push any player in their box (wing part ±6, from 2 below to 4 above the body) at 4/distance blocks a tick, with no damage.
+- The pit stance sits just under that box.
+- The head damages anyone within 1 block of it: 10 (6 on Easy).
 
-## Why this is not yet a one-cycle
+**The takeoff (bench, 3 perches).**
+- On the takeoff's first tick the head jumps 1.1 up: sitting holds it 1 below the body, and takeoff drops that.
+- For ticks 2-8 it is about 1.2 up and within about 2 blocks of where it sat.
+- At tick 10 it is 1.8 up and about 2.5 over.
+- At ticks 15-20 it is 4-15 blocks away.
 
-1. **Vanilla sends a perched dragon away after more than 50 sitting damage** (`EnderDragonEntity.damagePart`: 25% of max health), and between perches the crystals heal it back to full. The kill must therefore come in one burst, while the head is still low during the takeoff. At about 37 per bed, one perch yields about 100.
-2. **The beds explode about 3 blocks under the head.** A bed whose pillow is at head height, about 2 above the ground, would do about 65-70 per bed by the same maths, so 3 beds kill.
+**Explosion knockback.** Explosion knockback on the main dragon entity adds to its stored velocity, mostly upward. That velocity applies only once it takes off.
 
-That is very likely what the speedrunners' "two obsidian" is for: a 2-high obsidian column under the bed, where the head comes down.
+## Why a one-cycle is hard, and the burst
 
-## Next design step
+A perch gives at most three big hits:
+1. a first bed kept to 50 or less (no takeoff);
+2. one strong bed, which triggers the takeoff;
+3. one bed 10 ticks into the takeoff.
 
-Extend `bed_cover_search.py` with:
-- stances on a one-block step, so the eye is above the column's top;
-- a bed on a 2-high column, with the pillow allowed to float (beds need no support);
-- the head model from both perches above: bottom at Y0+3.8 to 4.5, 6.5-6.7 out, the bearing from the body within 10 degrees, and the body z within -0.2 to +1.1;
-- the across-the-line click: the eye sees the foot, while the shield hides the pillow from the body.
+That is about 50 + 70 + 45 ≈ 165 at best, short of 200, and between perches the crystals heal 2 HP/s. The layout check (`layout_check.py`, `w_search.py`) gives the per-bed numbers below. The player takes 1 HP per bed in the pit stance (2, 0).
 
-Require at least 60 to the head and at most 2 to the player, outside the breath cloud. Then build it into bed_setup and bed_bomb, and test it in the sim fountain fixture (`tests/commander/test_lean_control.py::_end_fountain`).
+| Bed | Spot | Head damage |
+|---|---|---|
+| W, first | Foot (5, Y0+2, 2), pillow east. | Mean 43 (25-57); over 50 in 17%. |
+| S, second | Floating: foot (5, Y0+3, 0), pillow east. | Mean 54 (40-67) perched. |
+| S, third | Same spot, 10 ticks into the takeoff. | About 38. |
 
-Also worth doing: a bed icon template for the HUD, so beds read as beds.
+Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
+- The S spot hits the landing head for about 55-59 in its last 3-4 landing ticks, and the cap does not count it.
+- Landing hit 59 + W 43 + S 54 + S 38 ≈ 194, or 200+ with a good roll.
+- That needs a strike on a moving head within about 2 ticks of the landing. The head trails purple breath particles during LANDING only, so per-tick frame perception of them is the next big piece.
+
+## The live runs
+
+- **END-6:** with the old flush spot and stance (2, 1), the burst took the dragon 197 → 160, then 162 → 123 → 119. The head was about 10 degrees off the bearing.
+- **END-7** died at 382 s: its stairs came up 4 blocks from the fountain during a perch. The goal now says to surface 20-30 blocks out and look at the fountain before walking in.
+
+## Next
+
+1. A live attempt with the W+S layout and the east-axis watch spot.
+2. Landing-strike perception: purple particles at the head, per tick in lockstep, from the pit, aimed at the S bed placed beforehand. A bed below the head's box survives the landing, because the dragon destroys only blocks inside its head, neck and body boxes.
+3. A bed icon template for the HUD.
