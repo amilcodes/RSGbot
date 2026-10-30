@@ -117,7 +117,10 @@ END_SHIELD = (5, 2, 2)
 DRAGON_GROWL = "entity.ender_dragon.growl"  # vanilla plays it as the perched dragon roars at a player within 20 blocks
 DRAGON_SHOOT = "entity.ender_dragon.shoot"  # a fireball on its way
 WAIT_PERCH_CHUNK = 10
-END_BED_GAP_TICKS = 12
+END_BED_GAP_TICKS = 10
+"""The dragon's hurt cooldown: a blast this many ticks after the last counts in full. Vanilla also sends a sitting dragon
+off its perch once it has taken more than 50 there (live 2026-10-30 END-6: 162 -> 123 at bed 1, 4 at bed 2 ~20 ticks
+later, none at bed 3): the beds after the first go off as fast as the cooldown allows, while its head is still low."""
 GOTO_MAX = 16.0  # goto_cell walks at most this far (it is for the last steps onto an exact cell)
 GOTO_TOL = 0.18  # within this of the cell's centre: the 0.6-wide body then lies inside the cell, so it drops into a pit
 # cell instead of hanging on the edge of the next one (sim: at x 2.73 the player stood on the fountain's ring, not in the pit)  # a bed blast only hurts the dragon half a second or more after the last one
@@ -1653,6 +1656,7 @@ class DirectPrims:
 
         bar0 = bar = await dragon_bar()
         tried: set[int] = set()  # unknown hotbar slots already used (a bed is used up by its click)
+        last_blast: int | None = None
         for k in range(n):
             s = await frozen_snap(mc)
             if s.health is not None and s.health < 8:
@@ -1674,6 +1678,14 @@ class DirectPrims:
             await mc.wait(1)
             s = await self._aim_at(ctx, mc, (near[0] + 0.5, near[1] + 1.0, near[2] + 0.85))  # past the shield; the facing snaps east
             tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
+            if tb is not None and bid.endswith(":fire"):
+                # a blast leaves fire on the spot: one punch puts it out (live 2026-10-30 END-6: bed 2 found fire there)
+                await mc.ensure_running()
+                await mc.set_keys(KeyState(attack=True))
+                await mc.wait(1)
+                await mc.set_keys(KeyState())
+                s = await self._aim_at(ctx, mc, (near[0] + 0.5, near[1] + 1.0, near[2] + 0.85))
+                tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
             if tb is not None and (tb.x, tb.y, tb.z) == foot and bid.endswith("_bed"):
                 pass  # a bed from an earlier click is still there: click it
             elif tb is None or (tb.x, tb.y, tb.z) != near or not bid.endswith("obsidian"):
@@ -1694,8 +1706,11 @@ class DirectPrims:
                 blasts.append(f"bed {k + 1}: not placed (the foot cell shows {bid or 'nothing'})")
                 break
             hb = s.health
+            if last_blast is not None:  # as soon as the dragon's hurt cooldown allows, no later
+                await mc.wait(max(0, END_BED_GAP_TICKS - (ctx.clock.igt_ticks() - last_blast)))
             await mc.ensure_running()
             await ctx.body.use(1)
+            last_blast = ctx.clock.igt_ticks()
             await mc.wait(2)
             s = await frozen_snap(mc)
             after = await dragon_bar()
@@ -1710,7 +1725,6 @@ class DirectPrims:
                               "Wait in the pit until it has turned to you and its head hangs low over the spot, then bed_bomb again")
                 break
             bar = after if after is not None else bar
-            await mc.wait(END_BED_GAP_TICKS - 2)
         bar_note = "" if bar0 is None or bar is None else f"; dragon {bar0 * 200:.0f} -> {bar * 200:.0f} HP"
         hp["notes"].append(f"bed_bomb: {'; '.join(blasts)}" + (f"; health {h0:g} -> {s.health:g}" if h0 is not None and s.health is not None else "") + bar_note)
         return None
