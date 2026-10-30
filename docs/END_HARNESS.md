@@ -108,6 +108,16 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - It improvised and died in the breath.
   - Fixed: `bed_bomb slots=`; goal slots now 1-9; the bed icon is now captured on EC2 (`live/end/capture_bed_icon.py --area`), and a fresh HUD context reads all four beds.
 
+- **END-11 (wingbeat detection, bed icon):** the first live burst of the new layout.
+  - **Perch 1:**
+    - The pilot ran into the pit during the landing. It bombed once too early, while the dragon was still landing (bed W: 197 to 195, not counted).
+    - At the roar it fired S then S: **197 to 164 to 128** (33 and 36), about half a heart to the pilot per bed.
+    - That was 72 sitting damage, so the dragon took off; bed 3 was stopped by fire in the S foot cell (ground under it in that world).
+    - The head was about 4 blocks south of the spots, about 28 degrees off at the first roar.
+  - Then the crystals healed it back to 200 before the next perch.
+  - **Perch 2:** the pilot came in after it sat and never reached the pit; the wing push, breath, fire and blast craters cost it 20 to 8 health.
+  - **Fixes:** the foot-cell fire is punched out; the goal says be in the pit before it sits and bomb only after the roar.
+
 ## Next
 
 1. A live attempt with the W+S layout and the east-axis watch spot.
