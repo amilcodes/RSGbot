@@ -1827,3 +1827,22 @@ async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
     assert note.startswith("wait_perch: HURT") and t == 10, note
     out, note, t = await run([quiet], ticks=50)
     assert "no perch in 50 ticks" in note and t == 50, note
+
+
+async def test_goto_cell_walks_onto_the_build_cell_and_down_into_the_pit_stance_in_the_sim():
+    """bed_setup and bed_bomb need the player inside exact cells (x.2-x.8): goto_cell walks there from nearby and settles
+    with one-tick taps; the bed_bomb stance is one block down, in the fountain's pit."""
+    from rsg.bodies.sim.testkit import place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = _end_fountain(seed=23)
+    place_player(w, 9.5, 70.0, 0.5, yaw=90.0, pitch=20.0)  # on the ground east of the ring, facing west
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 4, "z": 3}], "hazard_gate": False}, tick_budget=1200)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert (int(w.player.x // 1), int(w.player.z // 1)) == (4, 3) and abs(w.player.x - 4.5) <= 0.3 and abs(w.player.z - 3.5) <= 0.3, (w.player.x, w.player.z, out.detail)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 2, "z": 1}], "hazard_gate": False}, tick_budget=1200)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 1) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 40, "z": 1}], "hazard_gate": False}, tick_budget=200)
+    assert out.status is OutcomeStatus.FAILED and "at most 16" in (out.detail or ""), out.detail

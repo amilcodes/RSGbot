@@ -99,7 +99,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch", "goto_cell"]
 
 # The End one-cycle (the user 2026-10-30), relative to the exit fountain's pillar column (x 0, z 0; the same in every
 # world) and Y0, the pit floor's block y (the bedrock under the pit, one block below the ground's top): the bed lies on
@@ -116,7 +116,10 @@ END_SHIELD = (5, 2, 2)
 DRAGON_GROWL = "entity.ender_dragon.growl"  # vanilla plays it as the perched dragon roars at a player within 20 blocks
 DRAGON_SHOOT = "entity.ender_dragon.shoot"  # a fireball on its way
 WAIT_PERCH_CHUNK = 10
-END_BED_GAP_TICKS = 12  # a bed blast only hurts the dragon half a second or more after the last one
+END_BED_GAP_TICKS = 12
+GOTO_MAX = 16.0  # goto_cell walks at most this far (it is for the last steps onto an exact cell)
+GOTO_TOL = 0.18  # within this of the cell's centre: the 0.6-wide body then lies inside the cell, so it drops into a pit
+# cell instead of hanging on the edge of the next one (sim: at x 2.73 the player stood on the fountain's ring, not in the pit)  # a bed blast only hurts the dragon half a second or more after the last one
 
 
 def fight_tracker(skill: Any) -> Any:
@@ -157,6 +160,8 @@ class PrimAction(BaseModel):
     mob: str | None = Field(None, max_length=40)  # fight: the mob's type (zombie, blaze, cow ...): its real size and how it moves
     box_w: float | None = Field(None, gt=0.0, le=1.0)  # fight: the mob's box as fractions of the image (box=)
     box_h: float | None = Field(None, gt=0.0, le=1.0)
+    x: int | None = Field(None, ge=-30_000_000, le=30_000_000)  # goto_cell: the cell
+    z: int | None = Field(None, ge=-30_000_000, le=30_000_000)
 
     def label(self) -> str:
         bits = [self.do]
@@ -1531,6 +1536,60 @@ class DirectPrims:
                            f"shield {sh[0]},{sh[1]},{sh[2]}; the stance for bed_bomb: pit cell {END_STANCE[0]},{y0 + 1},{END_STANCE[1]}")
         return None
 
+    async def _goto_cell(self, ctx: SkillContext, mc: Any, x: int, z: int, p: Any, hp: dict[str, Any]) -> Outcome | None:
+        """``goto_cell x z``: onto the centre of the cell (x, z), at most GOTO_MAX away: standing walks toward it (each
+        looked along by the move's own look-ahead, so a drop or a wall stops it), then one-tick taps, without turning,
+        until within GOTO_TOL. A one-block step down (into the End fountain's pit) is walked; crouched taps could not."""
+        if hp.get("sneak"):
+            hp["sneak"] = False
+            await hold_sneak(ctx, False)
+        tx, tz = x + 0.5, z + 0.5
+        for _ in range(6):  # the walks
+            s = await frozen_snap(mc)
+            if s.position is None or s.facing is None:
+                return Outcome.failed(ctx.call, "motor.f3_unreadable", "goto_cell: position or facing unknown")
+            dx, dz = tx - s.position.x, tz - s.position.z
+            d = math.hypot(dx, dz)
+            if d > GOTO_MAX:
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: {x},{z} is {d:.0f} blocks away; it walks at most {GOTO_MAX:.0f}: get closer first")
+            if d <= 0.6:
+                break
+            pitch = end_pitch(max(float(s.facing.pitch), MOVE_REST_PITCH), s.dimension)
+            out = await self._one(ctx, mc, PrimAction(do="look_abs", yaw=math.degrees(math.atan2(-dx, dz)), pitch=pitch), p, hp)
+            if out is not None:
+                return out
+            out = await self._one(ctx, mc, PrimAction(do="move", keys=("forward",), ticks=max(1, min(60, int((d - 0.3) / 0.215)))), p, hp)
+            if out is not None:
+                return out
+            s2 = await frozen_snap(mc)
+            if s2.position is not None and math.hypot(tx - s2.position.x, tz - s2.position.z) > d - 0.2:
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: no progress toward {x},{z} (a drop, a wall or a hole on the way: see the notes); now at {s2.position.x:.1f} {s2.position.y:.1f} {s2.position.z:.1f}")
+        for _ in range(14):  # the taps: one tick toward the centre along the facing and its sides, no turning
+            s = await frozen_snap(mc)
+            if s.position is None or s.facing is None:
+                break
+            ox, oz = tx - s.position.x, tz - s.position.z
+            if max(abs(ox), abs(oz)) <= GOTO_TOL:
+                break
+            yr = math.radians(float(s.facing.yaw))
+            fwd = ox * -math.sin(yr) + oz * math.cos(yr)
+            rgt = ox * -math.cos(yr) + oz * -math.sin(yr)
+            keys = {k: True for k, on in (("forward", fwd > 0.12), ("back", fwd < -0.12), ("right", rgt > 0.12), ("left", rgt < -0.12)) if on}
+            if not keys:
+                break
+            await mc.ensure_running()
+            await mc.set_keys(KeyState(**keys))
+            await mc.wait(1)
+            await mc.set_keys(KeyState())
+            await mc.wait(3)
+        await land(mc)  # a drop into a lower cell lands
+        s = await frozen_snap(mc)
+        if s.position is None or (math.floor(s.position.x), math.floor(s.position.z)) != (x, z) or max(abs(tx - s.position.x), abs(tz - s.position.z)) > GOTO_TOL + 0.07:
+            where = "unknown" if s.position is None else f"{s.position.x:.2f} {s.position.y:.1f} {s.position.z:.2f}"
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: not settled in the cell {x},{z} (now at {where})")
+        hp["notes"].append(f"goto_cell: in the cell {x},{z} at {s.position.x:.2f} {s.position.y:.1f} {s.position.z:.2f}")
+        return None
+
     async def _wait_perch(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any]) -> Outcome | None:
         """``wait_perch ticks``: let the world run in WAIT_PERCH_CHUNK-tick steps, reading the subtitles and health after
         each, until the dragon growls (it does so as it perches and roars at a player within 20 blocks), a fireball is
@@ -2115,6 +2174,8 @@ class DirectPrims:
             return await self._bed_bomb(ctx, mc, int(a.n or 4), hp)
         if a.do == "wait_perch":
             return await self._wait_perch(ctx, mc, int(a.ticks or 600), hp)
+        if a.do == "goto_cell":
+            return await self._goto_cell(ctx, mc, int(a.x or 0), int(a.z or 0), p, hp)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()

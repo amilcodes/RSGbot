@@ -551,6 +551,8 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "bed_bomb", "n": int(g.get("n", 4))}
         if a.do == "wait_perch":
             return {"do": "wait_perch", "ticks": int(g.get("ticks", 600))}
+        if a.do == "goto_cell":
+            return {"do": "goto_cell", "x": int(g["x"]), "z": int(g["z"])}
         if a.do == "swap_hands":
             return {"do": "swap_hands"}
         if a.do in ("attack", "use", "wait_ticks"):

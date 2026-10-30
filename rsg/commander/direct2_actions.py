@@ -263,7 +263,7 @@ DIRECT2_SYSTEM = "\n".join([DIRECT2_RULES, DIRECT2_SESSION, DIRECT2_CONTRACT, di
 # The live tally of 8 no-safety attempts: the basic actions the model drives itself succeed 88-100% for seconds of game time;
 # the coded routines (build_portal 0/20, find_lava 0/27, mine_down 7/33, tunnel 33/69, walk_bearing 13/27) ate ~14 min of
 # game time per attempt. Lean mode offers only these; the route guide carries the know-how.
-LEAN_ACTIONS: tuple[str, ...] = ("look", "look_at", "move", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "fight", "shelter", "seal", "bed_setup", "bed_bomb", "wait_perch", "swap_hands", "attack", "mine_target", "mine_at", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "scan", "pie_scan", "reread")
+LEAN_ACTIONS: tuple[str, ...] = ("look", "look_at", "move", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "fight", "shelter", "seal", "bed_setup", "bed_bomb", "wait_perch", "goto_cell", "swap_hands", "attack", "mine_target", "mine_at", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "scan", "pie_scan", "reread")
 
 LEAN_CONTRACT = """\
 Output: one JSON object matching the schema, through the structured-output channel only: observation, reasoning, plan, 1-4 actions, notes, summary.
