@@ -1934,3 +1934,20 @@ async def test_bed_setup_fills_a_lower_ground_then_bed_bomb_runs_in_the_sim():
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 2, "z": 0}, {"do": "bed_bomb", "n": 2}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert [tuple(e.data["head"]) for e in w.events("bed_exploded")] == [(6, 70, 2), (6, 71, 0)], out.detail
+
+
+async def test_the_run_in_goes_round_the_column_into_the_pit_in_the_sim():
+    """Live 2026-10-30 END-8: from the east, goto_cell x=2 z=0 ran into the column and the shield (they stand on the
+    straight way in). The goal's route: goto_cell x=5 z=-2, then goto_cell x=2 z=0 over the rim into the pit."""
+    from rsg.bodies.sim.testkit import place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=26)
+    for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 12.5, 70.0, 0.5, yaw=90.0, pitch=20.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 5, "z": -2}, {"do": "goto_cell", "x": 2, "z": 0}], "hazard_gate": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 0) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
