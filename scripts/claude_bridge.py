@@ -44,6 +44,8 @@ from typing import Any
 PORT = 47710
 TOKEN_FILE = Path.home() / ".config" / "rsg" / "claude_bridge.token"
 LINE_LIMIT = 64 * 1024 * 1024  # a user message carries base64 frames
+MAX_RUNNING = 6  # claude processes at once; more sessions wait their turn (live 2026-10-30: a burst of 12 session restarts
+# from the two runs started 12 CLIs together, the Mac's load reached 72, and every session open timed out for an hour)
 
 # -- what the server runs ------------------------------------------------------------------------------------------
 FIXED = {"--output-format": "stream-json", "--input-format": "stream-json", "--tools": "", "--permission-mode": "dontAsk"}
@@ -181,9 +183,10 @@ def frame(kind: bytes, payload: bytes) -> bytes:
 
 
 class Server:
-    def __init__(self, claude: str, token: str, log: Path | None) -> None:
+    def __init__(self, claude: str, token: str, log: Path | None, max_running: int = MAX_RUNNING) -> None:
         self.claude, self.token, self.log_path = claude, token, log
         self.n = 0
+        self.slots = asyncio.Semaphore(max_running)
 
     def log(self, msg: str) -> None:
         line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}"
@@ -198,6 +201,7 @@ class Server:
         sid = self.n
         t0 = time.monotonic()
         proc: asyncio.subprocess.Process | None = None
+        slot = False
 
         async def send(kind: bytes, payload: bytes) -> None:
             writer.write(frame(kind, payload))
@@ -211,6 +215,10 @@ class Server:
             mode = check_argv(argv)
             model = argv[argv.index("--model") + 1] if "--model" in argv else "-"
             self.log(f"#{sid} {mode} {' '.join(argv) if mode != 'session' else 'model=' + model}")
+            if self.slots.locked():
+                self.log(f"#{sid} waits for a free slot")
+            await self.slots.acquire()
+            slot = True
             work = tempfile.mkdtemp(prefix="claude-bridge-")
             proc = await asyncio.create_subprocess_exec(
                 self.claude, *argv, cwd=work, env=clean_env(head.get("env") or {}),
@@ -271,6 +279,8 @@ class Server:
             if proc is not None and proc.returncode is None:
                 proc.kill()
                 await proc.wait()
+            if slot:
+                self.slots.release()
             writer.close()
 
 

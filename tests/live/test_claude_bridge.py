@@ -73,3 +73,42 @@ def test_the_session_gets_a_clean_environment_with_the_subscription_login(monkey
     env = cb.clean_env({"CLAUDE_AGENT_SDK_VERSION": "0.2.163", "NODE_OPTIONS": "--require /tmp/x.js", "MAX_THINKING_TOKENS": "lots"})
     assert env["ANTHROPIC_API_KEY"] == "" and env["CLAUDE_AGENT_SDK_VERSION"] == "0.2.163"
     assert "CLAUDE_CODE_SESSION_ID" not in env and "NODE_OPTIONS" not in env and "MAX_THINKING_TOKENS" not in env
+
+
+def test_at_most_max_running_claude_processes_at_once(tmp_path):
+    """Live 2026-10-30: a burst of 12 session restarts from the two runs started 12 CLIs at once on the Mac (load 72) and
+    every session open timed out for an hour. The server runs at most max_running at once; the rest wait their turn."""
+    import asyncio
+    import time
+
+    log = tmp_path / "spans.txt"
+    fake = tmp_path / "claude"
+    now = "python3 -c 'import time; print(time.time())'"  # (a shebang cannot take the venv's path: it has a space)
+    fake.write_text(f'#!/bin/sh\nt0=$({now})\nsleep 0.4\necho "$t0 $({now})" >> "{log}"\necho "2.1.0 (Claude Code)"\n')
+    fake.chmod(0o755)
+
+    async def main() -> None:
+        srv = cb.Server(str(fake), "tok", tmp_path / "bridge.log", max_running=3)
+        server = await asyncio.start_server(srv.handle, "127.0.0.1", 0)
+        port = server.sockets[0].getsockname()[1]
+
+        async def one() -> bytes:
+            r, w = await asyncio.open_connection("127.0.0.1", port)
+            w.write(json.dumps({"token": "tok", "argv": ["-v"]}).encode() + b"\n")
+            await w.drain()
+            w.write_eof()
+            data = await r.read()
+            w.close()
+            return data
+
+        async with server:
+            t = time.time()
+            outs = await asyncio.gather(*(one() for _ in range(8)))
+            assert all(b"Claude Code" in o for o in outs), outs
+            assert time.time() - t >= 1.0  # 8 at 3 at once: three rounds of 0.4 s
+
+    asyncio.run(main())
+    spans = [tuple(map(float, line.split())) for line in log.read_text().split("\n") if line]
+    assert len(spans) == 8
+    most = max(sum(1 for a, b in spans if a <= t < b) for t, _ in spans)
+    assert most <= 3, spans

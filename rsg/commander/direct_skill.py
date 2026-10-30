@@ -1144,6 +1144,26 @@ class DirectPrims:
             return max(near or 0.0, side_wall - 0.5), None, True
         return near, None, False
 
+    async def _support_cell(self, ctx: SkillContext, mc: Any, pos: Any) -> tuple[int, int] | None:
+        """The (x, z) of the block the feet stand on: the one under the middle when a look straight down meets it at the
+        feet, else the neighbour (under the body's edge) whose top a look finds at the feet; None when none is seen."""
+        lvl = math.floor(pos.y + 1e-6) - 1
+        fx, fz = math.floor(pos.x), math.floor(pos.z)
+        s = await frozen_snap(mc)
+        yaw = float(s.facing.yaw) if s.facing is not None else 0.0
+        s = await self._probe_look(ctx, mc, yaw, 89.5, s)
+        tb = s.targeted_block
+        if tb is not None and (tb.x, tb.y, tb.z) == (fx, lvl, fz):
+            return fx, fz
+        cands = sorted({(math.floor(pos.x + ox), math.floor(pos.z + oz)) for ox in (-0.3, 0.0, 0.3) for oz in (-0.3, 0.0, 0.3)} - {(fx, fz)},
+                       key=lambda c: math.hypot(c[0] + 0.5 - pos.x, c[1] + 0.5 - pos.z))
+        for cx, cz in cands:
+            s = await self._aim_at(ctx, mc, (cx + 0.5, lvl + 1.0, cz + 0.5))
+            tb = s.targeted_block
+            if tb is not None and (tb.x, tb.y, tb.z) == (cx, lvl, cz):
+                return cx, cz
+        return None
+
     def _step_past(self) -> float:
         """How far past a step down's verified top the walk may go: 1.5 (to its edge), 2.0 on an escape or a run-in, so
         a centred player steps off (live 2026-10-30 END-15: from the middle of its 1-wide watch pillar the top read 0
@@ -1176,8 +1196,17 @@ class DirectPrims:
                 break
             prev = cur
         # the crouch stops the slide at the top's edge, the middle over air: a look straight down then meets the ground
-        # below and the block goes there. Back onto the cell it stood on, crouched, a tick at a time
-        cx, cz = math.floor(start.x) + 0.5, math.floor(start.z) + 0.5
+        # below and the block goes there. Back onto the block that holds the feet, crouched, a tick at a time: the one
+        # under the middle when the look straight down meets it, else the neighbour whose top is at the feet (live
+        # 2026-10-30 END-15: crouched on the edge of its 9-high pillar, the middle over air, a step "back" to the cell under
+        # the middle pushed it to the brink; let go for the jump, it fell 9 blocks, 10 -> 4)
+        here = (await mc.snap_motor()).position or start  # where the slide stopped
+        support = await self._support_cell(ctx, mc, here)
+        if support is None:
+            await mc.set_keys(KeyState())
+            return Outcome.failed(ctx.call, "direct.primitive_error", "pillar: the block under you is not in view (on an edge, held by the crouch?): "
+                                  "crouch and step back onto the block first")
+        cx, cz = support[0] + 0.5, support[1] + 0.5
         for _ in range(12):
             snap = await mc.snap_motor()
             if snap.position is None or snap.facing is None:
@@ -1195,6 +1224,9 @@ class DirectPrims:
             await mc.wait(1)
             await mc.set_keys(KeyState(sneak=True))
             await mc.wait(2)
+        snap = await frozen_snap(mc)  # the support search turned the camera: straight down again for the jumps
+        if snap.facing is not None and abs(snap.facing.pitch - 90.0) > 1.0:
+            await self._probe_look(ctx, mc, float(snap.facing.yaw), 90.0, snap)
         await mc.set_keys(KeyState())
         for _ in range(n):
             await mc.set_keys(KeyState(jump=True, use=True))

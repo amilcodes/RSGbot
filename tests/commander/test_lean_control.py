@@ -2207,3 +2207,22 @@ async def test_bed_bomb_aims_again_when_the_first_aim_lands_on_the_shield_in_the
     out = await h.run_skill(prims, {"actions": [{"do": "bed_bomb", "n": 2}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
     assert out.status is OutcomeStatus.SUCCEEDED and misses, (out.reason, out.detail)
     assert any(tuple(e.data["head"]) == (6, 71, 0) for e in w.events("bed_exploded")), out.detail
+
+
+async def test_pillar_steps_back_onto_its_block_from_a_crouched_edge_in_the_sim():
+    """Live 2026-10-30 END-15: crouched at the edge of its 9-high pillar, the middle over air, pillar stepped "back" to
+    the cell under the middle (air), was let go at the brink for the jump, and fell 9 blocks (10 -> 4). pillar finds the
+    block that holds the feet (the look straight down, else the neighbour whose top is at the feet) and steps onto it."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = flat_world(seed=37, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70)
+    fill(w, 0, 70, 0, 0, 78, 0, "minecraft:cobblestone")  # a 9-high pillar, the player crouched on its east edge
+    place_player(w, 1.2, 79.0, 0.5, yaw=0.0, pitch=90.0)  # middle over the air at x 1, held by the crouch
+    w.player.sneaking = True
+    give(w, ("minecraft:cobblestone", 16))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "hotbar", "slot": 1}, {"do": "pillar", "n": 1}], "hazard_gate": False, "damage_stop": False, "sneak_mode": True}, tick_budget=300)
+    assert w.player.y > 78.9, (w.player.x, w.player.y, out.reason, out.detail)  # never off the top
+    assert out.status is OutcomeStatus.SUCCEEDED and abs(w.player.y - 80.0) < 0.01 and int(w.player.x // 1) == 0, (w.player.x, w.player.y, out.detail)
