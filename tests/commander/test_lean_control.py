@@ -1691,11 +1691,12 @@ async def test_an_escape_from_inside_lava_walks_on_through_lava_ahead_in_the_sim
         place_player(w, 0.5, 70.0, 1.5, yaw=0.0, pitch=10.0)  # facing south (+Z) through it
         return w
 
-    w = world(True)
-    h, reg = await _sim_direct(w)
-    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 30}], "damage_stop": False}, tick_budget=2400)
-    assert "already standing in lava" in (out.detail or ""), (out.reason, out.detail)
-    assert w.player.z > 2.2, (w.player.z, out.detail)  # forward through the lava, not refused and not backed out (z 1.5)
+    for damage_stop in (False, True):  # (live 2026-10-30 EC2 i2: also a move decided at full health, fallen into the lava sea)
+        w = world(True)
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 30}], "damage_stop": damage_stop}, tick_budget=2400)
+        assert "already standing in lava" in (out.detail or ""), (damage_stop, out.reason, out.detail)
+        assert w.player.z > 2.2, (damage_stop, w.player.z, out.detail)  # forward through the lava, not refused, not backed out (z 1.5)
 
     w = world(False)
     h, reg = await _sim_direct(w)
@@ -2226,3 +2227,27 @@ async def test_pillar_steps_back_onto_its_block_from_a_crouched_edge_in_the_sim(
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "hotbar", "slot": 1}, {"do": "pillar", "n": 1}], "hazard_gate": False, "damage_stop": False, "sneak_mode": True}, tick_budget=300)
     assert w.player.y > 78.9, (w.player.x, w.player.y, out.reason, out.detail)  # never off the top
     assert out.status is OutcomeStatus.SUCCEEDED and abs(w.player.y - 80.0) < 0.01 and int(w.player.x // 1) == 0, (w.player.x, w.player.y, out.detail)
+
+
+async def test_standing_up_on_a_bridge_end_over_a_drop_is_refused_in_the_sim():
+    """Live 2026-10-30 EC2 i2: crouched at the end of its bridge at y 74, the middle past the last block, the pilot turned
+    the crouch off and tunnelled on: it slid off, fell 44 blocks into the Nether's lava sea and burned with its kit.
+    sneak on=false and tunnel refuse to stand it up with its middle over a drop; on solid ground they go on."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    for do in ({"do": "sneak", "on": False}, {"do": "tunnel", "n": 2}):
+        w = flat_world(seed=38, dim=Dimension.OVERWORLD, floor="minecraft:stone", floor_y=50)
+        fill(w, 0, 74, -6, 0, 74, 0, "minecraft:cobblestone")  # a bridge north, ending at z 0..1 (cell 0), 24 over the floor
+        place_player(w, 0.5, 75.0, 1.2, yaw=180.0, pitch=20.0)  # the middle past the end (cell z 1), held on the rim
+        w.player.sneaking = True
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "sneak", "on": True}, do], "hazard_gate": False, "sneak_mode": True}, tick_budget=300)
+        assert out.status is OutcomeStatus.FAILED and "middle is over a drop" in (out.detail or ""), (do, out.reason, out.detail)
+        assert w.player.y > 74.9, (do, w.player.y)
+    w = flat_world(seed=38, dim=Dimension.OVERWORLD, floor="minecraft:stone", floor_y=70)
+    place_player(w, 0.5, 70.0, 0.5, yaw=180.0, pitch=20.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "sneak", "on": True}, {"do": "sneak", "on": False}], "hazard_gate": False}, tick_budget=300)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)

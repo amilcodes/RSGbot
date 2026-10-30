@@ -1164,6 +1164,24 @@ class DirectPrims:
                 return cx, cz
         return None
 
+    async def _edge_under(self, ctx: SkillContext, mc: Any) -> str | None:
+        """Why standing up now would drop the player off an edge (no ground under its middle within PROBE_DROP, the
+        crouch holding the feet on a rim), or None. Live 2026-10-30 EC2 i2: crouched at the end of its bridge at y 74,
+        the middle past the last block, it turned the crouch off and tunnelled on: it slid off, fell 44 blocks into the
+        Nether's lava sea and burned with its kit (2 rods, a pearl)."""
+        s = await frozen_snap(mc)
+        if getattr(s, "position", None) is None or getattr(s, "facing", None) is None:
+            return None
+        saved = self.__dict__.get("_probe_drop", PROBE_DROP)
+        self._probe_drop = PROBE_DROP
+        try:
+            why, _ = await self._under_feet(ctx, mc, float(s.facing.yaw), s)
+        finally:
+            self._probe_drop = saved
+        if why is None:
+            return None
+        return "your middle is over a drop (the crouch is what holds you on the rim): stay crouched and step back onto the block (move keys=back, crouched) first"
+
     def _step_past(self) -> float:
         """How far past a step down's verified top the walk may go: 1.5 (to its edge), 2.0 on an escape or a run-in, so
         a centred player steps off (live 2026-10-30 END-15: from the middle of its 1-wide watch pillar the top read 0
@@ -1447,9 +1465,13 @@ class DirectPrims:
         if travel is None:
             return Outcome.failed(ctx.call, "direct.primitive_error", f"tunnel: your yaw {s.facing.yaw:.0f} is between two of N/E/S/W; look_at bearing 0, 90, 180 or -90 first")
         heading = {0.0: "south", 90.0: "west", 180.0: "north", -90.0: "east"}[travel]
-        if hp.get("sneak"):
+        if hp.get("sneak") or bool(getattr(mc, "sneak_held", False)):
+            why = await self._edge_under(ctx, mc)
+            if why is not None:
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"tunnel refused: {why}")
             hp["sneak"] = False
             await hold_sneak(ctx, False)  # the cut is walked standing
+            s = await mc.snap_motor()
         p0 = s.position
         t0 = ctx.clock.igt_ticks()
         r = math.radians(travel)
@@ -2561,6 +2583,10 @@ class DirectPrims:
             out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
             return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else out
         if a.do == "sneak":
+            if not a.on and (hp.get("sneak") or bool(getattr(mc, "sneak_held", False))):
+                why = await self._edge_under(ctx, mc)
+                if why is not None:
+                    return Outcome.failed(ctx.call, "direct.primitive_error", f"sneak on=false refused: {why}")
             hp["sneak"] = bool(a.on)
             await hold_sneak(ctx, bool(a.on))
             return None
@@ -2609,16 +2635,21 @@ class DirectPrims:
             keys = KeyState(**{k: True for k in a.keys}, **({"sneak": True} if crouched and "sneak" not in a.keys else {})) if a.do == "move" else KeyState(attack=True) if a.do == "attack" else KeyState()
             want = int(a.ticks or 1)
             gated = p.hazard_gate and not getattr(mc, "no_safety", False)
-            if a.do == "move" and not p.damage_stop:
-                # an escape decided while burning, from a cell that is itself lava: the lava-contact reflex (back out the
-                # way you came) would walk it back into the pool it is leaving (live 2026-10-29 EC2 i1, on its stairs)
+            hp["in_lava"] = False
+            if a.do == "move":
+                # a move made IN lava is the way out of it (live 2026-10-30 EC2 i2: fallen into the Nether's lava sea, four
+                # moves toward land were refused "LAVA AHEAD" or stopped by the burn, 17 -> dead): no lava gate, no
+                # look-ahead, no damage stop. The lava-contact reflex (back out the way you came) would also walk it back
+                # into the pool it is leaving (live 2026-10-29 EC2 i1, on its stairs)
                 with contextlib.suppress(Exception):
                     from rsg.motor.hazards import lava_evidence
 
                     s0 = await mc.snap_motor()
                     if in_lava_now(s0, lava_evidence(mc, s0)[0]):
                         hp["lava_escaped"] = True
-            if a.do == "move" and gated:
+                        hp["in_lava"] = True
+                        hp["notes"].append("in lava: swims on the way you face, no look-ahead, not stopped by the burn (already standing in lava)")
+            if a.do == "move" and gated and not hp["in_lava"]:
                 s = await mc.snap_motor()
                 not_lava: set[tuple[int, int, int]] = self.__dict__.setdefault("_not_lava", set())  # kept across calls
                 blk = hazard_block(s, mc, a.keys, min(want, p.chunk_ticks), p.drop_limit, not_lava=not_lava, ahead_only=not p.damage_stop)
@@ -2655,10 +2686,10 @@ class DirectPrims:
                 # too, looking the way the keys go and turning back before they go down (live 2026-10-29 EC2 i2: the forward
                 # look stopped at a ledge, the pilot backed off it with keys=back since "backward moves aren't checked", and
                 # fell from y 110 into the lava sea: rods, pearl and kit lost)
-                probe = not crouched and any(k in a.keys for k in ("forward", "back", "left", "right")) and want >= PROBE_MIN_TICKS
+                probe = not crouched and not hp["in_lava"] and any(k in a.keys for k in ("forward", "back", "left", "right")) and want >= PROBE_MIN_TICKS
                 face_yaw = probe_yaw = None
                 self._probe_drop = PROBE_DROP
-                hp["end_escape"] = False
+                hp["end_escape"] = bool(hp["in_lava"])  # swimming out of lava runs on through the burn
                 # an escape in the End: a short fall beats the breath. Decided while hurt, or a dodge soon after a fireball
                 # was heard (live 2026-10-30 END-12: two sideways dodges stopped at drops, then 20 -> 14 -> 6 -> dead)
                 fired = self.__dict__.get("_fireball_tick")
@@ -2751,7 +2782,7 @@ class DirectPrims:
                             hp["notes"].append(f"BLOCKED: no progress after {held} of {want} ticks (a wall or a rise more than one block high ahead): go around, pillar or tunnel")
                             break
                         last_pos = s.position
-                    if gated and held < want:
+                    if gated and held < want and not hp.get("in_lava"):  # (swimming out of lava: no lava gate)
                         blk = hazard_block(s, mc, a.keys, min(want - held, p.chunk_ticks), p.drop_limit, not_lava=self.__dict__.get("_not_lava", ()), ahead_only=not p.damage_stop)
                         if blk is not None:
                             await mc.release()
