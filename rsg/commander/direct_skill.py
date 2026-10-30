@@ -128,6 +128,7 @@ DRAGON_FLAP = "entity.ender_dragon.flap"  # its wingbeat: every 10 ticks while i
 PERCH_POLLS = 3  # polls in a row (WAIT_PERCH_CHUNK apart) on which a perch sound was replayed
 WAIT_PERCH_CHUNK = 10
 END_BED_GAP_TICKS = 10
+BED_MISS_HP = 20.0  # a first bed taking less than this missed the head (under it: 33-60; a body part: ~8)
 """The dragon's hurt cooldown: a blast this many ticks after the last counts in full (sooner, only what it does over the
 last). Vanilla also sends a sitting dragon off its perch once it has taken more than 50 there (live 2026-10-30 END-6:
 162 -> 123 at bed 2, 4 at bed 3 ~20 ticks later): the beds go off as fast as the cooldown allows."""
@@ -1844,9 +1845,10 @@ class DirectPrims:
             if after is not None and after <= 0.0:
                 blasts.append("the dragon's bar is empty: it is dying")
                 break
-            if k == 1 and after is not None and bar is not None and after >= bar - 0.02:
-                # the first blast missed: the head is not over the spots (the beds are the kill: keep them)
-                blasts.append("the first bed did not hurt the dragon: its head is not over the spots (5-6 east of the pillar, by the column). "
+            if k == 1 and after is not None and bar is not None and (bar - after) * 200.0 < BED_MISS_HP:
+                # the first blast barely hurt it: the head is not over the spots (the beds are the kill: keep them; live
+                # 2026-10-30 END-13: 8, 8, 0 with the head 6 blocks south of the spots, three beds gone)
+                blasts.append(f"the first bed took only {(bar - after) * 200.0:.0f}: its head is not over the spots (5-6 east of the pillar, by the column). "
                               "Stay in the pit until its head hangs low over the column (at a later roar), then bed_bomb again")
                 break
             bar = after if after is not None else bar
