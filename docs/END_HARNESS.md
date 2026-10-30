@@ -118,6 +118,15 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - **Perch 2:** the pilot came in after it sat and never reached the pit; the wing push, breath, fire and blast craters cost it 20 to 8 health.
   - **Fixes:** the foot-cell fire is punched out; the goal says be in the pit before it sits and bomb only after the roar.
 
+- **END-11's death: the wings fling the player (source).**
+  - `EnderDragonEntity.launchLivingEntities` adds 4/distance horizontally (plus 0.2 up) per tick, per wing, to every living entity in a wing box, whenever the dragon is not hurt (`hurtTime == 0`).
+  - Each wing box is the wing part (4 x 2, 4.5 to the side, 2 above the body) expanded (4, 2, 4) and lowered 2. That reaches about 6 blocks along the body and 10 to the sides, from body - 2 up to body + 4.
+  - On a player this only adds to the server-side velocity: the client moves the player, and the server never damps that velocity. Any damage then schedules a velocity sync, and the whole stored push is released at once.
+  - END-10's oracle showed (13, 15, 5) stored on the pilot in the pit. END-11's pilot, near the ring during a perch, was thrown to y 122 and died of the fall.
+  - The pit is inside the box whenever the body sits below Y0+4.8 standing, or Y0+4.5 crouched. Bench bodies sat at Y0+3.95 to Y0+4.81.
+  - Goal now: crouch in the pit while waiting; stand only for the burst (each bed hurts the dragon, which pauses the push); never stand on the ground beside the pillar while it sits.
+  - **Design need:** a stance whose whole box stays below body - 2 (feet at or below Y0) and can still place and click the beds. A 2-deep hole outside the ring is the candidate.
+
 ## Next
 
 1. A live attempt with the W+S layout and the east-axis watch spot.
