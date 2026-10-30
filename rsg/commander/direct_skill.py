@@ -361,6 +361,7 @@ def ground_plant(block_id: Any) -> bool:
 RESPONSE_LOSS_LIMIT = 6.0  # a call decided while hurt still stops after losing this much more health in it
 LONG_WAIT_TICKS = 1200  # wait_ticks above this reads once a game second (see the chunk loop)
 RETRACE_NEAR = 0.7  # a trail point is reached within this many blocks (horizontally)
+RETRACE_DROP = 0.6  # a retrace step ending this far below both its start and its trail point stops the retrace
 RETRACE_PITCH = 15.0  # the view while walking back: the way ahead and the ground just in front
 RETRACE_SPEED = 0.2  # blocks per tick walking toward a point, a little under the 0.23 of flat ground
 RETRACE_CROUCH_SPEED = 0.06  # crouched (1.3 blocks a second)
@@ -1772,6 +1773,22 @@ class DirectPrims:
                 stop = await poll_aborts(ctx)
                 if stop is not None:
                     return stop
+                if up:
+                    await land(mc)
+                s2 = await mc.snap_motor()
+                if s2.position is not None and s2.position.y < min(pos.y, y) - RETRACE_DROP:
+                    # the step ended lower than it began and than its trail point: the ground the trail crossed is gone
+                    # (live 2026-10-30 EC2 i2: its stairs had dug away the floor under its older tunnel; each jump toward
+                    # a tunnel point, which beats the crouch's edge clamp, landed a step lower, down the stairs and off
+                    # their foot into an opening: 59 blocks into the lava sea, dead)
+                    await mc.release()
+                    now = s2.position
+                    self._retrace_chain = (seg0, floor, (float(now.x), float(now.y), float(now.z)))
+                    hp["notes"].append(f"retrace: STOPPED at {now.x:.1f} {now.y:.1f} {now.z:.1f} after {reached} of {len(pts)} trail points: "
+                                       f"the step toward {x:.1f} {y:.0f} {z:.1f} dropped you to Y {now.y:.1f}, below where it began (Y "
+                                       f"{pos.y:.1f}) and below the trail: the ground the trail crossed there is gone (dug or opened "
+                                       "since). Look before going on")
+                    return None
             else:
                 s = await mc.snap_motor()
                 if s.position is not None and math.hypot(x - s.position.x, z - s.position.z) >= RETRACE_NEAR:

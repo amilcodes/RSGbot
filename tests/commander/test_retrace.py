@@ -191,3 +191,26 @@ def test_a_retrace_from_where_the_last_ended_continues_back_instead_of_reversing
     assert floor == len(down) and [p[2] for p in retrace_waypoints(chained, here, 3.0)] == [1.5, 0.5]  # on up the stairs
     elsewhere = SimpleNamespace(x=0.5, y=78.0, z=40.0)  # walked off since: an ordinary retrace again
     assert retrace_base(trail, 0, elsewhere, (0, len(down), (0.5, 78.0, 2.5)))[1] == len(trail)
+
+
+async def test_retrace_stops_when_a_step_drops_it_below_the_trail_in_the_sim():
+    """Live 2026-10-30 EC2 i2: it dug stairs down under its own y93 tunnel, then retraced: up the stairs, it counted the
+    top point reached from the step below (within 1.2 vertically) and jumped toward the next point, the old tunnel above
+    the stairs, whose floor the stairs had dug away. The jump (it beats the crouch's edge clamp) landed a step lower, and
+    so on down the stairs and off their foot into an opening: 59 blocks into the lava sea, dead. A step that ends lower
+    than where it began and than its trail point stops the retrace."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=5)
+    fill(w, -1, 69, 3, 1, 71, 3, "minecraft:air")  # step 1: stand at y69 (floor y68) at z=3
+    fill(w, -1, 68, 4, 1, 71, 4, "minecraft:air")  # step 2: y68 at z=4
+    fill(w, -1, 67, 5, 1, 71, 5, "minecraft:air")  # step 3: y67 at z=5
+    fill(w, -1, 40, 6, 1, 71, 8, "minecraft:air")  # the opening past the foot of the stairs
+    place_player(w, 0.5, 67.0, 5.5, yaw=0.0, pitch=0.0)
+    trail = [(0.5, 70.0, 0.5), (0.5, 70.0, 2.9), (0.5, 70.0, 4.5), (0.5, 70.0, 6.5), (0.5, 70.0, 4.5), (0.5, 70.0, 2.9),
+             (0.5, 69.0, 3.5), (0.5, 68.0, 4.5), (0.5, 67.0, 5.5)]  # the old corridor, back, then the stairs down
+    out = await _run(w, _mem(trail), 14)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert w.player.y >= 66.9, (w.player.y, w.player.z, out.detail)
+    assert "below the trail" in (out.detail or ""), out.detail
