@@ -585,16 +585,19 @@ END_BEDS = ("/replaceitem entity @p container.14 minecraft:bow 1", "/replaceitem
             "/replaceitem entity @p hotbar.1 minecraft:white_bed 1", "/replaceitem entity @p hotbar.3 minecraft:white_bed 1",
             "/replaceitem entity @p hotbar.7 minecraft:white_bed 1", "/replaceitem entity @p container.10 minecraft:white_bed 1",
             "/replaceitem entity @p container.12 minecraft:white_bed 1", "/replaceitem entity @p container.13 minecraft:white_bed 1")
-"""The dragon kit rearranged for the one-cycle: 7 beds, 4 of them in the hotbar (1, 3, 4, 7; bed_bomb uses hotbar beds)
+"""The dragon kit rearranged for the one-cycle: 7 beds, 4 of them in the hotbar (0-based 1, 3, 4, 7: slots 2, 4, 5, 8 as
+the hotbar action numbers them; bed_bomb uses hotbar beds)
 and 3 in the inventory, the bow and the water bucket moved to the inventory: what a run that kept the village's beds
 carries into the End (the user 2026-10-30: save beds from the village spawn for the one-cycle)."""
 
 END_ONE_CYCLE_GOAL = (
-    "You are on the obsidian platform at the edge of the End (about 100, 49, 0), just arrived, with: 7 beds (hotbar 1, "
-    "3, 4 and 7, three more in the inventory), 4 obsidian (hotbar 5), 128 cobblestone (hotbar 2 and the inventory), an "
-    "iron pickaxe (hotbar 6), a stone axe (hotbar 0), 20 cooked beef (hotbar 8), a bow, arrows and a water bucket in the "
-    "inventory and a shield in the offhand. GOAL: kill the ender dragon in ONE CYCLE: beds at its first perch on the "
-    "fountain. "
+    "You are on the obsidian platform at the edge of the End (about 100, 49, 0), just arrived, with (hotbar slots "
+    "numbered 1-9 as for the hotbar action): 7 beds (hotbar 2, 4, 5 and 8, three more in the inventory), 4 obsidian "
+    "(hotbar 6), 128 cobblestone (hotbar 3 and the inventory), an iron pickaxe (hotbar 7), a stone axe (hotbar 1), 20 "
+    "cooked beef (hotbar 9), a bow, arrows and a water bucket in the inventory and a shield in the offhand. The HUD "
+    "cannot tell beds apart (it reads them as unknown or as another block): leave them in hotbar 2, 4, 5 and 8 and "
+    "always give bed_bomb their slots (bed_bomb n=3 slots=2,4,5,8); never swap a bed into the offhand. GOAL: kill the "
+    "ender dragon in ONE CYCLE: beds at its first perch on the fountain. "
     "THE END: endermen stand all over the island. Never let the crosshair rest level over open ground: that is where "
     "their eyes are, and a stared-at enderman turns angry and hits 4-6 a blow. Look DOWN at the ground ahead or UP at "
     "the sky (the dragon); the harness moves level looks 20 degrees down for you (the horizon stays in the top of the "
@@ -651,8 +654,8 @@ END_ONE_CYCLE_GOAL = (
     "on the straight way in from the east, so goto_cell x=5 z=-2, then goto_cell x=2 z=0 (over the bedrock rim, down "
     "into the pit). It stays only if it sees you within 20 blocks within 5 seconds of landing (15-20 blocks of sprinting is 3 "
     "seconds); when you come within 20 after it has sat a second or so, it roars at you without turning. (4) In the pit, "
-    "look east and up (pitch about -30): if its head hangs low over the column, bed_bomb n=3 at once (before its first "
-    "breath). If its head is elsewhere, stay in the pit (outside its breath) and wait_perch: it turns toward you between "
+    "look east and up (pitch about -30): if its head hangs low over the column, bed_bomb n=3 slots=2,4,5,8 at once (before "
+    "its first breath). If its head is elsewhere, stay in the pit (outside its breath) and wait_perch: it turns toward you between "
     "breaths; at each roar look again. Eat if you fall under 12. (5) When it dies the fountain fills with the black exit "
     "portal: wait for the death animation to end, then walk in."
 )
