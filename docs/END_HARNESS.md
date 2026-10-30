@@ -133,6 +133,11 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - That gives mean 53 to the head and a minimum of 45 over the whole spread (the most consistent option yet), 1 HP to the player.
   - The whole body stays below the wing boxes, the head's reach and the breath cloud's box.
   - To build: obsidian for the hole's east wall (5, Y0..Y0+1, 0), since each blast is 2 blocks away and would crater end stone (3 obsidian in all). Then a sim test of three blasts with block damage before live.
+  - **But measure first.** Live oracle bodies at the perch:
+    - END-11 perch 1: Y0+4.82 (the pit just clear of the wing box);
+    - END-10: Y0+3.16. The wing box then reaches down to Y0+1.16, below even a 2-deep hole.
+    - END-10's body is more than 1 block under where the landing should stop, so this fountain model is incomplete too.
+  - Next bench (on i1, between attempts): many natural perches, logging each body's height and the server-side velocity of a player standing at candidate stances (pit standing and crouched, a 2-deep and a 3-deep hole). The stance comes from that data.
 
 ## Next
 
