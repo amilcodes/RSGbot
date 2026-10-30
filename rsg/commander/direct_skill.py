@@ -171,6 +171,7 @@ class PrimAction(BaseModel):
     mob: str | None = Field(None, max_length=40)  # fight: the mob's type (zombie, blaze, cow ...): its real size and how it moves
     box_w: float | None = Field(None, gt=0.0, le=1.0)  # fight: the mob's box as fractions of the image (box=)
     box_h: float | None = Field(None, gt=0.0, le=1.0)
+    slots: tuple[int, ...] = ()  # bed_bomb: the hotbar slots (0-8) that hold beds, as the model saw them
     x: int | None = Field(None, ge=-30_000_000, le=30_000_000)  # goto_cell: the cell
     z: int | None = Field(None, ge=-30_000_000, le=30_000_000)
 
@@ -1680,7 +1681,7 @@ class DirectPrims:
         hp["notes"].append(f"wait_perch: {why or f'no perch in {waited} ticks'} after {waited} ticks" + (f"; heard {', '.join(heard[:4])}" if heard else ""))
         return None
 
-    async def _bed_bomb(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any]) -> Outcome | None:
+    async def _bed_bomb(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any], slots: tuple[int, ...] = ()) -> Outcome | None:
         """``bed_bomb n``: from the stance, up to n beds END_BED_GAP_TICKS apart, each placed facing east and clicked: the
         first on the ground spot W (kept to ~50 or less, so the dragon stays perched), the rest on the floating spot S
         beside the column (the strong one; the third goes off 10 ticks into the takeoff). Stops under 8 health, with no
@@ -1739,7 +1740,11 @@ class DirectPrims:
                 blasts.append(f"stopped at {s.health:g} health")
                 break
             rows = list(getattr(s, "hotbar", None) or ())
-            idx = next((i for i, r in enumerate(rows) if str(getattr(getattr(r, "stack", None), "item", "") or "").endswith("_bed")), None)
+            # the slots the model named (it sees "White Bed" over the hotbar when one is held; live 2026-10-30 END-10: the
+            # HUD read every bed as end stone, so neither a bed nor an unknown slot was found, perched dragon roaring)
+            idx = next((i for i in slots if i not in tried and 0 <= i < 9), None)
+            if idx is None:
+                idx = next((i for i, r in enumerate(rows) if i not in tried and str(getattr(getattr(r, "stack", None), "item", "") or "").endswith("_bed")), None)
             if idx is None:
                 # the HUD has no bed icon yet: a bed reads as an unknown slot (live 2026-10-30 END-6: perched dragon, head
                 # over the spot, "no bed left in the hotbar" with four beds in it). Try the unknown slots in turn; the
@@ -1773,8 +1778,8 @@ class DirectPrims:
                 if tb is not None and (tb.x, tb.y, tb.z) == foot and not bid.endswith(":air"):
                     blasts.append(f"bed {k + 1}: hotbar slot {idx + 1} placed {bid} on the {spot} spot, not a bed: mine it off, then bed_bomb again")
                     break
-                if str(getattr(rows[idx], "state", "")) in ("unknown", "SlotState.UNKNOWN"):
-                    continue  # that unknown slot held no bed (nothing placed): the next
+                if idx in slots or (idx < len(rows) and str(getattr(rows[idx], "state", "")) in ("unknown", "SlotState.UNKNOWN")):
+                    continue  # that slot held no bed (nothing placed): the next
                 blasts.append(f"bed {k + 1}: not placed on the {spot} spot (the foot cell shows {bid or 'nothing'})")
                 break
             hb = s.health
@@ -2299,7 +2304,7 @@ class DirectPrims:
         if a.do == "bed_setup":
             return await self._bed_setup(ctx, mc, hp)
         if a.do == "bed_bomb":
-            return await self._bed_bomb(ctx, mc, int(a.n or 4), hp)
+            return await self._bed_bomb(ctx, mc, int(a.n or 4), hp, slots=a.slots)
         if a.do == "wait_perch":
             return await self._wait_perch(ctx, mc, int(a.ticks or 600), hp)
         if a.do == "goto_cell":

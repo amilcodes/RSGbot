@@ -548,7 +548,7 @@ class DirectPlanner(CommanderPlanner):
         if a.do == "bed_setup":
             return {"do": "bed_setup"}
         if a.do == "bed_bomb":
-            return {"do": "bed_bomb", "n": int(g.get("n", 4))}
+            return {"do": "bed_bomb", "n": int(g.get("n", 4)), "slots": tuple(int(t) - 1 for t in str(g.get("slots", "") or "").replace("/", ",").split(",") if t.strip().isdigit() and 1 <= int(t) <= 9)}
         if a.do == "wait_perch":
             return {"do": "wait_perch", "ticks": int(g.get("ticks", 600))}
         if a.do == "goto_cell":
