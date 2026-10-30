@@ -625,6 +625,41 @@ async def test_a_backward_or_sideways_walk_looks_the_way_it_goes_and_stops_befor
     assert abs(((w.player.yaw - yaw + 180.0) % 360.0) - 180.0) < 3.0, w.player.yaw
 
 
+async def test_a_standing_move_from_an_edge_with_nothing_under_the_middle_is_refused_in_the_sim():
+    """Live 2026-10-30 EC2 i2: crouched to its bridge's edge (its middle over air, held by the crouch), it stood up and
+    walked diagonally; a head-height block stopped half the motion, the body slid into an air cell beside the path the
+    looks had checked, and it fell 27 blocks, dead. A standing move first looks straight down and refuses to set off over
+    a drop, even toward land (crouched, the move back is safe)."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=11)
+    fill(w, -4, 40, 1, 4, 69, 20, "minecraft:air")  # a 30-block pit from z=1 on
+    place_player(w, 0.5, 70.0, 1.25, yaw=180.0, pitch=0.0)  # on the rim of z=0, the middle over the pit, facing land
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 20}], "hazard_gate": False}, tick_budget=900)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert "DROP UNDER YOU" in (out.detail or ""), out.detail
+    assert abs(w.player.y - 70.0) < 0.01 and abs(w.player.z - 1.25) < 0.05, (w.player.y, w.player.z)
+
+
+def test_own_floor_and_water_far_below():
+    """Live 2026-10-30 EC2 i2: atop a netherrack column it mined the block it stood on and fell 10 blocks (19 -> 11). And
+    water more than 3 blocks below the feet is past a drop, not a way on."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import on_water, own_floor
+
+    snap = lambda x, y, z, tb: SimpleNamespace(position=SimpleNamespace(x=x, y=y, z=z), targeted_block=SimpleNamespace(x=tb[0], y=tb[1], z=tb[2]))  # noqa: E731
+    assert own_floor(snap(-218.5, 67.0, -15.6, (-219, 66, -16))) is not None
+    assert "stairs dy=-N" in own_floor(snap(-218.5, 67.0, -15.6, (-219, 66, -16)))
+    assert own_floor(snap(-218.5, 67.0, -15.6, (-219, 66, -15))) is None  # the next cell's floor
+    assert own_floor(snap(-218.5, 67.0, -15.6, (-219, 67, -16))) is None  # a block at the feet
+    assert own_floor(SimpleNamespace(position=None, targeted_block=None)) is None
+    water = lambda y: (SimpleNamespace(x=0, y=y, z=5), "minecraft:water")  # noqa: E731
+    assert on_water(water(70), 69) and on_water(water(66), 69) and not on_water(water(65), 69) and not on_water(water(59), 69)
+
+
 def test_lava_contact_backs_out() -> None:
     """Damage with the lava / fire overlay up: back + jump at once, once per call, and say so."""
     import asyncio

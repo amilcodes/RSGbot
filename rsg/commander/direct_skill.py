@@ -200,6 +200,7 @@ time). Live 2026-10-22: an 8-tick step into a 1x1 hole the model took for a 3-bl
 fourth fall of the night; under 10 ticks no move was looked along. A step down of up to PROBE_DROP still goes."""
 PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 PROBE_MARGIN = 1.0  # stop this far short of the farthest ground the probe saw
+PROBE_UNDER_PITCH = 88.0  # the look under the player's middle before a standing move sets off
 LAVA_ESCAPE_TICKS = 12  # back + jump out of lava on contact (~2.5 blocks)
 EYE = 1.62  # standing eye height (the look-ahead runs on standing moves only)
 SHIELD_HANDS = ("*_axe", "*_sword", "*_pickaxe", "*_shovel", "*_hoe", "minecraft:stick")  # held, use falls to the offhand
@@ -335,6 +336,19 @@ floor and fell 7 blocks, 19 -> 15; a ghast's third fireball then killed it at 3)
 def column_plant(block_id: Any) -> bool:
     b = str(block_id or "")
     return bool(b) and any(g in b for g in COLUMN_PLANTS)
+
+
+def own_floor(s: Any) -> str | None:
+    """Why a break of F3's targeted block is refused when it is the block under the player's middle (None otherwise): the
+    fall goes as deep as whatever lies under it, unseen (live 2026-10-30 EC2 i2: atop a netherrack column over a pit it
+    mined the block it stood on and fell 10 blocks, 19 -> 11, with no food to heal; the next fall then killed it)."""
+    pos, tb = getattr(s, "position", None), getattr(s, "targeted_block", None)
+    if pos is None or tb is None:
+        return None
+    if (tb.x, tb.y, tb.z) != (math.floor(pos.x), math.floor(pos.y + 1e-6) - 1, math.floor(pos.z)):
+        return None
+    return (f"{tb.x},{tb.y},{tb.z} is the block you stand on: breaking it drops you onto whatever is under it, unseen. To go "
+            "down, dig a staircase (stairs dy=-N): it checks below every step")
 
 
 def ground_plant(block_id: Any) -> bool:
@@ -538,8 +552,10 @@ def on_water(fl: Any, lvl: int) -> bool:
     for a swimmer, whose feet are below the surface block): the path goes on over water, not over a drop. A fall into
     water does no damage, and a boat or a swim crosses it (live 2026-10-23 RSGW-56: rowing a boat along the coast, every
     forward stopped 'DROP AHEAD' at the sea floor below; 2026-10-24 RSGX-23: swimming at the surface, feet 61.9 under the
-    y 62 surface block, the forward swim stopped at 'a submerged drop' and the pilot swam backwards to get across)."""
-    return fl is not None and "water" in str(fl[1]) and getattr(fl[0], "y", lvl + 9) <= lvl + 2
+    y 62 surface block, the forward swim stopped at 'a submerged drop' and the pilot swam backwards to get across). Water
+    more than PROBE_DROP below the feet is past a drop, not a way on (a sim walk read a pool 10 blocks down beyond a cliff
+    edge as 16 blocks of path and walked off the edge onto the stone before it)."""
+    return fl is not None and "water" in str(fl[1]) and lvl - PROBE_DROP <= getattr(fl[0], "y", lvl + 9) <= lvl + 2
 
 
 def stopped_detail(label: str, out: Outcome, done: list[str], notes: list[str], warn: str | None) -> str:
@@ -847,31 +863,36 @@ class DirectPrims:
                       "tb": None if tb is None else [tb.x, tb.y, tb.z], "id": getattr(s, "targeted_block_id", None),
                       "fluid": None if fl is None else str(fl[1]), "top": bool(tb is not None and top_face_hit(s, tb))})
 
-    async def _ground_ahead(self, ctx: SkillContext, mc: Any, pitch0: float | None, yaw: float | None = None) -> tuple[str | None, float | None, float | None, bool]:
+    async def _ground_ahead(self, ctx: SkillContext, mc: Any, pitch0: float | None, yaw: float | None = None, under: bool = False) -> tuple[str | None, float | None, float | None, bool]:
         path = os.environ.get("RSG_PROBE_TRACE")
         if not path:
-            return await self._ground_ahead_checked(ctx, mc, pitch0, yaw)
+            return await self._ground_ahead_checked(ctx, mc, pitch0, yaw, under)
         self._probe_looks: list[dict[str, Any]] | None = []
         try:
-            res = await self._ground_ahead_checked(ctx, mc, pitch0, yaw)
+            res = await self._ground_ahead_checked(ctx, mc, pitch0, yaw, under)
         finally:
             looks, self._probe_looks = self._probe_looks, None
         with contextlib.suppress(Exception), open(path, "a", encoding="utf-8") as f:
             f.write(json.dumps({"stop": res[0], "seen": res[2], "step": res[3], "looks": looks}) + "\n")
         return res
 
-    async def _ground_ahead_checked(self, ctx: SkillContext, mc: Any, pitch0: float | None, yaw: float | None = None) -> tuple[str | None, float | None, float | None, bool]:
+    async def _ground_ahead_checked(self, ctx: SkillContext, mc: Any, pitch0: float | None, yaw: float | None = None, under: bool = False) -> tuple[str | None, float | None, float | None, bool]:
         """Check the ground along the walk block by block: looks at PROBE_PITCHES meet level ground at points < 1 block apart
         out to ~6 blocks, and each must land on a block's top face at a walkable height (top_face_hit). Returns (a reason
         to stop or None, the pitch to restore, the verified distance along the path or None). One shallow look cannot see a
         gap closer than where it meets the ground (live 2026-10-16: falls in runs 1-4 and 15; a simulated sweep of random
         gaps and drops fell in 5 of 40 with a single 15-degree look plus a near profile). ``yaw``: the way the walk goes
-        when it is not the facing (a move backwards or sideways); the camera is left turned that way."""
+        when it is not the facing (a move backwards or sideways); the camera is left turned that way. ``under``: first look
+        straight down (the move's first step)."""
         s = await frozen_snap(mc)
         if s.position is None or s.facing is None:
             return None, pitch0, None, False
         if pitch0 is None:
             pitch0 = float(s.facing.pitch)
+        if under:
+            why, s = await self._under_feet(ctx, mc, float(s.facing.yaw) if yaw is None else yaw, s)
+            if why is not None:
+                return why, pitch0, None, False
         near, lava, wall = await self._near_ground(ctx, mc, float(s.facing.yaw) if yaw is None else yaw, float(s.position.y), s)
         if lava is not None:
             return f"LAVA AHEAD at {lava}", pitch0, None, False
@@ -888,6 +909,25 @@ class DirectPrims:
         edge = f"ground you can step onto runs about {near:.0f} block{'s' if round(near) != 1 else ''} ahead" if near else "the ground falls away right in front of you"
         return (f"DROP AHEAD: {edge}, then a gap or a drop of more than {PROBE_DROP} blocks. Bridge across (bridge n=8-16), go "
                 "down by digging a staircase (stairs dy=-N), or turn"), pitch0, None, False
+
+    async def _under_feet(self, ctx: SkillContext, mc: Any, yaw: float, s: Any) -> tuple[str | None, Any]:
+        """(why a standing move must not set off, the last read): a look straight down that meets nothing within
+        PROBE_DROP of the feet means the player's middle is over a drop, held on an edge by its rim or by the crouch it
+        just let go; the walk can slide off sideways where no look along the path went (live 2026-10-30 EC2 i2: crouched
+        to its bridge's edge, it stood up and walked diagonally; a head-height block stopped half the motion, the body slid
+        into an air cell beside the path the looks had checked, and fell 27 blocks into a pit, dead)."""
+        lvl = math.floor(float(s.position.y) + 1e-6) - 1
+        s = await self._probe_look(ctx, mc, yaw, PROBE_UNDER_PITCH, s)
+        self._trace_look(PROBE_UNDER_PITCH, s)
+        if s.facing is None or abs(s.facing.pitch - PROBE_UNDER_PITCH) > 4.0 or on_water(fluid_of(s), lvl):
+            return None, s
+        tb = s.targeted_block
+        if tb is not None and tb.y >= lvl - PROBE_DROP:
+            return None, s
+        below = "nothing within 20 blocks" if tb is None else f"the next block is {lvl - tb.y} down"
+        return (f"DROP UNDER YOU: no ground under your middle ({below}): you are on an edge, held by its rim or the crouch. A "
+                "standing move from here can slide off it: crouch first (sneak on=true) and move back onto solid ground, or "
+                "dig stairs down"), s
 
     async def _probe_look(self, ctx: SkillContext, mc: Any, yaw: float, pitch: float, s: Any = None) -> Any:
         """Point the camera for a look-ahead read: a direct relative turn with the world going (a tick or two), then a
@@ -1911,7 +1951,9 @@ class DirectPrims:
                     if probe:
                         if held and "jump" in a.keys:
                             await land(mc)  # the look-ahead measures from the feet: never from the top of a jump
-                        stop_why, pitch0, seen, step = await self._ground_ahead(ctx, mc, pitch0, probe_yaw)
+                        # the look under the feet before the first step; not on an escape decided while hurt (its ticks
+                        # burn in lava)
+                        stop_why, pitch0, seen, step = await self._ground_ahead(ctx, mc, pitch0, probe_yaw, under=held == 0 and p.damage_stop)
                         if face_yaw is not None:
                             await self._probe_look(ctx, mc, face_yaw, pitch0 if pitch0 is not None else 0.0)  # face as asked again
                             if stop_why is not None:
@@ -2021,6 +2063,8 @@ class DirectPrims:
             tb, bid = s.targeted_block, s.targeted_block_id
             if tb is None or not bid or bid.endswith(":air"):
                 return Outcome.failed(ctx.call, "direct.no_target", "the F3 targeted-block line names no block")
+            if (why := own_floor(s)) is not None:
+                return Outcome.failed(ctx.call, "direct.own_floor", why)
             if a.expect:
                 from .dsl import item_members
 

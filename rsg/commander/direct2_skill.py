@@ -39,7 +39,7 @@ from rsg.core.outcome import Outcome, OutcomeStatus, register_reason_codes
 from rsg.core.skill import RiskClass, SkillContext, SkillRegistry, SkillSpec
 from rsg.core.units import Vec3, wrap_degrees
 
-from .direct_skill import close_profiler_chart, guarded, hazard_block, hold_sneak, hurt, release_crouch
+from .direct_skill import close_profiler_chart, guarded, hazard_block, hold_sneak, hurt, own_floor, release_crouch
 from .macros import delegate, poll_aborts
 
 BLOCK_SKILL = "direct.block"
@@ -213,6 +213,8 @@ class DirectBlock:
 
     async def _break(self, ctx: SkillContext, mc: Any, s: Any, run: _Run) -> Outcome | None:
         tb, bid = s.targeted_block, s.targeted_block_id
+        if (why := own_floor(s)) is not None:
+            return Outcome.failed(ctx.call, "direct.own_floor", why)
         tool = best_tool(s.hotbar, bid)
         params: dict[str, Any] = {"x": tb.x, "y": tb.y, "z": tb.z, "expect_id": bid}
         if tool is not None:
