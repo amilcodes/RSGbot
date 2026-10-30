@@ -15,6 +15,7 @@ Coordinates are relative to the fountain's pillar column (x 0, z 0). Y0 is the p
 | `bed_bomb n` | `DirectPrims._bed_bomb` | From the pit cell (2, 0), up to n beds 10 ticks apart, each facing east. Bed W goes on the ground (foot (5, 2)); the next ones float one block up beside the column (foot (5, 0), clicked on the column top's north face). It reads the boss bar per bed and stops if the first bed missed. It punches out fire in the aim and tries unreadable hotbar slots (the HUD has no bed icon). |
 | `wait_perch ticks` | `DirectPrims._wait_perch` | Runs the world in 10-tick steps. It returns on the growl, a fireball shot, or a hit. Every End `wait_ticks` runs this way. |
 | `breath_check` | `DirectPrims._breath_check` | One frame each looking N, E, S and W at pitch 50 and one straight down: names the ways with the breath's magenta on the ground and the clear ones. `wait_perch` runs it on a hit or a fireball. |
+| `run_in` | `DirectPrims._run_in` | From the east watch spot (or the north) into the pit, crouched, in one action. It sprints `END_LANE`: north of the bed craters, over the bedrock ring at x 1 z -3, then the bowl, then the pit (2, 0). |
 | `goto_cell x z` | `DirectPrims._goto_cell` | Walks onto a cell's centre (to within 0.18) and drops into the pit. |
 | End escapes | `END_ESCAPE_DROP` | A move made while being hurt in the End may step down up to 6 blocks. |
 | Sim beds float | `rsg/bodies/sim/actions.py` | 1.16.1 `BedBlock` has no `canPlaceAt`: only the pillow cell must be replaceable. |
@@ -136,6 +137,7 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
     - With the scene dark beside that row (the held axe, the night sky), the box seemed to run 150 columns past its edge, and a bright speck there read "' Dragon flaps >". Unreadable entries are dropped.
     - "Dragon flaps" is almost always the bottom line, because it is re-sounded without moving. So the one sound wait_perch needs was the one lost.
   - **Fix (54f21a5, 4811a1f).** The edge now comes from both text-free rows of every entry (above and below its text), found before any entry is decoded. A higher entry narrows the edge only when it reads whole inside the narrower box, because a dark patch above a one-entry box passed for an entry and cut it to "yer hurts".
+  - **The run-in failed on the craters.** Two bursts left the end stone east of the ring 2-3 blocks under it (bedrock never craters), and fire burns for good on the bedrock ring. The old way in (x=5 z=-2) ended at the rim with "DROP AHEAD", and END-11 had lost a perch the same way. The fix is `run_in` by the north lane (sim test: the old way fails on a cratered east, run_in reaches the pit from the east and from the north).
   - **Checked on 30 live END-13 frames:** every real entry reads (before the fix, "Dragon flaps" was lost in all three frames that showed it). `live/end/subtitle_probe.py` is the operator tool.
 
 - **Next stance: a hole (search with the bodies corrected).**

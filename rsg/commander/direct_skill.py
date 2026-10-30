@@ -101,7 +101,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch", "goto_cell", "breath_check"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch", "goto_cell", "breath_check", "run_in"]
 
 # The End one-cycle (the user 2026-10-30), relative to the exit fountain's pillar column (x 0, z 0; the same in every
 # world) and Y0, the pit floor's block y (the bedrock under the pit, one block below the ground's top). Vanilla 1.16.1
@@ -137,6 +137,11 @@ last). Vanilla also sends a sitting dragon off its perch once it has taken more 
 GOTO_MAX = 16.0  # goto_cell walks at most this far (it is for the last steps onto an exact cell)
 GOTO_TOL = 0.18  # within this of the cell's centre: the 0.6-wide body then lies inside the cell, so it drops into a pit
 # cell instead of hanging on the edge of the next one (sim: at x 2.73 the player stood on the fountain's ring, not in the pit)  # a bed blast only hurts the dragon half a second or more after the last one
+
+END_LANE = ((6, -6), (1, -5), (1, -1), END_STANCE)  # run_in's way into the pit: north of the bed blasts, onto the bedrock
+# ring at x 1 z -3, down into the bowl, then the stance (live 2026-10-30 END-11 and END-13: the blasts crater the end
+# stone east of the ring 2-3 blocks down, under a ring the old way in then could not climb)
+RUN_IN_MAX = 40.0  # run_in sets off from at most this far from its first leg (the watch spot is 25-30 out)
 
 
 def fight_tracker(skill: Any) -> Any:
@@ -1603,10 +1608,13 @@ class DirectPrims:
                            f"the stance for bed_bomb: pit cell {END_STANCE[0]},{y0 + 1},{END_STANCE[1]}")
         return None
 
-    async def _goto_cell(self, ctx: SkillContext, mc: Any, x: int, z: int, p: Any, hp: dict[str, Any]) -> Outcome | None:
-        """``goto_cell x z``: onto the centre of the cell (x, z), at most GOTO_MAX away: standing walks toward it (each
+    async def _goto_cell(self, ctx: SkillContext, mc: Any, x: int, z: int, p: Any, hp: dict[str, Any], *, limit: float = GOTO_MAX,
+                         sprint: bool = False, settle: bool = True) -> Outcome | None:
+        """``goto_cell x z``: onto the centre of the cell (x, z), at most ``limit`` away: standing walks toward it (each
         looked along by the move's own look-ahead, so a drop or a wall stops it), then one-tick taps, without turning,
-        until within GOTO_TOL. A one-block step down (into the End fountain's pit) is walked; crouched taps could not."""
+        until within GOTO_TOL. A one-block step down (into the End fountain's pit) is walked; crouched taps could not.
+        ``sprint``: the walks sprint and stop a block short (run_in's legs). ``settle=False``: a waypoint, passed within
+        a block (no taps)."""
         if hp.get("sneak"):
             hp["sneak"] = False
             await hold_sneak(ctx, False)
@@ -1617,20 +1625,29 @@ class DirectPrims:
                 return Outcome.failed(ctx.call, "motor.f3_unreadable", "goto_cell: position or facing unknown")
             dx, dz = tx - s.position.x, tz - s.position.z
             d = math.hypot(dx, dz)
-            if d > GOTO_MAX:
-                return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: {x},{z} is {d:.0f} blocks away; it walks at most {GOTO_MAX:.0f}: get closer first")
-            if d <= 0.6:
+            if d > limit:
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: {x},{z} is {d:.0f} blocks away; it walks at most {limit:.0f}: get closer first")
+            if d <= (0.6 if settle else 1.0):
                 break
             pitch = end_pitch(max(float(s.facing.pitch), MOVE_REST_PITCH), s.dimension)
             out = await self._one(ctx, mc, PrimAction(do="look_abs", yaw=math.degrees(math.atan2(-dx, dz)), pitch=pitch), p, hp)
             if out is not None:
                 return out
-            out = await self._one(ctx, mc, PrimAction(do="move", keys=("forward",), ticks=max(1, min(60, int((d - 0.3) / 0.215)))), p, hp)
+            run = sprint and d > 2.0
+            keys = ("forward", "sprint") if run else ("forward",)
+            ticks = int((d - 1.0) / 0.28) if run else int((d - 0.3) / 0.215)
+            out = await self._one(ctx, mc, PrimAction(do="move", keys=keys, ticks=max(1, min(60, ticks))), p, hp)
             if out is not None:
                 return out
             s2 = await frozen_snap(mc)
             if s2.position is not None and math.hypot(tx - s2.position.x, tz - s2.position.z) > d - 0.2:
                 return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: no progress toward {x},{z} (a drop, a wall or a hole on the way: see the notes); now at {s2.position.x:.1f} {s2.position.y:.1f} {s2.position.z:.1f}")
+        if not settle:
+            s = await frozen_snap(mc)
+            if s.position is None or math.hypot(tx - s.position.x, tz - s.position.z) > 1.5:
+                where = "unknown" if s.position is None else f"{s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}"
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: did not reach {x},{z} (now at {where})")
+            return None
         for _ in range(14):  # the taps: one tick toward the centre along the facing and its sides, no turning
             s = await frozen_snap(mc)
             if s.position is None or s.facing is None:
@@ -1655,6 +1672,35 @@ class DirectPrims:
             where = "unknown" if s.position is None else f"{s.position.x:.2f} {s.position.y:.1f} {s.position.z:.2f}"
             return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: not settled in the cell {x},{z} (now at {where})")
         hp["notes"].append(f"goto_cell: in the cell {x},{z} at {s.position.x:.2f} {s.position.y:.1f} {s.position.z:.2f}")
+        return None
+
+    async def _run_in(self, ctx: SkillContext, mc: Any, p: Any, hp: dict[str, Any]) -> Outcome | None:
+        """``run_in``: from the east watch spot (or anywhere east or north of the pillar within RUN_IN_MAX) into the pit
+        stance by END_LANE, sprinting the long legs, the legs already behind skipped; crouched in the pit at the end (the
+        goal: be in the pit before it sits, crouched). The lane keeps north of the bed blasts' craters and walks the
+        bedrock (ring and bowl), which never craters (live 2026-10-30 END-13: from the cratered east the old way in
+        stopped at the rim, and the pilot backed off from a perch)."""
+        s = await frozen_snap(mc)
+        if s.dimension is not Dimension.END or s.position is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "run_in is for the End only, with the position read")
+        x, z = s.position.x, s.position.z
+        if math.hypot(x - 0.5, z - 0.5) < 3.0:
+            legs = [END_STANCE]  # inside the ring already
+        elif z <= -4.0 and x <= 7.0:
+            legs = list(END_LANE[1:])  # north of the craters already
+        elif x >= 5.0:
+            legs = list(END_LANE)
+        else:
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"run_in comes in from the east or the north of the pillar (now at {x:.1f} {z:.1f}): go round to the east first")
+        for i, (cx, cz) in enumerate(legs):
+            last = i == len(legs) - 1
+            out = await self._goto_cell(ctx, mc, cx, cz, p, hp, limit=RUN_IN_MAX if i == 0 else GOTO_MAX, sprint=not last, settle=last)
+            if out is not None:
+                hp["notes"].append(f"run_in: stopped on the leg to {cx},{cz}")
+                return out
+        hp["sneak"] = True
+        await hold_sneak(ctx, True)
+        hp["notes"].append("run_in: in the pit, crouched")
         return None
 
     async def _wait_perch(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any]) -> Outcome | None:
@@ -2411,6 +2457,8 @@ class DirectPrims:
             return await self._breath_check(ctx, mc, hp)
         if a.do == "goto_cell":
             return await self._goto_cell(ctx, mc, int(a.x or 0), int(a.z or 0), p, hp)
+        if a.do == "run_in":
+            return await self._run_in(ctx, mc, p, hp)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()

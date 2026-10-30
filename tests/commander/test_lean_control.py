@@ -1704,13 +1704,13 @@ async def test_an_escape_from_inside_lava_walks_on_through_lava_ahead_in_the_sim
     assert w.player.z < 2.0, (w.player.z, out.detail)
 
 
-def _end_fountain(seed: int = 21):
+def _end_fountain(seed: int = 21, half: int = 24):
     """A sim End with the exit fountain's geometry at Y0 = 68 (the pit floor), the ground's top block at 69 (feet 70):
     the pit (inside the bedrock ring, one block deep), the ring level with the ground, the pillar at x 0, z 0."""
     from rsg.bodies.sim.testkit import fill, flat_world, set_block
     from rsg.core.units import Dimension
 
-    w = flat_world(seed=seed, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70)
+    w = flat_world(seed=seed, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70, half=half)
     fill(w, -12, 60, -12, 12, 69, 12, "minecraft:end_stone")
     ring = {(3, -1), (3, 0), (3, 1), (-3, -1), (-3, 0), (-3, 1), (-1, 3), (0, 3), (1, 3), (-1, -3), (0, -3), (1, -3), (2, 2), (2, -2), (-2, 2), (-2, -2)}
     for x in range(-2, 3):
@@ -1962,6 +1962,32 @@ async def test_the_run_in_goes_round_the_column_into_the_pit_in_the_sim():
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 5, "z": -2}, {"do": "goto_cell", "x": 2, "z": 0}], "hazard_gate": False}, tick_budget=2400)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 0) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
+
+
+async def test_the_run_in_goes_north_of_the_bed_craters_into_the_pit_in_the_sim():
+    """Live 2026-10-30 END-13 (END-11 too): two bursts cratered the end stone east of the ring 2-3 blocks down (bedrock
+    never craters): the old way in, goto_cell x=5 z=-2, ended in the crater under a ring 3 blocks up, and the pilot
+    backed off from a perch at the rim. run_in keeps out of the blasts: from the east watch spot it sprints to 6,-6 and
+    1,-5, over the ring at x 1 z -3 and down into the bowl at 1,-1, then into the pit 2,0, crouched. From the north it
+    skips the first leg."""
+    from rsg.bodies.sim.testkit import fill, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=27, half=34)
+    for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    fill(w, 4, 67, -3, 9, 69, 3, "minecraft:air")  # the bed craters east of the ring: floor top 67, 3 under the ring's top
+    place_player(w, 26.5, 70.0, 0.5, yaw=90.0, pitch=20.0)
+    h, reg = await _sim_direct(w)
+    old = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 5, "z": -2}, {"do": "goto_cell", "x": 2, "z": 0}], "hazard_gate": False}, tick_budget=2400)
+    assert old.status is OutcomeStatus.FAILED, (old.reason, old.detail)
+    for start in ((26.5, 0.5), (4.5, -12.5)):
+        place_player(w, start[0], 70.0, start[1], yaw=90.0, pitch=20.0)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "run_in"}], "hazard_gate": False}, tick_budget=3600)
+        assert out.status is OutcomeStatus.SUCCEEDED, (start, out.reason, out.detail)
+        assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 0) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
+        assert "run_in: in the pit, crouched" in (out.detail or ""), out.detail  # (the sim has no pinned crouch key)
 
 
 async def test_a_dodge_soon_after_a_fireball_steps_down_a_short_drop_in_the_sim():

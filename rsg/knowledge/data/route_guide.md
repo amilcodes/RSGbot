@@ -342,8 +342,8 @@ Blaze rods (fortress):
   bed_setup (on the ground 4 east, 2 south of the pillar, 3 obsidian) stands a two-high obsidian column 5 east, 1 south
   and a shield 4 east, 0 south; then wait 25-30 blocks east on the pillar's east-west line (it swoops at a player near
   the fountain about every other lap at 20, one in three out there; it lands from the far side, its head toward you); when it
-  spirals down, sprint into the pit cell 2 east of the pillar (z 0) and, once its head hangs low over the column,
-  bed_bomb n=3.
+  spirals down, run_in (it sprints round by the north, over the bedrock ring, into the pit cell 2 east of the pillar:
+  the beds' blasts crater the end stone east of the ring) and, once its head hangs low over the column, bed_bomb n=3.
 - It decides only ONCE whether it can see you: the first time it perches with you within 150 blocks, if you are
   underground or behind a tower then, every later perch ends after 5 s (it never sees you again). From a buried
   platform go straight up to the surface and cross the island in the open (off the tower line); never tunnel there.
