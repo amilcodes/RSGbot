@@ -90,6 +90,15 @@ class SubtitleReader:
             return None
         return c, right
 
+    def _decode(self, pixels: np.ndarray, top: int, span: tuple[int, int], scale: int) -> LineRead | None:
+        lay = self.layout
+        left, right = span
+        spec = InkSpec(mode=InkMode.MAX, threshold=None, otsu_floor=lay.ink_floor, otsu_ceiling=lay.ink_ceiling)
+        sample = sample_grid(pixels, left * scale, top * scale, right - left, scale, spec)
+        if not sample.codes.any():
+            return None
+        return self.reader.decode_span(sample, 0, sample.n_cols, mode=InkMode.MAX, free_gaps=True, approximate=False)
+
     def read(self, pixels: np.ndarray, scale: int) -> list[SubtitleLine]:
         lay = self.layout
         h, w = pixels.shape[:2]
@@ -106,20 +115,26 @@ class SubtitleReader:
             below = self._box_span(pixels, top + 2 * lay.half_height + 1, scale, sw)  # the text-free row under it
             if here is None or below is None:
                 break
-            # every entry shares one box width: its left edge is the tightest dark run over every entry's text-free
-            # rows, found before any entry is decoded (live 2026-10-30 END-13: a dark scene beside the bottom entry's
-            # top row widened the box, a bright speck left of it read "' Dragon flaps >", and the wingbeat went unheard)
-            span = (max(here[0], below[0]), here[1]) if span is None else (max(span[0], here[0], below[0]), span[1])
+            # every entry shares one box width, so its left edge is found before any entry is decoded: the dark run of
+            # an entry's text-free rows (above and below its text) reaches at least that edge, further when the scene
+            # beside it is dark too (live 2026-10-30 END-13: a dark scene beside the bottom entry widened the box, a
+            # bright speck there read "' Dragon flaps >", and the wingbeat went unheard). An entry higher up narrows
+            # the edge only when it reads whole inside the narrower box: a dark patch of the scene above the box
+            # passes for an entry and would cut the real ones short ("yer hurts").
+            own = (max(here[0], below[0]), here[1])
+            if span is None:
+                span = own
+            elif own[0] > span[0]:
+                got = self._decode(pixels, top, own, scale)
+                if got is not None and got.text is not None and got.exact:
+                    span = (own[0], span[1])
             tops.append(top)
         if span is None:
             return out
-        left, right = span
-        spec = InkSpec(mode=InkMode.MAX, threshold=None, otsu_floor=lay.ink_floor, otsu_ceiling=lay.ink_ceiling)
         for top in tops:
-            sample = sample_grid(pixels, left * scale, top * scale, right - left, scale, spec)
-            if not sample.codes.any():
+            line = self._decode(pixels, top, span, scale)
+            if line is None:
                 continue  # an empty box row (should not happen); keep scanning upwards
-            line: LineRead = self.reader.decode_span(sample, 0, sample.n_cols, mode=InkMode.MAX, free_gaps=True, approximate=False)
             if line.text is None:
                 out.append(SubtitleLine("", SubtitleDirection.NONE, None, 0.0, False, span))  # a box line we could not read
                 continue

@@ -179,6 +179,18 @@ def test_a_dark_scene_beside_the_bottom_entry_does_not_widen_the_box(ctx: Overla
     assert [s.text for s in rd.value] == [r[0] for r in rows]
 
 
+def test_a_dark_patch_above_the_box_does_not_cut_its_entries_short(ctx: OverlayContext, font: BitmapFont) -> None:
+    """Live END-13 frame: the scene above a one-entry box was dark for 60 columns from the right edge and bright beyond,
+    so it passed for a narrower second entry, and narrowing the box to it read "yer hurts"."""
+    lay = ctx.layout.subtitles
+    px = scene(1280, 720, seed=4, kind="dark")
+    render_subtitles(px, font, 2, [("Creeper fizzes", SubtitleDirection.NONE, 0.5)])
+    cy0 = 360 - lay.bottom
+    px[(cy0 - 15) * 2 : (cy0 - 5) * 2, : (640 - 60) * 2] = 200  # the scene above the box: bright, but dark at the right
+    rd = SubtitleSource(ctx).read_frame(Frame(1, px, 0.0, gui_scale=2), STAMP)
+    assert [s.text for s in rd.value] == ["Creeper fizzes"], rd.detail
+
+
 def test_subtitles_disabled_or_blank_frame(font: BitmapFont, ctx: OverlayContext) -> None:
     off = OverlayContext(font, lexicon=ctx.lexicon, profile=ClientSettingsProfile(subtitles=False))
     rd = SubtitleSource(off).read_frame(Frame(1, scene(1280, 720, kind="dark"), 0.0, gui_scale=2), STAMP)
