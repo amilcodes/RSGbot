@@ -127,6 +127,13 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - Goal now: crouch in the pit while waiting; stand only for the burst (each bed hurts the dragon, which pauses the push); never stand on the ground beside the pillar while it sits.
   - **Design need:** a stance whose whole box stays below body - 2 (feet at or below Y0) and can still place and click the beds. A 2-deep hole outside the ring is the candidate.
 
+- **Next stance: a hole (search with the bodies corrected).**
+  - The bench bodies sat as low as about Y0+3.95. With that, the search excludes the standing pit (wings or head) in 14 cases.
+  - The best diggable stance is a hole two deep at (4, 0), feet at Y0, with one obsidian at (5, Y0+2, -1). The bed's foot is (5, Y0+2, 0) and its pillow (6, Y0+2, 0), clicked on that obsidian's south face from inside the hole.
+  - That gives mean 53 to the head and a minimum of 45 over the whole spread (the most consistent option yet), 1 HP to the player.
+  - The whole body stays below the wing boxes, the head's reach and the breath cloud's box.
+  - To build: obsidian for the hole's east wall (5, Y0..Y0+1, 0), since each blast is 2 blocks away and would crater end stone (3 obsidian in all). Then a sim test of three blasts with block damage before live.
+
 ## Next
 
 1. A live attempt with the W+S layout and the east-axis watch spot.
