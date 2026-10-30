@@ -93,6 +93,15 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - **Goal now:** watch 35-40 out; never roof in.
 - **Swoops (source):** `HoldingPatternPhase` swoops at the closest player within 64 of the portal with chance about 1/(⌊dist²/512⌋+2) per lap, plus 1/(crystals+2). `StrafePlayerPhase` shoots only when it can see the player and ends only with a shot.
 
+- **END-8's end, and the biggest finding:** the dragon never sees a player it once failed to see.
+  - `EnderDragonEntity.tickMovement` never calls `super`, so `MobEntity.tickNewAi`, the only place that clears the visibility cache, never runs for the dragon.
+  - The sitting scan's player checks go through that cache (`TargetPredicate`: `getVisibilityCache().canSee`).
+  - So the first answer per player, from any perch with the player within 150 blocks (the tick-100 check) or within 20, is kept for as long as that dragon entity is loaded.
+  - END-8's first perch came while the pilot tunnelled underground at x 72. Three perches later, with the pilot in the open and within 20, it still never roared and left at tick 100 each time.
+  - The pilot then waited in the pit, a fireball cloud filled it, and it died.
+  - Rule now: from a buried platform go straight up to the surface, never tunnel, and keep off the z 0 line beyond the tower at (42, 0). A world reload (a new entity) would also clear the cache.
+- **Layout gap:** the column and shield sit on the straight east-axis line into the pit, so `goto_cell x=2 z=0` from the east got blocked; the pilot went round by z -1.
+
 ## Next
 
 1. A live attempt with the W+S layout and the east-axis watch spot.

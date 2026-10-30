@@ -344,6 +344,9 @@ Blaze rods (fortress):
   the fountain about every other lap, one in three out there; it lands from the far side, its head toward you); when it
   spirals down, sprint into the pit cell 2 east of the pillar (z 0) and, once its head hangs low over the column,
   bed_bomb n=3.
+- It decides only ONCE whether it can see you: the first time it perches with you within 150 blocks, if you are
+  underground or behind a tower then, every later perch ends after 5 s (it never sees you again). From a buried
+  platform go straight up to the surface and cross the island in the open (off the tower line); never tunnel there.
 - The dragon perches with chance 1 in (crystals alive + 3) per lap; it stays while a player is within 20 blocks (up to
   four 10-second breaths), else it leaves after 5 s. Its breath and its fireballs leave PURPLE clouds (about 3 hearts a
   second): step out of purple at once; the pit by the pillar is outside the perch breath. Arrows do nothing to a perched
