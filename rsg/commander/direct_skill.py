@@ -249,6 +249,7 @@ time). Live 2026-10-22: an 8-tick step into a 1x1 hole the model took for a 3-bl
 fourth fall of the night; under 10 ticks no move was looked along. A step down of up to PROBE_DROP still goes."""
 PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 END_ESCAPE_DROP = 6
+FIREBALL_DODGE_TICKS = 100  # a move this soon after wait_perch heard a fireball is an escape too
 """In the End, a move decided while being hurt (an escape: dragon's breath does ~6 a second) steps down this far onto ground
 it can see (~3 HP of fall) instead of stopping at PROBE_DROP; the void (no ground in view) still stops it (live 2026-10-30
 END-2: out of a buried platform's staircase into a fireball's cloud, the sideways sprint stopped at a 4-block drop after
@@ -1682,7 +1683,9 @@ class DirectPrims:
                 d = getattr(line.direction, "value", "")
                 text = f"{line.text}" + (f" ({d})" if d and d != "none" else "")
                 if key.startswith(DRAGON_SHOOT):
-                    why = f"FIREBALL: '{text}': sprint 8+ blocks sideways now, out of where it lands"
+                    why = f"FIREBALL: '{text}': sprint 8+ blocks sideways now, out of where it lands (the dodge may step down up to {END_ESCAPE_DROP} blocks)"
+                    with contextlib.suppress(Exception):
+                        self._fireball_tick = ctx.clock.igt_ticks()
                 for sound in runs:
                     if key.startswith(sound):
                         found[sound] = (text, getattr(line, "age_s", None))
@@ -2415,10 +2418,14 @@ class DirectPrims:
                 probe = not crouched and any(k in a.keys for k in ("forward", "back", "left", "right")) and want >= PROBE_MIN_TICKS
                 face_yaw = probe_yaw = None
                 self._probe_drop = PROBE_DROP
-                if probe and not p.damage_stop:
+                # an escape in the End: a short fall beats the breath. Decided while hurt, or a dodge soon after a fireball
+                # was heard (live 2026-10-30 END-12: two sideways dodges stopped at drops, then 20 -> 14 -> 6 -> dead)
+                fired = self.__dict__.get("_fireball_tick")
+                dodge = fired is not None and 0 <= ctx.clock.igt_ticks() - fired <= FIREBALL_DODGE_TICKS
+                if probe and (not p.damage_stop or dodge):
                     with contextlib.suppress(Exception):
                         if (await mc.snap_motor()).dimension is Dimension.END:
-                            self._probe_drop = END_ESCAPE_DROP  # an escape in the End: a short fall beats the breath
+                            self._probe_drop = END_ESCAPE_DROP
                 if probe and not ("forward" in a.keys and not any(k in a.keys for k in ("back", "left", "right"))):
                     with contextlib.suppress(Exception):
                         fac0 = (await mc.snap_motor()).facing

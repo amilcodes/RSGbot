@@ -1962,3 +1962,29 @@ async def test_the_run_in_goes_round_the_column_into_the_pit_in_the_sim():
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 5, "z": -2}, {"do": "goto_cell", "x": 2, "z": 0}], "hazard_gate": False}, tick_budget=2400)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 0) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
+
+
+async def test_a_dodge_soon_after_a_fireball_steps_down_a_short_drop_in_the_sim():
+    """Live 2026-10-30 END-12: wait_perch heard the dragon shoot, the sideways sprint stopped at a 4-block drop (a calm
+    move), the cloud took 20 -> 14 -> 6, dead. A move within FIREBALL_DODGE_TICKS of a heard fireball is an escape: it
+    steps down onto ground up to END_ESCAPE_DROP below."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    for heard in (True, False):
+        w = flat_world(seed=32, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70)
+        fill(w, -12, 60, -12, 12, 69, 30, "minecraft:end_stone")
+        fill(w, -12, 65, 4, 12, 69, 30, "minecraft:air")  # 5 lower from z=4 on (top at 64)
+        place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+        h, reg = await _sim_direct(w)
+        prims = reg.get("direct.prims")
+        if heard:
+            prims._fireball_tick = w.tick
+        out = await h.run_skill(prims, {"actions": [{"do": "move", "keys": ["forward"], "ticks": 40}], "hazard_gate": False}, tick_budget=900)
+        if heard:  # down and out; the short fall's damage may end the move afterwards (a calm call stops on damage)
+            assert out.status is OutcomeStatus.SUCCEEDED or out.reason == "direct.damaged", (out.reason, out.detail)
+            assert w.player.y < 66.0 and w.player.z > 4.5, (w.player.y, w.player.z, out.detail)
+        else:
+            assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+            assert abs(w.player.y - 70.0) < 0.01 and w.player.z < 4.3, (w.player.y, w.player.z, out.detail)
