@@ -124,6 +124,10 @@ END_BED_S = ((5, 3, 0), (5, 3, 1), (5.5, 3.75, 1.0))  # floating, clicked on the
 # on the shield below the ray is cleared)
 DRAGON_GROWL = "entity.ender_dragon.growl"  # vanilla plays it as the perched dragon roars at a player within 20 blocks
 DRAGON_SHOOT = "entity.ender_dragon.shoot"  # a fireball on its way
+FIREBALL_BURST = ("entity.dragon_fireball.explode", "entity.generic.explode")  # where it burst (heard within 16 blocks):
+# its cloud forms there, or at the feet of a player within 4 blocks of it, and hurts only from 20 ticks on (the cloud's
+# wait time). 1.16.1 gives the burst the shared "Explosion" subtitle: the pixel reader has no unique key for it, only the
+# subtitle's stem; while waiting in the End it is the fireball (beds go off in bed_bomb)
 DRAGON_FLAP = "entity.ender_dragon.flap"  # its wingbeat: every 10 ticks while it sits, every 30-55 in flight (heard ~80 out)
 PERCH_POLLS = 3  # polls in a row (WAIT_PERCH_CHUNK apart) on which a perch sound was replayed
 WAIT_PERCH_CHUNK = 10
@@ -135,6 +139,7 @@ BED_MISS_HP = 20.0  # a first bed taking less than this missed the head (under i
 last). Vanilla also sends a sitting dragon off its perch once it has taken more than 50 there (live 2026-10-30 END-6:
 162 -> 123 at bed 2, 4 at bed 3 ~20 ticks later): the beds go off as fast as the cooldown allows."""
 GOTO_MAX = 16.0  # goto_cell walks at most this far (it is for the last steps onto an exact cell)
+PILLAR_SETTLE_READS = 8  # pillar waits (crouched, 2 ticks a read) at most this many reads for a knockback to die out
 GOTO_TAP_MAX = 1.5  # goto_cell's last steps onto the cell go by one-tick taps from this close (no look-ahead)
 GOTO_TOL = 0.18  # within this of the cell's centre: the 0.6-wide body then lies inside the cell, so it drops into a pit
 # cell instead of hanging on the edge of the next one (sim: at x 2.73 the player stood on the fountain's ring, not in the pit)  # a bed blast only hurts the dragon half a second or more after the last one
@@ -1153,6 +1158,38 @@ class DirectPrims:
             out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(s.facing.yaw), "pitch": 90.0, "tol_deg": 0.5})
             if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
                 return out
+        # a knockback still in the motion carries the jump off a 1-wide top and the block goes nowhere (live 2026-10-30
+        # END-14: hit on its pillar, it pillared at once, slid 1.5 blocks off into the cloud and died): crouched (the edge
+        # holds the feet) until the sideways motion has died out
+        prev = start = s.position
+        for _ in range(PILLAR_SETTLE_READS):
+            await mc.set_keys(KeyState(sneak=True))
+            await mc.wait(2)
+            cur = (await mc.snap_motor()).position
+            if cur is None or (abs(cur.x - prev.x) < 0.01 and abs(cur.z - prev.z) < 0.01):
+                break
+            prev = cur
+        # the crouch stops the slide at the top's edge, the middle over air: a look straight down then meets the ground
+        # below and the block goes there. Back onto the cell it stood on, crouched, a tick at a time
+        cx, cz = math.floor(start.x) + 0.5, math.floor(start.z) + 0.5
+        for _ in range(12):
+            snap = await mc.snap_motor()
+            if snap.position is None or snap.facing is None:
+                break
+            ox, oz = cx - snap.position.x, cz - snap.position.z
+            if max(abs(ox), abs(oz)) <= 0.2:
+                break
+            yr = math.radians(float(snap.facing.yaw))
+            fwd = ox * -math.sin(yr) + oz * math.cos(yr)
+            rgt = ox * -math.cos(yr) + oz * -math.sin(yr)
+            keys = {k: True for k, on in (("forward", fwd > 0.1), ("back", fwd < -0.1), ("right", rgt > 0.1), ("left", rgt < -0.1)) if on}
+            if not keys:
+                break
+            await mc.set_keys(KeyState(sneak=True, **keys))
+            await mc.wait(1)
+            await mc.set_keys(KeyState(sneak=True))
+            await mc.wait(2)
+        await mc.set_keys(KeyState())
         for _ in range(n):
             await mc.set_keys(KeyState(jump=True, use=True))
             await mc.wait(PILLAR_PRESS_TICKS)
@@ -1780,6 +1817,15 @@ class DirectPrims:
                 text = f"{line.text}" + (f" ({d})" if d and d != "none" else "")
                 if key.startswith(DRAGON_SHOOT):
                     why = f"FIREBALL: '{text}': sprint 8+ blocks sideways now, out of where it lands (the dodge may step down up to {END_ESCAPE_DROP} blocks)"
+                    with contextlib.suppress(Exception):
+                        self._fireball_tick = ctx.clock.igt_ticks()
+                age = getattr(line, "age_s", None)
+                stem = subtitle_stem(line.stem) if getattr(line, "stem", None) else ""
+                if (key.startswith(FIREBALL_BURST) or stem.startswith(FIREBALL_BURST)) and (age is None or age <= 1.0) and why is None:
+                    # live 2026-10-30 END-14: shot after shot burst at the pilot's feet on its pillar (15 -> 10): the cloud
+                    # starts hurting a second after the burst, and pillar n=1 takes half a second
+                    why = (f"FIREBALL BURST near you: '{text}': its cloud forms there, ON YOU if it burst within 4 blocks, "
+                           "and starts hurting in a second: pillar n=1 now (one block up is out of it), or sprint 5+ blocks away")
                     with contextlib.suppress(Exception):
                         self._fireball_tick = ctx.clock.igt_ticks()
                 for sound in runs:

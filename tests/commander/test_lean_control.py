@@ -1864,6 +1864,13 @@ async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
     assert "no perch in 100 ticks" in note, (note, t)
     out, note, t = await run([quiet, frame(line(S, "Dragon shoots"))])
     assert note.startswith("wait_perch: FIREBALL") and t == 20, note
+    # a fireball's burst nearby: 1.16.1's shared "Explosion" (no unique sound event, only the stem): its cloud may form
+    # at your feet and hurts a second later, so it comes back at once; an old one does not
+    burst = SimpleNamespace(key=None, stem="entity.generic.explode", text="Explosion", direction=SimpleNamespace(value="none"), age_s=0.2)
+    out, note, t = await run([quiet, frame(burst)])
+    assert note.startswith("wait_perch: FIREBALL BURST") and "pillar n=1" in note and t == 20, note
+    out, note, t = await run([quiet, frame(SimpleNamespace(**{**burst.__dict__, "age_s": 2.0}))], ticks=40)
+    assert "no perch in 40 ticks" in note, note
     out, note, t = await run([frame(health=14.0)])
     assert note.startswith("wait_perch: HURT") and t == 10, note
     out, note, t = await run([quiet], ticks=50)
@@ -2149,3 +2156,22 @@ async def test_breath_check_looks_around_and_restores_the_facing_in_the_sim():
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "breath_check"}], "hazard_gate": False}, tick_budget=400)
     assert out.status is OutcomeStatus.SUCCEEDED and "breath_check:" in (out.detail or ""), (out.reason, out.detail)
     assert abs(((w.player.yaw - 30.0 + 180.0) % 360.0) - 180.0) < 3.0 and abs(w.player.pitch - 25.0) < 3.0, (w.player.yaw, w.player.pitch)
+
+
+async def test_pillar_waits_out_a_knockback_before_it_jumps_in_the_sim():
+    """Live 2026-10-30 END-14: hit by a cloud on its 1-wide pillar, the pilot pillared again at once: the jump carried the
+    knockback, the player slid 1.5 blocks off the top onto the ground in the cloud, the block went nowhere, and it died.
+    pillar lets the sideways motion die out first (a few ticks), then jumps."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = flat_world(seed=35, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70)
+    fill(w, 0, 70, 0, 0, 71, 0, "minecraft:cobblestone")  # a 2-high pillar, the player on top
+    place_player(w, 0.5, 72.0, 0.5, yaw=0.0, pitch=90.0)
+    give(w, ("minecraft:cobblestone", 16))
+    w.player.vx = 0.25  # the hit's knockback, still in the player's motion
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "hotbar", "slot": 1}, {"do": "pillar", "n": 1}], "hazard_gate": False, "damage_stop": False}, tick_budget=200)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert abs(w.player.y - 73.0) < 0.01 and int(w.player.x // 1) == 0, (w.player.x, w.player.y, out.detail)

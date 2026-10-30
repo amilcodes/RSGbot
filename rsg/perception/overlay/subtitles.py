@@ -222,6 +222,14 @@ class SubtitleSource(OverlaySource):
         cands = self.candidates(text)
         return cands[0] if len(cands) == 1 else None
 
+    def stem_for(self, text: str) -> str | None:
+        """The unique subtitle-key stem for ``text`` (``entity.generic.explode`` for "Explosion"), even when several
+        sound events share it; None when unknown or when the text renders several subtitle keys."""
+        if self.ctx.lexicon is None:
+            return None
+        stems = self.ctx.lexicon.subtitle_keys(text)
+        return stems[0] if len(stems) == 1 else None
+
     def read_frame(self, frame: Frame, stamp: Stamp) -> Reading[tuple[Subtitle, ...]]:
         prof = self.ctx.profile
         if prof is not None and not prof.subtitles:
@@ -245,7 +253,7 @@ class SubtitleSource(OverlaySource):
         for ln in lines:
             if not ln.exact or not ln.text:
                 continue  # damaged entry: do not report text we are unsure of
-            subs.append(Subtitle(text=ln.text, key=self.key_for(ln.text), direction=ln.direction, age_s=ln.age_s))
+            subs.append(Subtitle(text=ln.text, key=self.key_for(ln.text), direction=ln.direction, age_s=ln.age_s, stem=self.stem_for(ln.text)))
             conf = min(conf, ln.confidence)
         bad = len(lines) - len(subs)
         if not subs:

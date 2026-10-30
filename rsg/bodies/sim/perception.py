@@ -58,6 +58,7 @@ from rsg.core.observation import (
     ScreenType,
     Subtitle,
     SubtitleDirection,
+    subtitle_key_stem,
 )
 from rsg.core.stamp import Stamp
 from rsg.core.units import BlockPos, Dimension, Facing, Vec3, cardinal_from_yaw, wrap_degrees, yaw_delta
@@ -826,7 +827,7 @@ def subtitles(world: "SimWorld") -> tuple[Subtitle, ...] | None:
             if d > rng:
                 continue
             direction = subtitle_arrow(world, ev.pos)
-        out[ev.key] = Subtitle(text=_lang(world, ev.key), key=ev.key, direction=direction, age_s=round(age / world.rules.tps, 2))
+        out[ev.key] = Subtitle(text=_lang(world, ev.key), key=ev.key, direction=direction, age_s=round(age / world.rules.tps, 2), stem=subtitle_key_stem(ev.key))
     return tuple(sorted(out.values(), key=lambda s: (s.age_s or 0.0, s.key or "")))
 
 

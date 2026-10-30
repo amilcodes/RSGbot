@@ -293,6 +293,9 @@ class Subtitle(BaseModel):
     key: str | None = None  # normalised sound event, e.g. "entity.creeper.primed"
     direction: SubtitleDirection = SubtitleDirection.NONE
     age_s: float | None = None
+    # the subtitle's own language-key stem (e.g. "entity.generic.explode"), also when several sound events share it and
+    # ``key`` is None: "Explosion" is a dragon fireball's burst in the End (2026-10-30 END-14), TNT or a creeper elsewhere
+    stem: str | None = None
 
     def matches_key(self, key: str) -> bool:
         """Does this line carry ``key``, in either form? Pixel perception and the state body emit

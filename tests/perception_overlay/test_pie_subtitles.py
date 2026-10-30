@@ -224,6 +224,9 @@ def test_sound_event_index_maps_subtitles_to_events(ctx: OverlayContext, font: B
     render_subtitles(px, font, 2, [("Something crumbles", SubtitleDirection.RIGHT, 0.2), ("Creeper fizzes", SubtitleDirection.LEFT, 0.1)])
     subs = src.read_frame(Frame(1, px, 0.0, gui_scale=2), STAMP).value
     assert [(x.text, x.key) for x in subs] == [("Something crumbles", None), ("Creeper fizzes", "entity.creeper.primed")]
+    # the subtitle's own stem stays known when its sound event does not (1.16.1 "Explosion": a dragon fireball's burst,
+    # TNT, a creeper)
+    assert [x.stem for x in subs] == ["block.generic.break", "entity.creeper.primed"]
 
 
 def test_pixel_subtitle_keys_match_safety_consumers(ctx: OverlayContext, font: BitmapFont) -> None:

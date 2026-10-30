@@ -19,7 +19,7 @@ from typing import Mapping
 
 from rsg.core.assets import JarAssetSource, launcher_sounds_json
 from rsg.core.errors import NotConfigured
-from rsg.core.observation import Subtitle, SubtitleDirection
+from rsg.core.observation import Subtitle, SubtitleDirection, subtitle_key_stem
 from rsg.core.units import Facing, Vec3
 
 SOUNDS_JSON = "assets/minecraft/sounds.json"
@@ -128,5 +128,6 @@ def synthesize(
             key=(s.event.split(":", 1)[1] if s.event and ":" in s.event else s.event),
             direction=subtitle_direction(eye, facing, s.position, front_cos),
             age_s=s.age_s,
+            stem=subtitle_key_stem(key),
         )
     return tuple(best.values())
