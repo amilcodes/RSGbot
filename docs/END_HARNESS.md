@@ -144,6 +144,7 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - **breath_check worked live:** the pilot used it before moves and after hits, and it named the clouded and the clear ways.
   - **Terrain:** the ground east of the ring was two blocks under it. bed_setup failed twice and the pilot finished the column by hand. bed_setup now stands up on cobblestone to the ring's height and fills up to 3 deep (sim test on this terrain).
   - **The step into the pit:** on the ring beside it, goto_cell and run_in stopped with a false DROP AHEAD (the look-ahead saw the pillar's side past the step). The pilot got in with stairs dy=-1. goto_cell's last 1.5 blocks now go by taps.
+  - **Up is the fastest way out of a cloud.** The cloud's effect box is half a block high at the ground it lies on, so a player one block up is out of it. END-14's pilot found this itself: it pillared 2 at 2 and at 4 health and regenerated while the cloud around it faded. It is now the first answer in breath_check, wait_perch's HURT note and the goal. Looking down from a pillar still sees the purple, so the verdict says to stay when a block or more above it.
   - **Escapes:** a sprint out of a cloud at 20 health was a calm move and stopped at a drop (20 -> 14). The next, at 14, was stopped by the response-loss limit after 1.3 blocks (14 -> 8). Purple under you now makes the next move an escape, and an End escape runs on while the cloud hurts.
 
 - **Next stance: a hole (search with the bodies corrected).**

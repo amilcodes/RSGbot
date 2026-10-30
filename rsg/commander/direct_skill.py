@@ -1801,7 +1801,7 @@ class DirectPrims:
                 why = (f"PERCHED: '{text}' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): "
                        "it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing, or it flies off")
             if why is None and h0 is not None and s.health is not None and s.health < h0:
-                why = f"HURT: health {h0:g} -> {s.health:g} (purple cloud? step out of it)"
+                why = f"HURT: health {h0:g} -> {s.health:g} (purple cloud? pillar n=1 at once: a cloud reaches half a block up, one block up you are out of it; or step out to a clear side)"
             if why is not None:
                 break
         hp["notes"].append(f"wait_perch: {why or f'no perch in {waited} ticks'} after {waited} ticks" + (f"; heard {', '.join(heard[:4])}" if heard else ""))
@@ -1841,7 +1841,9 @@ class DirectPrims:
         parts = [f"{k} {'?' if v is None else f'{100 * v:.1f}%'}" for k, v in seen.items()]
         clouds = [k for k, v in seen.items() if v is not None and v >= BREATH_MIN]
         clear = [k for k, v in seen.items() if k != "below" and v is not None and v < BREATH_MIN]
-        verdict = ("PURPLE UNDER YOU: move out at once, " if "below" in clouds else "") + (f"breath {', '.join(c for c in clouds if c != 'below')}" if any(c != "below" for c in clouds) else "no breath around")
+        verdict = ("PURPLE UNDER YOU: on the ground in it, get out at once: pillar n=1 (cobblestone; a cloud reaches half a "
+                   "block above its ground, one block up you are out of it) or move to a clear side (on a pillar a block or "
+                   "more above the purple you are already out of it: stay); " if "below" in clouds else "") + (f"breath {', '.join(c for c in clouds if c != 'below')}" if any(c != "below" for c in clouds) else "no breath around")
         hp["notes"].append(f"breath_check: {verdict}; clear: {', '.join(clear) or 'none'} ({'; '.join(parts)} of each view purple)")
         if "below" in clouds:  # the next move out is an escape, as after a fireball (live 2026-10-30 END-14: at 20 health a
             with contextlib.suppress(Exception):  # sprint out of the cloud was a calm move, stopped at a 4-block drop: 20 -> 14)
