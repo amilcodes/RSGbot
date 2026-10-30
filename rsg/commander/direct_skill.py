@@ -99,7 +99,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch"]
 
 # The End one-cycle (the user 2026-10-30), relative to the exit fountain's pillar column (x 0, z 0; the same in every
 # world) and Y0, the pit floor's block y (the bedrock under the pit, one block below the ground's top): the bed lies on
@@ -113,6 +113,9 @@ END_STANCE = (2, 1)  # the pit cell bed_bomb works from (feet Y0+1)
 END_BUILD = (4, 3)  # the ground cell bed_setup works from (feet Y0+2)
 END_PLATFORM = ((6, 1, 3), (5, 1, 3))  # (dx, dy over Y0, dz): the far cell first
 END_SHIELD = (5, 2, 2)
+DRAGON_GROWL = "entity.ender_dragon.growl"  # vanilla plays it as the perched dragon roars at a player within 20 blocks
+DRAGON_SHOOT = "entity.ender_dragon.shoot"  # a fireball on its way
+WAIT_PERCH_CHUNK = 10
 END_BED_GAP_TICKS = 12  # a bed blast only hurts the dragon half a second or more after the last one
 
 
@@ -1528,6 +1531,41 @@ class DirectPrims:
                            f"shield {sh[0]},{sh[1]},{sh[2]}; the stance for bed_bomb: pit cell {END_STANCE[0]},{y0 + 1},{END_STANCE[1]}")
         return None
 
+    async def _wait_perch(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any]) -> Outcome | None:
+        """``wait_perch ticks``: let the world run in WAIT_PERCH_CHUNK-tick steps, reading the subtitles and health after
+        each, until the dragon growls (it does so as it perches and roars at a player within 20 blocks), a fireball is
+        shot, the player is hurt, or the ticks run out (the user 2026-10-30: be ready for the perch by observation; a wait
+        per decision checked one frame every 2 s of game time at ~10 s a decision)."""
+        s0 = await frozen_snap(mc)
+        if s0.dimension is not Dimension.END:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "wait_perch is for the End only")
+        h0, waited, why = s0.health, 0, None
+        heard: list[str] = []
+        while waited < ticks:
+            await mc.ensure_running()
+            await mc.wait(WAIT_PERCH_CHUNK)
+            waited += WAIT_PERCH_CHUNK
+            stop = await poll_aborts(ctx)
+            if stop is not None:
+                return stop
+            s = await mc.snap()
+            for line in getattr(s, "subtitles", None) or ():
+                key = subtitle_stem(line.key) if line.key is not None else ""
+                d = getattr(line.direction, "value", "")
+                text = f"{line.text}" + (f" ({d})" if d and d != "none" else "")
+                if key.startswith(DRAGON_GROWL):
+                    why = f"PERCHED: '{text}' (the dragon roars as it perches with you within 20 blocks)"
+                elif key.startswith(DRAGON_SHOOT):
+                    why = f"FIREBALL: '{text}': sprint 8+ blocks sideways now, out of where it lands"
+                elif key.startswith("entity.ender_dragon") and text not in heard:
+                    heard.append(text)
+            if why is None and h0 is not None and s.health is not None and s.health < h0:
+                why = f"HURT: health {h0:g} -> {s.health:g} (purple cloud? step out of it)"
+            if why is not None:
+                break
+        hp["notes"].append(f"wait_perch: {why or f'no perch in {waited} ticks'} after {waited} ticks" + (f"; heard {', '.join(heard[:4])}" if heard else ""))
+        return None
+
     async def _bed_bomb(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any]) -> Outcome | None:
         """``bed_bomb n``: from the stance, n beds onto the obsidian bed spot (facing east: foot on the near cell, pillow on
         the far one, under a head turned toward the stance), each clicked on its foot, at least END_BED_GAP_TICKS apart.
@@ -2075,6 +2113,8 @@ class DirectPrims:
             return await self._bed_setup(ctx, mc, hp)
         if a.do == "bed_bomb":
             return await self._bed_bomb(ctx, mc, int(a.n or 4), hp)
+        if a.do == "wait_perch":
+            return await self._wait_perch(ctx, mc, int(a.ticks or 600), hp)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()

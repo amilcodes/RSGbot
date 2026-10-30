@@ -1780,3 +1780,50 @@ async def test_an_escape_in_the_end_steps_down_a_short_drop_a_calm_move_stops_in
             assert w.player.y < 66.0 and w.player.z > 4.5, (w.player.y, w.player.z, out.detail)
         else:
             assert abs(w.player.y - 70.0) < 0.01 and w.player.z < 4.3, (w.player.y, w.player.z, out.detail)
+
+
+async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
+    """The user 2026-10-30: be ready for the perch by observation. wait_perch runs the world in short steps and comes
+    back when the dragon growls (it roars as it perches with a player within 20 blocks), shoots, or the player is hurt."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import DirectPrims
+    from rsg.core.units import Dimension
+
+    def line(key, text):
+        return SimpleNamespace(key=key, text=text, direction=SimpleNamespace(value="left"))
+
+    async def run(frames, ticks=200):
+        seq = list(frames)
+        waited = []
+
+        async def wait(n):
+            waited.append(n)
+
+        async def snap():
+            return seq.pop(0) if len(seq) > 1 else seq[0]
+
+        async def snap_motor():
+            return SimpleNamespace(dimension=Dimension.END, health=20.0)
+
+        async def noop():
+            return None
+
+        mc = SimpleNamespace(wait=wait, snap=snap, snap_motor=snap_motor, ensure_running=noop)
+        ctx = SimpleNamespace(body=SimpleNamespace(capture=noop), views=SimpleNamespace(latest=lambda: None), call=SimpleNamespace(abort_conditions=()))
+        hp = {"notes": []}
+        out = await DirectPrims(None)._wait_perch(ctx, mc, ticks, hp)
+        return out, hp["notes"][0], sum(waited)
+
+    quiet = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.flap", "Dragon flaps")], health=20.0)
+    growl = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.growl", "Dragon growls")], health=20.0)
+    shoot = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.shoot", "Dragon shoots")], health=20.0)
+    hurt = SimpleNamespace(subtitles=[], health=14.0)
+    out, note, t = await run([quiet, quiet, growl])
+    assert out is None and note.startswith("wait_perch: PERCHED") and t == 30 and "Dragon flaps" in note, (note, t)
+    out, note, t = await run([quiet, shoot])
+    assert note.startswith("wait_perch: FIREBALL") and t == 20, note
+    out, note, t = await run([hurt])
+    assert note.startswith("wait_perch: HURT") and t == 10, note
+    out, note, t = await run([quiet], ticks=50)
+    assert "no perch in 50 ticks" in note and t == 50, note
