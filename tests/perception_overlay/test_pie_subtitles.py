@@ -160,6 +160,25 @@ def test_unreadable_subtitle_lines_never_read_as_none(ctx: OverlayContext, font:
     assert rd2.confidence < ctx.calibration.policy.low_confidence_below
 
 
+@pytest.mark.parametrize("entries", [1, 2])
+def test_a_dark_scene_beside_the_bottom_entry_does_not_widen_the_box(ctx: OverlayContext, font: BitmapFont, entries: int) -> None:
+    """Live 2026-10-30 END-13: the scene was dark beside the bottom entry's top row, so the box seemed to run far left
+    of its real edge, a bright speck there joined the text ("' Dragon flaps >") and the entry was unreadable. The box's
+    edge is the tightest dark run over every entry's text-free rows (above and below its text)."""
+    lay = ctx.layout.subtitles
+    px = scene(1280, 720, seed=3, kind="dark")
+    rows = [("Creeper fizzes", SubtitleDirection.RIGHT, 0.5), ("Magma blips", SubtitleDirection.NONE, 1.0)][:entries]
+    render_subtitles(px, font, 2, rows)
+    sh, sw = 360, 640
+    top0 = sh - lay.bottom - lay.half_height
+    px[top0 * 2 : (top0 + 7) * 2, (sw - 170) * 2 : (sw - 169) * 2] = 230  # a speck left of the box, in the text rows
+    edge_row = top0 + 2 * lay.half_height if entries == 1 else top0 - lay.line_pitch - 1  # a text-free row of the box
+    px[edge_row * 2 : (edge_row + 1) * 2, (sw - 180) * 2 : (sw - 160) * 2] = 230
+    rd = SubtitleSource(ctx).read_frame(Frame(1, px, 0.0, gui_scale=2), STAMP)
+    assert rd.status is ReadingStatus.OK, rd.detail
+    assert [s.text for s in rd.value] == [r[0] for r in rows]
+
+
 def test_subtitles_disabled_or_blank_frame(font: BitmapFont, ctx: OverlayContext) -> None:
     off = OverlayContext(font, lexicon=ctx.lexicon, profile=ClientSettingsProfile(subtitles=False))
     rd = SubtitleSource(off).read_frame(Frame(1, scene(1280, 720, kind="dark"), 0.0, gui_scale=2), STAMP)

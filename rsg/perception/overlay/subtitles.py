@@ -95,6 +95,7 @@ class SubtitleReader:
         h, w = pixels.shape[:2]
         sw, sh = scaled_size(w, h, scale)
         out: list[SubtitleLine] = []
+        tops: list[int] = []
         span: tuple[int, int] | None = None
         for i in range(lay.max_lines):
             cy = sh - lay.bottom - i * lay.line_pitch
@@ -102,12 +103,19 @@ class SubtitleReader:
             if top - 1 < 0:
                 break
             here = self._box_span(pixels, top, scale, sw)
-            if here is None:
+            below = self._box_span(pixels, top + 2 * lay.half_height + 1, scale, sw)  # the text-free row under it
+            if here is None or below is None:
                 break
-            # every entry shares one box width; the first entry's span is the reference
-            span = here if span is None else (max(span[0], here[0]), span[1])
-            left, right = span
-            spec = InkSpec(mode=InkMode.MAX, threshold=None, otsu_floor=lay.ink_floor, otsu_ceiling=lay.ink_ceiling)
+            # every entry shares one box width: its left edge is the tightest dark run over every entry's text-free
+            # rows, found before any entry is decoded (live 2026-10-30 END-13: a dark scene beside the bottom entry's
+            # top row widened the box, a bright speck left of it read "' Dragon flaps >", and the wingbeat went unheard)
+            span = (max(here[0], below[0]), here[1]) if span is None else (max(span[0], here[0], below[0]), span[1])
+            tops.append(top)
+        if span is None:
+            return out
+        left, right = span
+        spec = InkSpec(mode=InkMode.MAX, threshold=None, otsu_floor=lay.ink_floor, otsu_ceiling=lay.ink_ceiling)
+        for top in tops:
             sample = sample_grid(pixels, left * scale, top * scale, right - left, scale, spec)
             if not sample.codes.any():
                 continue  # an empty box row (should not happen); keep scanning upwards
