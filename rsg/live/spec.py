@@ -976,6 +976,25 @@ register(
 )
 
 
+register(
+    SegmentSpec(
+        id="END_one_cycle_continue",
+        title="End practice, continued in place (a restart on new code): kill the dragon in one cycle",
+        # an END_one_cycle world restarted on the same frozen game (overnight/restart_run.sh): no setup, no kit; the
+        # world and the inventory are as the stopped attempt left them (its carry note says where things stand)
+        setup=ScenarioSetup(scenario="continue", settle_s=2.0, stop_scenario_after=False),
+        start_phase=PhaseId.DRAGON,
+        declared_kit=None,
+        goal=SegmentGoal(objectives=_ms("dragon.first_perch", "dragon.killed"), rationale=END_ONE_CYCLE_GOAL + _carry_note()),
+        exit_gate=_DRAGON_DEAD,
+        igt_budget_s=1200.0,
+        wall_budget_s=3 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Continue an END_one_cycle world on the same game (KEEP_GAME). RSG_CONTINUE_NOTE carries the state.",
+    )
+)
+
+
 def _fight_bench(mob: str, dist: int) -> tuple[str, ...]:
     """A flat stone arena around the player (bench worlds only), night, a stone sword and a shield, full health, one
     ``mob`` ``dist`` blocks away (persistent, adult), the player facing its eyes."""

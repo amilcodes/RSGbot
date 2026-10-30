@@ -1652,6 +1652,7 @@ class DirectPrims:
             return None
 
         bar0 = bar = await dragon_bar()
+        tried: set[int] = set()  # unknown hotbar slots already used (a bed is used up by its click)
         for k in range(n):
             s = await frozen_snap(mc)
             if s.health is not None and s.health < 8:
@@ -1660,8 +1661,14 @@ class DirectPrims:
             rows = list(getattr(s, "hotbar", None) or ())
             idx = next((i for i, r in enumerate(rows) if str(getattr(getattr(r, "stack", None), "item", "") or "").endswith("_bed")), None)
             if idx is None:
+                # the HUD has no bed icon yet: a bed reads as an unknown slot (live 2026-10-30 END-6: perched dragon, head
+                # over the spot, "no bed left in the hotbar" with four beds in it). Try the unknown slots in turn; the
+                # placement is checked on F3 (a bed at the foot cell) before the click
+                idx = next((i for i, r in enumerate(rows) if i not in tried and str(getattr(r, "state", "")) in ("unknown", "SlotState.UNKNOWN")), None)
+            if idx is None:
                 blasts.append("no bed left in the hotbar")
                 break
+            tried.add(idx)
             await mc.ensure_running()
             await ctx.body.select_slot(idx)
             await mc.wait(1)
@@ -1679,6 +1686,11 @@ class DirectPrims:
             s = await self._aim_at(ctx, mc, (foot[0] + 0.02, foot[1] + 0.3, foot[2] + 0.5))
             tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
             if tb is None or (tb.x, tb.y, tb.z) != foot or not bid.endswith("_bed"):
+                if tb is not None and (tb.x, tb.y, tb.z) == foot and not bid.endswith(":air"):
+                    blasts.append(f"bed {k + 1}: hotbar slot {idx + 1} placed {bid} on the bed spot, not a bed: mine it off, then bed_bomb again")
+                    break
+                if str(getattr(rows[idx], "state", "")) in ("unknown", "SlotState.UNKNOWN"):
+                    continue  # that unknown slot held no bed (nothing placed): the next
                 blasts.append(f"bed {k + 1}: not placed (the foot cell shows {bid or 'nothing'})")
                 break
             hb = s.health
