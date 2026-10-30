@@ -2009,7 +2009,7 @@ async def test_the_run_in_goes_north_of_the_bed_craters_into_the_pit_in_the_sim(
     never craters): the old way in, goto_cell x=5 z=-2, ended in the crater under a ring 3 blocks up, and the pilot
     backed off from a perch at the rim. run_in keeps out of the blasts: from the east watch spot it sprints to 6,-6 and
     1,-5, over the ring at x 1 z -3 and down into the bowl at 1,-1, then into the pit 2,0, crouched. From the north it
-    skips the first leg."""
+    skips the first leg; from the top of a 2-high watch pillar it steps off first."""
     from rsg.bodies.sim.testkit import fill, place_player
     from rsg.core.outcome import OutcomeStatus
     from rsg.core.units import Dimension
@@ -2022,8 +2022,9 @@ async def test_the_run_in_goes_north_of_the_bed_craters_into_the_pit_in_the_sim(
     h, reg = await _sim_direct(w)
     old = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 5, "z": -2}, {"do": "goto_cell", "x": 2, "z": 0}], "hazard_gate": False}, tick_budget=2400)
     assert old.status is OutcomeStatus.FAILED, (old.reason, old.detail)
-    for start in ((26.5, 0.5), (4.5, -12.5)):
-        place_player(w, start[0], 70.0, start[1], yaw=90.0, pitch=20.0)
+    fill(w, 22, 70, 0, 22, 71, 0, "minecraft:cobblestone")  # a 2-high watch pillar (out of the clouds on the ground)
+    for start in ((26.5, 0.5), (4.5, -12.5), (22.5, 0.5)):
+        place_player(w, start[0], 72.0 if start[0] == 22.5 else 70.0, start[1], yaw=90.0, pitch=20.0)
         out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "run_in"}], "hazard_gate": False}, tick_budget=3600)
         assert out.status is OutcomeStatus.SUCCEEDED, (start, out.reason, out.detail)
         assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 0) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)

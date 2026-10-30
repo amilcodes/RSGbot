@@ -93,6 +93,7 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - **Fireballs:** several clouds caught the pilot at its 20-25 block watch spot.
   - **Shelter:** it built a roofed cell 15 blocks out and missed a perch from inside it. The dragon could not see it and left after 5 s.
   - **Goal now:** watch 35-40 out; never roof in.
+- **Fireball clouds (source, `DragonFireballEntity.onCollision`):** the cloud forms where the fireball burst, but if a living entity is within 4 blocks of the burst, the cloud is moved onto that entity's feet. It is Instant Damage II applied at half strength (6 a second), radius 3 growing to 7 over 30 s, and its box is half a block high. So a dodge must take the player 4+ blocks from the burst, and one block up (pillar n=1) leaves any cloud. The goal now has the pilot wait on a 2-high pillar at the watch spot, and run_in steps off it (sim).
 - **Swoops (source):** `HoldingPatternPhase` swoops at the closest player within 64 of the portal with chance about 1/(⌊dist²/512⌋+2) per lap, plus 1/(crystals+2). `StrafePlayerPhase` shoots only when it can see the player and ends only with a shot.
 
 - **END-8's end, and the biggest finding:** the dragon never sees a player it once failed to see.
