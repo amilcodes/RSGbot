@@ -53,6 +53,7 @@ import json
 import math
 import os
 import re
+import time
 from types import SimpleNamespace
 from typing import Any, Literal
 
@@ -123,6 +124,8 @@ END_BED_S = ((5, 3, 0), (5, 3, 1), (5.5, 3.75, 1.0))  # floating, clicked on the
 # on the shield below the ray is cleared)
 DRAGON_GROWL = "entity.ender_dragon.growl"  # vanilla plays it as the perched dragon roars at a player within 20 blocks
 DRAGON_SHOOT = "entity.ender_dragon.shoot"  # a fireball on its way
+DRAGON_FLAP = "entity.ender_dragon.flap"  # its wingbeat: every 10 ticks while it sits, every 30-55 in flight (heard ~80 out)
+PERCH_POLLS = 3  # polls in a row (WAIT_PERCH_CHUNK apart) on which a perch sound was replayed
 WAIT_PERCH_CHUNK = 10
 END_BED_GAP_TICKS = 10
 """The dragon's hurt cooldown: a blast this many ticks after the last counts in full (sooner, only what it does over the
@@ -828,6 +831,7 @@ class DirectPrims:
 
     def __init__(self, registry: SkillRegistry) -> None:
         self.registry = registry
+        self._clock = time.monotonic  # wall clock for subtitle ages (wait_perch); a test swaps it
         self._bridge_out: dict[tuple[int, int, int], int] = {}
         """Blocks out from land of each block a Nether bridge placed (:data:`NETHER_BRIDGE_MAX`)."""
 
@@ -1638,17 +1642,31 @@ class DirectPrims:
 
     async def _wait_perch(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any]) -> Outcome | None:
         """``wait_perch ticks``: let the world run in WAIT_PERCH_CHUNK-tick steps, reading the subtitles and health after
-        each, until the perched dragon roars (vanilla SittingAttackingPhase plays the growl every tick for 40 ticks at a
-        player within 20 blocks: a growl still fresh at three polls in a row, or seen at four when its age is unread; a
-        flying dragon growls once every 10-20 s, live 2026-10-30 END-8 came back "PERCHED" 38 blocks out on one), a
-        fireball is shot, the player is hurt, or the ticks run out (the user 2026-10-30: be ready for the perch by
-        observation; a wait per decision checked one frame every 2 s of game time at ~10 s a decision)."""
+        each, until the dragon is sitting on the fountain, a fireball is shot, the player is hurt, or the ticks run out
+        (the user 2026-10-30: be ready for the perch by observation). Sitting is heard, not guessed from one sound (a
+        flying dragon growls every 10-20 s and flaps every 30-55 ticks; live END-8 came back "PERCHED" 38 blocks out on
+        one growl): its wingbeat replayed at PERCH_POLLS polls in a row (vanilla: sitting, its wings run 0.1 a tick, so
+        "Dragon flaps" every 10 ticks, heard well beyond the 20 blocks it roars at; END-11 missed two perches from 30+ out
+        for want of it), or its roar replayed so (SittingAttackingPhase plays the growl every tick for 40 ticks at a
+        player within 20 blocks). Replayed: the subtitle is younger than it would be had it not sounded again since the
+        last poll (its age is read off the fading text; wall time between polls is uneven in lockstep)."""
         s0 = await frozen_snap(mc)
         if s0.dimension is not Dimension.END:
             return Outcome.failed(ctx.call, "direct.primitive_error", "wait_perch is for the End only")
         h0, waited, why = s0.health, 0, None
         heard: list[str] = []
-        fresh_run = seen_run = 0  # polls in a row with a fresh growl / with any growl
+        last: dict[str, tuple[float, float | None]] = {}  # sound -> (monotonic time, subtitle age) at the last poll
+        runs = {DRAGON_FLAP: 0, DRAGON_GROWL: 0}
+        seen_growl = 0  # polls in a row with a growl of unread age
+
+        def replayed(sound: str, age: float | None, now: float) -> bool | None:
+            prev = last.get(sound)
+            if age is None:
+                return None
+            if prev is None or prev[1] is None:
+                return age <= 0.35
+            return age + 0.05 < prev[1] + (now - prev[0])
+
         while waited < ticks:
             await mc.ensure_running()
             await mc.wait(WAIT_PERCH_CHUNK)
@@ -1657,23 +1675,32 @@ class DirectPrims:
             if stop is not None:
                 return stop
             s = await mc.snap()
-            growl = None
+            now = self._clock()
+            found: dict[str, tuple[str, float | None]] = {}
             for line in getattr(s, "subtitles", None) or ():
                 key = subtitle_stem(line.key) if line.key is not None else ""
                 d = getattr(line.direction, "value", "")
                 text = f"{line.text}" + (f" ({d})" if d and d != "none" else "")
-                if key.startswith(DRAGON_GROWL):
-                    growl = (text, getattr(line, "age_s", None))
-                    if text not in heard:
-                        heard.append(text)
-                elif key.startswith(DRAGON_SHOOT):
+                if key.startswith(DRAGON_SHOOT):
                     why = f"FIREBALL: '{text}': sprint 8+ blocks sideways now, out of where it lands"
-                elif key.startswith("entity.ender_dragon") and text not in heard:
+                for sound in runs:
+                    if key.startswith(sound):
+                        found[sound] = (text, getattr(line, "age_s", None))
+                if key.startswith("entity.ender_dragon") and text not in heard:
                     heard.append(text)
-            seen_run = seen_run + 1 if growl is not None else 0
-            fresh_run = fresh_run + 1 if growl is not None and growl[1] is not None and growl[1] <= 0.5 else 0
-            if why is None and growl is not None and (fresh_run >= 3 or (growl[1] is None and seen_run >= 4)):
-                why = f"PERCHED: '{growl[0]}' goes on (the perched dragon roars at a player within 20 blocks)"
+            for sound in runs:
+                got = found.get(sound)
+                r = replayed(sound, got[1], now) if got is not None else False
+                runs[sound] = runs[sound] + 1 if r else 0
+                last[sound] = (now, got[1]) if got is not None else (now, None)
+            growl = found.get(DRAGON_GROWL)
+            seen_growl = seen_growl + 1 if growl is not None and growl[1] is None else 0
+            if why is None and (runs[DRAGON_GROWL] >= PERCH_POLLS or seen_growl >= PERCH_POLLS + 1):
+                why = f"PERCHED: '{growl[0] if growl else 'Dragon growls'}' goes on (the perched dragon roars at a player within 20 blocks)"
+            if why is None and runs[DRAGON_FLAP] >= PERCH_POLLS:
+                text = found[DRAGON_FLAP][0]
+                why = (f"PERCHED: '{text}' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): "
+                       "it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing, or it flies off")
             if why is None and h0 is not None and s.health is not None and s.health < h0:
                 why = f"HURT: health {h0:g} -> {s.health:g} (purple cloud? step out of it)"
             if why is not None:

@@ -1806,7 +1806,8 @@ async def test_an_escape_in_the_end_steps_down_a_short_drop_a_calm_move_stops_in
 
 async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
     """The user 2026-10-30: be ready for the perch by observation. wait_perch runs the world in short steps and comes
-    back when the dragon growls (it roars as it perches with a player within 20 blocks), shoots, or the player is hurt."""
+    back when the dragon sits on the fountain (its wingbeat or its roar replayed at three polls in a row), shoots, or the
+    player is hurt; one growl or the slow wingbeat of a flying dragon is not a perch (live END-8, END-11)."""
     from types import SimpleNamespace
 
     from rsg.commander.direct_skill import DirectPrims
@@ -1815,12 +1816,17 @@ async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
     def line(key, text, age=None):
         return SimpleNamespace(key=key, text=text, direction=SimpleNamespace(value="left"), age_s=age)
 
+    def frame(*lines, health=20.0):
+        return SimpleNamespace(subtitles=list(lines), health=health)
+
     async def run(frames, ticks=200):
         seq = list(frames)
         waited = []
+        clock = [0.0]
 
         async def wait(n):
             waited.append(n)
+            clock[0] += 0.5  # half a second of wall time a poll
 
         async def snap():
             return seq.pop(0) if len(seq) > 1 else seq[0]
@@ -1834,26 +1840,31 @@ async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
         mc = SimpleNamespace(wait=wait, snap=snap, snap_motor=snap_motor, ensure_running=noop)
         ctx = SimpleNamespace(body=SimpleNamespace(capture=noop), views=SimpleNamespace(latest=lambda: None), call=SimpleNamespace(abort_conditions=()))
         hp = {"notes": []}
-        out = await DirectPrims(None)._wait_perch(ctx, mc, ticks, hp)
+        prims = DirectPrims(None)
+        prims._clock = lambda: clock[0]
+        out = await prims._wait_perch(ctx, mc, ticks, hp)
         return out, hp["notes"][0], sum(waited)
 
-    quiet = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.flap", "Dragon flaps")], health=20.0)
-    growl = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.growl", "Dragon growls", 0.1)], health=20.0)
-    growl_unread = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.growl", "Dragon growls")], health=20.0)
-    growl_aged = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.growl", "Dragon growls", 1.2)], health=20.0)
-    shoot = SimpleNamespace(subtitles=[line("subtitles.entity.ender_dragon.shoot", "Dragon shoots")], health=20.0)
-    hurt = SimpleNamespace(subtitles=[], health=14.0)
-    # the perched roar: the growl replayed every tick, fresh at every poll (three polls)
-    out, note, t = await run([quiet, quiet, growl])
-    assert out is None and note.startswith("wait_perch: PERCHED") and t == 50 and "Dragon flaps" in note, (note, t)
-    out, note, t = await run([quiet, growl_unread])
+    G, F, S = "subtitles.entity.ender_dragon.growl", "subtitles.entity.ender_dragon.flap", "subtitles.entity.ender_dragon.shoot"
+    quiet = frame()
+    # the perched roar: the growl replayed every tick, so always young
+    out, note, t = await run([quiet, quiet] + [frame(line(G, "Dragon growls", 0.05))] * 4)
+    assert out is None and note.startswith("wait_perch: PERCHED") and "growls" in note and t == 50, (note, t)
+    out, note, t = await run([quiet] + [frame(line(G, "Dragon growls"))] * 5)
     assert note.startswith("wait_perch: PERCHED") and t == 50, (note, t)
-    # a flying dragon's single growl (live 2026-10-30 END-8: "PERCHED" 38 blocks out): fresh once, then ageing
-    out, note, t = await run([quiet, growl, growl_aged, growl_aged, quiet], ticks=100)
+    # one growl of a flying dragon: it ages half a second a poll
+    out, note, t = await run([quiet, frame(line(G, "Dragon growls", 0.1)), frame(line(G, "Dragon growls", 0.6)), frame(line(G, "Dragon growls", 1.1)), quiet], ticks=100)
     assert "no perch in 100 ticks" in note and "Dragon growls" in note, (note, t)
-    out, note, t = await run([quiet, shoot])
+    # a sitting dragon's wings beat every 10 ticks: the flap young at every poll, heard from far beyond 20 blocks
+    out, note, t = await run([quiet] + [frame(line(F, "Dragon flaps", 0.1))] * 5)
+    assert note.startswith("wait_perch: PERCHED") and "beats every half second" in note and t == 40, (note, t)
+    # a flying dragon flaps every 30-55 ticks: young at one poll in three
+    flying = [frame(line(F, "Dragon flaps", a)) for a in (0.1, 0.6, 1.1, 0.1, 0.6, 1.1, 0.1, 0.6, 1.1, 0.1)]
+    out, note, t = await run(flying, ticks=100)
+    assert "no perch in 100 ticks" in note, (note, t)
+    out, note, t = await run([quiet, frame(line(S, "Dragon shoots"))])
     assert note.startswith("wait_perch: FIREBALL") and t == 20, note
-    out, note, t = await run([hurt])
+    out, note, t = await run([frame(health=14.0)])
     assert note.startswith("wait_perch: HURT") and t == 10, note
     out, note, t = await run([quiet], ticks=50)
     assert "no perch in 50 ticks" in note and t == 50, note
