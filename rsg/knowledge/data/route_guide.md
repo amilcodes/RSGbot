@@ -340,8 +340,8 @@ Blaze rods (fortress):
   flies off a perch once it has taken more than 50 there and the crystals heal it between perches, so a perch is one
   burst: a first bed of ~45 (it stays), a strong one (it lifts off), one more as it rises (~40). Crystals can stay up.
   bed_setup (on the ground 4 east, 2 south of the pillar, 3 obsidian) stands a two-high obsidian column 5 east, 1 south
-  and a shield 4 east, 0 south; then wait 35-40 blocks east on the pillar's east-west line (it swoops at a player near
-  the fountain about every other lap, one in three out there; it lands from the far side, its head toward you); when it
+  and a shield 4 east, 0 south; then wait 25-30 blocks east on the pillar's east-west line (it swoops at a player near
+  the fountain about every other lap at 20, one in three out there; it lands from the far side, its head toward you); when it
   spirals down, sprint into the pit cell 2 east of the pillar (z 0) and, once its head hangs low over the column,
   bed_bomb n=3.
 - It decides only ONCE whether it can see you: the first time it perches with you within 150 blocks, if you are
