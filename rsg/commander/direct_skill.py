@@ -99,7 +99,21 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb"]
+
+# The End one-cycle (the user 2026-10-30), relative to the exit fountain's pillar column (x 0, z 0; the same in every
+# world) and Y0, the pit floor's block y (the bedrock under the pit, one block below the ground's top): the bed lies on
+# two obsidian set flush into the ground (foot cell 5 east 3 south, pillow 6 east 3 south: it faces east), one obsidian
+# on the ground at 5 east 2 south shields the stance, the pit cell 2 east 1 south. Vanilla 1.16.1 explosion maths on the
+# measured fountain (live/end/bed_cover_search.py, perch_bench.py): five beds in a row cost the player 1 HP each (Easy)
+# and take 50-55 off a head turned within 10 degrees toward the stance; obsidian under the bed keeps the blasts from
+# cratering the spot. Every aim below was checked for a clear ray with a margin at its build stage. bed_setup works from
+# the ground cell 4 east 3 south (the far platform cell is out of reach from the stance).
+END_STANCE = (2, 1)  # the pit cell bed_bomb works from (feet Y0+1)
+END_BUILD = (4, 3)  # the ground cell bed_setup works from (feet Y0+2)
+END_PLATFORM = ((6, 1, 3), (5, 1, 3))  # (dx, dy over Y0, dz): the far cell first
+END_SHIELD = (5, 2, 2)
+END_BED_GAP_TICKS = 12  # a bed blast only hurts the dragon half a second or more after the last one
 
 
 def fight_tracker(skill: Any) -> Any:
@@ -188,6 +202,18 @@ PROBE_PITCHES = (69.7, 49.2, 35.2, 26.8, 21.6, 17.9, 15.4)  # level ground at ~0
 STEP = "step"  # _near_ground: a one-block step ahead (a jump climbs it)
 STEP_NOTE = "a one-block step ahead: jumped onto it"
 MOVE_REST_PITCH = 10.0  # the least downward pitch a probed move leaves the view at
+END_LOOK_BAND = 20.0
+"""In the End no look rests within this many degrees of level: endermen stand all over the island, and vanilla counts a
+stare when the crosshair passes within ~4 degrees (10 blocks) to ~2 (40 blocks) of an enderman's eyes, about a block
+above the player's, with nothing between. A look into the band goes to this pitch down instead (the horizon stays in
+the upper part of the frame); looks up past it (the dragon in the air) are untouched."""
+
+
+def end_pitch(pitch: float, dimension: Any) -> float:
+    """``pitch`` moved out of the End's level band (END_LOOK_BAND): down to the band's edge."""
+    if dimension is Dimension.END and -END_LOOK_BAND < pitch < END_LOOK_BAND:
+        return END_LOOK_BAND
+    return pitch
 LAVA_CHECKS = 3  # frame lava readings a move start may check with an F3 look
 PROBE_COARSE = (69.7, 35.2, 21.6, 15.4)  # level ground under all four: the path is verified without the rest
 """Uncrouched forward walks look along the path at this pitch before each stretch: from the 1.62 eye height the ray meets
@@ -1403,6 +1429,151 @@ class DirectPrims:
         hp["notes"].append(f"seal: stepped back to {back.x},{back.y},{back.z} and plugged {here.x},{here.y}..{here.y + 1},{here.z} with {item.removeprefix('minecraft:')}")
         return None
 
+    async def _end_stance(self, ctx: SkillContext, mc: Any, what: str, where: tuple[int, int], rise: int, how: str) -> tuple[Any, int] | Outcome:
+        """(snapshot, Y0) when the player stands in the End's fountain cell ``where`` (feet Y0 + ``rise``), standing; a
+        failure saying where to stand otherwise."""
+        s = await frozen_snap(mc)
+        if s.position is None:
+            return Outcome.failed(ctx.call, "motor.f3_unreadable", f"{what}: position unknown")
+        if s.dimension is not Dimension.END:
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"{what} is for the End's exit fountain only")
+        if (math.floor(s.position.x), math.floor(s.position.z)) != where:
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"{what}: stand in the cell x {where[0]}, z {where[1]} (F3 x {where[0]}.2-{where[0]}.8, z "
+                                  f"{where[1]}.2-{where[1]}.8: {how}); you are at {s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}")
+        if bool(getattr(mc, "sneak_held", False)):
+            await hold_sneak(ctx, False)  # crouched, use on a bed places the held item instead of using the bed
+        return s, math.floor(s.position.y + 1e-6) - rise
+
+    async def _aim_at(self, ctx: SkillContext, mc: Any, point: tuple[float, float, float], s: Any = None) -> Any:
+        """Turn the eye onto ``point`` (one direct turn with a frozen check, as the look-ahead does); the snapshot after."""
+        if s is None:
+            s = await frozen_snap(mc)
+        if s.position is None:
+            return s
+        dx, dy, dz = point[0] - s.position.x, point[1] - (s.position.y + EYE), point[2] - s.position.z
+        return await self._probe_look(ctx, mc, math.degrees(math.atan2(-dx, dz)), math.degrees(math.atan2(-dy, math.hypot(dx, dz))), s)
+
+    async def _bed_setup(self, ctx: SkillContext, mc: Any, hp: dict[str, Any]) -> Outcome | None:
+        """``bed_setup``: from the ground cell END_BUILD, the one-cycle cover: the two ground cells under the bed spot dug
+        out and refilled with obsidian (blasts cannot crater it), then one obsidian on the ground between the stance and
+        the pillow. Each target is checked on F3's targeted block before the click; built parts are kept."""
+        got = await self._end_stance(ctx, mc, "bed_setup", END_BUILD, 2, "on the ground 4 east and 3 south of the pillar, next to the bed spot")
+        if isinstance(got, Outcome):
+            return got
+        s, y0 = got
+        if s.hotbar_index_of("minecraft:obsidian") is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "bed_setup: no obsidian in the hotbar (it needs 3)")
+        done: list[str] = []
+
+        def cell(rel: tuple[int, int, int]) -> tuple[int, int, int]:
+            return (rel[0], y0 + rel[1], rel[2])
+
+        def top(c: tuple[int, int, int]) -> tuple[float, float, float]:
+            return (c[0] + 0.5, c[1] + 1.0, c[2] + 0.5)
+
+        async def block_at(target: tuple[int, int, int], point: tuple[float, float, float]) -> str | None:
+            s2 = await self._aim_at(ctx, mc, point)
+            tb = s2.targeted_block
+            return str(getattr(s2, "targeted_block_id", "") or "") if tb is not None and (tb.x, tb.y, tb.z) == target else None
+
+        async def place(support: tuple[int, int, int], point: tuple[float, float, float], into: tuple[int, int, int]) -> bool:
+            s2 = await self._aim_at(ctx, mc, point)
+            tb = s2.targeted_block
+            if tb is None or (tb.x, tb.y, tb.z) != support:
+                return False
+            await mc.ensure_running()
+            await ctx.body.select_slot(int(s2.hotbar_index_of("minecraft:obsidian")))
+            await ctx.body.use(1)
+            await mc.wait(2)
+            return (await block_at(into, top(into)) or "").endswith("obsidian")
+
+        for rel in END_PLATFORM:  # dig both cells (the far one first)
+            c = cell(rel)
+            bid = await block_at(c, top(c))
+            if bid is None or bid.endswith("obsidian") or bid.endswith(":air"):
+                continue
+            from .direct2_skill import best_tool
+
+            params: dict[str, Any] = {"x": c[0], "y": c[1], "z": c[2], "expect_id": bid}
+            tool = best_tool(getattr(s, "hotbar", None), bid)
+            if tool is not None:
+                params["tool"] = tool
+            out = await guarded(ctx, mc, delegate(ctx, self.registry, "motor.break_block", params), hp, "bed_setup", back_out=False)
+            if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                return Outcome.failed(ctx.call, out.reason or "direct.primitive_error", f"bed_setup: could not dig {c[0]},{c[1]},{c[2]} ({bid}): {out.detail}"[:600])
+            done.append(f"dug {c[0]},{c[1]},{c[2]}")
+        far, near = cell(END_PLATFORM[0]), cell(END_PLATFORM[1])
+        for c, tries in ((far, (((far[0], far[1] - 1, far[2]), top((far[0], far[1] - 1, far[2]))), ((far[0] + 1, far[1], far[2]), (far[0] + 1.02, far[1] + 0.5, far[2] + 0.5)))),
+                         (near, (((near[0], near[1] - 1, near[2]), top((near[0], near[1] - 1, near[2]))), (far, (far[0] + 0.02, far[1] + 0.5, far[2] + 0.5))))):
+            if (await block_at(c, top(c)) or "").endswith("obsidian"):
+                continue
+            for support, point in tries:  # the hole's floor, else a side
+                if await place(support, point, c):
+                    done.append(f"obsidian {c[0]},{c[1]},{c[2]}")
+                    break
+            else:
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"bed_setup: obsidian into {c[0]},{c[1]},{c[2]} failed (no face to place against was in view); done: {', '.join(done) or 'nothing'}")
+        sh = cell(END_SHIELD)
+        if not (await block_at(sh, top(sh)) or "").endswith("obsidian"):
+            under = (sh[0], sh[1] - 1, sh[2])
+            if not await place(under, top(under), sh):
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"bed_setup: the shield obsidian on {under[0]},{under[1]},{under[2]} failed (is the ground there?); done: {', '.join(done)}")
+            done.append(f"shield {sh[0]},{sh[1]},{sh[2]}")
+        hp["notes"].append(f"bed_setup: ready ({', '.join(done) or 'already built'}): bed spot on obsidian at {near[0]},{near[1]},{near[2]}-{far[0]},{far[1]},{far[2]}, "
+                           f"shield {sh[0]},{sh[1]},{sh[2]}; the stance for bed_bomb: pit cell {END_STANCE[0]},{y0 + 1},{END_STANCE[1]}")
+        return None
+
+    async def _bed_bomb(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any]) -> Outcome | None:
+        """``bed_bomb n``: from the stance, n beds onto the obsidian bed spot (facing east: foot on the near cell, pillow on
+        the far one, under a head turned toward the stance), each clicked on its foot, at least END_BED_GAP_TICKS apart.
+        Stops early under 8 health or with no bed in the hotbar."""
+        got = await self._end_stance(ctx, mc, "bed_bomb", END_STANCE, 1, "in the fountain's pit, 2 east and 1 south of the pillar, one block lower than the ground")
+        if isinstance(got, Outcome):
+            return got
+        s, y0 = got
+        near = (END_PLATFORM[1][0], y0 + END_PLATFORM[1][1], END_PLATFORM[1][2])
+        foot = (near[0], near[1] + 1, near[2])
+        h0 = s.health
+        blasts: list[str] = []
+        for k in range(n):
+            s = await frozen_snap(mc)
+            if s.health is not None and s.health < 8:
+                blasts.append(f"stopped at {s.health:g} health")
+                break
+            rows = list(getattr(s, "hotbar", None) or ())
+            idx = next((i for i, r in enumerate(rows) if str(getattr(getattr(r, "stack", None), "item", "") or "").endswith("_bed")), None)
+            if idx is None:
+                blasts.append("no bed left in the hotbar")
+                break
+            await mc.ensure_running()
+            await ctx.body.select_slot(idx)
+            await mc.wait(1)
+            s = await self._aim_at(ctx, mc, (near[0] + 0.5, near[1] + 1.0, near[2] + 0.85))  # past the shield; the facing snaps east
+            tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
+            if tb is not None and (tb.x, tb.y, tb.z) == foot and bid.endswith("_bed"):
+                pass  # a bed from an earlier click is still there: click it
+            elif tb is None or (tb.x, tb.y, tb.z) != near or not bid.endswith("obsidian"):
+                blasts.append(f"bed {k + 1}: the bed spot is not in view as obsidian (aimed at {bid or 'nothing'} {None if tb is None else (tb.x, tb.y, tb.z)}): run bed_setup")
+                break
+            else:
+                await mc.ensure_running()
+                await ctx.body.use(1)
+                await mc.wait(1)
+            s = await self._aim_at(ctx, mc, (foot[0] + 0.02, foot[1] + 0.3, foot[2] + 0.5))
+            tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
+            if tb is None or (tb.x, tb.y, tb.z) != foot or not bid.endswith("_bed"):
+                blasts.append(f"bed {k + 1}: not placed (the foot cell shows {bid or 'nothing'})")
+                break
+            hb = s.health
+            await mc.ensure_running()
+            await ctx.body.use(1)
+            await mc.wait(2)
+            s = await frozen_snap(mc)
+            blasts.append(f"bed {k + 1} exploded (health {hb:g} -> {s.health:g})" if hb is not None and s.health is not None else f"bed {k + 1} exploded")
+            await mc.wait(END_BED_GAP_TICKS - 2)
+        hp["notes"].append(f"bed_bomb: {'; '.join(blasts)}" + (f"; health {h0:g} -> {s.health:g}" if h0 is not None and s.health is not None else ""))
+        return None
+
     async def _shelter(self, ctx: SkillContext, mc: Any, window: bool, hp: dict[str, Any], *, roof: bool = True) -> Outcome | None:
         """Wall the player into its own block: each side at feet and head height (the facing side's head cell left open with
         ``window``). No roof: from inside, the top face of a block above the eye cannot be seen to place on. Live 2026-10-17
@@ -1866,6 +2037,11 @@ class DirectPrims:
                 await mc.ensure_running()
                 await body.look(float(a.dyaw or 0.0), float(a.dpitch or 0.0), LookMode.REL)  # no F3 facing: open-loop turn
                 return None
+            safe = end_pitch(float(pitch), s.dimension)
+            if safe != pitch and isinstance(hp.get("notes"), list):
+                hp["notes"].append(f"END: pitch {pitch:.0f} is level enough to meet an enderman's eyes: looking {safe:.0f} down instead "
+                                   f"(the horizon stays in the top of the frame; look up past -{END_LOOK_BAND:.0f} for the dragon in the air)")
+            pitch = safe
             out = await delegate(ctx, self.registry, "motor.look_to", {"yaw": float(yaw), "pitch": float(pitch), "tol_deg": 1.0})
             return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else out
         if a.do == "sneak":
@@ -1890,6 +2066,10 @@ class DirectPrims:
             return await self._shelter(ctx, mc, a.window is not False, hp, roof=a.roof is not False)
         if a.do == "seal":
             return await self._seal(ctx, mc, hp)
+        if a.do == "bed_setup":
+            return await self._bed_setup(ctx, mc, hp)
+        if a.do == "bed_bomb":
+            return await self._bed_bomb(ctx, mc, int(a.n or 4), hp)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()
@@ -2045,7 +2225,7 @@ class DirectPrims:
                         if s.facing is not None:
                             # at least slightly down: a level view rests on the eyes of an enderman 15-25 blocks off and
                             # angers it (live 2026-10-17 pearls run 9)
-                            await self._probe_look(ctx, mc, float(s.facing.yaw), max(float(pitch0), MOVE_REST_PITCH), s)
+                            await self._probe_look(ctx, mc, float(s.facing.yaw), end_pitch(max(float(pitch0), MOVE_REST_PITCH), s.dimension), s)
                 return None
             opening = await self._attack_opening(mc) if a.do == "attack" else None
             async with mc.holding(keys):

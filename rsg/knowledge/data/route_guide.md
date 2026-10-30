@@ -331,15 +331,20 @@ Blaze rods (fortress):
   Fill the frames, then jump in.
 
 == 13. THE END ==
-- You arrive on an obsidian platform 100 blocks east of the island centre (the exit fountain at 0,0). Bridge or
-  staircase west to the island; never pearl or walk toward the void. Endermen everywhere: do not look at their heads.
-- The dragon has 200 HP. End crystals on the obsidian pillars heal it (within 32 blocks): destroy them first with arrows,
-  or by pillaring up and hitting them from below a safe distance (they explode, 6 power: never punch one point blank).
-- The dragon perches on the fountain more often when fewer crystals remain. Arrows do not hurt it while perched: hit its
-  head with an axe/sword then; avoid its purple breath (6 damage per second) and do not stand in front of it when it takes off.
-- Beds explode in the End (huge damage). A bed set by the perched dragon's head and clicked hits it very hard, but the
-  blast also hits you: only do it from behind an obsidian block. Without that, melee is the safe way.
-- When the dragon dies the exit portal opens: jump in to finish.
+- You arrive on an obsidian platform 100 blocks east of the island centre (the exit fountain: a bedrock pillar at x 0,
+  z 0 in a one-block-deep pit ringed by bedrock). Bridge or staircase west to the island; never pearl or walk toward the
+  void. Endermen everywhere: never let the crosshair rest level over open ground (their eyes); look down at the ground
+  or up at the sky. The harness moves level looks 20 degrees down in the End.
+- The fast kill is the ONE CYCLE with beds (keep the village's beds for it, 5+): beds explode in the End (power 5);
+  one under the perched dragon's head takes ~50 of its 200 HP, 4 kill it, each at least half a second after the last.
+  Crystals can stay up. bed_setup (on the ground 4 east, 3 south of the pillar, 3 obsidian) builds the cover; then
+  wait about 15 blocks east, inside 20 blocks; when the dragon comes down onto the pillar, stand in the pit cell 2 east,
+  1 south of the pillar and, once its head hangs low over the bed spot (it turns toward you), bed_bomb n=4.
+- The dragon perches with chance 1 in (crystals alive + 3) per lap; it stays while a player is within 20 blocks (up to
+  four 10-second breaths), else it leaves after 5 s. Its breath and its fireballs leave PURPLE clouds (about 3 hearts a
+  second): step out of purple at once; the pit by the pillar is outside the perch breath. Arrows do nothing to a perched
+  dragon; melee its head as a fallback.
+- When the dragon dies the exit portal opens in the fountain: wait for the death animation, then walk in.
 
 == 14. WHAT YOU SHOULD BE CARRYING (suggested targets by stage; get them when cheap, never as a long detour) ==
 - Leaving the start area: 4+ logs or 16 planks worth, 4+ spare sticks, a crafting table, a stone pickaxe (and the
@@ -361,7 +366,7 @@ Blaze rods (fortress):
   last pickaxe for emergencies (stop tunnelling and walling in with it) and make another (3 cobblestone or blackstone +
   2 sticks) as soon as you can. Live 2026-10-26: at a fortress with a sword, a shield and 500 netherrack, a pilot that
   had worn out its pickaxes turned back for the Overworld instead of fighting.
-- Stronghold and End: 12-14+ eyes, pickaxe, 64+ blocks, food, beds (only from behind obsidian), a bow and arrows if
+- Stronghold and End: 12-14+ eyes, pickaxe, 64+ blocks, food, 5+ beds and 3+ obsidian (the one cycle), a bow and arrows if
   you have them, a bucket of water for falls in the Overworld.
 - Always hold the right tool: select the pickaxe before mining stone or ore (the hand breaks stone very slowly and
   drops nothing), the axe for wood, food to eat. A tool breaks without warning when its durability runs out.

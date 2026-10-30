@@ -581,6 +581,76 @@ register(
     )
 )
 
+END_BEDS = ("/replaceitem entity @p main.5 minecraft:bow 1", "/replaceitem entity @p main.6 minecraft:water_bucket 1",
+            "/replaceitem entity @p hotbar.1 minecraft:white_bed 1", "/replaceitem entity @p hotbar.3 minecraft:white_bed 1",
+            "/replaceitem entity @p hotbar.7 minecraft:white_bed 1", "/replaceitem entity @p main.1 minecraft:white_bed 1",
+            "/replaceitem entity @p main.3 minecraft:white_bed 1", "/replaceitem entity @p main.4 minecraft:white_bed 1")
+"""The dragon kit rearranged for the one-cycle: 7 beds, 4 of them in the hotbar (1, 3, 4, 7; bed_bomb uses hotbar beds)
+and 3 in the inventory, the bow and the water bucket moved to the inventory: what a run that kept the village's beds
+carries into the End (the user 2026-10-30: save beds from the village spawn for the one-cycle)."""
+
+END_ONE_CYCLE_GOAL = (
+    "You are on the obsidian platform at the edge of the End (about 100, 49, 0), just arrived, with: 7 beds (hotbar 1, "
+    "3, 4 and 7, three more in the inventory), 4 obsidian (hotbar 5), 128 cobblestone (hotbar 2 and the inventory), an "
+    "iron pickaxe (hotbar 6), a stone axe (hotbar 0), 20 cooked beef (hotbar 8), a bow, arrows and a water bucket in the "
+    "inventory and a shield in the offhand. GOAL: kill the ender dragon in ONE CYCLE: beds at its first perch on the "
+    "fountain. "
+    "THE END: endermen stand all over the island. Never let the crosshair rest level over open ground: that is where "
+    "their eyes are, and a stared-at enderman teleports to you and hits 4-6 a blow. Look DOWN at the ground ahead or UP at "
+    "the sky (the dragon); the harness moves level looks 20 degrees down for you (the horizon stays in the top of the "
+    "frame). Never walk toward the void at the island's edge. The fountain is the bedrock pillar in the middle of the "
+    "island at x 0, z 0 (its height differs by world; F3 shows it when you are there), in a one-block-deep pit ringed by "
+    "bedrock, among the tall obsidian pillars with the crystals on top: leave the crystals alone. "
+    "THE DRAGON: it circles the pillars. Each time it finishes a lap it may come down to perch on top of the fountain "
+    "(1 chance in crystals+3: a few minutes with all ten crystals). In between it sometimes swoops at you and spits "
+    "fireballs that leave PURPLE clouds on the ground: never stand in purple (dragon's breath: about 3 hearts a second); "
+    "step out sideways at once. When it perches its body sits on the pillar and its head hangs low, about 6-7 blocks out "
+    "from the pillar; it may land facing away and turns its head toward the nearest player only in short windows between "
+    "roars and 10-second breaths of purple flame onto the ground in front of its head, so turning to you can take 10-30 "
+    "seconds; while a player is within 20 blocks it stays (up to four breaths), otherwise it flies off after 5 seconds. "
+    "Arrows do nothing to a perched dragon. "
+    "BEDS: a bed used in the End explodes (power 5). Under the perched dragon's head one takes ~50 of its 200 HP, so 4 "
+    "kill it; each blast hurts it only half a second or more after the last. The same blast takes most of your health "
+    "unless solid blocks hide the bed from your whole body: that is the obsidian cover. "
+    "TWO ACTIONS DO THE EXACT PART (coordinates are relative to the pillar at x 0, z 0): bed_setup, standing on the ground "
+    "in the cell 4 east and 3 south of the pillar (F3 x 4.2-4.8, z 3.2-3.8), builds the cover: the bed spot (two "
+    "obsidian set into the ground 5 and 6 east, 3 south) and a shield obsidian (5 east, 2 south). bed_bomb n=4, standing "
+    "in the pit cell 2 east and 1 south of the pillar (F3 x 2.2-2.8, z 1.2-1.8, one block lower than the ground), places "
+    "and blows up 4 beds on the spot, half a second apart, each costing you about half a heart behind the shield. "
+    "THE PLAN: (1) Get to the fountain fast: walk and sprint west, looking down; bridge with cobblestone over gaps and "
+    "holes (never jump them). (2) Go to x 4, z 3 and run bed_setup. (3) Back off east to a watch spot about 15 blocks "
+    "east of the pillar (inside 20 blocks), with solid ground around; face the fountain and wait in short waits "
+    "(wait_ticks 40), checking each frame for the dragon coming down onto the pillar; step away from any purple. (4) The "
+    "moment it is coming down onto the pillar, walk into the pit stance (x 2.2-2.8, z 1.2-1.8) and stay there: the pit is "
+    "outside its breath, and it turns its head toward you. When its head hangs over the bed spot (east-south-east of "
+    "the pillar, low, close), run bed_bomb n=4. If it still lives, move more beds into the hotbar and bed_bomb again "
+    "while it is perched. Eat if you fall under 12. (5) When it dies the fountain fills with the black exit portal: wait "
+    "for the death animation to end, then walk in."
+)
+
+register(
+    SegmentSpec(
+        id="END_one_cycle",
+        title="End practice: from the End's obsidian platform with 7 beds, kill the dragon in one cycle (beds at its first perch)",
+        # the user 2026-10-30: dedicate one instance to a strong End harness: one-cycle with beds saved from the village, no
+        # enderman looks, avoid the dragon's breath, watch for the perch, set up two obsidian at the fountain and wait safely.
+        # end.arrival with platform "natural": a vanilla 1.16.1 platform, the fight untouched (every crystal standing).
+        setup=ScenarioSetup(scenario="end.arrival", variant=0, kit="dragon", settle_s=8.0, params={"platform": "natural"},
+                            post_commands=END_BEDS),
+        start_phase=PhaseId.END_ARRIVAL,
+        declared_kit="scenario",
+        declared_extra={"main.5": ("minecraft:bow", 1), "main.6": ("minecraft:water_bucket", 1), "hotbar.1": ("minecraft:white_bed", 1),
+                        "hotbar.3": ("minecraft:white_bed", 1), "hotbar.7": ("minecraft:white_bed", 1), "main.1": ("minecraft:white_bed", 1),
+                        "main.3": ("minecraft:white_bed", 1), "main.4": ("minecraft:white_bed", 1)},
+        goal=SegmentGoal(objectives=_ms("end.inside_ring", "dragon.first_perch", "dragon.killed"), rationale=END_ONE_CYCLE_GOAL),
+        exit_gate=_DRAGON_DEAD,
+        igt_budget_s=1200.0,
+        wall_budget_s=3 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Kit dragon plus 4 beds (7 in all). A fresh world per attempt (live/end/end_run.sh). Gate: the dragon dead.",
+    )
+)
+
 # FULL runs build portals and cast lava, so they never use the clean S1 anchors (rsg.live.anchors). They start
 # at spawn.structureless v4 (tall birch forest at -1985 69 79, 2000+ b from every clean anchor), not v0: v0 is
 # world spawn, where portal.lava_pool_cast v0 generated its lava pool (the player stood on lava, 2026-10-07).
@@ -862,8 +932,9 @@ register(
             rationale=(
                 "Beat Minecraft 1.16.1 from a fresh random-seed world: you start at the world spawn on day 0 with an empty "
                 "inventory, and a village is in sight (see AT SPAWN below). Go to the village first: beds (every house has "
-                "one or two; break them with any tool and carry two or three: one for the respawn point, the others for the "
-                "dragon), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms "
+                "one or two; break them with any tool and carry EVERY bed the village has, 6 or more if you can: one is your "
+                "respawn point, the rest are the dragon kill: beds explode in the End, and 4-6 of them at its first perch "
+                "kill it in one cycle; never use one in the Nether, and never spend them as spare respawn points), bread and hay bales (a bale crafts into 9 wheat, 3 wheat make a bread; ripe wheat in the farms "
                 "too), and the chests (a blacksmith's can hold iron, obsidian and food). Never hit a villager or an iron "
                 "golem. Then the route: wood and stone tools; iron (pickaxe, bucket, flint and steel, a shield; iron leggings "
                 "or a chestplate, worn, when the iron is at hand); gold boots before you meet piglins (they keep piglins neutral, "
@@ -879,7 +950,8 @@ register(
                 "fight blazes from a pocket: open one block, fight the blaze that comes, close the hole when you are hurt. "
                 "When a tunnel opens onto danger ahead (a cave, a crevice, a fortress room), seal (one cell back, the "
                 "tunnel plugged), not shelter. Then craft eyes of ender, throw them to find the stronghold, fill the End "
-                "portal and go in; kill the ender dragon (destroy the end crystals first; beds, a sword or an axe). Stay "
+                "portal and go in; kill the ender dragon in one cycle: go straight to the fountain, set the two obsidian of the bed "
+                "cover, wait at a safe spot for its first perch, then bed its head from behind the cover (crystals can stay). Stay "
                 "alive: shield up near skeletons, blazes and piglins you angered, never walk over or into lava, get out of "
                 "a ghast's sight. If you die you respawn without your items: get them back if the death spot is near and "
                 "safe, otherwise redo the steps you lost. The attempt ends only when the dragon is dead or the time is up."

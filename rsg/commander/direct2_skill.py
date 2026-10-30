@@ -39,7 +39,7 @@ from rsg.core.outcome import Outcome, OutcomeStatus, register_reason_codes
 from rsg.core.skill import RiskClass, SkillContext, SkillRegistry, SkillSpec
 from rsg.core.units import Vec3, wrap_degrees
 
-from .direct_skill import close_profiler_chart, guarded, hazard_block, hold_sneak, hurt, own_floor, release_crouch
+from .direct_skill import close_profiler_chart, end_pitch, guarded, hazard_block, hold_sneak, hurt, own_floor, release_crouch
 from .macros import delegate, poll_aborts
 
 BLOCK_SKILL = "direct.block"
@@ -428,7 +428,8 @@ class DirectScan:
             s0 = await mc.snap_motor()
             if s0.facing is None:
                 return Outcome.failed(ctx.call, "direct.primitive_error", "scan needs an F3 facing")
-            y0, p0 = s0.facing.yaw, s0.facing.pitch
+            y0, p0 = s0.facing.yaw, end_pitch(s0.facing.pitch, s0.dimension)
+            p = p.model_copy(update={"pitch": end_pitch(p.pitch, s0.dimension)})  # no level views in the End (endermen)
             yaws = [wrap_degrees(y0 + k * 360.0 / p.views) for k in range(p.views)]
             fn = instant_sweep_fn()
             views: list[ScanView] = []

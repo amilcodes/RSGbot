@@ -660,6 +660,19 @@ def test_own_floor_and_water_far_below():
     assert on_water(water(70), 69) and on_water(water(66), 69) and not on_water(water(65), 69) and not on_water(water(59), 69)
 
 
+def test_in_the_end_no_look_rests_level():
+    """The user 2026-10-30: in the End, never look at an enderman. Vanilla counts a stare within ~2-4 degrees of an
+    enderman's eyes, about a block above the player's: a level crosshair over the island is the risk. Looks into the
+    level band go down to its edge; up-looks at the dragon and steep down-looks are untouched; other dimensions too."""
+    from rsg.commander.direct_skill import END_LOOK_BAND, end_pitch
+    from rsg.core.units import Dimension
+
+    assert end_pitch(0.0, Dimension.END) == END_LOOK_BAND
+    assert end_pitch(-15.0, Dimension.END) == END_LOOK_BAND and end_pitch(12.0, Dimension.END) == END_LOOK_BAND
+    assert end_pitch(-25.0, Dimension.END) == -25.0 and end_pitch(35.0, Dimension.END) == 35.0
+    assert end_pitch(0.0, Dimension.NETHER) == 0.0 and end_pitch(0.0, None) == 0.0
+
+
 def test_lava_contact_backs_out() -> None:
     """Damage with the lava / fire overlay up: back + jump at once, once per call, and say so."""
     import asyncio
@@ -1689,3 +1702,59 @@ async def test_an_escape_from_inside_lava_walks_on_through_lava_ahead_in_the_sim
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 30}], "damage_stop": False}, tick_budget=2400)
     assert (out.reason == "direct.lava_ahead" or "LAVA AHEAD" in (out.detail or "")) and "already standing in lava" not in (out.detail or ""), (out.reason, out.detail)
     assert w.player.z < 2.0, (w.player.z, out.detail)
+
+
+def _end_fountain(seed: int = 21):
+    """A sim End with the exit fountain's geometry at Y0 = 68 (the pit floor), the ground's top block at 69 (feet 70):
+    the pit (inside the bedrock ring, one block deep), the ring level with the ground, the pillar at x 0, z 0."""
+    from rsg.bodies.sim.testkit import fill, flat_world, set_block
+    from rsg.core.units import Dimension
+
+    w = flat_world(seed=seed, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70)
+    fill(w, -12, 60, -12, 12, 69, 12, "minecraft:end_stone")
+    ring = {(3, -1), (3, 0), (3, 1), (-3, -1), (-3, 0), (-3, 1), (-1, 3), (0, 3), (1, 3), (-1, -3), (0, -3), (1, -3), (2, 2), (2, -2), (-2, 2), (-2, -2)}
+    for x in range(-2, 3):
+        for z in range(-2, 3):
+            if abs(x) + abs(z) <= 3:
+                set_block(w, x, 68, z, "minecraft:bedrock")
+                set_block(w, x, 69, z, "minecraft:air")
+    for x, z in ring:
+        set_block(w, x, 69, z, "minecraft:bedrock")
+    for y in range(69, 73):
+        set_block(w, 0, y, 0, "minecraft:bedrock")
+    return w
+
+
+async def test_bed_setup_builds_the_one_cycle_cover_in_the_sim():
+    """The user 2026-10-30: at the fountain, place the obsidian for a one-cycle, then back off and wait. bed_setup, from
+    the ground cell 4 east 3 south of the pillar, digs the two ground cells under the bed spot (5 and 6 east, 3 south) and
+    refills them with obsidian, then puts the shield obsidian on the ground at 5 east 2 south (live/end/bed_cover_search.py:
+    1 HP to the player in the pit stance and 50-55 to the head per bed). A second call keeps what is built."""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain()
+    place_player(w, 4.5, 70.0, 3.5, yaw=-90.0, pitch=20.0)  # the build cell, on the ground west of the bed spot
+    give(w, ("minecraft:diamond_pickaxe", 1), ("minecraft:obsidian", 4))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_setup"}], "hazard_gate": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    got = {c: w.block_name(Dimension.END, *c) for c in ((6, 69, 3), (5, 69, 3), (5, 70, 2))}
+    assert all(v.endswith("obsidian") for v in got.values()), (got, out.detail)
+    assert "bed_setup: ready" in (out.detail or ""), out.detail
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_setup"}], "hazard_gate": False}, tick_budget=1200)
+    assert out.status is OutcomeStatus.SUCCEEDED and "already built" in (out.detail or ""), (out.reason, out.detail)
+
+
+async def test_bed_actions_refuse_outside_the_stance_in_the_sim():
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = _end_fountain(seed=22)
+    place_player(w, 7.5, 70.0, 0.5, yaw=90.0, pitch=20.0)  # on the ground east of the ring, in neither cell
+    give(w, ("minecraft:obsidian", 4), ("minecraft:white_bed", 1))
+    h, reg = await _sim_direct(w)
+    for act in ("bed_setup", "bed_bomb"):
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": act}], "hazard_gate": False}, tick_budget=400)
+        assert out.status is OutcomeStatus.FAILED and "stand in the cell x" in (out.detail or ""), (act, out.reason, out.detail)
