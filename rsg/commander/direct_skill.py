@@ -1640,6 +1640,18 @@ class DirectPrims:
         foot = (near[0], near[1] + 1, near[2])
         h0 = s.health
         blasts: list[str] = []
+
+        async def dragon_bar() -> float | None:
+            """The boss bar's fill (the dragon's HP / 200), or None unread."""
+            with contextlib.suppress(Exception):
+                await ctx.body.capture()
+                r = ctx.views.latest().bossbar
+                v = r.value_or_none() if r.known else None
+                if v is not None:
+                    return float(v.fraction)
+            return None
+
+        bar0 = bar = await dragon_bar()
         for k in range(n):
             s = await frozen_snap(mc)
             if s.health is not None and s.health < 8:
@@ -1674,9 +1686,21 @@ class DirectPrims:
             await ctx.body.use(1)
             await mc.wait(2)
             s = await frozen_snap(mc)
-            blasts.append(f"bed {k + 1} exploded (health {hb:g} -> {s.health:g})" if hb is not None and s.health is not None else f"bed {k + 1} exploded")
+            after = await dragon_bar()
+            hit = "" if after is None or bar is None else f", dragon {bar * 200:.0f} -> {after * 200:.0f} HP"
+            blasts.append((f"bed {k + 1} exploded (health {hb:g} -> {s.health:g}" if hb is not None and s.health is not None else f"bed {k + 1} exploded (") + hit + ")")
+            if after is not None and after <= 0.0:
+                blasts.append("the dragon's bar is empty: it is dying")
+                break
+            if k == 0 and after is not None and bar is not None and after >= bar - 0.02:
+                # the first blast missed: the head is not over the spot (the beds are the kill: keep them)
+                blasts.append("the first bed did not hurt the dragon: its head is not over the bed spot (5-6 east, 3 south of the pillar). "
+                              "Wait in the pit until it has turned to you and its head hangs low over the spot, then bed_bomb again")
+                break
+            bar = after if after is not None else bar
             await mc.wait(END_BED_GAP_TICKS - 2)
-        hp["notes"].append(f"bed_bomb: {'; '.join(blasts)}" + (f"; health {h0:g} -> {s.health:g}" if h0 is not None and s.health is not None else ""))
+        bar_note = "" if bar0 is None or bar is None else f"; dragon {bar0 * 200:.0f} -> {bar * 200:.0f} HP"
+        hp["notes"].append(f"bed_bomb: {'; '.join(blasts)}" + (f"; health {h0:g} -> {s.health:g}" if h0 is not None and s.health is not None else "") + bar_note)
         return None
 
     async def _shelter(self, ctx: SkillContext, mc: Any, window: bool, hp: dict[str, Any], *, roof: bool = True) -> Outcome | None:
