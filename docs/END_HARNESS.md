@@ -140,6 +140,12 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - **The run-in failed on the craters.** Two bursts left the end stone east of the ring 2-3 blocks under it (bedrock never craters), and fire burns for good on the bedrock ring. The old way in (x=5 z=-2) ended at the rim with "DROP AHEAD", and END-11 had lost a perch the same way. The fix is `run_in` by the north lane (sim test: the old way fails on a cratered east, run_in reaches the pit from the east and from the north).
   - **Checked on 30 live END-13 frames:** every real entry reads (before the fix, "Dragon flaps" was lost in all three frames that showed it). `live/end/subtitle_probe.py` is the operator tool.
 
+- **END-14** (a fresh world on run_in, the fixed reader and breath_check):
+  - **breath_check worked live:** the pilot used it before moves and after hits, and it named the clouded and the clear ways.
+  - **Terrain:** the ground east of the ring was two blocks under it. bed_setup failed twice and the pilot finished the column by hand. bed_setup now stands up on cobblestone to the ring's height and fills up to 3 deep (sim test on this terrain).
+  - **The step into the pit:** on the ring beside it, goto_cell and run_in stopped with a false DROP AHEAD (the look-ahead saw the pillar's side past the step). The pilot got in with stairs dy=-1. goto_cell's last 1.5 blocks now go by taps.
+  - **Escapes:** a sprint out of a cloud at 20 health was a calm move and stopped at a drop (20 -> 14). The next, at 14, was stopped by the response-loss limit after 1.3 blocks (14 -> 8). Purple under you now makes the next move an escape, and an End escape runs on while the cloud hurts.
+
 - **Next stance: a hole (search with the bodies corrected).**
   - The bench bodies sat as low as about Y0+3.95. With that, the search excludes the standing pit (wings or head) in 14 cases.
   - The best diggable stance is a hole two deep at (4, 0), feet at Y0, with one obsidian at (5, Y0+2, -1). The bed's foot is (5, Y0+2, 0) and its pillow (6, Y0+2, 0), clicked on that obsidian's south face from inside the hole.

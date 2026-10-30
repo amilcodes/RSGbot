@@ -1947,6 +1947,46 @@ async def test_bed_setup_fills_a_lower_ground_then_bed_bomb_runs_in_the_sim():
     assert [tuple(e.data["head"]) for e in w.events("bed_exploded")] == [(6, 70, 2), (6, 71, 0)], out.detail
 
 
+async def test_bed_setup_stands_up_and_fills_two_deep_on_a_ground_two_under_the_ring_in_the_sim():
+    """Live 2026-10-30 END-14: east of the ring the ground's top was two under the ring's (at Y0, not Y0+2). bed_setup's
+    one cobblestone could not go on the missing block below it, and from the low build cell the column bottom's top face
+    was above the eye, so its top block could not go on. It now stands up on cobblestone to the ring's height and fills
+    missing supports up to 3 deep; bed_bomb then fires W and S as usual."""
+    from rsg.bodies.sim.testkit import fill, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=28)
+    fill(w, 4, 68, -2, 9, 69, 3, "minecraft:air")  # the ground east of the ring: its top at Y0 = 68, two under the ring's
+    place_player(w, 4.5, 68.0, 2.5, yaw=-90.0, pitch=20.0)
+    give(w, ("minecraft:diamond_pickaxe", 1), ("minecraft:obsidian", 4), ("minecraft:cobblestone", 16), ("minecraft:white_bed", 3))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_setup"}], "hazard_gate": False}, tick_budget=4000)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert "stood up 2 on cobblestone" in (out.detail or "") and abs(w.player.y - 70.0) < 0.01, (w.player.y, out.detail)
+    got = {c: w.block_name(Dimension.END, *c).removeprefix("minecraft:") for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0), (5, 69, 1), (5, 68, 1), (4, 69, 0), (4, 68, 0), (5, 69, 2), (5, 68, 2))}
+    assert list(got.values()) == ["obsidian"] * 3 + ["cobblestone"] * 6, (got, out.detail)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 2, "z": 0}, {"do": "bed_bomb", "n": 2}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert [tuple(e.data["head"]) for e in w.events("bed_exploded")] == [(6, 70, 2), (6, 71, 0)], out.detail
+
+
+async def test_goto_cell_steps_off_the_ring_into_the_pit_toward_the_pillar_in_the_sim():
+    """Live 2026-10-30 END-14: on the ring at x 3.2 z 0.5, facing the pillar, goto_cell x=2 z=0 and run_in both stopped
+    with DROP AHEAD (the look-ahead read the pillar's side past the one-block step down as the far wall of a drop); the
+    pilot got in with stairs dy=-1. The last 1.5 blocks go by one-tick taps, without the look-ahead."""
+    from rsg.bodies.sim.testkit import place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    for do in ({"do": "goto_cell", "x": 2, "z": 0}, {"do": "run_in"}):
+        w = _end_fountain(seed=29)
+        place_player(w, 3.2, 70.0, 0.5, yaw=90.0, pitch=20.0)  # on the ring, facing west toward the pillar
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [do], "hazard_gate": False}, tick_budget=600)
+        assert out.status is OutcomeStatus.SUCCEEDED, (do, out.reason, out.detail)
+        assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 0) and abs(w.player.y - 69.0) < 0.01, (do, w.player.x, w.player.y, out.detail)
+
+
 async def test_the_run_in_goes_round_the_column_into_the_pit_in_the_sim():
     """Live 2026-10-30 END-8: from the east, goto_cell x=2 z=0 ran into the column and the shield (they stand on the
     straight way in). The goal's route: goto_cell x=5 z=-2, then goto_cell x=2 z=0 over the rim into the pit."""
@@ -2031,6 +2071,68 @@ def test_breath_fraction_counts_the_breath_magenta_in_the_world_view_only():
     frame[180:220, 280:360] = (209, 55, 203)  # a breath cloud's particles in the middle of the view
     f = breath_fraction(frame)
     assert f >= BREATH_MIN and abs(f - (40 * 80) / (int(360 * 0.86) - int(360 * 0.08)) / 640) < 1e-6, f
+
+
+async def test_breath_under_you_makes_the_next_move_an_escape():
+    """Live 2026-10-30 END-14: breath_check said PURPLE UNDER YOU at 20 health, the sprint out was a calm move, stopped
+    at a 4-block drop, and the cloud took 20 -> 14. Purple straight down marks the next move an escape, as a heard
+    fireball does (the dodge may step down END_ESCAPE_DROP); purple only around does not."""
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from rsg.commander.direct_skill import DirectPrims
+    from rsg.core.units import Dimension
+
+    async def run(purple_below: bool):
+        look = {"pitch": 25.0}
+        prims = DirectPrims(None)
+
+        async def probe_look(ctx, mc, yaw, pitch, s=None):
+            look["pitch"] = pitch
+
+        prims._probe_look = probe_look
+        body = SimpleNamespace(last_frame=None)
+
+        async def capture():
+            px = np.full((100, 160, 3), 90, np.uint8)
+            if look["pitch"] > 80 and purple_below:
+                px[30:60, 40:120] = (200, 40, 200)  # BGR: the breath's magenta
+            body.last_frame = SimpleNamespace(pixels=px)
+
+        body.capture = capture
+
+        async def snap_motor():
+            return SimpleNamespace(dimension=Dimension.END, facing=SimpleNamespace(yaw=30.0, pitch=25.0))
+
+        ctx = SimpleNamespace(body=body, clock=SimpleNamespace(igt_ticks=lambda: 777), call=SimpleNamespace(call_id="t", skill="direct.prims"))
+        hp = {"notes": []}
+        await prims._breath_check(ctx, SimpleNamespace(snap_motor=snap_motor), hp)
+        return prims.__dict__.get("_fireball_tick"), hp["notes"][-1]
+
+    tick, note = await run(True)
+    assert tick == 777 and note.startswith("breath_check: PURPLE UNDER YOU"), (tick, note)
+    tick, note = await run(False)
+    assert tick is None and "no breath around" in note, (tick, note)
+
+
+async def test_an_end_escape_runs_on_while_the_cloud_still_hurts():
+    """Live 2026-10-30 END-14: an escape decided at 14 health (the call the response to being hurt) was stopped after
+    1.3 blocks by the response-loss limit (14 -> 8: one breath tick is 6) and left the player in the cloud. An End
+    escape runs on; elsewhere the limit still stops a response that is not working."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import RESPONSE_LOSS_LIMIT, hurt
+
+    async def release():
+        return None
+
+    mc = SimpleNamespace(release=release)
+    ctx = SimpleNamespace(call=SimpleNamespace(call_id="t", skill="direct.prims"))
+    for escape in (True, False):
+        hp = {"ref": 14.0, "start": 14.0, "end_escape": escape}
+        out = await hurt(ctx, mc, SimpleNamespace(health=14.0 - RESPONSE_LOSS_LIMIT), hp, "move", stop=False)
+        assert (out is None) is escape, (escape, out)
 
 
 async def test_breath_check_looks_around_and_restores_the_facing_in_the_sim():

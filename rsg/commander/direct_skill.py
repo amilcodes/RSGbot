@@ -135,6 +135,7 @@ BED_MISS_HP = 20.0  # a first bed taking less than this missed the head (under i
 last). Vanilla also sends a sitting dragon off its perch once it has taken more than 50 there (live 2026-10-30 END-6:
 162 -> 123 at bed 2, 4 at bed 3 ~20 ticks later): the beds go off as fast as the cooldown allows."""
 GOTO_MAX = 16.0  # goto_cell walks at most this far (it is for the last steps onto an exact cell)
+GOTO_TAP_MAX = 1.5  # goto_cell's last steps onto the cell go by one-tick taps from this close (no look-ahead)
 GOTO_TOL = 0.18  # within this of the cell's centre: the 0.6-wide body then lies inside the cell, so it drops into a pit
 # cell instead of hanging on the edge of the next one (sim: at x 2.73 the player stood on the fountain's ring, not in the pit)  # a bed blast only hurts the dragon half a second or more after the last one
 
@@ -602,7 +603,7 @@ async def hurt(ctx: SkillContext, mc: Any, s: Any, hp: dict[str, Any], during: s
             return Outcome.failed(ctx.call, "direct.damaged", f"health {ref:g} -> {h:g} during {during}: LAVA / FIRE contact, backed out {LAVA_ESCAPE_TICKS} ticks the way you came (still burning: get clear of fire, eat to heal)")
         if not stop:
             hp["lost"] = (hp.get("lost") or 0.0) + (ref - h)
-            if hp["lost"] < RESPONSE_LOSS_LIMIT:
+            if hp["lost"] < RESPONSE_LOSS_LIMIT or hp.get("end_escape"):
                 return None  # an escape at low health runs on (S2 v5: stopping the water pour at 7 -> 3 was death)
             # decided while already hurt (the call is the response), but still losing health: the response is not
             # working (live 2026-10-20 FortF-5: "move; use ticks=100" behind a shield, two blazes' melee from the side,
@@ -1509,8 +1510,9 @@ class DirectPrims:
     async def _bed_setup(self, ctx: SkillContext, mc: Any, hp: dict[str, Any]) -> Outcome | None:
         """``bed_setup``: from the ground cell END_BUILD, the one-cycle obsidian: the two-high column END_COLUMN (bottom on
         the ground, then the top on it) and the shield END_SHIELD on the ground. The island's ground around the fountain
-        differs by world (live 2026-10-30 END-8: one block lower east of the ring than north and south): Y0 is read off
-        the bedrock ring, a missing support gets one cobblestone first (and so does the ground under bed W), and a cell
+        differs by world (live 2026-10-30 END-8: one block lower east of the ring than north and south; END-14: two): Y0
+        is read off the bedrock ring, the player stands up on cobblestone to the ring's top when the build cell is lower,
+        missing supports are filled with cobblestone up to 3 deep (and so is the ground under bed W), and a cell
         holding another block is mined. Each target is checked on F3's targeted block before the click; built parts are
         kept."""
         got = await self._end_stance(ctx, mc, "bed_setup", END_BUILD, 2, "on the ground 4 east and 2 south of the pillar, next to the bed spots")
@@ -1520,18 +1522,43 @@ class DirectPrims:
         if s.hotbar_index_of("minecraft:obsidian") is None:
             return Outcome.failed(ctx.call, "direct.primitive_error", "bed_setup: no obsidian in the hotbar (it needs 3)")
         done: list[str] = []
-        for py in (s.position.y - 0.5, s.position.y + 0.5):  # the ring cell 3 east 1 south: bedrock, its top at Y0+1
-            s2 = await self._aim_at(ctx, mc, (3.5, py, 1.5))
+        for py in (s.position.y - 0.5, s.position.y + 0.5, s.position.y + 1.5):  # the ring cell 3 east 1 south: bedrock,
+            s2 = await self._aim_at(ctx, mc, (3.5, py, 1.5))  # its top at Y0+2 (feet height here; higher on low ground)
             tb = s2.targeted_block
             if tb is not None and (tb.x, tb.z) == (3, 1) and str(getattr(s2, "targeted_block_id", "") or "").endswith("bedrock"):
                 y0 = tb.y - 1
                 break
+        # the build cell's ground under the ring's top (live 2026-10-30 END-14: one lower, and the column's bottom top face
+        # was then above the eye, so its top block could not go on): stand up on cobblestone to the ring's height first
+        lift = y0 + 2 - math.floor(s.position.y + 1e-6)
+        if lift > 2:
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"bed_setup: the ground here is {lift} blocks under the bedrock ring's top: build up to it first")
+        if lift > 0:
+            slot = s.hotbar_index_of("minecraft:cobblestone")
+            if slot is None:
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"bed_setup: the ground here is {lift} under the ring's top: it stands up on cobblestone (none in the hotbar)")
+            await mc.ensure_running()
+            await ctx.body.select_slot(int(slot))
+            out = await self._pillar(ctx, mc, lift)
+            if out is not None:
+                return Outcome.failed(ctx.call, out.reason or "direct.primitive_error", f"bed_setup: standing up {lift} to the ring's height: {out.detail}"[:600])
+            s = await frozen_snap(mc)
+            done.append(f"stood up {lift} on cobblestone")
 
         def cell(rel: tuple[int, int, int]) -> tuple[int, int, int]:
             return (rel[0], y0 + rel[1], rel[2])
 
         def top(c: tuple[int, int, int]) -> tuple[float, float, float]:
             return (c[0] + 0.5, c[1] + 1.0, c[2] + 0.5)
+
+        def far_top(c: tuple[int, int, int]) -> tuple[float, float, float]:
+            """A point on the top face of ``c`` on its far side from the eye: a steep look down into a hole beside the
+            player's own cobblestone (bed_setup stood up on it) clips that block's corner when aimed at the centre."""
+            ex, ez = s.position.x - (c[0] + 0.5), s.position.z - (c[2] + 0.5)
+            d = math.hypot(ex, ez)
+            if d < 0.5:
+                return top(c)
+            return (c[0] + 0.5 - 0.3 * ex / d, c[1] + 1.0, c[2] + 0.5 - 0.3 * ez / d)
 
         async def block_at(target: tuple[int, int, int], point: tuple[float, float, float]) -> str | None:
             s2 = await self._aim_at(ctx, mc, point)
@@ -1541,6 +1568,9 @@ class DirectPrims:
         async def place(support: tuple[int, int, int], point: tuple[float, float, float], into: tuple[int, int, int], item: str = "minecraft:obsidian") -> bool:
             s2 = await self._aim_at(ctx, mc, point)
             tb = s2.targeted_block
+            if (tb is None or (tb.x, tb.y, tb.z) != support) and point == top(support):
+                s2 = await self._aim_at(ctx, mc, far_top(support))
+                tb = s2.targeted_block
             slot = s2.hotbar_index_of(item)
             if tb is None or (tb.x, tb.y, tb.z) != support or slot is None:
                 return False
@@ -1550,12 +1580,15 @@ class DirectPrims:
             await mc.wait(2)
             return (await block_at(into, top(into)) or "") == item
 
-        async def fill_under(c: tuple[int, int, int]) -> str | None:
-            """One cobblestone into ``c`` (on the block below it) when nothing solid is seen there; None, or why not."""
+        async def fill_under(c: tuple[int, int, int], depth: int = 0) -> str | None:
+            """Cobblestone into ``c`` (on the block below it) when nothing solid is seen there, the block below filled
+            first when it is missing too, up to 3 deep (live 2026-10-30 END-14: the ground east of the ring two under
+            it); None, or why not."""
             if (await read_cell(c) or ":air").endswith((":air", ":fire")):
                 below = (c[0], c[1] - 1, c[2])
                 if not await place(below, top(below), c, "minecraft:cobblestone"):
-                    return f"the ground at {c[0]},{c[1]},{c[2]} is missing and cobblestone could not go there on {below[0]},{below[1]},{below[2]} (cobblestone in the hotbar?)"
+                    if depth >= 2 or await fill_under(below, depth + 1) is not None or not await place(below, top(below), c, "minecraft:cobblestone"):
+                        return f"the ground at {c[0]},{c[1]},{c[2]} is missing and cobblestone could not go there on {below[0]},{below[1]},{below[2]} (cobblestone in the hotbar?)"
                 done.append(f"cobblestone {c[0]},{c[1]},{c[2]}")
             return None
 
@@ -1627,8 +1660,9 @@ class DirectPrims:
             d = math.hypot(dx, dz)
             if d > limit:
                 return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: {x},{z} is {d:.0f} blocks away; it walks at most {limit:.0f}: get closer first")
-            if d <= (0.6 if settle else 1.0):
-                break
+            if d <= (GOTO_TAP_MAX if settle else 1.0):
+                break  # the last steps by taps: a look-ahead over the fountain's one-block step down reads the pillar's
+                # side past it as the far wall of a drop (live 2026-10-30 END-14: stopped on the ring beside the pit)
             pitch = end_pitch(max(float(s.facing.pitch), MOVE_REST_PITCH), s.dimension)
             out = await self._one(ctx, mc, PrimAction(do="look_abs", yaw=math.degrees(math.atan2(-dx, dz)), pitch=pitch), p, hp)
             if out is not None:
@@ -1648,7 +1682,7 @@ class DirectPrims:
                 where = "unknown" if s.position is None else f"{s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}"
                 return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: did not reach {x},{z} (now at {where})")
             return None
-        for _ in range(14):  # the taps: one tick toward the centre along the facing and its sides, no turning
+        for _ in range(20):  # the taps: one tick toward the centre along the facing and its sides, no turning
             s = await frozen_snap(mc)
             if s.position is None or s.facing is None:
                 break
@@ -1809,6 +1843,9 @@ class DirectPrims:
         clear = [k for k, v in seen.items() if k != "below" and v is not None and v < BREATH_MIN]
         verdict = ("PURPLE UNDER YOU: move out at once, " if "below" in clouds else "") + (f"breath {', '.join(c for c in clouds if c != 'below')}" if any(c != "below" for c in clouds) else "no breath around")
         hp["notes"].append(f"breath_check: {verdict}; clear: {', '.join(clear) or 'none'} ({'; '.join(parts)} of each view purple)")
+        if "below" in clouds:  # the next move out is an escape, as after a fireball (live 2026-10-30 END-14: at 20 health a
+            with contextlib.suppress(Exception):  # sprint out of the cloud was a calm move, stopped at a 4-block drop: 20 -> 14)
+                self._fireball_tick = ctx.clock.igt_ticks()
         return None
 
     async def _bed_bomb(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any], slots: tuple[int, ...] = ()) -> Outcome | None:
@@ -2523,6 +2560,7 @@ class DirectPrims:
                 probe = not crouched and any(k in a.keys for k in ("forward", "back", "left", "right")) and want >= PROBE_MIN_TICKS
                 face_yaw = probe_yaw = None
                 self._probe_drop = PROBE_DROP
+                hp["end_escape"] = False
                 # an escape in the End: a short fall beats the breath. Decided while hurt, or a dodge soon after a fireball
                 # was heard (live 2026-10-30 END-12: two sideways dodges stopped at drops, then 20 -> 14 -> 6 -> dead)
                 fired = self.__dict__.get("_fireball_tick")
@@ -2531,6 +2569,9 @@ class DirectPrims:
                     with contextlib.suppress(Exception):
                         if (await mc.snap_motor()).dimension is Dimension.END:
                             self._probe_drop = END_ESCAPE_DROP
+                            # and it runs on while the cloud still hurts: one breath tick is 6, the response-loss limit
+                            # (live 2026-10-30 END-14: the escape stopped after 1.3 blocks in the cloud, 14 -> 8)
+                            hp["end_escape"] = True
                 if probe and not ("forward" in a.keys and not any(k in a.keys for k in ("back", "left", "right"))):
                     with contextlib.suppress(Exception):
                         fac0 = (await mc.snap_motor()).facing
@@ -2572,7 +2613,7 @@ class DirectPrims:
                         # a hit during the look-ahead's turns ends the move before it walks on (live 2026-10-17 pearls run
                         # 9: one 60-tick walk took 20 -> 3 from an enderman, its look-ahead turns running the world)
                         with contextlib.suppress(Exception):
-                            out = await hurt(ctx, mc, await frozen_snap(mc), hp, a.do, stop=p.damage_stop)
+                            out = await hurt(ctx, mc, await frozen_snap(mc), hp, a.do, stop=p.damage_stop and not hp.get("end_escape"))
                             if out is not None:
                                 return out
                         # only as far as the ground the ray verified (a rise close ahead hides what lies behind it;
@@ -2602,7 +2643,7 @@ class DirectPrims:
                     # a new hit ends a move and hands back, also with no safety: walking on while hit leaves the model no turn (live
                     # 2026-10-16 run 10c: angry piglins took 20 -> 4 during one 30-tick move; the world freezes while the model
                     # thinks). A move decided while already hurt (damage_stop False: an escape from fire) still runs on.
-                    out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop)
+                    out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop and not hp.get("end_escape"))
                     if out is not None:
                         return out
                     if probe and s.position is not None:
@@ -2655,7 +2696,7 @@ class DirectPrims:
                         await mc.set_keys(KeyState())
                         hp["notes"].append(await self._attack_opened(mc, opening, s))
                         return None
-                    out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop)
+                    out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop and not hp.get("end_escape"))
                     if out is not None:
                         return out
             return None
