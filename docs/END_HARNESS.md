@@ -85,6 +85,14 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
 - **END-6:** with the old flush spot and stance (2, 1), the burst took the dragon 197 → 160, then 162 → 123 → 119. The head was about 10 degrees off the bearing.
 - **END-7** died at 382 s: its stairs came up 4 blocks from the fountain during a perch. The goal now says to surface 20-30 blocks out and look at the fountain before walking in.
 
+- **END-8**, a fresh world on the W+S layout:
+  - **Terrain:** the ground east of the ring was one block lower than north and south. The pilot filled the column's and the shield's supports by hand; bed_setup now reads Y0 off the ring and fills missing supports itself, including the ground under bed W. That worked live.
+  - **False perch:** wait_perch came back "PERCHED" 38 blocks out on a flying dragon's growl. Vanilla growls every 10-20 s in flight; the perched roar replays the growl every tick for 40 ticks, so a perch now needs the growl fresh at three polls.
+  - **Fireballs:** several clouds caught the pilot at its 20-25 block watch spot.
+  - **Shelter:** it built a roofed cell 15 blocks out and missed a perch from inside it. The dragon could not see it and left after 5 s.
+  - **Goal now:** watch 35-40 out; never roof in.
+- **Swoops (source):** `HoldingPatternPhase` swoops at the closest player within 64 of the portal with chance about 1/(⌊dist²/512⌋+2) per lap, plus 1/(crystals+2). `StrafePlayerPhase` shoots only when it can see the player and ends only with a shot.
+
 ## Next
 
 1. A live attempt with the W+S layout and the east-axis watch spot.
