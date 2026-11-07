@@ -1869,7 +1869,7 @@ async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
     # at your feet and hurts a second later, so it comes back at once; an old one does not
     burst = SimpleNamespace(key=None, stem="entity.generic.explode", text="Explosion", direction=SimpleNamespace(value="none"), age_s=0.2)
     out, note, t = await run([quiet, frame(burst)])
-    assert note.startswith("wait_perch: FIREBALL BURST") and "pillar n=1" in note and t == 20, note
+    assert note.startswith("wait_perch: FIREBALL BURST") and "sprint 6+" in note and "not pillar" in note and t == 20, note
     out, note, t = await run([quiet, frame(SimpleNamespace(**{**burst.__dict__, "age_s": 2.0}))], ticks=40)
     assert "no perch in 40 ticks" in note, note
     out, note, t = await run([frame(health=14.0)])
@@ -2125,7 +2125,7 @@ async def test_breath_under_you_makes_the_next_move_an_escape():
 
     tick, note = await run(True)
     assert tick == 777 and note.startswith("breath_check: PURPLE UNDER YOU"), (tick, note)
-    assert "pillar n=1" in note, note
+    assert "sprint out" in note and "not pillar" in note, note  # END-19, END-20: pillar n=1 in a cloud was knocked off
     tick, note = await run(False)
     assert tick is None and "no breath around" in note, (tick, note)
     # in the pit (feet on its floor): no pillar advice, one block up the perched dragon's wings shove you out (bench data)

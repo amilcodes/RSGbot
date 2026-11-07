@@ -2026,9 +2026,12 @@ class DirectPrims:
                 stem = subtitle_stem(line.stem) if getattr(line, "stem", None) else ""
                 if (key.startswith(FIREBALL_BURST) or stem.startswith(FIREBALL_BURST)) and (age is None or age <= 1.0) and why is None:
                     # live 2026-10-30 END-14: shot after shot burst at the pilot's feet on its pillar (15 -> 10): the cloud
-                    # starts hurting a second after the burst, and pillar n=1 takes half a second
+                    # starts hurting a second after the burst. Sprint, not pillar: each breath tick knocks the player away
+                    # from the dragon (its damage names the dragon), and one during the pillar's jump carries it off the
+                    # block (live 2026-11-07 END-19 and END-20: pillar n=1 slid 1.4-1.5 blocks, 8 -> 2 -> dead)
                     why = (f"FIREBALL BURST near you: '{text}': its cloud forms there, ON YOU if it burst within 4 blocks, "
-                           "and starts hurting in a second: pillar n=1 now (one block up is out of it), or sprint 5+ blocks away")
+                           "and starts hurting in a second: sprint 6+ blocks away now (move keys=forward,sprint ticks=25), "
+                           "not pillar (a breath tick during the jump knocks you off the block)")
                     with contextlib.suppress(Exception):
                         self._fireball_tick = ctx.clock.igt_ticks()
                 for sound in runs:
@@ -2050,7 +2053,9 @@ class DirectPrims:
                 why = (f"PERCHED: '{text}' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): "
                        "it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing, or it flies off")
             if why is None and h0 is not None and s.health is not None and s.health < h0:
-                why = f"HURT: health {h0:g} -> {s.health:g} (purple cloud? pillar n=1 at once: a cloud reaches half a block up, one block up you are out of it; or step out to a clear side)"
+                why = (f"HURT: health {h0:g} -> {s.health:g} (purple cloud? sprint 6+ blocks out of it at once, toward a clear side or "
+                       "away from the dragon (each breath tick knocks you away from it too); not pillar: a breath tick during "
+                       "the jump knocks you off the block)")
             if why is not None:
                 break
         hp["notes"].append(f"wait_perch: {why or f'no perch in {waited} ticks'} after {waited} ticks" + (f"; heard {', '.join(heard[:4])}" if heard else ""))
@@ -2098,9 +2103,10 @@ class DirectPrims:
                      "if the dragon is not over the pillar; no pillar or jump while it is over the pillar (one block up, its "
                      "wings shove you out of the pit); ")
         else:
-            under = ("PURPLE UNDER YOU: on the ground in it, get out at once: pillar n=1 (cobblestone; a cloud reaches half a "
-                     "block above its ground, one block up you are out of it) or move to a clear side (on a pillar a block or "
-                     "more above the purple you are already out of it: stay); ")
+            under = ("PURPLE UNDER YOU: on the ground in it, sprint out at once, 6+ blocks (move keys=forward,sprint "
+                     "ticks=25) toward a clear side, or away from the dragon when none is clear; not pillar (a breath tick "
+                     "during the jump knocks you off the block); on a pillar a block or more above the purple you are "
+                     "already out of it: stay; ")
         verdict = (under if "below" in clouds else "") + (f"breath {', '.join(c for c in clouds if c != 'below')}" if any(c != "below" for c in clouds) else "no breath around")
         hp["notes"].append(f"breath_check: {verdict}; clear: {', '.join(clear) or 'none'} ({'; '.join(parts)} of each view purple)")
         if "below" in clouds:  # the next move out is an escape, as after a fireball (live 2026-10-30 END-14: at 20 health a
