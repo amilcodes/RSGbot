@@ -297,6 +297,9 @@ stance at 2.5 1.5, Y0 62):
   15 -> 9 during it, dead on the way out. Measured across the night: 5-31 ticks per breath_check (median ~13), because
   under lockstep every read after a camera turn passes a tick (the crosshair follows a turn on the next tick). The
   frames need no crosshair and a capture already waits for the turn to render: 071c858 turns and captures with one read.
+  That was not enough (END-38: a breath_check alone still took 10 ticks): outside a frozen read the world runs in real
+  time during a call, and the turns and captures take ~0.5 s. cea9fbc runs the views with the world frozen (to be
+  measured live on END-39).
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
