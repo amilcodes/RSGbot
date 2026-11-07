@@ -2160,7 +2160,8 @@ class DirectPrims:
             if why is None and runs[DRAGON_FLAP] >= PERCH_POLLS:
                 text = found[DRAGON_FLAP][0]
                 why = (f"PERCHED: '{text}' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): "
-                       "it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing, or it flies off")
+                       "it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing; if you cannot, it then "
+                       "CHARGES at you: sprint 8+ blocks sideways about 4 seconds after it sat")
             if why is None and h0 is not None and s.health is not None and s.health < h0:
                 why = (f"HURT: health {h0:g} -> {s.health:g} (purple cloud? sprint 6+ blocks out of it at once, toward a clear side or "
                        "away from the dragon (each breath tick knocks you away from it too); not pillar: a breath tick during "
