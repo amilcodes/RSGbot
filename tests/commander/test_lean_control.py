@@ -2669,3 +2669,31 @@ async def test_breath_views_are_taken_with_the_world_frozen():
     assert set(seen) == {"north", "below"}
     caps = [f for k, f in log if k == "capture"]
     assert caps == [True, True] and state["scope"] == 0 and state["frozen"] is False, (log, state)
+
+
+async def test_a_turn_leading_an_escape_is_not_stopped_for_a_hit_in_the_sim(monkeypatch):
+    """Live 2026-11-07 END-43: "look_at bearing:70; move ..." decided while hurt, out of a cloud; a breath tick during the
+    turn (11 -> 5) stopped the call as "still losing health" before the move ran, and the next tick killed it. In a call
+    decided while hurt, a turn leading into the next action is not stopped for the loss; the move then runs."""
+    from rsg.bodies.sim.testkit import place_player
+    from rsg.commander.direct_skill import DirectPrims
+    from rsg.core.outcome import OutcomeStatus
+
+    orig = DirectPrims._one
+    for damage_stop in (False, True):
+        w = _end_fountain(seed=11, half=40)  # the End: a move decided while hurt runs on (an escape)
+        place_player(w, 20.5, 70.0, 6.5, yaw=0.0, pitch=10.0)
+
+        async def one(self, ctx, mc, a, p, hp, w=w):
+            out = await orig(self, ctx, mc, a, p, hp)
+            if a.do == "look_abs":
+                w.player.health = max(1.0, w.player.health - 7.0)  # a breath tick during the turn
+            return out
+
+        monkeypatch.setattr(DirectPrims, "_one", one)
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "look_abs", "yaw": -90.0}, {"do": "move", "keys": ["forward", "sprint"], "ticks": 20}], "hazard_gate": False, "damage_stop": damage_stop}, tick_budget=400)
+        if not damage_stop:
+            assert out.status is OutcomeStatus.SUCCEEDED and w.player.x > 23.0, (out.reason, out.detail, w.player.x)
+        else:
+            assert out.status is OutcomeStatus.FAILED and out.reason == "direct.damaged" and w.player.x < 21.0, (out.reason, w.player.x)

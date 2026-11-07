@@ -526,6 +526,7 @@ def ground_plant(block_id: Any) -> bool:
     return bool(b) and "weeping" not in b and "tall_grass" not in b and any(g in b for g in GROUND_PLANTS)
 
 
+INSTANT_ACTIONS = ("look", "look_abs", "look_at", "hotbar")  # a tick or two each: a lead-in to the action after it
 RESPONSE_LOSS_LIMIT = 6.0  # a call decided while hurt still stops after losing this much more health in it
 LONG_WAIT_TICKS = 1200  # wait_ticks above this reads once a game second (see the chunk loop)
 RETRACE_NEAR = 0.7  # a trail point is reached within this many blocks (horizontally)
@@ -998,7 +999,12 @@ class DirectPrims:
                         # right after a crouched walk stood the player up and the leftover slide dropped it into lava)
                         await mc.set_keys(KeyState(sneak=True))
                     out = await self._one(ctx, mc, a, p, hp)
-                    if out is None and a.do not in TIMED:  # timed primitives check between chunks
+                    # in a call decided while hurt (the escape), a turn or a hotbar pick leading into the next action is
+                    # not stopped for the loss (live 2026-11-07 END-43: "look_at; move" out of a cloud, a breath tick
+                    # during the turn, 11 -> 5, stopped the call before the move: dead at the next tick). The loss counts
+                    # at the next action, whose own checks decide
+                    lead_in = not p.damage_stop and a.do in INSTANT_ACTIONS and a is not p.actions[-1]
+                    if out is None and a.do not in TIMED and not lead_in:  # timed primitives check between chunks
                         out = await hurt(ctx, mc, await mc.snap_motor(), hp, a.do, stop=p.damage_stop and not getattr(mc, "no_safety", False))
                 except MotorAbort as abort:
                     r = abort.result
