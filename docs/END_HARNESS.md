@@ -306,6 +306,11 @@ stance at 2.5 1.5, Y0 62):
   Goal af2fc1f: under 12, heal far and moving (50-70 out in short looking moves, dodge each shot, eat as you go);
   a shelter only at 4 health or less right after a shot. END-39 also showed the pearl_down clutch working (thrown from
   y 76, landed at 1 HP).
+- **END-40 to END-43.** END-40 healed far once, then a hit on the second retreat. END-41: a wing fling to y 92 at 2 HP
+  against a tower (the third fling death of the loop). END-42 lasted 47 min and ate all 20 beef, then could not heal
+  (5a28fb5: 64 more beef in the kit, container.20). END-43: "look_at; move" out of a cloud, a breath tick during the turn
+  stopped the call as "still losing health" before the move: 7b0f825 lets a turn or hotbar pick lead into the next
+  action in a call decided while hurt.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
