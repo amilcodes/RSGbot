@@ -2403,3 +2403,49 @@ def test_near_fountain_zone():
     assert not near_fountain(P(x=2.0, y=61 + 9.0, z=0.0), 61)  # on a column high over the pit
     assert near_fountain(P(x=0.0, y=END_Y0_GUESS + 2.0, z=8.0))  # before bed_setup read the floor
     assert not near_fountain(None)
+
+
+async def test_a_look_ahead_read_while_the_feet_moved_is_taken_again(monkeypatch):
+    """Live 2026-11-07 END-19 (probe trace): a breath tick's knockback hop (y 61.0 -> 61.275, 0.2 sideways) between two
+    looks of the look-ahead turned flat end stone into DROP AHEAD and the escape stood in the cloud to its death. A
+    look-ahead whose looks were read from different places and found a drop is taken again from the ground; a drop
+    found from one place still stops the move."""
+    from rsg.bodies.sim.testkit import flat_world, place_player
+    from rsg.commander.direct_skill import DirectPrims
+    from rsg.core.outcome import OutcomeStatus
+
+    orig = DirectPrims._ground_ahead_traced
+    for hop in (True, False):
+        calls: list[int] = []
+        w = flat_world(seed=7)
+        place_player(w, 0.5, 70.0, 0.5, yaw=-90.0, pitch=10.0)
+
+        async def flaky(self, ctx, mc, pitch0, yaw=None, under=False, hop=hop, calls=calls, w=w):
+            calls.append(1)
+            if len(calls) == 1 or not hop:
+                await self._probe_look(ctx, mc, -90.0, 70.0)
+                if hop:
+                    w.player.y += 0.3
+                    w.player.x += 0.2  # knocked between two looks
+                await self._probe_look(ctx, mc, -90.0, 50.0)
+                return ("DROP AHEAD: the ground falls away right in front of you, then a gap", pitch0, None, False)
+            return await orig(self, ctx, mc, pitch0, yaw, under)
+
+        monkeypatch.setattr(DirectPrims, "_ground_ahead_traced", flaky)
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 20}], "hazard_gate": True}, tick_budget=400)
+        assert out.status is OutcomeStatus.SUCCEEDED, (hop, out.reason, out.detail)
+        if hop:
+            assert "DROP AHEAD" not in (out.detail or "") and w.player.x > 3.0 and len(calls) >= 2, (w.player.x, calls, out.detail)
+        else:
+            assert "DROP AHEAD" in (out.detail or "") and len(calls) == 1 and w.player.x < 1.0, (w.player.x, calls, out.detail)
+
+
+def test_probe_moved():
+    from types import SimpleNamespace as P
+
+    from rsg.commander.direct_skill import probe_moved
+
+    assert not probe_moved([P(x=5.172, y=61.0, z=3.935)] * 4)
+    assert probe_moved([P(x=5.172, y=61.0, z=3.935), P(x=5.23, y=61.275, z=4.146)])  # END-19's two reads
+    assert not probe_moved([])

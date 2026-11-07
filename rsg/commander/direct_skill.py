@@ -170,6 +170,13 @@ def pearl_landing(x: float, eye_y: float, z: float, yaw: float, pitch: float, fl
     return None
 
 
+def probe_moved(positions: list[Any]) -> bool:
+    """Whether the feet moved more than PROBE_MOVED (on any axis) across a look-ahead's reads."""
+    if len(positions) < 2:
+        return False
+    return any(max(v) - min(v) > PROBE_MOVED for v in zip(*((float(p.x), float(p.y), float(p.z)) for p in positions)))
+
+
 def near_fountain(pos: Any, y0: float | None = None) -> bool:
     """True when ``pos`` (in the End) is within FOUNTAIN_ZONE of the pillar axis and at most FOUNTAIN_ZONE_RISE above the pit
     floor (``y0``, or END_Y0_GUESS before bed_setup read it): the ground there has no void under it."""
@@ -343,6 +350,8 @@ fourth fall of the night; under 10 ticks no move was looked along. A step down o
 PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 END_ESCAPE_DROP = 6
 FIREBALL_DODGE_TICKS = 100  # a move this soon after wait_perch heard a fireball is an escape too
+PROBE_MOVED = 0.05  # blocks: feet that moved more than this between a look-ahead's looks make its reads disagree
+PROBE_RETRIES = 2  # ...and it is taken again from the ground at most this many times before its drop stands
 FOUNTAIN_ZONE = 24.0  # blocks from the End's pillar axis inside which an escape needs no gap look-ahead (no void there;
 # 2026-11-07 END-20: run_in from 13.4 out was refused DROP AHEAD on the island's open ground)
 FOUNTAIN_ZONE_RISE = 8  # ...while the feet are at most this far above the pit floor (higher, a fall off a column hurts)
@@ -1019,6 +1028,26 @@ class DirectPrims:
                       "fluid": None if fl is None else str(fl[1]), "top": bool(tb is not None and top_face_hit(s, tb))})
 
     async def _ground_ahead(self, ctx: SkillContext, mc: Any, pitch0: float | None, yaw: float | None = None, under: bool = False) -> tuple[str | None, float | None, float | None, bool]:
+        """The look-ahead, taken again from the ground when the player moved during its looks and it found a drop: each
+        hit is judged from the position read with it, and reads taken while the feet move do not agree (live 2026-11-07
+        END-19: a breath tick's knockback hop, y 61.0 -> 61.275, between two looks turned flat end stone into DROP AHEAD,
+        and the escape stood in the cloud to its death; END-20: run_in from the air after a knockback, the same)."""
+        res: tuple[str | None, float | None, float | None, bool] = (None, pitch0, None, False)
+        for attempt in range(PROBE_RETRIES + 1):
+            self._probe_positions: list[Any] | None = []
+            try:
+                res = await self._ground_ahead_traced(ctx, mc, pitch0, yaw, under)
+                moved = probe_moved(self._probe_positions or [])
+            finally:
+                self._probe_positions = None
+            if res[0] is None or not moved or not res[0].startswith(("DROP AHEAD", "DROP UNDER YOU")):
+                return res
+            if attempt < PROBE_RETRIES:
+                await land(mc)
+                pitch0 = res[1]
+        return res
+
+    async def _ground_ahead_traced(self, ctx: SkillContext, mc: Any, pitch0: float | None, yaw: float | None = None, under: bool = False) -> tuple[str | None, float | None, float | None, bool]:
         path = os.environ.get("RSG_PROBE_TRACE")
         if not path:
             return await self._ground_ahead_checked(ctx, mc, pitch0, yaw, under)
@@ -1088,6 +1117,13 @@ class DirectPrims:
         """Point the camera for a look-ahead read: a direct relative turn with the world going (a tick or two), then a
         frozen read, and one correction when it is more than 2 degrees off. The nested motor.look_to settled with the world
         going: live 2026-10-16 run 14, one 40-tick move used 337 ticks while a skeleton and a ghast shot at the player."""
+        s = await self._probe_look_turned(ctx, mc, yaw, pitch, s)
+        seen = self.__dict__.get("_probe_positions")
+        if seen is not None and getattr(s, "position", None) is not None:
+            seen.append(s.position)  # the look-ahead checks its reads were all taken from one place
+        return s
+
+    async def _probe_look_turned(self, ctx: SkillContext, mc: Any, yaw: float, pitch: float, s: Any = None) -> Any:
         if s is None:
             s = await frozen_snap(mc)
         for _ in range(3):
