@@ -352,6 +352,12 @@ stance at 2.5 1.5, Y0 62):
   (sitting_attacking, head turned north) and then breathed (sitting_flaming) onto the north lane: 20 -> 15 -> 10 -> 4 ->
   dead. The design needs the head east (over the column): it sits facing the player it saw, so only a run-in from the
   east watch spot works. 5db5cb4: run in only from the east; at a perch caught off the east line, dodge and get back.
+- **END-51: an uneven fountain (next work block).** bed_setup met holes (the column's bottom 5,62,1 not in view, "no
+  ground for bed W: the ground at 5,61,2 is missing and cobblestone could not go there"); run_in ended a step short of
+  the stance twice ("not settled in the cell 2,0 (now at 2.13 61.0 1.22)", then DROP AHEAD); at the perch bed_bomb found
+  "no bed left in the hotbar" (the four hotbar beds gone or moved before the first bomb). To do, in the sim with uneven
+  ground round the ring: bed_setup's hole filling (cobblestone from wherever it is), run_in's last step into the stance,
+  and the hotbar beds (bed_bomb names the bed count it sees, and a restock action before the perch).
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
