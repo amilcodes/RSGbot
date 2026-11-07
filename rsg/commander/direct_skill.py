@@ -101,7 +101,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch", "goto_cell", "breath_check", "run_in", "pearl_in"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch", "goto_cell", "breath_check", "run_in", "pearl_in", "pearl_down"]
 
 # The End one-cycle (the user 2026-10-30), relative to the exit fountain's pillar column (x 0, z 0; the same in every
 # world) and Y0, the pit floor's block y (the bedrock under the pit, one block below the ground's top). Vanilla 1.16.1
@@ -963,7 +963,9 @@ class DirectPrims:
                 await mc.wait(2)
                 s2 = await mc.snap_motor()
                 if s2.position is not None and s2.position.y < s.position.y - 0.3:
-                    notes.append(f"IN THE AIR: still falling (Y {s.position.y:.1f} -> {s2.position.y:.1f} in 2 ticks); the fall goes on when the world resumes")
+                    notes.append(f"IN THE AIR: still falling (Y {s.position.y:.1f} -> {s2.position.y:.1f} in 2 ticks); the fall goes on when the world resumes"
+                                 + ("; a long fall: pearl_down (an ender pearl in the hotbar) throws one at the ground below and lands you there for 5 damage"
+                                    if s.position.y - s2.position.y > 1.5 and s2.hotbar_index_of("minecraft:ender_pearl") is not None else ""))
                     s = s2
         ev = s.f3_evidence(f"ran {', '.join(done)}") or s.hud_evidence(f"ran {', '.join(done)}")
         warn = mc.warnings_text()  # MotorConfig.safety "minimal": refusals that went ahead as warnings
@@ -1873,7 +1875,9 @@ class DirectPrims:
         if s2.facing is None or abs(wrap_degrees(s2.facing.yaw - yaw)) > 1.0 or abs(s2.facing.pitch - pitch) > 1.0:
             s2 = await self._probe_look(ctx, mc, yaw, pitch, s2)
         start = s2.position
-        out = await delegate(ctx, self.registry, "motor.use_item", {"hold_ticks": 1})
+        # through motor.throw: use refuses pearls, and the End's void gate refuses them unless allow_end (live 2026-11-07
+        # END-16: both refused the pilot's pearl)
+        out = await delegate(ctx, self.registry, "motor.throw", {"item": "minecraft:ender_pearl", "allow_end": True})
         if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL, OutcomeStatus.UNVERIFIED):
             return out
         await mc.wait(int(flight) + 6)  # the flight, then the teleport
@@ -1885,6 +1889,46 @@ class DirectPrims:
                            f"landed at {s3.position.x:.1f} {s3.position.y:.1f} {s3.position.z:.1f}")
         if math.hypot(s3.position.x - 0.5, s3.position.z - 0.5) < 3.2:  # in the bowl: onto the stance
             return await self._goto_cell(ctx, mc, END_STANCE[0], END_STANCE[1], p, hp)
+        return None
+
+    async def _pearl_down(self, ctx: SkillContext, mc: Any, hp: dict[str, Any]) -> Outcome | None:
+        """``pearl_down``: the fall clutch: an ender pearl thrown straight down at the ground under a falling player. The
+        pearl leaves with the player's own fall speed plus 1.5 a tick, so it lands first; its teleport ends the fall
+        (fall distance reset) for 5 damage. Needs ground below in F3's reach (never over the void). Live 2026-11-07
+        END-16: the dragon's wings flung the pilot to y 88, 24 over the island; its pearl was refused twice (use, and the
+        End's void gate) and the fall killed it."""
+        s = await frozen_snap(mc)
+        if s.position is None or s.facing is None:
+            return Outcome.failed(ctx.call, "motor.f3_unreadable", "pearl_down: position or facing unknown")
+        if s.hotbar_index_of("minecraft:ender_pearl") is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "pearl_down: no ender pearl in the hotbar")
+        s2 = await self._probe_look(ctx, mc, float(s.facing.yaw), 90.0, s)
+        tb = s2.targeted_block
+        for _ in range(12):  # F3 reaches 20 blocks: from higher, fall on until the ground comes into reach (never over the void)
+            if tb is not None or s2.position is None:
+                break
+            await mc.ensure_running()
+            await mc.wait(2)
+            s2 = await frozen_snap(mc)
+            tb = s2.targeted_block
+        if tb is None or s2.position is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "pearl_down: no ground came into reach straight down (the void?): not thrown")
+        drop = s2.position.y - (tb.y + 1)
+        if drop < 4.0:
+            hp["notes"].append(f"pearl_down: the ground is {drop:.1f} below: no need (a fall under 4 does not hurt)")
+            return None
+        out = await delegate(ctx, self.registry, "motor.throw", {"item": "minecraft:ender_pearl", "allow_end": True})
+        if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL, OutcomeStatus.UNVERIFIED):
+            return out
+        y_from = s2.position.y
+        for _ in range(20):  # the pearl's flight: it lands within a second from 20 blocks up
+            await mc.wait(2)
+            s3 = await frozen_snap(mc)
+            if s3.position is not None and (getattr(s3, "on_ground", False) or s3.position.y <= tb.y + 1.05):
+                break
+        s3 = await frozen_snap(mc)
+        where = "?" if s3.position is None else f"{s3.position.x:.1f} {s3.position.y:.1f} {s3.position.z:.1f}"
+        hp["notes"].append(f"pearl_down: thrown straight down from y {y_from:.1f} at {tb.x},{tb.y},{tb.z} ({drop:.0f} down); now at {where}")
         return None
 
     async def _run_in(self, ctx: SkillContext, mc: Any, p: Any, hp: dict[str, Any]) -> Outcome | None:
@@ -2704,6 +2748,8 @@ class DirectPrims:
             return await self._run_in(ctx, mc, p, hp)
         if a.do == "pearl_in":
             return await self._pearl_in(ctx, mc, p, hp)
+        if a.do == "pearl_down":
+            return await self._pearl_down(ctx, mc, hp)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()

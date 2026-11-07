@@ -147,6 +147,9 @@ class EatParams(_P):
 
 class ThrowParams(_P):
     item: str | None = None
+    # a pearl in the End, for a throw whose landing is known to be over ground: the pit lob (pearl_in) or straight down
+    # onto the island under a falling player (pearl_down); the void gate stands for every other pearl there
+    allow_end: bool = False
 
 
 class CraftParams(_P):
@@ -312,8 +315,8 @@ MOTOR_SKILLS: tuple[MotorSkill, ...] = (
         lambda mc, p: items.eat(mc, food=p.food, until_hunger=p.until_hunger, before_fight=p.before_fight),
     ),
     MotorSkill(
-        _spec("motor.throw", "Throw the held throwable (pearls refused in the End)", ThrowParams, 40, 200, tags=("pearl_throw",)),
-        lambda mc, p: items.throw(mc, p.item),
+        _spec("motor.throw", "Throw the held throwable (pearls refused in the End unless allow_end)", ThrowParams, 40, 200, tags=("pearl_throw",)),
+        lambda mc, p: items.throw(mc, p.item, allow_end=p.allow_end),
     ),
     MotorSkill(
         _spec("motor.read_full_inventory", "Open the inventory and read every slot (ledger evidence)", None, 100, 400, risk=RiskClass.SAFE),

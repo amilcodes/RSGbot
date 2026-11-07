@@ -2271,3 +2271,43 @@ def test_pearl_aim_lobs_steeply_into_the_pit_and_refuses_out_of_reach():
         land1 = pearl_landing(x, y0 + 2 + 1.62, z, yaw, pitch + 1.0, y0 + 1.0)  # one degree off still lands in the bowl
         assert land1 is not None and math.hypot(land1[0] - 0.5, land1[2] - 0.5) < 3.5, (dist, land1)
     assert pearl_aim(2.5 + 70, y0 + 3.62, 0.5, 2.5, y0 + 1.0, 0.5) is None
+
+
+async def test_pearl_in_lobs_into_the_pit_from_the_watch_spot_in_the_sim():
+    """The user 2026-11-06: pearl in at the perch. From 22 out on the east side, pearl_in throws a steep lob (through
+    motor.throw with allow_end: use refuses pearls and the End's void gate refused them, live END-16) that lands in the
+    fountain's bowl, then settles in the pit stance."""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = _end_fountain(seed=39, half=34)
+    place_player(w, 24.5, 70.0, 0.5, yaw=90.0, pitch=20.0)
+    give(w, ("minecraft:ender_pearl", 4))
+    h, reg = await _sim_direct(w)
+    prims = reg.get("direct.prims")
+    prims._end_y0 = 68  # (bed_setup records it; the sim fountain's pit floor)
+    hp0 = w.player.health
+    out = await h.run_skill(prims, {"actions": [{"do": "pearl_in"}], "hazard_gate": False, "damage_stop": False}, tick_budget=800)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert (int(w.player.x // 1), int(w.player.z // 1)) == (2, 0) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
+    assert "pearl_in: thrown" in (out.detail or "") and w.player.health <= hp0 - 4.9, (w.player.health, out.detail)
+
+
+async def test_pearl_down_cuts_a_long_fall_in_the_sim():
+    """Live 2026-11-07 END-16: the dragon's wings flung the pilot 24 blocks over the island; its pearl was refused twice
+    and the fall killed it. pearl_down throws a pearl straight down at the ground: the pearl lands first and its teleport
+    ends the fall (5 damage, not ~21)."""
+    from rsg.bodies.sim.testkit import flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = flat_world(seed=40, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70)
+    place_player(w, 0.5, 94.0, 0.5, yaw=0.0, pitch=0.0)  # 24 over the ground, falling
+    w.player.on_ground = False
+    give(w, ("minecraft:ender_pearl", 2))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "pearl_down"}], "hazard_gate": False, "damage_stop": False}, tick_budget=200)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    for _ in range(40):
+        w.step()
+    assert w.player.health >= 14.0 and abs(w.player.y - 70.0) < 0.01, (w.player.health, w.player.y, out.detail)

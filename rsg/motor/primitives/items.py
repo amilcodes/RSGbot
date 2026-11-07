@@ -41,7 +41,7 @@ ENDER_EYE = "minecraft:ender_eye"
 THROWABLES = frozenset({ENDER_PEARL, ENDER_EYE, "minecraft:snowball", "minecraft:egg", "minecraft:splash_potion"})
 
 
-def refuse_item(item: str, snap: Snapshot | None = None, mc: MotorContext | None = None) -> None:
+def refuse_item(item: str, snap: Snapshot | None = None, mc: MotorContext | None = None, *, allow_end_pearl: bool = False) -> None:
     """Swords are never held (with ``mc``: a soft refusal, a warning under ``MotorConfig.safety`` minimal). With
     ``snap``, a pearl is refused unless the dimension is known and not the End (fail closed: an unreadable F3
     dimension refuses the throw; a hard stop at every safety level)."""
@@ -49,7 +49,7 @@ def refuse_item(item: str, snap: Snapshot | None = None, mc: MotorContext | None
         if mc is None:
             raise fail("motor.refused_sword", "gate.weapon.no_sword")
         mc.soft_refusal("motor.refused_sword", "gate.weapon.no_sword")
-    if item == ENDER_PEARL and snap is not None and (snap.dimension is None or snap.dimension is Dimension.END):
+    if item == ENDER_PEARL and snap is not None and (snap.dimension is None or (snap.dimension is Dimension.END and not allow_end_pearl)):
         where = "the End" if snap.dimension is Dimension.END else "an unknown dimension"
         if mc is None:
             raise fail("motor.refused_pearl_in_end", f"pearl in {where} (gate.end.never_pearl_over_void)")
@@ -209,8 +209,9 @@ async def use(
     return MotorResult(ok=True, reason="core.ok", detail="use pressed; no verification requested", data={"item": held, "before": before, "after": after})
 
 
-async def throw(mc: MotorContext, item: str | None = None) -> MotorResult:
-    """Throw the held (or given) throwable; verified by the hotbar count (and the eye track)."""
+async def throw(mc: MotorContext, item: str | None = None, *, allow_end: bool = False) -> MotorResult:
+    """Throw the held (or given) throwable; verified by the hotbar count (and the eye track). ``allow_end``: a pearl in the
+    End whose landing the caller knows is over ground (pearl_in's lob into the pit, pearl_down onto the island below)."""
     if item is not None:
         r = await select(mc, item)
         if not r.ok:
@@ -218,7 +219,7 @@ async def throw(mc: MotorContext, item: str | None = None) -> MotorResult:
     s, held = await _read_held(mc)
     if held is None:
         raise fail("motor.item_missing", "nothing in hand to throw")
-    refuse_item(held, s, mc)
+    refuse_item(held, s, mc, allow_end_pearl=allow_end)
     if held not in THROWABLES:
         raise fail("motor.throw_failed", f"{held} is not throwable")
     before = s.hotbar_count(held)

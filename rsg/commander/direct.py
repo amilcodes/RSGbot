@@ -557,6 +557,8 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "run_in"}
         if a.do == "pearl_in":
             return {"do": "pearl_in"}
+        if a.do == "pearl_down":
+            return {"do": "pearl_down"}
         if a.do == "goto_cell":
             return {"do": "goto_cell", "x": int(g["x"]), "z": int(g["z"])}
         if a.do == "swap_hands":
