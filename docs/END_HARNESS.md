@@ -293,6 +293,10 @@ stance at 2.5 1.5, Y0 62):
   (252f341: the IN THE AIR note says why the bucket misses). END-36's closed shelter placed 7 of 8 walls, the call's wait
   ran on in the open box, a burst came through the gap and the cloud filled it (75ef2f9: a closed shelter that is not
   closed fails as direct.shelter_open and the rest of the call does not run).
+- **END-37: breath_check was not free.** Hit by a burst, it called breath_check first (its text said no game time):
+  15 -> 9 during it, dead on the way out. Measured across the night: 5-31 ticks per breath_check (median ~13), because
+  under lockstep every read after a camera turn passes a tick (the crosshair follows a turn on the next tick). The
+  frames need no crosshair and a capture already waits for the turn to render: 071c858 turns and captures with one read.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
