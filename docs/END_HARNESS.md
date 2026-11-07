@@ -267,6 +267,12 @@ stance at 2.5 1.5, Y0 62):
 - **END-28: the roofed shelter heal works; a blind escape stalled at a step.** "roof built (checked overhead)", healed 5
   -> 20 unseen. Back at the fountain a cloud, two good escapes, then a 15-tick sprint met a one-block step and did not
   move (no look-ahead, so nothing jumped it): 10 -> 4 -> dead. Fix a4d443c: a blind escape holds jump.
+- **The pilot never saw the plan's tail or the restart notes (found 09:30).** The End goal had grown to 12.3k, over the
+  12000 goal-line cut by itself, so step 4's bed burst and step 5 were cut since ac6fcea; and restart_run.sh passed the
+  carry note's path as given (relative), the run starts in rsg-agent/, so every End restart that night ran with no note
+  at all. Fixes 3122f5b (GOAL_CHARS 20000, the End goal trimmed to 11.1k, a test that a restarted goal keeps its plan and
+  an 8k note) and restart_run.sh (absolute path; a missing note is refused). i2's restore used an absolute path, but its
+  13.9k goal lost the note's last ~2000 chars at the old cut.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
