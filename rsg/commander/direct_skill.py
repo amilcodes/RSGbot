@@ -171,10 +171,13 @@ def pearl_landing(x: float, eye_y: float, z: float, yaw: float, pitch: float, fl
 
 
 def probe_moved(positions: list[Any]) -> bool:
-    """Whether the feet moved more than PROBE_MOVED (on any axis) across a look-ahead's reads."""
-    if len(positions) < 2:
-        return False
-    return any(max(v) - min(v) > PROBE_MOVED for v in zip(*((float(p.x), float(p.y), float(p.z)) for p in positions)))
+    """Whether a look-ahead's reads were unsteady: the feet moved more than PROBE_MOVED (on any axis) across them, or
+    stood between whole-block heights (in the air: a jump, a step-up or a knockback hop; on a slab or soul sand too, which
+    costs only a second look). Live 2026-11-07 END-21: the sprint jumped a one-block step and the next look-ahead, read
+    from the top of the jump (y 61.753) with the world frozen, judged flat end stone a drop; the escape died in the cloud."""
+    if len(positions) >= 2 and any(max(v) - min(v) > PROBE_MOVED for v in zip(*((float(p.x), float(p.y), float(p.z)) for p in positions))):
+        return True
+    return any(abs(float(p.y) - round(float(p.y))) > 0.01 for p in positions)
 
 
 def near_fountain(pos: Any, y0: float | None = None) -> bool:

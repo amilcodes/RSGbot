@@ -2422,7 +2422,7 @@ async def test_a_look_ahead_read_while_the_feet_moved_is_taken_again(monkeypatch
     from rsg.core.outcome import OutcomeStatus
 
     orig = DirectPrims._ground_ahead_traced
-    for hop in (True, False):
+    for hop in (True, "air", False):
         calls: list[int] = []
         w = flat_world(seed=7)
         place_player(w, 0.5, 70.0, 0.5, yaw=-90.0, pitch=10.0)
@@ -2430,8 +2430,12 @@ async def test_a_look_ahead_read_while_the_feet_moved_is_taken_again(monkeypatch
         async def flaky(self, ctx, mc, pitch0, yaw=None, under=False, hop=hop, calls=calls, w=w):
             calls.append(1)
             if len(calls) == 1 or not hop:
+                if hop == "air":  # END-21: both looks read from the top of a step-up jump, the world frozen
+                    from types import SimpleNamespace as P
+                    self._probe_positions.extend([P(x=0.5, y=70.753, z=0.5), P(x=0.5, y=70.753, z=0.5)])
+                    return ("DROP AHEAD: the ground falls away right in front of you, then a gap", pitch0, None, False)
                 await self._probe_look(ctx, mc, -90.0, 70.0)
-                if hop:
+                if hop is True:
                     w.player.y += 0.3
                     w.player.x += 0.2  # knocked between two looks
                 await self._probe_look(ctx, mc, -90.0, 50.0)
@@ -2456,3 +2460,4 @@ def test_probe_moved():
     assert not probe_moved([P(x=5.172, y=61.0, z=3.935)] * 4)
     assert probe_moved([P(x=5.172, y=61.0, z=3.935), P(x=5.23, y=61.275, z=4.146)])  # END-19's two reads
     assert not probe_moved([])
+    assert probe_moved([P(x=3.541, y=61.753, z=30.618)] * 2)  # END-21: both reads from the top of a step-up jump
