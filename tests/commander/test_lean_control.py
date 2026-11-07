@@ -2338,3 +2338,24 @@ async def test_an_end_escape_may_stand_up_over_a_short_drop_in_the_sim():
         h, reg = await _sim_direct(w)
         out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "sneak", "on": True}, {"do": "sneak", "on": False}], "hazard_gate": False, "damage_stop": damage_stop}, tick_budget=200)
         assert (out.status is OutcomeStatus.SUCCEEDED) is ok, (damage_stop, out.reason, out.detail)
+
+
+async def test_shot_heard_reads_a_fresh_shot_or_burst_only():
+    """Live 2026-11-07 END-19: a 120-tick sprint ran on through the dragon's shot into its cloud (20 -> 14 -> 3.5). End
+    walks now stop on a fresh 'Dragon shoots' or a nearby burst ('Explosion', the shared stem); old lines do not count."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import shot_heard
+
+    def mc_with(*lines):
+        async def snap():
+            return SimpleNamespace(subtitles=list(lines))
+        return SimpleNamespace(snap=snap)
+
+    shoot = SimpleNamespace(key="entity.ender_dragon.shoot", stem="entity.ender_dragon.shoot", text="Dragon shoots", age_s=0.2)
+    burst = SimpleNamespace(key=None, stem="entity.generic.explode", text="Explosion", age_s=0.3)
+    flap = SimpleNamespace(key="entity.ender_dragon.flap", stem="entity.ender_dragon.flap", text="Dragon flaps", age_s=0.1)
+    assert await shot_heard(mc_with(flap, shoot)) == "Dragon shoots"
+    assert await shot_heard(mc_with(burst)) == "Explosion"
+    assert await shot_heard(mc_with(SimpleNamespace(**{**shoot.__dict__, "age_s": 2.0}))) is None
+    assert await shot_heard(mc_with(flap)) is None

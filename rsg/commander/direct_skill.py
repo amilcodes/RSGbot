@@ -300,6 +300,22 @@ above the player's, with nothing between. A look into the band goes to this pitc
 the upper part of the frame); looks up past it (the dragon in the air) are untouched."""
 
 
+async def shot_heard(mc: Any, max_age: float = 0.8) -> str | None:
+    """The subtitle text of a fresh dragon shot or a fireball burst nearby (the burst shares 1.16.1's 'Explosion'), else
+    None: one full read (the motor fast path may not carry subtitles)."""
+    with contextlib.suppress(Exception):
+        s = await mc.snap()
+        for line in getattr(s, "subtitles", None) or ():
+            age = getattr(line, "age_s", None)
+            if age is not None and age > max_age:
+                continue
+            key = subtitle_stem(line.key) if getattr(line, "key", None) else ""
+            stem = subtitle_stem(line.stem) if getattr(line, "stem", None) else ""
+            if key.startswith(DRAGON_SHOOT) or key.startswith(FIREBALL_BURST) or stem.startswith(FIREBALL_BURST):
+                return str(line.text)
+    return None
+
+
 def end_pitch(pitch: float, dimension: Any) -> float:
     """``pitch`` moved out of the End's level band (END_LOOK_BAND): down to the band's edge."""
     if dimension is Dimension.END and END_LOOK_BAND > 0 and -END_LOOK_BAND < pitch < END_LOOK_BAND:
@@ -2751,6 +2767,7 @@ class DirectPrims:
             keys = KeyState(**{k: True for k in a.keys}, **({"sneak": True} if crouched and "sneak" not in a.keys else {})) if a.do == "move" else KeyState(attack=True) if a.do == "attack" else KeyState()
             want = int(a.ticks or 1)
             gated = p.hazard_gate and not getattr(mc, "no_safety", False)
+            dodge = False  # (set for moves below; the chunk loop serves attacks and waits too)
             hp["in_lava"] = False
             if a.do == "move":
                 # a move made IN lava is the way out of it (live 2026-10-30 EC2 i2: fallen into the Nether's lava sea, four
@@ -2893,6 +2910,18 @@ class DirectPrims:
                     out = await hurt(ctx, mc, s, hp, a.do, stop=p.damage_stop and not hp.get("end_escape"))
                     if out is not None:
                         return out
+                    if held < want and not dodge and getattr(s, "dimension", None) is Dimension.END:
+                        # a long End walk listens for the dragon's shot like wait_perch does (live 2026-11-07 END-19: a
+                        # 120-tick sprint ran on through a shot into its cloud, 20 -> 14 -> 3.5)
+                        shot = await shot_heard(mc)
+                        if shot is not None:
+                            await mc.release()
+                            with contextlib.suppress(Exception):
+                                self._fireball_tick = ctx.clock.igt_ticks()
+                            hp["notes"].append(f"FIREBALL: '{shot}' while walking: stopped after {held} of {want} ticks; sprint 6+ blocks "
+                                               "sideways now, across its line (the next move may step down up to "
+                                               f"{END_ESCAPE_DROP} blocks)")
+                            break
                     if probe and s.position is not None:
                         if last_pos is not None and math.hypot(s.position.x - last_pos.x, s.position.z - last_pos.z) < MOVE_BLOCKED_BLOCKS and held < want:
                             # live 2026-10-16 run 7: a sprint-jump into a wall went on in 3-tick stretches until the
