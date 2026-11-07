@@ -359,6 +359,7 @@ FOUNTAIN_ZONE = 48.0  # blocks from the End's pillar axis inside which an escape
 # obsidian towers (~42 out) the island's surface has no void and only small steps, and a fall there costs less than one
 # second in a cloud (2026-11-07: END-19 by the ring, END-20's run_in 13.4 out and END-21's escape 31 out were all stopped
 # DROP AHEAD on open ground, in a cloud; END-19 and END-21 died of it)
+ESCAPE_BLIND_TICKS = 30  # ...and only for an escape's first this many ticks (a sprint covers ~8 blocks: out of any cloud)
 FOUNTAIN_ZONE_RISE = 8  # ...while the feet are at most this far above the pit floor (higher, a fall off a column hurts)
 """In the End, a move decided while being hurt (an escape: dragon's breath does ~6 a second) steps down this far onto ground
 it can see (~3 HP of fall) instead of stopping at PROBE_DROP; the void (no ground in view) still stops it (live 2026-10-30
@@ -2931,7 +2932,11 @@ class DirectPrims:
                 while held < want:
                     seg = min(seg_cap, want - held)
                     step = False
-                    if probe and not fountain:
+                    # blind only for an escape's first ESCAPE_BLIND_TICKS and while still inside the zone, judged from where
+                    # the feet are now (live 2026-11-07 END-23: judged once at the start, a 130-tick escape sprint from 36
+                    # out ran blind past the towers, off the island's edge, and fell from y 58 to 30, dead)
+                    blind = fountain and held < ESCAPE_BLIND_TICKS and near_fountain(last_pos, self.__dict__.get("_end_y0"))
+                    if probe and not blind:
                         if held and "jump" in a.keys:
                             await land(mc)  # the look-ahead measures from the feet: never from the top of a jump
                         # the look under the feet before the first step; not on an escape decided while hurt (its ticks

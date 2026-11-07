@@ -2397,6 +2397,14 @@ async def test_an_end_escape_by_the_fountain_walks_without_the_gap_look_ahead(mo
             assert "DROP AHEAD" not in (out.detail or "") and w.player.x > x0 + 3.0, (w.player.x, out.detail)
         else:
             assert "DROP AHEAD" in (out.detail or "") and w.player.x < x0 + 0.5, (w.player.x, out.detail)
+    # END-23: a 130-tick escape from 36 out ran blind past the towers and off the island's edge. The look-ahead comes
+    # back after ESCAPE_BLIND_TICKS, and once the feet leave the zone
+    for x0 in (20.5, 40.5):
+        w = _end_fountain(seed=42, half=64)
+        place_player(w, x0, 70.0, 6.5, yaw=-90.0, pitch=10.0)
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward", "sprint"], "ticks": 80}], "hazard_gate": True, "damage_stop": False}, tick_budget=600)
+        assert "DROP AHEAD" in (out.detail or "") and x0 + 3.0 < w.player.x < x0 + 14.0, (x0, w.player.x, out.detail)
 
 
 def test_near_fountain_zone():
