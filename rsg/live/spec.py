@@ -807,14 +807,16 @@ register(
 
 FOOD_RULE = (
     " FOOD IS A STANDING PRIORITY, not a late fix: health regenerates only at hunger 18+, and a run with no food items "
-    "has to stop and hunt at the worst moment. Keep at least 10 cooked meat (or bread) on you at all times; cook raw meat "
-    "as soon as you have a furnace and fuel. Top up to 10+ food items and a full hunger bar before every Nether trip, "
-    "before the fortress, and before any planned fight. When food items fall below 5, getting food is the next task, "
-    "by day (Overworld animals, a village's bread and hay; hoglins in crimson forests). Never go on with health under "
-    "14 and no food items."
+    "has to stop and hunt at the worst moment. Keep at least 6 cooked meat (or bread) on you; cook raw meat as soon as "
+    "you have a furnace and fuel. Top up to 6+ food items and a full hunger bar before every Nether trip and before the "
+    "fortress, and take food on the way (animals you pass, a village's bread and hay, hoglins in crimson forests) rather "
+    "than on long hunting trips: a food detour is short, then back to progress. When food items fall below 3, getting "
+    "food is the next task, by day. Never go on with health under 14 and no food items."
 )
 """The user 2026-10-23, after a run at 13 HP with no food left a fortress tunnel to hunt chickens at night and died to a
-creeper: food becomes a standing priority in the long-horizon goals (docs/ARCHITECTURE.md section 19)."""
+creeper: food becomes a standing priority in the long-horizon goals (docs/ARCHITECTURE.md section 19). 2026-11-06: the
+user asked for progress over risk mitigation; RSGZ-9-r15 had spent ~2 h hunting to reach 10 items, so the bar is 6 and
+food is taken on the way."""
 
 BED_RULE = (
     " A BED IS YOUR RESPAWN POINT: once the Overworld portal is lit, place a bed right next to it and use it (at night you "
