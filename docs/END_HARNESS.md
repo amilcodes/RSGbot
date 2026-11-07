@@ -212,8 +212,11 @@ stance at 2.5 1.5, Y0 62):
   (40-56), not on its last ticks.
 - **The wings shove the stance.** During the landing they pushed the bench player out of the stance, from 2.5 0.5 to
   2.1 1.6.
-- **Next for the detector:** find the head's dark mass near the S projection: a small classifier on crops (label: S damage
-  >= 35), with more bench landings, at the stance and pitch the strike would use.
+- **Simple head-region features fail** (live/end/head_features.py, frames-0533, 1912 frames, 21 strike ticks):
+  - strike ticks have about 5x the bright magenta (the eyes) and 2x the edges of the rest;
+  - but the best threshold rule catches only 1 of 21, with 27 false alarms.
+- **Next for the detector:** a learned head detector on crops (label: S damage >= 35), with many more bench landings,
+  at the stance and pitch the strike would use.
 - **Until then:** the perch burst at the roar (END-15: 93) plus pearl_in stays the live plan.
 
 ## Next
