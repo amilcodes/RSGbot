@@ -2294,6 +2294,17 @@ class DirectPrims:
         if isinstance(got, Outcome):
             return got
         s, y0 = got
+        # stand up for the burst: every aim is solved for the standing eye, and from a crouched eye (0.35 lower) the S ray
+        # crosses the shield's top a hundredth of a block clear, so it lands on the shield (live 2026-11-07 END-48,
+        # crouched in the pit as the goal says: "the S spot is not in view (aimed at obsidian 4,65,0)" three times at a
+        # perch, no damage)
+        if hp.get("sneak"):
+            hp["sneak"] = False
+            await hold_sneak(ctx, False)
+        await mc.ensure_running()
+        await mc.set_keys(KeyState())
+        await mc.wait(1)
+        s = await frozen_snap(mc)
 
         def rel(c: tuple[int, int, int]) -> tuple[int, int, int]:
             return (c[0], y0 + c[1], c[2])

@@ -2813,3 +2813,22 @@ async def test_wait_perch_hears_a_capped_subtitle_reading():
     hp = {"notes": []}
     await prims._wait_perch(ctx, mc, 60, hp)
     assert hp["notes"][0].startswith("wait_perch: PERCHED"), hp["notes"]
+
+
+async def test_bed_bomb_stands_up_from_a_crouch_in_the_sim():
+    """Live 2026-11-07 END-48: crouched in the pit (as the goal says to wait), bed_bomb aimed for the standing eye, and from
+    the crouched eye the S ray landed on the shield: "the S spot is not in view" three times, no damage. bed_bomb lets go
+    of the crouch first."""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=24)
+    for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 2.5, 69.0, 0.5, yaw=-90.0, pitch=0.0)
+    give(w, ("minecraft:white_bed", 3), ("minecraft:cooked_beef", 4))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_bomb", "n": 3}], "hazard_gate": False, "damage_stop": False, "sneak_mode": True}, tick_budget=1200)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert "bed 3 (S) exploded" in (out.detail or "") and "not in view" not in (out.detail or ""), out.detail
