@@ -2625,3 +2625,47 @@ async def test_a_closed_shelter_with_a_gap_fails_and_stops_the_call_in_the_sim()
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "shelter", "window": False}, {"do": "wait_ticks", "ticks": 200}], "hazard_gate": False}, tick_budget=1300)
     assert out.status is OutcomeStatus.FAILED and out.reason == "direct.shelter_open" and "NOT CLOSED" in (out.detail or ""), (out.reason, out.detail)
     assert w.tick - t0 < 180, w.tick - t0  # the 200-tick wait did not run
+
+
+async def test_breath_views_are_taken_with_the_world_frozen():
+    """Live 2026-11-07 END-38: with no read between the turns breath_check still took 10 ticks: outside a frozen read the
+    world runs in real time during a call, and the turns and captures take ~0.5 s. The views run in the freeze scope, the
+    world frozen once at the start, every capture taken frozen, the scope left after."""
+    import contextlib
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from rsg.commander.direct_skill import DirectPrims
+
+    state = {"frozen": False, "scope": 0}
+    log: list = []
+
+    @contextlib.asynccontextmanager
+    async def frozen_reads():
+        state["scope"] += 1
+        try:
+            yield
+        finally:
+            state["scope"] -= 1
+            state["frozen"] = False
+
+    async def freeze():
+        state["frozen"] = True
+        return True
+
+    body = SimpleNamespace(last_frame=None)
+
+    async def capture():
+        log.append(("capture", state["frozen"]))
+        body.last_frame = SimpleNamespace(pixels=np.full((10, 10, 3), 90, np.uint8))
+
+    async def turn(dyaw, dpitch, mode=None):
+        log.append(("turn", state["frozen"]))
+
+    body.capture, body.look = capture, turn
+    mc = SimpleNamespace(frozen_reads=frozen_reads, freeze=freeze)
+    seen = await DirectPrims(None)._views_fast(SimpleNamespace(body=body), (0.0, 0.0), [(180.0, 50.0), (0.0, 89.0)], names=["north", "below"], mc=mc)
+    assert set(seen) == {"north", "below"}
+    caps = [f for k, f in log if k == "capture"]
+    assert caps == [True, True] and state["scope"] == 0 and state["frozen"] is False, (log, state)

@@ -2162,12 +2162,24 @@ class DirectPrims:
                 await self._breath_check(ctx, mc, hp)
         return None
 
-    async def _views_fast(self, ctx: SkillContext, start: tuple[float, float], views: list[tuple[float, float]], *, names: list[str]) -> dict[str, float | None]:
+    async def _views_fast(self, ctx: SkillContext, start: tuple[float, float], views: list[tuple[float, float]], *, names: list[str], mc: Any = None) -> dict[str, float | None]:
         """Breath magenta in frames looked at by plain relative turns from ``start`` (yaw, pitch), one capture each, the
         view turned back after: no read between the turns. Under lockstep a read after a turn passes a tick (the
         crosshair ray follows a turn only on the next tick), and the frames need no crosshair: breath_check's five views
         cost 5-31 ticks (median ~13) through _probe_look, a breath tick's worth while standing in a cloud (live 2026-11-07
         END-37: hit by a burst, breath_check first, 15 -> 9, dead on the way out)."""
+        # and with the world frozen for all of it: outside a frozen read the world runs in real time during a call, and
+        # five turns and captures take ~0.5 s of wall time (live END-38 after the read fix: breath_check still 10 ticks);
+        # the camera turns on the client's render thread while the server is frozen
+        fr = getattr(mc, "frozen_reads", None) if mc is not None else None
+        if fr is None:
+            return await self._views_turned(ctx, start, views, names=names)
+        async with fr():
+            with contextlib.suppress(Exception):
+                await mc.freeze()
+            return await self._views_turned(ctx, start, views, names=names)
+
+    async def _views_turned(self, ctx: SkillContext, start: tuple[float, float], views: list[tuple[float, float]], *, names: list[str]) -> dict[str, float | None]:
         cy, cp = start
         seen: dict[str, float | None] = {}
         try:
@@ -2194,7 +2206,7 @@ class DirectPrims:
         if getattr(s0, "dimension", None) is not Dimension.END or getattr(s0, "facing", None) is None:
             return None
         y0, p0 = float(s0.facing.yaw), float(s0.facing.pitch)
-        frac = (await self._views_fast(ctx, (y0, p0), [(y0, 89.0)], names=["below"])).get("below")
+        frac = (await self._views_fast(ctx, (y0, p0), [(y0, 89.0)], names=["below"], mc=mc)).get("below")
         if frac is None or frac < BREATH_MIN:
             return None
         return (f"PURPLE UNDER YOU ({100 * frac:.1f}% of the view straight down): use ticks={ticks} would stand you still in the "
@@ -2215,7 +2227,7 @@ class DirectPrims:
             return Outcome.failed(ctx.call, "motor.f3_unreadable", "breath_check: facing unknown")
         y0, p0 = float(facing.yaw), float(facing.pitch)
         views = (("north", 180.0, BREATH_PITCH), ("east", -90.0, BREATH_PITCH), ("south", 0.0, BREATH_PITCH), ("west", 90.0, BREATH_PITCH), ("below", y0, 89.0))
-        seen = await self._views_fast(ctx, (y0, p0), [(yaw, pitch) for _n, yaw, pitch in views], names=[n for n, _y, _p in views])
+        seen = await self._views_fast(ctx, (y0, p0), [(yaw, pitch) for _n, yaw, pitch in views], names=[n for n, _y, _p in views], mc=mc)
         if all(v is None for v in seen.values()):
             hp["notes"].append("breath_check: no frame to read")
             return None
