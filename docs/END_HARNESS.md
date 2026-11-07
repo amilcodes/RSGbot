@@ -247,6 +247,10 @@ stance at 2.5 1.5, Y0 62):
     since the watch spots at 25-30 out are where the clouds land.
   - END-23 was restarted in place onto 7f8dfb1 on the platform (with RSG_END_LOOK_BAND=0 exported: a restart from a plain
     shell loses the loop's environment, and END-21's restart ran with the look band on).
+- **END-23: the wide zone's own failure.** Its first cloud escape worked (out at 5 HP, a 4-block step down), but then a
+  130-tick sprint east from 36 out ran with no look-ahead (the zone was judged once, at the start), past the towers and
+  off the island's east edge: y 58 -> 30, dead. Fix cfd3746: the zone is judged from the feet each segment, and only for
+  an escape's first 30 ticks; the goal says the island's edge can come before 64 out.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
