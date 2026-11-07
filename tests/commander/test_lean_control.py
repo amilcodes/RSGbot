@@ -2165,7 +2165,8 @@ async def test_breath_check_looks_around_and_restores_the_facing_in_the_sim():
 async def test_pillar_waits_out_a_knockback_before_it_jumps_in_the_sim():
     """Live 2026-10-30 END-14: hit by a cloud on its 1-wide pillar, the pilot pillared again at once: the jump carried the
     knockback, the player slid 1.5 blocks off the top onto the ground in the cloud, the block went nowhere, and it died.
-    pillar lets the sideways motion die out first (a few ticks), then jumps."""
+    pillar lets the sideways motion die out first, crouched (the edge holds the feet), then jumps if the middle is still
+    over the block, else refuses at once: the player is never carried off the top."""
     from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
     from rsg.core.outcome import OutcomeStatus
     from rsg.core.units import Dimension
@@ -2174,11 +2175,16 @@ async def test_pillar_waits_out_a_knockback_before_it_jumps_in_the_sim():
     fill(w, 0, 70, 0, 0, 71, 0, "minecraft:cobblestone")  # a 2-high pillar, the player on top
     place_player(w, 0.5, 72.0, 0.5, yaw=0.0, pitch=90.0)
     give(w, ("minecraft:cobblestone", 16))
-    w.player.vx = 0.25  # the hit's knockback, still in the player's motion
-    h, reg = await _sim_direct(w)
-    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "hotbar", "slot": 1}, {"do": "pillar", "n": 1}], "hazard_gate": False, "damage_stop": False}, tick_budget=200)
-    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
-    assert abs(w.player.y - 73.0) < 0.01 and int(w.player.x // 1) == 0, (w.player.x, w.player.y, out.detail)
+    for kb, placed in ((0.25, False), (0.08, True)):  # a big shove leaves the middle past the edge; a small one does not
+        place_player(w, 0.5, 72.0, 0.5, yaw=0.0, pitch=90.0)
+        w.player.vx = kb  # the hit's knockback, still in the player's motion
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "hotbar", "slot": 1}, {"do": "pillar", "n": 1}], "hazard_gate": False, "damage_stop": False}, tick_budget=200)
+        assert w.player.y >= 71.99, (kb, w.player.x, w.player.y, out.detail)  # never off the top
+        if placed:
+            assert out.status is OutcomeStatus.SUCCEEDED and abs(w.player.y - 73.0) < 0.01, (kb, w.player.y, out.reason, out.detail)
+            break
+        assert out.status is OutcomeStatus.FAILED and "middle is not over the block" in (out.detail or ""), (kb, out.reason, out.detail)
 
 
 async def test_bed_bomb_aims_again_when_the_first_aim_lands_on_the_shield_in_the_sim():
@@ -2210,10 +2216,11 @@ async def test_bed_bomb_aims_again_when_the_first_aim_lands_on_the_shield_in_the
     assert any(tuple(e.data["head"]) == (6, 71, 0) for e in w.events("bed_exploded")), out.detail
 
 
-async def test_pillar_steps_back_onto_its_block_from_a_crouched_edge_in_the_sim():
-    """Live 2026-10-30 END-15: crouched at the edge of its 9-high pillar, the middle over air, pillar stepped "back" to
-    the cell under the middle (air), was let go at the brink for the jump, and fell 9 blocks (10 -> 4). pillar finds the
-    block that holds the feet (the look straight down, else the neighbour whose top is at the feet) and steps onto it."""
+async def test_pillar_refuses_on_a_crouched_edge_without_stepping_about_in_the_sim():
+    """Live 2026-10-30 END-15: crouched at the edge of its 9-high pillar, the middle over air, pillar was let go at the
+    brink for the jump and fell 9 blocks (10 -> 4). Stepping back onto a guessed support block was worse in a cloud (live
+    2026-11-07 END-17: ~40 ticks of taps, walked 3.7 blocks, 20 -> 4). pillar refuses at once with the middle over air,
+    and the player stays on the top."""
     from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
     from rsg.core.outcome import OutcomeStatus
     from rsg.core.units import Dimension
@@ -2224,9 +2231,11 @@ async def test_pillar_steps_back_onto_its_block_from_a_crouched_edge_in_the_sim(
     w.player.sneaking = True
     give(w, ("minecraft:cobblestone", 16))
     h, reg = await _sim_direct(w)
+    t0 = w.tick
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "hotbar", "slot": 1}, {"do": "pillar", "n": 1}], "hazard_gate": False, "damage_stop": False, "sneak_mode": True}, tick_budget=300)
     assert w.player.y > 78.9, (w.player.x, w.player.y, out.reason, out.detail)  # never off the top
-    assert out.status is OutcomeStatus.SUCCEEDED and abs(w.player.y - 80.0) < 0.01 and int(w.player.x // 1) == 0, (w.player.x, w.player.y, out.detail)
+    assert out.status is OutcomeStatus.FAILED and "middle is not over the block" in (out.detail or ""), (out.reason, out.detail)
+    assert w.tick - t0 <= 10, w.tick - t0  # refused at once (a cloud costs 6 a second)
 
 
 async def test_standing_up_on_a_bridge_end_over_a_drop_is_refused_in_the_sim():
