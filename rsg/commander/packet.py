@@ -51,7 +51,7 @@ def _status(r: Any) -> str:
 # the segment goal is the scenario's plan; it is sent once per chapter (later turns carry only changed blocks).
 # A 300-character cut kept only its opening sentence (live WASTES_gold 2026-10-17: the model never read
 # 'mine gold ore, craft ingots, defend' and went looking for a bastion).
-GOAL_CHARS = 20000  # a continued run's goal with its carry note ran ~8800 (2026-10-23: at 6000 the notes' second half was cut;
+GOAL_CHARS = 26000  # (a 12k goal with the 12k cap of a carry note, rsg.live.spec._carry_note) a continued run's goal with its carry note ran ~8800 (2026-10-23: at 6000 the notes' second half was cut;
 # 2026-11-07: at 12000 the End goal alone overran it, every in-place restart lost its whole carry note, and i2's
 # village goal with its 8-10k carry note lost the note's last ~2000 chars, its most recent steps)
 # the attempt's plan is the operator's: the objective tree's route choice and the generic route guide give way to it
