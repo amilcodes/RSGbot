@@ -2081,6 +2081,15 @@ class DirectPrims:
             for i, (cx, cz) in enumerate(legs):
                 last = i == len(legs) - 1
                 out = await self._goto_cell(ctx, mc, cx, cz, p, hp, limit=RUN_IN_MAX if i == 0 else GOTO_MAX, sprint=not last, settle=last)
+                if out is not None and not last and out.reason == "direct.primitive_error":
+                    # a lane leg that made no progress: straight to the stance from here instead (live 2026-11-07: the
+                    # leg to 1,-5 stalled three times, END-46 twice and END-48, on fountains whose ground rises round
+                    # the ring; the perch passed with the pilot outside the pit)
+                    fb = await self._goto_cell(ctx, mc, END_STANCE[0], END_STANCE[1], p, hp, limit=GOTO_MAX, sprint=False, settle=True)
+                    if fb is None:
+                        hp["notes"].append(f"run_in: the leg to {cx},{cz} made no progress; went straight to the pit instead")
+                        break
+                    out = fb
                 if out is not None:
                     hp["notes"].append(f"run_in: stopped on the leg to {cx},{cz}")
                     return out

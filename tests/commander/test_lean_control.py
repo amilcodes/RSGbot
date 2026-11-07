@@ -2832,3 +2832,20 @@ async def test_bed_bomb_stands_up_from_a_crouch_in_the_sim():
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_bomb", "n": 3}], "hazard_gate": False, "damage_stop": False, "sneak_mode": True}, tick_budget=1200)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert "bed 3 (S) exploded" in (out.detail or "") and "not in view" not in (out.detail or ""), out.detail
+
+
+async def test_run_in_goes_straight_to_the_pit_when_a_lane_leg_is_blocked_in_the_sim():
+    """Live 2026-11-07: run_in's leg to 1,-5 stalled three times (END-46 twice, END-48) on fountains whose ground rises
+    round the ring, and the perch passed with the pilot outside the pit. A lane leg that makes no progress falls back to
+    going straight to the stance."""
+    from rsg.bodies.sim.testkit import fill, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = _end_fountain(seed=31)
+    fill(w, 0, 70, -6, 2, 72, -4, "minecraft:end_stone")  # a rise round the lane's 1,-5 waypoint, three high
+    place_player(w, 5.5, 70.0, -5.5, yaw=90.0, pitch=10.0)  # north of the craters, east of the waypoint
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "run_in"}], "hazard_gate": True}, tick_budget=1200)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert "went straight to the pit" in (out.detail or "") and "in the pit, crouched" in (out.detail or ""), out.detail
+    assert (math.floor(w.player.x), math.floor(w.player.z)) == (2, 0), (w.player.x, w.player.z)
