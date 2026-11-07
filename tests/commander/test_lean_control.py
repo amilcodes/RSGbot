@@ -2517,7 +2517,7 @@ async def test_shelter_says_the_roof_is_not_built_when_nothing_is_overhead():
     place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
     h, reg = await _sim_direct(w)
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "shelter", "window": False}], "hazard_gate": False}, tick_budget=1300)
-    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert out.status is OutcomeStatus.FAILED and out.reason == "direct.shelter_open", (out.reason, out.detail)  # END-36: not closed fails
     assert "roof NOT BUILT" in str(out.detail) and "roof built" not in str(out.detail), out.detail
     assert w.block_name(w.player.dim, 0, 72, 0) == "minecraft:air"
 
@@ -2595,3 +2595,21 @@ async def test_goto_cell_refuses_a_cell_with_no_floor_in_the_sim():
     assert w.player.y >= 70.0 and w.player.x < 2.0, (w.player.x, w.player.y)
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 1, "z": 1}], "hazard_gate": True}, tick_budget=400)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+
+
+async def test_a_closed_shelter_with_a_gap_fails_and_stops_the_call_in_the_sim():
+    """Live 2026-11-07 END-36: shelter window=false placed 7 of 8 walls (the body over one cell's line), the call's wait ran
+    on in the open box, a fireball burst through the gap and the cloud filled it: dead. A closed shelter that is not closed
+    fails (direct.shelter_open) and the rest of the call does not run."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=9)
+    fill(w, -6, 64, -6, 6, 66, 6, "minecraft:stone")
+    give(w, ("minecraft:stone_axe", 1), ("minecraft:cobblestone", 9))  # the walls but no roof: not closed
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    t0 = w.tick
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "shelter", "window": False}, {"do": "wait_ticks", "ticks": 200}], "hazard_gate": False}, tick_budget=1300)
+    assert out.status is OutcomeStatus.FAILED and out.reason == "direct.shelter_open" and "NOT CLOSED" in (out.detail or ""), (out.reason, out.detail)
+    assert w.tick - t0 < 180, w.tick - t0  # the 200-tick wait did not run

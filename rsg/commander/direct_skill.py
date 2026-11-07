@@ -82,6 +82,7 @@ REASONS = {
     "primitive_error": "the body refused or failed the primitive",
     "pillar_no_jump": "pillar: the feet never cleared one block after the jump",
     "pillar_missed": "pillar: the block was not placed under the feet (feet did not rise)",
+    "shelter_open": "shelter window=false: a wall or the roof was not placed, the box is open (the rest of the call did not run)",
     "bridge_no_edge_target": "bridge: at the edge, the crosshair does not reach the side face of the block underfoot",
     "bridge_missed": "bridge: the block did not appear in the gap (is a block held?)",
     "low_air": "a dig or break stopped: the air bar is running out underwater",
@@ -2529,6 +2530,12 @@ class DirectPrims:
             note += "; roof " + roofed
         if missed:
             note += "; not placed: " + "; ".join(missed[:4])
+        if not window and (missed or (roof and roofed is not None and not roofed.startswith("built"))):
+            # a closed box asked for and not closed: the rest of the call (a wait, eating) must not run in it (live
+            # 2026-11-07 END-36: one wall not placed, the wait ran on, a fireball burst through the gap and its cloud
+            # filled the box, 13 -> 7 -> 1 -> dead)
+            return Outcome.failed(ctx.call, "direct.shelter_open", note + ": NOT CLOSED: an open side or top lets the dragon "
+                                  "see you and a cloud in: close it (place a block in the gap) or get out; do not wait in it")
         hp["notes"].append(note)
         return None
 
