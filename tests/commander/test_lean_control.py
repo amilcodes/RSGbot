@@ -2134,6 +2134,7 @@ async def test_breath_under_you_makes_the_next_move_an_escape():
 
         prims._probe_look = probe_look
         body = SimpleNamespace(last_frame=None)
+        reads = []
 
         async def capture():
             px = np.full((100, 160, 3), 90, np.uint8)
@@ -2141,14 +2142,21 @@ async def test_breath_under_you_makes_the_next_move_an_escape():
                 px[30:60, 40:120] = (200, 40, 200)  # BGR: the breath's magenta
             body.last_frame = SimpleNamespace(pixels=px)
 
+        async def turn(dyaw, dpitch, mode=None):
+            look["pitch"] += dpitch
+
         body.capture = capture
+        body.look = turn
 
         async def snap_motor():
+            reads.append(1)
             return SimpleNamespace(dimension=Dimension.END, facing=SimpleNamespace(yaw=30.0, pitch=25.0), position=pos)
 
         ctx = SimpleNamespace(body=body, clock=SimpleNamespace(igt_ticks=lambda: 777), call=SimpleNamespace(call_id="t", skill="direct.prims"))
         hp = {"notes": []}
         await prims._breath_check(ctx, SimpleNamespace(snap_motor=snap_motor), hp)
+        # END-37: one read and plain turns (a read after each turn passes a lockstep tick: ~13 ticks in a cloud)
+        assert len(reads) == 1 and abs(look["pitch"] - 25.0) < 1e-6, (reads, look)
         return prims.__dict__.get("_fireball_tick"), hp["notes"][-1]
 
     tick, note = await run(True)
@@ -2562,7 +2570,11 @@ async def test_eating_in_the_end_first_looks_down_for_breath():
                 px[30:60, 40:120] = (200, 40, 200)  # BGR: the breath's magenta
             body.last_frame = SimpleNamespace(pixels=px)
 
+        async def turn(dyaw, dpitch, mode=None):
+            look["pitch"] += dpitch
+
         body.capture = capture
+        body.look = turn
 
         async def snap_motor():
             return SimpleNamespace(dimension=dim, facing=SimpleNamespace(yaw=30.0, pitch=10.0))

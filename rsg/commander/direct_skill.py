@@ -2162,6 +2162,30 @@ class DirectPrims:
                 await self._breath_check(ctx, mc, hp)
         return None
 
+    async def _views_fast(self, ctx: SkillContext, start: tuple[float, float], views: list[tuple[float, float]], *, names: list[str]) -> dict[str, float | None]:
+        """Breath magenta in frames looked at by plain relative turns from ``start`` (yaw, pitch), one capture each, the
+        view turned back after: no read between the turns. Under lockstep a read after a turn passes a tick (the
+        crosshair ray follows a turn only on the next tick), and the frames need no crosshair: breath_check's five views
+        cost 5-31 ticks (median ~13) through _probe_look, a breath tick's worth while standing in a cloud (live 2026-11-07
+        END-37: hit by a burst, breath_check first, 15 -> 9, dead on the way out)."""
+        cy, cp = start
+        seen: dict[str, float | None] = {}
+        try:
+            for name, (yaw, pitch) in zip(names, views):
+                pitch = max(-89.9, min(89.9, pitch))
+                with contextlib.suppress(Exception):
+                    await ctx.body.look(float(wrap_degrees(yaw - cy)), float(pitch - cp), LookMode.REL)
+                    cy, cp = yaw, pitch
+                px = None
+                with contextlib.suppress(Exception):
+                    await ctx.body.capture()
+                    px = getattr(getattr(ctx.body, "last_frame", None), "pixels", None)
+                seen[name] = breath_fraction(px) if px is not None else None
+        finally:
+            with contextlib.suppress(Exception):
+                await ctx.body.look(float(wrap_degrees(start[0] - cy)), float(start[1] - cp), LookMode.REL)
+        return seen
+
     async def _still_in_breath(self, ctx: SkillContext, mc: Any, ticks: int) -> str | None:
         """In the End, before a use that stands the player still (eating: 35 ticks), one look straight down for breath
         magenta (no game time in lockstep; the view goes back): the reason to refuse, or None. Live 2026-11-07 END-29:
@@ -2170,16 +2194,7 @@ class DirectPrims:
         if getattr(s0, "dimension", None) is not Dimension.END or getattr(s0, "facing", None) is None:
             return None
         y0, p0 = float(s0.facing.yaw), float(s0.facing.pitch)
-        frac = None
-        try:
-            await self._probe_look(ctx, mc, y0, 89.0)
-            with contextlib.suppress(Exception):
-                await ctx.body.capture()
-            px = getattr(getattr(ctx.body, "last_frame", None), "pixels", None)
-            frac = breath_fraction(px) if px is not None else None
-        finally:
-            with contextlib.suppress(Exception):
-                await self._probe_look(ctx, mc, y0, p0)
+        frac = (await self._views_fast(ctx, (y0, p0), [(y0, 89.0)], names=["below"])).get("below")
         if frac is None or frac < BREATH_MIN:
             return None
         return (f"PURPLE UNDER YOU ({100 * frac:.1f}% of the view straight down): use ticks={ticks} would stand you still in the "
@@ -2190,7 +2205,8 @@ class DirectPrims:
         """``breath_check`` (the user 2026-10-30: a quick top-down look for the dragon's breath): one frame of the ground a
         few blocks out north, east, south and west (pitch BREATH_PITCH) and one straight down, each measured for breath
         magenta (:func:`breath_fraction`), the facing put back. Notes where the clouds lie and which ways are clear.
-        Looks only: in lockstep no game time passes (END-12 and END-13 died dodging clouds they could not see)."""
+        Looks only, by plain turns with no read between them (a read after a turn passes a lockstep tick): about one tick
+        (END-12 and END-13 died dodging clouds they could not see)."""
         s0 = await frozen_snap(mc)
         if getattr(s0, "dimension", None) is not Dimension.END:
             return Outcome.failed(ctx.call, "direct.primitive_error", "breath_check is for the End only")
@@ -2199,18 +2215,7 @@ class DirectPrims:
             return Outcome.failed(ctx.call, "motor.f3_unreadable", "breath_check: facing unknown")
         y0, p0 = float(facing.yaw), float(facing.pitch)
         views = (("north", 180.0, BREATH_PITCH), ("east", -90.0, BREATH_PITCH), ("south", 0.0, BREATH_PITCH), ("west", 90.0, BREATH_PITCH), ("below", y0, 89.0))
-        seen: dict[str, float | None] = {}
-        try:
-            for name, yaw, pitch in views:
-                await self._probe_look(ctx, mc, yaw, pitch)
-                with contextlib.suppress(Exception):
-                    await ctx.body.capture()
-                frame = getattr(ctx.body, "last_frame", None)
-                px = getattr(frame, "pixels", None)
-                seen[name] = breath_fraction(px) if px is not None else None
-        finally:
-            with contextlib.suppress(Exception):
-                await self._probe_look(ctx, mc, y0, p0)
+        seen = await self._views_fast(ctx, (y0, p0), [(yaw, pitch) for _n, yaw, pitch in views], names=[n for n, _y, _p in views])
         if all(v is None for v in seen.values()):
             hp["notes"].append("breath_check: no frame to read")
             return None
