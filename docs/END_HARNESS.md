@@ -286,6 +286,9 @@ stance at 2.5 1.5, Y0 62):
   8+ blocks from any tower). END-32 survived its whole hour (clouds, a void fall saved by pearl_down) but saw no perch.
   END-33: goto_cell's no-look-ahead taps walked it off its bridge's end into the void (fix a01af7a: the taps first look
   at the target cell's floor).
+- **END-34 (57 min): hid too slowly.** At 9 HP, out of a cloud, it dug stairs dy=-3 to heal unseen: 7 s in the open, hit
+  9 -> 5 -> dead. Goal 339908f: cover fast with shelter window=false (~3 s), never stairs down to hide. (A two-deep hole
+  with a lid is not possible: mine_target refuses the block underfoot, and the lid cell has no face to place against.)
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
