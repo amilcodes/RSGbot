@@ -587,7 +587,9 @@ END_BEDS = ("/replaceitem entity @p container.14 minecraft:bow 1", "/replaceitem
             "/replaceitem entity @p container.12 minecraft:white_bed 1", "/replaceitem entity @p container.13 minecraft:white_bed 1",
             # the user 2026-11-06: assume a pumpkin head (no enderman look avoidance) and pearl in at the perch
             "/replaceitem entity @p container.11 minecraft:stone_axe 1", "/replaceitem entity @p hotbar.0 minecraft:ender_pearl 4",
-            "/replaceitem entity @p armor.head minecraft:carved_pumpkin 1")
+            "/replaceitem entity @p armor.head minecraft:carved_pumpkin 1",
+            # 2026-11-07 END-42: the runs now last 45+ minutes; it ate all 20 beef and, with no food, could not heal
+            "/replaceitem entity @p container.20 minecraft:cooked_beef 64")
 """The dragon kit rearranged for the one-cycle: 7 beds, 4 of them in the hotbar (0-based 1, 3, 4, 7: slots 2, 4, 5, 8 as
 the hotbar action numbers them; bed_bomb uses hotbar beds)
 and 3 in the inventory, the bow and the water bucket moved to the inventory: what a run that kept the village's beds
@@ -597,7 +599,7 @@ END_ONE_CYCLE_GOAL = (
     "You are on the obsidian platform at the edge of the End (about 100, 49, 0), just arrived, with (hotbar slots "
     "numbered 1-9 as for the hotbar action): 7 beds (hotbar 2, 4, 5 and 8, three more in the inventory), 4 obsidian "
     "(hotbar 6), 128 cobblestone (hotbar 3 and the inventory), an iron pickaxe (hotbar 7), 4 ENDER PEARLS (hotbar 1), 20 "
-    "cooked beef (hotbar 9), a stone axe, a bow, arrows and a water bucket in the inventory, a shield in the offhand and "
+    "cooked beef (hotbar 9) and 64 more in the inventory (move a stack to hotbar 9 when it runs low), a stone axe, a bow, arrows and a water bucket in the inventory, a shield in the offhand and "
     "a CARVED PUMPKIN worn on your head (its frame darkens the screen's edges; the middle stays clear). The HUD "
     "cannot tell beds apart (it reads them as unknown or as another block): leave them in hotbar 2, 4, 5 and 8 and "
     "always give bed_bomb their slots (bed_bomb n=3 slots=2,4,5,8); never swap a bed into the offhand. GOAL: kill the "
@@ -705,7 +707,8 @@ register(
         declared_extra={"main.14": ("minecraft:bow", 1), "main.15": ("minecraft:water_bucket", 1), "hotbar.1": ("minecraft:white_bed", 1),
                         "hotbar.3": ("minecraft:white_bed", 1), "hotbar.7": ("minecraft:white_bed", 1), "main.10": ("minecraft:white_bed", 1),
                         "main.12": ("minecraft:white_bed", 1), "main.13": ("minecraft:white_bed", 1), "main.11": ("minecraft:stone_axe", 1),
-                        "hotbar.0": ("minecraft:ender_pearl", 4), "armor.head": ("minecraft:carved_pumpkin", 1)},
+                        "hotbar.0": ("minecraft:ender_pearl", 4), "armor.head": ("minecraft:carved_pumpkin", 1),
+                        "main.20": ("minecraft:cooked_beef", 64)},
         goal=SegmentGoal(objectives=_ms("end.inside_ring", "dragon.first_perch", "dragon.killed"), rationale=END_ONE_CYCLE_GOAL),
         exit_gate=_DRAGON_DEAD,
         igt_budget_s=1200.0,
