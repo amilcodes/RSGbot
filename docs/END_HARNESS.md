@@ -337,7 +337,10 @@ stance at 2.5 1.5, Y0 62):
   Found: every aim is solved for the standing eye, and the pilot waits crouched (as the goal says); from the crouched
   eye the S ray clears the shield top by 0.01 and lands on it. fd1f492: bed_bomb lets go of the crouch first (sim
   reproduces the miss from a crouch without it).
-- **END-49: the layout one block above the pit (open).** With fd1f492, bed_bomb still missed: "S spot is not in view
+- **END-49: the layout one block above the pit (corrected: a hand-placed shield).** bed_setup had failed (no ground
+  under the shield cell at 4,62,0 and its cobblestone fill did not go in); the pilot then placed cobblestone and the
+  obsidian by hand, one block too high (4,64,0). Goal: if bed_setup fails, fix what it names and rerun it, never build
+  by hand. Still to do in the sim: bed_setup's fill of a missing ground block under the shield. Original notes: With fd1f492, bed_bomb still missed: "S spot is not in view
   (aimed at obsidian (4, 64, 0))". The stance (pit cell, feet 62) gives Y0 61, so the shield should be at 63, but
   bed_setup put it on the ground there, at 64: the ground east of the ring is a block higher on this fountain. With the
   whole layout a block high, the line from the stance eye to S passes through the shield even standing. Fix to design
