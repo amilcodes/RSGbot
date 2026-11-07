@@ -282,6 +282,10 @@ stance at 2.5 1.5, Y0 62):
   restart_run.sh saw it on a block and went ahead, the stopped harness left back held with the crouch gone, and when the
   new run's start-up let the world tick it walked off into the void. restart_run.sh now refuses while sneaking and calls
   input.release_all after the stop. In-place restarts are only for clearly idle moments (standing, no action running).
+- **END-31 to END-33.** END-31 died against an obsidian tower that blocked its way out of a cloud (goal 2ce43b4: watch
+  8+ blocks from any tower). END-32 survived its whole hour (clouds, a void fall saved by pearl_down) but saw no perch.
+  END-33: goto_cell's no-look-ahead taps walked it off its bridge's end into the void (fix a01af7a: the taps first look
+  at the target cell's floor).
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
