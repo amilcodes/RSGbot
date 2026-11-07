@@ -317,6 +317,13 @@ stance at 2.5 1.5, Y0 62):
   follows a perch the player is not within 20 of: SittingScanning ends after 100 ticks in CHARGING_PLAYER at the nearest
   player within 150, not a takeoff; the charge flung it 53 blocks onto a tower (the END-35, END-41 flings likely the
   same). e9d61b1: the goal and the PERCHED note say in within 20 at once, or sprint sideways about 4 s after it sits.
+- **Why perches were never heard (END-46 frame probe).** The per-poll wingbeat trace (a131f86) showed the flap absent
+  at every poll through 5 sits, while the pilot (reading the image) kept seeing "Dragon flaps". The live subtitle reader
+  on END-46's frame read "Dragon roars", "Dragon flaps", "Footsteps", "Player hurts" exactly, but returned the reading
+  low_confidence: it caps the whole reading below the floor when any other entry in the box is unreadable (absence
+  unproven), and Snapshot.subtitles drops a capped reading. So wait_perch (and shot_heard) saw no subtitles whenever one
+  entry was faded or damaged, which in the End is most of the time. 57d78d4: heard_lines takes the present lines from
+  the reading itself (they are exact: sure for spotting a sound).
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
