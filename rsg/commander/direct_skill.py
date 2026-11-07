@@ -360,7 +360,7 @@ FOUNTAIN_ZONE = 48.0  # blocks from the End's pillar axis inside which an escape
 # second in a cloud (2026-11-07: END-19 by the ring, END-20's run_in 13.4 out and END-21's escape 31 out were all stopped
 # DROP AHEAD on open ground, in a cloud; END-19 and END-21 died of it)
 ESCAPE_BLIND_TICKS = 30  # ...and only for an escape's first this many ticks (a sprint covers ~8 blocks: out of any cloud)
-FOUNTAIN_ZONE_RISE = 8  # ...while the feet are at most this far above the pit floor (higher, a fall off a column hurts)
+FOUNTAIN_ZONE_RISE = 10  # ...while the feet are at most this far above the pit floor (a jump included; higher, a column)
 """In the End, a move decided while being hurt (an escape: dragon's breath does ~6 a second) steps down this far onto ground
 it can see (~3 HP of fall) instead of stopping at PROBE_DROP; the void (no ground in view) still stops it (live 2026-10-30
 END-2: out of a buried platform's staircase into a fireball's cloud, the sideways sprint stopped at a 4-block drop after
@@ -2993,7 +2993,10 @@ class DirectPrims:
                                     hp["notes"].append(f"FIRE / LAVA AHEAD (seen in the frame): {fire}: stopped after {held} of {want} ticks; go around it "
                                                        "(if it is not fire or lava, a move under 10 ticks is not checked)")
                                     break
-                    await mc.set_keys(keys.model_copy(update={"jump": True}) if step and not crouched else keys)
+                    # a blind escape holds jump too: with no look-ahead nothing sees a one-block step, and a plain sprint
+                    # stops at it (live 2026-11-07 END-28: in a cloud at 10 health, a 15-tick sprint met a step, did not
+                    # move, 10 -> 4 -> dead)
+                    await mc.set_keys(keys.model_copy(update={"jump": True}) if (step or blind) and not crouched else keys)
                     await mc.wait(seg)
                     await mc.set_keys(brake)
                     held += seg

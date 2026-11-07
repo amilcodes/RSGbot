@@ -2398,6 +2398,14 @@ async def test_an_end_escape_by_the_fountain_walks_without_the_gap_look_ahead(mo
             assert "DROP AHEAD" not in (out.detail or "") and w.player.x > x0 + 3.0, (w.player.x, out.detail)
         else:
             assert "DROP AHEAD" in (out.detail or "") and w.player.x < x0 + 0.5, (w.player.x, out.detail)
+    # END-28: a blind escape met a one-block step and did not move; it holds jump, so it climbs it
+    from rsg.bodies.sim.testkit import fill
+    w = _end_fountain(seed=42, half=64)
+    fill(w, 9, 70, 3, 16, 70, 10, "minecraft:end_stone")  # a step up, 2.5 blocks ahead
+    place_player(w, 6.5, 70.0, 6.5, yaw=-90.0, pitch=10.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward", "sprint"], "ticks": 20}], "hazard_gate": True, "damage_stop": False}, tick_budget=400)
+    assert w.player.x > 10.0 and w.player.y >= 71.0, (w.player.x, w.player.y, out.detail)
     # END-23: a 130-tick escape from 36 out ran blind past the towers and off the island's edge. The look-ahead comes
     # back after ESCAPE_BLIND_TICKS, and once the feet leave the zone
     for x0 in (20.5, 40.5):
@@ -2417,7 +2425,7 @@ def test_near_fountain_zone():
     assert not near_fountain(P(x=55.0, y=61.0, z=0.0), 61)  # out past the towers
     assert near_fountain(P(x=3.5, y=61.0, z=31.0), 61)  # END-21's escape
     assert near_fountain(P(x=12.6, y=63.9, z=4.7), 61)  # END-20's run_in start, 13.4 out
-    assert not near_fountain(P(x=2.0, y=61 + 9.0, z=0.0), 61)  # on a column high over the pit
+    assert not near_fountain(P(x=2.0, y=61 + 11.0, z=0.0), 61)  # on a column high over the pit
     assert near_fountain(P(x=0.0, y=END_Y0_GUESS + 2.0, z=8.0))  # before bed_setup read the floor
     assert not near_fountain(None)
 
