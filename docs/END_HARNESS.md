@@ -169,6 +169,36 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
     - END-10's body is more than 1 block under where the landing should stop, so this fountain model is incomplete too.
   - Next bench (on i1, between attempts): many natural perches, logging each body's height and the server-side velocity of a player standing at candidate stances (pit standing and crouched, a 2-deep and a 3-deep hole). The stance comes from that data.
 
+## The one-cycle plan v2 (2026-11-06, from the bench landings)
+
+The user's method: get to land (mine out or bridge), place the obsidian at the fountain first, watch for the perch while
+dodging the breath, pearl in when it perches, then a timed bed script. A worn pumpkin removes enderman look avoidance.
+
+**The budget.** Only damage taken while SITTING counts toward the 50 that sends the dragon off its perch
+(`damagePart`). Damage during LANDING and TAKEOFF counts in full but not toward that 50. With the hurt cooldown at
+10 ticks, one perch can take:
+- landing strikes, then sitting beds up to just past 50, then takeoff beds.
+
+**What the bench landings show** (live/end/landing_window.py on bench/natural-1027.jsonl; 3 natural landings, the
+stance at 2.5 1.5, Y0 62):
+
+| | landing ticks -4 to -1, head over the S spot | sitting, head stays east (perch 2) | sitting, head spins away (perches 0, 1) |
+|---|---|---|---|
+| bed at S (6.5, Y0+3.5, 0.5) | 44-54 | ~60 | 34 at tick 0, then under 15 |
+| bed at W (6.5, Y0+2.5, 2.5) | 30-39 | ~41 | 44 at tick 0, then under 25 |
+
+- In every landing the head sweeps around the pillar (west, north, then east) and crosses the S spot on its last
+  3-4 ticks, Y0+5 to 6 high. A bed already placed at S and clicked then takes about 50, uncounted.
+- Then: W (~41, under 50, it stays), S (~60, it lifts off), one more as it rises (~40) gives about 190. One more bed
+  reaches 200 (the kit holds 7).
+- **The open part is the strike's timing:** a 3-4 tick window. LandingPhase.clientTick puts 8 dragon-breath particles
+  at the head every tick of LANDING, none once it sits. `landing_frames_bench.py` (per-tick frames from the stance,
+  labelled with the oracle head) tests a purple-near-S detector for a 1-tick-step strike prim.
+- **The head spin:** in 2 of 3 landings the head swung away within 3 ticks of sitting, with the player between body and
+  head (stance 2.5 1.5). Try the stance (2.5, 0.5) and a stance west of the body; the bench tells which keeps it east.
+- **Pearl in:** `pearl_in` throws a steep lob (~4.5 s) into the pit. Throw it at the landing glide, or at PERCHED when
+  within 20 blocks (the dragon stays while a player is within 20).
+
 ## Next
 
 1. A live attempt with the W+S layout and the east-axis watch spot.
