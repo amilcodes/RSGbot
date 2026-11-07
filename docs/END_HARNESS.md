@@ -300,6 +300,12 @@ stance at 2.5 1.5, Y0 62):
   That was not enough (END-38: a breath_check alone still took 10 ticks): outside a frozen read the world runs in real
   time during a call, and the turns and captures take ~0.5 s. cea9fbc runs the views with the world frozen (to be
   measured live on END-39).
+- **Healing at low health (END-38, END-39).** Both died in closed shelters (roof checked, walls whole): a burst near the
+  box puts its cloud on you inside, and a one-block box is a trap (breath_check misses purple in the dark box). Tally:
+  shelters 4 deaths (END-26, 36, 38, 39), 2 heals; standing still hurt near the fountain 4 deaths (END-20, 21, 22, 24).
+  Goal af2fc1f: under 12, heal far and moving (50-70 out in short looking moves, dodge each shot, eat as you go);
+  a shelter only at 4 health or less right after a shot. END-39 also showed the pearl_down clutch working (thrown from
+  y 76, landed at 1 HP).
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
