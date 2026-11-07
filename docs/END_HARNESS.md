@@ -199,6 +199,23 @@ stance at 2.5 1.5, Y0 62):
 - **Pearl in:** `pearl_in` throws a steep lob (~4.5 s) into the pit. Throw it at the landing glide, or at PERCHED when
   within 20 blocks (the dragon stays while a player is within 20).
 
+### Landing-strike detector: first data (2026-11-07)
+
+- `live/end/landing_frames_bench.py` now forces natural landing approaches (`--land`, DragonPhase 2) and steps in lockstep
+  (`lockstep: True`, `await_frame` on 1-tick steps).
+- **The first run's frames are useless.** It stepped server-only, so the client rendered a frozen world: no dragon in any
+  frame.
+- **frames-0533 has 3 landings with real frames**, labelled with the oracle head and the S damage per tick.
+- **Purple doesn't track the head.** Breath purple in screen windows stays at 1-2% through a landing (the puffs linger),
+  whatever the head does (live/end/strike_analysis.py).
+- **The landing pattern varies.** frames-0533 perch 0 had the strong S window mid-landing (33-42) and after sitting
+  (40-56), not on its last ticks.
+- **The wings shove the stance.** During the landing they pushed the bench player out of the stance, from 2.5 0.5 to
+  2.1 1.6.
+- **Next for the detector:** find the head's dark mass near the S projection: a small classifier on crops (label: S damage
+  >= 35), with more bench landings, at the stance and pitch the strike would use.
+- **Until then:** the perch burst at the roar (END-15: 93) plus pearl_in stays the live plan.
+
 ## Next
 
 1. A live attempt with the W+S layout and the east-axis watch spot.
