@@ -251,6 +251,10 @@ stance at 2.5 1.5, Y0 62):
   130-tick sprint east from 36 out ran with no look-ahead (the zone was judged once, at the start), past the towers and
   off the island's east edge: y 58 -> 30, dead. Fix cfd3746: the zone is judged from the feet each segment, and only for
   an escape's first 30 ticks; the goal says the island's edge can come before 64 out.
+- **END-24: a third look-ahead misread, from interpolation.** Steady, whole-block reads, yet F3's targeted block lay
+  0.1-0.3 ahead of the XYZ: frozen mid-sprint in lockstep, the client draws the camera between the last two ticks'
+  positions. Fix abda9bd: a drop result waits for the feet to come to rest (`settle`) and looks again if they were still
+  moving. END-24 was restarted onto it at 08:31.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
