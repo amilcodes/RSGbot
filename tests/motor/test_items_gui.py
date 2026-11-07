@@ -71,6 +71,12 @@ async def test_throw_snowball_and_pearl_refusal_in_the_end(rig):
     res = await r2.m.items.throw("minecraft:ender_pearl")
     assert not res.ok and res.reason == "motor.refused_pearl_in_end"
     assert w2.player.inventory.count("minecraft:ender_pearl") == 3
+    # a throw whose landing the caller knows is over ground (pearl_in, pearl_down) passes allow_end
+    w3 = flat_world(seed=2, dim=Dimension.END, floor="minecraft:end_stone")
+    give(w3, ("minecraft:ender_pearl", 3))
+    r3 = await rig(w3)
+    res = await r3.m.items.throw("minecraft:ender_pearl", allow_end=True)
+    assert res.ok and res.data["after"] == 2, res
 
 
 async def test_eat_until_full_with_the_food_table(rig):

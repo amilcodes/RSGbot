@@ -153,8 +153,8 @@ class ItemPrimitives(_Group):
     async def eat(self, **kw: Any) -> MotorResult:
         return await self._run(_items.eat, **kw)
 
-    async def throw(self, item: str | None = None) -> MotorResult:
-        return await self._run(_items.throw, item)
+    async def throw(self, item: str | None = None, *, allow_end: bool = False) -> MotorResult:
+        return await self._run(_items.throw, item, allow_end=allow_end)
 
 
 class GuiPrimitives(_Group):

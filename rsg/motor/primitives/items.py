@@ -238,6 +238,10 @@ async def throw(mc: MotorContext, item: str | None = None, *, allow_end: bool = 
         if e is not None and e.throw_id != eye_before:
             data["throw_id"] = e.throw_id
             ev.append(s2.evidence(ObsChannel.EYE_TRACK, EvidenceKind.DETECTION, f"eye throw {e.throw_id} tracked"))
+    if not ev and before is not None and after is None:
+        # the use went out but the count after could not be read (live 2026-11-07 END-19: a pearl_down mid-fall read
+        # "3 -> None" and was reported failed): unverified, not failed; a readable unchanged count still fails
+        return MotorResult.success((), detail=f"threw {held}? the count after could not be read ({before} -> ?)", data=data)
     if not ev:
         raise fail("motor.throw_failed", f"{held}: {before} -> {after}")
     return MotorResult.success(keep(ev), data=data, deltas=(LedgerDelta(item=held, delta=-1, reason="motor.throw"),))
