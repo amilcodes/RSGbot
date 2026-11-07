@@ -2500,3 +2500,17 @@ async def test_shelter_says_the_roof_is_not_built_when_nothing_is_overhead():
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert "roof NOT BUILT" in str(out.detail) and "roof built" not in str(out.detail), out.detail
     assert w.block_name(w.player.dim, 0, 72, 0) == "minecraft:air"
+
+
+def test_bed_bomb_takes_its_slot_list():
+    """Live 2026-11-07 END-29: at its first perch every form of slots=2,4,5,8 was refused ("bad word '2,4,5'": slots was a
+    plain word, which has no commas), so the pilot dropped the slots it was told to name. A slot list in any form the
+    model writes parses to the hotbar slots (0-8 inside)."""
+    from rsg.commander.direct import DirectPlanner
+
+    for args in ("n=3 slots=2,4,5,8", "n=3 slots=2/4/5/8", "n=3 slots=[2,4,5,8]"):
+        ok = parse_direct2(_answer("bed_bomb", args), actions=LEAN_ACTIONS)
+        assert not ok.errors, (args, ok.errors)
+        d = DirectPlanner._prim_dict(ok.actions[0], None)
+        assert d["slots"] == (1, 3, 4, 7) and d["n"] == 3, (args, d)
+    assert parse_direct2(_answer("bed_bomb", "slots=0,10"), actions=LEAN_ACTIONS).errors

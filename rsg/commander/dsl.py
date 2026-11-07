@@ -420,7 +420,7 @@ def parse_expect(text: str) -> Expect:
 
 @dataclass(frozen=True)
 class Arg:
-    kind: Literal["num", "int", "bool", "item", "items", "target", "enum", "word", "fields", "box"]
+    kind: Literal["num", "int", "bool", "item", "items", "target", "enum", "word", "fields", "box", "slots"]
     required: bool = False
     default: Any = None
     lo: float | None = None
@@ -609,6 +609,15 @@ def _coerce(op: str, key: str, a: Arg, tok: str) -> Any:
         if not fs or any(f not in ("f3", "vitals", "inventory") for f in fs):
             raise DslError(f"{what}: fields from f3, vitals, inventory")
         return fs
+    if a.kind == "slots":
+        # hotbar slots 1-9 as a list: "2,4,5,8", "2/4/5/8", "2 4 5 8" or a JSON list (live 2026-11-07 END-29: as a "word"
+        # every form was refused, "bad word '2,4,5'", and at its first perch the pilot dropped the slots it had been told
+        # to name)
+        t = re.sub(r"[\[\]\s/;]+", ",", tok.strip()).strip(",")
+        parts = [x for x in t.split(",") if x]
+        if not parts or any(not re.match(r"^[1-9]$", x) for x in parts):
+            raise DslError(f"{what}: hotbar slots 1-9 such as 2,4,5,8, got {tok!r}")
+        return ",".join(parts)
     t = tok.strip()
     if not re.match(r"^[a-z0-9_.:#]{1,64}$", t):
         raise DslError(f"{what}: bad word {tok!r}")
@@ -679,7 +688,7 @@ def parse_args(op: str, text: str | dict[str, Any] | None) -> dict[str, Any]:
         elif a.kind == "items" and isinstance(v, (dict, list)):
             pairs = v.items() if isinstance(v, dict) else [tuple(p) if isinstance(p, (list, tuple)) else (p, 1) for p in v]
             out[k] = _parse_items(",".join(f"{i}:{n}" for i, n in pairs))
-        elif a.kind == "fields" and isinstance(v, list):
+        elif a.kind in ("fields", "slots") and isinstance(v, list):
             out[k] = _coerce(op, k, a, ",".join(map(str, v)))
         else:
             out[k] = _coerce(op, k, a, json.dumps(v) if isinstance(v, (dict, list)) else str(v).lower() if isinstance(v, bool) else str(v))
