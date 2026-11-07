@@ -260,6 +260,10 @@ stance at 2.5 1.5, Y0 62):
   heal worked (5 -> 15), its second box had an open top ("roof uncertain"): shot into, the cloud filled the box, dead.
   Fix 9f6bc2b: the roof is checked by looking straight up and reported NOT BUILT when open; the goal says stay in a
   shelter only with the roof built, and prefers going out past 64.
+- **Correction: no 64-block safe zone (END-27).** END-27 was shot by the arrival platform, 95 out. The holding pattern
+  picks its strafe target with getNearestPlayer(conditions, podium) and no attacker, which applies no range and no
+  line-of-sight test; distance only makes a strafe rarer (d0 = dist^2/512 in nextInt(|d0|+2)), and the shot needs the
+  dragon within 64 of the player and seeing it. The goal (c6c89c4) now says heal unseen, in a shelter with its roof built.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
