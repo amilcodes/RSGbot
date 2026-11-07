@@ -264,6 +264,9 @@ stance at 2.5 1.5, Y0 62):
   picks its strafe target with getNearestPlayer(conditions, podium) and no attacker, which applies no range and no
   line-of-sight test; distance only makes a strafe rarer (d0 = dist^2/512 in nextInt(|d0|+2)), and the shot needs the
   dragon within 64 of the player and seeing it. The goal (c6c89c4) now says heal unseen, in a shelter with its roof built.
+- **END-28: the roofed shelter heal works; a blind escape stalled at a step.** "roof built (checked overhead)", healed 5
+  -> 20 unseen. Back at the fountain a cloud, two good escapes, then a 15-tick sprint met a one-block step and did not
+  move (no look-ahead, so nothing jumped it): 10 -> 4 -> dead. Fix a4d443c: a blind escape holds jump.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
