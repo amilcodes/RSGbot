@@ -273,6 +273,11 @@ stance at 2.5 1.5, Y0 62):
   at all. Fixes 3122f5b (GOAL_CHARS 20000, the End goal trimmed to 11.1k, a test that a restarted goal keeps its plan and
   an 8k note) and restart_run.sh (absolute path; a missing note is refused). i2's restore used an absolute path, but its
   13.9k goal lost the note's last ~2000 chars at the old cut.
+- **END-29: the first perch burst of the loop.** run_in reached the pit (31 blocks, crouched) as the dragon came down; the
+  pilot saw the landing itself (wait_perch did not report PERCHED), and bed_bomb n=3 took it 197 -> 152 -> 112 (the third
+  bed as it lifted; the crystals then healed it). slots=2,4,5,8 was refused by the parser ("bad word"): fixed 867ad3b (a
+  slot-list argument). It died later: back into the pit while a cloud lingered (16 -> 9), out, then ate at another
+  cloud's edge (9 -> 3 -> dead): 9b2acad refuses a long End use with purple straight below.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
