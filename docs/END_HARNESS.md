@@ -255,6 +255,11 @@ stance at 2.5 1.5, Y0 62):
   0.1-0.3 ahead of the XYZ: frozen mid-sprint in lockstep, the client draws the camera between the last two ticks'
   positions. Fix abda9bd: a drop result waits for the feet to come to rest (`settle`) and looks again if they were still
   moving. END-24 was restarted onto it at 08:31.
+- **Healing out of reach (END-24, END-26).** END-24 died watching while hurt; goal ac6fcea: under 12, heal past 64 out
+  (it targets only players within 64 of the fountain that it can see) or in a closed shelter. END-26's first shelter
+  heal worked (5 -> 15), its second box had an open top ("roof uncertain"): shot into, the cloud filled the box, dead.
+  Fix 9f6bc2b: the roof is checked by looking straight up and reported NOT BUILT when open; the goal says stay in a
+  shelter only with the roof built, and prefers going out past 64.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
