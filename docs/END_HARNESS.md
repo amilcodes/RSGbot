@@ -219,6 +219,35 @@ stance at 2.5 1.5, Y0 62):
   at the stance and pitch the strike would use.
 - **Until then:** the perch burst at the roar (END-15: 93) plus pearl_in stays the live plan.
 
+
+### END-19 and END-20: clouds, pillars, pearls (2026-11-07)
+
+- **Both died the same way.**
+  - A breath cloud lay under the pilot, `pillar n=1` came back `pillar_missed` after a 1.4-1.5 block slide, and the next
+    breath ticks killed it (END-19 by the fountain, 10 -> 5 -> 0; END-20 26 out, 8 -> 2 -> 0). END-17 died the same way
+    with stepping taps.
+  - Cause (source): a breath tick's damage names the dragon as the attacker, so each tick knocks the player away from it
+    (0.4 sideways and a hop). The pillar's settle, support look and jump take about the cloud's 20-tick re-hit delay, so
+    the next tick lands mid-jump and carries the player off the block.
+  - Fix 27ae3e0: every cloud note (FIREBALL BURST, HURT, breath_check) and the goal say sprint 6+ blocks out, toward a
+    clear side or away from the dragon; never pillar in a cloud. In the pit, breath_check says move to a clear pit cell.
+- **DROP AHEAD over flat end stone (END-19's escape, END-20's run_in).**
+  - The probe trace (`live/logs/probe_trace-i1.jsonl`, written by next_run) shows the feet moved between the look-ahead's
+    reads: END-19 a knockback hop (y 61.0 -> 61.275, 0.2 sideways), END-20 airborne after a knockback. Each hit is judged
+    from the position read with it, so a top face read from a moved position looked like a side face.
+  - Fix 45b1a83: a look-ahead that found a drop while the feet moved more than 0.05 across its reads lands and looks
+    again (up to 2 times). Fix 2739174 + 358799d: End escapes and run_in within 24 blocks of the pillar (feet at most 8
+    above the pit floor) skip the gap look-ahead; there is no void there.
+- **The pearl into the pit hits a perched dragon (END-20).**
+  - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
+  - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
+    pit then passes through it; a pearl that hits an entity teleports the thrower there, beside the wings.
+  - Goal (358799d): throw it early, while the dragon is still well out; never once it is low over the column or sitting.
+- **Wing shove by stance** (`live/end/wing_zone.py`, 9 bench perches, vanilla wing boxes): a player standing on the pit
+  floor was never inside a wing box (landing, sitting, takeoff); the ground cells around the ring were inside on 87% of
+  sitting ticks and 3-5% of landing ticks. END-10's live dragon sat 1.7 blocks lower and did reach the pit, so crouch
+  there; never jump or pillar in the pit during a perch.
+
 ## Next
 
 1. A live attempt with the W+S layout and the east-axis watch spot.
