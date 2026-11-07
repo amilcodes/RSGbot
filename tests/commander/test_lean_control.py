@@ -2387,8 +2387,8 @@ async def test_an_end_escape_by_the_fountain_walks_without_the_gap_look_ahead(mo
         return None, None, False  # nothing to walk onto ahead: what END-19's look-ahead reported over flat ground
 
     monkeypatch.setattr(direct_skill.DirectPrims, "_near_ground", misread)
-    for x0, near in ((6.5, True), (30.5, False)):
-        w = _end_fountain(seed=42, half=40)
+    for x0, near in ((6.5, True), (31.5, True), (56.5, False)):  # END-21 died 31 out
+        w = _end_fountain(seed=42, half=64)
         place_player(w, x0, 70.0, 6.5, yaw=-90.0, pitch=10.0)  # facing east, away from the pillar
         h, reg = await _sim_direct(w)
         out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward", "sprint"], "ticks": 20}], "hazard_gate": True, "damage_stop": False}, tick_budget=400)
@@ -2405,7 +2405,8 @@ def test_near_fountain_zone():
     from rsg.commander.direct_skill import END_Y0_GUESS, near_fountain
 
     assert near_fountain(P(x=5.1, y=61.2, z=3.8), 61)
-    assert not near_fountain(P(x=30.0, y=61.0, z=0.0), 61)  # out on the island
+    assert not near_fountain(P(x=55.0, y=61.0, z=0.0), 61)  # out past the towers
+    assert near_fountain(P(x=3.5, y=61.0, z=31.0), 61)  # END-21's escape
     assert near_fountain(P(x=12.6, y=63.9, z=4.7), 61)  # END-20's run_in start, 13.4 out
     assert not near_fountain(P(x=2.0, y=61 + 9.0, z=0.0), 61)  # on a column high over the pit
     assert near_fountain(P(x=0.0, y=END_Y0_GUESS + 2.0, z=8.0))  # before bed_setup read the floor

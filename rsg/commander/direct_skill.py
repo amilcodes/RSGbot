@@ -355,8 +355,10 @@ END_ESCAPE_DROP = 6
 FIREBALL_DODGE_TICKS = 100  # a move this soon after wait_perch heard a fireball is an escape too
 PROBE_MOVED = 0.05  # blocks: feet that moved more than this between a look-ahead's looks make its reads disagree
 PROBE_RETRIES = 2  # ...and it is taken again from the ground at most this many times before its drop stands
-FOUNTAIN_ZONE = 24.0  # blocks from the End's pillar axis inside which an escape needs no gap look-ahead (no void there;
-# 2026-11-07 END-20: run_in from 13.4 out was refused DROP AHEAD on the island's open ground)
+FOUNTAIN_ZONE = 48.0  # blocks from the End's pillar axis inside which an escape needs no gap look-ahead: inside the ring of
+# obsidian towers (~42 out) the island's surface has no void and only small steps, and a fall there costs less than one
+# second in a cloud (2026-11-07: END-19 by the ring, END-20's run_in 13.4 out and END-21's escape 31 out were all stopped
+# DROP AHEAD on open ground, in a cloud; END-19 and END-21 died of it)
 FOUNTAIN_ZONE_RISE = 8  # ...while the feet are at most this far above the pit floor (higher, a fall off a column hurts)
 """In the End, a move decided while being hurt (an escape: dragon's breath does ~6 a second) steps down this far onto ground
 it can see (~3 HP of fall) instead of stopping at PROBE_DROP; the void (no ground in view) still stops it (live 2026-10-30
