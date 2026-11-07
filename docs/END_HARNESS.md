@@ -289,6 +289,10 @@ stance at 2.5 1.5, Y0 62):
 - **END-34 (57 min): hid too slowly.** At 9 HP, out of a cloud, it dug stairs dy=-3 to heal unseen: 7 s in the open, hit
   9 -> 5 -> dead. Goal 339908f: cover fast with shelter window=false (~3 s), never stairs down to hide. (A two-deep hole
   with a lid is not possible: mine_target refuses the block underfoot, and the lid cell has no face to place against.)
+- **END-35, END-36.** END-35 was wing-flung to y 87 and held a water bucket (use ticks=90) instead of pearl_down: dead
+  (252f341: the IN THE AIR note says why the bucket misses). END-36's closed shelter placed 7 of 8 walls, the call's wait
+  ran on in the open box, a burst came through the gap and the cloud filled it (75ef2f9: a closed shelter that is not
+  closed fails as direct.shelter_open and the rest of the call does not run).
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
