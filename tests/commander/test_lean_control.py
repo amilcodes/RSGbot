@@ -2514,3 +2514,46 @@ def test_bed_bomb_takes_its_slot_list():
         d = DirectPlanner._prim_dict(ok.actions[0], None)
         assert d["slots"] == (1, 3, 4, 7) and d["n"] == 3, (args, d)
     assert parse_direct2(_answer("bed_bomb", "slots=0,10"), actions=LEAN_ACTIONS).errors
+
+
+async def test_eating_in_the_end_first_looks_down_for_breath():
+    """Live 2026-11-07 END-29: out of one cloud at 9 health, it ate (use ticks=35, standing still) at the edge of another:
+    9 -> 3 -> dead. A long use in the End first looks straight down; purple there refuses it, with the way out."""
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from rsg.commander.direct_skill import DirectPrims
+    from rsg.core.units import Dimension
+
+    async def run(purple_below: bool, dim=Dimension.END):
+        look = {"pitch": 10.0}
+        prims = DirectPrims(None)
+
+        async def probe_look(ctx, mc, yaw, pitch, s=None):
+            look["pitch"] = pitch
+
+        prims._probe_look = probe_look
+        body = SimpleNamespace(last_frame=None)
+
+        async def capture():
+            px = np.full((100, 160, 3), 90, np.uint8)
+            if look["pitch"] > 80 and purple_below:
+                px[30:60, 40:120] = (200, 40, 200)  # BGR: the breath's magenta
+            body.last_frame = SimpleNamespace(pixels=px)
+
+        body.capture = capture
+
+        async def snap_motor():
+            return SimpleNamespace(dimension=dim, facing=SimpleNamespace(yaw=30.0, pitch=10.0))
+
+        ctx = SimpleNamespace(body=body)
+        why = await prims._still_in_breath(ctx, SimpleNamespace(snap_motor=snap_motor), 35)
+        return why, look["pitch"]
+
+    why, pitch = await run(True)
+    assert why is not None and why.startswith("PURPLE UNDER YOU") and "then eat" in why and pitch == 10.0, (why, pitch)
+    why, _ = await run(False)
+    assert why is None
+    why, _ = await run(True, Dimension.OVERWORLD)
+    assert why is None

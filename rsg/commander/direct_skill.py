@@ -134,6 +134,7 @@ WAIT_PERCH_CHUNK = 10
 END_BED_GAP_TICKS = 10
 BREATH_PITCH = 50.0  # breath_check's ground views: a few blocks out each way (the End look band allows it)
 BREATH_MIN = 0.004  # the share of a view in breath magenta that counts as a cloud there
+USE_STILL_TICKS = 10  # a use this long in the End (eating: 35) first looks straight down for breath
 BED_MISS_HP = 20.0  # a first bed taking less than this missed the head (under it: 33-60; a body part: ~8)
 """The dragon's hurt cooldown: a blast this many ticks after the last counts in full (sooner, only what it does over the
 last). Vanilla also sends a sitting dragon off its perch once it has taken more than 50 there (live 2026-10-30 END-6:
@@ -2111,6 +2112,30 @@ class DirectPrims:
                 await self._breath_check(ctx, mc, hp)
         return None
 
+    async def _still_in_breath(self, ctx: SkillContext, mc: Any, ticks: int) -> str | None:
+        """In the End, before a use that stands the player still (eating: 35 ticks), one look straight down for breath
+        magenta (no game time in lockstep; the view goes back): the reason to refuse, or None. Live 2026-11-07 END-29:
+        out of one cloud at 9 health it ate at the edge of another, 9 -> 3 -> dead."""
+        s0 = await frozen_snap(mc)
+        if getattr(s0, "dimension", None) is not Dimension.END or getattr(s0, "facing", None) is None:
+            return None
+        y0, p0 = float(s0.facing.yaw), float(s0.facing.pitch)
+        frac = None
+        try:
+            await self._probe_look(ctx, mc, y0, 89.0)
+            with contextlib.suppress(Exception):
+                await ctx.body.capture()
+            px = getattr(getattr(ctx.body, "last_frame", None), "pixels", None)
+            frac = breath_fraction(px) if px is not None else None
+        finally:
+            with contextlib.suppress(Exception):
+                await self._probe_look(ctx, mc, y0, p0)
+        if frac is None or frac < BREATH_MIN:
+            return None
+        return (f"PURPLE UNDER YOU ({100 * frac:.1f}% of the view straight down): use ticks={ticks} would stand you still in the "
+                "dragon's breath (END-29 ate at a cloud's edge, 9 -> 3 -> dead): sprint 6+ blocks to a clear side first "
+                "(breath_check names them), then eat")
+
     async def _breath_check(self, ctx: SkillContext, mc: Any, hp: dict[str, Any]) -> Outcome | None:
         """``breath_check`` (the user 2026-10-30: a quick top-down look for the dragon's breath): one frame of the ground a
         few blocks out north, east, south and west (pitch BREATH_PITCH) and one straight down, each measured for breath
@@ -3109,6 +3134,10 @@ class DirectPrims:
         if a.do == "use":
             if int(a.ticks or 1) >= 5 and await self._shield_hold(ctx, mc, int(a.ticks or 1), hp):
                 return None
+            if int(a.ticks or 1) >= USE_STILL_TICKS:
+                why = await self._still_in_breath(ctx, mc, int(a.ticks or 1))
+                if why is not None:
+                    return Outcome.failed(ctx.call, "direct.primitive_error", why)
             far = await boat_out_of_reach(mc)
             if far is not None:
                 return Outcome.failed(ctx.call, "direct.primitive_error", far)
