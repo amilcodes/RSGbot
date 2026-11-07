@@ -2697,3 +2697,51 @@ async def test_a_turn_leading_an_escape_is_not_stopped_for_a_hit_in_the_sim(monk
             assert out.status is OutcomeStatus.SUCCEEDED and w.player.x > 23.0, (out.reason, out.detail, w.player.x)
         else:
             assert out.status is OutcomeStatus.FAILED and out.reason == "direct.damaged" and w.player.x < 21.0, (out.reason, w.player.x)
+
+
+async def test_wait_perch_runs_carry_over_back_to_back_calls():
+    """Live 2026-11-07 END-44: the dragon sat 9 times in 80 minutes (~100 ticks each) and wait_perch heard none: the pilot
+    waited 20-60 ticks a call, and each call began its wingbeat run from zero (PERCH_POLLS in a row never reached). With
+    no game tick between two calls the run goes on; with ticks between, it starts over."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import DirectPrims
+    from rsg.core.units import Dimension
+
+    F = "subtitles.entity.ender_dragon.flap"
+    flap = SimpleNamespace(subtitles=[SimpleNamespace(key=F, text="Dragon flaps", direction=SimpleNamespace(value="left"), age_s=0.1)], health=20.0)
+
+    async def two_calls(ticks_between: int):
+        igt = [1000]
+        clock = [0.0]
+
+        async def wait(n):
+            igt[0] += n
+            clock[0] += 0.5
+
+        async def snap():
+            return flap
+
+        async def snap_motor():
+            return SimpleNamespace(dimension=Dimension.END, health=20.0)
+
+        async def noop():
+            return None
+
+        mc = SimpleNamespace(wait=wait, snap=snap, snap_motor=snap_motor, ensure_running=noop)
+        ctx = SimpleNamespace(body=SimpleNamespace(capture=noop), views=SimpleNamespace(latest=lambda: None), call=SimpleNamespace(abort_conditions=()),
+                              clock=SimpleNamespace(igt_ticks=lambda: igt[0]))
+        prims = DirectPrims(None)
+        prims._clock = lambda: clock[0]
+        notes = []
+        for i in range(2):
+            hp = {"notes": []}
+            await prims._wait_perch(ctx, mc, 20, hp)
+            notes.append(hp["notes"][0])
+            igt[0] += ticks_between if i == 0 else 0
+        return notes
+
+    first, second = await two_calls(0)
+    assert "no perch in 20 ticks" in first and second.startswith("wait_perch: PERCHED"), (first, second)
+    first, second = await two_calls(40)  # a move or a meal between: the run starts over
+    assert "no perch in 20 ticks" in second, second

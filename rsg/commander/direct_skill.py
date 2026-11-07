@@ -2097,6 +2097,13 @@ class DirectPrims:
         last: dict[str, tuple[float, float | None]] = {}  # sound -> (monotonic time, subtitle age) at the last poll
         runs = {DRAGON_FLAP: 0, DRAGON_GROWL: 0}
         seen_growl = 0  # polls in a row with a growl of unread age
+        # the runs go on across back-to-back calls (no game tick between them): a sit lasts ~100 ticks and calls of
+        # 20-60 ticks each started from zero, so PERCH_POLLS in a row was never reached (live 2026-11-07 END-44: the
+        # dragon sat 9 times in 80 minutes and wait_perch heard none of them)
+        with contextlib.suppress(Exception):
+            kept = self.__dict__.get("_perch_runs")
+            if kept is not None and kept[0] == ctx.clock.igt_ticks():
+                last, runs, seen_growl = dict(kept[1]), dict(kept[2]), int(kept[3])
 
         def replayed(sound: str, age: float | None, now: float) -> bool | None:
             prev = last.get(sound)
@@ -2162,6 +2169,8 @@ class DirectPrims:
                     self._fireball_tick = ctx.clock.igt_ticks()  # gap look-ahead by the fountain), as after a shot
             if why is not None:
                 break
+        with contextlib.suppress(Exception):
+            self._perch_runs = (ctx.clock.igt_ticks(), dict(last), dict(runs), seen_growl) if why is None else None
         hp["notes"].append(f"wait_perch: {why or f'no perch in {waited} ticks'} after {waited} ticks" + (f"; heard {', '.join(heard[:4])}" if heard else ""))
         if why is not None and why.startswith(("HURT", "FIREBALL")):
             with contextlib.suppress(Exception):  # where the clouds are, before the dodge is decided (information only)
