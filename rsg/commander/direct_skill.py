@@ -2092,6 +2092,8 @@ class DirectPrims:
                 why = (f"HURT: health {h0:g} -> {s.health:g} (purple cloud? sprint 6+ blocks out of it at once, toward a clear side or "
                        "away from the dragon (each breath tick knocks you away from it too); not pillar: a breath tick during "
                        "the jump knocks you off the block)")
+                with contextlib.suppress(Exception):  # the next move out is an escape (drops up to END_ESCAPE_DROP, no
+                    self._fireball_tick = ctx.clock.igt_ticks()  # gap look-ahead by the fountain), as after a shot
             if why is not None:
                 break
         hp["notes"].append(f"wait_perch: {why or f'no perch in {waited} ticks'} after {waited} ticks" + (f"; heard {', '.join(heard[:4])}" if heard else ""))

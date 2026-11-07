@@ -1820,6 +1820,8 @@ async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
     def frame(*lines, health=20.0):
         return SimpleNamespace(subtitles=list(lines), health=health)
 
+    last: dict = {}
+
     async def run(frames, ticks=200):
         seq = list(frames)
         waited = []
@@ -1839,11 +1841,13 @@ async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
             return None
 
         mc = SimpleNamespace(wait=wait, snap=snap, snap_motor=snap_motor, ensure_running=noop)
-        ctx = SimpleNamespace(body=SimpleNamespace(capture=noop), views=SimpleNamespace(latest=lambda: None), call=SimpleNamespace(abort_conditions=()))
+        ctx = SimpleNamespace(body=SimpleNamespace(capture=noop), views=SimpleNamespace(latest=lambda: None), call=SimpleNamespace(abort_conditions=()),
+                              clock=SimpleNamespace(igt_ticks=lambda: 555))
         hp = {"notes": []}
         prims = DirectPrims(None)
         prims._clock = lambda: clock[0]
         out = await prims._wait_perch(ctx, mc, ticks, hp)
+        last["fired"] = prims.__dict__.get("_fireball_tick")
         return out, hp["notes"][0], sum(waited)
 
     G, F, S = "subtitles.entity.ender_dragon.growl", "subtitles.entity.ender_dragon.flap", "subtitles.entity.ender_dragon.shoot"
@@ -1874,6 +1878,9 @@ async def test_wait_perch_comes_back_on_the_growl_a_fireball_or_a_hit():
     assert "no perch in 40 ticks" in note, note
     out, note, t = await run([frame(health=14.0)])
     assert note.startswith("wait_perch: HURT") and t == 10, note
+    assert last["fired"] == 555, last  # 2026-11-07: a hurt while waiting makes the next move an escape, as a shot does
+    out, note, t = await run([quiet], ticks=50)
+    assert last["fired"] is None, last
     out, note, t = await run([quiet], ticks=50)
     assert "no perch in 50 ticks" in note and t == 50, note
 
