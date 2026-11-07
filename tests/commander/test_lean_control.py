@@ -2359,3 +2359,41 @@ async def test_shot_heard_reads_a_fresh_shot_or_burst_only():
     assert await shot_heard(mc_with(burst)) == "Explosion"
     assert await shot_heard(mc_with(SimpleNamespace(**{**shoot.__dict__, "age_s": 2.0}))) is None
     assert await shot_heard(mc_with(flap)) is None
+
+
+
+async def test_an_end_escape_by_the_fountain_walks_without_the_gap_look_ahead(monkeypatch):
+    """Live 2026-11-07 END-19 (END-14 too): in a breath cloud by the fountain at 10 health, a sprint east over flat end
+    stone was refused DROP AHEAD after 0 ticks (the look-ahead misread the ground) and the pilot died there. There is no
+    void within FOUNTAIN_ZONE of the pillar: an End escape there walks on without the gap look-ahead; out on the island
+    the look-ahead still stops it."""
+    from rsg.bodies.sim.testkit import place_player
+    from rsg.commander import direct_skill
+    from rsg.core.outcome import OutcomeStatus
+
+    async def misread(self, ctx, mc, yaw, feet, s=None):
+        return None, None, False  # nothing to walk onto ahead: what END-19's look-ahead reported over flat ground
+
+    monkeypatch.setattr(direct_skill.DirectPrims, "_near_ground", misread)
+    for x0, near in ((6.5, True), (30.5, False)):
+        w = _end_fountain(seed=42, half=40)
+        place_player(w, x0, 70.0, 6.5, yaw=-90.0, pitch=10.0)  # facing east, away from the pillar
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward", "sprint"], "ticks": 20}], "hazard_gate": True, "damage_stop": False}, tick_budget=400)
+        assert out.status is OutcomeStatus.SUCCEEDED, (x0, out.reason, out.detail)
+        if near:
+            assert "DROP AHEAD" not in (out.detail or "") and w.player.x > x0 + 3.0, (w.player.x, out.detail)
+        else:
+            assert "DROP AHEAD" in (out.detail or "") and w.player.x < x0 + 0.5, (w.player.x, out.detail)
+
+
+def test_near_fountain_zone():
+    from types import SimpleNamespace as P
+
+    from rsg.commander.direct_skill import END_Y0_GUESS, near_fountain
+
+    assert near_fountain(P(x=5.1, y=61.2, z=3.8), 61)
+    assert not near_fountain(P(x=30.0, y=61.0, z=0.0), 61)  # out on the island
+    assert not near_fountain(P(x=2.0, y=61 + 9.0, z=0.0), 61)  # on a column high over the pit
+    assert near_fountain(P(x=0.0, y=END_Y0_GUESS + 2.0, z=8.0))  # before bed_setup read the floor
+    assert not near_fountain(None)

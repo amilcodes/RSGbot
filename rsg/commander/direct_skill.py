@@ -170,6 +170,15 @@ def pearl_landing(x: float, eye_y: float, z: float, yaw: float, pitch: float, fl
     return None
 
 
+def near_fountain(pos: Any, y0: float | None = None) -> bool:
+    """True when ``pos`` (in the End) is within FOUNTAIN_ZONE of the pillar axis and at most FOUNTAIN_ZONE_RISE above the pit
+    floor (``y0``, or END_Y0_GUESS before bed_setup read it): the ground there has no void under it."""
+    if pos is None:
+        return False
+    floor = float(y0) if y0 is not None else float(END_Y0_GUESS)
+    return math.hypot(float(pos.x), float(pos.z)) <= FOUNTAIN_ZONE and float(pos.y) <= floor + FOUNTAIN_ZONE_RISE
+
+
 def pearl_aim(x: float, eye_y: float, z: float, tx: float, ty: float, tz: float) -> tuple[float, float, float, float] | None:
     """(yaw, pitch, miss in blocks, flight ticks) of the steepest lob in PEARL_PITCHES that lands nearest (tx, ty, tz); None
     when none comes within 1.5 blocks (too far for a lob)."""
@@ -334,6 +343,8 @@ fourth fall of the night; under 10 ticks no move was looked along. A step down o
 PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 END_ESCAPE_DROP = 6
 FIREBALL_DODGE_TICKS = 100  # a move this soon after wait_perch heard a fireball is an escape too
+FOUNTAIN_ZONE = 12.0  # blocks from the End's pillar axis inside which an escape needs no gap look-ahead (no void there)
+FOUNTAIN_ZONE_RISE = 8  # ...while the feet are at most this far above the pit floor (higher, a fall off a column hurts)
 """In the End, a move decided while being hurt (an escape: dragon's breath does ~6 a second) steps down this far onto ground
 it can see (~3 HP of fall) instead of stopping at PROBE_DROP; the void (no ground in view) still stops it (live 2026-10-30
 END-2: out of a buried platform's staircase into a fireball's cloud, the sideways sprint stopped at a 4-block drop after
@@ -1050,7 +1061,7 @@ class DirectPrims:
             return (f"VINES AHEAD at {vines[0]},{vines[1]},{vines[2]}: twisting vines grow up out of holes, so the ground under "
                     "them cannot be seen. Break them (mine_at; they break at once) and look again, or go around"), pitch0, None, False
         edge = f"ground you can step onto runs about {near:.0f} block{'s' if round(near) != 1 else ''} ahead" if near else "the ground falls away right in front of you"
-        return (f"DROP AHEAD: {edge}, then a gap or a drop of more than {PROBE_DROP} blocks. Bridge across (bridge n=8-16), go "
+        return (f"DROP AHEAD: {edge}, then a gap or a drop of more than {self.__dict__.get('_probe_drop', PROBE_DROP)} blocks. Bridge across (bridge n=8-16), go "
                 "down by digging a staircase (stairs dy=-N), or turn"), pitch0, None, False
 
     async def _under_feet(self, ctx: SkillContext, mc: Any, yaw: float, s: Any) -> tuple[str | None, Any]:
@@ -2827,11 +2838,18 @@ class DirectPrims:
                 # was heard (live 2026-10-30 END-12: two sideways dodges stopped at drops, then 20 -> 14 -> 6 -> dead)
                 fired = self.__dict__.get("_fireball_tick")
                 dodge = fired is not None and 0 <= ctx.clock.igt_ticks() - fired <= FIREBALL_DODGE_TICKS
+                fountain = False  # an End escape by the fountain walks without the gap look-ahead
                 if not p.damage_stop or dodge or hp.get("run_in"):  # run_in: a committed sprint into the pit
                     with contextlib.suppress(Exception):
-                        if (await mc.snap_motor()).dimension is Dimension.END:
+                        sm = await mc.snap_motor()
+                        if sm.dimension is Dimension.END:
                             if probe:
                                 self._probe_drop = END_ESCAPE_DROP
+                                # no void within FOUNTAIN_ZONE of the pillar (the pit is one deep, the bed craters 2-3), and a
+                                # look-ahead misread there costs the breath's 6 a second (live 2026-11-07 END-19: in the cloud
+                                # at 10 health, a sprint east over flat end stone stopped "DROP AHEAD" after 0 ticks, 10 -> 5
+                                # -> dead; END-14 the same by the ring). Walls still stop it (BLOCKED)
+                                fountain = near_fountain(sm.position, self.__dict__.get("_end_y0"))
                             # and it runs on while the cloud still hurts, crouched or not: one breath tick is 6, the
                             # response-loss limit (live 2026-10-30 END-14: the escape stopped after 1.3 blocks, 14 -> 8;
                             # 2026-11-07 END-18: a crouched escape, not probed, stopped after 0.7 blocks, 16 -> 10 -> dead)
@@ -2854,7 +2872,7 @@ class DirectPrims:
                 while held < want:
                     seg = min(seg_cap, want - held)
                     step = False
-                    if probe:
+                    if probe and not fountain:
                         if held and "jump" in a.keys:
                             await land(mc)  # the look-ahead measures from the feet: never from the top of a jump
                         # the look under the feet before the first step; not on an escape decided while hurt (its ticks
