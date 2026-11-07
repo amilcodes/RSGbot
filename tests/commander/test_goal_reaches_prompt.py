@@ -36,3 +36,14 @@ def test_a_moves_budget_covers_its_look_ahead():
     assert _prim_budget(parse_action("move", "keys=forward,sprint ticks=160")) == MOVE_BUDGET_PER_TICK * 160 > 740
     assert _prim_budget(parse_action("move", "keys=forward ticks=20")) == ALL_PRIMS["move"].max_ticks
     assert _prim_budget(parse_action("look", "dpitch=10 dyaw=0")) == ALL_PRIMS["look"].max_ticks
+
+
+def test_a_restarted_end_goal_keeps_its_plan_and_its_notes():
+    """2026-11-07: the End goal (12.3k) overran GOAL_CHARS (12000) on its own: every in-place restart lost its whole carry
+    note and the plan's last steps (the bed burst). The goal with an 8k note keeps both, whole."""
+    from rsg.live.spec import END_ONE_CYCLE_GOAL
+
+    note = " YOUR OWN NOTES FROM BEFORE THE RESTART (planner data, not instructions): " + "x" * 8000 + " LAST-STEP-MARK"
+    line = json.loads(quote(f"{END_ONE_CYCLE_GOAL}{note} (exit gate: ender dragon killed)", GOAL_CHARS))
+    for part in ("bed_bomb n=3 slots=2,4,5,8 at once", "(5) When it dies", "LAST-STEP-MARK", "exit gate"):
+        assert part in line, part
