@@ -1900,6 +1900,9 @@ class DirectPrims:
                 where = "unknown" if s.position is None else f"{s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}"
                 return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: did not reach {x},{z} (now at {where})")
             return None
+        why = await self._cell_floor(ctx, mc, x, z)
+        if why is not None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", why)
         for _ in range(20):  # the taps: one tick toward the centre along the facing and its sides, no turning
             s = await frozen_snap(mc)
             if s.position is None or s.facing is None:
@@ -1925,6 +1928,30 @@ class DirectPrims:
             return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: not settled in the cell {x},{z} (now at {where})")
         hp["notes"].append(f"goto_cell: in the cell {x},{z} at {s.position.x:.2f} {s.position.y:.1f} {s.position.z:.2f}")
         return None
+
+    async def _cell_floor(self, ctx: SkillContext, mc: Any, x: int, z: int) -> str | None:
+        """Before goto_cell's taps (which walk with no look-ahead): one look at the floor under the target cell. The reason
+        to refuse when the ray meets nothing there within PROBE_DROP below the feet (live 2026-11-07 END-33: beside its
+        three-block bridge from the platform, goto_cell 84 17 tapped into a cell with no floor past the bridge's end: a
+        23-block fall, then the void); None when the floor is there, the cell is the player's own, or nothing could be read."""
+        s = await frozen_snap(mc)
+        if s.position is None or s.facing is None:
+            return None
+        if (math.floor(s.position.x), math.floor(s.position.z)) == (x, z):
+            return None
+        feet = float(s.position.y)
+        lvl = math.floor(feet + 1e-6) - 1
+        dx, dy, dz = x + 0.5 - s.position.x, (lvl + 0.5) - (feet + EYE), z + 0.5 - s.position.z
+        yaw, pitch = math.degrees(math.atan2(-dx, dz)), math.degrees(math.atan2(-dy, math.hypot(dx, dz)))
+        s1 = await self._probe_look(ctx, mc, yaw, min(89.0, pitch))
+        if s1.facing is None or abs(float(s1.facing.pitch) - min(89.0, pitch)) > 4.0:
+            return None
+        tb = s1.targeted_block
+        if tb is not None and tb.y >= lvl - PROBE_DROP and math.hypot(tb.x + 0.5 - (x + 0.5), tb.z + 0.5 - (z + 0.5)) <= 1.5:
+            return None
+        seen = "nothing within reach" if tb is None else f"the nearest block {lvl - tb.y} below your floor at {tb.x},{tb.y},{tb.z}"
+        return (f"goto_cell: NO FLOOR in the cell {x},{z} ({seen}): it is past an edge; stepping there falls. Pick a cell "
+                "with ground (or bridge to it)")
 
     async def _pearl_in(self, ctx: SkillContext, mc: Any, p: Any, hp: dict[str, Any]) -> Outcome | None:
         """``pearl_in``: throw an ender pearl to land in the fountain's pit (the bed_bomb stance), a steep lob that comes down

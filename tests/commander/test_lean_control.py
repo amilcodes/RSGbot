@@ -2577,3 +2577,21 @@ async def test_eating_in_the_end_first_looks_down_for_breath():
     assert why is None
     why, _ = await run(True, Dimension.OVERWORLD)
     assert why is None
+
+
+async def test_goto_cell_refuses_a_cell_with_no_floor_in_the_sim():
+    """Live 2026-11-07 END-33: beside its bridge's end, goto_cell 84 17 tapped (no look-ahead) into a cell with no floor:
+    a 23-block fall, then the void. The taps first look at the target cell's floor: none within reach refuses; a cell
+    with ground goes as before."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=5)
+    fill(w, 2, 0, -3, 12, 69, 3, "minecraft:air")  # past x 2 the ground is gone, all the way down
+    place_player(w, 1.5, 70.0, 0.5, yaw=-90.0, pitch=10.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 2, "z": 0}], "hazard_gate": True}, tick_budget=400)
+    assert out.status is OutcomeStatus.FAILED and "NO FLOOR" in (out.detail or ""), (out.reason, out.detail)
+    assert w.player.y >= 70.0 and w.player.x < 2.0, (w.player.x, w.player.y)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 1, "z": 1}], "hazard_gate": True}, tick_budget=400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
