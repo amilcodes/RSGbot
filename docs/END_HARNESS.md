@@ -278,6 +278,10 @@ stance at 2.5 1.5, Y0 62):
   bed as it lifted; the crystals then healed it). slots=2,4,5,8 was refused by the parser ("bad word"): fixed 867ad3b (a
   slot-list argument). It died later: back into the pit while a cloud lingered (16 -> 9), out, then ate at another
   cloud's edge (9 -> 3 -> dead): 9b2acad refuses a long End use with purple straight below.
+- **END-30: killed by my restart.** Stopped mid-`bridge n=8`, crouched and backing at its bridge's void edge;
+  restart_run.sh saw it on a block and went ahead, the stopped harness left back held with the crouch gone, and when the
+  new run's start-up let the world tick it walked off into the void. restart_run.sh now refuses while sneaking and calls
+  input.release_all after the stop. In-place restarts are only for clearly idle moments (standing, no action running).
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
