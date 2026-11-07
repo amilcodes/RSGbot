@@ -324,6 +324,11 @@ stance at 2.5 1.5, Y0 62):
   unproven), and Snapshot.subtitles drops a capped reading. So wait_perch (and shot_heard) saw no subtitles whenever one
   entry was faded or damaged, which in the End is most of the time. 57d78d4: heard_lines takes the present lines from
   the reading itself (they are exact: sure for spotting a sound).
+- **With perches heard (END-46 continuation, 57d78d4).** 23 PERCHED reports over 8 sits: 11 in sitting_scanning, 6 in
+  sitting_flaming, 3 in the landing (useful early), 3 false (flight, a charge). One run_in reached the pit and bed_bomb
+  took the dragon 197 -> 149 -> 134 (the second burst of the loop), but only two beds were in the hotbar. Next blockers:
+  (1) restock the hotbar's beds from the inventory between perches; (2) run_in's leg toward (1, -5) made no progress
+  twice from about (2, 61, -8) with no look-ahead stop: a body-height block on that leg (fire, an enderman?) to find.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
