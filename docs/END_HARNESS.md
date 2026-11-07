@@ -311,6 +311,12 @@ stance at 2.5 1.5, Y0 62):
   (5a28fb5: 64 more beef in the kit, container.20). END-43: "look_at; move" out of a cloud, a breath tick during the turn
   stopped the call as "still losing health" before the move: 7b0f825 lets a turn or hotbar pick lead into the next
   action in a call decided while hurt.
+- **Perches were never heard, and a missed perch ends in a charge (END-44, END-45).** END-44 lived out its budget (82
+  min, full health) through 9 sits (~100 ticks each) and wait_perch reported none: each call restarted its wingbeat run,
+  and 20-60 tick waits cannot reach PERCH_POLLS=3 (77f49c3: the run carries over back-to-back calls). END-45 showed what
+  follows a perch the player is not within 20 of: SittingScanning ends after 100 ticks in CHARGING_PLAYER at the nearest
+  player within 150, not a takeoff; the charge flung it 53 blocks onto a tower (the END-35, END-41 flings likely the
+  same). e9d61b1: the goal and the PERCHED note say in within 20 at once, or sprint sideways about 4 s after it sits.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
