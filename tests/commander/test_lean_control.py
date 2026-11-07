@@ -2096,9 +2096,10 @@ async def test_breath_under_you_makes_the_next_move_an_escape():
     from rsg.commander.direct_skill import DirectPrims
     from rsg.core.units import Dimension
 
-    async def run(purple_below: bool):
+    async def run(purple_below: bool, pos=None):
         look = {"pitch": 25.0}
         prims = DirectPrims(None)
+        prims._end_y0 = 62
 
         async def probe_look(ctx, mc, yaw, pitch, s=None):
             look["pitch"] = pitch
@@ -2115,7 +2116,7 @@ async def test_breath_under_you_makes_the_next_move_an_escape():
         body.capture = capture
 
         async def snap_motor():
-            return SimpleNamespace(dimension=Dimension.END, facing=SimpleNamespace(yaw=30.0, pitch=25.0))
+            return SimpleNamespace(dimension=Dimension.END, facing=SimpleNamespace(yaw=30.0, pitch=25.0), position=pos)
 
         ctx = SimpleNamespace(body=body, clock=SimpleNamespace(igt_ticks=lambda: 777), call=SimpleNamespace(call_id="t", skill="direct.prims"))
         hp = {"notes": []}
@@ -2124,8 +2125,12 @@ async def test_breath_under_you_makes_the_next_move_an_escape():
 
     tick, note = await run(True)
     assert tick == 777 and note.startswith("breath_check: PURPLE UNDER YOU"), (tick, note)
+    assert "pillar n=1" in note, note
     tick, note = await run(False)
     assert tick is None and "no breath around" in note, (tick, note)
+    # in the pit (feet on its floor): no pillar advice, one block up the perched dragon's wings shove you out (bench data)
+    tick, note = await run(True, SimpleNamespace(x=2.5, y=63.0, z=0.5))
+    assert tick == 777 and "in the pit" in note and "pillar n=1" not in note, note
 
 
 async def test_an_end_escape_runs_on_while_the_cloud_still_hurts():
@@ -2394,6 +2399,7 @@ def test_near_fountain_zone():
 
     assert near_fountain(P(x=5.1, y=61.2, z=3.8), 61)
     assert not near_fountain(P(x=30.0, y=61.0, z=0.0), 61)  # out on the island
+    assert near_fountain(P(x=12.6, y=63.9, z=4.7), 61)  # END-20's run_in start, 13.4 out
     assert not near_fountain(P(x=2.0, y=61 + 9.0, z=0.0), 61)  # on a column high over the pit
     assert near_fountain(P(x=0.0, y=END_Y0_GUESS + 2.0, z=8.0))  # before bed_setup read the floor
     assert not near_fountain(None)

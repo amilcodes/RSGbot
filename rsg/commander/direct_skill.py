@@ -343,7 +343,8 @@ fourth fall of the night; under 10 ticks no move was looked along. A step down o
 PROBE_DROP = 3  # a step down of up to this many blocks is ground, not a drop
 END_ESCAPE_DROP = 6
 FIREBALL_DODGE_TICKS = 100  # a move this soon after wait_perch heard a fireball is an escape too
-FOUNTAIN_ZONE = 12.0  # blocks from the End's pillar axis inside which an escape needs no gap look-ahead (no void there)
+FOUNTAIN_ZONE = 24.0  # blocks from the End's pillar axis inside which an escape needs no gap look-ahead (no void there;
+# 2026-11-07 END-20: run_in from 13.4 out was refused DROP AHEAD on the island's open ground)
 FOUNTAIN_ZONE_RISE = 8  # ...while the feet are at most this far above the pit floor (higher, a fall off a column hurts)
 """In the End, a move decided while being hurt (an escape: dragon's breath does ~6 a second) steps down this far onto ground
 it can see (~3 HP of fall) instead of stopping at PROBE_DROP; the void (no ground in view) still stops it (live 2026-10-30
@@ -2089,9 +2090,18 @@ class DirectPrims:
         parts = [f"{k} {'?' if v is None else f'{100 * v:.1f}%'}" for k, v in seen.items()]
         clouds = [k for k, v in seen.items() if v is not None and v >= BREATH_MIN]
         clear = [k for k, v in seen.items() if k != "below" and v is not None and v < BREATH_MIN]
-        verdict = ("PURPLE UNDER YOU: on the ground in it, get out at once: pillar n=1 (cobblestone; a cloud reaches half a "
-                   "block above its ground, one block up you are out of it) or move to a clear side (on a pillar a block or "
-                   "more above the purple you are already out of it: stay); " if "below" in clouds else "") + (f"breath {', '.join(c for c in clouds if c != 'below')}" if any(c != "below" for c in clouds) else "no breath around")
+        pos = getattr(s0, "position", None)
+        floor = float(self.__dict__.get("_end_y0") or END_Y0_GUESS)
+        in_pit = pos is not None and math.hypot(float(pos.x), float(pos.z)) < 3.0 and float(pos.y) < floor + 1.5
+        if in_pit:  # one block up in the pit the perched dragon's wings shove you out (bench: never on the pit floor)
+            under = ("PURPLE UNDER YOU, in the pit: move at once to a clear pit cell, or out over the ring on a clear side "
+                     "if the dragon is not over the pillar; no pillar or jump while it is over the pillar (one block up, its "
+                     "wings shove you out of the pit); ")
+        else:
+            under = ("PURPLE UNDER YOU: on the ground in it, get out at once: pillar n=1 (cobblestone; a cloud reaches half a "
+                     "block above its ground, one block up you are out of it) or move to a clear side (on a pillar a block or "
+                     "more above the purple you are already out of it: stay); ")
+        verdict = (under if "below" in clouds else "") + (f"breath {', '.join(c for c in clouds if c != 'below')}" if any(c != "below" for c in clouds) else "no breath around")
         hp["notes"].append(f"breath_check: {verdict}; clear: {', '.join(clear) or 'none'} ({'; '.join(parts)} of each view purple)")
         if "below" in clouds:  # the next move out is an escape, as after a fireball (live 2026-10-30 END-14: at 20 health a
             with contextlib.suppress(Exception):  # sprint out of the cloud was a calm move, stopped at a 4-block drop: 20 -> 14)
