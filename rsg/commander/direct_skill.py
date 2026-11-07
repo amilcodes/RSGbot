@@ -2492,10 +2492,26 @@ class DirectPrims:
         await mc.ensure_running()
         await ctx.body.use(1)
         await mc.wait(1)
-        s2 = await frozen_snap(mc)
-        count1 = shelter_count(s2, item)
+        # checked by looking straight up, one more click if it is not there (live 2026-11-07 END-26: "roof uncertain", the
+        # top was open, the dragon shot into the box and its cloud killed the player walled in at the bottom)
+        for attempt in range(2):
+            s2 = await self._probe_look(ctx, mc, yaw, -90.0)
+            tb2 = s2.targeted_block
+            if tb2 is not None and (tb2.x, tb2.y, tb2.z) == (x, y + 2, z):
+                return "built (checked overhead)"
+            if attempt:
+                break
+            s1 = await self._probe_look(ctx, mc, yaw, pitch)
+            tb = s1.targeted_block
+            if tb is None or (tb.x, tb.y, tb.z) != (bx, y + 2, bz):
+                break
+            await mc.ensure_running()
+            await ctx.body.use(1)
+            await mc.wait(1)
+        count1 = shelter_count(await frozen_snap(mc), item)
         used = count0 - count1 if count0 is not None and count1 is not None else None
-        return "built (2 blocks)" if used is not None and used >= 2 else f"uncertain ({used} blocks used)"
+        return (f"NOT BUILT ({used} blocks used): the top is open, nothing over your head: whatever is above can see and "
+                "shoot into the box, and a cloud in a box kills: get out, or place the roof yourself")
 
     async def _lava_check(self, ctx: SkillContext, mc: Any, detail: str) -> tuple[int, int, int] | None:
         """Point the crosshair at a frame lava reading ("lava at x,y,z ...") and let F3 say what is there. The cell when

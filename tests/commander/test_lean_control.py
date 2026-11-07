@@ -1080,6 +1080,7 @@ async def test_shelter_walls_the_player_in_in_the_sim(window, px, pz):
     assert "roof built" in str(out.detail), out.detail
     b = lambda x, y, z: w.block_name(w.player.dim, x, y, z)  # noqa: E731
     assert b(math.floor(w.player.x), 72, math.floor(w.player.z)) != "minecraft:air", out.detail  # over the head
+
     for (x, z) in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         assert b(x, 70, z) != "minecraft:air", (x, z, out.detail)
     assert (b(0, 71, 1) == "minecraft:air") == window, out.detail  # the window, on the facing side
@@ -2473,3 +2474,21 @@ def test_probe_moved():
     assert probe_moved([P(x=5.172, y=61.0, z=3.935), P(x=5.23, y=61.275, z=4.146)])  # END-19's two reads
     assert not probe_moved([])
     assert probe_moved([P(x=3.541, y=61.753, z=30.618)] * 2)  # END-21: both reads from the top of a step-up jump
+
+
+async def test_shelter_says_the_roof_is_not_built_when_nothing_is_overhead():
+    """Live 2026-11-07 END-26: "roof uncertain (1 blocks used)": the top was open, the dragon shot into the closed-in
+    player and the cloud killed it in the box. The roof is checked by looking straight up; when nothing is there the
+    note says NOT BUILT."""
+    from rsg.bodies.sim.testkit import fill, flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=9)
+    fill(w, -6, 64, -6, 6, 66, 6, "minecraft:stone")
+    give(w, ("minecraft:stone_axe", 1), ("minecraft:cobblestone", 9))  # 8 walls and the third block: none for the roof
+    place_player(w, 0.5, 70.0, 0.5, yaw=0.0, pitch=0.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "shelter", "window": False}], "hazard_gate": False}, tick_budget=1300)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert "roof NOT BUILT" in str(out.detail) and "roof built" not in str(out.detail), out.detail
+    assert w.block_name(w.player.dim, 0, 72, 0) == "minecraft:air"
