@@ -1029,6 +1029,8 @@ class DirectPrims:
                 if s2.position is not None and s2.position.y < s.position.y - 0.3:
                     notes.append(f"IN THE AIR: still falling (Y {s.position.y:.1f} -> {s2.position.y:.1f} in 2 ticks); the fall goes on when the world resumes"
                                  + ("; a long fall: pearl_down (an ender pearl in the hotbar) throws one at the ground below and lands you there for 5 damage"
+                                    " (not a held water bucket: a held use clicks every 4 ticks, 4-15 blocks of fall apart near the "
+                                    "ground, and misses its moment: END-35 held use ticks=90 from 26 up and died)"
                                     if s.position.y - s2.position.y > 1.5 and s2.hotbar_index_of("minecraft:ender_pearl") is not None else ""))
                     s = s2
         ev = s.f3_evidence(f"ran {', '.join(done)}") or s.hud_evidence(f"ran {', '.join(done)}")
