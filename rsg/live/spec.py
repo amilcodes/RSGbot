@@ -654,6 +654,7 @@ END_ONE_CYCLE_GOAL = (
     "gliding in low) and no purple is on the ground near it, else wait_perch where you are and look again. "
     "(2) goto_cell x=4 z=2, then bed_setup. (3) Back off east along the pillar's east-west line (z about 0) to a watch "
     "spot on flat open ground 25-30 blocks east of the pillar, ON THE GROUND (END-14, 16, 17 died on watch pillars), "
+    "8+ blocks from any obsidian tower (a tower beside you blocks the way out of a cloud: END-31 died against one), "
     "face the fountain, and wait with wait_perch ticks=60 "
     "again and again (every wait in the End comes back the moment it shoots or hurts you: then sprint 8+ blocks sideways "
     "at once). Why there: each lap it may swoop at you, about every other lap at 20 blocks from the fountain, one in three "
