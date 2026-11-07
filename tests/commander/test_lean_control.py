@@ -2745,3 +2745,36 @@ async def test_wait_perch_runs_carry_over_back_to_back_calls():
     assert "no perch in 20 ticks" in first and second.startswith("wait_perch: PERCHED"), (first, second)
     first, second = await two_calls(40)  # a move or a meal between: the run starts over
     assert "no perch in 20 ticks" in second, second
+
+
+async def test_wait_perch_hears_the_wingbeat_by_its_stem_and_traces_ages():
+    """Live 2026-11-07 END-46: a 60-tick wait_perch ran through a sit and reported nothing, with no record of why. The
+    wingbeat is matched by the subtitle's key or, when the text has no unique key, its stem; the note carries the
+    wingbeat's age at each poll."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import DirectPrims
+    from rsg.core.units import Dimension
+
+    flap = SimpleNamespace(subtitles=[SimpleNamespace(key=None, stem="entity.ender_dragon.flap", text="Dragon flaps", direction=SimpleNamespace(value="left"), age_s=0.1)], health=20.0)
+    clock = [0.0]
+
+    async def wait(n):
+        clock[0] += 0.5
+
+    async def snap():
+        return flap
+
+    async def snap_motor():
+        return SimpleNamespace(dimension=Dimension.END, health=20.0)
+
+    async def noop():
+        return None
+
+    mc = SimpleNamespace(wait=wait, snap=snap, snap_motor=snap_motor, ensure_running=noop)
+    ctx = SimpleNamespace(body=SimpleNamespace(capture=noop), views=SimpleNamespace(latest=lambda: None), call=SimpleNamespace(abort_conditions=()), clock=SimpleNamespace(igt_ticks=lambda: 7))
+    prims = DirectPrims(None)
+    prims._clock = lambda: clock[0]
+    hp = {"notes": []}
+    await prims._wait_perch(ctx, mc, 60, hp)
+    assert hp["notes"][0].startswith("wait_perch: PERCHED") and "flap ages by poll: 0.10,0.10,0.10" in hp["notes"][0], hp["notes"]

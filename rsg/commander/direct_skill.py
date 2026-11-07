@@ -2097,6 +2097,7 @@ class DirectPrims:
         last: dict[str, tuple[float, float | None]] = {}  # sound -> (monotonic time, subtitle age) at the last poll
         runs = {DRAGON_FLAP: 0, DRAGON_GROWL: 0}
         seen_growl = 0  # polls in a row with a growl of unread age
+        flap_trace: list[str] = []  # the wingbeat subtitle's age at each poll ("-" absent, "?" unread): why a sit was missed
         # the runs go on across back-to-back calls (no game tick between them): a sit lasts ~100 ticks and calls of
         # 20-60 ticks each started from zero, so PERCH_POLLS in a row was never reached (live 2026-11-07 END-44: the
         # dragon sat 9 times in 80 minutes and wait_perch heard none of them)
@@ -2144,10 +2145,12 @@ class DirectPrims:
                     with contextlib.suppress(Exception):
                         self._fireball_tick = ctx.clock.igt_ticks()
                 for sound in runs:
-                    if key.startswith(sound):
+                    if key.startswith(sound) or stem.startswith(sound):  # the stem when the text has no unique key
                         found[sound] = (text, getattr(line, "age_s", None))
-                if key.startswith("entity.ender_dragon") and text not in heard:
+                if (key.startswith("entity.ender_dragon") or stem.startswith("entity.ender_dragon")) and text not in heard:
                     heard.append(text)
+            got_flap = found.get(DRAGON_FLAP)
+            flap_trace.append("-" if got_flap is None else "?" if got_flap[1] is None else f"{got_flap[1]:.2f}")
             for sound in runs:
                 got = found.get(sound)
                 r = replayed(sound, got[1], now) if got is not None else False
@@ -2172,7 +2175,8 @@ class DirectPrims:
                 break
         with contextlib.suppress(Exception):
             self._perch_runs = (ctx.clock.igt_ticks(), dict(last), dict(runs), seen_growl) if why is None else None
-        hp["notes"].append(f"wait_perch: {why or f'no perch in {waited} ticks'} after {waited} ticks" + (f"; heard {', '.join(heard[:4])}" if heard else ""))
+        hp["notes"].append(f"wait_perch: {why or f'no perch in {waited} ticks'} after {waited} ticks" + (f"; heard {', '.join(heard[:4])}" if heard else "")
+                           + (f" [flap ages by poll: {','.join(flap_trace[-12:])}]" if any(t != "-" for t in flap_trace) else ""))
         if why is not None and why.startswith(("HURT", "FIREBALL")):
             with contextlib.suppress(Exception):  # where the clouds are, before the dodge is decided (information only)
                 await self._breath_check(ctx, mc, hp)
