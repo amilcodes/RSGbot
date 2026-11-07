@@ -101,7 +101,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch", "goto_cell", "breath_check", "run_in"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch", "goto_cell", "breath_check", "run_in", "pearl_in"]
 
 # The End one-cycle (the user 2026-10-30), relative to the exit fountain's pillar column (x 0, z 0; the same in every
 # world) and Y0, the pit floor's block y (the bedrock under the pit, one block below the ground's top). Vanilla 1.16.1
@@ -147,6 +147,46 @@ GOTO_TOL = 0.18  # within this of the cell's centre: the 0.6-wide body then lies
 END_LANE = ((6, -6), (1, -5), (1, -1), END_STANCE)  # run_in's way into the pit: north of the bed blasts, onto the bedrock
 # ring at x 1 z -3, down into the bowl, then the stance (live 2026-10-30 END-11 and END-13: the blasts crater the end
 # stone east of the ring 2-3 blocks down, under a ring the old way in then could not climb)
+PEARL_SPEED, PEARL_DRAG, PEARL_GRAVITY = 1.5, 0.99, 0.03  # vanilla 1.16.1 ThrownEnderPearl (ThrownItemEntity, setProperties 1.5)
+PEARL_PITCHES = (-86.0, -60.0)  # pearl_in: steep lobs only (a flat throw crosses the perched head: an entity hit teleports you to it)
+PEARL_TARGET = (2.5, 1.0, 0.5)  # (x, height over Y0, z): the pit stance's floor, where the pearl puts the feet
+END_Y0_GUESS = 62  # the fountain's pit floor height when bed_setup has not read it (the island top is ~62-64)
+
+
+def pearl_landing(x: float, eye_y: float, z: float, yaw: float, pitch: float, floor_y: float, max_ticks: int = 200) -> tuple[float, float, float] | None:
+    """Where a pearl thrown from the eye at (x, eye_y, z) with this yaw/pitch (F3 degrees) comes down through the height
+    ``floor_y`` (vanilla 1.16.1: spawned at eye - 0.1, speed 1.5, each tick moved, then drag 0.99 and gravity 0.03), with
+    the tick it lands; None if it never comes down to it."""
+    yr, pr = math.radians(yaw), math.radians(pitch)
+    vx, vy, vz = -math.sin(yr) * math.cos(pr) * PEARL_SPEED, -math.sin(pr) * PEARL_SPEED, math.cos(yr) * math.cos(pr) * PEARL_SPEED
+    px, py, pz = x, eye_y - 0.1, z
+    for t in range(1, max_ticks + 1):
+        nx, ny, nz = px + vx, py + vy, pz + vz
+        if vy < 0 and ny <= floor_y <= py:
+            f = (py - floor_y) / (py - ny)
+            return px + vx * f, float(t), pz + vz * f
+        px, py, pz = nx, ny, nz
+        vx, vy, vz = vx * PEARL_DRAG, vy * PEARL_DRAG - PEARL_GRAVITY, vz * PEARL_DRAG
+    return None
+
+
+def pearl_aim(x: float, eye_y: float, z: float, tx: float, ty: float, tz: float) -> tuple[float, float, float, float] | None:
+    """(yaw, pitch, miss in blocks, flight ticks) of the steepest lob in PEARL_PITCHES that lands nearest (tx, ty, tz); None
+    when none comes within 1.5 blocks (too far for a lob)."""
+    yaw = math.degrees(math.atan2(-(tx - x), tz - z))
+    best = None
+    lo, hi = PEARL_PITCHES
+    p = lo
+    while p <= hi + 1e-9:
+        land = pearl_landing(x, eye_y, z, yaw, p, ty)
+        if land is not None:
+            miss = math.hypot(land[0] - tx, land[2] - tz)
+            if best is None or miss < best[2] - 1e-6:
+                best = (yaw, p, miss, land[1])
+        p += 0.1
+    return best if best is not None and best[2] <= 1.5 else None
+
+
 RUN_IN_MAX = 40.0  # run_in sets off from at most this far from its first leg (the watch spot is 25-30 out)
 
 
@@ -252,7 +292,8 @@ PROBE_PITCHES = (69.7, 49.2, 35.2, 26.8, 21.6, 17.9, 15.4)  # level ground at ~0
 STEP = "step"  # _near_ground: a one-block step ahead (a jump climbs it)
 STEP_NOTE = "a one-block step ahead: jumped onto it"
 MOVE_REST_PITCH = 10.0  # the least downward pitch a probed move leaves the view at
-END_LOOK_BAND = 20.0
+END_LOOK_BAND = float(os.environ.get("RSG_END_LOOK_BAND", "20"))  # 0: no band (a carved pumpkin is worn: no enderman look
+# angers them; the user 2026-11-06 "assume pumpkin head")
 """In the End no look rests within this many degrees of level: endermen stand all over the island, and vanilla counts a
 stare when the crosshair passes within ~4 degrees (10 blocks) to ~2 (40 blocks) of an enderman's eyes, about a block
 above the player's, with nothing between. A look into the band goes to this pitch down instead (the horizon stays in
@@ -261,7 +302,7 @@ the upper part of the frame); looks up past it (the dragon in the air) are untou
 
 def end_pitch(pitch: float, dimension: Any) -> float:
     """``pitch`` moved out of the End's level band (END_LOOK_BAND): down to the band's edge."""
-    if dimension is Dimension.END and -END_LOOK_BAND < pitch < END_LOOK_BAND:
+    if dimension is Dimension.END and END_LOOK_BAND > 0 and -END_LOOK_BAND < pitch < END_LOOK_BAND:
         return END_LOOK_BAND
     return pitch
 LAVA_CHECKS = 3  # frame lava readings a move start may check with an F3 look
@@ -1627,6 +1668,7 @@ class DirectPrims:
                 break
         # the build cell's ground under the ring's top (live 2026-10-30 END-14: one lower, and the column's bottom top face
         # was then above the eye, so its top block could not go on): stand up on cobblestone to the ring's height first
+        self._end_y0 = y0  # pearl_in aims at the pit by it
         lift = y0 + 2 - math.floor(s.position.y + 1e-6)
         if lift > 2:
             return Outcome.failed(ctx.call, "direct.primitive_error", f"bed_setup: the ground here is {lift} blocks under the bedrock ring's top: build up to it first")
@@ -1803,6 +1845,46 @@ class DirectPrims:
             where = "unknown" if s.position is None else f"{s.position.x:.2f} {s.position.y:.1f} {s.position.z:.2f}"
             return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: not settled in the cell {x},{z} (now at {where})")
         hp["notes"].append(f"goto_cell: in the cell {x},{z} at {s.position.x:.2f} {s.position.y:.1f} {s.position.z:.2f}")
+        return None
+
+    async def _pearl_in(self, ctx: SkillContext, mc: Any, p: Any, hp: dict[str, Any]) -> Outcome | None:
+        """``pearl_in``: throw an ender pearl to land in the fountain's pit (the bed_bomb stance), a steep lob that comes down
+        past the perched dragon's head (the user 2026-11-06: "pearl in when you see dragon perching"). The aim is solved for
+        vanilla 1.16.1 pearl flight (pearl_aim) from the eye to the pit floor at Y0 (read by bed_setup, else END_Y0_GUESS);
+        the pearl teleports the feet where it lands (5 damage), then goto_cell 2 0 settles in the stance. The flight is
+        waited out (~2-3 s), so the call returns with the player in the bowl."""
+        s = await frozen_snap(mc)
+        if s.dimension is not Dimension.END or s.position is None or s.facing is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "pearl_in is for the End only, with the position read")
+        slot = s.hotbar_index_of("minecraft:ender_pearl")
+        if slot is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "pearl_in: no ender pearl in the hotbar")
+        y0 = int(self.__dict__.get("_end_y0") or END_Y0_GUESS)
+        tx, ty, tz = PEARL_TARGET[0], y0 + PEARL_TARGET[1], PEARL_TARGET[2]
+        eye = s.position.y + EYE
+        aim = pearl_aim(s.position.x, eye, s.position.z, tx, ty, tz)
+        if aim is None:
+            d = math.hypot(tx - s.position.x, tz - s.position.z)
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"pearl_in: no lob lands in the pit from here ({d:.0f} blocks out): come within ~35 blocks")
+        yaw, pitch, miss, flight = aim
+        await mc.ensure_running()
+        await ctx.body.select_slot(int(slot))
+        s2 = await self._probe_look(ctx, mc, yaw, pitch)
+        if s2.facing is None or abs(wrap_degrees(s2.facing.yaw - yaw)) > 1.0 or abs(s2.facing.pitch - pitch) > 1.0:
+            s2 = await self._probe_look(ctx, mc, yaw, pitch, s2)
+        start = s2.position
+        out = await delegate(ctx, self.registry, "motor.use_item", {"hold_ticks": 1})
+        if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL, OutcomeStatus.UNVERIFIED):
+            return out
+        await mc.wait(int(flight) + 6)  # the flight, then the teleport
+        s3 = await frozen_snap(mc)
+        if s3.position is None or start is None or math.hypot(s3.position.x - start.x, s3.position.z - start.z) < 3.0:
+            return Outcome.failed(ctx.call, "direct.primitive_error", f"pearl_in: the pearl did not take you (still at {s3.position.x:.1f} {s3.position.y:.1f} {s3.position.z:.1f}; "
+                                  "it may have hit the dragon or a block on the way): run_in instead")
+        hp["notes"].append(f"pearl_in: thrown at yaw {yaw:.1f} pitch {pitch:.1f} (aimed {miss:.2f} from the pit, {flight:.0f} ticks of flight); "
+                           f"landed at {s3.position.x:.1f} {s3.position.y:.1f} {s3.position.z:.1f}")
+        if math.hypot(s3.position.x - 0.5, s3.position.z - 0.5) < 3.2:  # in the bowl: onto the stance
+            return await self._goto_cell(ctx, mc, END_STANCE[0], END_STANCE[1], p, hp)
         return None
 
     async def _run_in(self, ctx: SkillContext, mc: Any, p: Any, hp: dict[str, Any]) -> Outcome | None:
@@ -2620,6 +2702,8 @@ class DirectPrims:
             return await self._goto_cell(ctx, mc, int(a.x or 0), int(a.z or 0), p, hp)
         if a.do == "run_in":
             return await self._run_in(ctx, mc, p, hp)
+        if a.do == "pearl_in":
+            return await self._pearl_in(ctx, mc, p, hp)
         if a.do == "swap_hands":
             await mc.ensure_running()
             r = await body.swap_offhand()

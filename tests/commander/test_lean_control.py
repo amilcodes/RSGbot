@@ -2251,3 +2251,23 @@ async def test_standing_up_on_a_bridge_end_over_a_drop_is_refused_in_the_sim():
     h, reg = await _sim_direct(w)
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "sneak", "on": True}, {"do": "sneak", "on": False}], "hazard_gate": False}, tick_budget=300)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+
+
+def test_pearl_aim_lobs_steeply_into_the_pit_and_refuses_out_of_reach():
+    """The user 2026-11-06: pearl in at the perch. pearl_aim solves vanilla 1.16.1 pearl flight (speed 1.5, drag 0.99,
+    gravity 0.03 a tick, from eye - 0.1) for a steep lob (a flat throw crosses the perched head: an entity hit teleports
+    you to it) landing within a few tenths of the pit's floor; far out it refuses."""
+    from rsg.commander.direct_skill import PEARL_PITCHES, pearl_aim, pearl_landing
+
+    y0 = 62
+    for dist, dz in ((12, 0.0), (22, 0.0), (30, -14.0), (34, 6.0)):
+        x, z = 2.5 + dist, 0.5 + dz
+        aim = pearl_aim(x, y0 + 2 + 1.62, z, 2.5, y0 + 1.0, 0.5)
+        assert aim is not None, dist
+        yaw, pitch, miss, flight = aim
+        assert PEARL_PITCHES[0] <= pitch <= PEARL_PITCHES[1] and miss < 0.3 and 60 <= flight <= 100, (dist, aim)
+        land = pearl_landing(x, y0 + 2 + 1.62, z, yaw, pitch, y0 + 1.0)
+        assert land is not None and abs(land[0] - 2.5) < 0.3 and abs(land[2] - 0.5) < 0.3, (dist, land)
+        land1 = pearl_landing(x, y0 + 2 + 1.62, z, yaw, pitch + 1.0, y0 + 1.0)  # one degree off still lands in the bowl
+        assert land1 is not None and math.hypot(land1[0] - 0.5, land1[2] - 0.5) < 3.5, (dist, land1)
+    assert pearl_aim(2.5 + 70, y0 + 3.62, 0.5, 2.5, y0 + 1.0, 0.5) is None

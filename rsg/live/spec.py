@@ -584,7 +584,10 @@ register(
 END_BEDS = ("/replaceitem entity @p container.14 minecraft:bow 1", "/replaceitem entity @p container.15 minecraft:water_bucket 1",
             "/replaceitem entity @p hotbar.1 minecraft:white_bed 1", "/replaceitem entity @p hotbar.3 minecraft:white_bed 1",
             "/replaceitem entity @p hotbar.7 minecraft:white_bed 1", "/replaceitem entity @p container.10 minecraft:white_bed 1",
-            "/replaceitem entity @p container.12 minecraft:white_bed 1", "/replaceitem entity @p container.13 minecraft:white_bed 1")
+            "/replaceitem entity @p container.12 minecraft:white_bed 1", "/replaceitem entity @p container.13 minecraft:white_bed 1",
+            # the user 2026-11-06: assume a pumpkin head (no enderman look avoidance) and pearl in at the perch
+            "/replaceitem entity @p container.11 minecraft:stone_axe 1", "/replaceitem entity @p hotbar.0 minecraft:ender_pearl 4",
+            "/replaceitem entity @p armor.head minecraft:carved_pumpkin 1")
 """The dragon kit rearranged for the one-cycle: 7 beds, 4 of them in the hotbar (0-based 1, 3, 4, 7: slots 2, 4, 5, 8 as
 the hotbar action numbers them; bed_bomb uses hotbar beds)
 and 3 in the inventory, the bow and the water bucket moved to the inventory: what a run that kept the village's beds
@@ -593,17 +596,17 @@ carries into the End (the user 2026-10-30: save beds from the village spawn for 
 END_ONE_CYCLE_GOAL = (
     "You are on the obsidian platform at the edge of the End (about 100, 49, 0), just arrived, with (hotbar slots "
     "numbered 1-9 as for the hotbar action): 7 beds (hotbar 2, 4, 5 and 8, three more in the inventory), 4 obsidian "
-    "(hotbar 6), 128 cobblestone (hotbar 3 and the inventory), an iron pickaxe (hotbar 7), a stone axe (hotbar 1), 20 "
-    "cooked beef (hotbar 9), a bow, arrows and a water bucket in the inventory and a shield in the offhand. The HUD "
+    "(hotbar 6), 128 cobblestone (hotbar 3 and the inventory), an iron pickaxe (hotbar 7), 4 ENDER PEARLS (hotbar 1), 20 "
+    "cooked beef (hotbar 9), a stone axe, a bow, arrows and a water bucket in the inventory, a shield in the offhand and "
+    "a CARVED PUMPKIN worn on your head (its frame darkens the screen's edges; the middle stays clear). The HUD "
     "cannot tell beds apart (it reads them as unknown or as another block): leave them in hotbar 2, 4, 5 and 8 and "
     "always give bed_bomb their slots (bed_bomb n=3 slots=2,4,5,8); never swap a bed into the offhand. GOAL: kill the "
     "ender dragon in ONE CYCLE: beds at its first perch on the fountain. "
-    "THE END: endermen stand all over the island. Never let the crosshair rest level over open ground: that is where "
-    "their eyes are, and a stared-at enderman turns angry and hits 4-6 a blow. Look DOWN at the ground ahead or UP at "
-    "the sky (the dragon); the harness moves level looks 20 degrees down for you (the horizon stays in the top of the "
-    "frame). Calm endermen teleport about on their own ('Enderman vwoops') and walk right past you: NEVER hit one (a hit "
-    "makes it angry for good; END-9 struck a calm one that had teleported beside it and that one killed it). Only one "
-    "that has hurt you is angry: then fight it with the axe and shield until it dies (40 HP). Never walk toward the void at the island's edge. The fountain is the bedrock pillar in the middle of the "
+    "THE END: endermen stand all over the island. The PUMPKIN you wear means looking at them never angers them: look "
+    "wherever you need (level at the fountain, up at the dragon, down at the ground). Calm endermen teleport about on "
+    "their own ('Enderman vwoops') and walk right past you: NEVER hit one (a hit makes it angry for good; END-9 struck a "
+    "calm one that had teleported beside it and that one killed it). Only one that has hurt you is angry: then fight it "
+    "with the axe (inventory) and shield until it dies (40 HP). Never walk toward the void at the island's edge. The fountain is the bedrock pillar in the middle of the "
     "island at x 0, z 0 (its height differs by world; F3 shows it when you are there), in a one-block-deep pit ringed by "
     "bedrock, among the tall obsidian pillars with the crystals on top: leave the crystals alone. "
     "THE DRAGON: it circles the pillars. Each time it finishes a lap it may come down to perch on top of the fountain "
@@ -659,9 +662,13 @@ END_ONE_CYCLE_GOAL = (
     "out, watched to be sure it was landing, and was 20.5 blocks away when its 5 seconds ran out). Never roof yourself in while waiting (END-8: a shelter 15 blocks out hid you, "
     "it landed, saw no one and left after 5 seconds; and a swoop at a player it cannot see goes on instead of ending in "
     "a shot, so it never comes down): dodge in the open, eat in the open. wait_perch comes back PERCHED the moment it hears the dragon sitting (its fast "
-    "wingbeat): then sprint in at once. Each time also look at the fountain: the MOMENT the dragon glides in low toward "
-    "it or spirals down onto it (purple puffs at its head), sprint west to the pit at once, without waiting to be sure (if it "
-    "was a swoop, dodge then): run_in (one action: it sprints the north lane, north of the craters the beds blast east "
+    "wingbeat): then get in at once. Each time also look at the fountain: the MOMENT the dragon glides in low toward "
+    "it or spirals down onto it (purple puffs at its head), get to the pit at once, without waiting to be sure (if it "
+    "was a swoop, dodge then). TWO WAYS IN: pearl_in throws an ender pearl in a steep lob that lands you in the pit "
+    "(~4.5 s of flight from 12-36 blocks out, 5 damage, it comes down past the dragon's head), the way speedrunners go "
+    "in: throw it the moment you see the dragon gliding down, or at PERCHED when you are within 20 blocks of it (while "
+    "a player is within 20 it stays for several breaths; from farther out a pearl thrown at PERCHED lands after its "
+    "5 seconds are up). If the pearl does not take you, or at PERCHED from farther out: run_in (one action: it sprints the north lane, north of the craters the beds blast east "
     "of the ring and round the column and the shield, over the bedrock ring at x 1 z -3, down into the pit, and crouches; "
     "END-11 and END-13 went straight in from the east after a burst, met a crater under a ring 3 blocks up, and backed "
     "off from a perch at the rim). It stays only if it sees you within 20 blocks within 5 seconds of landing (15-20 blocks of sprinting is 3 "
@@ -694,7 +701,8 @@ register(
         declared_kit="scenario",
         declared_extra={"main.14": ("minecraft:bow", 1), "main.15": ("minecraft:water_bucket", 1), "hotbar.1": ("minecraft:white_bed", 1),
                         "hotbar.3": ("minecraft:white_bed", 1), "hotbar.7": ("minecraft:white_bed", 1), "main.10": ("minecraft:white_bed", 1),
-                        "main.12": ("minecraft:white_bed", 1), "main.13": ("minecraft:white_bed", 1)},
+                        "main.12": ("minecraft:white_bed", 1), "main.13": ("minecraft:white_bed", 1), "main.11": ("minecraft:stone_axe", 1),
+                        "hotbar.0": ("minecraft:ender_pearl", 4), "armor.head": ("minecraft:carved_pumpkin", 1)},
         goal=SegmentGoal(objectives=_ms("end.inside_ring", "dragon.first_perch", "dragon.killed"), rationale=END_ONE_CYCLE_GOAL),
         exit_gate=_DRAGON_DEAD,
         igt_budget_s=1200.0,
