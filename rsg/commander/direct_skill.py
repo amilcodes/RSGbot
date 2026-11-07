@@ -1210,7 +1210,7 @@ class DirectPrims:
                 return cx, cz
         return None
 
-    async def _edge_under(self, ctx: SkillContext, mc: Any) -> str | None:
+    async def _edge_under(self, ctx: SkillContext, mc: Any, limit: int = PROBE_DROP) -> str | None:
         """Why standing up now would drop the player off an edge (no ground under its middle within PROBE_DROP, the
         crouch holding the feet on a rim), or None. Live 2026-10-30 EC2 i2: crouched at the end of its bridge at y 74,
         the middle past the last block, it turned the crouch off and tunnelled on: it slid off, fell 44 blocks into the
@@ -1219,7 +1219,7 @@ class DirectPrims:
         if getattr(s, "position", None) is None or getattr(s, "facing", None) is None:
             return None
         saved = self.__dict__.get("_probe_drop", PROBE_DROP)
-        self._probe_drop = PROBE_DROP
+        self._probe_drop = limit
         try:
             why, _ = await self._under_feet(ctx, mc, float(s.facing.yaw), s)
         finally:
@@ -2693,7 +2693,10 @@ class DirectPrims:
             return None if out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL) else out
         if a.do == "sneak":
             if not a.on and (hp.get("sneak") or bool(getattr(mc, "sneak_held", False))):
-                why = await self._edge_under(ctx, mc)
+                # the response to being hurt in the End may stand up over a drop it can take: a short fall leaves a cloud's
+                # disk (live 2026-11-07 END-18: refused on a rim in a cloud, 10 -> 5 -> dead)
+                escape = not p.damage_stop and (await frozen_snap(mc)).dimension is Dimension.END
+                why = await self._edge_under(ctx, mc, END_ESCAPE_DROP if escape else PROBE_DROP)
                 if why is not None:
                     return Outcome.failed(ctx.call, "direct.primitive_error", f"sneak on=false refused: {why}")
             hp["sneak"] = bool(a.on)
@@ -2807,12 +2810,14 @@ class DirectPrims:
                 # was heard (live 2026-10-30 END-12: two sideways dodges stopped at drops, then 20 -> 14 -> 6 -> dead)
                 fired = self.__dict__.get("_fireball_tick")
                 dodge = fired is not None and 0 <= ctx.clock.igt_ticks() - fired <= FIREBALL_DODGE_TICKS
-                if probe and (not p.damage_stop or dodge or hp.get("run_in")):  # run_in: a committed sprint into the pit
+                if not p.damage_stop or dodge or hp.get("run_in"):  # run_in: a committed sprint into the pit
                     with contextlib.suppress(Exception):
                         if (await mc.snap_motor()).dimension is Dimension.END:
-                            self._probe_drop = END_ESCAPE_DROP
-                            # and it runs on while the cloud still hurts: one breath tick is 6, the response-loss limit
-                            # (live 2026-10-30 END-14: the escape stopped after 1.3 blocks in the cloud, 14 -> 8)
+                            if probe:
+                                self._probe_drop = END_ESCAPE_DROP
+                            # and it runs on while the cloud still hurts, crouched or not: one breath tick is 6, the
+                            # response-loss limit (live 2026-10-30 END-14: the escape stopped after 1.3 blocks, 14 -> 8;
+                            # 2026-11-07 END-18: a crouched escape, not probed, stopped after 0.7 blocks, 16 -> 10 -> dead)
                             hp["end_escape"] = True
                 if probe and not ("forward" in a.keys and not any(k in a.keys for k in ("back", "left", "right"))):
                     with contextlib.suppress(Exception):

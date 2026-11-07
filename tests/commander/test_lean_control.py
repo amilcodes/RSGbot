@@ -2320,3 +2320,21 @@ async def test_pearl_down_cuts_a_long_fall_in_the_sim():
     for _ in range(40):
         w.step()
     assert w.player.health >= 14.0 and abs(w.player.y - 70.0) < 0.01, (w.player.health, w.player.y, out.detail)
+
+
+async def test_an_end_escape_may_stand_up_over_a_short_drop_in_the_sim():
+    """Live 2026-11-07 END-18: crouched on a rim in a cloud, sneak on=false was refused (middle over a drop) and the
+    pilot burned 10 -> 5 -> dead. In the End the response to being hurt (damage_stop False) may stand up over a drop it
+    can take (END_ESCAPE_DROP: a short fall leaves a cloud's disk); a calm call is still refused."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    for damage_stop, ok in ((True, False), (False, True)):
+        w = flat_world(seed=41, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70)
+        fill(w, -3, 70, -3, 3, 74, 0, "minecraft:end_stone")  # a ledge 5 over the ground, its edge at z 1
+        place_player(w, 0.5, 75.0, 1.2, yaw=0.0, pitch=20.0)  # crouched on the rim, the middle past it
+        w.player.sneaking = True
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "sneak", "on": True}, {"do": "sneak", "on": False}], "hazard_gate": False, "damage_stop": damage_stop}, tick_budget=200)
+        assert (out.status is OutcomeStatus.SUCCEEDED) is ok, (damage_stop, out.reason, out.detail)
