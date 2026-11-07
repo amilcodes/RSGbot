@@ -298,8 +298,8 @@ stance at 2.5 1.5, Y0 62):
   under lockstep every read after a camera turn passes a tick (the crosshair follows a turn on the next tick). The
   frames need no crosshair and a capture already waits for the turn to render: 071c858 turns and captures with one read.
   That was not enough (END-38: a breath_check alone still took 10 ticks): outside a frozen read the world runs in real
-  time during a call, and the turns and captures take ~0.5 s. cea9fbc runs the views with the world frozen (to be
-  measured live on END-39).
+  time during a call, and the turns and captures take ~0.5 s. cea9fbc runs the views with the world frozen: measured
+  live on END-40, a breath_check took 0.1 s IGT (~2 ticks).
 - **Healing at low health (END-38, END-39).** Both died in closed shelters (roof checked, walls whole): a burst near the
   box puts its cloud on you inside, and a one-block box is a trap (breath_check misses purple in the dark box). Tally:
   shelters 4 deaths (END-26, 36, 38, 39), 2 heals; standing still hurt near the fountain 4 deaths (END-20, 21, 22, 24).
