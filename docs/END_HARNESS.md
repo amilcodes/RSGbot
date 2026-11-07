@@ -329,6 +329,12 @@ stance at 2.5 1.5, Y0 62):
   took the dragon 197 -> 149 -> 134 (the second burst of the loop), but only two beds were in the hotbar. Next blockers:
   (1) restock the hotbar's beds from the inventory between perches; (2) run_in's leg toward (1, -5) made no progress
   twice from about (2, 61, -8) with no look-ahead stop: a body-height block on that leg (fire, an enderman?) to find.
+- **END-48: the shield blocks the bomb's own aim.** bed_setup: column 5,65,1 and 5,66,1, shield 4,65,0, stance pit cell
+  2,64,0 (feet 64). bed_bomb at a perch: "the S spot is not in view (aimed at minecraft:obsidian (4, 65, 0))" three times.
+  From the stance eye (65.27 crouched, 65.62 standing) the line to S (6.5, Y0+3.5, 0.5) crosses x 4 at about 65.7-66.0,
+  inside the shield block (65-66). END-29 and the 18:27 continuation bombed fine, so the layout's heights against Y0
+  need a sim check across fountain heights (the shield one lower, or the aim standing / from the pit's other cell).
+  run_in also stalled again on its leg to (1, -5) (now from 0.3, 66.3, -5.3): the third such stall.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
