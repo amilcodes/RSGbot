@@ -238,6 +238,15 @@ stance at 2.5 1.5, Y0 62):
   - Fix 45b1a83: a look-ahead that found a drop while the feet moved more than 0.05 across its reads lands and looks
     again (up to 2 times). Fix 2739174 + 358799d: End escapes and run_in within 24 blocks of the pillar (feet at most 8
     above the pit floor) skip the gap look-ahead; there is no void there.
+- **END-21 and END-22: the same death, further out.**
+  - END-21 (31 out): the escape sprint jumped a one-block step; the next look-ahead read both looks from the top of the
+    jump (y 61.753, the world frozen, so the feet did not move between them) and judged flat end stone a drop. Fix
+    8a53f39: reads taken between whole-block heights also count as unsteady (land, look again).
+  - END-22 (25 out, an escape decided while hurt): the look-ahead met a one-deep dip's far wall (a side face) and stopped
+    the escape in the cloud, 14 -> 8 -> 3 -> dead. Fix 7f8dfb1: the escape zone is now 48 (inside the obsidian towers),
+    since the watch spots at 25-30 out are where the clouds land.
+  - END-23 was restarted in place onto 7f8dfb1 on the platform (with RSG_END_LOOK_BAND=0 exported: a restart from a plain
+    shell loses the loop's environment, and END-21's restart ran with the look band on).
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
