@@ -347,6 +347,11 @@ stance at 2.5 1.5, Y0 62):
   and sim-check: bed_setup sinks the shield and column to the pit's heights (dig the end stone at Y0+2 first), or
   bed_bomb aims from bed_setup's own Y0 and a stance that sees over the shield.
   run_in also stalled again on its leg to (1, -5) (now from 0.3, 66.3, -5.3): the third such stall.
+- **END-50: a heard perch, run in from the north into the flame.** PERCHED was reported at the sit with the pilot
+  21.6 north of the pillar (off the east line). Its run_in reached 7 north of the pillar as the dragon roared at it
+  (sitting_attacking, head turned north) and then breathed (sitting_flaming) onto the north lane: 20 -> 15 -> 10 -> 4 ->
+  dead. The design needs the head east (over the column): it sits facing the player it saw, so only a run-in from the
+  east watch spot works. 5db5cb4: run in only from the east; at a perch caught off the east line, dodge and get back.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
