@@ -836,6 +836,19 @@ def hazard_block(snap: Any, mc: Any, keys: tuple[str, ...], ticks: int, drop_lim
     return None
 
 
+HIT_BY_MOB = ("arrow", "skeleton", "zombie", "creeper", "spider", "pillager", "piglin", "hoglin", "blaze", "ghast", "explode", "attack")
+HIT_BY_LAVA = ("lava", "fire", "burn")
+
+
+def hit_by_lava_heard(subtitles: Any) -> bool:
+    """False when the subtitles name an arrow or a mob and nothing of lava or fire (the hit was not lava a dig let out);
+    True otherwise, the blind back-out's default."""
+    text = " ".join(f"{getattr(l, 'key', '') or ''} {getattr(l, 'stem', '') or ''} {getattr(l, 'text', '') or ''}".lower() for l in subtitles)
+    if any(k in text for k in HIT_BY_LAVA):
+        return True
+    return not any(k in text for k in HIT_BY_MOB)
+
+
 async def guarded(ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], what: str, *, back_out: bool = True) -> Outcome:
     """Run a motor delegate (a dig, a break) while watching the live view: a new hit, or lava / fire contact, cancels
     it, lets go of every key and hands back; on lava or fire it backs out the way it came first (live 2026-10-16 run
@@ -884,6 +897,13 @@ async def guarded(ctx: SkillContext, mc: Any, coro: Any, hp: dict[str, Any], wha
             # of a tunnel opened onto flowing lava, the hit stopped it with no plug and no retreat, and the player
             # burned to death beside the breach)
             unknown = back_out and getattr(hud, "in_lava_overlay", None) is None and getattr(hud, "on_fire", None) is None
+            if unknown and not lava:
+                # the subtitles can tell: an arrow or a mob and no lava or fire is a hit, and backing out walks into the
+                # shooter (live 2026-11-07 i2: a skeleton's arrow stopped a tunnel into a hill, the blind back-out stepped
+                # back into the open, 8 -> 1)
+                with contextlib.suppress(Exception):
+                    if not hit_by_lava_heard(getattr(await mc.snap(), "subtitles", None) or ()):
+                        unknown = False
             task.cancel()
             with contextlib.suppress(BaseException):
                 await task

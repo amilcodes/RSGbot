@@ -983,6 +983,26 @@ async def test_a_dig_stops_and_backs_out_on_lava_contact():
         assert out.reason == "direct.damaged" and cancelled["v"], out
         assert (("keys", True, True) in calls) is backs and ("backed out" in out.detail) is backs, (unread, out.detail, calls)
 
+    # live 2026-11-07 i2: a skeleton's arrow stopped a tunnel and the blind back-out stepped into the open, 8 -> 1. With
+    # the overlays unread, an arrow or a mob heard and no lava or fire: no back-out; lava heard: back out
+    for line, backs in (("Arrow hits", False), ("Lava pops", True), ("Skeleton rattles", False)):
+        calls.clear()
+        cancelled["v"] = False
+        state["hud"] = SimpleNamespace(health=20.0, on_fire=None, in_lava_overlay=None)
+        key = {"Arrow hits": "subtitles.entity.arrow.hit_player", "Lava pops": "subtitles.block.lava.pop", "Skeleton rattles": "subtitles.entity.skeleton.ambient"}[line]
+
+        class HeardMC(MC):
+            async def snap(self, key=key, line=line):
+                return SimpleNamespace(subtitles=[SimpleNamespace(key=key, stem=None, text=line)])
+
+        async def shot():
+            await asyncio.sleep(0.4)
+            state["hud"] = SimpleNamespace(health=13.0, on_fire=None, in_lava_overlay=None)
+
+        asyncio.ensure_future(shot())
+        out = await DirectPrims(None)._guarded(ctx, HeardMC(), dig(), {"damage_stop": True}, "tunnel")
+        assert out.reason == "direct.damaged" and (("keys", True, True) in calls) is backs, (line, out.detail, calls)
+
     # a mine_at's break (live 2026-10-22 attempt 230246: a zombie took 20 -> 0 during one break): a hit stops it and hands
     # back, with no blind back-out (there is no cut behind it)
     from rsg.commander.direct_skill import guarded
