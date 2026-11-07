@@ -1046,11 +1046,14 @@ class DirectPrims:
                 moved = probe_moved(self._probe_positions or [])
             finally:
                 self._probe_positions = None
-            if res[0] is None or not moved or not res[0].startswith(("DROP AHEAD", "DROP UNDER YOU")):
+            if res[0] is None or not res[0].startswith(("DROP AHEAD", "DROP UNDER YOU")) or attempt == PROBE_RETRIES:
                 return res
-            if attempt < PROBE_RETRIES:
-                await land(mc)
-                pitch0 = res[1]
+            # still moving when it looked (live 2026-11-07 END-24: frozen mid-sprint in lockstep, the client draws the camera
+            # between the last two ticks' positions, so F3's target lay ~0.1-0.3 ahead of where its XYZ put the feet and a
+            # top face read as a side face): come to rest, then look again
+            if not (await settle(mc) or moved):
+                return res
+            pitch0 = res[1]
         return res
 
     async def _ground_ahead_traced(self, ctx: SkillContext, mc: Any, pitch0: float | None, yaw: float | None = None, under: bool = False) -> tuple[str | None, float | None, float | None, bool]:
@@ -3138,6 +3141,25 @@ CROUCH_MAX_BLOCKS_PER_TICK = 0.11
 
 
 LAND_READS = 8  # reads (2 ticks apart) a jumping player is given to land before a look-ahead
+
+
+async def settle(mc: Any) -> bool:
+    """Wait until the feet stop moving on every axis (two reads a tick apart agree), at most LAND_READS reads; True when
+    they were still moving (a look-ahead read then may not match where the camera was drawn)."""
+    prev: tuple[float, float, float] | None = None
+    moved = False
+    for _ in range(LAND_READS):
+        with contextlib.suppress(Exception):
+            pos = (await mc.snap_motor()).position
+            if pos is not None:
+                cur = (float(pos.x), float(pos.y), float(pos.z))
+                if prev is not None:
+                    if max(abs(a - b) for a, b in zip(cur, prev)) < 1e-3:
+                        return moved
+                    moved = True
+                prev = cur
+        await mc.wait(1)
+    return moved
 
 
 async def land(mc: Any) -> None:

@@ -2431,7 +2431,7 @@ async def test_a_look_ahead_read_while_the_feet_moved_is_taken_again(monkeypatch
     from rsg.core.outcome import OutcomeStatus
 
     orig = DirectPrims._ground_ahead_traced
-    for hop in (True, "air", False):
+    for hop in (True, "air", "drift", False):
         calls: list[int] = []
         w = flat_world(seed=7)
         place_player(w, 0.5, 70.0, 0.5, yaw=-90.0, pitch=10.0)
@@ -2439,6 +2439,9 @@ async def test_a_look_ahead_read_while_the_feet_moved_is_taken_again(monkeypatch
         async def flaky(self, ctx, mc, pitch0, yaw=None, under=False, hop=hop, calls=calls, w=w):
             calls.append(1)
             if len(calls) == 1 or not hop:
+                if hop == "drift":  # END-24: steady reads, but frozen mid-sprint: the feet still carry on after
+                    w.player.vx = -0.2
+                    return ("DROP AHEAD: the ground falls away right in front of you, then a gap", pitch0, None, False)
                 if hop == "air":  # END-21: both looks read from the top of a step-up jump, the world frozen
                     from types import SimpleNamespace as P
                     self._probe_positions.extend([P(x=0.5, y=70.753, z=0.5), P(x=0.5, y=70.753, z=0.5)])
@@ -2456,7 +2459,7 @@ async def test_a_look_ahead_read_while_the_feet_moved_is_taken_again(monkeypatch
         out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 20}], "hazard_gate": True}, tick_budget=400)
         assert out.status is OutcomeStatus.SUCCEEDED, (hop, out.reason, out.detail)
         if hop:
-            assert "DROP AHEAD" not in (out.detail or "") and w.player.x > 3.0 and len(calls) >= 2, (w.player.x, calls, out.detail)
+            assert "DROP AHEAD" not in (out.detail or "") and w.player.x > 2.5 and len(calls) >= 2, (hop, w.player.x, calls, out.detail)
         else:
             assert "DROP AHEAD" in (out.detail or "") and len(calls) == 1 and w.player.x < 1.0, (w.player.x, calls, out.detail)
 
