@@ -61,7 +61,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from rsg.core.body import KeyState, LookMode, MouseButton
 from rsg.core.items import IRREPLACEABLE_ITEMS, SlotState
-from rsg.core.observation import HazardKind, subtitle_key_stem as subtitle_stem
+from rsg.core.observation import HazardKind, ObsChannel, subtitle_key_stem as subtitle_stem
 from rsg.core.outcome import Outcome, OutcomeStatus, register_reason_codes
 from rsg.core.skill import RiskClass, SkillContext, SkillRegistry, SkillSpec
 from rsg.core.units import Dimension, wrap_degrees
@@ -321,12 +321,24 @@ above the player's, with nothing between. A look into the band goes to this pitc
 the upper part of the frame); looks up past it (the dragon in the air) are untouched."""
 
 
+def heard_lines(s: Any) -> tuple[Any, ...]:
+    """The subtitle lines a snapshot read, even from a reading capped below the confidence floor. The reader keeps only
+    exact lines and caps the whole reading when another entry in the box was unreadable (the absence of a sound is then
+    unproven), and Snapshot.subtitles drops a capped reading: for spotting a sound the lines present are sure (live
+    2026-11-07 END-44, END-46: wait_perch heard almost nothing all night while the box read "Dragon flaps" exactly)."""
+    with contextlib.suppress(Exception):
+        rd = s.reading(ObsChannel.SUBTITLES)
+        if getattr(rd, "known", False) and rd.value is not None:
+            return tuple(rd.value)
+    return tuple(getattr(s, "subtitles", None) or ())
+
+
 async def shot_heard(mc: Any, max_age: float = 0.8) -> str | None:
     """The subtitle text of a fresh dragon shot or a fireball burst nearby (the burst shares 1.16.1's 'Explosion'), else
     None: one full read (the motor fast path may not carry subtitles)."""
     with contextlib.suppress(Exception):
         s = await mc.snap()
-        for line in getattr(s, "subtitles", None) or ():
+        for line in heard_lines(s):
             age = getattr(line, "age_s", None)
             if age is not None and age > max_age:
                 continue
@@ -2124,7 +2136,7 @@ class DirectPrims:
             s = await mc.snap()
             now = self._clock()
             found: dict[str, tuple[str, float | None]] = {}
-            for line in getattr(s, "subtitles", None) or ():
+            for line in heard_lines(s):
                 key = subtitle_stem(line.key) if line.key is not None else ""
                 d = getattr(line.direction, "value", "")
                 text = f"{line.text}" + (f" ({d})" if d and d != "none" else "")

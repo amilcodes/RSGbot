@@ -2778,3 +2778,38 @@ async def test_wait_perch_hears_the_wingbeat_by_its_stem_and_traces_ages():
     hp = {"notes": []}
     await prims._wait_perch(ctx, mc, 60, hp)
     assert hp["notes"][0].startswith("wait_perch: PERCHED") and "flap ages by poll: 0.10,0.10,0.10" in hp["notes"][0], hp["notes"]
+
+
+async def test_wait_perch_hears_a_capped_subtitle_reading():
+    """Live 2026-11-07 END-46 (frame probe): the box read "Dragon roars", "Dragon flaps", "Footsteps", "Player hurts" exactly,
+    but another entry was unreadable, so the reading was capped below the confidence floor and Snapshot.subtitles gave
+    None: wait_perch heard nothing through 5 sits. The lines present are used for spotting sounds."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import DirectPrims, heard_lines
+    from rsg.core.units import Dimension
+
+    line = SimpleNamespace(key="entity.ender_dragon.flap", stem="entity.ender_dragon.flap", text="Dragon flaps", direction=SimpleNamespace(value="left"), age_s=0.1)
+    capped = SimpleNamespace(subtitles=None, health=20.0, reading=lambda ch: SimpleNamespace(known=True, value=(line,), confidence=0.2))
+    assert heard_lines(capped) == (line,)
+    clock = [0.0]
+
+    async def wait(n):
+        clock[0] += 0.5
+
+    async def snap():
+        return capped
+
+    async def snap_motor():
+        return SimpleNamespace(dimension=Dimension.END, health=20.0)
+
+    async def noop():
+        return None
+
+    mc = SimpleNamespace(wait=wait, snap=snap, snap_motor=snap_motor, ensure_running=noop)
+    ctx = SimpleNamespace(body=SimpleNamespace(capture=noop), views=SimpleNamespace(latest=lambda: None), call=SimpleNamespace(abort_conditions=()), clock=SimpleNamespace(igt_ticks=lambda: 9))
+    prims = DirectPrims(None)
+    prims._clock = lambda: clock[0]
+    hp = {"notes": []}
+    await prims._wait_perch(ctx, mc, 60, hp)
+    assert hp["notes"][0].startswith("wait_perch: PERCHED"), hp["notes"]
