@@ -178,6 +178,14 @@ strike.**
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
   the old 3-4 tick strike.
+  - **By ear (live/end/landing_cues.py, offline, 3 recorded landings).** The wingbeat predicted from the body's motion
+    (1.16.1 flapTime: 0.2 / (horizontal speed x 10 + 1) x 2^(vertical speed) a tick, 0.1 sitting) gives a flap every
+    16-26 ticks through the LANDING, against 30-55 in flight and 10 sitting: the landing is audible.
+    - But LANDING lasts 276-312 ticks, and the head is within 4.5 of P6n only from 42 to 5 ticks before the sit (B4ne:
+      about the last 15).
+    - So the onset by ear cannot time the strike (+-20 ticks). The first strike needs a cue near the pillar's top:
+      vision from the stance (the silhouette over the pillar, the magenta eyes), E5 with frames and the oracle head as
+      labels.
 - **Q5, the player in a landing.** Wings and breath during the landing at the stance (wing_zone.py: the pit floor was
   never in a wing box while landing).
 
