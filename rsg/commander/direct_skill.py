@@ -2915,9 +2915,12 @@ class DirectPrims:
             now = ctx.clock.igt_ticks()
             if p_near >= det.threshold and (last_fire is None or now - last_fire >= END_BED_GAP_TICKS):
                 note = await bomb(False)
-                last_fire = ctx.clock.igt_ticks()
+                # the gap counts from the blast, not from the re-arm after it (live 2026-11-08 END-61: 3 strikes in a
+                # landing, 48-90 ticks apart against the bench's 10-40; the re-arm's ticks were added to every gap)
+                rearm = ctx.clock.igt_ticks() - now
+                last_fire = now
                 fired += 1
-                notes.append(f"strike {fired} (p {p_near:.2f}): {note}")
+                notes.append(f"strike {fired} at +{waited} ticks (p {p_near:.2f}; fired and re-armed in {rearm} ticks): {note}")
                 if "it is dying" in note:
                     why = "the dragon's bar is empty"
                     break

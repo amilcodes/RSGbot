@@ -3321,3 +3321,46 @@ async def test_landing_bomb_keeps_its_beds_when_the_head_eats_one_in_the_sim():
     beds = w.player.inventory.count("minecraft:white_bed")
     assert "the rest kept" in (out.detail or ""), (out.reason, out.detail)
     assert beds == 3, (beds, out.detail)
+
+
+async def test_landing_strike_spaces_its_blasts_from_the_blast_not_from_the_re_arm_in_the_sim():
+    """Live 2026-11-08 END-61: 3 strikes in a landing, 48-90 ticks apart (the bench's head returns every 10-40): the gap
+    was counted from the end of the re-arm, adding END_BED_GAP_TICKS to it. A detector that says near every frame now
+    fires again as soon as both the gap since the blast and the re-arm are done, and each strike says how long its fire
+    and re-arm took. (The sim's turns cost 3 ticks each, where lockstep's cost none: its re-arm is far slower than live.)"""
+    import re
+
+    import numpy as np
+
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.commander.direct_skill import END_BED_GAP_TICKS
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=48)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 1.5, 69.0, 2.5, yaw=180.0, pitch=0.0)
+    give(w, ("minecraft:white_bed", 4), ("minecraft:cooked_beef", 4))
+    h, reg = await _sim_direct(w)
+
+    class Det:
+        threshold = 0.5
+
+        def reset(self):
+            pass
+
+        def p_near(self, img):
+            return 1.0
+
+    skill = reg.get("direct.prims")
+    skill._landing_det = Det()
+    h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
+    out = await h.run_skill(skill, {"actions": [{"do": "landing_strike", "ticks": 50}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    ticks = [e.tick for e in w.events("bed_exploded")]
+    rearm = [int(x) for x in re.findall(r"re-armed in (\d+) ticks", out.detail or "")]
+    gaps = [b - a for a, b in zip(ticks, ticks[1:])]
+    assert len(ticks) >= 3 and len(rearm) == len(ticks), (ticks, out.detail)
+    # the next blast follows the re-arm (and its look back) at once: no END_BED_GAP_TICKS added after it
+    assert all(g < max(max(rearm), END_BED_GAP_TICKS) + END_BED_GAP_TICKS for g in gaps), (gaps, rearm, out.detail)
