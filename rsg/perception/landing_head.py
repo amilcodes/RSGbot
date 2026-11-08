@@ -67,6 +67,7 @@ class LandingHeadDetector:
         self.net.load_state_dict(ck["state"])
         self.net.eval()
         self.threshold = float(threshold if threshold is not None else ck.get("threshold", 0.8))
+        self.size = tuple(ck.get("size") or (W, H))  # the model's input size (W, H)
         self.gate_px = gate_px
         self.path = str(p)
         self._prev: np.ndarray | None = None
@@ -81,7 +82,7 @@ class LandingHeadDetector:
         import cv2
         import torch
 
-        x = (cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0).transpose(2, 0, 1)
+        x = (cv2.resize(img, (int(self.size[0]), int(self.size[1])), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0).transpose(2, 0, 1)
         prev, self._prev = self._prev, x
         if magenta_area(img) < self.gate_px:
             return 0.0
