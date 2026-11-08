@@ -74,9 +74,20 @@ forced landings):**
 - Totals 40, 36, 51. Not the speedrun picture: the pillar top after the sit is useless (eaten, far, short). E0 already
   put the strong window during the LANDING (about 14 ticks before the sit), which is E1.2.
 
-**E1.2 (bench, running):** blasts during the landing, from the first landing tick with the head within 4.5 of the spot,
-every 10 ticks. Damage per blast, phase changes (does it sit? does the knockback delay it?), and whether a bed set at
-the strike's start survives.
+**E1.2 result (bench, 2026-11-08 01:20, P6n, landing strikes; bench/pillar-P6n-land-0120.jsonl):** the first blast
+on the first landing tick with the head within 4.5, then every 10 ticks, 7 blasts.
+- **Held in landing.** In all 3 landings the dragon never sat: 70 ticks in the LANDING phase through 7 blasts. Its
+  damage stayed uncapped (no 50 rule), and the bed set at the start stayed (not eaten). The speedrun claim holds: the
+  blasts' knockback keeps her from completing the perch.
+- **Strong first pair:** 39+31, 24+23, 43+31.
+- **The catch:** each blast also pushed it farther out. The head went from about 3 to about 9.5, and the fixed 10-tick
+  blasts decayed to 3-5. Totals 85, 80, 109.
+- So the next bed must go off when the head comes back close, not on a clock. Runners "place, pop" as she
+  re-approaches.
+
+**E1.3 (bench, running):** the same, but each next blast only when the head is back within 4.5 and 10+ ticks after the
+last, up to 12 blasts over 400 ticks. Does she keep coming back into reach while held in landing, and how many beds
+reach 200?
 
 **Decision rule:** adopt pillar-top beds if E1 shows at least 150 in one perch from 7 blasts at a 10-tick rhythm, or
 the dragon held in landing by the blasts. Otherwise keep W/S and work on the takeoff beds.
