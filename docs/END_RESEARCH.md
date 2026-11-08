@@ -308,6 +308,14 @@ strike.**
       (precision 0.51, recall 0.59; epoch 8 reached 0.58).
     - Firings at a median 4.5 from the spot: 51% within 4.5, 84% within 6.
     - The in-loop test waits for instance 1 (END-54 runs live).
+    - v4 (two-frame at 192x108, cosine schedule, 22 epochs, same data; ~/rsg/live/end/head_det_v4.pt):
+      - Val F1 0.58 (precision 0.52, recall 0.66).
+      - Firings at a median 4.5 from the spot: 52% within 4.5, 88% within 6.
+      - Train loss fell to 0.13 while val F1 stayed flat from epoch 8: it overfits.
+      - A small gain over v3. Neither has been tried in the loop, so v3 stays the default; v4 is selectable with
+        RSG_LANDING_DETECTOR.
+      - More data, or a target that changes smoothly with distance (regress the head's distance), is likelier to help
+        than a bigger input. Live, the stance is reached too late anyway (END-58, Q2): timing comes first.
 - **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
   - The one-cycle's ground rules, with landing_setup, run_in x=1 z=2 (the usual lane, then round the wall) and
     landing_bomb in place of the perch bomb.
