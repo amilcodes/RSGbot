@@ -316,6 +316,21 @@ strike.**
   - live/end/end_run.sh takes the segment from live/end/SEGMENT.
   - Live attempts test what the bench cannot: real place-pick-pop, the stance, the wall, the run-in at a landing. The
     detector, once good, goes into a landing_strike skill.
+- **Live, the night of 11-08 (the user: "keep stuff moving forward overnight").**
+  - **END-54 (first END_landing).** landing_setup worked first time (the wall at 1,61-62,1).
+    - 6+ perches in an hour with no strike: wait_perch spoke only once it sat, with the pilot 23 out.
+    - Fix (e98b944): wait_perch reports LANDING on two wingbeat intervals of 12-28 ticks (landing 16-26, flight 30-55,
+      sitting 10), 10-15 s before it sits.
+    - After a restart its arm failed: "east face not in view (aimed at obsidian 1,62,1)". From the cell's middle the
+      rays clear the wall's top by ~0.1; 0.25 nearer the wall blocks them all. Fix (11f2bf9): landing_bomb first steps
+      to the back of the cell and aims high on the face.
+    - Then it died to a retrace n=16 that walked 43 blocks and fell (to look into).
+  - **Armed beds (4101b96).** A bed waits beside the pillar's top and each landing_bomb clicks it at once (about a tick;
+    placing first cost 4-6 while the head moves a block a tick), then re-arms.
+  - **landing_strike (a9c2e19).** The v3 detector (rsg.perception.landing_head, model on EC2) watches tick by tick from
+    the training view and fires the armed bed on each detection, re-arming.
+  - **Deployments.** END-55 died climbing out of a buried platform (fireballs) before reaching the fountain. END-56 was
+    restarted in place onto a9c2e19: the first live detector-timed strike.
 - **Pick block (the user's design, 2026-11-08, 449a5b1).**
   - body.pick_block: the pick-item key; 1.16 survival pickSlot in the sim.
   - landing_bomb's one-slot loop: place a bed, pick-block it (the next bed from the main inventory into the emptied
