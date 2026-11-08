@@ -1,0 +1,70 @@
+# End one-cycle: research log
+
+The user (2026-11-08): "enter full research loop". Each idea goes round the same loop: mechanics and speedrun
+practice, our own runs' numbers, a hypothesis, a sim or bench test, a live check, and an entry here. Live failures and
+their fixes stay in END_HARNESS.md; this file holds the questions that decide the design.
+
+Operator rules: benches run on EC2 only, on a world spoiled for runs (it is never resumed as a run); oracle data never
+reaches the pilot.
+
+## Q1. Why no kill yet: the perch budget
+
+**Evidence**
+- Best single perches: END-15 93 HP; END-52 80 (197 -> 168 -> 119), with a third bed eaten.
+- The end crystals heal the dragon between perches. END-52 was back at 197 by its next bombed perch, so a partial
+  bomb is undone. The kill has to come in one perch, about 200 HP.
+- 1.16.1: damage taken while SITTING adds to sittingDamageReceived, and over 50 the dragon takes off. Damage taken
+  while LANDING or in TAKEOFF counts in full and not toward the 50 (END_HARNESS.md, plan v2).
+- Our bomb is on a sitting dragon from W/S, 5 east of the pillar. Budget: about 41 (W, stays), 60 (S, lifts off),
+  then about 40 as it rises. About 140 at best, 190 with every bed perfect.
+
+**Speedrun practice** ([SRMC guide](https://speedrunmc.netlify.app/guide/end_fight); speedrun.com and r/MinecraftSpeedrun
+threads)
+- One obsidian on the portal structure's highest bedrock; stand in the portal centre, behind a bedrock pillar for cover.
+- Wait until the dragon "snaps to the portal", then place-and-pop beds on that obsidian, timed to the head. 4-7 beds.
+- Some sources say the blasts' knockback keeps her from completing the perch.
+
+**H1.** Beds on the pillar top (on one obsidian) hit the landing and early-sitting head over a wider window than S. If
+each blast's knockback holds the dragon in LANDING, the damage is uncapped and 4-7 beds kill in one perch.
+
+**E0 (offline, done 2026-11-08):** live/end/landing_spots.py on the 3 recorded natural landings
+(bench/natural-1027.jsonl). Each spot is scored as the damage to the head per landing tick (power-5 explosion, full
+exposure: an upper bound).
+
+| spot | landing ticks >= 25 | >= 40 | best landing hit | best early sitting |
+|---|---|---|---|---|
+| S (6, Y0+3, 0), ours | 6-7 | 3-4 (the last ones) | 49-54 | 34-61 |
+| W (6, Y0+2, 2), ours | 4 | 0 | 36-39 | 41-46 |
+| P6n (obsidian on the pillar top, pillow N) | 20-26 | 2-5 | 50-55 (~14 ticks before the sit) | 15-18 |
+| P6e (pillow E) | 14-21 | 2-3 | 54-60 | 22-23 |
+
+- The pillar top gives a window of about a second at 25-40 a bed. S gives 3-4 ticks.
+- A strike timed to +/-10 ticks is in reach of a lockstep pilot; +/-2 is not.
+- Natural landings carry no knockback, though. Whether a blast pushes the dragon back into another approach is what E1
+  measures.
+
+**E1 (bench, written, to run when the End loop next pauses):** live/end/pillar_bed_bench.py.
+- Setup: obsidian on the pillar top; the player in the pit with resistance V.
+- Per forced landing: power-5 blasts at the spot from the snap, every 10 ticks, 7 times; plus one bed set at the
+  snap to see whether the head breaks it.
+- Logged: damage per blast, phase changes (does it take off at 50 sitting? does knockback hold it in landing?), the
+  head's path.
+- Runs: P6n, P6e and S (the control); then offsets before the snap (the approach) if the data says so.
+- Player exposure for the stance behind the pillar: layout_check.py, offline.
+
+**Decision rule:** adopt pillar-top beds if E1 shows at least 150 in one perch from 7 blasts at a 10-tick rhythm, or
+the dragon held in landing by the blasts. Otherwise keep W/S and work on the takeoff beds.
+
+## Q2. Getting into the stance in time
+
+**Evidence**
+- END-52 perch 2: the perch was heard at 28 out, beyond the 20-block roar, and the charge knocked the run-in 7 blocks
+  off the lane into a dip (4c0e808: climb out).
+- The watch spot (25-30 east) is outside the 20 blocks within which the perched dragon stays.
+- **Open.** Measure per attempt how long it takes from the PERCHED report to the stance, and how often a charge comes
+  first.
+
+## Metrics to keep per attempt
+
+Perches heard; perches bombed; HP per bomb; beds placed, exploded and eaten; time from PERCHED to the stance; deaths and
+their causes. Read from decisions.md and the oracle on EC2.
