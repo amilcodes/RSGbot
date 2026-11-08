@@ -1979,6 +1979,25 @@ async def test_landing_bomb_arms_a_bed_and_fires_it_at_once_in_the_sim():
     assert w.block_name(Dimension.END, 1, 72, 0) == "minecraft:white_bed" and "the next bed waits" in (out.detail or ""), out.detail
 
 
+async def test_landing_bomb_steps_back_to_see_over_the_wall_in_the_sim():
+    """Live 2026-11-08 END-54: from 0.25 nearer the wall than the cell's middle every ray to the pillar's top block's east
+    face meets the wall's top ("not in view (aimed at obsidian 1,62,1)"). landing_bomb steps to the back of the cell
+    first, and aims high on the face."""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=46)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 1.5, 69.0, 2.25, yaw=180.0, pitch=0.0)  # near the wall, still in the cell
+    give(w, ("minecraft:white_bed", 2), ("minecraft:cooked_beef", 4))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "landing_bomb", "on": True}], "hazard_gate": False, "damage_stop": False}, tick_budget=300)
+    assert out.status is OutcomeStatus.SUCCEEDED and "armed" in (out.detail or ""), (out.reason, out.detail)
+    assert w.block_name(Dimension.END, 1, 72, 0) == "minecraft:white_bed" and w.player.z >= 2.55, (w.player.z, out.detail)
+
+
 async def test_landing_actions_refuse_outside_their_cell_in_the_sim():
     from rsg.bodies.sim.testkit import give, place_player
     from rsg.core.outcome import OutcomeStatus

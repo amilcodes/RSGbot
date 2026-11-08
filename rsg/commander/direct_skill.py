@@ -144,6 +144,7 @@ BED_MISS_HP = 20.0  # a first bed taking less than this missed the head (under i
 # landing; fired as its head comes back within ~4.5 of a bed floating beside the pillar's top bedrock, 6-7 beds killed
 # it in 30 of 30 bench landings (E4, E2c). The stance: pit cell LAND_STANCE behind a 2-high obsidian wall (2-3 a bed).
 LAND_STANCE = (1, 2)  # the pit cell the strike works from (feet Y0+1), 1 east and 2 south of the pillar
+LAND_BACK = 0.65  # stand this far into the cell (its back, against the ring): the rays over the wall need the room
 LAND_WALL = ((1, 1, 1), (1, 2, 1))  # (dx, dy over Y0, dz), bottom first: the wall in the pit cell north of the stance
 LAND_BED = ((1, 4, 0), (0, 4, 0), (1.0, 4.5, 0.5), (1, 4, -1))  # (foot cell, the block clicked: the pillar's top bedrock,
 # the click point on its east face, the head half): clicked facing north, its head half goes 1 east, 1 north of the pillar
@@ -2669,6 +2670,26 @@ class DirectPrims:
         pt = (LAND_BED[2][0], y0 + LAND_BED[2][1], LAND_BED[2][2])
         h0 = s.health
         notes: list[str] = []
+        # to the back of the cell first: from its middle the rays to the pillar's top clear the wall's top edge by ~0.1, and
+        # from 0.25 nearer the wall it blocks them all (live 2026-11-08 END-54: "east face is not in view (aimed at
+        # obsidian 1,62,1)" twice). The ring behind stops the taps at the back
+        for _ in range(8):
+            s = await frozen_snap(mc)
+            if s.position is None or s.facing is None or s.position.z - LAND_STANCE[1] >= LAND_BACK - 0.06:
+                break
+            yr = math.radians(float(s.facing.yaw))
+            oz = LAND_STANCE[1] + LAND_BACK - s.position.z
+            ox = LAND_STANCE[0] + 0.5 - s.position.x
+            fwd = ox * -math.sin(yr) + oz * math.cos(yr)
+            rgt = ox * -math.cos(yr) + oz * -math.sin(yr)
+            keys = {k: True for k, on in (("forward", fwd > 0.08), ("back", fwd < -0.08), ("right", rgt > 0.08), ("left", rgt < -0.08)) if on}
+            if not keys:
+                break
+            await mc.ensure_running()
+            await mc.set_keys(KeyState(**keys))
+            await mc.wait(1)
+            await mc.set_keys(KeyState())
+            await mc.wait(2)
         st: dict[str, Any] = {"loaded": None, "picks": 0, "tried": set()}
 
         async def dragon_bar() -> float | None:
@@ -2722,8 +2743,11 @@ class DirectPrims:
                 await mc.ensure_running()
                 await ctx.body.select_slot(idx)
                 await mc.wait(1)
-                s2 = await aim_clear(pt)
-                tb = s2.targeted_block
+                for q in ((pt[0], pt[1] + 0.3, pt[2]), (pt[0], pt[1] + 0.42, pt[2] - 0.2), pt):  # high on the face first: over the wall
+                    s2 = await aim_clear(q)
+                    tb = s2.targeted_block
+                    if tb is not None and (tb.x, tb.y, tb.z) == owner:
+                        break
                 if tb is None or (tb.x, tb.y, tb.z) != owner:
                     return (f"the pillar's top block's east face is not in view (aimed at {getattr(s2, 'targeted_block_id', None)} "
                             f"{None if tb is None else (tb.x, tb.y, tb.z)}): stand in the cell, standing")
