@@ -136,7 +136,18 @@ strike.**
     - player: about 2 a bed (Easy).
     Equivalents: pit stance -1.5,-0.5 with a wall at -1,-1; pit stance -0.5,-0.5 crouched with a wall at 0,-1 (bed on
     the north face, facing east). wing_zone.py found the pit floor never in a wing box during landings.
-    E2 (running) measures the player's damage in-game behind the wall.
+  - **E2 (bench, 01:29, B4ne from pit cell 1,2 behind the wall, player exposed, 2 landings;
+    bench/pillar-B4ne-E2-0129.jsonl).**
+    - Cover confirmed: 2-3 a blast to the player (20 -> 17-18), regained with food.
+    - The dragon took only 144 and 166 in 8 blasts. Many blasts did 3-7, the body-part rule (damage/4 + 1), so the
+      head did not take them.
+    - The approach followed the player: with the player south, the dragon came in from the south and its head passed
+      about 3 above the spot. In E1.4 (player east) it came from the west, the head sweeping over the pillar top to the
+      spot.
+    - **The spot must be chosen with the stance** (1.16 DragonLandingApproachPhase picks the path's last node from the
+      nearest player's direction).
+  - **E2b (running):** player east in pit cell 2,-1 behind a wall at (1, Y0+1..2, -1); bed on the top block's north
+    face facing west (B4nw, head half -1, Y0+4, -1, on the approach side). E2's wall at (1, ., 1) was left standing.
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
