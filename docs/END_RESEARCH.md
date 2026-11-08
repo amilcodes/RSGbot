@@ -360,6 +360,9 @@ strike.**
         Endermen are common round the fountain live too.
       - ds4's frames carry these cases labelled far: training data. E12d collects 4 more landings (ds5); then v5
         trains on everything.
+    - **E12d (as E12c; frames to bench/ds5-0852): 2 of 4** (304 in 7 blasts, 284 in 9; then 0 and 40). **E12-E12d:
+      7 of 16 bench landings reach 200 damage.**
+    - v5 is training on ds, ds2, ds3, ds4 and ds5: two-frame, 160x90, cosine, 14 epochs.
     - **E12, E12b and E12c together: 5 of 12 bench landings reach 200 damage** (gated E10b: 0 of 4). Each wasted far
       firing costs a bed; the live kit has 7.
 - **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
