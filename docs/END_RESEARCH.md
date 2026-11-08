@@ -239,9 +239,16 @@ strike.**
 
     - The cue says "the dragon is within about 8" cleanly. Its best single threshold catches every frame inside 4.5,
       but only 0.20 of its firings are inside 4.5.
-  - **E7 (next):** the strike fired on the frame cue alone (largest magenta blob >= 240 px, 10+ ticks since the last),
-    no oracle, through knockback-held landings. Does it still kill? Even an early blast pushes, and each return
-    brings a new chance.
+  - **E7 result (bench, 01:51, design (a), every blast on the frame cue alone, 3 landings; bench/e7-0151.jsonl): 0 of
+    3.**
+    - Blasts went off with the head 6-12 out, 5-20 each: totals 86 and 74.
+    - In one landing the cue fired with the head 33 out (other magenta in view): 0.
+    - live/end/cue_delay.py: after the cue first fires, the head's closest approach comes 0-22 ticks later, and is
+      often only 6-8. **Simple pixel cues cannot time single blasts.**
+  - **E8 (running):** no per-blast perception. Started on the coarse cue (within about 8), then a fixed denser cadence
+    with more beds: every 12, 18 or 24 ticks, 12 beds, 3 landings each. If it adds up to 200, the kit carries more
+    beds and only the coarse start needs seeing. Otherwise the next step is a learned head detector from bench frames
+    (on EC2).
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
