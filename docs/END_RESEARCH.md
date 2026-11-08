@@ -265,9 +265,17 @@ strike.**
     144 and 174 in two.**
     - The other two lost the first strike to firings with the head 32-35 out, on the approach (false positives far out).
     - Better than the pixel cue (74-86), not yet reliable.
-  - **E9c (running):** the same, gated by the magenta cue (the largest blob >= 150 px, which rules out far frames), 12
-    blasts. Next after it: more data (20-30 landings, far-approach frames as hard negatives), and two-frame input for
-    motion.
+  - **E9c result (bench, 02:50, gated by the magenta cue >= 150 px, 12 blasts, 4 landings; bench/e9c-0250.jsonl): 1 of
+    4.**
+    - The kill was clean: blasts with the head at 2.2-5.2, killed in 6.
+    - In the other three the gate removed the far false positives, but the detector fired once only. In two that firing
+      came after the sit (no landing hold), and it never fired on the returns.
+    - Now recall is the problem. **The model needs more data and motion.**
+  - **E10 (running):**
+    - Data: 20 more head-following landings (bench/ds2-*), the approach frames included as negatives.
+    - Models: single-frame vs two-frame (the frame plus its difference from the previous tick's), trained on both sets,
+      validated on held-out landings.
+    - Then the gated in-the-loop test again.
 - **Pick block (the user's design, 2026-11-08, 449a5b1).**
   - body.pick_block: the pick-item key; 1.16 survival pickSlot in the sim.
   - landing_bomb's one-slot loop: place a bed, pick-block it (the next bed from the main inventory into the emptied
