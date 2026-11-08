@@ -362,7 +362,13 @@ strike.**
         trains on everything.
     - **E12d (as E12c; frames to bench/ds5-0852): 2 of 4** (304 in 7 blasts, 284 in 9; then 0 and 40). **E12-E12d:
       7 of 16 bench landings reach 200 damage.**
-    - v5 is training on ds, ds2, ds3, ds4 and ds5: two-frame, 160x90, cosine, 14 epochs.
+    - **v5** (ds, ds2, ds3, ds4, ds5; two-frame, 160x90, cosine, 14 epochs; ~/rsg/live/end/head_det_v5.pt): its own
+      val F1 0.50 at 0.9, on a harder held-out set that includes in-loop landings.
+      - Replayed against v3 on the same 16 held-out landings (bench/policy_val5_v3/v5.jsonl), firing 10+ ticks apart:
+        - The old strike landings: v5 is a little better (at 0.9, 35 of 53 within 4.5 against 32 of 49).
+        - The in-loop landings (ds4, ds5): v5 fires more and further out (at 0.9, 8 of 34 beyond 8, against 4 of 23).
+          Those paths were made by v3's own blasts, a bias toward v3.
+      - Not better: **v3 stays the default.** Next: more in-loop landings (by v3 and by v5) before another model.
     - **E12, E12b and E12c together: 5 of 12 bench landings reach 200 damage** (gated E10b: 0 of 4). Each wasted far
       firing costs a bed; the live kit has 7.
 - **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
