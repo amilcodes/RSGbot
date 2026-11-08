@@ -331,6 +331,15 @@ strike.**
     the training view and fires the armed bed on each detection, re-arming.
   - **Deployments.** END-55 died climbing out of a buried platform (fireballs) before reaching the fountain. END-56 was
     restarted in place onto a9c2e19: the first live detector-timed strike.
+  - **END-54's death, read from the oracle.** After the arm failure, retrace n=16 walked 43 blocks north to (-2, 67, -41)
+    while the dragon took off. At igt 15851 the player was airborne at y 69 with 18.5 HP; 22 ticks later it was on the
+    ground at y 61 and dead (cause fall). The takeoff's wing knockback flung it there. The pilot's next decision
+    ("I'm alive, health 19") was read from frames taken before the death.
+  - **END-56: LANDING heard live, then pearl_in.** wait_perch reported the LANDING (flaps every 15-25 ticks), and the
+    pilot threw pearl_in. The landing dragon was already low over the pit; the pearl landed the player against it
+    (health 20 -> 10) and the fling put it on a tower top at y 111-117, where it died. Fix (6cac228): END_landing's goal
+    says run_in x=1 z=2 at a landing, never pearl_in. END-57 started 2 min before that reached EC2 and was stopped;
+    END-58 runs on it.
 - **Pick block (the user's design, 2026-11-08, 449a5b1).**
   - body.pick_block: the pick-item key; 1.16 survival pickSlot in the sim.
   - landing_bomb's one-slot loop: place a bed, pick-block it (the next bed from the main inventory into the emptied
