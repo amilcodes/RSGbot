@@ -102,7 +102,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "landing_setup", "landing_bomb", "wait_perch", "goto_cell", "breath_check", "run_in", "pearl_in", "pearl_down"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "landing_setup", "landing_bomb", "landing_strike", "wait_perch", "goto_cell", "breath_check", "run_in", "pearl_in", "pearl_down"]
 
 # The End one-cycle (the user 2026-10-30), relative to the exit fountain's pillar column (x 0, z 0; the same in every
 # world) and Y0, the pit floor's block y (the bedrock under the pit, one block below the ground's top). Vanilla 1.16.1
@@ -145,6 +145,8 @@ BED_MISS_HP = 20.0  # a first bed taking less than this missed the head (under i
 # it in 30 of 30 bench landings (E4, E2c). The stance: pit cell LAND_STANCE behind a 2-high obsidian wall (2-3 a bed).
 LAND_STANCE = (1, 2)  # the pit cell the strike works from (feet Y0+1), 1 east and 2 south of the pillar
 LAND_BACK = 0.65  # stand this far into the cell (its back, against the ring): the rays over the wall need the room
+LAND_LOOK = (166.0, -42.0)  # the strike's watch view from the stance (the pillar's top in the crosshair): the detector's
+# training view (bench frames, yaw 166 pitch -42 from 1.5, 2.5)
 LAND_WALL = ((1, 1, 1), (1, 2, 1))  # (dx, dy over Y0, dz), bottom first: the wall in the pit cell north of the stance
 LAND_BED = ((1, 4, 0), (0, 4, 0), (1.0, 4.5, 0.5), (1, 4, -1))  # (foot cell, the block clicked: the pillar's top bedrock,
 # the click point on its east face, the head half): clicked facing north, its head half goes 1 east, 1 north of the pillar
@@ -2828,6 +2830,104 @@ class DirectPrims:
         hp["notes"].append(f"landing_bomb: {'; '.join(notes)}" + (f"; health {h0:g} -> {s.health:g}" if h0 is not None and s.health is not None else "") + bar_note)
         return None
 
+    async def _landing_strike(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any], slots: tuple[int, ...] = ()) -> Outcome | None:
+        """``landing_strike ticks``: the whole landing strike, timed by the head detector (rsg.perception.landing_head):
+        from LAND_STANCE, a bed armed beside the pillar's top, the watch view LAND_LOOK, then a tick at a time: the frame,
+        P(the head within ~4.5 of the spot), and the waiting bed fired (landing_bomb: clicked, the next put in place) each
+        time it is high enough, END_BED_GAP_TICKS apart. Ends when the dragon's bar is empty, the beds run out, health
+        falls under 8, or ``ticks`` pass. Bench (head-timed by the oracle): 6-7 such blasts killed a landing dragon in
+        70 of 70 landings; the detector timing is weaker (docs/END_RESEARCH.md E9-E11)."""
+        got = await self._end_stance(ctx, mc, "landing_strike", LAND_STANCE, 1, "in the fountain's pit, 1 east and 2 south of the pillar, behind the landing_setup wall", hp)
+        if isinstance(got, Outcome):
+            return got
+        det = self.__dict__.get("_landing_det")
+        if det is None:
+            try:
+                from rsg.perception.landing_head import LandingHeadDetector
+
+                det = LandingHeadDetector()
+                self._landing_det = det
+            except Exception as exc:  # noqa: BLE001
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"landing_strike: no head detector here ({str(exc)[:120]}): strike by sight with landing_bomb")
+        pix = getattr(ctx.body, "last_pixels", None)
+        if pix is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "landing_strike: this body gives no frames: strike by sight with landing_bomb")
+        notes: list[str] = []
+
+        def sub_hp() -> dict[str, Any]:
+            d = dict(hp)
+            d["notes"] = []
+            return d
+
+        async def bomb(arm_only: bool) -> str:
+            sh = sub_hp()
+            await self._landing_bomb(ctx, mc, 1, sh, slots=slots, arm_only=arm_only)
+            hp["sneak"] = sh.get("sneak", hp.get("sneak"))
+            return " ".join(sh["notes"]).replace("landing_bomb: ", "")
+
+        async def bar() -> float | None:
+            with contextlib.suppress(Exception):
+                r = ctx.views.latest().bossbar
+                v = r.value_or_none() if r.known else None
+                if v is not None:
+                    return float(v.fraction)
+            return None
+
+        armed = await bomb(True)
+        if "armed" not in armed and "already waits" not in armed:
+            hp["notes"].append(f"landing_strike: not armed: {armed}")
+            return None
+        await self._probe_look(ctx, mc, LAND_LOOK[0], LAND_LOOK[1])
+        det.reset()
+        with contextlib.suppress(Exception):
+            await ctx.body.capture()
+        bar0 = await bar()
+        last_fire: int | None = None
+        best = 0.0
+        waited = fired = 0
+        why = f"{ticks} ticks passed"
+        while waited < ticks:
+            stop = await poll_aborts(ctx)
+            if stop is not None:
+                return stop
+            await mc.ensure_running()
+            await mc.wait(1)
+            waited += 1
+            with contextlib.suppress(Exception):
+                await ctx.body.capture()
+            img = pix()
+            if img is None:
+                continue
+            p_near = det.p_near(img)
+            best = max(best, p_near)
+            now = ctx.clock.igt_ticks()
+            if p_near >= det.threshold and (last_fire is None or now - last_fire >= END_BED_GAP_TICKS):
+                note = await bomb(False)
+                last_fire = ctx.clock.igt_ticks()
+                fired += 1
+                notes.append(f"strike {fired} (p {p_near:.2f}): {note}")
+                if "it is dying" in note:
+                    why = "the dragon's bar is empty"
+                    break
+                if "no bed left" in note and "next bed waits" not in note:
+                    why = "no bed left"
+                    break
+                await self._probe_look(ctx, mc, LAND_LOOK[0], LAND_LOOK[1])
+                det.reset()
+            s = await frozen_snap(mc)
+            if s.health is not None and s.health < 8:
+                why = f"health {s.health:g}"
+                break
+            b = await bar()
+            if b is not None and b <= 0.0:
+                why = "the dragon's bar is empty"
+                break
+        b = await bar()
+        hp["notes"].append(f"landing_strike: {fired} strike(s) in {waited} ticks, ended: {why}; highest P(head near) {best:.2f}"
+                           + (f"; dragon {bar0 * 200:.0f} -> {b * 200:.0f} HP" if bar0 is not None and b is not None else "")
+                           + (f" | {' | '.join(notes)}" if notes else ""))
+        return None
+
     async def _shelter(self, ctx: SkillContext, mc: Any, window: bool, hp: dict[str, Any], *, roof: bool = True) -> Outcome | None:
         """Wall the player into its own block: each side at feet and head height (the facing side's head cell left open with
         ``window``). No roof: from inside, the top face of a block above the eye cannot be seen to place on. Live 2026-10-17
@@ -3357,6 +3457,8 @@ class DirectPrims:
             return await self._landing_setup(ctx, mc, hp)
         if a.do == "landing_bomb":
             return await self._landing_bomb(ctx, mc, int(a.n or 1), hp, slots=a.slots, arm_only=bool(a.on))
+        if a.do == "landing_strike":
+            return await self._landing_strike(ctx, mc, int(a.ticks or 400), hp, slots=a.slots)
         if a.do == "wait_perch":
             return await self._wait_perch(ctx, mc, int(a.ticks or 600), hp)
         if a.do == "breath_check":

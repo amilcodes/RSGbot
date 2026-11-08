@@ -1998,6 +1998,63 @@ async def test_landing_bomb_steps_back_to_see_over_the_wall_in_the_sim():
     assert w.block_name(Dimension.END, 1, 72, 0) == "minecraft:white_bed" and w.player.z >= 2.55, (w.player.z, out.detail)
 
 
+async def test_landing_strike_fires_the_waiting_bed_when_the_detector_says_near_in_the_sim():
+    """landing_strike: arms a bed, then a tick at a time asks the head detector and fires the waiting bed (re-arming the
+    next) each time it says near, half a second apart at least. The sim has no frames: a stand-in detector says near
+    every 15 ticks."""
+    import numpy as np
+
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=47)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 1.5, 69.0, 2.5, yaw=180.0, pitch=0.0)
+    give(w, ("minecraft:white_bed", 4), ("minecraft:cooked_beef", 4))
+    h, reg = await _sim_direct(w)
+
+    class Det:
+        threshold = 0.5
+        n = 0
+
+        def reset(self):
+            pass
+
+        def p_near(self, img):
+            self.n += 1
+            return 1.0 if self.n % 15 == 0 else 0.0
+
+    skill = reg.get("direct.prims")
+    skill._landing_det = Det()
+    h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
+    out = await h.run_skill(skill, {"actions": [{"do": "landing_strike", "ticks": 60}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    n = len(w.events("bed_exploded"))
+    assert n >= 3 and "strike(s) in 60 ticks" in (out.detail or ""), (n, out.detail)
+    assert all(tuple(e.data["head"]) == (1, 72, -1) for e in w.events("bed_exploded")), out.detail
+
+
+def test_landing_head_detector_loads_a_model_and_gates_on_magenta(tmp_path):
+    import numpy as np
+    import torch
+
+    from rsg.perception import landing_head
+
+    net = landing_head._net(6)
+    path = tmp_path / "det.pt"
+    torch.save({"state": net.state_dict(), "pairs": True, "threshold": 0.7}, path)
+    det = landing_head.LandingHeadDetector(str(path))
+    assert det.pairs and det.threshold == 0.7
+    dark = np.zeros((360, 640, 3), np.uint8)
+    assert det.p_near(dark) == 0.0  # no breath particles: gated out
+    pink = dark.copy()
+    pink[100:140, 300:340] = (230, 40, 220)  # BGR magenta, 1600 px
+    p = det.p_near(pink)
+    assert 0.0 <= p <= 1.0
+
+
 async def test_landing_actions_refuse_outside_their_cell_in_the_sim():
     from rsg.bodies.sim.testkit import give, place_player
     from rsg.core.outcome import OutcomeStatus

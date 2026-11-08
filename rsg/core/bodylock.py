@@ -178,6 +178,14 @@ class LeasedBody:
     async def select_slot(self, slot: int) -> PrimitiveResult:
         return await self._b.select_slot(slot)
 
+    def last_pixels(self) -> Any:
+        """The last captured frame's pixels (H x W x 3 BGR uint8), or None: a body that keeps no frame (the sim)."""
+        fn = getattr(self._b, "last_pixels", None)
+        if fn is not None:
+            return fn()
+        fr = getattr(self._b, "last_frame", None)
+        return getattr(fr, "pixels", None) if fr is not None else None
+
     async def pick_block(self) -> PrimitiveResult:
         fn = getattr(self._b, "pick_block", None)
         if fn is None:

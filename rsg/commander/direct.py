@@ -549,6 +549,8 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "bed_setup"}
         if a.do == "landing_setup":
             return {"do": "landing_setup"}
+        if a.do == "landing_strike":
+            return {"do": "landing_strike", "ticks": int(g.get("ticks", 400)), "slots": tuple(int(t) - 1 for t in str(g.get("slots", "") or "").replace("/", ",").split(",") if t.strip().isdigit() and 1 <= int(t) <= 9)}
         if a.do == "landing_bomb":
             return {"do": "landing_bomb", "n": int(g.get("n", 1)), **({"on": True} if g.get("arm") else {}), "slots": tuple(int(t) - 1 for t in str(g.get("slots", "") or "").replace("/", ",").split(",") if t.strip().isdigit() and 1 <= int(t) <= 9)}
         if a.do == "bed_bomb":
@@ -589,7 +591,7 @@ class DirectPlanner(CommanderPlanner):
         for a in actions:
             if a.do == "bridge":
                 self.sneak_mode = True  # bridge crouches and leaves the crouch on
-            if a.do in ("tunnel", "stairs", "bed_setup", "bed_bomb", "landing_setup", "landing_bomb"):
+            if a.do in ("tunnel", "stairs", "bed_setup", "bed_bomb", "landing_setup", "landing_bomb", "landing_strike"):
                 self.sneak_mode = False  # the cut is walked standing; the bed actions stand (crouched, use on a bed places the item)
             if a.do == "sneak":
                 self.sneak_mode = bool(a.args.get("on"))
