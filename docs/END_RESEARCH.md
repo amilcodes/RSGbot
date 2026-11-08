@@ -329,8 +329,16 @@ strike.**
         - The strike sequences fire 54 times, about 9 a landing against the oracle's 8: 31 within 4.5, 47 within 6,
           3 beyond 8.
         - The approach sequences (the head far) fire once in all.
-      - Caveat: the replay follows the oracle's path, and the detector's own blasts would change it. **E12 (bench, in
-        the loop, v3 ungated at 0.8, 4 landings) tests it.**
+      - Caveat: the replay follows the oracle's path, and the detector's own blasts would change it. E12 tests it in
+        the loop.
+    - **E12 result (bench, END-58's world, ~09:00, v3 ungated at P >= 0.8, 12 beds, 4 landings; bench/e12-*.jsonl):
+      2 of 4, each killed in 6 blasts.** Totals 97, 146, 276, 291 (E10b gated: 0 of 4; 121, 7, 162, 156).
+      - Landing 1: a far misfire at the start (the head 31 out), then the dragon sat and took off.
+      - Landing 2: 9 blasts with the dragon held in the landing, but several 10-11 out.
+      - Adopted (c250f8d): landing_head has no gate by default; a gate, when set, counts 640x360 pixels.
+      - The bench player kept 20 health throughout (the wall). Live, END-58's strike cost 2 (20 -> 18): six blasts could
+        cost about 12, still above landing_strike's stop at 8 only just.
+      - E12b (4 more landings, same settings) is running.
 - **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
   - The one-cycle's ground rules, with landing_setup, run_in x=1 z=2 (the usual lane, then round the wall) and
     landing_bomb in place of the perch bomb.
