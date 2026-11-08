@@ -203,8 +203,28 @@ strike.**
   - **The first strike could be the pilot's call, by sight.** The harness runs in pure lockstep: the world is frozen
     while the pilot decides. A watch action stepping a few ticks at a time near the end of the landing can show it
     the frame, and it strikes when the dragon is over the pillar's top; the rest goes on the clock (E1.5).
-  - **E6 (running):** design (a) on the fixed schedule 0,10,45,83,93,103,138,175, the first strike early (head within
-    6), on time (4.5), or late (3), 3 landings each. How much timing slack does the first strike have?
+  - **E6 result (bench, 01:45, design (a), the fixed P6n schedule after the first strike, 3 landings at each trigger;
+    bench/e6-*.jsonl): 4 of 9 killed.**
+
+    | first strike at the head within | landings killed | totals |
+    |---|---|---|
+    | 6 | 1 of 3 | 68, 202, 199 |
+    | 4.5 | 1 of 3 | 105, 249, 198 |
+    | 3 | 2 of 3 | 244, 238, 187 |
+
+    The head-following strike at the same design killed 6 of 6. **At the placeable spots a fixed schedule is not
+    robust.**
+  - **Return rhythms (live/end/rhythm.py).**
+    - Design (a): 0, 10, 45-46, 83, 94-97, 129-130, 166-167 in all 3 cover landings.
+    - The same cell from the east stance: either 0, 10, 44, ... or 0, 34-38, ...: two regimes, set by where the first
+      blast leaves the head.
+    - A clock cannot tell which regime it is in. **Each blast needs to see roughly whether the head is back near the
+      pillar's top.**
+    - In pure lockstep the pilot can make that call itself, stepping 3-5 ticks a look (the world frozen while it
+      decides). The question is whether it is visible.
+  - **E5 (running):** per-tick frames from design (a)'s stance and look (yaw 166, pitch -42, the wall up) through
+    natural landings, labelled with the oracle head's distance to the spot (landing_frames_bench.py). Then look at
+    near and far frames.
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
