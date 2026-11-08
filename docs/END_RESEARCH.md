@@ -338,7 +338,15 @@ strike.**
       - Adopted (c250f8d): landing_head has no gate by default; a gate, when set, counts 640x360 pixels.
       - The bench player kept 20 health throughout (the wall). Live, END-58's strike cost 2 (20 -> 18): six blasts could
         cost about 12, still above landing_strike's stop at 8 only just.
-      - E12b (4 more landings, same settings) is running.
+    - **E12b (4 more landings, same settings): 1 of 4** (231 in 7; then 29, 0, 0). **E12 and E12b: 3 of 8.**
+      - A bench artifact: with a detector, the bench fired its first blast at the snap whatever P said. In 4 of the 8
+        landings that blast went off 16-33 out (wasted), and the snap could come with the dragon far off.
+      - Landing 3 never came within 18 of the spot, and landing 1 never closer than 4.2: no detector failure there.
+      - A real miss (E12b landing 2): from tick 100 to 138 the head was 3-10 from the spot and P stayed about 0 every
+        frame.
+      - The bench now has --det-all (every blast on the detector, as live), and it resets the two-frame model at each
+        landing. E12c runs with them and saves the frames the detector saw (bench/ds4-*), to look at the misses and to
+        train on in-loop paths.
 - **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
   - The one-cycle's ground rules, with landing_setup, run_in x=1 z=2 (the usual lane, then round the wall) and
     landing_bomb in place of the perch bomb.
