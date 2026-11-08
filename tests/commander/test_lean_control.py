@@ -1888,6 +1888,44 @@ async def test_bed_bomb_keeps_the_beds_when_the_dragons_head_eats_the_first_in_t
         assert w.player.inventory.count("minecraft:white_bed") == 2, (slots, w.player.inventory.count("minecraft:white_bed"), out.detail)
 
 
+async def test_landing_setup_builds_the_wall_and_landing_bomb_fires_beside_the_pillars_top_in_the_sim():
+    """Research loop 2026-11-08 (docs/END_RESEARCH.md): beds going off beside the pillar's top bedrock while the dragon
+    is LANDING killed it in 6-7 in every bench landing; from the pit cell 1 east, 2 south behind a 2-high obsidian wall
+    each costs the player 2-3. landing_setup builds the wall; landing_bomb places each bed on the top block's east face
+    facing north (its head half 1 east, 1 north of the pillar at the top's height) and clicks it."""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=41)  # Y0 68: the pillar's top bedrock at 72
+    place_player(w, 1.5, 69.0, 2.5, yaw=180.0, pitch=0.0)  # the pit cell 1,2
+    give(w, ("minecraft:white_bed", 3), ("minecraft:obsidian", 2), ("minecraft:cooked_beef", 4))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "landing_setup"}], "hazard_gate": False}, tick_budget=1200)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert [w.block_name(Dimension.END, 1, y, 1) for y in (69, 70)] == ["minecraft:obsidian"] * 2, out.detail
+    assert "landing_setup: ready" in (out.detail or ""), out.detail
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "landing_bomb", "n": 2}], "hazard_gate": False, "damage_stop": False}, tick_budget=600)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    heads = [tuple(e.data["head"]) for e in w.events("bed_exploded")]
+    assert heads == [(1, 72, -1), (1, 72, -1)], (heads, out.detail)
+    assert "bed 2 exploded" in (out.detail or ""), out.detail
+    assert w.player.health >= 14.0, (w.player.health, out.detail)
+
+
+async def test_landing_actions_refuse_outside_their_cell_in_the_sim():
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = _end_fountain(seed=42)
+    place_player(w, 2.5, 69.0, 0.5, yaw=-90.0, pitch=0.0)  # bed_bomb's cell, not the landing strike's
+    give(w, ("minecraft:white_bed", 1), ("minecraft:obsidian", 2))
+    h, reg = await _sim_direct(w)
+    for act in ("landing_setup", "landing_bomb"):
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": act}], "hazard_gate": False}, tick_budget=300)
+        assert out.status is OutcomeStatus.FAILED and "stand in the cell x 1, z 2" in (out.detail or ""), (act, out.reason, out.detail)
+
+
 async def test_bed_actions_refuse_outside_the_stance_in_the_sim():
     from rsg.bodies.sim.testkit import give, place_player
     from rsg.core.outcome import OutcomeStatus

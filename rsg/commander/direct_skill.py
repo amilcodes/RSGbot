@@ -102,7 +102,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "wait_perch", "goto_cell", "breath_check", "run_in", "pearl_in", "pearl_down"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "landing_setup", "landing_bomb", "wait_perch", "goto_cell", "breath_check", "run_in", "pearl_in", "pearl_down"]
 
 # The End one-cycle (the user 2026-10-30), relative to the exit fountain's pillar column (x 0, z 0; the same in every
 # world) and Y0, the pit floor's block y (the bedrock under the pit, one block below the ground's top). Vanilla 1.16.1
@@ -137,6 +137,14 @@ BREATH_PITCH = 50.0  # breath_check's ground views: a few blocks out each way (t
 BREATH_MIN = 0.004  # the share of a view in breath magenta that counts as a cloud there
 USE_STILL_TICKS = 10  # a use this long in the End (eating: 35) first looks straight down for breath
 BED_MISS_HP = 20.0  # a first bed taking less than this missed the head (under it: 33-60; a body part: ~8)
+# The landing strike (research loop 2026-11-08, docs/END_RESEARCH.md): beds that go off while the dragon is still
+# LANDING are not counted toward the 50 that sends a sitting dragon off, and each blast's knockback holds it in the
+# landing; fired as its head comes back within ~4.5 of a bed floating beside the pillar's top bedrock, 6-7 beds killed
+# it in 30 of 30 bench landings (E4, E2c). The stance: pit cell LAND_STANCE behind a 2-high obsidian wall (2-3 a bed).
+LAND_STANCE = (1, 2)  # the pit cell the strike works from (feet Y0+1), 1 east and 2 south of the pillar
+LAND_WALL = ((1, 1, 1), (1, 2, 1))  # (dx, dy over Y0, dz), bottom first: the wall in the pit cell north of the stance
+LAND_BED = ((1, 4, 0), (0, 4, 0), (1.0, 4.5, 0.5), (1, 4, -1))  # (foot cell, the block clicked: the pillar's top bedrock,
+# the click point on its east face, the head half): clicked facing north, its head half goes 1 east, 1 north of the pillar
 """The dragon's hurt cooldown: a blast this many ticks after the last counts in full (sooner, only what it does over the
 last). Vanilla also sends a sitting dragon off its perch once it has taken more than 50 there (live 2026-10-30 END-6:
 162 -> 123 at bed 2, 4 at bed 3 ~20 ticks later): the beds go off as fast as the cooldown allows."""
@@ -2574,6 +2582,164 @@ class DirectPrims:
         hp["notes"].append(f"bed_bomb: {'; '.join(blasts)}" + (f"; health {h0:g} -> {s.health:g}" if h0 is not None and s.health is not None else "") + bar_note)
         return None
 
+    async def _landing_setup(self, ctx: SkillContext, mc: Any, hp: dict[str, Any]) -> Outcome | None:
+        """``landing_setup``: from the pit cell LAND_STANCE, the landing strike's cover: a 2-high obsidian wall in the pit
+        cell north of it (LAND_WALL), each block clicked on the one below and checked on F3; built blocks are kept. Behind
+        it a bed beside the pillar's top costs the player 2-3 (bench E2c), unshielded 10-12."""
+        got = await self._end_stance(ctx, mc, "landing_setup", LAND_STANCE, 1, "in the fountain's pit, 1 east and 2 south of the pillar", hp)
+        if isinstance(got, Outcome):
+            return got
+        s, y0 = got
+        if s.hotbar_index_of("minecraft:obsidian") is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "landing_setup: no obsidian in the hotbar (it needs 2)")
+        done: list[str] = []
+        for rel in LAND_WALL:
+            c = (rel[0], y0 + rel[1], rel[2])
+            sup = (c[0], c[1] - 1, c[2])
+            s2 = await self._aim_at(ctx, mc, (c[0] + 0.5, c[1] + 1.0, c[2] + 0.5))
+            tb, bid = s2.targeted_block, str(getattr(s2, "targeted_block_id", "") or "")
+            if tb is not None and (tb.x, tb.y, tb.z) == c:
+                if bid.endswith("obsidian"):
+                    continue
+                if not bid.endswith((":air", ":fire")):
+                    return Outcome.failed(ctx.call, "direct.primitive_error", f"landing_setup: {c[0]},{c[1]},{c[2]} holds {bid}: mine it first; done: {', '.join(done) or 'nothing'}")
+            s2 = await self._aim_at(ctx, mc, (sup[0] + 0.5, sup[1] + 1.0, sup[2] + 0.5))
+            tb = s2.targeted_block
+            slot = s2.hotbar_index_of("minecraft:obsidian")
+            if tb is None or (tb.x, tb.y, tb.z) != sup or slot is None:
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"landing_setup: the top of {sup[0]},{sup[1]},{sup[2]} is not in view to place on "
+                                      f"(aimed at {getattr(s2, 'targeted_block_id', None)}); done: {', '.join(done) or 'nothing'}")
+            await mc.ensure_running()
+            await ctx.body.select_slot(int(slot))
+            await ctx.body.use(1)
+            await mc.wait(2)
+            s2 = await self._aim_at(ctx, mc, (c[0] + 0.5, c[1] + 1.0, c[2] + 0.5))
+            tb, bid = s2.targeted_block, str(getattr(s2, "targeted_block_id", "") or "")
+            if tb is None or (tb.x, tb.y, tb.z) != c or not bid.endswith("obsidian"):
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"landing_setup: obsidian into {c[0]},{c[1]},{c[2]} did not go there; done: {', '.join(done) or 'nothing'}")
+            done.append(f"obsidian {c[0]},{c[1]},{c[2]}")
+        hp["notes"].append(f"landing_setup: ready ({', '.join(done) or 'already built'}): the wall at {LAND_WALL[0][0]},{y0 + 1}-{y0 + 2},{LAND_WALL[0][2]}; "
+                           f"the strike's stance: pit cell {LAND_STANCE[0]},{y0 + 1},{LAND_STANCE[1]}")
+        return None
+
+    async def _landing_bomb(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any], slots: tuple[int, ...] = ()) -> Outcome | None:
+        """``landing_bomb n``: from the pit cell LAND_STANCE, n beds (default 1) END_BED_GAP_TICKS apart, each placed on
+        the pillar's top bedrock's east face facing north (its head half 1 east, 1 north of the pillar, at the top's
+        height), checked on F3 and clicked. For a dragon still LANDING with its head back within ~4.5 of that spot: the
+        blast is uncapped and its knockback holds it in the landing (bench, docs/END_RESEARCH.md). One call per return of
+        the head; the model watches in short steps between. Stops with no bed in the hotbar or under 8 health."""
+        got = await self._end_stance(ctx, mc, "landing_bomb", LAND_STANCE, 1, "in the fountain's pit, 1 east and 2 south of the pillar, behind the landing_setup wall", hp)
+        if isinstance(got, Outcome):
+            return got
+        s, y0 = got
+        foot = (LAND_BED[0][0], y0 + LAND_BED[0][1], LAND_BED[0][2])
+        owner = (LAND_BED[1][0], y0 + LAND_BED[1][1], LAND_BED[1][2])
+        pt = (LAND_BED[2][0], y0 + LAND_BED[2][1], LAND_BED[2][2])
+        h0 = s.health
+        blasts: list[str] = []
+
+        async def dragon_bar() -> float | None:
+            with contextlib.suppress(Exception):
+                await ctx.body.capture()
+                r = ctx.views.latest().bossbar
+                v = r.value_or_none() if r.known else None
+                if v is not None:
+                    return float(v.fraction)
+            return None
+
+        async def aim_clear(q: tuple[float, float, float]) -> Any:
+            """Aim at q; a blast's fire in the way is punched out once (a bed explosion sets fire about)."""
+            s2 = await self._aim_at(ctx, mc, q)
+            if str(getattr(s2, "targeted_block_id", "") or "").endswith(":fire"):
+                await mc.ensure_running()
+                await mc.set_keys(KeyState(attack=True))
+                await mc.wait(1)
+                await mc.set_keys(KeyState())
+                s2 = await self._aim_at(ctx, mc, q)
+            return s2
+
+        async def bed_at_foot() -> Any:
+            """The foot cell read over its south face (seen from the stance, over the wall): the first aim that meets it."""
+            s2 = None
+            for dy in (0.3, 0.42, 0.18):  # a bed is 0.5625 high
+                s2 = await aim_clear((foot[0] + 0.5, foot[1] + dy, foot[2] + 0.98))
+                tb2 = s2.targeted_block
+                if tb2 is not None and (tb2.x, tb2.y, tb2.z) == foot:
+                    return s2
+            return s2
+
+        bar0 = bar = await dragon_bar()
+        tried: set[int] = set()
+        last_blast: int | None = None
+        k = 0
+        while k < n:
+            s = await frozen_snap(mc)
+            if s.health is not None and s.health < 8:
+                blasts.append(f"stopped at {s.health:g} health")
+                break
+            rows = list(getattr(s, "hotbar", None) or ())
+            idx = next((i for i in slots if i not in tried and 0 <= i < 9), None)
+            if idx is None:
+                idx = next((i for i, r in enumerate(rows) if i not in tried and str(getattr(getattr(r, "stack", None), "item", "") or "").endswith("_bed")), None)
+            if idx is None:
+                idx = next((i for i, r in enumerate(rows) if i not in tried and str(getattr(r, "state", "")) in ("unknown", "SlotState.UNKNOWN")), None)
+            if idx is None:
+                blasts.append("no bed left in the hotbar")
+                break
+            tried.add(idx)
+            held = idx < len(rows) and str(getattr(rows[idx], "state", "")) not in ("empty", "SlotState.EMPTY")
+            await mc.ensure_running()
+            await ctx.body.select_slot(idx)
+            await mc.wait(1)
+            s = await bed_at_foot()
+            tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
+            if not (tb is not None and (tb.x, tb.y, tb.z) == foot and bid.endswith("_bed")):
+                s = await aim_clear(pt)
+                tb = s.targeted_block
+                if tb is None or (tb.x, tb.y, tb.z) != owner:
+                    blasts.append(f"bed {k + 1}: the pillar's top block's east face is not in view (aimed at {getattr(s, 'targeted_block_id', None)} "
+                                  f"{None if tb is None else (tb.x, tb.y, tb.z)}): stand in the cell, standing")
+                    break
+                await mc.ensure_running()
+                await ctx.body.use(1)
+                await mc.wait(1)
+                s = await bed_at_foot()
+                tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
+            if tb is None or (tb.x, tb.y, tb.z) != foot or not bid.endswith("_bed"):
+                if tb is not None and (tb.x, tb.y, tb.z) == foot and not bid.endswith((":air", ":fire")):
+                    blasts.append(f"bed {k + 1}: hotbar slot {idx + 1} placed {bid} beside the pillar's top, not a bed: mine it off, then landing_bomb again")
+                    break
+                after = list(getattr(s, "hotbar", None) or ())
+                if held and idx < len(after) and str(getattr(after[idx], "state", "")) in ("empty", "SlotState.EMPTY"):
+                    # placed and gone: the dragon's head or neck is in the cell (it breaks what it touches). Its head is right
+                    # there: the next bed, at once, is the one to fire
+                    blasts.append(f"bed {k + 1}: placed and gone the next tick, no blast (the dragon's head is IN the spot): the next goes at once")
+                    k += 1
+                    continue
+                if idx in slots or (idx < len(rows) and str(getattr(rows[idx], "state", "")) in ("unknown", "SlotState.UNKNOWN")):
+                    continue  # that slot held no bed
+                blasts.append(f"bed {k + 1}: not placed beside the pillar's top (the foot cell shows {bid or 'nothing'})")
+                break
+            if last_blast is not None:
+                await mc.wait(max(0, END_BED_GAP_TICKS - (ctx.clock.igt_ticks() - last_blast)))
+            hb = s.health
+            await mc.ensure_running()
+            await ctx.body.use(1)
+            last_blast = ctx.clock.igt_ticks()
+            await mc.wait(2)
+            s = await frozen_snap(mc)
+            after_bar = await dragon_bar()
+            hit = "" if after_bar is None or bar is None else f", dragon {bar * 200:.0f} -> {after_bar * 200:.0f} HP"
+            blasts.append((f"bed {k + 1} exploded (health {hb:g} -> {s.health:g}" if hb is not None and s.health is not None else f"bed {k + 1} exploded (") + hit + ")")
+            k += 1
+            if after_bar is not None and after_bar <= 0.0:
+                blasts.append("the dragon's bar is empty: it is dying")
+                break
+            bar = after_bar if after_bar is not None else bar
+        bar_note = "" if bar0 is None or bar is None else f"; dragon {bar0 * 200:.0f} -> {bar * 200:.0f} HP"
+        hp["notes"].append(f"landing_bomb: {'; '.join(blasts)}" + (f"; health {h0:g} -> {s.health:g}" if h0 is not None and s.health is not None else "") + bar_note)
+        return None
+
     async def _shelter(self, ctx: SkillContext, mc: Any, window: bool, hp: dict[str, Any], *, roof: bool = True) -> Outcome | None:
         """Wall the player into its own block: each side at feet and head height (the facing side's head cell left open with
         ``window``). No roof: from inside, the top face of a block above the eye cannot be seen to place on. Live 2026-10-17
@@ -3099,6 +3265,10 @@ class DirectPrims:
             return await self._bed_setup(ctx, mc, hp)
         if a.do == "bed_bomb":
             return await self._bed_bomb(ctx, mc, int(a.n or 4), hp, slots=a.slots)
+        if a.do == "landing_setup":
+            return await self._landing_setup(ctx, mc, hp)
+        if a.do == "landing_bomb":
+            return await self._landing_bomb(ctx, mc, int(a.n or 1), hp, slots=a.slots)
         if a.do == "wait_perch":
             return await self._wait_perch(ctx, mc, int(a.ticks or 600), hp)
         if a.do == "breath_check":
