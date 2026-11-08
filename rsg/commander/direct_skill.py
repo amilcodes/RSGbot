@@ -2455,11 +2455,16 @@ class DirectPrims:
                     # is in the spot and broke the bed the next tick, unexploded (1.16.1 EnderDragon.checkWalls). Live
                     # 2026-11-07 END-51: perched low, it took all 7 beds off S this way, one per slot ("no bed left in the
                     # hotbar" twice, the dragon at 200), each eaten bed read as a slot that held none
-                    left = sum(1 for i, r in enumerate(after) if i != idx and (str(getattr(getattr(r, "stack", None), "item", "") or "").endswith("_bed") or i in slots and i not in tried))
+                    # beds left in the hotbar: read as beds, or named by the model and not read empty (live 2026-11-08 END-52:
+                    # "about 1 in the hotbar" counted a named slot that held nothing; the next bomb found no bed)
+                    left = sum(1 for i, r in enumerate(after) if i != idx and (str(getattr(getattr(r, "stack", None), "item", "") or "").endswith("_bed")
+                                                                             or i in slots and i not in tried and str(getattr(r, "state", "")) not in ("empty", "SlotState.EMPTY")))
                     blasts.append(f"bed {k + 1}: placed on the {spot} spot and gone the next tick, no blast (hotbar slot {idx + 1} emptied): the dragon's head or "
                                   f"neck is IN that spot (perched, it breaks every block it touches, beds too; it sat low this perch). Stopped: every bed on "
-                                  f"{spot} goes the same way while it sits like this. Keep the rest{f' (about {left} in the hotbar)' if left else ''} for its next perch"
-                                  + ("" if spot == "W" else "; the ground spot W (foot 5 east 2 south, on the ground) is one block lower, below its head: clear it before then"))
+                                  f"{spot} goes the same way while it sits like this. Keep the rest for its next perch"
+                                  + (f" (perhaps {left} still in the hotbar)" if left else "")
+                                  + ": before then move the inventory's beds into the hotbar (inventory open, shift-click each bed slot)"
+                                  + ("" if spot == "W" else "; the ground spot W (foot 5 east 2 south, on the ground) is one block lower, below its head"))
                     break
                 if idx in slots or (idx < len(rows) and str(getattr(rows[idx], "state", "")) in ("unknown", "SlotState.UNKNOWN")):
                     continue  # that slot held no bed (nothing placed): the next
