@@ -245,10 +245,16 @@ strike.**
     - In one landing the cue fired with the head 33 out (other magenta in view): 0.
     - live/end/cue_delay.py: after the cue first fires, the head's closest approach comes 0-22 ticks later, and is
       often only 6-8. **Simple pixel cues cannot time single blasts.**
-  - **E8 (running):** no per-blast perception. Started on the coarse cue (within about 8), then a fixed denser cadence
-    with more beds: every 12, 18 or 24 ticks, 12 beds, 3 landings each. If it adds up to 200, the kit carries more
-    beds and only the coarse start needs seeing. Otherwise the next step is a learned head detector from bench frames
-    (on EC2).
+  - **E8 result (bench, 01:58, design (a), started on the coarse cue, then every 12, 18 or 24 ticks, 12 beds, 3 landings
+    each; bench/e8-0158-g*.jsonl): 0 of 9**, at most 103. Several did nothing after the cue misfired far out.
+  - **Where perception stands.** Head-timed landing blasts kill reliably (30 of 30). Fixed schedules (E6, E8) and
+    pixel cues (E7) do not. Each blast has to land within a few ticks of the head's return within about 4.5.
+  - **E9 (running): a learned head detector.**
+    - Data (E9a): pillar_bed_bench --frames, 640x360 a tick from design (a)'s stance and look, labelled with the oracle
+      head's distance to the spot, through 10 head-following landings (the real knockback dynamics).
+    - Model (live/end/train_head_detector.py): a small CNN on 160x90 colour, P(head within 4.5 now) plus the distance.
+      Validated on held-out landings.
+    - Then E9b: the bench fires on the model alone; then landing_bomb or a watch action fires on it live.
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
