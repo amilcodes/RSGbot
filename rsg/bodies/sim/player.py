@@ -90,6 +90,7 @@ class PlayerState:
         self.place_cd = 0
         self.mining: tuple[int, int, int] | None = None
         self.mining_progress = 0.0
+        self.break_cooldown = 0  # vanilla 1.16 ClientPlayerInteractionManager.blockBreakingCooldown: 5 after a held break
         self.since_swing = 100
         self.portal_ticks = 0
         self.portal_lock = False

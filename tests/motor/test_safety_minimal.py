@@ -238,3 +238,43 @@ async def test_the_lava_bucket_rule_stops_in_standard(rig):
     r = await rig(w)
     res = await r.m.blocks.place_on(BlockFace(BlockPos(0, 69, 2), Face.UP), "minecraft:lava_bucket")
     assert not res.ok and res.reason == "motor.refused_lava_bucket"
+
+
+async def _low_light(r) -> None:
+    """Every capture's F3 block light forced to 2 (no light source read near: the old look-through gate)."""
+    from rsg.core.observation import ObsChannel
+
+    body = r.mc.body
+    inner = body.capture
+
+    async def capture():
+        obs = await inner()
+        f3 = obs.get(ObsChannel.F3)
+        if not f3.known:
+            return obs
+        readings = dict(obs.readings)
+        readings[ObsChannel.F3] = f3.model_copy(update={"value": f3.value.model_copy(update={"light_block": 2})})
+        return obs.model_copy(update={"readings": readings})
+
+    body.capture = capture
+
+
+async def test_minimal_stairs_up_in_the_nether_seal_lava_resting_on_a_block_they_break(rig):
+    """Live 2026-11-07 i2: stairs dy=8 north in the Nether broke netherrack with the hazard channel unknown ("exposed lava
+    cannot be ruled out": a warning under minimal safety) and lava poured in: the kit burned, 17 -> 0. Where lava hides
+    (the Nether, deep underground) a blind break now looks through the opening (the cell behind it and the one above)
+    whatever the block light, seals it and stops."""
+    from rsg.bodies.sim.testkit import place_player
+    from rsg.core.units import Dimension
+
+    w = flat_world(seed=31, dim=Dimension.NETHER, floor="minecraft:netherrack", perception_dropout={"hazards": 1.0})
+    fill(w, -3, 70, -12, 3, 80, -1, "minecraft:netherrack")
+    set_block(w, 0, 75, -2, "minecraft:lava")  # on top of the second step's head cell (0, 74, -2)
+    give(w, ("minecraft:iron_pickaxe", 1), ("minecraft:netherrack", 32))
+    place_player(w, 0.5, 70.0, 0.5, yaw=180.0, pitch=0.0)
+    r = await rig(w, config=MINIMAL)
+    await _low_light(r)
+    res = await r.m.move.staircase_up(74, "north", tool="minecraft:iron_pickaxe")
+    assert not res.ok and res.reason == "motor.lava_exposed", res
+    assert w.block_name(w.player.dim, 0, 74, -2) not in ("minecraft:air", "minecraft:lava"), w.block_name(w.player.dim, 0, 74, -2)
+    assert r.player.health == 20 and r.player.fire_ticks == 0

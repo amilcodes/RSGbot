@@ -556,9 +556,10 @@ async def _lava_into_opening(mc: MotorContext, target: BlockPos, feet: Vec3, sna
     near = lava_into_opening(target, [BlockPos(math.floor(p.x), math.floor(p.y), math.floor(p.z)) for p in pts], feet)
     f3 = snaps[-1].f3 if snaps[-1] is not None else None
     light = getattr(f3, "light_block", None)
-    if not near and not (isinstance(light, int) and light >= LAVA_NEAR_LIGHT):
+    if not near and not (isinstance(light, int) and light >= LAVA_NEAR_LIGHT) and not _blind_where_lava_hides(snaps[-1], feet):
         return []  # no lava seen near the opening and no light source close by: no look behind every block broken
-    for c in [behind, *[c for c in near if c != behind]][:3]:
+    above = target.offset(0, 1, 0)  # lava resting on the block just broken pours straight down through the opening
+    for c in [behind, above, *[c for c in near if c not in (behind, above)]][:4]:
         try:
             pr = await probe_cell(mc, c, stepping=False)
         except MotorAbort:
@@ -569,6 +570,21 @@ async def _lava_into_opening(mc: MotorContext, target: BlockPos, feet: Vec3, sna
         if tf is not None and "lava" in tf[1] and lava_into_opening(target, [tf[0]], feet):
             return lava_into_opening(target, [tf[0]], feet)
     return []
+
+
+LAVA_POCKET_Y = 32
+"""Below this Overworld feet level lava pockets and lakes are common (lava lakes y <= 10, cave lava): a view-limited
+reading there looks through every opening, as everywhere in the Nether."""
+
+
+def _blind_where_lava_hides(snap: Snapshot | None, feet: Vec3) -> bool:
+    """The hazard reading cannot vouch for what a break opened (a view-limited, pixel reading) where lava hides behind
+    blocks: the Nether or an unknown dimension, or deep in the Overworld. Live 2026-11-07 i2: stairs dy=8 north in the
+    Nether broke netherrack at head height with the hazard channel unknown ("exposed lava cannot be ruled out", minimal
+    safety went on), block light under 8, and lava poured in: the kit burned, 17 -> 0."""
+    if snap is None or getattr(snap, "hazards_known", False):
+        return False
+    return lava_gate_strict(snap) or feet.y < LAVA_POCKET_Y
 
 
 def lava_evidence_now(mc: MotorContext, snap: Snapshot | None) -> tuple[list[Vec3], bool]:

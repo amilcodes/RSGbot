@@ -28,6 +28,9 @@ from .inventory import SimStack, Window, new_furnace_data
 from .physics import AABB, BlockHit, has_collision, ray_aabb, raycast_blocks
 from .player import SpawnPoint, UseState
 
+BREAK_COOLDOWN_TICKS = 5
+"""Vanilla 1.16 blockBreakingCooldown: ticks after a block breaks under a held attack before the next one is dug."""
+
 if TYPE_CHECKING:  # pragma: no cover
     from .world import SimWorld
 
@@ -289,6 +292,7 @@ class PlayerActions:
         if not p.alive or p.window is not None or p.screen_special is not None:
             return
         p.attack_held = True
+        p.break_cooldown = 0  # a fresh press (attackBlock) starts at once; only a held continuation waits
         if p.attack_cooldown > 0:
             return  # vanilla doAttack: no swing until a tick with attack up clears the screen's cooldown
         hit = self.target_entity()
@@ -353,6 +357,12 @@ class PlayerActions:
             p.mining = None
             p.mining_progress = 0.0
             return
+        if p.break_cooldown > 0:
+            # vanilla 1.16 updateBlockBreakingProgress: 5 ticks after a block breaks under a held attack nothing is dug,
+            # so a hold released within them never starts on the block behind (without it a 2-tick netherrack break
+            # under a 4-tick poll broke the next block too)
+            p.break_cooldown -= 1
+            return
         pos = (hit.x, hit.y, hit.z)
         if p.mining != pos:
             p.mining = pos
@@ -386,6 +396,7 @@ class PlayerActions:
                 p.inventory.damage_held(1)
             p.mining = None
             p.mining_progress = 0.0
+            p.break_cooldown = BREAK_COOLDOWN_TICKS
 
     def _harvest(self: "SimWorld", d: Any, tool: Any) -> tuple[bool, float]:
         tiers = self.rules.table("tool_tiers")
