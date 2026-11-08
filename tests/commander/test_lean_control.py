@@ -1937,6 +1937,23 @@ async def test_landing_bomb_loads_the_next_bed_by_pick_block_in_the_sim():
     assert inv.count("minecraft:white_bed") == 0, inv.count("minecraft:white_bed")
 
 
+async def test_run_in_to_the_landing_strike_cell_goes_round_its_wall_in_the_sim():
+    """run_in x=1 z=2: the usual way into the pit, then round the landing_setup wall (pit cell 1,1) into the landing
+    strike's cell 1,2."""
+    from rsg.bodies.sim.testkit import place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=44, half=34)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 26.5, 70.0, 0.5, yaw=90.0, pitch=20.0)
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "run_in", "x": 1, "z": 2}], "hazard_gate": True}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert (math.floor(w.player.x), math.floor(w.player.z)) == (1, 2) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
+
+
 async def test_landing_actions_refuse_outside_their_cell_in_the_sim():
     from rsg.bodies.sim.testkit import give, place_player
     from rsg.core.outcome import OutcomeStatus

@@ -702,6 +702,55 @@ END_ONE_CYCLE_GOAL = (
     "portal: wait for the death animation to end, then walk in."
 )
 
+
+def _landing_goal() -> str:
+    """END_ONE_CYCLE_GOAL's ground rules (the kit, endermen, the fountain, fireballs and clouds, the perch, the way in,
+    waiting and healing) with the landing strike in place of the perch bomb (research loop 2026-11-08,
+    docs/END_RESEARCH.md: beds that go off while the dragon is LANDING, each as its head comes back near the pillar's
+    top, killed it in 6-7 in 50 of 50 bench landings; their knockback holds it in the landing, uncapped)."""
+    g = END_ONE_CYCLE_GOAL
+    head = g[: g.index("BEDS: a bed used in the End explodes")]
+    head = head.replace("leave them in hotbar 2, 4, 5 and 8 and always give bed_bomb their slots (bed_bomb n=3 slots=2,4,5,8)",
+                        "keep at least one in the hotbar; landing_bomb loads the others from the inventory by itself (pick block)")
+    head = head.replace("GOAL: kill the ender dragon in ONE CYCLE: beds at its first perch on the fountain.",
+                        "GOAL: kill the ender dragon in ONE LANDING: beds while it is coming down onto the fountain, before it sits.")
+    arrive = g[g.index("THE PLAN: (1)"): g.index("(2) goto_cell x=4 z=2")]
+    clouds = g[g.index("A cloud grows from 3 to 7 blocks wide"): g.index("THE PLAN: (1)")]
+    wait = g[g.index("(3) Back off east"): g.index("TWO WAYS IN:")].replace("(3) ", "(3) Then ")
+    ways = g[g.index("TWO WAYS IN:"): g.index("RUN IN ONLY FROM THE EAST")]
+    ways = ways.replace("run_in (one action: it sprints the north lane round the craters, over the ring at x 1 z -3, into the pit, and crouches)",
+                        "run_in x=1 z=2 (one action: it sprints the north lane round the craters, over the ring at x 1 z -3, into the pit, round the wall into the strike's cell)")
+    method = (
+        "BEDS: a bed used in the End explodes (power 5). While the dragon is LANDING (gliding down onto the fountain, purple "
+        "puffs at its head, not yet sitting), a bed that goes off with its head within about 4 blocks takes 25-50 of its "
+        "200 HP and the blast PUSHES IT BACK OUT: it comes in again, is pushed again, and sits only once the blasts stop. "
+        "Damage taken while it lands does not count toward the 50 that make a SITTING dragon fly off, so 6-7 well-timed beds "
+        "in one landing kill it. Once it has sat it is too late for that: keep the beds for its next landing. TWO ACTIONS "
+        "DO THE EXACT PART (relative to the pillar at x 0, z 0): landing_setup, standing in the pit cell 1 east and 2 south "
+        "of the pillar (F3 x 1.2-1.8, z 2.2-2.8, one block lower than the ground), stands a two-high obsidian wall in the pit "
+        "cell just north of you (1 east, 1 south): behind it each blast costs you 2-3. landing_bomb, from that cell, places a "
+        "bed floating beside the pillar's top block (its pillow 1 east and 1 north of the pillar, at the top's height) and "
+        "clicks it, loading the next bed by pick block. "
+    )
+    plan2 = ("(2) goto_cell x=1 z=2, then landing_setup (2 obsidian). If it fails, fix what it names and run it again; never "
+             "place the wall by hand. ")
+    strike = (
+        "(4) THE STRIKE: the MOMENT the dragon turns in toward the fountain or glides down onto it (purple puffs at its head), "
+        "get into the strike's cell (run_in x=1 z=2, or pearl_in early then goto_cell x=1 z=2), look_abs yaw=166 pitch=-42 "
+        "(the pillar's top in the crosshair) and watch it come down with wait_ticks 4 again and again. Each time its HEAD (the "
+        "dark head with purple eyes, big magenta specks round it) is right over the pillar's top, just above and to the "
+        "right of your crosshair and close, landing_bomb at once. Then keep watching in 4-tick steps: it is pushed out and "
+        "comes back within 1-3 seconds; strike again each time its head is back over the pillar's top (at least half a "
+        "second after the last). A strike while its head is still far out over the ring only wastes a bed. If it sits "
+        "instead (the fast wingbeat, it roars at you), stop striking: its flame comes next; leave the pit east and wait for "
+        "the next landing. Eat if you fall under 12. (5) When it dies the fountain fills with the black exit portal: wait "
+        "for the death animation to end, then walk in."
+    )
+    return (head + method + clouds + arrive + plan2 + wait + ways + strike).replace("low over the column", "low over the pillar")
+
+
+END_LANDING_GOAL = _landing_goal()
+
 register(
     SegmentSpec(
         id="END_one_cycle",
@@ -726,6 +775,31 @@ register(
         notes="Kit dragon plus 4 beds (7 in all). A fresh world per attempt (live/end/end_run.sh). Gate: the dragon dead.",
     )
 )
+
+register(
+    SegmentSpec(
+        id="END_landing",
+        title="End practice: from the End's obsidian platform with 7 beds, kill the dragon in one landing (beds as it comes down)",
+        # research loop 2026-11-08 (docs/END_RESEARCH.md): the landing strike, from the pit cell 1 east 2 south behind a
+        # 2-high obsidian wall, beds beside the pillar's top as its head comes back (pick block loads them)
+        setup=ScenarioSetup(scenario="end.arrival", variant=0, kit="dragon", settle_s=8.0, params={"platform": "natural"},
+                            post_commands=END_BEDS),
+        start_phase=PhaseId.END_ARRIVAL,
+        declared_kit="scenario",
+        declared_extra={"main.14": ("minecraft:bow", 1), "main.15": ("minecraft:water_bucket", 1), "hotbar.1": ("minecraft:white_bed", 1),
+                        "hotbar.3": ("minecraft:white_bed", 1), "hotbar.7": ("minecraft:white_bed", 1), "main.10": ("minecraft:white_bed", 1),
+                        "main.12": ("minecraft:white_bed", 1), "main.13": ("minecraft:white_bed", 1), "main.11": ("minecraft:stone_axe", 1),
+                        "hotbar.0": ("minecraft:ender_pearl", 4), "armor.head": ("minecraft:carved_pumpkin", 1),
+                        "main.20": ("minecraft:cooked_beef", 64)},
+        goal=SegmentGoal(objectives=_ms("end.inside_ring", "dragon.first_perch", "dragon.killed"), rationale=END_LANDING_GOAL),
+        exit_gate=_DRAGON_DEAD,
+        igt_budget_s=1200.0,
+        wall_budget_s=3 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="END_one_cycle's kit and world; the landing strike instead of the perch bomb. A fresh world per attempt.",
+    )
+)
+
 
 # FULL runs build portals and cast lava, so they never use the clean S1 anchors (rsg.live.anchors). They start
 # at spawn.structureless v4 (tall birch forest at -1985 69 79, 2000+ b from every clean anchor), not v0: v0 is
@@ -1063,6 +1137,22 @@ register(
         wall_budget_s=3 * 3600.0,
         knowledge_mode="phase_cards",
         notes="Continue an END_one_cycle world on the same game (KEEP_GAME). RSG_CONTINUE_NOTE carries the state.",
+    )
+)
+
+register(
+    SegmentSpec(
+        id="END_landing_continue",
+        title="End practice, continued in place (a restart on new code): kill the dragon in one landing",
+        setup=ScenarioSetup(scenario="continue", settle_s=2.0, stop_scenario_after=False),
+        start_phase=PhaseId.DRAGON,
+        declared_kit=None,
+        goal=SegmentGoal(objectives=_ms("dragon.first_perch", "dragon.killed"), rationale=END_LANDING_GOAL + _carry_note()),
+        exit_gate=_DRAGON_DEAD,
+        igt_budget_s=1200.0,
+        wall_budget_s=3 * 3600.0,
+        knowledge_mode="phase_cards",
+        notes="Continue an END_landing world on the same game (KEEP_GAME). RSG_CONTINUE_NOTE carries the state.",
     )
 )
 

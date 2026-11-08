@@ -2098,7 +2098,7 @@ class DirectPrims:
         hp["notes"].append(f"pearl_down: thrown straight down from y {y_from:.1f} at {tb.x},{tb.y},{tb.z} ({drop:.0f} down); now at {where}")
         return None
 
-    async def _run_in(self, ctx: SkillContext, mc: Any, p: Any, hp: dict[str, Any]) -> Outcome | None:
+    async def _run_in(self, ctx: SkillContext, mc: Any, p: Any, hp: dict[str, Any], to: tuple[int, int] | None = None) -> Outcome | None:
         """``run_in``: from the east watch spot (or anywhere east or north of the pillar within RUN_IN_MAX) into the pit
         stance by END_LANE, sprinting the long legs, the legs already behind skipped; crouched in the pit at the end (the
         goal: be in the pit before it sits, crouched). The lane keeps north of the bed blasts' craters and walks the
@@ -2108,6 +2108,11 @@ class DirectPrims:
         if s.dimension is not Dimension.END or s.position is None:
             return Outcome.failed(ctx.call, "direct.primitive_error", "run_in is for the End only, with the position read")
         x, z = s.position.x, s.position.z
+        tail: list[tuple[int, int]] = []
+        if to is not None and tuple(to) != END_STANCE:
+            # the landing strike's cell (1,2) lies behind its wall (1,1): from the stance on round it (live research
+            # 2026-11-08, docs/END_RESEARCH.md); any other cell straight from the stance
+            tail = [(2, 1), tuple(to)] if tuple(to) == LAND_STANCE else [tuple(to)]
         if math.hypot(x - 0.5, z - 0.5) < 3.0:
             legs = [END_STANCE]  # inside the ring already
         elif z <= -4.0 and x <= 7.0:
@@ -2136,6 +2141,7 @@ class DirectPrims:
                 out = await self._goto_cell(ctx, mc, cx, cz, p, hp, limit=limit, sprint=sprint, settle=settle)
             return out
 
+        legs += tail  # the stance is then a waypoint, passed within a block
         try:
             for i, (cx, cz) in enumerate(legs):
                 last = i == len(legs) - 1
@@ -3298,7 +3304,7 @@ class DirectPrims:
         if a.do == "goto_cell":
             return await self._goto_cell(ctx, mc, int(a.x or 0), int(a.z or 0), p, hp)
         if a.do == "run_in":
-            return await self._run_in(ctx, mc, p, hp)
+            return await self._run_in(ctx, mc, p, hp, to=(int(a.x), int(a.z)) if a.x is not None and a.z is not None else None)
         if a.do == "pearl_in":
             return await self._pearl_in(ctx, mc, p, hp)
         if a.do == "pearl_down":
