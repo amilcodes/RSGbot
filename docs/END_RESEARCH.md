@@ -92,6 +92,15 @@ A ONE-LANDING KILL.**
 - 7 beds: the guide's 4-7.
 - One sample; replications (--no-kill, 4 landings on bench world BENCH-E13-1) are running.
 
+**E1.3 replicated (bench world BENCH-E13-1, 01:24, --no-kill, 4 landings; bench/pillar-P6n-adapt-0124.jsonl): 4 of 4.**
+- Head-following blasts at P6n held the dragon in LANDING for 270-350 ticks each time.
+- 12 blasts of 25-53 (mean about 36) took 419-448 in all. The first 5 took 170, 180, 188, 188; the first 6 took 207,
+  213, 225, 222. With E1.3, 5 of 5 landings: about 6 beds kill in about 5-6.5 s.
+- It sat only once the 12 blasts were spent.
+- **The rhythm repeats.** Blast ticks 0, 10, 45, 83, 93, 103, 138 in E1.3 and in landings 1 and 3; the other two were
+  close (0, 36, 46, 82, 93 and 0, 10, 73, 84, 119). After a push the dragon's way back is nearly deterministic, so after
+  a well-timed first blast a fixed schedule may do without seeing the head (E1.5).
+
 **What it takes live (the next questions):**
 - **Q3, placement and cover.** P6n needs a bed on top of an obsidian on the pillar top. Its top face is not clickable
   from the pit (E1b), and a spot shielded by the pillar is hidden from the clicking eye. To find: a placeable spot near
