@@ -52,6 +52,18 @@ exposure: an upper bound).
 - Runs: P6n, P6e and S (the control); then offsets before the snap (the approach) if the data says so.
 - Player exposure for the stance behind the pillar: layout_check.py, offline.
 
+**E1b (offline, done 2026-11-08):** live/end/pillar_cover.py (fountain model and exposure rays from
+bed_cover_search.py).
+- **Player damage.** With the pillow on the far side of the pillar from the player, the pillar and the obsidian take
+  every exposure ray: 1 HP (Easy) per bed from the pit and ring cells on the near side. This matches the guide's
+  "stand behind a pillar". Facing the pillar from our east stance places the pillow west.
+- **Placement.** No stance in or around the pit can click the obsidian's top face: it is at Y0+6, the pit eye at
+  Y0+2.6 and the ring eye at Y0+3.6. A first version of the check forgot that a top face must be clicked from above.
+  So either the guide's "highest bedrock" means something else, or the runner stands higher.
+- E1 sets blocks with commands, so it measures the dragon's side either way. If the pillar-top region wins, placement is
+  the next question; a bed floating beside the pillar's top block (clicked on its side face) is the placeable
+  alternative to test.
+
 **Decision rule:** adopt pillar-top beds if E1 shows at least 150 in one perch from 7 blasts at a 10-tick rhythm, or
 the dragon held in landing by the blasts. Otherwise keep W/S and work on the takeoff beds.
 
