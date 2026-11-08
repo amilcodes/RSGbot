@@ -487,6 +487,16 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       a landing pass rather than go into a cloud.
     - The cell's cost so far: a strafe can deny it for up to 30 s. END-58 survived it for an hour; END-60 died on the
       first. Keep measuring.
+  - **END-61 (waiting in the cell): 3 strikes in one landing, the most yet.**
+    - In the cell when the LANDING began (igt 1724); it sat at 2139, 415 ticks later.
+    - Strikes at 2014 (200 -> 162), 2062 (-10) and 2152 (-19, just after the sit). Healed back to 170.
+    - Player 16-18 throughout.
+    - The first strike came 290 ticks into the landing, and the strikes were 48-90 apart against the bench's 10-40.
+    - Fire + re-arm: in lockstep a turn costs no tick, so live it is about 5-6 ticks (the sim's 3-tick turns make it
+      ~22 there). The gap was counted after the re-arm; now it counts from the blast (the next commit).
+    - **The likelier cause: the live view differs from the training frames.** Live, the armed bed sits beside the
+      pillar's top in the detector's view. The bench blasts are summoned explosions with no bed there, so no training
+      frame has one. Next: the bench to place a real bed at the spot (as live) and collect frames, then retrain.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
