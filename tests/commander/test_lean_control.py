@@ -2948,6 +2948,51 @@ async def test_wait_perch_runs_carry_over_back_to_back_calls():
     assert "no perch in 20 ticks" in second, second
 
 
+async def test_wait_perch_hears_a_landing_by_its_wingbeat():
+    """Live 2026-11-08 END-54: the landing strike needs the player in its cell while the dragon is still LANDING, but
+    wait_perch spoke only once it sat (6 perches in an hour, no strike). A landing dragon beats every 16-26 ticks (flight
+    30-55, sitting 10): two such intervals in a row come back LANDING; flight stays quiet; sitting stays PERCHED."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import DirectPrims
+    from rsg.core.units import Dimension
+
+    async def run(period: int, ticks: int = 120) -> str:
+        igt = [995]
+        wall = [0.0]
+
+        async def wait(n):
+            igt[0] += n
+            wall[0] += n / 20.0
+
+        async def snap():
+            since = igt[0] % period  # ticks since the last beat
+            subs = [SimpleNamespace(key="subtitles.entity.ender_dragon.flap", text="Dragon flaps", direction=SimpleNamespace(value="left"), age_s=since / 20.0)] if since < 60 else []
+            return SimpleNamespace(subtitles=subs, health=20.0)
+
+        async def snap_motor():
+            return SimpleNamespace(dimension=Dimension.END, health=20.0)
+
+        async def noop():
+            return None
+
+        mc = SimpleNamespace(wait=wait, snap=snap, snap_motor=snap_motor, ensure_running=noop)
+        ctx = SimpleNamespace(body=SimpleNamespace(capture=noop), views=SimpleNamespace(latest=lambda: None), call=SimpleNamespace(abort_conditions=()),
+                              clock=SimpleNamespace(igt_ticks=lambda: igt[0]))
+        prims = DirectPrims(None)
+        prims._clock = lambda: wall[0]
+        hp = {"notes": []}
+        await prims._wait_perch(ctx, mc, ticks, hp)
+        return hp["notes"][0]
+
+    landing = await run(20)
+    assert landing.startswith("wait_perch: LANDING"), landing
+    flight = await run(40)
+    assert "no perch in 120 ticks" in flight, flight
+    sitting = await run(10)
+    assert sitting.startswith("wait_perch: PERCHED"), sitting
+
+
 async def test_wait_perch_hears_the_wingbeat_by_its_stem_and_traces_ages():
     """Live 2026-11-07 END-46: a 60-tick wait_perch ran through a sit and reported nothing, with no record of why. The
     wingbeat is matched by the subtitle's key or, when the text has no unique key, its stem; the note carries the

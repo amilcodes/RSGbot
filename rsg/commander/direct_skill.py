@@ -131,6 +131,8 @@ FIREBALL_BURST = ("entity.dragon_fireball.explode", "entity.generic.explode")  #
 # subtitle's stem; while waiting in the End it is the fireball (beds go off in bed_bomb)
 DRAGON_FLAP = "entity.ender_dragon.flap"  # its wingbeat: every 10 ticks while it sits, every 30-55 in flight (heard ~80 out)
 PERCH_POLLS = 3  # polls in a row (WAIT_PERCH_CHUNK apart) on which a perch sound was replayed
+LANDING_FLAP_TICKS = (12, 28)  # a LANDING dragon beats its wings every 16-26 ticks (1.16.1 flapTime 0.2/(10v+1)*2^vy as
+# it slows over the fountain; flight 30-55, sitting 10): two intervals in a row in this band say it is coming down
 WAIT_PERCH_CHUNK = 10
 END_BED_GAP_TICKS = 10
 BREATH_PITCH = 50.0  # breath_check's ground views: a few blocks out each way (the End look band allows it)
@@ -2226,6 +2228,7 @@ class DirectPrims:
         last: dict[str, tuple[float, float | None]] = {}  # sound -> (monotonic time, subtitle age) at the last poll
         runs = {DRAGON_FLAP: 0, DRAGON_GROWL: 0}
         seen_growl = 0  # polls in a row with a growl of unread age
+        flaps: list[int] = []  # the game ticks of the latest new wingbeats (the landing's rhythm)
         flap_trace: list[str] = []  # the wingbeat subtitle's age at each poll ("-" absent, "?" unread): why a sit was missed
         # the runs go on across back-to-back calls (no game tick between them): a sit lasts ~100 ticks and calls of
         # 20-60 ticks each started from zero, so PERCH_POLLS in a row was never reached (live 2026-11-07 END-44: the
@@ -2234,6 +2237,7 @@ class DirectPrims:
             kept = self.__dict__.get("_perch_runs")
             if kept is not None and kept[0] == ctx.clock.igt_ticks():
                 last, runs, seen_growl = dict(kept[1]), dict(kept[2]), int(kept[3])
+                flaps = list(kept[4]) if len(kept) > 4 else []
 
         def replayed(sound: str, age: float | None, now: float) -> bool | None:
             prev = last.get(sound)
@@ -2284,6 +2288,17 @@ class DirectPrims:
                 got = found.get(sound)
                 r = replayed(sound, got[1], now) if got is not None else False
                 runs[sound] = runs[sound] + 1 if r else 0
+                if sound == DRAGON_FLAP and r and got is not None and got[1] is not None:
+                    # the new beat's game tick: this poll's, less its subtitle age scaled by the poll's own ticks per wall
+                    # second (subtitle ages run in real time; lockstep runs the world at its own pace)
+                    with contextlib.suppress(Exception):
+                        tick_now = int(ctx.clock.igt_ticks())
+                        prev = last.get(sound)
+                        dt = now - prev[0] if prev is not None else 0.0
+                        back = min(WAIT_PERCH_CHUNK, float(got[1]) / dt * WAIT_PERCH_CHUNK) if dt > 1e-3 else 0.0
+                        est = int(round(tick_now - back))
+                        if not flaps or est - flaps[-1] > 4:
+                            flaps = (flaps + [est])[-4:]
                 last[sound] = (now, got[1]) if got is not None else (now, None)
             growl = found.get(DRAGON_GROWL)
             seen_growl = seen_growl + 1 if growl is not None and growl[1] is None else 0
@@ -2294,6 +2309,13 @@ class DirectPrims:
                 why = (f"PERCHED: '{text}' beats every half second (a sitting dragon's wings; in flight they beat every 2 s or so): "
                        "it is on the fountain now: be within 20 blocks of it within 5 seconds of its landing; if you cannot, it then "
                        "CHARGES at you: sprint 8+ blocks sideways about 4 seconds after it sat")
+            if why is None and len(flaps) >= 3:
+                gaps = [flaps[-1] - flaps[-2], flaps[-2] - flaps[-3]]
+                if all(LANDING_FLAP_TICKS[0] <= g <= LANDING_FLAP_TICKS[1] for g in gaps):
+                    why = (f"LANDING: 'Dragon flaps' every {gaps[0]}-{gaps[1]} ticks (a dragon slowing down over the fountain beats "
+                           "faster; in flight every 30-55): it is coming down onto the fountain and sits in about 10-15 seconds, "
+                           "its head reaching the pillar's top in the last 2: get to your stance NOW")
+                    flaps = []
             if why is None and h0 is not None and s.health is not None and s.health < h0:
                 why = (f"HURT: health {h0:g} -> {s.health:g} (purple cloud? sprint 6+ blocks out of it at once, toward a clear side or "
                        "away from the dragon (each breath tick knocks you away from it too); not pillar: a breath tick during "
@@ -2303,7 +2325,7 @@ class DirectPrims:
             if why is not None:
                 break
         with contextlib.suppress(Exception):
-            self._perch_runs = (ctx.clock.igt_ticks(), dict(last), dict(runs), seen_growl) if why is None else None
+            self._perch_runs = (ctx.clock.igt_ticks(), dict(last), dict(runs), seen_growl, list(flaps)) if why is None else None
         hp["notes"].append(f"wait_perch: {why or f'no perch in {waited} ticks'} after {waited} ticks" + (f"; heard {', '.join(heard[:4])}" if heard else "")
                            + (f" [flap ages by poll: {','.join(flap_trace[-12:])}]" if any(t != "-" for t in flap_trace) else ""))
         if why is not None and why.startswith(("HURT", "FIREBALL")):
