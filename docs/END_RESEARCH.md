@@ -101,6 +101,21 @@ A ONE-LANDING KILL.**
   close (0, 36, 46, 82, 93 and 0, 10, 73, 84, 119). After a push the dragon's way back is nearly deterministic, so after
   a well-timed first blast a fixed schedule may do without seeing the head (E1.5).
 
+**E1.4 (bench, 01:26, B4ne, the placeable spot beside the pillar's top block, head-following, 3 landings;
+bench/pillar-B4ne-adapt-0126.jsonl):** the first blasts took 192 after 5 (227 after 6), 217 after 7, and 188 after 6
+(235 after 7), each 16-51. About 6-7 beds kill, close to P6n, from a spot placed with no helper block. Held in landing
+throughout.
+
+**E1.5 (bench, 01:26, P6n, a FIXED schedule 0, 10, 45, 83, 93, 103, 138 after the first blast, 3 landings;
+bench/pillar-P6n-sched-0126.jsonl):** 7 blasts took 228, 196 and 197: a kill, or within a few HP of one, so an 8th bed
+finishes it. **After a well-timed first blast the rest can go on a clock: perception is needed only for the first
+strike.**
+
+**Design now (to build):** a landing_bomb action.
+1. Before the perch: the stance and any cover blocks (Q3b).
+2. At the first strike (Q4): place-and-pop a bed at B4ne (clicked on the pillar's top block's north face, facing east).
+3. Then on the schedule 10, 45, 83, 93, 103, 138, ~175: 8 beds in the hotbar.
+
 **What it takes live (the next questions):**
 - **Q3, placement and cover.** P6n needs a bed on top of an obsidian on the pillar top. Its top face is not clickable
   from the pit (E1b), and a spot shielded by the pillar is hidden from the clicking eye. To find: a placeable spot near
