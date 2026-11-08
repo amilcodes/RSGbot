@@ -276,6 +276,15 @@ strike.**
     - Models: single-frame vs two-frame (the frame plus its difference from the previous tick's), trained on both sets,
       validated on held-out landings.
     - Then the gated in-the-loop test again.
+  - **E10 data:** bench/ds2-0301, 10 more head-following landings (the bench hit a tick-step timeout after 10 of 20, EC2
+    loaded), 5739 frames. The oracle-timed strike killed 10 of 10 again: **50 of 50 so far**.
+  - **The live plan, once a detector is good enough: landing_strike ticks=N.**
+    - The pilot calls it when a landing is heard or seen (the LANDING flaps every 16-26 ticks, the dragon coming down
+      onto the fountain).
+    - The skill steps the world a tick at a time in lockstep, runs the detector on each captured frame (CPU, about
+      10-20 ms), and fires place-pick-pop whenever it says near, 10+ ticks apart, until the dragon's bar is empty or N
+      runs out.
+    - The pilot keeps setup, the start and safety; the tick-precise timing is code.
 - **Pick block (the user's design, 2026-11-08, 449a5b1).**
   - body.pick_block: the pick-item key; 1.16 survival pickSlot in the sim.
   - landing_bomb's one-slot loop: place a bed, pick-block it (the next bed from the main inventory into the emptied
