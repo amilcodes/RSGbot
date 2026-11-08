@@ -1954,6 +1954,31 @@ async def test_run_in_to_the_landing_strike_cell_goes_round_its_wall_in_the_sim(
     assert (math.floor(w.player.x), math.floor(w.player.z)) == (1, 2) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
 
 
+async def test_landing_bomb_arms_a_bed_and_fires_it_at_once_in_the_sim():
+    """Armed beds: placing first cost 4-6 ticks between the decision and the blast (the head moves 0.5-1 block a tick).
+    landing_bomb arm=true leaves a bed waiting beside the pillar's top; the next landing_bomb clicks it at once, then
+    puts the next one in place."""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=45)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 1.5, 69.0, 2.5, yaw=180.0, pitch=0.0)
+    give(w, ("minecraft:white_bed", 3), ("minecraft:cooked_beef", 4))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "landing_bomb", "on": True}], "hazard_gate": False, "damage_stop": False}, tick_budget=300)
+    assert out.status is OutcomeStatus.SUCCEEDED and "armed" in (out.detail or ""), (out.reason, out.detail)
+    assert not w.events("bed_exploded") and w.block_name(Dimension.END, 1, 72, 0) == "minecraft:white_bed", out.detail
+    t0 = w.tick
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "landing_bomb"}], "hazard_gate": False, "damage_stop": False}, tick_budget=300)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    ex = w.events("bed_exploded")
+    assert len(ex) == 1 and ex[0].tick - t0 <= 6, ([e.tick - t0 for e in ex], out.detail)  # the waiting bed, at once
+    assert w.block_name(Dimension.END, 1, 72, 0) == "minecraft:white_bed" and "the next bed waits" in (out.detail or ""), out.detail
+
+
 async def test_landing_actions_refuse_outside_their_cell_in_the_sim():
     from rsg.bodies.sim.testkit import give, place_player
     from rsg.core.outcome import OutcomeStatus

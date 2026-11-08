@@ -2628,12 +2628,16 @@ class DirectPrims:
                            f"the strike's stance: pit cell {LAND_STANCE[0]},{y0 + 1},{LAND_STANCE[1]}")
         return None
 
-    async def _landing_bomb(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any], slots: tuple[int, ...] = ()) -> Outcome | None:
-        """``landing_bomb n``: from the pit cell LAND_STANCE, n beds (default 1) END_BED_GAP_TICKS apart, each placed on
-        the pillar's top bedrock's east face facing north (its head half 1 east, 1 north of the pillar, at the top's
-        height), checked on F3 and clicked. For a dragon still LANDING with its head back within ~4.5 of that spot: the
-        blast is uncapped and its knockback holds it in the landing (bench, docs/END_RESEARCH.md). One call per return of
-        the head; the model watches in short steps between. Stops with no bed in the hotbar or under 8 health."""
+    async def _landing_bomb(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any], slots: tuple[int, ...] = (), arm_only: bool = False) -> Outcome | None:
+        """``landing_bomb n``: from the pit cell LAND_STANCE, n beds (default 1) END_BED_GAP_TICKS apart, each floating
+        beside the pillar's top bedrock (placed on its east face facing north: its head half 1 east, 1 north of the
+        pillar, at the top's height) and clicked. For a dragon still LANDING with its head back within ~4.5 of that
+        spot the blast is uncapped and its knockback holds it in the landing (bench, docs/END_RESEARCH.md).
+
+        ARMED: a bed already waiting at the spot is clicked at once (about a tick from the call: the head moves 0.5-1
+        block a tick, so placing first lost 4-6 ticks); after each blast the next bed is placed and left waiting, and
+        pick block loads the one after into the hand. ``arm_only``: place (and load) only. Stops with no bed left or
+        under 8 health."""
         got = await self._end_stance(ctx, mc, "landing_bomb", LAND_STANCE, 1, "in the fountain's pit, 1 east and 2 south of the pillar, behind the landing_setup wall", hp)
         if isinstance(got, Outcome):
             return got
@@ -2642,7 +2646,8 @@ class DirectPrims:
         owner = (LAND_BED[1][0], y0 + LAND_BED[1][1], LAND_BED[1][2])
         pt = (LAND_BED[2][0], y0 + LAND_BED[2][1], LAND_BED[2][2])
         h0 = s.health
-        blasts: list[str] = []
+        notes: list[str] = []
+        st: dict[str, Any] = {"loaded": None, "picks": 0, "tried": set()}
 
         async def dragon_bar() -> float | None:
             with contextlib.suppress(Exception):
@@ -2664,108 +2669,117 @@ class DirectPrims:
                 s2 = await self._aim_at(ctx, mc, q)
             return s2
 
-        async def bed_at_foot() -> Any:
-            """The foot cell read over its south face (seen from the stance, over the wall): the first aim that meets it."""
+        async def bed_at_foot() -> tuple[bool, Any]:
+            """(a bed waits at the spot, the snapshot): the foot cell read over its south face (seen from the stance, over
+            the wall); the crosshair is left on the bed when there is one."""
             s2 = None
             for dy in (0.3, 0.42, 0.18):  # a bed is 0.5625 high
                 s2 = await aim_clear((foot[0] + 0.5, foot[1] + dy, foot[2] + 0.98))
                 tb2 = s2.targeted_block
                 if tb2 is not None and (tb2.x, tb2.y, tb2.z) == foot:
-                    return s2
-            return s2
+                    return str(getattr(s2, "targeted_block_id", "") or "").endswith("_bed"), s2
+            return False, s2
 
-        bar0 = bar = await dragon_bar()
-        tried: set[int] = set()
-        last_blast: int | None = None
-        loaded: int | None = None  # the hotbar slot pick block filled with the next bed (the user's pick-block design)
-        picks = 0
-        k = 0
-        while k < n:
-            s = await frozen_snap(mc)
-            if s.health is not None and s.health < 8:
-                blasts.append(f"stopped at {s.health:g} health")
-                break
-            rows = list(getattr(s, "hotbar", None) or ())
-            idx, loaded = loaded, None
-            if idx is None:
-                idx = next((i for i in slots if i not in tried and 0 <= i < 9), None)
-            if idx is None:
-                idx = next((i for i, r in enumerate(rows) if i not in tried and str(getattr(getattr(r, "stack", None), "item", "") or "").endswith("_bed")), None)
-            if idx is None:
-                idx = next((i for i, r in enumerate(rows) if i not in tried and str(getattr(r, "state", "")) in ("unknown", "SlotState.UNKNOWN")), None)
-            if idx is None:
-                blasts.append("no bed left in the hotbar" + ("; any left in the inventory need a bed in view to pick from, or the inventory screen" if picks else ""))
-                break
-            tried.add(idx)
-            held = idx < len(rows) and str(getattr(rows[idx], "state", "")) not in ("empty", "SlotState.EMPTY")
-            await mc.ensure_running()
-            await ctx.body.select_slot(idx)
-            await mc.wait(1)
-            s = await bed_at_foot()
-            tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
-            if not (tb is not None and (tb.x, tb.y, tb.z) == foot and bid.endswith("_bed")):
-                s = await aim_clear(pt)
-                tb = s.targeted_block
+        async def arm() -> str | None:
+            """A bed placed and left waiting at the spot, the next loaded by pick block: None, or why not."""
+            for _ in range(9):  # slots that turn out to hold no bed are skipped
+                s2 = await frozen_snap(mc)
+                rows = list(getattr(s2, "hotbar", None) or ())
+                idx, st["loaded"] = st["loaded"], None
+                tried = st["tried"]
+                if idx is None:
+                    idx = next((i for i in slots if i not in tried and 0 <= i < 9), None)
+                if idx is None:
+                    idx = next((i for i, r in enumerate(rows) if i not in tried and str(getattr(getattr(r, "stack", None), "item", "") or "").endswith("_bed")), None)
+                if idx is None:
+                    idx = next((i for i, r in enumerate(rows) if i not in tried and str(getattr(r, "state", "")) in ("unknown", "SlotState.UNKNOWN")), None)
+                if idx is None:
+                    return "no bed left in the hotbar" + ("; any left in the inventory need a bed in view to pick from, or the inventory screen" if st["picks"] else "")
+                tried.add(idx)
+                held = idx < len(rows) and str(getattr(rows[idx], "state", "")) not in ("empty", "SlotState.EMPTY")
+                await mc.ensure_running()
+                await ctx.body.select_slot(idx)
+                await mc.wait(1)
+                s2 = await aim_clear(pt)
+                tb = s2.targeted_block
                 if tb is None or (tb.x, tb.y, tb.z) != owner:
-                    blasts.append(f"bed {k + 1}: the pillar's top block's east face is not in view (aimed at {getattr(s, 'targeted_block_id', None)} "
-                                  f"{None if tb is None else (tb.x, tb.y, tb.z)}): stand in the cell, standing")
-                    break
+                    return (f"the pillar's top block's east face is not in view (aimed at {getattr(s2, 'targeted_block_id', None)} "
+                            f"{None if tb is None else (tb.x, tb.y, tb.z)}): stand in the cell, standing")
                 await mc.ensure_running()
                 await ctx.body.use(1)
                 await mc.wait(1)
-                s = await bed_at_foot()
-                tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
-            if tb is None or (tb.x, tb.y, tb.z) != foot or not bid.endswith("_bed"):
+                ok, s2 = await bed_at_foot()
+                tb, bid = s2.targeted_block, str(getattr(s2, "targeted_block_id", "") or "")
+                if ok:
+                    pick = getattr(ctx.body, "pick_block", None)  # the next bed into the emptied hand (1.16 survival pickSlot)
+                    if pick is not None:
+                        with contextlib.suppress(Exception):
+                            await mc.ensure_running()
+                            r = await pick()
+                            await mc.wait(1)
+                            s3 = await frozen_snap(mc)
+                            sel = getattr(s3, "selected_slot", None)
+                            after = list(getattr(s3, "hotbar", None) or ())
+                            if getattr(r, "ok", True) and sel is not None and sel < len(after) and str(getattr(after[sel], "state", "")) not in ("empty", "SlotState.EMPTY"):
+                                st["loaded"], st["picks"] = sel, st["picks"] + 1
+                                tried.discard(sel)
+                        await bed_at_foot()  # the crosshair back on the waiting bed
+                    return None
                 if tb is not None and (tb.x, tb.y, tb.z) == foot and not bid.endswith((":air", ":fire")):
-                    blasts.append(f"bed {k + 1}: hotbar slot {idx + 1} placed {bid} beside the pillar's top, not a bed: mine it off, then landing_bomb again")
-                    break
-                after = list(getattr(s, "hotbar", None) or ())
+                    return f"hotbar slot {idx + 1} placed {bid} beside the pillar's top, not a bed: mine it off, then landing_bomb again"
+                after = list(getattr(s2, "hotbar", None) or ())
                 if held and idx < len(after) and str(getattr(after[idx], "state", "")) in ("empty", "SlotState.EMPTY"):
-                    # placed and gone: the dragon's head or neck is in the cell (it breaks what it touches). Its head is right
-                    # there: the next bed, at once, is the one to fire
-                    blasts.append(f"bed {k + 1}: placed and gone the next tick, no blast (the dragon's head is IN the spot): the next goes at once")
-                    k += 1
-                    continue
+                    notes.append("a bed was placed and gone the next tick (the dragon's head is IN the spot)")
+                    continue  # its head is right there: the next one
                 if idx in slots or (idx < len(rows) and str(getattr(rows[idx], "state", "")) in ("unknown", "SlotState.UNKNOWN")):
                     continue  # that slot held no bed
-                blasts.append(f"bed {k + 1}: not placed beside the pillar's top (the foot cell shows {bid or 'nothing'})")
-                break
-            # pick block on the bed in the crosshair: the next bed from the inventory into the (emptied) hand, so every bed
-            # in the inventory is in reach without the inventory screen (1.16 survival pickSlot); the click below still
-            # uses the bed block, whatever is held
-            pick = getattr(ctx.body, "pick_block", None)
-            if pick is not None:
-                with contextlib.suppress(Exception):
-                    await mc.ensure_running()
-                    r = await pick()
-                    await mc.wait(1)
-                    s3 = await frozen_snap(mc)
-                    sel = getattr(s3, "selected_slot", None)
-                    after = list(getattr(s3, "hotbar", None) or ())
-                    if getattr(r, "ok", True) and sel is not None and sel < len(after) and str(getattr(after[sel], "state", "")) not in ("empty", "SlotState.EMPTY"):
-                        loaded, picks = sel, picks + 1
-                        tried.discard(sel)
-                s = await bed_at_foot()  # back onto the bed for the click (a read passes a tick)
-            if last_blast is not None:
-                await mc.wait(max(0, END_BED_GAP_TICKS - (ctx.clock.igt_ticks() - last_blast)))
-            hb = s.health
-            await mc.ensure_running()
-            await ctx.body.use(1)
-            last_blast = ctx.clock.igt_ticks()
-            await mc.wait(2)
-            s = await frozen_snap(mc)
-            after_bar = await dragon_bar()
-            hit = "" if after_bar is None or bar is None else f", dragon {bar * 200:.0f} -> {after_bar * 200:.0f} HP"
-            blasts.append((f"bed {k + 1} exploded (health {hb:g} -> {s.health:g}" if hb is not None and s.health is not None else f"bed {k + 1} exploded (") + hit + ")")
-            k += 1
-            if after_bar is not None and after_bar <= 0.0:
-                blasts.append("the dragon's bar is empty: it is dying")
-                break
-            bar = after_bar if after_bar is not None else bar
+                return f"not placed beside the pillar's top (the foot cell shows {bid or 'nothing'})"
+            return "no bed placed after 9 tries"
+
+        bar0 = bar = await dragon_bar()
+        waiting, s = await bed_at_foot()
+        if arm_only:
+            why = None if waiting else await arm()
+            notes.append(why or ("a bed already waits beside the pillar's top" if waiting else "armed: a bed waits beside the pillar's top, the next in hand"))
+        else:
+            last_blast: int | None = None
+            k = 0
+            while k < n:
+                s = await frozen_snap(mc)
+                if s.health is not None and s.health < 8:
+                    notes.append(f"stopped at {s.health:g} health")
+                    break
+                if not waiting:
+                    why = await arm()
+                    if why is not None:
+                        notes.append(f"bed {k + 1}: {why}")
+                        break
+                    waiting, s = True, await frozen_snap(mc)
+                if last_blast is not None:
+                    await mc.wait(max(0, END_BED_GAP_TICKS - (ctx.clock.igt_ticks() - last_blast)))
+                hb = s.health
+                await mc.ensure_running()
+                await ctx.body.use(1)  # the crosshair rests on the waiting bed
+                last_blast = ctx.clock.igt_ticks()
+                waiting = False
+                await mc.wait(2)
+                s = await frozen_snap(mc)
+                after_bar = await dragon_bar()
+                hit = "" if after_bar is None or bar is None else f", dragon {bar * 200:.0f} -> {after_bar * 200:.0f} HP"
+                notes.append((f"bed {k + 1} exploded (health {hb:g} -> {s.health:g}" if hb is not None and s.health is not None else f"bed {k + 1} exploded (") + hit + ")")
+                k += 1
+                if after_bar is not None and after_bar <= 0.0:
+                    notes.append("the dragon's bar is empty: it is dying")
+                    break
+                bar = after_bar if after_bar is not None else bar
+            else:
+                why = await arm()  # the next one waits for the next call
+                notes.append("the next bed waits beside the pillar's top" if why is None else f"not re-armed: {why}")
+        if st["picks"]:
+            notes.append(f"{st['picks']} bed(s) loaded from the inventory by pick block")
         bar_note = "" if bar0 is None or bar is None else f"; dragon {bar0 * 200:.0f} -> {bar * 200:.0f} HP"
-        if picks:
-            blasts.append(f"{picks} bed(s) loaded from the inventory by pick block")
-        hp["notes"].append(f"landing_bomb: {'; '.join(blasts)}" + (f"; health {h0:g} -> {s.health:g}" if h0 is not None and s.health is not None else "") + bar_note)
+        s = await frozen_snap(mc)
+        hp["notes"].append(f"landing_bomb: {'; '.join(notes)}" + (f"; health {h0:g} -> {s.health:g}" if h0 is not None and s.health is not None else "") + bar_note)
         return None
 
     async def _shelter(self, ctx: SkillContext, mc: Any, window: bool, hp: dict[str, Any], *, roof: bool = True) -> Outcome | None:
@@ -3296,7 +3310,7 @@ class DirectPrims:
         if a.do == "landing_setup":
             return await self._landing_setup(ctx, mc, hp)
         if a.do == "landing_bomb":
-            return await self._landing_bomb(ctx, mc, int(a.n or 1), hp, slots=a.slots)
+            return await self._landing_bomb(ctx, mc, int(a.n or 1), hp, slots=a.slots, arm_only=bool(a.on))
         if a.do == "wait_perch":
             return await self._wait_perch(ctx, mc, int(a.ticks or 600), hp)
         if a.do == "breath_check":

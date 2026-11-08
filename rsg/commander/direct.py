@@ -550,7 +550,7 @@ class DirectPlanner(CommanderPlanner):
         if a.do == "landing_setup":
             return {"do": "landing_setup"}
         if a.do == "landing_bomb":
-            return {"do": "landing_bomb", "n": int(g.get("n", 1)), "slots": tuple(int(t) - 1 for t in str(g.get("slots", "") or "").replace("/", ",").split(",") if t.strip().isdigit() and 1 <= int(t) <= 9)}
+            return {"do": "landing_bomb", "n": int(g.get("n", 1)), **({"on": True} if g.get("arm") else {}), "slots": tuple(int(t) - 1 for t in str(g.get("slots", "") or "").replace("/", ",").split(",") if t.strip().isdigit() and 1 <= int(t) <= 9)}
         if a.do == "bed_bomb":
             return {"do": "bed_bomb", "n": int(g.get("n", 4)), "slots": tuple(int(t) - 1 for t in str(g.get("slots", "") or "").replace("/", ",").split(",") if t.strip().isdigit() and 1 <= int(t) <= 9)}
         if a.do == "wait_perch":

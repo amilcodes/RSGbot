@@ -730,16 +730,18 @@ def _landing_goal() -> str:
         "of the pillar (F3 x 1.2-1.8, z 2.2-2.8, one block lower than the ground), stands a two-high obsidian wall in the pit "
         "cell just north of you (1 east, 1 south): behind it each blast costs you 2-3. landing_bomb, from that cell, places a "
         "bed floating beside the pillar's top block (its pillow 1 east and 1 north of the pillar, at the top's height) and "
-        "clicks it, loading the next bed by pick block. "
+        "clicks it, loading the next bed by pick block. It works ARMED: landing_bomb arm=true leaves a bed waiting there, "
+        "and each landing_bomb then clicks the waiting bed at once (its head moves a block a tick: placing at the strike "
+        "itself comes too late) and puts the next one in place. "
     )
-    plan2 = ("(2) goto_cell x=1 z=2, then landing_setup (2 obsidian). If it fails, fix what it names and run it again; never "
-             "place the wall by hand. ")
+    plan2 = ("(2) goto_cell x=1 z=2, then landing_setup (2 obsidian), then landing_bomb arm=true (a bed now waits beside the "
+             "pillar's top; leave it there). If either fails, fix what it names and run it again; never place the wall by hand. ")
     strike = (
         "(4) THE STRIKE: the MOMENT the dragon turns in toward the fountain or glides down onto it (purple puffs at its head), "
         "get into the strike's cell (run_in x=1 z=2, or pearl_in early then goto_cell x=1 z=2), look_abs yaw=166 pitch=-42 "
         "(the pillar's top in the crosshair) and watch it come down with wait_ticks 4 again and again. Each time its HEAD (the "
         "dark head with purple eyes, big magenta specks round it) is right over the pillar's top, just above and to the "
-        "right of your crosshair and close, landing_bomb at once. Then keep watching in 4-tick steps: it is pushed out and "
+        "right of your crosshair and close, landing_bomb at once (it clicks the waiting bed). Then keep watching in 4-tick steps: it is pushed out and "
         "comes back within 1-3 seconds; strike again each time its head is back over the pillar's top (at least half a "
         "second after the last). A strike while its head is still far out over the ring only wastes a bed. If it sits "
         "instead (the fast wingbeat, it roars at you), stop striking: its flame comes next; leave the pit east and wait for "
