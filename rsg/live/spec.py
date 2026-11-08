@@ -739,8 +739,9 @@ def _landing_goal() -> str:
     strike = (
         "(4) THE STRIKE: the MOMENT wait_perch comes back LANDING (its wingbeat quickens as it slows over the fountain, 10-15 "
         "s before it sits: a PERCHED report is too late for this), or you see it turn in toward the fountain or glide down "
-        "onto it (purple puffs at its head), get into the strike's cell (run_in x=1 z=2, or pearl_in early then goto_cell "
-        "x=1 z=2), then landing_strike: it does the whole strike for you (a head detector watches tick by tick and fires the "
+        "onto it (purple puffs at its head), get into the strike's cell with run_in x=1 z=2 at once. NEVER pearl_in at a landing: "
+        "its body is already over the pit, the pearl hits it and flings you (END-56 was thrown 50 blocks up onto a tower and "
+        "died there). Then landing_strike: it does the whole strike for you (a head detector watches tick by tick and fires the "
         "waiting bed each time the head comes over the pillar's top, putting the next in place, until the dragon dies, the "
         "beds run out or the landing is over). Only if it says there is no detector: look_abs yaw=166 pitch=-42 "
         "(the pillar's top in the crosshair) and watch it come down with wait_ticks 4 again and again. Each time its HEAD (the "
