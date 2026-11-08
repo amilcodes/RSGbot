@@ -3237,3 +3237,24 @@ async def test_run_in_goes_straight_to_the_pit_when_a_lane_leg_is_blocked_in_the
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert "went straight to the pit" in (out.detail or "") and "in the pit, crouched" in (out.detail or ""), out.detail
     assert (math.floor(w.player.x), math.floor(w.player.z)) == (2, 0), (w.player.x, w.player.z)
+
+
+def test_a_death_yield_tells_the_pilot_it_died() -> None:
+    """END-54: a yield on core.dead read "it is not a failure: re-issue it to continue" and the pilot believed it was
+    alive from frames taken before the fall. A death yield now says so."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct import DirectPlanner
+
+    p = DirectPlanner.__new__(DirectPlanner)
+    p._yield_receipt = lambda it, reason: None  # type: ignore[method-assign]
+    p._record = lambda *a, **k: None  # type: ignore[method-assign]
+    p.monitor = SimpleNamespace(end_step=lambda uid: None)
+    p.dstats, p.queue, p.replan, p.next_trigger, p.ticks_used, p.requests = {}, [], None, None, 200, None
+    mk = lambda: SimpleNamespace(plan=SimpleNamespace(uid=1), before={}, label="retrace n=16", receipt=None)  # noqa: E731
+    p.cur = mk()
+    p._finish("YIELDED", "guard core.dead", "abort condition core.dead {}", None)
+    assert "you DIED" in p.next_trigger.detail and "not a failure" not in p.next_trigger.detail
+    p.next_trigger, p.cur = None, mk()
+    p._finish("YIELDED", "time slice of 3s", "", None)
+    assert "not a failure" in p.next_trigger.detail

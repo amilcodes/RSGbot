@@ -863,6 +863,11 @@ class DirectPlanner(CommanderPlanner):
                     cont = "first get clear of what hurts you (lava or fire at the feet: move away from it; a mob), then re-issue it"
                 elif self.requests is not None and it.receipt is not None and it.receipt.request_id:
                     cont = f"re-issue the same action to continue: it resumes ({it.receipt.resume or 'its progress'})"  # R2
+                if "core.dead" in reason:
+                    # a death, not a pause: "it is not a failure: re-issue it" was read as alive (END-54: "I'm alive,
+                    # health 19" from frames taken before the fall; i2 read the death screen itself)
+                    self.next_trigger = Trigger("yielded", f"{it.label[:120]} ended after {used}: you DIED (the death screen); whatever the last frames show, respawn and rethink" + (f"; {dropped} queued action(s) dropped" if dropped else ""))
+                    return
                 self.next_trigger = Trigger("yielded", f"{it.label[:120]} yielded after {used} ({reason}); it is not a failure: {cont}, or change course" + (f"; {dropped} queued action(s) dropped" if dropped else ""))
             return
         if result in ("OK", "ALREADY", "UNVERIFIED"):
