@@ -347,6 +347,18 @@ strike.**
       - The bench now has --det-all (every blast on the detector, as live), and it resets the two-frame model at each
         landing. E12c runs with them and saves the frames the detector saw (bench/ds4-*), to look at the misses and to
         train on in-loop paths.
+    - **E12c (--det-all, --landing 40, 4 landings, frames saved to bench/ds4-*): 2 of 4 reach 200 damage.** Totals 212
+      (9 blasts) and 318 (11), plus 12 and 0.
+      - Landing 2 sat almost at once (one blast at 7.8).
+      - Landing 4: the only firing went off with the head 33 out, P 0.63-0.87 for 4 frames in a row, before the
+        tracking began. E12b landing 3 shows the same thing at 32.5.
+      - Not a reset artifact: on recorded landings the first frame after a reset gives P about 0 when far, and only
+        0.2% of far frames reach 0.8.
+      - Hypothesis: the smoke of the last landing's blasts by the pillar top. The near frames the model learnt from
+        mostly follow blasts, so it may read smoke as near. ds4's in-loop frames are the data to check it on and to
+        retrain with.
+    - **E12, E12b and E12c together: 5 of 12 bench landings reach 200 damage** (gated E10b: 0 of 4). Each wasted far
+      firing costs a bed; the live kit has 7.
 - **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
   - The one-cycle's ground rules, with landing_setup, run_in x=1 z=2 (the usual lane, then round the wall) and
     landing_bomb in place of the perch bomb.
