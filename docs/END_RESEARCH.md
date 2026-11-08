@@ -278,6 +278,16 @@ strike.**
     - Then the gated in-the-loop test again.
   - **E10 data:** bench/ds2-0301, 10 more head-following landings (the bench hit a tick-step timeout after 10 of 20, EC2
     loaded), 5739 frames. The oracle-timed strike killed 10 of 10 again: **50 of 50 so far**.
+  - **E10 models (both data sets, 9715 train frames with 500 near; val = the last 2 landings of each set, 2273 frames
+    with 103 near):**
+
+    | model | val F1 | precision | recall | firings with the head within 4.5 / 6 |
+    |---|---|---|---|---|
+    | single frame | 0.49 | 0.45 | 0.52 | 45% / 85% |
+    | two frames (+ the difference from the previous tick's) | 0.52 | 0.43 | 0.66 | 43% / 80% |
+
+    Both put the firings' median head distance at 4.6 (E9: 4.9). The two-frame model's recall is the better (recall
+    failed E9c). E10b (running): the two-frame model gated by the magenta cue, 12 blasts, 4 landings.
   - **The live plan, once a detector is good enough: landing_strike ticks=N.**
     - The pilot calls it when a landing is heard or seen (the LANDING flaps every 16-26 ticks, the dragon coming down
       onto the fountain).
