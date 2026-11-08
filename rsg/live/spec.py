@@ -734,14 +734,26 @@ def _landing_goal() -> str:
         "and each landing_bomb then clicks the waiting bed at once (its head moves a block a tick: placing at the strike "
         "itself comes too late) and puts the next one in place. "
     )
-    plan2 = ("(2) goto_cell x=1 z=2, then landing_setup (2 obsidian), then landing_bomb arm=true (a bed now waits beside the "
-             "pillar's top; leave it there). If either fails, fix what it names and run it again; never place the wall by hand. ")
+    plan2 = ("(2) goto_cell x=1 z=2, then landing_setup (2 obsidian). If it fails, fix what it names and run it again; never "
+             "place the wall by hand. Do not arm a bed yet: a bed left waiting beside the pillar's top is broken by its head "
+             "each time it sits (END-58 lost 4 of 7 beds that way); landing_strike arms one itself when it starts. ")
+    wait_cell = (
+        "(3) WAIT IN THAT CELL, crouched (sneak on), with wait_perch ticks=60 again and again. Do not back off east to a "
+        "watch spot: from 25-30 out the way in took 12-22 seconds of a landing that lasts about 15 (END-58 and END-59 "
+        "reached the cell with the dragon already sitting or about to), while the cell behind the wall stays out of the "
+        "sitting dragon's flame (END-58 waited there about an hour through several sits at 18-20 health; END-59 too). "
+        "Every wait in the End comes back the moment it shoots or hurts you: on 'Dragon shoots' or a purple cloud next to "
+        "you, sprint 6+ blocks out of the cloud at once, then come straight back with goto_cell x=1 z=2 (sneak on again). "
+        "UNDER 12, HEAL FAR AND MOVING: go away from the fountain in short moves of 20-30 ticks (looking each time: the "
+        "island's edge) to 50-70 out, eat as you go, and come back to the cell at 18+ (run_in x=1 z=2 from the east). Never "
+        "roof yourself in, never a shelter (a cloud in a one-block box kills). "
+    )
     strike = (
         "(4) THE STRIKE: the MOMENT wait_perch comes back LANDING (its wingbeat quickens as it slows over the fountain, 10-15 "
-        "s before it sits: a PERCHED report is too late for this), or you see it turn in toward the fountain or glide down "
-        "onto it (purple puffs at its head), get into the strike's cell with run_in x=1 z=2 at once. NEVER pearl_in at a landing: "
-        "its body is already over the pit, the pearl hits it and flings you (END-56 was thrown 50 blocks up onto a tower and "
-        "died there). Then landing_strike: it does the whole strike for you (a head detector watches tick by tick and fires the "
+        "s before it sits: a PERCHED report is too late for this), or you see it glide down onto the fountain (purple puffs "
+        "at its head), landing_strike at once from the cell. If you are out of the cell, run_in x=1 z=2 first (from the "
+        "east). NEVER pearl_in at a landing: its body is already over the pit, the pearl hits it and flings you (END-56 was "
+        "thrown 50 blocks up onto a tower and died there). landing_strike does the whole strike for you (a head detector watches tick by tick and fires the "
         "waiting bed each time the head comes over the pillar's top, putting the next in place, until the dragon dies, the "
         "beds run out or the landing is over). Only if it says there is no detector: look_abs yaw=166 pitch=-42 "
         "(the pillar's top in the crosshair) and watch it come down with wait_ticks 4 again and again. Each time its HEAD (the "
@@ -749,11 +761,15 @@ def _landing_goal() -> str:
         "right of your crosshair and close, landing_bomb at once (it clicks the waiting bed). Then keep watching in 4-tick steps: it is pushed out and "
         "comes back within 1-3 seconds; strike again each time its head is back over the pillar's top (at least half a "
         "second after the last). A strike while its head is still far out over the ring only wastes a bed. If it sits "
-        "instead (the fast wingbeat, it roars at you), stop striking: its flame comes next; leave the pit east and wait for "
-        "the next landing. Eat if you fall under 12. (5) When it dies the fountain fills with the black exit portal: wait "
+        "instead (the fast wingbeat, it roars at you), stop striking and stay crouched in the cell: its flame lands in front "
+        "of its head, not behind the wall; it flies off after a while; keep the beds for its next landing. Eat if you fall "
+        "under 12. (5) When it dies the fountain fills with the black exit portal: wait "
         "for the death animation to end, then walk in."
     )
-    return (head + method + clouds + arrive + plan2 + wait + ways + strike).replace("low over the column", "low over the pillar")
+    # the wait in the strike's cell replaced the one-cycle's watch spot 25-30 east and its two ways in (2026-11-08 morning,
+    # END-58 and END-59: the run in from the watch spot took 12-22 s of a ~15 s landing; docs/END_RESEARCH.md Q2)
+    del wait, ways
+    return (head + method + clouds + arrive + plan2 + wait_cell + strike).replace("low over the column", "low over the pillar")
 
 
 END_LANDING_GOAL = _landing_goal()

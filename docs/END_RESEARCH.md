@@ -458,6 +458,20 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     - Beds, 7 in the kit: 1 exploded on the dragon, 4 were placed into the head and gone the next tick (three in one
       arm call during a sit), 2 were armed and lost later. No beds were left after the strike that hit. Fix (6792608):
       one eaten bed stops the arm and keeps the rest.
+  - **END-59 (on 5ad119e, the ungated detector, the rim path).**
+    - LANDING at igt 2817 with the player 30 out; run_in went round by the rim cleanly.
+    - The player was in the cell about 60 ticks before the sit at 3177. One strike at P 0.90: 197 -> 173, player
+      20 -> 18. Then it sat.
+    - In the cell through the sits: 18-19 health.
+  - **DECISION (2026-11-08 ~10:50 UTC): wait for the landing IN the strike's cell, not at the watch spot 25-30 east.**
+    END_landing's goal now says so (cfe2b4b). Evidence:
+    - From the watch spot the way in took 12-22 s of a ~15 s landing (END-58 twice, END-59).
+    - END-58 waited in the cell about an hour through several sits at 18-20 health; END-59 waited there too.
+    - The bench's 20 in-loop landings had the player in the cell throughout.
+    - The bed is no longer pre-armed: a waiting bed is broken by the head at each sit. landing_strike arms one at its
+      start.
+    - Measure from END-60 on: strikes per landing, health at each, deaths in the cell (fireballs), beds per landing.
+      Revert if the cell proves deadly.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
