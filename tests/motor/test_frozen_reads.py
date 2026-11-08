@@ -390,9 +390,10 @@ async def test_staircase_up_digs_the_same_frozen_or_not(rig):
 
 
 async def test_trench_tunnel_frozen_digs_exactly_its_cells(rig):
-    """Netherrack breaks in ~2 ticks with an iron pickaxe: with the 4-tick hold checks the block behind
-    each target went too (the menu arm digs a third column and one cell past the end); the frozen arm's
-    2-tick fast checks stop at the target cell."""
+    """Netherrack breaks in ~2 ticks with an iron pickaxe. Without vanilla's 5-tick break cooldown the sim let the
+    4-tick hold checks dig the block behind each target too (the menu arm dug a third column and one cell past the
+    end: DECISIONS 2026-10-09 [dig-speed]); with it (2026-11-08) a held attack waits 5 ticks after a break, so both
+    arms dig exactly their cells, as the client does."""
     from rsg.core.units import Dimension
 
     def nether():
@@ -407,7 +408,7 @@ async def test_trench_tunnel_frozen_digs_exactly_its_cells(rig):
     frozen = set(out["tick_freeze"][2])
     assert out["tick_freeze"][0] and frozen == walk | trench, sorted(frozen ^ (walk | trench))
     assert out["tick_freeze"][3] == out["menu"][3] == (0, 70, 5)
-    assert frozen < set(out["menu"][2])  # the menu arm over-digs (DECISIONS 2026-10-09 [dig-speed])
+    assert frozen == set(out["menu"][2])  # the 5-tick cooldown: no over-dig with the 4-tick checks either
 
 
 async def test_centring_never_turns_even_when_the_centre_is_behind(rig):

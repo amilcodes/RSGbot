@@ -286,8 +286,9 @@ SIM_HIDDEN_TOPS = EndgameConfig(climb_hidden_towers=True)
 # and a fix shows up as a strict XPASS (then remove the mark). Causes quoted from the DEBT entry.
 KNOWN_RED_CRYSTALS = {
     8: "DEBT 10:35 [suite]: after column_fit_tol, 'bridge back: motor.place_unverified' then out of blocks after climbing 22",
-    3: "DEBT 10:35 [suite]: knocked off a climb at y 75, _descend walks off toward a water cell 7 blocks away (death)",
 }
+# seed 3 ("knocked off a climb at y 75, _descend walks off toward a water cell 7 blocks away") passes since the sim's
+# vanilla break cooldown (2026-11-08) changed its dig timing; the _descend cause itself was not fixed
 KNOWN_RED_PERCH = {
     3: "DEBT 10:35 [suite]: breath escape steps down a 1-block ledge; every walk back is motor.blocked by gate.dragon.never_jump_near",
 }
