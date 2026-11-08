@@ -128,6 +128,15 @@ strike.**
     (1, Y0+4, -1), is placed from the ground north-west by clicking the top block's north face while facing east, with no
     helper block. But the player takes 10-12 (Easy) a bed, unshielded: 7 beds would kill. Next: a shield search (as
     bed_cover_search did for S), and the bench's head-following strike at B4ne to compare with P6n.
+  - **Cover search (live/end/b4_cover_search.py, offline): 16 covered setups, all with 2 obsidian.** For B4ne's
+    explosion cell (1, Y0+4, -1), the cleanest:
+    - stance: pit cell 1,2 (feet Y0+1), standing;
+    - bed: on the pillar's top block's east face, facing north (click reach about 2.8, over the wall);
+    - shield: obsidian at (1, Y0+1, 1) and (1, Y0+2, 1), a 2-high wall in the pit cell north of the stance;
+    - player: about 2 a bed (Easy).
+    Equivalents: pit stance -1.5,-0.5 with a wall at -1,-1; pit stance -0.5,-0.5 crouched with a wall at 0,-1 (bed on
+    the north face, facing east). wing_zone.py found the pit floor never in a wing box during landings.
+    E2 (running) measures the player's damage in-game behind the wall.
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
