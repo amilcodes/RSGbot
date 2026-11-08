@@ -369,6 +369,8 @@ strike.**
         - The in-loop landings (ds4, ds5): v5 fires more and further out (at 0.9, 8 of 34 beyond 8, against 4 of 23).
           Those paths were made by v3's own blasts, a bias toward v3.
       - Not better: **v3 stays the default.** Next: more in-loop landings (by v3 and by v5) before another model.
+    - **E12e (v5 at 0.9 in the loop, --det-all, frames to bench/ds6-*): 2 of 4** (255 and 305, each in 8 blasts).
+      Landing 2 fired twice far out (14.6 and 34.9) for 0; landing 4 never came near. About v3's rate (7 of 16).
     - **E12, E12b and E12c together: 5 of 12 bench landings reach 200 damage** (gated E10b: 0 of 4). Each wasted far
       firing costs a bed; the live kit has 7.
 - **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
