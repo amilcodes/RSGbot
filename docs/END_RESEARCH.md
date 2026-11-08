@@ -222,9 +222,26 @@ strike.**
       pillar's top.**
     - In pure lockstep the pilot can make that call itself, stepping 3-5 ticks a look (the world frozen while it
       decides). The question is whether it is visible.
-  - **E5 (running):** per-tick frames from design (a)'s stance and look (yaw 166, pitch -42, the wall up) through
-    natural landings, labelled with the oracle head's distance to the spot (landing_frames_bench.py). Then look at
-    near and far frames.
+  - **E5 result (bench, 01:44, 2 natural landings, 571 frames from design (a)'s stance and look; bench/frames-e5-0144;
+    live/end/strike_cue.py).**
+    - By eye: far (about 20 out) the view up the pillar is empty and dark. Within about 8 the wings are overhead and the
+      LANDING's magenta breath particles (at the head every tick) fill the view; 8 and 3 look much alike.
+    - The magenta mask (boss bar and hotbar masked out):
+
+      | head-to-spot distance | mean magenta px | largest blob |
+      |---|---|---|
+      | 0-3 | 1181 | 382 |
+      | 3-4.5 | 966 | 285 |
+      | 4.5-6 | 1047 | 246 |
+      | 6-8 | 1214 | 256 |
+      | 8-12 | 789 | 119 |
+      | > 12 | 53 | 7 |
+
+    - The cue says "the dragon is within about 8" cleanly. Its best single threshold catches every frame inside 4.5,
+      but only 0.20 of its firings are inside 4.5.
+  - **E7 (next):** the strike fired on the frame cue alone (largest magenta blob >= 240 px, 10+ ticks since the last),
+    no oracle, through knockback-held landings. Does it still kill? Even an early blast pushes, and each return
+    brings a new chance.
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
