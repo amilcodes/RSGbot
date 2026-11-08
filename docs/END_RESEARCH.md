@@ -288,6 +288,10 @@ strike.**
 
     Both put the firings' median head distance at 4.6 (E9: 4.9). The two-frame model's recall is the better (recall
     failed E9c). E10b (running): the two-frame model gated by the magenta cue, 12 blasts, 4 landings.
+  - **Bench gotcha (03:4x).** BENCH-E13-1's dragon died in the ds2 dataset run: --no-kill topped up only after a blast,
+    and one blast can do 55. The exit portal then opened under the pit stance, and the next tp dropped the player
+    through it (the end credits, read as "paused by a menu"). Now it tops up before any blast under 60. E10b runs on a
+    fresh BENCH-E13-2.
   - **The live plan, once a detector is good enough: landing_strike ticks=N.**
     - The pilot calls it when a landing is heard or seen (the LANDING flaps every 16-26 ticks, the dragon coming down
       onto the fountain).
