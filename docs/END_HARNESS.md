@@ -377,6 +377,15 @@ stance at 2.5 1.5, Y0 62):
   _break_blocks), and three sim tests replay END-51 (each fails on the old code with the live message).
   Still open: a dragon that sits this low eats any bed on S, so the first bed should be W whenever W is clear, and the
   pilot cannot see the dragon's height. A low perch is now one bed lost, not all of them.
+- **END-52 (c402b7c): 80 HP in one perch, then a bed it could not see.** Perch 1: bed 1 (W) 197 -> 168, bed 2
+  (S) -> 119, bed 3 eaten on S and the rest kept (the c402b7c stop working live). The crystals healed it back to 197
+  before the next perch it was bombed at: a partial bomb is undone, the one-cycle must take all 200 in one perch.
+  Perch 2: heard from 28 out (beyond the 20-block roar), the charge knocked the run-in 7 blocks off the lane into a
+  two-deep dip (20 -> 11); 4c0e808: run_in pillars one block out of a dip (sim replay fails on the old code).
+  Perch 3: S 197 -> 147, then a bed eaten; the next bomb placed a bed on S that stayed, but its check aimed 0.3 up the
+  bed's west face, and from the stance cell's east edge (x 2.8) that ray grazes the shield's top: "no bed left in
+  the hotbar" with the bed standing. The pilot clicked it by hand, retraced and was caught by the dragon (18 -> 1),
+  dead. Fix: the check aims 0.42 up first (then 0.5, 0.3); the sim replays the stance's east edge.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the

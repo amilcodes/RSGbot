@@ -2446,6 +2446,19 @@ class DirectPrims:
                     return "place", s2
             return "blocked", s2
 
+        async def check_foot(foot: tuple[int, int, int]) -> Any:
+            """The foot cell read over its west face: the snapshot of the first aim that meets the cell itself (a bed, fire,
+            or another block), else the last. High on the bed first: from the stance's east edge (x 2.8) a ray to the
+            face under ~0.32 up grazes the shield's top and stops there (live 2026-11-08 END-52: a bed stood on S, its
+            check at 0.3 up met the shield, bed_bomb said "no bed left in the hotbar", and the pilot clicked it by hand)."""
+            s2 = None
+            for dy in (0.42, 0.5, 0.3):  # a bed is 0.5625 high
+                s2 = await self._aim_at(ctx, mc, (foot[0] + 0.02, foot[1] + dy, foot[2] + 0.5))
+                tb2 = s2.targeted_block
+                if tb2 is not None and (tb2.x, tb2.y, tb2.z) == foot:
+                    return s2
+            return s2
+
         bar0 = bar = await dragon_bar()
         tried: set[int] = set()  # unknown hotbar slots already used (a bed is used up by its click)
         last_blast: int | None = None
@@ -2491,7 +2504,7 @@ class DirectPrims:
                 await mc.ensure_running()
                 await ctx.body.use(1)
                 await mc.wait(1)
-            s = await self._aim_at(ctx, mc, (foot[0] + 0.02, foot[1] + 0.3, foot[2] + 0.5))
+            s = await check_foot(foot)
             tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
             if tb is not None and (tb.x, tb.y, tb.z) == foot and bid.endswith(":fire"):
                 # a blast's fire burns in the foot cell itself (live 2026-10-30 END-11: ground under the S foot in that
@@ -2506,7 +2519,7 @@ class DirectPrims:
                     await mc.ensure_running()
                     await ctx.body.use(1)
                     await mc.wait(1)
-                s = await self._aim_at(ctx, mc, (foot[0] + 0.02, foot[1] + 0.3, foot[2] + 0.5))
+                s = await check_foot(foot)
                 tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
             if tb is None or (tb.x, tb.y, tb.z) != foot or not bid.endswith("_bed"):
                 if tb is not None and (tb.x, tb.y, tb.z) == foot and not bid.endswith(":air"):

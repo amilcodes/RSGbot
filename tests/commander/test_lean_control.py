@@ -1836,6 +1836,26 @@ async def test_bed_bomb_fires_the_ground_bed_then_the_floating_bed_in_the_sim():
     assert w.player.health >= 14.0, (w.player.health, out.detail)
 
 
+async def test_bed_bomb_sees_its_bed_from_anywhere_in_the_stance_cell_in_the_sim():
+    """Live 2026-11-08 END-52: a bed placed on S stood there, but the check aimed at its west face 0.3 up, and from the
+    stance cell's east edge (x 2.8) that ray grazes the shield's top and stops on it: "no bed left in the hotbar" with
+    the bed standing, and the pilot clicked it by hand (then died). The check now aims higher on the bed first."""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    for px in (2.22, 2.78):
+        w = _end_fountain(seed=24)
+        for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0), (5, 70, 2)):  # W blocked: every bed on S
+            w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+        place_player(w, px, 69.0, 0.5, yaw=-90.0, pitch=-15.0)
+        give(w, ("minecraft:ender_pearl", 4), ("minecraft:white_bed", 1), ("minecraft:cobblestone", 64), ("minecraft:white_bed", 1), ("minecraft:white_bed", 1))
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_bomb", "n": 3, "slots": [1, 3, 4]}], "hazard_gate": False, "damage_stop": False}, tick_budget=1200)
+        assert out.status is OutcomeStatus.SUCCEEDED, (px, out.reason, out.detail)
+        assert len(w.events("bed_exploded")) == 3 and "IN that spot" not in (out.detail or ""), (px, out.detail)
+
+
 async def test_bed_bomb_keeps_the_beds_when_the_dragons_head_eats_the_first_in_the_sim():
     """Live 2026-11-07 END-51: the W foot held a stray obsidian (S first) and the dragon sat low, its head in the S spot.
     Each bed placed there was broken the next tick, unexploded (1.16.1 EnderDragon.checkWalls), and bed_bomb took each
