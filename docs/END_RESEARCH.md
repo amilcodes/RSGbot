@@ -497,6 +497,16 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     - **The likelier cause: the live view differs from the training frames.** Live, the armed bed sits beside the
       pillar's top in the detector's view. The bench blasts are summoned explosions with no bed there, so no training
       frame has one. Next: the bench to place a real bed at the spot (as live) and collect frames, then retrain.
+    - **E13 (bench, END-61's world, --bed-in-view: a real bed at the spot, re-placed 4 ticks after each blast; v3 at
+      0.8, --det-all; frames to bench/ds8-*): 2 of 4** (355 in 7, 362 in 6; then 169 and 62). Blasts mostly 2.8-5 from
+      the head.
+      - **The bed in view is not the gap.** The rate matches E12c-f.
+      - Live frames are stepped with await_frame too, so freshness is unlikely the cause either.
+    - **Instrumented instead (operator only).**
+      - oracle.jsonl now keeps the dragon's pos and head_pos.
+      - landing_strike writes each tick's P to RSG_LANDING_TRACE (end_loop.sh: live/end/landing_trace.jsonl).
+      - Joining the two measures the live detector against the head's distance, as the bench does. With one live
+        landing on the ungated detector so far (END-61), the gap may be chance.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
