@@ -209,6 +209,9 @@ def pearl_aim(x: float, eye_y: float, z: float, tx: float, ty: float, tz: float)
 
 
 RUN_IN_MAX = 40.0  # run_in sets off from at most this far from its first leg (the watch spot is 25-30 out)
+RUN_IN_CLIMBS = 2  # one-block pillar steps run_in may take to climb out of dips on its way in
+RUN_IN_CLIMB_MIN_R = 5.0  # never that near the pillar (the ring and the pit: a perched dragon's wings shove a player off a block)
+CLIMB_BLOCKS = ("minecraft:cobblestone", "minecraft:end_stone", "minecraft:netherrack", "minecraft:stone", "minecraft:dirt")
 
 
 def fight_tracker(skill: Any) -> Any:
@@ -2108,15 +2111,32 @@ class DirectPrims:
         # moved as an End escape (live 2026-10-30 END-15: waiting on its 4-high watch pillar, the first step off it was a
         # 4-block drop and run_in refused it as a calm move during a perch): drops up to END_ESCAPE_DROP, hits do not stop it
         hp["run_in"] = True
+        climbs = 0
+
+        async def leg(cx: int, cz: int, limit: float, sprint: bool, settle: bool) -> Outcome | None:
+            """goto_cell onto a leg, climbing out of a dip on the way when it makes no progress there (live 2026-11-08
+            END-52: the perched dragon's charge knocked the run 7 blocks off its lane into a two-deep dip at 9,60,-13;
+            both the leg and the straight way to the pit then made no progress, and the perch passed)."""
+            nonlocal climbs
+            out = await self._goto_cell(ctx, mc, cx, cz, p, hp, limit=limit, sprint=sprint, settle=settle)
+            while out is not None and out.reason == "direct.primitive_error" and "no progress" in (out.detail or "") and climbs < RUN_IN_CLIMBS:
+                note = await self._climb_out(ctx, mc, cx + 0.5, cz + 0.5)
+                if note is None:
+                    break
+                climbs += 1
+                hp["notes"].append(note)
+                out = await self._goto_cell(ctx, mc, cx, cz, p, hp, limit=limit, sprint=sprint, settle=settle)
+            return out
+
         try:
             for i, (cx, cz) in enumerate(legs):
                 last = i == len(legs) - 1
-                out = await self._goto_cell(ctx, mc, cx, cz, p, hp, limit=RUN_IN_MAX if i == 0 else GOTO_MAX, sprint=not last, settle=last)
+                out = await leg(cx, cz, RUN_IN_MAX if i == 0 else GOTO_MAX, not last, last)
                 if out is not None and not last and out.reason == "direct.primitive_error":
                     # a lane leg that made no progress: straight to the stance from here instead (live 2026-11-07: the
                     # leg to 1,-5 stalled three times, END-46 twice and END-48, on fountains whose ground rises round
                     # the ring; the perch passed with the pilot outside the pit)
-                    fb = await self._goto_cell(ctx, mc, END_STANCE[0], END_STANCE[1], p, hp, limit=GOTO_MAX, sprint=False, settle=True)
+                    fb = await leg(END_STANCE[0], END_STANCE[1], GOTO_MAX, False, True)
                     if fb is None:
                         hp["notes"].append(f"run_in: the leg to {cx},{cz} made no progress; went straight to the pit instead")
                         break
@@ -2130,6 +2150,49 @@ class DirectPrims:
         await hold_sneak(ctx, True)
         hp["notes"].append("run_in: in the pit, crouched")
         return None
+
+    async def _climb_out(self, ctx: SkillContext, mc: Any, tx: float, tz: float) -> str | None:
+        """In a dip on the way to (tx, tz): when the next cell that way is solid at head height (feet + 1), the ground
+        there stands two or more above the feet, more than a move's jump: pillar one block with a stone-like block from
+        the hotbar and say so. None (nothing done) away from the End, within RUN_IN_CLIMB_MIN_R of the pillar, with no
+        rise there, or with no block to stand on."""
+        await land(mc)  # the walk that stalled jumped at the wall: read from the dip's floor, not mid-jump (one block high)
+        s = await frozen_snap(mc)
+        if s.position is None or s.dimension is not Dimension.END or math.hypot(s.position.x - 0.5, s.position.z - 0.5) < RUN_IN_CLIMB_MIN_R:
+            return None
+        dx, dz = tx - s.position.x, tz - s.position.z
+        d = math.hypot(dx, dz)
+        if d < 1.0:
+            return None
+        here = (math.floor(s.position.x), math.floor(s.position.z))
+        cells: list[tuple[int, int]] = []
+        for k in (0.7, 1.2, 1.7, 2.2):  # the cells along the way, the dip's own first: its wall is the first one solid head-high
+            c = (math.floor(s.position.x + dx / d * k), math.floor(s.position.z + dz / d * k))
+            if c != here and c not in cells:
+                cells.append(c)
+        hy = math.floor(s.position.y + 1e-6) + 1
+        head, bid, s2 = None, "", s
+        for c in cells:
+            s2 = await self._aim_at(ctx, mc, (c[0] + 0.5, hy + 0.5, c[1] + 0.5))
+            tb, bid = s2.targeted_block, str(getattr(s2, "targeted_block_id", "") or "")
+            if tb is not None and tb.y == hy and math.hypot(tb.x + 0.5 - s.position.x, tb.z + 0.5 - s.position.z) <= 2.3 and not bid.endswith((":air", ":fire", "_bed")):
+                head = (tb.x, tb.y, tb.z)
+                break
+            if tb is not None and (tb.x, tb.y, tb.z) == (c[0], hy, c[1]):
+                break  # that cell is open head-high (seen up to it): no rise this way
+        if head is None:
+            return None
+        hb = list(getattr(s2, "hotbar", None) or ())
+        slot = next((i for i, r in enumerate(hb) if str(getattr(getattr(r, "stack", None), "item", "") or "") in CLIMB_BLOCKS), None)
+        if slot is None:
+            return None
+        await mc.ensure_running()
+        await ctx.body.select_slot(int(slot))
+        out = await self._pillar(ctx, mc, 1)
+        if out is not None:
+            return None
+        return (f"run_in: in a dip at {s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}, the ground toward the lane two or more above the feet "
+                f"({bid} head-high at {head[0]},{head[1]},{head[2]}): pillared one block to climb out")
 
     async def _wait_perch(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any]) -> Outcome | None:
         """``wait_perch ticks``: let the world run in WAIT_PERCH_CHUNK-tick steps, reading the subtitles and health after

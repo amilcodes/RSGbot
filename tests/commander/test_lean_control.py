@@ -2911,6 +2911,34 @@ async def test_bed_bomb_stands_up_from_a_crouch_in_the_sim():
     assert "bed 3 (S) exploded" in (out.detail or "") and "not in view" not in (out.detail or ""), out.detail
 
 
+async def test_run_in_climbs_out_of_a_dip_in_the_sim():
+    """Live 2026-11-08 END-52: the perched dragon's charge knocked the run-in 7 blocks north of its lane into a dip two
+    deep (9, 60, -13); the leg and the straight way to the pit both made no progress, the perch passed. run_in now
+    pillars one block when the ground toward the leg stands two or more above the feet, and goes on."""
+    from rsg.bodies.sim.testkit import fill, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    for climb in (False, True):
+        w = _end_fountain(seed=33, half=30)
+        for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0)):
+            w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+        fill(w, 8, 68, -11, 10, 69, -8, "minecraft:air")  # a dip two deep on the island (floor top 67, feet 68)
+        place_player(w, 9.5, 68.0, -9.5, yaw=90.0, pitch=10.0)
+        if climb:
+            give(w, ("minecraft:cobblestone", 16), ("minecraft:cooked_beef", 4))
+        else:
+            give(w, ("minecraft:cooked_beef", 4))  # nothing to stand on: stuck, as live
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "run_in"}], "hazard_gate": True}, tick_budget=2400)
+        if not climb:
+            assert out.status is OutcomeStatus.FAILED and "no progress" in (out.detail or ""), (out.reason, out.detail)
+            continue
+        assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+        assert "pillared one block to climb out" in (out.detail or "") and "in the pit, crouched" in (out.detail or ""), out.detail
+        assert (math.floor(w.player.x), math.floor(w.player.z)) == (2, 0), (w.player.x, w.player.z, out.detail)
+
+
 async def test_run_in_goes_straight_to_the_pit_when_a_lane_leg_is_blocked_in_the_sim():
     """Live 2026-11-07: run_in's leg to 1,-5 stalled three times (END-46 twice, END-48) on fountains whose ground rises
     round the ring, and the perch passed with the pilot outside the pit. A lane leg that makes no progress falls back to
