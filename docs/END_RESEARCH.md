@@ -478,6 +478,15 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     - The continue attempt's start unfroze the leftover freeze about 4 s before lockstep froze the world again. ~90
       ticks ran unsteered, a fireball's cloud landed on it (15 -> 4), and it died at its first action.
     - Fix: an in-place restart onto lockstep keeps the freeze until lockstep holds its own.
+  - **END-60 (the first attempt waiting in the cell): died to a fireball's cloud in the pit.**
+    - A strafe shot at the player in the cell. The pilot dodged 6 south.
+    - Following the goal's "come straight back", it went back into the cell, where the cloud lay: 14 -> 9 -> 4 -> 0.
+    - A dragon fireball's cloud lasts 600 ticks (30 s) and grows from radius 3 to 7. The pit is where the shots aimed
+      at the cell land.
+    - Fix (46fce06): stay 8-12 out while the cloud lasts, re-enter only when breath_check shows the pit clear, and let
+      a landing pass rather than go into a cloud.
+    - The cell's cost so far: a strafe can deny it for up to 30 s. END-58 survived it for an hour; END-60 died on the
+      first. Keep measuring.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
