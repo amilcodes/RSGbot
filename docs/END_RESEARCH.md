@@ -316,6 +316,21 @@ strike.**
         RSG_LANDING_DETECTOR.
       - More data, or a target that changes smoothly with distance (regress the head's distance), is likelier to help
         than a bigger input. Live, the stance is reached too late anyway (END-58, Q2): timing comes first.
+    - **The magenta gate was what blocked the in-loop detector (offline replay, 2026-11-08 ~08:40;
+      live/end/strike_policy_eval.py, bench/policy_val_v3.jsonl).**
+      - Setup: v3 run tick by tick, exactly as live, over the 6 held-out landings. That is 3539 frames with 46 oracle
+        blasts, 40 of them follow-ups.
+      - With the gate (150 px), P was 0 at almost every blast moment: 2 of 46 caught at P >= 0.8.
+      - At blast moments the largest magenta blob is a median 20 px at 640x360 (quartiles 11 and 31). After a blast the
+        smoke hides the breath, so the gate shut the detector exactly when the follow-ups were due.
+      - Live frames are 1280x720 (about 4x the area): still mostly under 150. This explains E9c, E10b (0 of 4) and
+        END-58's single firing.
+      - Gate off, P >= 0.8, firing 10+ ticks apart: catches 91% of blast moments (100% of follow-ups).
+        - The strike sequences fire 54 times, about 9 a landing against the oracle's 8: 31 within 4.5, 47 within 6,
+          3 beyond 8.
+        - The approach sequences (the head far) fire once in all.
+      - Caveat: the replay follows the oracle's path, and the detector's own blasts would change it. **E12 (bench, in
+        the loop, v3 ungated at 0.8, 4 landings) tests it.**
 - **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
   - The one-cycle's ground rules, with landing_setup, run_in x=1 z=2 (the usual lane, then round the wall) and
     landing_bomb in place of the perch bomb.
