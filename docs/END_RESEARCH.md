@@ -161,9 +161,19 @@ strike.**
 
     The head always passes over the pillar's top, so P6n works from every direction. The diagonal spots beside it
     depend on the direction.
-  - **E3 (running):** the existing S layout (column, shield, pit stance 2.5,0.5, player exposed), struck in the
-    landing with head-following timing. If S holds up, the live change is only the timing (bomb in the landing, not
-    at the sit), with the layout bed_setup already builds.
+  - **E3 (bench, 01:33, the existing S layout: column, shield, pit stance 2.5,0.5, player exposed, landing strikes
+    following the head; bench/pillar-S-E3-0133.jsonl).**
+    - Two strong landing blasts (39+28, 46+31). Then the head did not come back near S, which is 6 east of the pillar,
+      off its way back. It sat at tick 78-83; the sitting and takeoff blasts added about 40 each. Totals 143 and 159.
+    - Third landing: the head never came within reach in the landing; 89.
+    - Cover excellent: 1 a blast.
+    - Landing-timed S roughly doubles the old perch (80-93) but does not kill. The pull-back after each blast always
+      heads for the pillar's top.
+  - **Caveat.** E1.4, E2, E2b and E3 ran with a leftover obsidian on the pillar's top (from the P6n runs), which
+    raised the landing target by one. I then also mis-cleared the bench world (assumed Y0 62, it is 63) and restored
+    the pillar before E4.
+  - **E4 (running):** a sweep of the 8 placeable spots beside the pillar's top block (4 diagonal, 4 straight out),
+    3 landings each, pit stance 2.5,0.5, the clean pillar. Which one is robust across approach directions?
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
