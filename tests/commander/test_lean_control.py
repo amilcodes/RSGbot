@@ -1769,6 +1769,51 @@ async def test_bed_setup_builds_the_one_cycle_cover_in_the_sim():
     assert out.status is OutcomeStatus.SUCCEEDED and "already built" in (out.detail or ""), (out.reason, out.detail)
 
 
+async def test_bed_setup_stands_up_from_the_sneak_mode_in_the_sim():
+    """Live 2026-11-07 END-51: bed_setup ran in the sneak mode the pilot had turned on two decisions before, its aims
+    solved for the standing eye; the column's top obsidian met the bottom's south side 0.35 lower and went onto bed W's
+    foot (5,62,2). There it hid the ground under W ("no ground for bed W"), so every bed went to S, where the low-sitting
+    dragon's head broke all 7. Now bed_setup stands up first, as bed_bomb does."""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=27)
+    place_player(w, 4.57, 70.0, 2.52, yaw=105.5, pitch=71.7)  # where and how it stood, live
+    give(w, ("minecraft:iron_pickaxe", 1), ("minecraft:obsidian", 4), ("minecraft:cobblestone", 16))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_setup"}], "hazard_gate": False, "sneak_mode": True}, tick_budget=2400)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    got = {c: w.block_name(Dimension.END, *c) for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0), (5, 70, 2))}
+    assert [got[c].endswith("obsidian") for c in got] == [True, True, True, False], (got, out.detail)
+    assert "no ground for bed W" not in (out.detail or ""), out.detail
+
+
+async def test_bed_setup_mines_bed_ws_cell_or_says_why_not_in_the_sim():
+    """A block left in bed W's cell (5 east 2 south, one above the ground) covers the ground's top under it, which then
+    reads missing: bed_setup mines it; an obsidian there (the kit's iron pickaxe cannot) is named, and the setup still
+    completes with bed_bomb starting on S."""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    for stray in ("minecraft:cobblestone", "minecraft:obsidian"):
+        w = _end_fountain(seed=27)
+        for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0)):
+            w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+        w.store(Dimension.END).set(5, 70, 2, w.blocks.id(stray), 0)
+        place_player(w, 4.5, 70.0, 2.5, yaw=-90.0, pitch=20.0)
+        give(w, ("minecraft:iron_pickaxe", 1), ("minecraft:obsidian", 1), ("minecraft:cobblestone", 16))
+        h, reg = await _sim_direct(w)
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "bed_setup"}], "hazard_gate": False}, tick_budget=2400)
+        assert out.status is OutcomeStatus.SUCCEEDED, (stray, out.reason, out.detail)
+        if stray.endswith("cobblestone"):
+            assert w.block_name(Dimension.END, 5, 70, 2) == "minecraft:air" and "mined 5,70,2" in (out.detail or ""), (w.block_name(Dimension.END, 5, 70, 2), out.detail)
+            assert "no ground for bed W" not in (out.detail or ""), out.detail
+        else:
+            assert "obsidian stands in bed W's cell 5,70,2" in (out.detail or ""), out.detail
+
+
 async def test_bed_bomb_fires_the_ground_bed_then_the_floating_bed_in_the_sim():
     """From the pit stance (2 east, 0 south): the first bed on the ground spot W (foot 5 east 2 south), the next ones
     floating one block up beside the column (foot 5 east 0 south, clicked on the column top's north face), each pillow one
@@ -1789,6 +1834,38 @@ async def test_bed_bomb_fires_the_ground_bed_then_the_floating_bed_in_the_sim():
     assert heads == [(6, 70, 2), (6, 71, 0), (6, 71, 0)], (heads, out.detail)
     assert "bed 1 (W) exploded" in (out.detail or "") and "bed 3 (S) exploded" in (out.detail or ""), out.detail
     assert w.player.health >= 14.0, (w.player.health, out.detail)
+
+
+async def test_bed_bomb_keeps_the_beds_when_the_dragons_head_eats_the_first_in_the_sim():
+    """Live 2026-11-07 END-51: the W foot held a stray obsidian (S first) and the dragon sat low, its head in the S spot.
+    Each bed placed there was broken the next tick, unexploded (1.16.1 EnderDragon.checkWalls), and bed_bomb took each
+    for a slot that held no bed: 7 beds gone over two perched bombs, the dragon at 200. Now the first eaten bed stops it:
+    the other beds are kept, and the note says why and what W needs."""
+    from rsg.bodies.sim.dragon import Dragon
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    for slots in (None, [0, 1, 2]):  # live, the pilot named the bed slots
+        w = _end_fountain(seed=26)
+        for c in ((5, 70, 1), (5, 71, 1), (4, 70, 0), (5, 70, 2)):  # column, shield, and the stray obsidian on the W foot
+            w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+        place_player(w, 2.5, 69.0, 0.5, yaw=-90.0, pitch=0.0)
+        give(w, ("minecraft:white_bed", 3), ("minecraft:cooked_beef", 4))
+        d = Dragon(w, (0, 68, 0))
+        w.dragon = d
+        w.spawn(d)
+        d.phase, d.phase_ticks, d.perch_len, d.next_breath = "perched", 0, 100000, 100000
+        d.x, d.y, d.z, d.facing = -0.4, 69.9, 0.5, (1.0, 0.0)  # its head at 5.6, 71.4, 0.5: in the S foot cell (5, 71, 0)
+        h, reg = await _sim_direct(w)
+        act = {"do": "bed_bomb", "n": 3, **({"slots": slots} if slots else {})}
+        out = await h.run_skill(reg.get("direct.prims"), {"actions": [act], "hazard_gate": False, "damage_stop": False}, tick_budget=1200)
+        assert out.status is OutcomeStatus.SUCCEEDED, (slots, out.reason, out.detail)
+        eaten = [e for e in w.events("block_removed") if e.data.get("cause") == "dragon"]
+        assert len(eaten) == 1 and not w.events("bed_exploded"), (slots, [e.data for e in eaten], out.detail)
+        assert "IN that spot" in (out.detail or "") and "no bed left" not in (out.detail or ""), (slots, out.detail)
+        assert "aimed at minecraft:obsidian (5, 70, 2)" in (out.detail or ""), (slots, out.detail)
+        assert w.player.inventory.count("minecraft:white_bed") == 2, (slots, w.player.inventory.count("minecraft:white_bed"), out.detail)
 
 
 async def test_bed_actions_refuse_outside_the_stance_in_the_sim():

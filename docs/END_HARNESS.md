@@ -358,6 +358,25 @@ stance at 2.5 1.5, Y0 62):
   "no bed left in the hotbar" (the four hotbar beds gone or moved before the first bomb). To do, in the sim with uneven
   ground round the ring: bed_setup's hole filling (cobblestone from wherever it is), run_in's last step into the stance,
   and the hotbar beds (bed_bomb names the bed count it sees, and a restock action before the perch).
+- **END-51 continued: the dragon's head ate 7 beds, and why W was gone (fixed).** At two perches (sitting_flaming,
+  the head east over the column, as designed) bed_bomb reported "no bed left in the hotbar" twice. The oracle shows the
+  beds going 7 -> 3 -> 0, one every 4-8 ticks, the dragon at 200 and the player at 20: no bed exploded. Each was placed
+  on S ("Block placed", then "Block broken") and removed the next tick. A perched dragon breaks every non-immune block
+  its head, neck and body boxes touch (1.16.1 EnderDragon.checkWalls); sitting, the head hangs 6.5 out and 1 below its
+  back, and this dragon sat low enough for the head or neck to reach S's layer (Y0+3). bed_bomb read each eaten bed as
+  a slot that held none and went on to the next.
+  W was not used because bed_setup had itself put an obsidian on W's foot (5,62,2): the pilot had turned sneak on two
+  decisions before, and bed_setup ran crouched (oracle: sneak true through it) with every aim solved for the standing
+  eye. The second obsidian met the column bottom's south side 0.35 lower and went into the cell south of it (bed_setup
+  then failed "the column's bottom at 5,62,1 was not in view"). The rerun read W's ground as missing (the obsidian
+  covered its top) and settled for S. The kit's iron pickaxe cannot mine obsidian (motor.unbreakable; the pilot's 200
+  ticks of attack did nothing).
+  Fixes: bed_bomb stops at the first eaten bed (the slot emptied, nothing at the foot) and keeps the rest, saying why
+  and what W needs; _end_stance stands up for both bed actions (sneak mode or a pinned key); bed_setup mines a block in
+  W's cell, or names an obsidian there. The sim's perched dragon now breaks blocks in its head box (dragon.py
+  _break_blocks), and three sim tests replay END-51 (each fails on the old code with the live message).
+  Still open: a dragon that sits this low eats any bed on S, so the first bed should be W whenever W is clear, and the
+  pilot cannot see the dragon's height. A low perch is now one bed lost, not all of them.
 - **The pearl into the pit hits a perched dragon (END-20).**
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the

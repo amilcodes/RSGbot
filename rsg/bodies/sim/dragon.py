@@ -32,7 +32,17 @@ from .physics import AABB, line_of_sight
 if TYPE_CHECKING:  # pragma: no cover
     from .world import SimWorld
 
-__all__ = ["Dragon", "EndCrystal"]
+__all__ = ["DRAGON_IMMUNE", "Dragon", "EndCrystal"]
+
+# 1.16.1 #minecraft:dragon_immune: the blocks EnderDragon.checkWalls leaves standing
+DRAGON_IMMUNE = frozenset(
+    "minecraft:" + n
+    for n in (
+        "barrier", "bedrock", "end_portal", "end_portal_frame", "end_gateway", "command_block", "repeating_command_block",
+        "chain_command_block", "structure_block", "jigsaw", "moving_piston", "obsidian", "crying_obsidian", "end_stone",
+        "iron_bars", "respawn_anchor",
+    )
+)
 
 
 class EndCrystal(Entity):
@@ -275,6 +285,7 @@ class Dragon(Entity):
                 self._takeoff(world, "timeout")
             else:
                 self._breath(world)
+                self._break_blocks(world)
         elif self.phase == "takeoff":
             self.y += 0.4
             if self.y >= self.flight_y:
@@ -336,6 +347,25 @@ class Dragon(Entity):
         cy = float(world.store(Dimension.END).surface_y(math.floor(cx), math.floor(cz)))
         world.spawn(AreaCloud(Dimension.END, cx, cy, cz, float(cfg["breath_radius"]), int(cfg["breath_duration_ticks"]), world.rules.num("dragon.breath_damage_per_second")))
         world.play_sound("subtitles.entity.ender_dragon.shoot", self.dim, (cx, cy, cz))
+
+    def _break_blocks(self, world: "SimWorld") -> None:
+        """1.16.1 EnderDragon.checkWalls, each tick: every block its head, neck and body boxes touch (floor of each edge,
+        both ends included) is removed without drops, except air, fire and #dragon_immune; a bed goes whole, unexploded.
+        Live 2026-11-07 END-51: perched low, its head took 7 beds off the floating S spot one by one, "Block placed" then
+        "Block broken", the dragon at 200. The sim checks the perched head only (its body box is the whole entity's)."""
+        b = self.head_box()
+        st = world.store(self.dim)
+        for x in range(math.floor(b.minx), math.floor(b.maxx) + 1):
+            for y in range(math.floor(b.miny), math.floor(b.maxy) + 1):
+                for z in range(math.floor(b.minz), math.floor(b.maxz) + 1):
+                    name = world.block_name(self.dim, x, y, z)
+                    if name in ("minecraft:air", "minecraft:fire") or name in DRAGON_IMMUNE:
+                        continue
+                    parts = world.bed_parts(self.dim, x, y, z)
+                    for c in parts or ((x, y, z),):
+                        st.set(c[0], c[1], c[2], 0)
+                        st.remove_entity(*c)
+                    world.record("block_removed", dim=self.dim.value, pos=(x, y, z), block=name, cause="dragon", by_player=False, drops=[])
 
     def _contact(self, world: "SimWorld") -> None:
         p = world.player

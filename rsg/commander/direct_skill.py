@@ -1721,9 +1721,9 @@ class DirectPrims:
         hp["notes"].append(f"seal: stepped back to {back.x},{back.y},{back.z} and plugged {here.x},{here.y}..{here.y + 1},{here.z} with {item.removeprefix('minecraft:')}")
         return None
 
-    async def _end_stance(self, ctx: SkillContext, mc: Any, what: str, where: tuple[int, int], rise: int, how: str) -> tuple[Any, int] | Outcome:
-        """(snapshot, Y0) when the player stands in the End's fountain cell ``where`` (feet Y0 + ``rise``), standing; a
-        failure saying where to stand otherwise."""
+    async def _end_stance(self, ctx: SkillContext, mc: Any, what: str, where: tuple[int, int], rise: int, how: str, hp: dict[str, Any]) -> tuple[Any, int] | Outcome:
+        """(snapshot, Y0) when the player stands in the End's fountain cell ``where`` (feet Y0 + ``rise``), stood up
+        first: every aim here is solved for the standing eye; a failure saying where to stand otherwise."""
         s = await frozen_snap(mc)
         if s.position is None:
             return Outcome.failed(ctx.call, "motor.f3_unreadable", f"{what}: position unknown")
@@ -1732,8 +1732,20 @@ class DirectPrims:
         if (math.floor(s.position.x), math.floor(s.position.z)) != where:
             return Outcome.failed(ctx.call, "direct.primitive_error", f"{what}: stand in the cell x {where[0]}, z {where[1]} (F3 x {where[0]}.2-{where[0]}.8, z "
                                   f"{where[1]}.2-{where[1]}.8: {how}); you are at {s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}")
-        if bool(getattr(mc, "sneak_held", False)):
-            await hold_sneak(ctx, False)  # crouched, use on a bed places the held item instead of using the bed
+        # stand up: crouched, use on a bed places the held item instead of using the bed, and every aim is solved for the
+        # standing eye. The crouch is the planner's sneak mode (hp) or a pinned key: live 2026-11-07 END-48, bed_bomb
+        # crouched in the pit hit the shield's top under the S ray; END-51, bed_setup ran in the sneak mode the pilot
+        # had turned on two decisions before, its second obsidian met the column bottom's south side 0.35 lower and
+        # went onto bed W's foot (5,62,2), which then hid W ("no ground for bed W") and sent every bed to S
+        if hp.get("sneak") or bool(getattr(mc, "sneak_held", False)):
+            hp["sneak"] = False
+            await hold_sneak(ctx, False)
+        await mc.ensure_running()
+        await mc.set_keys(KeyState())
+        await mc.wait(1)
+        s = await frozen_snap(mc)
+        if s.position is None:
+            return Outcome.failed(ctx.call, "motor.f3_unreadable", f"{what}: position unknown")
         return s, math.floor(s.position.y + 1e-6) - rise
 
     async def _aim_at(self, ctx: SkillContext, mc: Any, point: tuple[float, float, float], s: Any = None) -> Any:
@@ -1753,7 +1765,7 @@ class DirectPrims:
         missing supports are filled with cobblestone up to 3 deep (and so is the ground under bed W), and a cell
         holding another block is mined. Each target is checked on F3's targeted block before the click; built parts are
         kept."""
-        got = await self._end_stance(ctx, mc, "bed_setup", END_BUILD, 2, "on the ground 4 east and 2 south of the pillar, next to the bed spots")
+        got = await self._end_stance(ctx, mc, "bed_setup", END_BUILD, 2, "on the ground 4 east and 2 south of the pillar, next to the bed spots", hp)
         if isinstance(got, Outcome):
             return got
         s, y0 = got
@@ -1846,6 +1858,19 @@ class DirectPrims:
                     return bid
             return None
 
+        async def mine(c: tuple[int, int, int], bid: str) -> Outcome | None:
+            from .direct2_skill import best_tool
+
+            params: dict[str, Any] = {"x": c[0], "y": c[1], "z": c[2], "expect_id": bid}
+            tool = best_tool(getattr(s, "hotbar", None), bid)
+            if tool is not None:
+                params["tool"] = tool
+            out = await guarded(ctx, mc, delegate(ctx, self.registry, "motor.break_block", params), hp, "bed_setup", back_out=False)
+            if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
+                return Outcome.failed(ctx.call, out.reason or "direct.primitive_error", f"bed_setup: could not mine {c[0]},{c[1]},{c[2]} ({bid}): {out.detail}"[:600])
+            done.append(f"mined {c[0]},{c[1]},{c[2]}")
+            return None
+
         for rel in (*END_COLUMN, END_SHIELD):
             c = cell(rel)
             under = (c[0], c[1] - 1, c[2])
@@ -1853,16 +1878,9 @@ class DirectPrims:
             if bid is not None and bid.endswith("obsidian"):
                 continue
             if bid is not None and not bid.endswith(":air"):  # the island's ground stands higher here: mine it out
-                from .direct2_skill import best_tool
-
-                params: dict[str, Any] = {"x": c[0], "y": c[1], "z": c[2], "expect_id": bid}
-                tool = best_tool(getattr(s, "hotbar", None), bid)
-                if tool is not None:
-                    params["tool"] = tool
-                out = await guarded(ctx, mc, delegate(ctx, self.registry, "motor.break_block", params), hp, "bed_setup", back_out=False)
-                if out.status not in (OutcomeStatus.SUCCEEDED, OutcomeStatus.PARTIAL):
-                    return Outcome.failed(ctx.call, out.reason or "direct.primitive_error", f"bed_setup: could not mine {c[0]},{c[1]},{c[2]} ({bid}): {out.detail}"[:600])
-                done.append(f"mined {c[0]},{c[1]},{c[2]}")
+                failed = await mine(c, bid)
+                if failed is not None:
+                    return failed
             if rel != END_COLUMN[1]:
                 why = await fill_under(under)
                 if why is not None:
@@ -1872,7 +1890,20 @@ class DirectPrims:
                 return Outcome.failed(ctx.call, "direct.primitive_error", f"bed_setup: obsidian into {c[0]},{c[1]},{c[2]} failed: {what} at {under[0]},{under[1]},{under[2]} "
                                       f"was not in view to place on (a hole there? fill it with cobblestone first); done: {', '.join(done) or 'nothing'}")
             done.append(f"obsidian {c[0]},{c[1]},{c[2]}")
-        why = await fill_under(cell(END_BED_W[1]))  # bed W lies on the ground there
+        # bed W's own cell must be clear: live 2026-11-07 END-51, an obsidian left there covered the ground's top under it,
+        # which then read "missing" ("no ground for bed W"), and bed_bomb started on S, where the low-sitting dragon's
+        # head broke all 7 beds as they went down
+        wf = cell(END_BED_W[0])
+        bid = await read_cell(wf)
+        why: str | None = None
+        if bid is not None and bid.endswith("obsidian"):
+            why = f"obsidian stands in bed W's cell {wf[0]},{wf[1]},{wf[2]} (the kit's pickaxe cannot mine it)"
+        elif bid is not None and not bid.endswith((":air", ":fire")):
+            failed = await mine(wf, bid)
+            if failed is not None:
+                return failed
+        if why is None:
+            why = await fill_under(cell(END_BED_W[1]))  # bed W lies on the ground there
         if why is not None:
             done.append(f"no ground for bed W ({why}): bed_bomb starts on S")
         col, sh = cell(END_COLUMN[1]), cell(END_SHIELD)
@@ -2298,22 +2329,15 @@ class DirectPrims:
         """``bed_bomb n``: from the stance, up to n beds END_BED_GAP_TICKS apart, each placed facing east and clicked: the
         first on the ground spot W (kept to ~50 or less, so the dragon stays perched), the rest on the floating spot S
         beside the column (the strong one; the third goes off 10 ticks into the takeoff). Stops under 8 health, with no
-        bed in the hotbar, or when the first bed did not hurt the dragon (its head is not over the spots)."""
-        got = await self._end_stance(ctx, mc, "bed_bomb", END_STANCE, 1, "in the fountain's pit, 2 east of the pillar on its east-west line, one block lower than the ground")
+        bed in the hotbar, when the first bed did not hurt the dragon (its head is not over the spots), or when a bed is gone
+        the tick after its placing (the dragon's head is in the spot and breaks it: the rest are kept)."""
+        # stood up for the burst (_end_stance): from a crouched eye (0.35 lower) the S ray crosses the shield's top a
+        # hundredth of a block clear, so it lands on the shield (live 2026-11-07 END-48, crouched in the pit as the goal
+        # says: "the S spot is not in view (aimed at obsidian 4,65,0)" three times at a perch, no damage)
+        got = await self._end_stance(ctx, mc, "bed_bomb", END_STANCE, 1, "in the fountain's pit, 2 east of the pillar on its east-west line, one block lower than the ground", hp)
         if isinstance(got, Outcome):
             return got
         s, y0 = got
-        # stand up for the burst: every aim is solved for the standing eye, and from a crouched eye (0.35 lower) the S ray
-        # crosses the shield's top a hundredth of a block clear, so it lands on the shield (live 2026-11-07 END-48,
-        # crouched in the pit as the goal says: "the S spot is not in view (aimed at obsidian 4,65,0)" three times at a
-        # perch, no damage)
-        if hp.get("sneak"):
-            hp["sneak"] = False
-            await hold_sneak(ctx, False)
-        await mc.ensure_running()
-        await mc.set_keys(KeyState())
-        await mc.wait(1)
-        s = await frozen_snap(mc)
 
         def rel(c: tuple[int, int, int]) -> tuple[int, int, int]:
             return (c[0], y0 + c[1], c[2])
@@ -2384,6 +2408,7 @@ class DirectPrims:
                 blasts.append("no bed left in the hotbar")
                 break
             tried.add(idx)
+            held = idx < len(rows) and str(getattr(rows[idx], "state", "")) not in ("empty", "SlotState.EMPTY")
             await mc.ensure_running()
             await ctx.body.select_slot(idx)
             await mc.wait(1)
@@ -2391,7 +2416,8 @@ class DirectPrims:
             got_aim, s = await aim_place(spot)
             if got_aim == "blocked" and spot == "W":
                 w_left, spot = False, "S"
-                blasts.append("the ground spot W was not in view: S first")
+                tb, bid = s.targeted_block, str(getattr(s, "targeted_block_id", "") or "")
+                blasts.append(f"the ground spot W was not in view (aimed at {bid or 'nothing'} {None if tb is None else (tb.x, tb.y, tb.z)}): S first")
                 got_aim, s = await aim_place(spot)
             foot = spots[spot][0]
             if got_aim == "blocked":
@@ -2422,6 +2448,18 @@ class DirectPrims:
             if tb is None or (tb.x, tb.y, tb.z) != foot or not bid.endswith("_bed"):
                 if tb is not None and (tb.x, tb.y, tb.z) == foot and not bid.endswith(":air"):
                     blasts.append(f"bed {k + 1}: hotbar slot {idx + 1} placed {bid} on the {spot} spot, not a bed: mine it off, then bed_bomb again")
+                    break
+                after = list(getattr(s, "hotbar", None) or ())
+                if got_aim == "place" and held and idx < len(after) and str(getattr(after[idx], "state", "")) in ("empty", "SlotState.EMPTY"):
+                    # the slot's item went into the world and nothing stands at the foot: the perched dragon's head or neck
+                    # is in the spot and broke the bed the next tick, unexploded (1.16.1 EnderDragon.checkWalls). Live
+                    # 2026-11-07 END-51: perched low, it took all 7 beds off S this way, one per slot ("no bed left in the
+                    # hotbar" twice, the dragon at 200), each eaten bed read as a slot that held none
+                    left = sum(1 for i, r in enumerate(after) if i != idx and (str(getattr(getattr(r, "stack", None), "item", "") or "").endswith("_bed") or i in slots and i not in tried))
+                    blasts.append(f"bed {k + 1}: placed on the {spot} spot and gone the next tick, no blast (hotbar slot {idx + 1} emptied): the dragon's head or "
+                                  f"neck is IN that spot (perched, it breaks every block it touches, beds too; it sat low this perch). Stopped: every bed on "
+                                  f"{spot} goes the same way while it sits like this. Keep the rest{f' (about {left} in the hotbar)' if left else ''} for its next perch"
+                                  + ("" if spot == "W" else "; the ground spot W (foot 5 east 2 south, on the ground) is one block lower, below its head: clear it before then"))
                     break
                 if idx in slots or (idx < len(rows) and str(getattr(rows[idx], "state", "")) in ("unknown", "SlotState.UNKNOWN")):
                     continue  # that slot held no bed (nothing placed): the next
