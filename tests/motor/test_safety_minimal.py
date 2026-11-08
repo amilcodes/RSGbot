@@ -278,3 +278,22 @@ async def test_minimal_stairs_up_in_the_nether_seal_lava_resting_on_a_block_they
     assert not res.ok and res.reason == "motor.lava_exposed", res
     assert w.block_name(w.player.dim, 0, 74, -2) not in ("minecraft:air", "minecraft:lava"), w.block_name(w.player.dim, 0, 74, -2)
     assert r.player.health == 20 and r.player.fire_ticks == 0
+
+
+def test_a_blind_break_looks_through_where_lava_hides_only():
+    """The look through an opening whatever the light: the Nether or an unknown dimension, the Overworld below y 32;
+    never the End (no lava) and not the Overworld's surface."""
+    from types import SimpleNamespace
+
+    from rsg.core.units import Dimension, Vec3
+    from rsg.motor.primitives.blocks import _blind_where_lava_hides
+
+    def snap(dim, known=False):
+        return SimpleNamespace(dimension=dim, hazards_known=known)
+
+    assert _blind_where_lava_hides(snap(Dimension.NETHER), Vec3(0, 64, 0))
+    assert _blind_where_lava_hides(snap(None), Vec3(0, 64, 0))
+    assert _blind_where_lava_hides(snap(Dimension.OVERWORLD), Vec3(0, 20, 0))
+    assert not _blind_where_lava_hides(snap(Dimension.OVERWORLD), Vec3(0, 64, 0))
+    assert not _blind_where_lava_hides(snap(Dimension.END), Vec3(0, 20, 0))
+    assert not _blind_where_lava_hides(snap(Dimension.NETHER, known=True), Vec3(0, 64, 0))

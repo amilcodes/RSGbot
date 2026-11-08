@@ -584,7 +584,10 @@ def _blind_where_lava_hides(snap: Snapshot | None, feet: Vec3) -> bool:
     safety went on), block light under 8, and lava poured in: the kit burned, 17 -> 0."""
     if snap is None or getattr(snap, "hazards_known", False):
         return False
-    return lava_gate_strict(snap) or feet.y < LAVA_POCKET_Y
+    dim = getattr(snap, "dimension", None)
+    if dim is Dimension.END:
+        return False  # no lava in the End: no look behind each block a dig there breaks
+    return dim is not Dimension.OVERWORLD or feet.y < LAVA_POCKET_Y
 
 
 def lava_evidence_now(mc: MotorContext, snap: Snapshot | None) -> tuple[list[Vec3], bool]:
