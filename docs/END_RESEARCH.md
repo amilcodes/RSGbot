@@ -85,9 +85,25 @@ on the first landing tick with the head within 4.5, then every 10 ticks, 7 blast
 - So the next bed must go off when the head comes back close, not on a clock. Runners "place, pop" as she
   re-approaches.
 
-**E1.3 (bench, running):** the same, but each next blast only when the head is back within 4.5 and 10+ ticks after the
-last, up to 12 blasts over 400 ticks. Does she keep coming back into reach while held in landing, and how many beds
-reach 200?
+**E1.3 result (bench, 2026-11-08 01:21, P6n, landing strikes following the head; bench/pillar-P6n-adapt-0121.jsonl):
+A ONE-LANDING KILL.**
+- Blasts at ticks 0, 10, 45, 83, 93, 103, 138 did 31, 28, 28, 36, 38, 33, 18: 200 -> dying at tick 138.
+- The dragon stayed in LANDING throughout (about 7 s), pushed out by each blast and coming back within 4.5 each time.
+- 7 beds: the guide's 4-7.
+- One sample; replications (--no-kill, 4 landings on bench world BENCH-E13-1) are running.
+
+**What it takes live (the next questions):**
+- **Q3, placement and cover.** P6n needs a bed on top of an obsidian on the pillar top. Its top face is not clickable
+  from the pit (E1b), and a spot shielded by the pillar is hidden from the clicking eye. To find: a placeable spot near
+  the pillar top whose head-following blasts are still strong, and a stance with cover from it (a placed shield, as the
+  S layout has). Candidates: a bed beside the pillar's top block (E0: B4ne about as strong as P6), the player standing
+  higher, or a pre-placed bed clicked from below (its head half overhangs; the bottom face is visible from the pit).
+- **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
+  return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
+  or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
+  the old 3-4 tick strike.
+- **Q5, the player in a landing.** Wings and breath during the landing at the stance (wing_zone.py: the pit floor was
+  never in a wing box while landing).
 
 **Decision rule:** adopt pillar-top beds if E1 shows at least 150 in one perch from 7 blasts at a 10-tick rhythm, or
 the dragon held in landing by the blasts. Otherwise keep W/S and work on the takeoff beds.
