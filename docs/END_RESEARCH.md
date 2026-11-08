@@ -255,6 +255,13 @@ strike.**
     - Model (live/end/train_head_detector.py): a small CNN on 160x90 colour, P(head within 4.5 now) plus the distance.
       Validated on held-out landings.
     - Then E9b: the bench fires on the model alone; then landing_bomb or a watch action fires on it live.
+  - **E9a (bench, 02:15, design (a), 10 head-following landings; bench/ds-0215/, 6249 frames, 369 MB):** 10 of 10
+    killed in 6-7 again (the oracle-timed strike: 40 of 40 so far).
+  - **E9 first model (head_det.pt; landings 0-7 to train, 8-9 to validate; 4980 train frames, 256 near):**
+    - Best validation F1 0.43 at p >= 0.6 (precision 0.34, recall 0.59).
+    - Its firings landed with the head at a median 4.9: 34% within 4.5, 76% within 6. The pixel cue's were mostly 6-12
+      out.
+  - **E9b (running):** the bench fires on the detector alone (start and every blast, 10+ ticks apart), 4 landings.
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
