@@ -51,6 +51,7 @@ DEFAULT_ACTION_TICKS: dict[str, int] = {
     "look": 1,
     "aim_at_screen": 1,
     "select_slot": 1,
+    "pick_block": 1,
     "drop": 1,
     "swap_offhand": 1,
     "open_inventory": 1,

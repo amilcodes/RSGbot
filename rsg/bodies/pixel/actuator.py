@@ -413,6 +413,11 @@ class PixelActuator:
     async def select_slot(self, slot: int) -> PrimitiveResult:
         return await self._tap_logical(f"hotbar.{slot + 1}", "select_slot")
 
+    @_guard("pick_block")
+    async def pick_block(self) -> PrimitiveResult:
+        """Survival pick block: the targeted block's item into the hand from the inventory (the middle mouse button)."""
+        return await self._tap_logical("pick_item", "pick_block")
+
     @_guard("drop")
     async def drop(self, stack: bool) -> PrimitiveResult:
         if stack:

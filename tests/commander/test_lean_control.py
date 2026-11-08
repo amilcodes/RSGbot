@@ -1913,6 +1913,30 @@ async def test_landing_setup_builds_the_wall_and_landing_bomb_fires_beside_the_p
     assert w.player.health >= 14.0, (w.player.health, out.detail)
 
 
+async def test_landing_bomb_loads_the_next_bed_by_pick_block_in_the_sim():
+    """The user 2026-11-08: pick block for the beds. landing_bomb places a bed, pick-blocks it (1.16 survival: the bed
+    item from the main inventory into the emptied hand) and clicks it (a bed block's use goes first, whatever is held),
+    so beds kept in the main inventory fire one after another without the inventory screen."""
+    from rsg.bodies.sim.inventory import SimStack
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=43)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 1.5, 69.0, 2.5, yaw=180.0, pitch=0.0)
+    give(w, ("minecraft:white_bed", 1), ("minecraft:cooked_beef", 4))  # one bed in the hotbar ...
+    inv = w.player.inventory
+    inv.main[12], inv.main[20] = SimStack("minecraft:white_bed", 1), SimStack("minecraft:white_bed", 1)  # ... two in the main inventory
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "landing_bomb", "n": 3}], "hazard_gate": False, "damage_stop": False}, tick_budget=600)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    assert len(w.events("bed_exploded")) == 3, (len(w.events("bed_exploded")), out.detail)
+    assert len(w.events("pick_block")) == 2 and "2 bed(s) loaded from the inventory by pick block" in (out.detail or ""), out.detail
+    assert inv.count("minecraft:white_bed") == 0, inv.count("minecraft:white_bed")
+
+
 async def test_landing_actions_refuse_outside_their_cell_in_the_sim():
     from rsg.bodies.sim.testkit import give, place_player
     from rsg.core.outcome import OutcomeStatus

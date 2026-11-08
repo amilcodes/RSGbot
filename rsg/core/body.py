@@ -362,6 +362,14 @@ class ComposedBody:
         self._require_running("use")
         return await self._actuator.use(hold_ticks)
 
+    async def pick_block(self) -> PrimitiveResult:
+        """Survival pick block at the crosshair (optional: an actuator without it fails softly)."""
+        self._require_running("pick_block")
+        fn = getattr(self._actuator, "pick_block", None)
+        if fn is None:
+            return PrimitiveResult.failure("body.unsupported", detail={"action": "pick_block"})
+        return await fn()
+
     async def select_slot(self, slot: int) -> PrimitiveResult:
         if not 0 <= slot <= 8:
             raise ValueError("hotbar slot must be 0..8")

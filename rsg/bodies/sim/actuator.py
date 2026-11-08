@@ -259,6 +259,13 @@ class SimActuator(PrivilegedAdapter):
         self.world.action_select_slot(slot)
         return self._ok(self._discrete("select_slot"))
 
+    async def pick_block(self) -> PrimitiveResult:
+        self._pre()
+        if (bad := self._blocked()) is not None:
+            return bad
+        self.world.action_pick_block()
+        return self._ok(self._discrete("pick_block"))
+
     async def drop(self, stack: bool) -> PrimitiveResult:
         self._pre()
         if (bad := self._blocked()) is not None:

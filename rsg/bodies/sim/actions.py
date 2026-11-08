@@ -117,6 +117,29 @@ class PlayerActions:
             if p.use.kind in ("eat", "drink", "bow"):
                 p.use = UseState("none")
 
+    def action_pick_block(self: "SimWorld") -> None:
+        """1.16.1 survival pick block (Minecraft.pickBlock, Inventory.pickSlot): the targeted block's item, when the
+        inventory holds one: in the hotbar it is selected; from the main inventory it is swapped into the first empty
+        hotbar slot from the selected one (else the selected slot), which is selected. Nothing otherwise."""
+        p = self.player
+        if not p.alive or p.window is not None:
+            return
+        hit = self.target_block()
+        if hit is None:
+            return
+        name = self.block_name(p.dim, hit.x, hit.y, hit.z)
+        inv = p.inventory
+        i = inv.find(lambda s: s.item == name)
+        if i is None:
+            return
+        if i < 9:
+            self.action_select_slot(i)
+            return
+        j = next((k % 9 for k in range(inv.selected, inv.selected + 9) if inv.main[k % 9] is None), inv.selected)
+        inv.main[j], inv.main[i] = inv.main[i], inv.main[j]
+        self.action_select_slot(j)
+        self.record("pick_block", item=name, slot=j)
+
     def action_drop(self: "SimWorld", stack: bool) -> None:
         p = self.player
         if not p.alive or p.window is not None:

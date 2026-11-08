@@ -178,6 +178,12 @@ class LeasedBody:
     async def select_slot(self, slot: int) -> PrimitiveResult:
         return await self._b.select_slot(slot)
 
+    async def pick_block(self) -> PrimitiveResult:
+        fn = getattr(self._b, "pick_block", None)
+        if fn is None:
+            return PrimitiveResult.failure("body.unsupported", detail={"action": "pick_block"})
+        return await fn()
+
     async def drop(self, stack: bool = False) -> PrimitiveResult:
         return await self._b.drop(stack)
 

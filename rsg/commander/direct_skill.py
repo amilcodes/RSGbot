@@ -2671,6 +2671,8 @@ class DirectPrims:
         bar0 = bar = await dragon_bar()
         tried: set[int] = set()
         last_blast: int | None = None
+        loaded: int | None = None  # the hotbar slot pick block filled with the next bed (the user's pick-block design)
+        picks = 0
         k = 0
         while k < n:
             s = await frozen_snap(mc)
@@ -2678,13 +2680,15 @@ class DirectPrims:
                 blasts.append(f"stopped at {s.health:g} health")
                 break
             rows = list(getattr(s, "hotbar", None) or ())
-            idx = next((i for i in slots if i not in tried and 0 <= i < 9), None)
+            idx, loaded = loaded, None
+            if idx is None:
+                idx = next((i for i in slots if i not in tried and 0 <= i < 9), None)
             if idx is None:
                 idx = next((i for i, r in enumerate(rows) if i not in tried and str(getattr(getattr(r, "stack", None), "item", "") or "").endswith("_bed")), None)
             if idx is None:
                 idx = next((i for i, r in enumerate(rows) if i not in tried and str(getattr(r, "state", "")) in ("unknown", "SlotState.UNKNOWN")), None)
             if idx is None:
-                blasts.append("no bed left in the hotbar")
+                blasts.append("no bed left in the hotbar" + ("; any left in the inventory need a bed in view to pick from, or the inventory screen" if picks else ""))
                 break
             tried.add(idx)
             held = idx < len(rows) and str(getattr(rows[idx], "state", "")) not in ("empty", "SlotState.EMPTY")
@@ -2720,6 +2724,22 @@ class DirectPrims:
                     continue  # that slot held no bed
                 blasts.append(f"bed {k + 1}: not placed beside the pillar's top (the foot cell shows {bid or 'nothing'})")
                 break
+            # pick block on the bed in the crosshair: the next bed from the inventory into the (emptied) hand, so every bed
+            # in the inventory is in reach without the inventory screen (1.16 survival pickSlot); the click below still
+            # uses the bed block, whatever is held
+            pick = getattr(ctx.body, "pick_block", None)
+            if pick is not None:
+                with contextlib.suppress(Exception):
+                    await mc.ensure_running()
+                    r = await pick()
+                    await mc.wait(1)
+                    s3 = await frozen_snap(mc)
+                    sel = getattr(s3, "selected_slot", None)
+                    after = list(getattr(s3, "hotbar", None) or ())
+                    if getattr(r, "ok", True) and sel is not None and sel < len(after) and str(getattr(after[sel], "state", "")) not in ("empty", "SlotState.EMPTY"):
+                        loaded, picks = sel, picks + 1
+                        tried.discard(sel)
+                s = await bed_at_foot()  # back onto the bed for the click (a read passes a tick)
             if last_blast is not None:
                 await mc.wait(max(0, END_BED_GAP_TICKS - (ctx.clock.igt_ticks() - last_blast)))
             hb = s.health
@@ -2737,6 +2757,8 @@ class DirectPrims:
                 break
             bar = after_bar if after_bar is not None else bar
         bar_note = "" if bar0 is None or bar is None else f"; dragon {bar0 * 200:.0f} -> {bar * 200:.0f} HP"
+        if picks:
+            blasts.append(f"{picks} bed(s) loaded from the inventory by pick block")
         hp["notes"].append(f"landing_bomb: {'; '.join(blasts)}" + (f"; health {h0:g} -> {s.health:g}" if h0 is not None and s.health is not None else "") + bar_note)
         return None
 
