@@ -472,6 +472,12 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       start.
     - Measure from END-60 on: strikes per landing, health at each, deaths in the cell (fireballs), beds per landing.
       Revert if the cell proves deadly.
+  - **END-59 died in the restart onto this decision, a harness bug, not the strategy.**
+    - Under the old goal it had left the cell for the watch spot. It was stopped there at 15.5 health while the dragon
+      strafed.
+    - The continue attempt's start unfroze the leftover freeze about 4 s before lockstep froze the world again. ~90
+      ticks ran unsteered, a fireball's cloud landed on it (15 -> 4), and it died at its first action.
+    - Fix: an in-place restart onto lockstep keeps the freeze until lockstep holds its own.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
