@@ -4,8 +4,13 @@ From the landing strike's stance (pit cell 1 east, 2 south of the End pillar, lo
 pitch -42), a small CNN tells from the frame and its difference from the previous tick's whether the LANDING dragon's
 head is within ~4.5 of the strike spot now (fire the waiting bed). Trained on bench frames labelled with the oracle head
 (live/end/train_head_detector.py: the same architecture); the model file is operator data on the run machine
-(RSG_LANDING_DETECTOR, default ~/rsg/live/end/head_det_v3.pt), never in a run's reach otherwise. A magenta gate (the
-LANDING's breath particles at the head: few past ~12 blocks) rules out far frames.
+(RSG_LANDING_DETECTOR, default ~/rsg/live/end/head_det_v3.pt), never in a run's reach otherwise.
+
+No magenta gate by default (2026-11-08, E12). The gate (the LANDING's breath particles at the head) was meant to rule
+out far frames, but after a blast the smoke hides the breath: at the blast moments of the recorded landings the largest
+blob was a median 20 px at 640x360, so a 150 px gate shut the detector exactly when the follow-ups were due (E10b 0 of 4,
+END-58 one firing). Ungated at P >= 0.8 the bench killed 2 of 4 landings in 6 blasts (E12). A gate, when given, is in
+640x360 pixels whatever the frame's size (live frames are 1280x720).
 
 torch is imported only when a detector is loaded.
 """
@@ -20,19 +25,22 @@ import numpy as np
 
 DEFAULT_PATH = "~/rsg/live/end/head_det_v3.pt"
 W, H = 160, 90
-GATE_PX = 150.0  # the largest magenta blob below this: no landing dragon near (bench E9c)
+GATE_PX = 0.0  # off (E12); a gate is the largest magenta blob, in 640x360 pixels, under which nothing fires
+GATE_REF_AREA = 640 * 360  # the gate's reference frame area
 
 
-def magenta_area(img: np.ndarray) -> float:
-    """The largest magenta blob (dragon-breath particles) in a BGR frame, the boss bar and the hotbar masked."""
+def magenta_area(img: np.ndarray, *, normalized: bool = False) -> float:
+    """The largest magenta blob (dragon-breath particles) in a BGR frame, the boss bar and the hotbar masked; with
+    ``normalized`` in 640x360 pixels whatever the frame's size."""
     import cv2
 
     h = img.shape[0]
+    scale = GATE_REF_AREA / float(img.shape[0] * img.shape[1]) if normalized else 1.0
     m = cv2.inRange(cv2.cvtColor(img, cv2.COLOR_BGR2HSV), (140, 120, 110), (170, 255, 255))
     m[: int(h * 0.06)] = 0
     m[int(h * 0.88):] = 0
     _, _, stats, _ = cv2.connectedComponentsWithStats(m, 8)
-    return float(max((int(a) for a in stats[1:, cv2.CC_STAT_AREA]), default=0))
+    return float(max((int(a) for a in stats[1:, cv2.CC_STAT_AREA]), default=0)) * scale
 
 
 def _net(channels: int) -> Any:
@@ -78,13 +86,14 @@ class LandingHeadDetector:
         self._prev = None
 
     def p_near(self, img: np.ndarray) -> float:
-        """The probability for one BGR frame (the next tick's frame after the previous call); 0 when the gate is not met."""
+        """The probability for one BGR frame (the next tick's frame after the previous call); 0 when a gate is set and
+        not met."""
         import cv2
         import torch
 
         x = (cv2.resize(img, (int(self.size[0]), int(self.size[1])), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0).transpose(2, 0, 1)
         prev, self._prev = self._prev, x
-        if magenta_area(img) < self.gate_px:
+        if self.gate_px > 0 and magenta_area(img, normalized=True) < self.gate_px:
             return 0.0
         if self.pairs:
             x = np.concatenate([x, x - (prev if prev is not None else x)])
@@ -92,4 +101,4 @@ class LandingHeadDetector:
             return float(torch.sigmoid(self.net(torch.tensor(x)[None])[0, 0]))
 
 
-__all__ = ["DEFAULT_PATH", "GATE_PX", "LandingHeadDetector", "magenta_area"]
+__all__ = ["DEFAULT_PATH", "GATE_PX", "GATE_REF_AREA", "LandingHeadDetector", "magenta_area"]

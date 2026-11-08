@@ -2086,7 +2086,9 @@ async def test_landing_strike_hands_back_when_hurt_in_the_sim():
     assert "ended: HURT" in (out.detail or "") and "0 strike(s) in 20 ticks" in (out.detail or ""), out.detail
 
 
-def test_landing_head_detector_loads_a_model_and_gates_on_magenta(tmp_path):
+def test_landing_head_detector_loads_a_model_ungated_and_gates_in_640x360_pixels(tmp_path):
+    """E12 (2026-11-08): no magenta gate by default (it shut the detector after each blast's smoke); a gate, when set,
+    counts 640x360 pixels whatever the frame's size."""
     import numpy as np
     import torch
 
@@ -2096,13 +2098,16 @@ def test_landing_head_detector_loads_a_model_and_gates_on_magenta(tmp_path):
     path = tmp_path / "det.pt"
     torch.save({"state": net.state_dict(), "pairs": True, "threshold": 0.7}, path)
     det = landing_head.LandingHeadDetector(str(path))
-    assert det.pairs and det.threshold == 0.7
-    dark = np.zeros((360, 640, 3), np.uint8)
-    assert det.p_near(dark) == 0.0  # no breath particles: gated out
+    assert det.pairs and det.threshold == 0.7 and det.gate_px == 0.0
+    dark = np.zeros((720, 1280, 3), np.uint8)
+    assert 0.0 < det.p_near(dark) < 1.0  # ungated: the net's own answer, even with no breath in view
     pink = dark.copy()
-    pink[100:140, 300:340] = (230, 40, 220)  # BGR magenta, 1600 px
-    p = det.p_near(pink)
-    assert 0.0 <= p <= 1.0
+    pink[200:240, 600:640] = (230, 40, 220)  # BGR magenta: 1600 px at 1280x720, 400 at 640x360
+    assert abs(landing_head.magenta_area(pink, normalized=True) - 400.0) < 1.0
+    gated = landing_head.LandingHeadDetector(str(path), gate_px=500.0)
+    assert gated.p_near(pink) == 0.0
+    passed = landing_head.LandingHeadDetector(str(path), gate_px=300.0)
+    assert 0.0 <= passed.p_near(pink) <= 1.0 and passed.p_near(dark) == 0.0
 
 
 async def test_landing_actions_refuse_outside_their_cell_in_the_sim():
