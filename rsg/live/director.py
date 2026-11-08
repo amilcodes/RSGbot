@@ -86,6 +86,7 @@ log = logging.getLogger(__name__)
 
 TICKS_PER_SECOND = 20
 GOAL_MODEL_ID = "segment.goal"
+START_HOLD_OWNER = "start_hold"  # a leftover freeze kept from the attempt's start into lockstep (in-place restarts)
 DECISION_EVENTS: tuple[type[Event], ...] = (
     OptionSetOffered,
     ArbiterDecided,
@@ -299,7 +300,14 @@ class SegmentDirector:
         ok, why = fz.available()
         if ok:
             frozen = await fz.frozen()
-            if frozen:
+            if frozen and self._hold_leftover_freeze():
+                # an in-place restart (scenario continue) onto lockstep: the world stays frozen into lockstep's own
+                # freeze. Live 2026-11-08 END-59: unfrozen here, the world ran ~90 ticks unsteered before lockstep froze
+                # it again; a fireball's cloud landed on the player in that window, 15 -> 4 -> dead
+                fz.owners.clear()
+                fz.owners.add(START_HOLD_OWNER)
+                self._oplog("tick freeze left over from an earlier process", "kept: the world stays frozen into lockstep (an in-place restart)")
+            elif frozen:
                 await fz.force_unfreeze()
                 self._oplog("tick freeze left over from an earlier process", "unfrozen before the attempt")
         if self.options.think_pause != "tick_freeze":
@@ -312,6 +320,20 @@ class SegmentDirector:
         self._think = TickFreezePauser(agent.body, fz)
         agent.pause.actuator = self._think
         self._oplog("think pauses freeze ticks through the oracle", f"{self.ruleset.mode.value} / {self.ruleset.role.value}: no pause menu, the frame stays the game view")
+
+    def _hold_leftover_freeze(self) -> bool:
+        """Whether a leftover freeze is kept into lockstep: the attempt continues a world in place (scenario continue: no
+        setup commands to run in it) with lockstep and tick-freeze think pauses."""
+        spec = getattr(self, "spec", None)
+        scenario = getattr(getattr(spec, "setup", None), "scenario", None)
+        return (scenario == "continue" and self.options.think_pause == "tick_freeze"
+                and bool((self.options.commander or {}).get("lockstep")))
+
+    async def _release_start_hold(self) -> None:
+        """Let go of a leftover freeze kept at the start (after lockstep has taken its own, or when it did not start)."""
+        fz = self._freezer
+        if fz is not None and START_HOLD_OWNER in fz.owners:
+            await fz.unfreeze(START_HOLD_OWNER)
 
     async def _start_lockstep(self, agent: LiveAgent) -> None:
         """``commander.lockstep`` with the tick freeze: the world stays frozen from here on and runs only for the
@@ -326,6 +348,7 @@ class SegmentDirector:
         sess = LockstepSession(self.arena, self.tick_freezer(), self.ruleset)
         await sess.start(agent)
         self._lockstep = sess
+        await self._release_start_hold()  # lockstep holds the freeze now: no tick ran in between
         self._oplog("lockstep on", "the world stays frozen; game time passes only as exact tick steps the body asks for")
 
     async def _freeze_at_end(self) -> None:
@@ -552,6 +575,7 @@ class SegmentDirector:
             self.ev.save_frame(agent.body.last_frame, "start_full", scale=1.0)
             self._start_video(agent)
             await self._start_lockstep(agent)
+            await self._release_start_hold()  # lockstep refused or off: the world runs as before
             stack_task = asyncio.create_task(agent.stack.run(max_steps=spec.max_steps), name="segment.stack")
             outcome, cause = await self._watch(agent, stack_task)
             stack_result = await self._stop_stack(agent, stack_task, cause or outcome)
@@ -565,6 +589,7 @@ class SegmentDirector:
             self.ev.write_json("crash.json", {"error": cause, "trace": traceback.format_exc()})
         finally:
             await self._freeze_at_end()
+            await self._release_start_hold()  # an attempt that ended before lockstep took over (the end freeze, if any, holds)
             await self._stop_lockstep()
             final, final_verdict, timing = await self._finish(clock, t_wall0)
             video_rec = await self._stop_video()
