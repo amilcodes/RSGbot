@@ -261,7 +261,18 @@ strike.**
     - Best validation F1 0.43 at p >= 0.6 (precision 0.34, recall 0.59).
     - Its firings landed with the head at a median 4.9: 34% within 4.5, 76% within 6. The pixel cue's were mostly 6-12
       out.
-  - **E9b (running):** the bench fires on the detector alone (start and every blast, 10+ ticks apart), 4 landings.
+  - **E9b result (bench, 02:3x, design (a), the detector alone, 10 blasts, 4 landings; bench/e9b-*.jsonl): 0 of 4, but
+    144 and 174 in two.**
+    - The other two lost the first strike to firings with the head 32-35 out, on the approach (false positives far out).
+    - Better than the pixel cue (74-86), not yet reliable.
+  - **E9c (running):** the same, gated by the magenta cue (the largest blob >= 150 px, which rules out far frames), 12
+    blasts. Next after it: more data (20-30 landings, far-approach frames as hard negatives), and two-frame input for
+    motion.
+- **Pick block (the user's design, 2026-11-08, 449a5b1).**
+  - body.pick_block: the pick-item key; 1.16 survival pickSlot in the sim.
+  - landing_bomb's one-slot loop: place a bed, pick-block it (the next bed from the main inventory into the emptied
+    hand), click it.
+  - Every bed in the kit is then in reach mid-strike, without named slots or the inventory screen.
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
