@@ -91,7 +91,9 @@ class OracleSample:
             "scenario_outcome": rec.get("outcome"),
             "scenario_deaths": (rec.get("stats") or {}).get("deaths"),
             "error": self.error,
-            **({"dragon": {k: self.dragon.get(k) for k in ("dragon_alive", "health", "phase", "crystals_alive")}} if self.dragon else {}),
+            # pos and head_pos: operator data for the research loop (the landing detector's live P against the head's
+            # distance, docs/END_RESEARCH.md); the oracle record never reaches the pilot
+            **({"dragon": {k: self.dragon.get(k) for k in ("dragon_alive", "health", "phase", "crystals_alive", "pos", "head_pos")}} if self.dragon else {}),
         }
 
 

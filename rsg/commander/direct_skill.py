@@ -2893,11 +2893,26 @@ class DirectPrims:
         with contextlib.suppress(Exception):
             await ctx.body.capture()
         bar0 = await bar()
+        base = (await frozen_snap(mc)).health  # health to watch (reset after each strike: its own blast costs 2-3)
+        # RSG_LANDING_TRACE (operator, research loop): each tick's P as JSON lines, joined offline with the oracle's head
+        # positions to measure the live detector as the bench does (END-61: 3 strikes in a landing against the bench's 6-11)
+        trace = None
+        tpath = os.environ.get("RSG_LANDING_TRACE")
+        if tpath:
+            with contextlib.suppress(Exception):
+                trace = open(os.path.expanduser(tpath), "a", encoding="utf-8")
+        try:
+            return await self._landing_strike_loop(ctx, mc, ticks, hp, det, pix, bomb, bar, notes, bar0, base, trace)
+        finally:
+            if trace is not None:
+                trace.close()
+
+    async def _landing_strike_loop(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any], det: Any, pix: Any, bomb: Any,
+                                   bar: Any, notes: list[str], bar0: float | None, base: float | None, trace: Any) -> Outcome | None:
         last_fire: int | None = None
         best = 0.0
         waited = fired = 0
         why = f"{ticks} ticks passed"
-        base = (await frozen_snap(mc)).health  # health to watch (reset after each strike: its own blast costs 2-3)
         while waited < ticks:
             stop = await poll_aborts(ctx)
             if stop is not None:
@@ -2913,6 +2928,9 @@ class DirectPrims:
             p_near = det.p_near(img)
             best = max(best, p_near)
             now = ctx.clock.igt_ticks()
+            if trace is not None:
+                with contextlib.suppress(Exception):
+                    trace.write(json.dumps({"igt": now, "p": round(p_near, 4), "waited": waited, "fired": fired}) + "\n")
             if p_near >= det.threshold and (last_fire is None or now - last_fire >= END_BED_GAP_TICKS):
                 note = await bomb(False)
                 # the gap counts from the blast, not from the re-arm after it (live 2026-11-08 END-61: 3 strikes in a

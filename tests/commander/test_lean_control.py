@@ -3364,3 +3364,40 @@ async def test_landing_strike_spaces_its_blasts_from_the_blast_not_from_the_re_a
     assert len(ticks) >= 3 and len(rearm) == len(ticks), (ticks, out.detail)
     # the next blast follows the re-arm (and its look back) at once: no END_BED_GAP_TICKS added after it
     assert all(g < max(max(rearm), END_BED_GAP_TICKS) + END_BED_GAP_TICKS for g in gaps), (gaps, rearm, out.detail)
+
+
+async def test_landing_strike_writes_its_p_trace_when_asked_in_the_sim(tmp_path, monkeypatch):
+    """RSG_LANDING_TRACE (operator, research loop): each tick's P as a JSON line, to be joined offline with the oracle's
+    head positions (docs/END_RESEARCH.md: the live detector measured as the bench is)."""
+    import json
+
+    import numpy as np
+
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.units import Dimension
+
+    path = tmp_path / "trace.jsonl"
+    monkeypatch.setenv("RSG_LANDING_TRACE", str(path))
+    w = _end_fountain(seed=49)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 1.5, 69.0, 2.5, yaw=180.0, pitch=0.0)
+    give(w, ("minecraft:white_bed", 2), ("minecraft:cooked_beef", 4))
+    h, reg = await _sim_direct(w)
+
+    class Det:
+        threshold = 0.9
+
+        def reset(self):
+            pass
+
+        def p_near(self, img):
+            return 0.25
+
+    skill = reg.get("direct.prims")
+    skill._landing_det = Det()
+    h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
+    await h.run_skill(skill, {"actions": [{"do": "landing_strike", "ticks": 12}], "hazard_gate": False, "damage_stop": False}, tick_budget=600)
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    assert len(rows) == 12 and all(r["p"] == 0.25 and r["fired"] == 0 for r in rows), rows[:3]
+    assert rows[-1]["igt"] > rows[0]["igt"]
