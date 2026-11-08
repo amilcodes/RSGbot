@@ -2886,6 +2886,7 @@ class DirectPrims:
         best = 0.0
         waited = fired = 0
         why = f"{ticks} ticks passed"
+        base = (await frozen_snap(mc)).health  # health to watch (reset after each strike: its own blast costs 2-3)
         while waited < ticks:
             stop = await poll_aborts(ctx)
             if stop is not None:
@@ -2914,9 +2915,20 @@ class DirectPrims:
                     break
                 await self._probe_look(ctx, mc, LAND_LOOK[0], LAND_LOOK[1])
                 det.reset()
+                base = (await frozen_snap(mc)).health
             s = await frozen_snap(mc)
             if s.health is not None and s.health < 8:
                 why = f"health {s.health:g}"
+                break
+            # anything else that hurts or a shot: the pilot's to dodge, at once (live 2026-11-08 END-56: landing_strike
+            # called while the dragon strafed sat 15 health away in the cell before the damage stop)
+            if base is not None and s.health is not None and s.health < base - 1.5:
+                why = (f"HURT {base:g} -> {s.health:g} (not by a strike: a fireball's cloud or the dragon? sprint 6+ blocks out of "
+                       "the cloud now, then come back for the landing)")
+                break
+            shot = next((ln for ln in heard_lines(s) if str(getattr(ln, "key", "") or "").startswith(DRAGON_SHOOT)), None)
+            if shot is not None:
+                why = "FIREBALL: 'Dragon shoots': it is strafing, not landing: sprint 8+ blocks sideways now"
                 break
             b = await bar()
             if b is not None and b <= 0.0:

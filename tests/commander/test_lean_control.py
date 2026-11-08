@@ -2036,6 +2036,44 @@ async def test_landing_strike_fires_the_waiting_bed_when_the_detector_says_near_
     assert all(tuple(e.data["head"]) == (1, 72, -1) for e in w.events("bed_exploded")), out.detail
 
 
+async def test_landing_strike_hands_back_when_hurt_in_the_sim():
+    """Live 2026-11-08 END-56: landing_strike called while the dragon strafed stood 15 health away in its cell before the
+    damage stop. Hurt by something other than its own strike, it stops at once for the pilot to dodge."""
+    import numpy as np
+
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=48)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 1.5, 69.0, 2.5, yaw=180.0, pitch=0.0)
+    give(w, ("minecraft:white_bed", 2), ("minecraft:cooked_beef", 4))
+    h, reg = await _sim_direct(w)
+
+    class Det:
+        threshold = 0.5
+        n = 0
+
+        def reset(self):
+            pass
+
+        def p_near(self, img):
+            self.n += 1
+            if self.n == 20:
+                w.player.health -= 6.0  # a cloud's bite, not a strike
+            return 0.0
+
+    skill = reg.get("direct.prims")
+    skill._landing_det = Det()
+    h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
+    out = await h.run_skill(skill, {"actions": [{"do": "landing_strike", "ticks": 200}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
+    # (the runner marks any call that lost health direct.damaged: the point is that it stopped at once, with the reason)
+    assert out.status is OutcomeStatus.SUCCEEDED or out.reason == "direct.damaged", (out.reason, out.detail)
+    assert "ended: HURT" in (out.detail or "") and "0 strike(s) in 20 ticks" in (out.detail or ""), out.detail
+
+
 def test_landing_head_detector_loads_a_model_and_gates_on_magenta(tmp_path):
     import numpy as np
     import torch
