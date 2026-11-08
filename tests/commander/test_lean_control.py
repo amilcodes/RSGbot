@@ -1949,9 +1949,21 @@ async def test_run_in_to_the_landing_strike_cell_goes_round_its_wall_in_the_sim(
         w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
     place_player(w, 26.5, 70.0, 0.5, yaw=90.0, pitch=20.0)
     h, reg = await _sim_direct(w)
+    trail: list[tuple[float, float, float]] = []
+    step = w.step
+
+    def traced() -> None:
+        step()
+        trail.append((w.player.x, w.player.y, w.player.z))
+
+    w.step = traced  # type: ignore[method-assign]
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "run_in", "x": 1, "z": 2}], "hazard_gate": True}, tick_budget=2400)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
     assert (math.floor(w.player.x), math.floor(w.player.z)) == (1, 2) and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z, out.detail)
+    # END-58: the diagonal from (2,1) caught on the wall's corner (2,2) (the sim's step-up climbed it instead). Now
+    # centred on the rim cell (2,2) first, west of it only with the body clear of the wall (z >= 2.3)
+    assert any(max(abs(x - 2.5), abs(z - 2.5)) <= 0.12 and y >= 69.9 for x, y, z in trail), "never centred on the rim cell 2,2"
+    assert all(z >= 2.29 for x, y, z in trail if x < 2.3 and 1.0 <= z <= 3.0 and y < 71.5), [p for p in trail if p[0] < 2.3 and 1.0 <= p[2] <= 3.0][:5]
 
 
 async def test_landing_bomb_arms_a_bed_and_fires_it_at_once_in_the_sim():
@@ -3258,3 +3270,21 @@ def test_a_death_yield_tells_the_pilot_it_died() -> None:
     p.next_trigger, p.cur = None, mk()
     p._finish("YIELDED", "time slice of 3s", "", None)
     assert "not a failure" in p.next_trigger.detail
+
+
+async def test_goto_cell_settles_after_a_drop_into_the_pit_in_the_sim():
+    """Live 2026-11-08 END-58: goto_cell 1,2 from the rim's edge (1.8, 59, 2.4) ended at 1.19 in the pit, "not settled"
+    (a drift after the drop, or the landing dragon's wings beside it). It now taps again from the ground. The sim lands
+    settled from every start tried (21, with and without the second pass): a regression guard, not a reproduction."""
+    from rsg.bodies.sim.testkit import place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=46)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 2.2, 70.0, 2.45, yaw=90.0, pitch=35.0)  # on the rim cell 2,2's west edge, facing west
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 1, "z": 2}], "hazard_gate": False}, tick_budget=600)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail, w.player.x, w.player.y, w.player.z)
+    assert abs(w.player.x - 1.5) <= 0.25 and abs(w.player.z - 2.5) <= 0.25 and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z)

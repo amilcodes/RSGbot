@@ -144,6 +144,7 @@ BED_MISS_HP = 20.0  # a first bed taking less than this missed the head (under i
 # landing; fired as its head comes back within ~4.5 of a bed floating beside the pillar's top bedrock, 6-7 beds killed
 # it in 30 of 30 bench landings (E4, E2c). The stance: pit cell LAND_STANCE behind a 2-high obsidian wall (2-3 a bed).
 LAND_STANCE = (1, 2)  # the pit cell the strike works from (feet Y0+1), 1 east and 2 south of the pillar
+LAND_RIM = (2, 2)  # the rim cell (one up) run_in centres on before stepping west down into LAND_STANCE, clear of the wall
 LAND_BACK = 0.65  # stand this far into the cell (its back, against the ring): the rays over the wall need the room
 LAND_LOOK = (166.0, -42.0)  # the strike's watch view from the stance (the pillar's top in the crosshair): the detector's
 # training view (bench frames, yaw 166 pitch -42 from 1.5, 2.5)
@@ -1971,26 +1972,31 @@ class DirectPrims:
         why = await self._cell_floor(ctx, mc, x, z)
         if why is not None:
             return Outcome.failed(ctx.call, "direct.primitive_error", why)
-        for _ in range(20):  # the taps: one tick toward the centre along the facing and its sides, no turning
+        for _pass in range(2):
+            for _ in range(20):  # the taps: one tick toward the centre along the facing and its sides, no turning
+                s = await frozen_snap(mc)
+                if s.position is None or s.facing is None:
+                    break
+                ox, oz = tx - s.position.x, tz - s.position.z
+                if max(abs(ox), abs(oz)) <= GOTO_TOL:
+                    break
+                yr = math.radians(float(s.facing.yaw))
+                fwd = ox * -math.sin(yr) + oz * math.cos(yr)
+                rgt = ox * -math.cos(yr) + oz * -math.sin(yr)
+                keys = {k: True for k, on in (("forward", fwd > 0.12), ("back", fwd < -0.12), ("right", rgt > 0.12), ("left", rgt < -0.12)) if on}
+                if not keys:
+                    break
+                await mc.ensure_running()
+                await mc.set_keys(KeyState(**keys))
+                await mc.wait(1)
+                await mc.set_keys(KeyState())
+                await mc.wait(3)
+            await land(mc)  # a drop into a lower cell lands
             s = await frozen_snap(mc)
-            if s.position is None or s.facing is None:
+            if s.position is not None and max(abs(tx - s.position.x), abs(tz - s.position.z)) <= GOTO_TOL + 0.07:
                 break
-            ox, oz = tx - s.position.x, tz - s.position.z
-            if max(abs(ox), abs(oz)) <= GOTO_TOL:
-                break
-            yr = math.radians(float(s.facing.yaw))
-            fwd = ox * -math.sin(yr) + oz * math.cos(yr)
-            rgt = ox * -math.cos(yr) + oz * -math.sin(yr)
-            keys = {k: True for k, on in (("forward", fwd > 0.12), ("back", fwd < -0.12), ("right", rgt > 0.12), ("left", rgt < -0.12)) if on}
-            if not keys:
-                break
-            await mc.ensure_running()
-            await mc.set_keys(KeyState(**keys))
-            await mc.wait(1)
-            await mc.set_keys(KeyState())
-            await mc.wait(3)
-        await land(mc)  # a drop into a lower cell lands
-        s = await frozen_snap(mc)
+            # off-centre after the landing (live 2026-11-08 END-58: off the rim into the pit, landed at 1.19 and "not
+            # settled", a drift after the drop or the landing dragon's wings beside it): tap again from the ground
         if s.position is None or (math.floor(s.position.x), math.floor(s.position.z)) != (x, z) or max(abs(tx - s.position.x), abs(tz - s.position.z)) > GOTO_TOL + 0.07:
             where = "unknown" if s.position is None else f"{s.position.x:.2f} {s.position.y:.1f} {s.position.z:.2f}"
             return Outcome.failed(ctx.call, "direct.primitive_error", f"goto_cell: not settled in the cell {x},{z} (now at {where})")
@@ -2114,10 +2120,13 @@ class DirectPrims:
             return Outcome.failed(ctx.call, "direct.primitive_error", "run_in is for the End only, with the position read")
         x, z = s.position.x, s.position.z
         tail: list[tuple[int, int]] = []
+        settle_at: set[tuple[int, int]] = set()
         if to is not None and tuple(to) != END_STANCE:
-            # the landing strike's cell (1,2) lies behind its wall (1,1): from the stance on round it (live research
-            # 2026-11-08, docs/END_RESEARCH.md); any other cell straight from the stance
-            tail = [(2, 1), tuple(to)] if tuple(to) == LAND_STANCE else [tuple(to)]
+            # the landing strike's cell (1,2) lies behind its wall (1,1): from the stance south along x 2.5 onto the rim
+            # cell (2,2), centred there, then straight west down into it. Live 2026-11-08 END-58: the old way, (2,1)
+            # then diagonally to (1,2), caught on the wall's corner at (2,2) and stuck at 2.3,1.7 while the dragon landed
+            tail = [LAND_RIM, tuple(to)] if tuple(to) == LAND_STANCE else [tuple(to)]
+            settle_at = {LAND_RIM} if tuple(to) == LAND_STANCE else set()
         if math.hypot(x - 0.5, z - 0.5) < 3.0:
             legs = [END_STANCE]  # inside the ring already
         elif z <= -4.0 and x <= 7.0:
@@ -2150,7 +2159,7 @@ class DirectPrims:
         try:
             for i, (cx, cz) in enumerate(legs):
                 last = i == len(legs) - 1
-                out = await leg(cx, cz, RUN_IN_MAX if i == 0 else GOTO_MAX, not last, last)
+                out = await leg(cx, cz, RUN_IN_MAX if i == 0 else GOTO_MAX, not last and (cx, cz) not in settle_at, last or (cx, cz) in settle_at)
                 if out is not None and not last and out.reason == "direct.primitive_error":
                     # a lane leg that made no progress: straight to the stance from here instead (live 2026-11-07: the
                     # leg to 1,-5 stalled three times, END-46 twice and END-48, on fountains whose ground rises round
