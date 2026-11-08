@@ -371,6 +371,20 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
 - The watch spot (25-30 east) is outside the 20 blocks within which the perched dragon stays.
 - **Open.** Measure per attempt how long it takes from the PERCHED report to the stance, and how often a charge comes
   first.
+- **END-58 (2026-11-08, the first LANDING heard and acted on at once).**
+  - wait_perch reported the LANDING, and the pilot called run_in x=1 z=2 straight away (no pearl, per 6cac228).
+  - run_in moved 24 blocks in 12.6 s of game time, then wedged at 2.3,1.7. Its last leg went diagonally from (2,1) to
+    (1,2) and caught on the wall's corner at (2,2).
+  - It took three more decisions (about 10 s of game time) to reach the stance: up onto the rim, then down.
+  - landing_strike started with the dragon already sitting: 0 strikes in 400 ticks, highest P(head near) 0.22.
+  - **From the LANDING report to the stance: about 22 s of game time, against a LANDING of about 15 s.** Even without
+    the wedge, 12.6 s for run_in leaves almost nothing.
+  - Fixes (4950469): run_in centres on the rim cell (2,2) and steps straight west into (1,2); goto_cell taps again after
+    landing off-centre.
+  - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
+    that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
+    bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
+    circles, and whether the player's position changes how often it lands.
 
 ## Metrics to keep per attempt
 
