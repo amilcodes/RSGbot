@@ -189,9 +189,22 @@ strike.**
     - The direction-dependence of E2 and E2b was most likely the leftover obsidian on the pillar's top: it raised the
       landing target by one, and the head passed about 1 higher over these spots.
     - On a natural pillar, a bed beside the top block (placeable from the pit) is as good as the speedrun spot.
-  - **E2c (running):** the two cover designs again on the clean pillar, the player exposed, 3 landings each:
-    - (a) pit 1.5,2.5 behind a wall at (1, ., 1), head half (1, Y0+4, -1);
-    - (b) pit 2.5,-0.5 behind a wall at (1, ., -1), B4nw.
+  - **E2c result (bench, 01:40, the clean pillar, player exposed, 3 landings each; bench/cover-0140-*.jsonl): 6 of 6
+    killed.**
+
+    | design | blasts to kill | player min HP |
+    |---|---|---|
+    | (a) pit 1.5,2.5, wall at (1, Y0+1..2, 1); bed on the top block's east face facing north (B4en) | 6, 6, 7 | 17 |
+    | (b) pit 2.5,-0.5, wall at (1, Y0+1..2, -1); bed on the top block's north face facing west (B4nw) | 7, 7, 6 | 16 |
+
+    Player HP is from 20, with food.
+  - **Validated on the bench: spot, cover, and the head-following kill.** Open: the first strike's timing (Q4) and real
+    place-and-pop (aim, place, re-aim, use) at that rhythm.
+  - **The first strike could be the pilot's call, by sight.** The harness runs in pure lockstep: the world is frozen
+    while the pilot decides. A watch action stepping a few ticks at a time near the end of the landing can show it
+    the frame, and it strikes when the dragon is over the pillar's top; the rest goes on the clock (E1.5).
+  - **E6 (running):** design (a) on the fixed schedule 0,10,45,83,93,103,138,175, the first strike early (head within
+    6), on time (4.5), or late (3), 3 landings each. How much timing slack does the first strike have?
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
