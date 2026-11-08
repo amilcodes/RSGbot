@@ -146,8 +146,24 @@ strike.**
       spot.
     - **The spot must be chosen with the stance** (1.16 DragonLandingApproachPhase picks the path's last node from the
       nearest player's direction).
-  - **E2b (running):** player east in pit cell 2,-1 behind a wall at (1, Y0+1..2, -1); bed on the top block's north
-    face facing west (B4nw, head half -1, Y0+4, -1, on the approach side). E2's wall at (1, ., 1) was left standing.
+  - **E2b (bench, 01:31, B4nw from pit cell 2,-1 behind a wall at (1, Y0+1..2, -1), exposed, 3 landings;
+    bench/pillar-B4nw-E2b-0131.jsonl).**
+    - One landing died in 5 blasts (40+32+49+31+48); the other two took only 125 and 148 in 8.
+    - The approach direction varied with the player fixed: one from the west, two from the east.
+    - Cover held: 2-3 a blast.
+  - **So far:**
+
+    | spot | landings killed (<= 8 head-following blasts) | placeable from the pit? |
+    |---|---|---|
+    | pillar top on obsidian (P6n) | 5 of 5, from any direction | no |
+    | B4ne | 3 of 3 from the west, 0 of 2 from the south | yes |
+    | B4nw | 1 of 3 | yes |
+
+    The head always passes over the pillar's top, so P6n works from every direction. The diagonal spots beside it
+    depend on the direction.
+  - **E3 (running):** the existing S layout (column, shield, pit stance 2.5,0.5, player exposed), struck in the
+    landing with head-following timing. If S holds up, the live change is only the timing (bomb in the landing, not
+    at the sit), with the layout bed_setup already builds.
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
