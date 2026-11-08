@@ -389,6 +389,16 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     the wedge, 12.6 s for run_in leaves almost nothing.
   - Fixes (4950469): run_in centres on the rim cell (2,2) and steps straight west into (1,2); goto_cell taps again after
     landing off-centre.
+  - **The first live detector-timed strike (END-58, ACT #89, about an hour in).** The pilot waited in the stance itself
+    after the first landing.
+    - At the next LANDING, landing_strike fired once at P 0.95. The bed exploded: dragon 197 -> 181, player 20 -> 18.
+    - No other firing in the 400 ticks; the crystals (10 alive) healed it back to 197 by the end.
+    - One strike per landing is undone by the crystals. The bench's kills were 6-7 blasts within one landing, so the
+      follow-up firings are the gap (as in E10b: too rare). With the dragon held in the landing by the first blast,
+      the returns are 10-40 ticks apart (E1.3).
+    - Beds, 7 in the kit: 1 exploded on the dragon, 4 were placed into the head and gone the next tick (three in one
+      arm call during a sit), 2 were armed and lost later. No beds were left after the strike that hit. Fix (6792608):
+      one eaten bed stops the arm and keeps the rest.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
