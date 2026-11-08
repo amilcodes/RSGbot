@@ -302,6 +302,12 @@ strike.**
   - **E10b result (bench BENCH-E13-2, 03:5x, the two-frame detector gated, 12 blasts, 4 landings): 0 of 4; 121, 7,
     162, 156.** It fires too rarely (5-7 in 320 ticks against the oracle's 8 in about 200), some at 6-10 out. Three
     quarters of a kill on a good landing; not there yet. E11: 20 more landings of data (ds3) and a retrain.
+  - **E11 data and model.**
+    - ds3-0405: 20 landings, 12543 frames; the oracle-timed strike killed 20 of 20 (**70 of 70 in all**).
+    - v3 (two-frame, all three sets: 20992 train frames with 1066 near; 3539 val with 140 near): val F1 0.55
+      (precision 0.51, recall 0.59; epoch 8 reached 0.58).
+    - Firings at a median 4.5 from the spot: 51% within 4.5, 84% within 6.
+    - The in-loop test waits for instance 1 (END-54 runs live).
 - **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
   - The one-cycle's ground rules, with landing_setup, run_in x=1 z=2 (the usual lane, then round the wall) and
     landing_bomb in place of the perch bomb.
