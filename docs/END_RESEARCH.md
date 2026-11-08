@@ -299,6 +299,17 @@ strike.**
       10-20 ms), and fires place-pick-pop whenever it says near, 10+ ticks apart, until the dragon's bar is empty or N
       runs out.
     - The pilot keeps setup, the start and safety; the tick-precise timing is code.
+  - **E10b result (bench BENCH-E13-2, 03:5x, the two-frame detector gated, 12 blasts, 4 landings): 0 of 4; 121, 7,
+    162, 156.** It fires too rarely (5-7 in 320 ticks against the oracle's 8 in about 200), some at 6-10 out. Three
+    quarters of a kill on a good landing; not there yet. E11: 20 more landings of data (ds3) and a retrain.
+- **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
+  - The one-cycle's ground rules, with landing_setup, run_in x=1 z=2 (the usual lane, then round the wall) and
+    landing_bomb in place of the perch bomb.
+  - The pilot times each strike by sight in lockstep: wait_ticks 4 looking at the pillar's top, landing_bomb when the
+    head is over it.
+  - live/end/end_run.sh takes the segment from live/end/SEGMENT.
+  - Live attempts test what the bench cannot: real place-pick-pop, the stance, the wall, the run-in at a landing. The
+    detector, once good, goes into a landing_strike skill.
 - **Pick block (the user's design, 2026-11-08, 449a5b1).**
   - body.pick_block: the pick-item key; 1.16 survival pickSlot in the sim.
   - landing_bomb's one-slot loop: place a bed, pick-block it (the next bed from the main inventory into the emptied
