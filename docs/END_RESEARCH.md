@@ -464,7 +464,7 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       20 -> 18. Then it sat.
     - In the cell through the sits: 18-19 health.
   - **DECISION (2026-11-08 ~10:50 UTC): wait for the landing IN the strike's cell, not at the watch spot 25-30 east.**
-    END_landing's goal now says so (cfe2b4b). Evidence:
+    END_landing's goal now says so (b376aff). Evidence:
     - From the watch spot the way in took 12-22 s of a ~15 s landing (END-58 twice, END-59).
     - END-58 waited in the cell about an hour through several sits at 18-20 health; END-59 waited there too.
     - The bench's 20 in-loop landings had the player in the cell throughout.
