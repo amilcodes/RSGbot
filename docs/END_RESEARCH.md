@@ -98,6 +98,12 @@ A ONE-LANDING KILL.**
   the pillar top whose head-following blasts are still strong, and a stance with cover from it (a placed shield, as the
   S layout has). Candidates: a bed beside the pillar's top block (E0: B4ne about as strong as P6), the player standing
   higher, or a pre-placed bed clicked from below (its head half overhangs; the bottom face is visible from the pit).
+  - **First search (live/end/landing_place_search.py, offline).** The cells landing heads pass nearest (Y0+6-7, 1-2
+    north of the pillar, on 3 recorded landings) float 2-3 blocks from any support: none can be placed with one helper
+    block. Placeable ones exist lower. For example B4ne, a bed beside the pillar's top block with its pillow at
+    (1, Y0+4, -1), is placed from the ground north-west by clicking the top block's north face while facing east, with no
+    helper block. But the player takes 10-12 (Easy) a bed, unshielded: 7 beds would kill. Next: a shield search (as
+    bed_cover_search did for S), and the bench's head-following strike at B4ne to compare with P6n.
 - **Q4, timing.** The first blast needs the head within about 4.5 of the spot during the landing, and each next one its
   return. The bench reads the oracle. The live skill needs perception: lockstep frames of the head near the pillar top,
   or the landing's timing from the approach. E1.3's dwell (about 10-40 ticks between returns) loosens it compared with
