@@ -2786,8 +2786,10 @@ class DirectPrims:
                     return f"hotbar slot {idx + 1} placed {bid} beside the pillar's top, not a bed: mine it off, then landing_bomb again"
                 after = list(getattr(s2, "hotbar", None) or ())
                 if held and idx < len(after) and str(getattr(after[idx], "state", "")) in ("empty", "SlotState.EMPTY"):
-                    notes.append("a bed was placed and gone the next tick (the dragon's head is IN the spot)")
-                    continue  # its head is right there: the next one
+                    # its head (or neck) is in the spot and breaks what is placed there: stop and keep the rest (live
+                    # 2026-11-08 END-58: one call placed three beds into a sitting dragon's head, gone each next tick;
+                    # four of its seven beds went that way and the strike that hit then had none left)
+                    return "a bed was placed and gone the next tick (the dragon's head is IN the spot): the rest kept; arm again once it has lifted off"
                 if idx in slots or (idx < len(rows) and str(getattr(rows[idx], "state", "")) in ("unknown", "SlotState.UNKNOWN")):
                     continue  # that slot held no bed
                 return f"not placed beside the pillar's top (the foot cell shows {bid or 'nothing'})"

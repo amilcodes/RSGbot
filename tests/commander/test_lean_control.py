@@ -3288,3 +3288,31 @@ async def test_goto_cell_settles_after_a_drop_into_the_pit_in_the_sim():
     out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "goto_cell", "x": 1, "z": 2}], "hazard_gate": False}, tick_budget=600)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail, w.player.x, w.player.y, w.player.z)
     assert abs(w.player.x - 1.5) <= 0.25 and abs(w.player.z - 2.5) <= 0.25 and abs(w.player.y - 69.0) < 0.01, (w.player.x, w.player.y, w.player.z)
+
+
+async def test_landing_bomb_keeps_its_beds_when_the_head_eats_one_in_the_sim():
+    """Live 2026-11-08 END-58: arming placed three beds into a sitting dragon's head, each gone the next tick; four of its
+    seven beds went that way. One eaten bed now stops the arm and keeps the rest. (The head is stood in for by removing
+    any bed beside the pillar's top each tick.)"""
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=47)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 1.5, 69.0, 2.5, yaw=180.0, pitch=0.0)
+    give(w, ("minecraft:white_bed", 4), ("minecraft:cooked_beef", 4))
+    step = w.step
+
+    def head_in_the_spot() -> None:
+        step()
+        for x, y, z in ((1, 72, 0), (1, 72, -1), (0, 72, 0)):
+            if w.block_name(Dimension.END, x, y, z).endswith("_bed"):
+                w.store(Dimension.END).set(x, y, z, 0, 0)
+
+    w.step = head_in_the_spot  # type: ignore[method-assign]
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "landing_bomb", "on": True}], "hazard_gate": False, "damage_stop": False}, tick_budget=300)
+    beds = w.player.inventory.count("minecraft:white_bed")
+    assert "the rest kept" in (out.detail or ""), (out.reason, out.detail)
+    assert beds == 3, (beds, out.detail)
