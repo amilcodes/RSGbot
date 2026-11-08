@@ -507,6 +507,16 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       - landing_strike writes each tick's P to RSG_LANDING_TRACE (end_loop.sh: live/end/landing_trace.jsonl).
       - Joining the two measures the live detector against the head's distance, as the bench does. With one live
         landing on the ungated detector so far (END-61), the gap may be chance.
+  - **END-62 (waiting in the cell, with the cloud rule).**
+    - Two LANDINGs heard (igt ~1930 and ~2420 wall-s). The pilot let the first pass: a fireball's cloud lay in the pit
+      after a strafe at the cell.
+    - At the second it was 20 out healing (12 HP after cloud hits). No strike yet.
+    - **The cell's cost:** strafes aim at the player, so their clouds land in the pit and deny it for up to 30 s,
+      sometimes over a landing.
+    - A roof is out: it blocks the view up to the pillar's top.
+    - The alternative to test is a watch spot 8-10 east on the ground: its fireballs land away from the pit, and the
+      way in is straight west along z 2.5 in ~2 s.
+    - Tally per attempt before changing anything: landings heard, landings struck, strikes, damage, deaths.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
