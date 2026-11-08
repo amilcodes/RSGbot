@@ -64,6 +64,20 @@ bed_cover_search.py).
   the next question; a bed floating beside the pillar's top block (clicked on its side face) is the placeable
   alternative to test.
 
+**E1 result (bench, 2026-11-08 01:19, P6n from the snap; bench/pillar-P6n-0119.jsonl, END-53's spoiled world, 3
+forced landings):**
+- The bed set at the snap was broken all 3 times: the sitting body covers the pillar top.
+- At the snap the head was 6.0-6.6 from the spot, on the far side from the player (west, with the player east). Each
+  blast did 16-20.
+- After 3-4 blasts (more than 50 sitting) it took off, and left the region within 6-7 ticks (holding_pattern, the head
+  18+ away); the later blasts did nothing.
+- Totals 40, 36, 51. Not the speedrun picture: the pillar top after the sit is useless (eaten, far, short). E0 already
+  put the strong window during the LANDING (about 14 ticks before the sit), which is E1.2.
+
+**E1.2 (bench, running):** blasts during the landing, from the first landing tick with the head within 4.5 of the spot,
+every 10 ticks. Damage per blast, phase changes (does it sit? does the knockback delay it?), and whether a bed set at
+the strike's start survives.
+
 **Decision rule:** adopt pillar-top beds if E1 shows at least 150 in one perch from 7 blasts at a 10-tick rhythm, or
 the dragon held in landing by the blasts. Otherwise keep W/S and work on the takeoff beds.
 
