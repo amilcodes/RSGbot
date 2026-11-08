@@ -354,9 +354,12 @@ strike.**
         tracking began. E12b landing 3 shows the same thing at 32.5.
       - Not a reset artifact: on recorded landings the first frame after a reset gives P about 0 when far, and only
         0.2% of far frames reach 0.8.
-      - Hypothesis: the smoke of the last landing's blasts by the pillar top. The near frames the model learnt from
-        mostly follow blasts, so it may read smoke as near. ds4's in-loop frames are the data to check it on and to
-        retrain with.
+      - Seen in the frame (ds4-0841 p3_strike_00000): purple particles beside the pillar's top, with the subtitles
+        "Enderman hurts", "Enderman vwoops" and "Dragon roars". They are **enderman teleport particles**, close to the
+        LANDING's breath in colour and place: the bench's blasts at the spot hurt endermen there, and they teleport.
+        Endermen are common round the fountain live too.
+      - ds4's frames carry these cases labelled far: training data. E12d collects 4 more landings (ds5); then v5
+        trains on everything.
     - **E12, E12b and E12c together: 5 of 12 bench landings reach 200 damage** (gated E10b: 0 of 4). Each wasted far
       firing costs a bed; the live kit has 7.
 - **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
