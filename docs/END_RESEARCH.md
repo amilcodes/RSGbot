@@ -575,6 +575,10 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       - Data runs D1+: --pumpkin --torches --bed-in-view --bed-in-hand, oracle head-timed blasts (--landing 4.5
         --adaptive 4.5) for the real knockback cycles; frames to ds12-*.
       - Then train v6, replay it on held-out live-condition landings, run it in the loop on the bench, then live.
+    - **D1 (8 landings, all live conditions, oracle head-timed; frames to ds12-2200): 8 of 8 killed in 6-7 blasts**
+      (387-417). The strike holds under live conditions when timed well: the detector is the missing piece.
+    - v6 trains on ds-ds12 (ds9-2113, the void dead-player run, is set aside in bench/void). D2 (8 more live-condition
+      landings, ds13-*) runs at the same time as a test set for v6 against v3.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
