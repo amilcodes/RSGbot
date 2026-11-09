@@ -579,6 +579,17 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       (387-417). The strike holds under live conditions when timed well: the detector is the missing piece.
     - v6 trains on ds-ds12 (ds9-2113, the void dead-player run, is set aside in bench/void). D2 (8 more live-condition
       landings, ds13-*) runs at the same time as a test set for v6 against v3.
+    - **D2 (8 landings, live conditions, oracle head-timed; ds13-2221): 8 of 8 killed in 6-7.**
+    - **v6** (two-frame, 160x90, cosine, 14 epochs; ds-ds12, 40788 frames). Its own val F1 is 0.46, on a val that now
+      includes the harder live-condition landings.
+    - **Replayed on D2 (unseen, live conditions; bench/policy_ds13_v3/v6.jsonl):**
+
+      | model | catches blast moments at P >= 0.8 | far frames (> 6) firing |
+      |---|---|---|
+      | v3 | 49% (first blasts often ~0.01) | 72 |
+      | v6 | **97%** | 47 |
+
+    - E17 next: v6 in the loop under all live conditions.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
