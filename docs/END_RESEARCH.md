@@ -589,7 +589,12 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       | v3 | 49% (first blasts often ~0.01) | 72 |
       | v6 | **97%** | 47 |
 
-    - E17 next: v6 in the loop under all live conditions.
+    - **E17 (bench, v6 at 0.8 in the loop, all live conditions, --det-all): 2 of 4 killed in 6** (248, 347; then 196
+      and 64). E16 (v3, the same conditions): 0 of 4 (114, 0, 48, 114).
+    - **ADOPTED (2026-11-09 ~23:20 UTC): v6 is landing_head's default** (~/rsg/live/end/head_det_v6.pt; v3 stays on
+      disk and selectable with RSG_LANDING_DETECTOR).
+      - Live from END-80 on. Measure with live_trace_eval.py: P at near LANDING ticks, strikes per landing.
+      - Open: the LANDING report's precision (55% false), and P on a sitting dragon.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon

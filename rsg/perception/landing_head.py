@@ -4,7 +4,7 @@ From the landing strike's stance (pit cell 1 east, 2 south of the End pillar, lo
 pitch -42), a small CNN tells from the frame and its difference from the previous tick's whether the LANDING dragon's
 head is within ~4.5 of the strike spot now (fire the waiting bed). Trained on bench frames labelled with the oracle head
 (live/end/train_head_detector.py: the same architecture); the model file is operator data on the run machine
-(RSG_LANDING_DETECTOR, default ~/rsg/live/end/head_det_v3.pt), never in a run's reach otherwise.
+(RSG_LANDING_DETECTOR, default ~/rsg/live/end/head_det_v6.pt), never in a run's reach otherwise.
 
 No magenta gate by default (2026-11-08, E12). The gate (the LANDING's breath particles at the head) was meant to rule
 out far frames, but after a blast the smoke hides the breath: at the blast moments of the recorded landings the largest
@@ -23,7 +23,9 @@ from typing import Any
 
 import numpy as np
 
-DEFAULT_PATH = "~/rsg/live/end/head_det_v3.pt"
+DEFAULT_PATH = "~/rsg/live/end/head_det_v6.pt"  # 2026-11-09: v6 adds frames under the live conditions (carved pumpkin,
+# the pillar's torches, a bed in view and in hand): on unseen live-condition landings it catches 97% of the blast moments
+# at P >= 0.8 (v3 49%), and in the loop under them kills 2 of 4 (v3 0 of 4) (docs/END_RESEARCH.md, D2, E16, E17)
 W, H = 160, 90
 GATE_PX = 0.0  # off (E12); a gate is the largest magenta blob, in 640x360 pixels, under which nothing fires
 GATE_REF_AREA = 640 * 360  # the gate's reference frame area
