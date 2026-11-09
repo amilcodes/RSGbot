@@ -554,6 +554,12 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       - The bench's blasts destroyed them long ago, so no training frame is torch-lit.
       - **E15 = E14 + --torches** (put back at each landing's start; frames to ds10-*).
       - If P falls, the detector needs torch-lit data, or the live setup removes the torches first.
+    - **E15 (E14 + --torches; frames to ds10-*): no landing reached 200 within 6-8 blasts** (99, 136, 132; one 204 in 12).
+      - P at near LANDING ticks: median 0.38, 29% >= 0.8, against E14's 0.87 and 54%. **The torches lower P: part of
+        the gap.**
+      - P at the first near tick of each landing stayed high (0.98, 0.93, 0.44, 0.98), while live is ~0.
+      - So something else differs too. Next: live holds the next bed in hand (pick block), a big item in the lower right
+        of every live frame and of no bench frame. E16 = E15 + --bed-in-hand (frames to ds11-*).
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
