@@ -531,6 +531,15 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       every live frame; no bench frame had it.
     - **Next:** E14, the bench with --pumpkin (v3 ungated, --det-all, --bed-in-view; frames to ds9-*). Then pumpkin
       frames for v6, and live on v6.
+    - **wait_perch's LANDING report, checked against the oracle's phase over the next ~15 s (53 reports since
+      END-62):**
+      - landing 12, landing approach 6.
+      - Holding pattern 23 and strafe 6: false (55%).
+      - Sitting 6: late.
+      - The two-intervals-in-12-28 rule is loose. A false LANDING costs a 400-tick watch, not beds (when the detector
+        does not misfire), so the detector comes first; the rule's precision is next.
+    - E14 on END-79's world was void: END-79 ended dead, the death screen stayed up (health 0 throughout), and no
+      oracle op respawns. Benches need a live player: fresh world BENCH-E14-1.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
