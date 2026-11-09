@@ -560,6 +560,21 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       - P at the first near tick of each landing stayed high (0.98, 0.93, 0.44, 0.98), while live is ~0.
       - So something else differs too. Next: live holds the next bed in hand (pick block), a big item in the lower right
         of every live frame and of no bench frame. E16 = E15 + --bed-in-hand (frames to ds11-*).
+    - **E16 (E15 + --bed-in-hand): no landing reached 200 within 6-8 blasts** (114, 0, 48, 114). Near-LANDING P median
+      0.24, 13% >= 0.8.
+    - **Each live condition lowers P** (median at near LANDING ticks):
+
+      | conditions | median P |
+      |---|---|
+      | E14: pumpkin | 0.87 |
+      | E15: + torches | 0.38 |
+      | E16: + bed in hand | 0.24 |
+      | live: all of them | 0.00 |
+
+    - **The detector was trained on frames unlike live ones.** v6 needs data under the live conditions.
+      - Data runs D1+: --pumpkin --torches --bed-in-view --bed-in-hand, oracle head-timed blasts (--landing 4.5
+        --adaptive 4.5) for the real knockback cycles; frames to ds12-*.
+      - Then train v6, replay it on held-out live-condition landings, run it in the loop on the bench, then live.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
