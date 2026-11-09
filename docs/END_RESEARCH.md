@@ -517,6 +517,20 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     - The alternative to test is a watch spot 8-10 east on the ground: its fireballs land away from the pit, and the
       way in is straight west along z 2.5 in ~2 s.
     - Tally per attempt before changing anything: landings heard, landings struck, strikes, damage, deaths.
+  - **11-08 22:00 to 11-09 16:00: 18 hours of nothing.**
+    - The Mac slept, and the EC2 harness reaches Claude through it. Each End attempt's `claude auth status` timed out,
+      so seven attempts ran their 3-hour wall budget with no pilot.
+    - Since 11-09 17:50 a 6-hour `caffeinate` keeps the Mac awake (the app's keep-awake switch is off).
+  - **END-62 to END-79 by the per-tick trace (live/end/live_trace_eval.py; 5907 strike ticks in 7 worlds, joined
+    with the oracle's head_pos).**
+    - **Timing:** only 15% of strike ticks fell in a LANDING. The rest: sitting 32%, holding pattern 25%, strafe 16%,
+      landing approach 11%. The pilot calls landing_strike on LANDING reports and after sits.
+    - **The head came within 4.5 of the spot in only 49 ticks**: the short window before each sit.
+    - **At those 49 ticks the median P was 0.00, and 4% reached 0.8.** On the bench P at blast moments was > 0.9.
+    - **Likely cause: the carved pumpkin.** The live End kit wears one (spec.py armor.head), and its overlay darkens
+      every live frame; no bench frame had it.
+    - **Next:** E14, the bench with --pumpkin (v3 ungated, --det-all, --bed-in-view; frames to ds9-*). Then pumpkin
+      frames for v6, and live on v6.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
