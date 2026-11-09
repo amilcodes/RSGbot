@@ -2910,6 +2910,7 @@ class DirectPrims:
     async def _landing_strike_loop(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any], det: Any, pix: Any, bomb: Any,
                                    bar: Any, notes: list[str], bar0: float | None, base: float | None, trace: Any) -> Outcome | None:
         last_fire: int | None = None
+        last_hash: int | None = None
         best = 0.0
         waited = fired = 0
         why = f"{ticks} ticks passed"
@@ -2930,7 +2931,13 @@ class DirectPrims:
             now = ctx.clock.igt_ticks()
             if trace is not None:
                 with contextlib.suppress(Exception):
-                    trace.write(json.dumps({"igt": now, "p": round(p_near, 4), "waited": waited, "fired": fired}) + "\n")
+                    # a coarse hash of the frame: a frame equal to the previous one is a two-frame model's zero motion
+                    # (2026-11-09: live P ~0 with the head within 4.5 where the bench's is > 0.9)
+                    fh = hash(img[::16, ::16].tobytes())
+                    fr = getattr(ctx.body, "last_frame", None)
+                    trace.write(json.dumps({"igt": now, "p": round(p_near, 4), "waited": waited, "fired": fired, "dup": fh == last_hash,
+                                            "shape": list(img.shape), "fid": getattr(fr, "frame_id", None)}) + "\n")
+                    last_hash = fh
             if p_near >= det.threshold and (last_fire is None or now - last_fire >= END_BED_GAP_TICKS):
                 note = await bomb(False)
                 # the gap counts from the blast, not from the re-arm after it (live 2026-11-08 END-61: 3 strikes in a

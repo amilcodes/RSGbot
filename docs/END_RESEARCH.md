@@ -540,6 +540,20 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
         does not misfire), so the detector comes first; the rule's precision is next.
     - E14 on END-79's world was void: END-79 ended dead, the death screen stayed up (health 0 throughout), and no
       oracle op respawns. Benches need a live player: fresh world BENCH-E14-1.
+    - **E14 (BENCH-E14-1, --pumpkin, --bed-in-view, v3 at 0.8, --det-all): 1 of 4** (296 in 8; then 110, 64, 101).
+      P was 0.95 with the head 3.0 out, and the frames show the pumpkin's dark edges. **The pumpkin is not the gap.**
+    - Ruled out with the trace and the frames:
+      - The clock: the trace's igt steps 0-3 per loop. Lockstep's pass_ticks is exact; ctx.clock's igt is coarse.
+      - Repeated frames: equal P in a row only at P = 0.0000.
+      - Colour order: both are BGR mod frames.
+      - The join is aligned: the strikes' damage shows in the oracle within 1-4 ticks.
+      - All 49 near ticks were in a LANDING, median P 0.00.
+    - **Lighting.** The live frame at a near tick reads F3 "Client Light: 10 (0 sky, 10 block)"; every bench frame
+      reads 0.
+      - Vanilla's fountain has 4 wall torches on the pillar, one below its top. Live they stand until the first blast.
+      - The bench's blasts destroyed them long ago, so no training frame is torch-lit.
+      - **E15 = E14 + --torches** (put back at each landing's start; frames to ds10-*).
+      - If P falls, the detector needs torch-lit data, or the live setup removes the torches first.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
