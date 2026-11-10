@@ -3404,3 +3404,26 @@ async def test_landing_strike_writes_its_p_trace_when_asked_in_the_sim(tmp_path,
     # the frames beside the trace (live training data, operator only)
     shots = sorted((tmp_path / "landing_frames").glob("*.jpg"))
     assert len(shots) == 12 and all(r.get("frame") for r in rows), (len(shots), rows[0])
+
+
+async def test_pearl_down_from_a_high_launch_waits_for_the_ground_and_throws_in_the_sim():
+    """Live 2026-11-10 (three End deaths): the dragon's wings launched the pilot 55-65 up (y 60 -> 120+); pearl_down
+    waited only 24 ticks for the ground to come within F3's 20 blocks, refused ("the void?"), and the pilot's next
+    wait_ticks + pearl_down came too late. It now falls on a tick at a time, up to 7 seconds, and throws the moment the
+    ground is in reach (the pearl leaves with the fall speed plus 1.5 a tick and lands first)."""
+    from rsg.bodies.sim.testkit import flat_world, give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = flat_world(seed=41, dim=Dimension.END, floor="minecraft:end_stone", floor_y=70)
+    place_player(w, 0.5, 126.0, 0.5, yaw=0.0, pitch=0.0)  # 56 over the ground, still rising
+    w.player.on_ground = False
+    w.player.vy = 0.8
+    give(w, ("minecraft:ender_pearl", 2))
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "pearl_down"}], "hazard_gate": False, "damage_stop": False}, tick_budget=600)
+    # a reading lost right after the teleport leaves the outcome unverified; the throw itself is what counts
+    assert out.status in (OutcomeStatus.SUCCEEDED, OutcomeStatus.UNVERIFIED) and "thrown straight down" in (out.detail or ""), (out.reason, out.detail)
+    for _ in range(60):
+        w.step()
+    assert w.player.alive and w.player.health >= 14.0 and abs(w.player.y - 70.0) < 0.01, (w.player.health, w.player.y, out.detail)

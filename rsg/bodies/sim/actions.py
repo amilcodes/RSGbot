@@ -771,7 +771,13 @@ class PlayerActions:
         lx, ly, lz = p.look_vec()
         sp = float(cfg["speed"])
         ex, ey, ez = p.eye()
-        proj = Projectile(kind, p.dim, ex, ey - 0.1, ez, lx * sp, ly * sp, lz * sp, owner="player", gravity=float(cfg.get("gravity", 0.0)), drag=float(cfg.get("drag", 1.0)), data=data)
+        # vanilla 1.16.1 ThrownEntity.setProperties adds the thrower's velocity (its y only when airborne): a pearl thrown
+        # down by a falling player leaves at the fall speed plus its own (2026-11-10: without it, a pearl_down from high
+        # up landed after the player in the sim, as it never does in the game)
+        ivx = p.vx + getattr(p, "wvx", 0.0)
+        ivz = p.vz + getattr(p, "wvz", 0.0)
+        ivy = 0.0 if p.on_ground else p.vy
+        proj = Projectile(kind, p.dim, ex, ey - 0.1, ez, lx * sp + ivx, ly * sp + ivy, lz * sp + ivz, owner="player", gravity=float(cfg.get("gravity", 0.0)), drag=float(cfg.get("drag", 1.0)), data=data)
         self.spawn(proj)
         self.play_sound(f"subtitles.entity.{kind}.throw", p.dim, p.pos)
         self.record("thrown", kind=kind, id=proj.id)

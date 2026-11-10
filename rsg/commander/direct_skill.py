@@ -143,6 +143,7 @@ BED_MISS_HP = 20.0  # a first bed taking less than this missed the head (under i
 # LANDING are not counted toward the 50 that sends a sitting dragon off, and each blast's knockback holds it in the
 # landing; fired as its head comes back within ~4.5 of a bed floating beside the pillar's top bedrock, 6-7 beds killed
 # it in 30 of 30 bench landings (E4, E2c). The stance: pit cell LAND_STANCE behind a 2-high obsidian wall (2-3 a bed).
+PEARL_DOWN_WAIT_TICKS = 140  # pearl_down falls on up to 7 s for the ground to come into F3's reach (a launch to y 120+)
 LAND_STANCE = (1, 2)  # the pit cell the strike works from (feet Y0+1), 1 east and 2 south of the pillar
 LAND_RIM = (2, 2)  # the rim cell (one up) run_in centres on before stepping west down into LAND_STANCE, clear of the wall
 LAND_BACK = 0.65  # stand this far into the cell (its back, against the ring): the rays over the wall need the room
@@ -2082,11 +2083,15 @@ class DirectPrims:
             return Outcome.failed(ctx.call, "direct.primitive_error", "pearl_down: no ender pearl in the hotbar")
         s2 = await self._probe_look(ctx, mc, float(s.facing.yaw), 90.0, s)
         tb = s2.targeted_block
-        for _ in range(12):  # F3 reaches 20 blocks: from higher, fall on until the ground comes into reach (never over the void)
-            if tb is not None or s2.position is None:
+        # F3 reaches 20 blocks: from higher, fall on a tick at a time until the ground comes into reach, then throw at once
+        # (at the terminal 3.9 a tick that leaves ~5 ticks; the pearl inherits the fall speed and lands first). Live
+        # 2026-11-10, three End deaths: launched 55-65 up by the dragon's wings, the old 24-tick wait (2-tick steps) gave
+        # up while the player was still rising, and the pilot's next wait + pearl_down came too late
+        for _ in range(PEARL_DOWN_WAIT_TICKS):
+            if tb is not None or s2.position is None or getattr(s2, "on_ground", False):
                 break
             await mc.ensure_running()
-            await mc.wait(2)
+            await mc.wait(1)
             s2 = await frozen_snap(mc)
             tb = s2.targeted_block
         if tb is None or s2.position is None:
