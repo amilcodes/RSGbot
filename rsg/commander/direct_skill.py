@@ -2911,6 +2911,13 @@ class DirectPrims:
                                    bar: Any, notes: list[str], bar0: float | None, base: float | None, trace: Any) -> Outcome | None:
         last_fire: int | None = None
         last_hash: int | None = None
+        frames_dir: str | None = None
+        call_tag = f"{int(time.time())}"
+        if trace is not None:
+            with contextlib.suppress(Exception):
+                fd = os.environ.get("RSG_LANDING_FRAMES") or os.path.join(os.path.dirname(os.path.abspath(trace.name)), "landing_frames")
+                os.makedirs(fd, exist_ok=True)
+                frames_dir = fd
         best = 0.0
         waited = fired = 0
         why = f"{ticks} ticks passed"
@@ -2935,8 +2942,17 @@ class DirectPrims:
                     # (2026-11-09: live P ~0 with the head within 4.5 where the bench's is > 0.9)
                     fh = hash(img[::16, ::16].tobytes())
                     fr = getattr(ctx.body, "last_frame", None)
-                    trace.write(json.dumps({"igt": now, "p": round(p_near, 4), "waited": waited, "fired": fired, "dup": fh == last_hash,
-                                            "shape": list(img.shape), "fid": getattr(fr, "frame_id", None)}) + "\n")
+                    row = {"igt": now, "p": round(p_near, 4), "waited": waited, "fired": fired, "dup": fh == last_hash,
+                           "shape": list(img.shape), "fid": getattr(fr, "frame_id", None)}
+                    if frames_dir is not None:
+                        # live training data (operator only; 2026-11-10): the frame at 320x180, joined offline with the
+                        # oracle's head positions by the call's epoch and the tick
+                        import cv2
+
+                        name = f"{call_tag}_{waited:04d}_{now}.jpg"
+                        cv2.imwrite(os.path.join(frames_dir, name), cv2.resize(img, (320, 180), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 90])
+                        row["frame"] = name
+                    trace.write(json.dumps(row) + "\n")
                     last_hash = fh
             if p_near >= det.threshold and (last_fire is None or now - last_fire >= END_BED_GAP_TICKS):
                 note = await bomb(False)

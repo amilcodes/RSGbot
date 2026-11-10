@@ -3401,3 +3401,6 @@ async def test_landing_strike_writes_its_p_trace_when_asked_in_the_sim(tmp_path,
     rows = [json.loads(line) for line in path.read_text().splitlines()]
     assert len(rows) == 12 and all(r["p"] == 0.25 and r["fired"] == 0 for r in rows), rows[:3]
     assert rows[-1]["igt"] > rows[0]["igt"]
+    # the frames beside the trace (live training data, operator only)
+    shots = sorted((tmp_path / "landing_frames").glob("*.jpg"))
+    assert len(shots) == 12 and all(r.get("frame") for r in rows), (len(shots), rows[0])
