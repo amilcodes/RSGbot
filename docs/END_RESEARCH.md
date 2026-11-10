@@ -595,6 +595,15 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       disk and selectable with RSG_LANDING_DETECTOR).
       - Live from END-80 on. Measure with live_trace_eval.py: P at near LANDING ticks, strikes per landing.
       - Open: the LANDING report's precision (55% false), and P on a sitting dragon.
+  - **v6 live, 11-10 (END-80 to END-90, ~7 h of play before the bridge went down at ~06:45 UTC).**
+    - Several landings drew 5-7 strikes. The best took the dragon to 72 (END-80: 74). No kill: each big landing ended
+      on "no bed left" (7 in the kit), with the late strikes 6-8 out doing 6-8 each.
+    - **Three deaths were launches.** The dragon's wings (sitting, takeoff) threw the player 55-65 up (y 60 -> 120+).
+      - pearl_down waited only 24 ticks for the ground to come within F3's 20 blocks and refused "(the void?)".
+      - The pilot's next wait + pearl_down came too late.
+      - Fix (4de0485): pearl_down falls on a tick at a time, up to 7 s, and throws at once. A pearl thrown in the air
+        inherits the fall speed and lands first.
+      - The sim did not model that inheritance (1.16.1 ThrownEntity); now it does.
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
