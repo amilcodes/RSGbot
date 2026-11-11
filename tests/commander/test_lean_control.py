@@ -3403,6 +3403,14 @@ async def test_landing_strike_writes_its_p_trace_when_asked_in_the_sim(tmp_path,
         def p_near(self, img):
             return 0.25
 
+    class Ticker:  # the lockstep ticker's exact count (2026-11-11: the clock's igt drifted ~15-47 ticks in a call)
+        @property
+        def ticks(self):
+            return w.tick
+
+    from rsg.motor.context import MotorContext
+
+    monkeypatch.setattr(MotorContext, "lockstep", property(lambda self: Ticker()))
     skill = reg.get("direct.prims")
     skill._landing_det = Det()
     h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
@@ -3410,6 +3418,7 @@ async def test_landing_strike_writes_its_p_trace_when_asked_in_the_sim(tmp_path,
     rows = [json.loads(line) for line in path.read_text().splitlines()]
     assert len(rows) == 12 and all(r["p"] == 0.25 and r["fired"] == 0 for r in rows), rows[:3]
     assert rows[-1]["igt"] > rows[0]["igt"]
+    assert [b["lt"] - a["lt"] for a, b in zip(rows, rows[1:])] == [1] * 11, [r["lt"] for r in rows]  # a row a tick
     # the frames beside the trace (live training data, operator only)
     shots = sorted((tmp_path / "landing_frames").glob("*.jpg"))
     assert len(shots) == 12 and all(r.get("frame") for r in rows), (len(shots), rows[0])

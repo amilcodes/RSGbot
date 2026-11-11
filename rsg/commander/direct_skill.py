@@ -2939,6 +2939,13 @@ class DirectPrims:
         best = 0.0
         waited = fired = 0
         why = f"{ticks} ticks passed"
+
+        def lt_now() -> int | None:
+            """The lockstep ticker's exact tick count (the clock's igt is coarse: 2026-11-11, it drifted up to ~47
+            ticks within a strike call), or None off lockstep."""
+            t = getattr(getattr(mc, "lockstep", None), "ticks", None)
+            return int(t) if isinstance(t, int) else None
+
         while waited < ticks:
             stop = await poll_aborts(ctx)
             if stop is not None:
@@ -2961,7 +2968,7 @@ class DirectPrims:
                     fh = hash(img[::16, ::16].tobytes())
                     fr = getattr(ctx.body, "last_frame", None)
                     row = {"igt": now, "p": round(p_near, 4), "waited": waited, "fired": fired, "dup": fh == last_hash,
-                           "shape": list(img.shape), "fid": getattr(fr, "frame_id", None)}
+                           "shape": list(img.shape), "fid": getattr(fr, "frame_id", None), "lt": lt_now()}
                     if frames_dir is not None:
                         # live training data (operator only; 2026-11-10): the frame at 320x180, joined offline with the
                         # oracle's head positions by the call's epoch and the tick
@@ -2973,10 +2980,12 @@ class DirectPrims:
                     trace.write(json.dumps(row) + "\n")
                     last_hash = fh
             if p_near >= det.threshold and (last_fire is None or now - last_fire >= END_BED_GAP_TICKS):
+                lt0 = lt_now()
                 note = await bomb(False)
                 # the gap counts from the blast, not from the re-arm after it (live 2026-11-08 END-61: 3 strikes in a
                 # landing, 48-90 ticks apart against the bench's 10-40; the re-arm's ticks were added to every gap)
-                rearm = ctx.clock.igt_ticks() - now
+                lt1 = lt_now()
+                rearm = lt1 - lt0 if lt0 is not None and lt1 is not None else ctx.clock.igt_ticks() - now
                 last_fire = now
                 fired += 1
                 notes.append(f"strike {fired} at +{waited} ticks (p {p_near:.2f}; fired and re-armed in {rearm} ticks): {note}")
