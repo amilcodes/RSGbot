@@ -617,6 +617,43 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
     circles, and whether the player's position changes how often it lands.
+  - **The attempts of 11-11 00:29-04:30 UTC: no deaths.** Each ended on "no bed left" after 4-7 strikes; the dragon's
+    minimum was 119-170.
+  - **Live strikes on the oracle's clock (11-11; live/end/bed_blasts.py, live_align.py).**
+    - The strike trace's igt is the coarse clock. It drifts up to ~15 (up to ~47 by the end of a long call) ahead of
+      the oracle within a call, so joining the trace to the oracle by igt misplaces the head.
+    - The anchors: a bed leaving the inventory is the arm. The blast comes later and costs the player ~2 health in the
+      cell, so the oracle's player-health drops are the blasts on its own clock. Every trace row is one tick, and the
+      re-arm after a fire takes 10-38 ticks that no row counts.
+    - Damage against the head's distance from the strike spot at the blast (7 attempts, ~50 blasts):
+
+      | head from the spot | damage per blast |
+      |---|---|
+      | <= 4.5 | 26-47 |
+      | 5-5.5 | 4-29 |
+      | 6.5-9 | 4-16 |
+
+    - **The crystals heal the dragon ~1 per 10 ticks during the landing** (10 alive: e.g. 79 -> 85 in 50 ticks), and
+      back to 200 between landings. A kill needs ~200 + ~25 from 7 beds in one landing: ~32 a blast, which only
+      head-close blasts give. Live landings did 108-152 with 7 blasts; the best (END-80) 152.
+    - **At the live fires, the head was 3.2-10.4 from the spot (median ~6.5)**, about evenly coming in and going out.
+      Delaying or advancing the trigger would not help.
+    - **v6's live P barely separates near from far:**
+
+      | head from the spot | live P median | live share >= 0.8 | bench (D2) median |
+      |---|---|---|---|
+      | <= 4.5 | 0.10 | 0.07 | 0.95 |
+      | 4.5-6.5 | 0.05 | 0.07 | 0.00 |
+      | 6.5-10 | 0.04 | 0.03 | 0.00 |
+
+      - The live fires are P spikes over 0.8 at whatever distance.
+      - Not the red hurt flash: live rows almost never fall within 12 ticks of a blast (the re-arm), and the bench's P
+        is 0.95 near without a recent blast too.
+      - Not duplicate frames (2%), and not brightness or contrast (gray mean 34 live vs 36 bench).
+      - The saved live frames reproduce the logged P (mean |diff| 0.025), so they are a faithful dataset.
+    - **v7 (training 11-11 ~04:45 UTC):** v6's bench data (ds-0215 to ds12-2200) plus the anchored live ticks
+      (live/end/live_labels.py -> live_ds: 4216 ticks, 134 within 4.5, 14 strike calls), oversampled 3x. Val: the
+      three newest attempts' calls (1011-1013), held out whole. ds13 (D2) stays out as the bench test.
 
 ## Metrics to keep per attempt
 
