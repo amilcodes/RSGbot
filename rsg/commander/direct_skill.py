@@ -86,6 +86,7 @@ REASONS = {
     "bridge_no_edge_target": "bridge: at the edge, the crosshair does not reach the side face of the block underfoot",
     "bridge_missed": "bridge: the block did not appear in the gap (is a block held?)",
     "low_air": "a dig or break stopped: the air bar is running out underwater",
+    "breath_under": "breath_check saw the dragon's breath under the player: the queued actions stop, the way out comes next",
     "bridge_blocked": "bridge: backing up stopped short of the edge (a block at feet or head height on the bridging side)",
     "bridge_dropped": "bridge: the feet went down during the bridge",
     "bridge_knocked": "bridge: knocked up (an arrow or a blast) on the open bridge",
@@ -2439,6 +2440,9 @@ class DirectPrims:
         if "below" in clouds:  # the next move out is an escape, as after a fireball (live 2026-10-30 END-14: at 20 health a
             with contextlib.suppress(Exception):  # sprint out of the cloud was a calm move, stopped at a 4-block drop: 20 -> 14)
                 self._fireball_tick = ctx.clock.igt_ticks()
+            # the queued actions after it stop: the pilot decides the way out at once (live 2026-11-11 END-97: goto_cell
+            # into the cell, breath_check "PURPLE UNDER YOU, in the pit", then the queued wait_perch stood in it, 11 -> 6)
+            return Outcome.failed(ctx.call, "direct.breath_under", "breath_check: PURPLE UNDER YOU: the queued actions stopped; get out of it now (the breath_check note says which ways are clear)")
         return None
 
     async def _bed_bomb(self, ctx: SkillContext, mc: Any, n: int, hp: dict[str, Any], slots: tuple[int, ...] = ()) -> Outcome | None:
