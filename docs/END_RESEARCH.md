@@ -654,6 +654,9 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     - **v7 (training 11-11 ~04:45 UTC):** v6's bench data (ds-0215 to ds12-2200) plus the anchored live ticks
       (live/end/live_labels.py -> live_ds: 4216 ticks, 134 within 4.5, 14 strike calls), oversampled 3x. Val: the
       three newest attempts' calls (1011-1013), held out whole. ds13 (D2) stays out as the bench test.
+      - **Result: NOT adopted.** On the held-out live calls, val F1 was 0.11-0.13 (epochs 12-14). Its firings landed
+        with the head a median 14.6 out (7% within 4.5). 33 near ticks in the hold-out are too few to train or judge
+        on; the live set needs to grow (the 'lt' field, 2d2d3a9, makes new live ticks exact).
     - **Zero motion read as 'near' (FIXED, 51248a8).** The first frame after a reset (call start, each re-arm) has no
       previous frame, so the two-frame input's difference is zero.
       - P >= 0.8 on 16% of those frames (13% with the head > 6.5 out), against 0.3% of the other far frames. A repeated
