@@ -89,7 +89,7 @@ class LandingHeadDetector:
 
     def p_near(self, img: np.ndarray) -> float:
         """The probability for one BGR frame (the next tick's frame after the previous call); 0 when a gate is set and
-        not met."""
+        not met, and for a two-frame model with no motion to read (the first frame after a reset, or a repeat)."""
         import cv2
         import torch
 
@@ -98,7 +98,13 @@ class LandingHeadDetector:
         if self.gate_px > 0 and magenta_area(img, normalized=True) < self.gate_px:
             return 0.0
         if self.pairs:
-            x = np.concatenate([x, x - (prev if prev is not None else x)])
+            # no motion, no reading: the first frame after a reset, or one equal to the previous (no new render), gives
+            # the two-frame model a zero difference, which it reads as 'near' (live 2026-11-11: P >= 0.8 on 16% of the
+            # first frames after a re-arm, 13% with the head > 6.5 out, against 0.3% of the other far frames; 13 of 48
+            # live fires, a bed wasted a landing). The next frame pairs with this one.
+            if prev is None or np.array_equal(x, prev):
+                return 0.0
+            x = np.concatenate([x, x - prev])
         with torch.no_grad():
             return float(torch.sigmoid(self.net(torch.tensor(x)[None])[0, 0]))
 

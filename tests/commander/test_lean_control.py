@@ -2100,14 +2100,21 @@ def test_landing_head_detector_loads_a_model_ungated_and_gates_in_640x360_pixels
     det = landing_head.LandingHeadDetector(str(path))
     assert det.pairs and det.threshold == 0.7 and det.gate_px == 0.0
     dark = np.zeros((720, 1280, 3), np.uint8)
-    assert 0.0 < det.p_near(dark) < 1.0  # ungated: the net's own answer, even with no breath in view
     pink = dark.copy()
     pink[200:240, 600:640] = (230, 40, 220)  # BGR magenta: 1600 px at 1280x720, 400 at 640x360
+    assert det.p_near(dark) == 0.0  # the first frame: no motion to read (2026-11-11: zero motion read as 'near')
+    assert 0.0 < det.p_near(pink) < 1.0  # ungated: the net's own answer on a real pair, even with no breath in view
+    assert det.p_near(pink) == 0.0  # a repeat of the previous frame (no new render): no reading
+    assert 0.0 < det.p_near(dark) < 1.0
+    det.reset()
+    assert det.p_near(pink) == 0.0
     assert abs(landing_head.magenta_area(pink, normalized=True) - 400.0) < 1.0
     gated = landing_head.LandingHeadDetector(str(path), gate_px=500.0)
+    gated.p_near(dark)
     assert gated.p_near(pink) == 0.0
     passed = landing_head.LandingHeadDetector(str(path), gate_px=300.0)
-    assert 0.0 <= passed.p_near(pink) <= 1.0 and passed.p_near(dark) == 0.0
+    passed.p_near(dark)
+    assert 0.0 < passed.p_near(pink) < 1.0 and passed.p_near(dark) == 0.0
 
 
 async def test_landing_actions_refuse_outside_their_cell_in_the_sim():
