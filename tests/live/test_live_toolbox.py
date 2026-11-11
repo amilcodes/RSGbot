@@ -140,7 +140,8 @@ def test_launcher_geometry_and_window_helpers():
 
 
 # -- probe ----------------------------------------------------------------------------------------------------
-def test_probe_parsers_and_verdict():
+def test_probe_parsers_and_verdict(monkeypatch):
+    monkeypatch.setattr(probe.sys, "platform", "darwin")  # the Mac's readings; Linux reads /proc/meminfo (EC2)
     assert probe.parse_memory_pressure("The system has 17179869184 (4194304 pages with a page size of 4096).\nSystem-wide memory free percentage: 41%\n") == 41.0
     assert probe.parse_swapusage("vm.swapusage: total = 4096.00M  used = 1024.00M  free = 3072.00M  (encrypted)") == 3.0
     assert probe.parse_swapusage("vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M") == 0.0
