@@ -693,6 +693,15 @@ def in_lava_now(snap: Any, lava: Any = ()) -> bool:
     if bool(getattr(hud, "in_lava_overlay", False)):
         return True
     pos = getattr(snap, "position", None)
+    # F3's fluid ray names lava in the player's own cells (the eyes or feet inside it): live 2026-11-11 i2, sunk in the
+    # Nether's lava sea at y 26.8, the overlays read nothing, so every move out was refused "LAVA AHEAD" and the jump was
+    # stopped by the burn, 13 -> 0 with the kit
+    tf = getattr(snap, "targeted_fluid", None)
+    if pos is not None and tf is not None:
+        with contextlib.suppress(Exception):
+            cell, fid = tf[0], str(tf[1])
+            if "lava" in fid and abs(cell.x + 0.5 - pos.x) <= 1.0 and abs(cell.z + 0.5 - pos.z) <= 1.0 and pos.y - 1.0 <= cell.y <= pos.y + 1.7:
+                return True
     if pos is None or not bool(getattr(hud, "on_fire", False)):
         return False
     fx, fz = math.floor(pos.x), math.floor(pos.z)

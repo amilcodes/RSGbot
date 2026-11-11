@@ -3429,3 +3429,22 @@ async def test_pearl_down_from_a_high_launch_waits_for_the_ground_and_throws_in_
     for _ in range(60):
         w.step()
     assert w.player.alive and w.player.health >= 14.0 and abs(w.player.y - 70.0) < 0.01, (w.player.health, w.player.y, out.detail)
+
+
+def test_in_lava_now_reads_f3s_targeted_fluid_in_the_players_own_cells():
+    """Live 2026-11-11 i2: sunk in the Nether's lava sea at y 26.8 with both overlays unread, every move out was refused
+    "LAVA AHEAD" and the jump was stopped by the burn (13 -> 0, the kit lost). F3's fluid ray naming lava at the eyes or
+    feet now counts as standing in lava (the moves' escape mode: no lava gate, no damage stop); lava a few blocks off
+    does not."""
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import in_lava_now
+    from rsg.core.units import BlockPos, Vec3
+
+    pos = Vec3(-234.7, 26.8, -111.5)
+    hud = SimpleNamespace(in_lava_overlay=None, on_fire=None)
+    assert in_lava_now(SimpleNamespace(position=pos, hud=hud, targeted_fluid=(BlockPos(-235, 28, -112), "minecraft:lava")))
+    assert in_lava_now(SimpleNamespace(position=pos, hud=hud, targeted_fluid=(BlockPos(-235, 26, -112), "minecraft:lava")))
+    assert not in_lava_now(SimpleNamespace(position=pos, hud=hud, targeted_fluid=(BlockPos(-235, 26, -116), "minecraft:lava")))
+    assert not in_lava_now(SimpleNamespace(position=pos, hud=hud, targeted_fluid=(BlockPos(-235, 28, -112), "minecraft:water")))
+    assert not in_lava_now(SimpleNamespace(position=pos, hud=hud, targeted_fluid=None))
