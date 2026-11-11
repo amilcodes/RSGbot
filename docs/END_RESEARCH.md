@@ -654,6 +654,13 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     - **v7 (training 11-11 ~04:45 UTC):** v6's bench data (ds-0215 to ds12-2200) plus the anchored live ticks
       (live/end/live_labels.py -> live_ds: 4216 ticks, 134 within 4.5, 14 strike calls), oversampled 3x. Val: the
       three newest attempts' calls (1011-1013), held out whole. ds13 (D2) stays out as the bench test.
+    - **Zero motion read as 'near' (FIXED, 51248a8).** The first frame after a reset (call start, each re-arm) has no
+      previous frame, so the two-frame input's difference is zero.
+      - P >= 0.8 on 16% of those frames (13% with the head > 6.5 out), against 0.3% of the other far frames. A repeated
+        frame (no new render) does the same.
+      - 16 of the 48 live fires came from them: head median 7.4 out, 11 beyond 6.5, 1 within 4.5. About a bed per
+        landing.
+      - Now landing_head gives 0 (no reading) for a two-frame model without motion; the next frame pairs with it.
 
 ## Metrics to keep per attempt
 
