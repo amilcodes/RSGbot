@@ -604,6 +604,15 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       - Fix (4de0485): pearl_down falls on a tick at a time, up to 7 s, and throws at once. A pearl thrown in the air
         inherits the fall speed and lands first.
       - The sim did not model that inheritance (1.16.1 ThrownEntity); now it does.
+  - **END-97 (11-11): died walking into a sitting dragon's flame.**
+    - The landing began at igt 14494 with the pilot ~18 out. On the way in a wing hit knocked it back (20 -> 18).
+    - The dragon sat at 14770. A wait_perch ticks=40 straddled the sit and reported nothing.
+    - It roared at 14799 (sitting_attacking). The pilot read "low over the pillar, roaring" as a landing and walked
+      in; the flame came at 14844 and killed it.
+    - Two weaknesses: wait_perch missed the sit, and the pilot does not take a roar as "it sits: keep away".
+    - **With the three wing launches (all near the cell while it sat or took off) and END-60's cloud, the cell beside
+      the pillar is too close to a sitting dragon.** Evidence for rethinking the wait (8-10 out), alongside the
+      pearl_down fix (4de0485) and the breath_check queue stop (69d1e22).
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
