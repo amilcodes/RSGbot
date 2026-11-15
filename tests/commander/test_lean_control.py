@@ -2048,6 +2048,67 @@ async def test_landing_strike_fires_the_waiting_bed_when_the_detector_says_near_
     assert all(tuple(e.data["head"]) == (1, 72, -1) for e in w.events("bed_exploded")), out.detail
 
 
+async def _strike_rearm_gaps(tmp_path, monkeypatch, fast: bool) -> tuple[list[int], str, int]:
+    import json
+
+    import numpy as np
+
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.units import Dimension
+    from rsg.motor.context import MotorContext
+
+    path = tmp_path / f"trace_{int(fast)}.jsonl"
+    monkeypatch.setenv("RSG_LANDING_TRACE", str(path))
+    monkeypatch.setenv("RSG_LANDING_FRAMES", str(tmp_path / f"frames_{int(fast)}"))
+    monkeypatch.setenv("RSG_FAST_REARM", "1" if fast else "0")
+    w = _end_fountain(seed=47)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 1.5, 69.0, 2.5, yaw=180.0, pitch=0.0)
+    give(w, ("minecraft:white_bed", 5), ("minecraft:cooked_beef", 4))
+    h, reg = await _sim_direct(w)
+
+    class Ticker:
+        @property
+        def ticks(self):
+            return w.tick
+
+    monkeypatch.setattr(MotorContext, "lockstep", property(lambda self: Ticker()))
+
+    class Det:
+        threshold = 0.5
+        n = 0
+
+        def reset(self):
+            pass
+
+        def p_near(self, img):
+            self.n += 1
+            return 1.0 if self.n % 15 == 0 else 0.0
+
+    skill = reg.get("direct.prims")
+    skill._landing_det = Det()
+    h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
+    out = await h.run_skill(skill, {"actions": [{"do": "landing_strike", "ticks": 50}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    gaps = [b["lt"] - a["lt"] for a, b in zip(rows, rows[1:]) if b["fired"] > a["fired"]]
+    return gaps, out.detail or "", len(w.events("bed_exploded"))
+
+
+async def test_landing_strike_re_arms_without_turning_in_the_sim(tmp_path, monkeypatch):
+    """2026-11-15: a fire and re-arm took 13-15 ticks (lockstep, exact): turns to check the bed and the face, each a
+    tick, and waits for the bar. From the watch view the crosshair's ray meets the waiting bed and, with it gone, the
+    pillar top's east face where the next goes: fire, place and pick block a tick each. The bench re-armed in 4, and a
+    close hit's head is often still within 4.5 ten ticks later (live: 9 of 31)."""
+    fast_gaps, fast_detail, fast_n = await _strike_rearm_gaps(tmp_path, monkeypatch, True)
+    slow_gaps, _slow_detail, slow_n = await _strike_rearm_gaps(tmp_path, monkeypatch, False)
+    assert fast_n >= 3 and slow_n >= 3, (fast_n, slow_n, fast_detail)
+    # the sim's use advances its own tick before the wait (live lockstep: the click lands in the next pass, so ~4 there)
+    assert fast_gaps and max(fast_gaps) <= 7, (fast_gaps, slow_gaps, fast_detail)
+    assert slow_gaps and min(slow_gaps) >= max(fast_gaps) + 6, (fast_gaps, slow_gaps)
+    assert "fast re-arm" in fast_detail, fast_detail
+
+
 async def test_landing_strike_hands_back_when_hurt_in_the_sim():
     """Live 2026-11-08 END-56: landing_strike called while the dragon strafed stood 15 health away in its cell before the
     damage stop. Hurt by something other than its own strike, it stops at once for the pilot to dodge."""

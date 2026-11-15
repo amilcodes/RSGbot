@@ -2869,6 +2869,7 @@ class DirectPrims:
         got = await self._end_stance(ctx, mc, "landing_strike", LAND_STANCE, 1, "in the fountain's pit, 1 east and 2 south of the pillar, behind the landing_setup wall", hp)
         if isinstance(got, Outcome):
             return got
+        y0 = got[1]
         det = self.__dict__.get("_landing_det")
         if det is None:
             try:
@@ -2902,6 +2903,59 @@ class DirectPrims:
                     return float(v.fraction)
             return None
 
+        bed_cells = {(LAND_BED[0][0], y0 + LAND_BED[0][1], LAND_BED[0][2]), (LAND_BED[3][0], y0 + LAND_BED[3][1], LAND_BED[3][2])}
+        owner = (LAND_BED[1][0], y0 + LAND_BED[1][1], LAND_BED[1][2])
+
+        async def fast() -> str | None:
+            """Fire the waiting bed and put the next in place without turning (2026-11-15). From the watch view LAND_LOOK
+            the crosshair's ray meets the waiting bed, and with it gone the pillar top's east face where the next goes:
+            fire, place and pick block, a tick each. The turn-and-check landing_bomb took 13-15 ticks (lockstep, exact);
+            the bench re-armed in 4, and a close hit's head is often still within 4.5 ten ticks later (live: 9 of 31).
+            None when the crosshair is not on a waiting bed (landing_bomb does it all); a re-arm it cannot finish is
+            handed to landing_bomb's arm."""
+            s0 = await frozen_snap(mc)
+            tb = s0.targeted_block
+            if tb is None or (tb.x, tb.y, tb.z) not in bed_cells or not str(getattr(s0, "targeted_block_id", "") or "").endswith("_bed"):
+                return None
+            b0 = await bar()
+            await mc.ensure_running()
+            await ctx.body.use(1)
+            await mc.wait(1)
+            s1 = await frozen_snap(mc)
+            b1 = await bar()
+            hit = "" if b0 is None or b1 is None else f", dragon {b0 * 200:.0f} -> {b1 * 200:.0f} HP"
+            out = [f"bed exploded (health {s0.health:g} -> {s1.health:g}{hit})" if s0.health is not None and s1.health is not None else f"bed exploded ({hit[2:]})"]
+            if b1 is not None and b1 <= 0.0:
+                return "; ".join(out + ["the dragon's bar is empty: it is dying"])
+            sel = getattr(s1, "selected_slot", None)
+            rows = list(getattr(s1, "hotbar", None) or ())
+            in_hand = sel is not None and sel < len(rows) and str(getattr(getattr(rows[sel], "stack", None), "item", "") or "").endswith("_bed")
+            tb1 = s1.targeted_block
+            if in_hand and tb1 is not None and (tb1.x, tb1.y, tb1.z) == owner:
+                await mc.ensure_running()
+                await ctx.body.use(1)
+                await mc.wait(1)
+                s2 = await frozen_snap(mc)
+                tb2 = s2.targeted_block
+                if tb2 is not None and (tb2.x, tb2.y, tb2.z) in bed_cells and str(getattr(s2, "targeted_block_id", "") or "").endswith("_bed"):
+                    pick = getattr(ctx.body, "pick_block", None)
+                    loaded = False
+                    if pick is not None:
+                        with contextlib.suppress(Exception):
+                            await mc.ensure_running()
+                            await pick()
+                            await mc.wait(1)
+                            s3 = await frozen_snap(mc)
+                            sel3 = getattr(s3, "selected_slot", None)
+                            r3 = list(getattr(s3, "hotbar", None) or ())
+                            loaded = sel3 is not None and sel3 < len(r3) and str(getattr(getattr(r3[sel3], "stack", None), "item", "") or "").endswith("_bed")
+                    out.append("the next bed waits beside the pillar's top" + (", the one after in hand" if loaded else " (no more loaded by pick block)") + " (fast re-arm)")
+                    return "; ".join(out)
+            # the hand held no bed, or the face was not in the crosshair, or the bed did not stay: the full arm
+            armed2 = await bomb(True)
+            out.append(armed2 if "waits" in armed2 or "armed" in armed2 else f"not re-armed: {armed2}")
+            return "; ".join(out)
+
         armed = await bomb(True)
         if "armed" not in armed and "already waits" not in armed:
             hp["notes"].append(f"landing_strike: not armed: {armed}")
@@ -2920,13 +2974,13 @@ class DirectPrims:
             with contextlib.suppress(Exception):
                 trace = open(os.path.expanduser(tpath), "a", encoding="utf-8")
         try:
-            return await self._landing_strike_loop(ctx, mc, ticks, hp, det, pix, bomb, bar, notes, bar0, base, trace)
+            return await self._landing_strike_loop(ctx, mc, ticks, hp, det, pix, bomb, bar, notes, bar0, base, trace, fast=fast)
         finally:
             if trace is not None:
                 trace.close()
 
     async def _landing_strike_loop(self, ctx: SkillContext, mc: Any, ticks: int, hp: dict[str, Any], det: Any, pix: Any, bomb: Any,
-                                   bar: Any, notes: list[str], bar0: float | None, base: float | None, trace: Any) -> Outcome | None:
+                                   bar: Any, notes: list[str], bar0: float | None, base: float | None, trace: Any, fast: Any = None) -> Outcome | None:
         last_fire: int | None = None
         last_hash: int | None = None
         frames_dir: str | None = None
@@ -2981,7 +3035,9 @@ class DirectPrims:
                     last_hash = fh
             if p_near >= det.threshold and (last_fire is None or now - last_fire >= END_BED_GAP_TICKS):
                 lt0 = lt_now()
-                note = await bomb(False)
+                note = (await fast()) if fast is not None and os.environ.get("RSG_FAST_REARM", "1") != "0" else None
+                if note is None:
+                    note = await bomb(False)
                 # the gap counts from the blast, not from the re-arm after it (live 2026-11-08 END-61: 3 strikes in a
                 # landing, 48-90 ticks apart against the bench's 10-40; the re-arm's ticks were added to every gap)
                 lt1 = lt_now()
@@ -2998,6 +3054,11 @@ class DirectPrims:
                 await self._probe_look(ctx, mc, LAND_LOOK[0], LAND_LOOK[1])
                 det.reset()
                 base = (await frozen_snap(mc)).health
+                # its own blast is not a hit to answer: the call's damage tally (hurt(): a call decided while hurt stops
+                # after RESPONSE_LOSS_LIMIT more) starts again from here (2026-11-15: with the 4-tick re-arm, 4 blasts in
+                # 50 ticks, 2 health each, stopped the strike as "still losing health")
+                if base is not None:
+                    hp["ref"] = base
             s = await frozen_snap(mc)
             if s.health is not None and s.health < 8:
                 why = f"health {s.health:g}"
