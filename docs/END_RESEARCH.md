@@ -754,6 +754,26 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       breath.
     - Sim tests: straight, and across a 4-wide chasm. The End goals tell the pilot to use it.
 
+  - **First live landing with v8 + the fast re-arm + end_route (20261115-215654).**
+    - end_route took 2 actions to (22.8, 62, 12.5), 25 out: 63 blocks with 20 cobblestone bridged and a 12-block
+      climb, then 16. The ring was reached at 231 s wall (11-12: 744 s and 38 actions), and the cell set up at 320 s.
+    - The strike: 7 beds in 172 ticks, but only 33 damage (197 -> 164).
+      - The head was 6.7-10.7 from the spot at 6 of the 7 blasts (live/end/bed_blasts.py).
+      - P against the true distance tick by tick: with the head at the view's centre 5-7 out, P ~0; P 0.82-0.98 as
+        the head swept out of view at 8-10 (once with the head off screen).
+      - The fire frames show wing bones, explosion smoke and the bed blasts' fire. Masking the fire's orange changes
+        nothing (live/end/fire_mask_test.py): v8 reacts to the body and wings close in view, not the head's place.
+      - The bench never showed fire: its blasts were creepers.
+    - **The ticker undercounts across fires.** The per-fire offset (oracle igt - lt) went 226, 228, 228, 231, 237, 249.
+      Detector rows are exact (the game's clock 0.97-1.08 a lockstep tick), but each fire and re-arm lets the game
+      run ~5 more ticks, growing through the landing. The fast re-arm is ~11 game ticks, not 6.
+      - live_align.py now takes a per-stretch offset from the fire that ends it.
+      - Each strike note now gives the re-arm by both clocks, to find the step.
+  - **v9 (training 11-15 ~22:20 UTC):** the frame's centre only (--crop 0.5: the middle quarter, twice the resolution
+    where 74% of the near ticks are), bench + live_ds3 (27288 ticks, 664 near, 92 calls, 2x).
+    - Val: the 17 calls from 11-14 13:00 on (83 near ticks), which neither v8 nor v9 trained on.
+    - landing_head reads the crop from the checkpoint (69a6e45).
+
 ## Metrics to keep per attempt
 
 Perches heard; perches bombed; HP per bomb; beds placed, exploded and eaten; time from PERCHED to the stance; deaths and
