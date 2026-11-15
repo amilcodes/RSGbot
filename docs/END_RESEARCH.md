@@ -685,6 +685,11 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       blast. The knockback holds the landing, which is why 6-7 blasts fit.
     - **Live has the same lock.** After a live hit of 15+ in the landing, it was still LANDING 40 ticks later in 71
       of 74. After close hits (25+), the head was back within 4.5 at +5-9 in 9 of 31, else mostly at +21-35.
+      - CORRECTION (live/end/landing_lengths.py): an unhit landing lasts ~189 ticks anyway (10-90%: 150-298, 151
+        landings), so "still landing at +40" is no lock by itself.
+      - Hits do lengthen it: damage 1-30 gives a median 306, 30-80 gives 426, 80+ gives 519. Weak hits (3-15) are
+        followed by head passes too (133 of 134 still landing at +40).
+      - The window is long (190-500 ticks) with repeated passes. What is missing is catching them.
     - **Live strike calls ended:** ticks passed 66, FIREBALL 33, no bed left 24, health < 8 only 2. The player's own
       blasts (2 health each) are not the limit.
   - **The re-arm, exact (the 'lt' field): 15 ticks a fire, 22-39 for a quarter** (retries).
