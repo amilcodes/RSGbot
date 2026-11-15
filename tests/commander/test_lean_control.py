@@ -2079,6 +2079,7 @@ async def test_landing_strike_fires_the_waiting_bed_when_the_detector_says_near_
 
     skill = reg.get("direct.prims")
     skill._landing_det = Det()
+    skill._landing_heard = 0  # wait_perch heard it land (landing_strike's go-ahead)
     h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
     out = await h.run_skill(skill, {"actions": [{"do": "landing_strike", "ticks": 60}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
@@ -2127,6 +2128,7 @@ async def _strike_rearm_gaps(tmp_path, monkeypatch, fast: bool) -> tuple[list[in
 
     skill = reg.get("direct.prims")
     skill._landing_det = Det()
+    skill._landing_heard = 0  # wait_perch heard it land (landing_strike's go-ahead)
     h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
     out = await h.run_skill(skill, {"actions": [{"do": "landing_strike", "ticks": 50}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
     rows = [json.loads(line) for line in path.read_text().splitlines()]
@@ -2146,6 +2148,40 @@ async def test_landing_strike_re_arms_without_turning_in_the_sim(tmp_path, monke
     assert fast_gaps and max(fast_gaps) <= 7, (fast_gaps, slow_gaps, fast_detail)
     assert slow_gaps and min(slow_gaps) >= max(fast_gaps) + 6, (fast_gaps, slow_gaps)
     assert "fast re-arm" in fast_detail, fast_detail
+
+
+async def test_landing_strike_refuses_without_a_landing_heard_in_the_sim():
+    """Live 2026-11-15: wait_perch said "no perch", the pilot saw the dragon pass low over the pillar and called
+    landing_strike in its holding pattern; three beds went off with the head 13-30 away and the player fell 20 -> 2.
+    landing_strike now fires only after wait_perch has heard LANDING or PERCHED (or a hit) lately."""
+    import numpy as np
+
+    from rsg.bodies.sim.testkit import give, place_player
+    from rsg.core.outcome import OutcomeStatus
+    from rsg.core.units import Dimension
+
+    w = _end_fountain(seed=54)
+    for c in ((1, 69, 1), (1, 70, 1)):
+        w.store(Dimension.END).set(*c, w.blocks.id("minecraft:obsidian"), 0)
+    place_player(w, 1.5, 69.0, 2.5, yaw=180.0, pitch=0.0)
+    give(w, ("minecraft:white_bed", 3))
+    h, reg = await _sim_direct(w)
+
+    class Det:
+        threshold = 0.5
+
+        def reset(self):
+            pass
+
+        def p_near(self, img):
+            return 1.0
+
+    skill = reg.get("direct.prims")
+    skill._landing_det = Det()
+    h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
+    out = await h.run_skill(skill, {"actions": [{"do": "landing_strike", "ticks": 40}], "hazard_gate": False, "damage_stop": False}, tick_budget=1200)
+    assert out.status is OutcomeStatus.FAILED and out.reason == "direct.no_landing", (out.reason, out.detail)
+    assert not w.events("bed_exploded")
 
 
 async def test_landing_strike_hands_back_when_hurt_in_the_sim():
@@ -2179,6 +2215,7 @@ async def test_landing_strike_hands_back_when_hurt_in_the_sim():
 
     skill = reg.get("direct.prims")
     skill._landing_det = Det()
+    skill._landing_heard = 0  # wait_perch heard it land (landing_strike's go-ahead)
     h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
     out = await h.run_skill(skill, {"actions": [{"do": "landing_strike", "ticks": 200}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
     # (the runner marks any call that lost health direct.damaged: the point is that it stopped at once, with the reason)
@@ -3486,6 +3523,7 @@ async def test_landing_strike_spaces_its_blasts_from_the_blast_not_from_the_re_a
 
     skill = reg.get("direct.prims")
     skill._landing_det = Det()
+    skill._landing_heard = 0  # wait_perch heard it land (landing_strike's go-ahead)
     h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
     out = await h.run_skill(skill, {"actions": [{"do": "landing_strike", "ticks": 50}], "hazard_gate": False, "damage_stop": False}, tick_budget=2400)
     assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
@@ -3535,6 +3573,7 @@ async def test_landing_strike_writes_its_p_trace_when_asked_in_the_sim(tmp_path,
     monkeypatch.setattr(MotorContext, "lockstep", property(lambda self: Ticker()))
     skill = reg.get("direct.prims")
     skill._landing_det = Det()
+    skill._landing_heard = 0  # wait_perch heard it land (landing_strike's go-ahead)
     h.body.last_pixels = lambda: np.zeros((90, 160, 3), np.uint8)
     await h.run_skill(skill, {"actions": [{"do": "landing_strike", "ticks": 12}], "hazard_gate": False, "damage_stop": False}, tick_budget=600)
     rows = [json.loads(line) for line in path.read_text().splitlines()]

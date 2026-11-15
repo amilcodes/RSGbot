@@ -87,6 +87,7 @@ REASONS = {
     "bridge_missed": "bridge: the block did not appear in the gap (is a block held?)",
     "low_air": "a dig or break stopped: the air bar is running out underwater",
     "breath_under": "breath_check saw the dragon's breath under the player: the queued actions stop, the way out comes next",
+    "no_landing": "landing_strike without a LANDING or PERCHED heard by wait_perch lately: nothing fired (wait_perch first)",
     "bridge_blocked": "bridge: backing up stopped short of the edge (a block at feet or head height on the bridging side)",
     "bridge_dropped": "bridge: the feet went down during the bridge",
     "bridge_knocked": "bridge: knocked up (an arrow or a blast) on the open bridge",
@@ -157,6 +158,7 @@ LAND_BED = ((1, 4, 0), (0, 4, 0), (1.0, 4.5, 0.5), (1, 4, -1))  # (foot cell, th
 last). Vanilla also sends a sitting dragon off its perch once it has taken more than 50 there (live 2026-10-30 END-6:
 162 -> 123 at bed 2, 4 at bed 3 ~20 ticks later): the beds go off as fast as the cooldown allows."""
 GOTO_MAX = 16.0  # goto_cell walks at most this far (it is for the last steps onto an exact cell)
+STRIKE_EAR_TICKS = 600  # landing_strike fires only within this many ticks of wait_perch's LANDING / PERCHED (or a hit)
 FAST_COVER_TOL = 0.12  # the fast re-arm fires only this close to the covered spot (else landing_bomb steps back first)
 END_ROUTE_TO = (22, 12)  # end_route's default end: 22 east and 12 south of the pillar, off the tower line, ~25 out
 END_ROUTE_Z = 12  # the route's east-west line: off z 0, where an obsidian tower always stands ~42 east of the pillar
@@ -2470,6 +2472,9 @@ class DirectPrims:
                 break
         with contextlib.suppress(Exception):
             self._perch_runs = (ctx.clock.igt_ticks(), dict(last), dict(runs), seen_growl, list(flaps)) if why is None else None
+        if why is not None and why.startswith(("LANDING", "PERCHED")):
+            with contextlib.suppress(Exception):
+                self._landing_heard = int(ctx.clock.igt_ticks())  # landing_strike's go-ahead (STRIKE_EAR_TICKS)
         hp["notes"].append(f"wait_perch: {why or f'no perch in {waited} ticks'} after {waited} ticks" + (f"; heard {', '.join(heard[:4])}" if heard else "")
                            + (f" [flap ages by poll: {','.join(flap_trace[-12:])}]" if any(t != "-" for t in flap_trace) else ""))
         if why is not None and why.startswith(("HURT", "FIREBALL")):
@@ -2987,6 +2992,16 @@ class DirectPrims:
         if isinstance(got, Outcome):
             return got
         y0 = got[1]
+        heard = self.__dict__.get("_landing_heard")
+        now0 = int(ctx.clock.igt_ticks())
+        if heard is None or now0 - heard > STRIKE_EAR_TICKS:
+            # live 2026-11-15 END: wait_perch said "no perch", the pilot saw the dragon pass low over the pillar ("quick
+            # wingbeats and the body right over the fountain look like a landing"), called landing_strike in its holding
+            # pattern, and three beds went off with the head 13-30 away; the player's health fell 20 -> 2
+            return Outcome.failed(ctx.call, "direct.no_landing",
+                                  "landing_strike: no LANDING or PERCHED heard lately (wait_perch reports it from the wingbeats: every 16-26 ticks as it "
+                                  "comes down, against 30-55 in flight). A dragon passing low over the pillar is not landing: wait_perch first, "
+                                  "and landing_strike when it says LANDING")
         det = self.__dict__.get("_landing_det")
         if det is None:
             try:
@@ -3167,6 +3182,8 @@ class DirectPrims:
                 # the gap counts from the blast, not from the re-arm after it (live 2026-11-08 END-61: 3 strikes in a
                 # landing, 48-90 ticks apart against the bench's 10-40; the re-arm's ticks were added to every gap)
                 lt1 = lt_now()
+                if re.search(r"dragon (\d+) -> (\d+) HP", note) and any(int(a) > int(b) for a, b in re.findall(r"dragon (\d+) -> (\d+) HP", note)):
+                    self._landing_heard = int(ctx.clock.igt_ticks())  # it took damage: still landing, the next call may strike
                 by_clock = ctx.clock.igt_ticks() - now  # the game's own clock: more than the ticker's count means the
                 # world ran outside the lockstep steps during the fire and re-arm (2026-11-15: ~5 more a fire, growing)
                 rearm = lt1 - lt0 if lt0 is not None and lt1 is not None else by_clock
