@@ -157,6 +157,7 @@ LAND_BED = ((1, 4, 0), (0, 4, 0), (1.0, 4.5, 0.5), (1, 4, -1))  # (foot cell, th
 last). Vanilla also sends a sitting dragon off its perch once it has taken more than 50 there (live 2026-10-30 END-6:
 162 -> 123 at bed 2, 4 at bed 3 ~20 ticks later): the beds go off as fast as the cooldown allows."""
 GOTO_MAX = 16.0  # goto_cell walks at most this far (it is for the last steps onto an exact cell)
+FAST_COVER_TOL = 0.12  # the fast re-arm fires only this close to the covered spot (else landing_bomb steps back first)
 END_ROUTE_TO = (22, 12)  # end_route's default end: 22 east and 12 south of the pillar, off the tower line, ~25 out
 END_ROUTE_Z = 12  # the route's east-west line: off z 0, where an obsidian tower always stands ~42 east of the pillar
 END_ROUTE_CHUNK = 10  # blocks walked per goto_cell along a leg
@@ -3022,6 +3023,13 @@ class DirectPrims:
         bed_cells = {(LAND_BED[0][0], y0 + LAND_BED[0][1], LAND_BED[0][2]), (LAND_BED[3][0], y0 + LAND_BED[3][1], LAND_BED[3][2])}
         owner = (LAND_BED[1][0], y0 + LAND_BED[1][1], LAND_BED[1][2])
 
+        def covered(sn: Any) -> bool:
+            """On the covered spot: the back of the strike's cell, on its centre line (2026-11-15 live: each blast's
+            knockback moved the player 0.2-0.4 west, partly out of the wall's cover; with no step back between the fast
+            re-arm's blasts they cost 2, then 4, then 6: 20 -> 2 health in three)."""
+            p = getattr(sn, "position", None)
+            return p is not None and abs(p.x - (LAND_STANCE[0] + 0.5)) <= FAST_COVER_TOL and p.z - LAND_STANCE[1] >= LAND_BACK - 0.06 - FAST_COVER_TOL
+
         async def fast() -> str | None:
             """Fire the waiting bed and put the next in place without turning (2026-11-15). From the watch view LAND_LOOK
             the crosshair's ray meets the waiting bed, and with it gone the pillar top's east face where the next goes:
@@ -3033,6 +3041,8 @@ class DirectPrims:
             tb = s0.targeted_block
             if tb is None or (tb.x, tb.y, tb.z) not in bed_cells or not str(getattr(s0, "targeted_block_id", "") or "").endswith("_bed"):
                 return None
+            if not covered(s0):
+                return None  # knocked off the covered spot: landing_bomb steps back into it first
             b0 = await bar()
             await mc.ensure_running()
             await ctx.body.use(1)
@@ -3047,7 +3057,7 @@ class DirectPrims:
             rows = list(getattr(s1, "hotbar", None) or ())
             in_hand = sel is not None and sel < len(rows) and str(getattr(getattr(rows[sel], "stack", None), "item", "") or "").endswith("_bed")
             tb1 = s1.targeted_block
-            if in_hand and tb1 is not None and (tb1.x, tb1.y, tb1.z) == owner:
+            if in_hand and tb1 is not None and (tb1.x, tb1.y, tb1.z) == owner and covered(s1):
                 await mc.ensure_running()
                 await ctx.body.use(1)
                 await mc.wait(1)
