@@ -723,6 +723,37 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       - Live from i1's next attempt, together with the fast re-arm. Measure strikes per landing, the head's distance at
         the fires (live_align.py), damage per landing and kills.
 
+  - **The bed's height (11-15; the user: "dont speedrunners put it on the top of bedrock pillar").** On 137 unhit live
+    landings (live/end/spot_windows.py), the head's time within 4.5 of a blast centre:
+
+    | centre (relative to the pillar's top block T) | landings it comes within 4.5 | ticks within 4.5 (median) | longest run |
+    |---|---|---|---|
+    | B4en (1.5, T+0.5, -0.5), today's | 71% | 4 | 4 |
+    | B5en (1.5, T+1.5, -0.5) | 77% | 8 | 6 |
+    | P5n (0.5, T+1.5, -0.5) | 79% | 7 | 6 |
+    | P6n (0.5, T+2.5, -0.5), the speedrun spot | 84% | 10 | 8 |
+    | P7n (0.5, T+3.5, -0.5) | 82% | 12 | 10 |
+
+    - **But the dragon lands on the fountain column's top block** (the heightmap at 0,0). A block on the pillar's top
+      raises its target, and the head's path, by one: the table's natural paths overstate any spot that needs one.
+      - The bench run that logged the whole approach with an obsidian on the pillar (pillar-P6n-0119, 3 landings) had
+        the head within 4.5 of P6n for 9, 9 and 15 ticks, as close as 1.1-2.4.
+    - **From the shielded pit only side and bottom faces can be clicked, never top faces.**
+      - B5en (against an obsidian set on the pillar top) is clickable from the strike cell, standing or crouched,
+        reach 3.4-3.9.
+      - It costs 3 a blast instead of 2 behind the wall (live/end/higher_bed_check.py). A 3-high wall blocks the click.
+    - **With perfect timing the spots are equal** (E4: B4 spots 24 of 24 in 5-7, P6n 5 of 5). The higher spots only
+      widen the window for imperfect timing.
+    - Next: a placement search for a bed held higher beside the column (not on it), built once from a raised stance
+      with kit obsidian (the dragon breaks cobblestone in its path), then the bench with v8 in the loop.
+  - **end_route (5ae89e2; the user 2026-11-15: "it deadass has to essentially traverse straight from where it
+    spawns").** The 11-12 attempt took 38 actions and ~12 minutes from the platform to the ring, including a fireball at
+    7 health, a heal wait and a tunnel into a hole.
+    - Now one action: south off the tower's z 0 line to z 12, then west along it to (22, 12), sprinting. It bridges
+      gaps and drops at its height (cobblestone) and digs stairs up through rises, and hands back on a hit, a shot or
+      breath.
+    - Sim tests: straight, and across a 4-wide chasm. The End goals tell the pilot to use it.
+
 ## Metrics to keep per attempt
 
 Perches heard; perches bombed; HP per bomb; beds placed, exploded and eaten; time from PERCHED to the stance; deaths and
