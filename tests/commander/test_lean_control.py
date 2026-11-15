@@ -2217,6 +2217,28 @@ def test_landing_head_detector_loads_a_model_ungated_and_gates_in_640x360_pixels
     assert 0.0 < passed.p_near(pink) < 1.0 and passed.p_near(dark) == 0.0
 
 
+def test_landing_head_detector_crops_the_centre_when_trained_so(tmp_path):
+    """2026-11-15: a model trained on the frame's centre (train_head_detector.py --crop 0.5) sees the same centre live:
+    the crop is read from the model and applied before the resize, at any frame size."""
+    import numpy as np
+    import torch
+
+    from rsg.perception import landing_head
+
+    path = tmp_path / "det_crop.pt"
+    torch.save({"state": landing_head._net(6).state_dict(), "pairs": True, "threshold": 0.8, "crop": 0.5}, path)
+    det = landing_head.LandingHeadDetector(str(path))
+    assert det.crop == 0.5
+    edge = np.zeros((720, 1280, 3), np.uint8)
+    edge[:, :200] = 255  # only the frame's edge changes: outside the centre the model sees
+    det.p_near(np.zeros((720, 1280, 3), np.uint8))
+    assert det.p_near(edge) == 0.0  # the centre is the same frame again: no motion, no reading
+    old = landing_head.LandingHeadDetector(str(tmp_path / "det_crop.pt"))
+    old.crop = 1.0
+    old.p_near(np.zeros((720, 1280, 3), np.uint8))
+    assert 0.0 < old.p_near(edge) < 1.0  # the whole frame: the edge is motion
+
+
 async def test_landing_actions_refuse_outside_their_cell_in_the_sim():
     from rsg.bodies.sim.testkit import give, place_player
     from rsg.core.outcome import OutcomeStatus

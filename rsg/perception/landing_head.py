@@ -80,6 +80,7 @@ class LandingHeadDetector:
         self.net.eval()
         self.threshold = float(threshold if threshold is not None else ck.get("threshold", 0.8))
         self.size = tuple(ck.get("size") or (W, H))  # the model's input size (W, H)
+        self.crop = float(ck.get("crop") or 1.0)  # the central fraction of the frame the model was trained on
         self.gate_px = gate_px
         self.path = str(p)
         self._prev: np.ndarray | None = None
@@ -95,6 +96,10 @@ class LandingHeadDetector:
         import cv2
         import torch
 
+        if self.crop < 0.999:  # the frame's centre, as the model was trained (live/end/train_head_detector.py --crop)
+            h, w = img.shape[:2]
+            ch, cw = int(round(h * self.crop)), int(round(w * self.crop))
+            img = img[(h - ch) // 2:(h - ch) // 2 + ch, (w - cw) // 2:(w - cw) // 2 + cw]
         x = (cv2.resize(img, (int(self.size[0]), int(self.size[1])), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0).transpose(2, 0, 1)
         prev, self._prev = self._prev, x
         if self.gate_px > 0 and magenta_area(img, normalized=True) < self.gate_px:
