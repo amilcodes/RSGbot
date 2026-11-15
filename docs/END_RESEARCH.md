@@ -664,6 +664,46 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       - 16 of the 48 live fires came from them: head median 7.4 out, 11 beyond 6.5, 1 within 4.5. About a bed per
         landing.
       - Now landing_head gives 0 (no reading) for a two-frame model without motion; the next frame pairs with it.
+  - **11-11 to 11-14 (~70 piloted attempts; the Mac's bridges were down from 11-12 to 11-15 and the loop churned
+    ~360 pilotless worlds): no kill.**
+    - The best got the dragon to 64 (then a fall), 84 and 91; a typical landing ends at 120-170 with all 7 beds.
+    - Deaths rose: mostly the dragon, some falls.
+    - 11-15: on its own, the pilot pillared up to a caged crystal (y 82) and broke the bars. Under fire on an open
+      bridge it died in the breath.
+  - **The landing on the oracle's clock (11-15; live/end/approach_dir.py, head_places.py, live_rhythm.py,
+    bench_blasts.py).**
+    - **The head passes the strike spot briefly.** In ~80% of landings it comes within 4.5 (closest ~3.5), but for 1-2
+      oracle rows (2-4 ticks).
+      - The player's bearing when the approach starts does not change this. Vanilla picks the approach from the
+        player's direction, but live first-sit heads land all round the fountain.
+      - In the 78 live strike calls since 11-11, the head was within 4.5 for a median 10 ticks (3 passes). Firing at
+        each such tick (re-arm 15) would give a median 2 close blasts (max 7) on the paths the live fires made.
+    - **While it sits, the head is in one place:** (2, Y0+4.4, 6), facing the player in the cell (37% of 39762
+      sitting rows in one 2-block cell), above and behind the player.
+    - **The bench's lock.** D1/D2 (oracle-timed, live conditions): from the first blast within 4.5, the dragon stays
+      LANDING for 300+ ticks. Its head comes back every 36-38 ticks, often with a second chance 10-12 ticks after a
+      blast. The knockback holds the landing, which is why 6-7 blasts fit.
+    - **Live has the same lock.** After a live hit of 15+ in the landing, it was still LANDING 40 ticks later in 71
+      of 74. After close hits (25+), the head was back within 4.5 at +5-9 in 9 of 31, else mostly at +21-35.
+    - **Live strike calls ended:** ticks passed 66, FIREBALL 33, no bed left 24, health < 8 only 2. The player's own
+      blasts (2 health each) are not the limit.
+  - **The re-arm, exact (the 'lt' field): 15 ticks a fire, 22-39 for a quarter** (retries).
+    - It is turns to check the bed and the face (a read tick each after a frozen turn), the bar's waits, and the
+      look back. The bench's re-arm is 4, so the +10 second chance never came live.
+    - **FAST RE-ARM (a6e50a6, RSG_FAST_REARM, on by default).** From LAND_LOOK the crosshair's ray meets the waiting
+      bed and, with it gone, the pillar top's east face where the next goes (LAND_BED). So fire, place and pick block
+      take a tick each, with no turns (~4 a fire live; the sim's 7 against its slow 15).
+    - Anything it cannot finish goes to landing_bomb's arm.
+    - The strike's own blasts no longer count toward the call's damage tally (hurt(): RESPONSE_LOSS_LIMIT).
+    - Measure: lt gaps across fires, close blasts per landing, kills.
+  - **Why the live head is hard to see:** at the projected head position at near ticks the frames mostly show the
+    dark End sky. The dragon is black; its eyes are 1-2 px at 320x180 and less at the detector's 160x90.
+    - A purple-blob eye finder found no match at the projected head (median 80 px off).
+    - The client draws the dragon a few ticks behind the server (the head moves ~1 a tick in the landing), so oracle
+      labels are offset in the frames too.
+  - **v8 (training 11-15):** v6's bench data plus live_ds2, 23014 anchored live ticks, 543 within 4.5 (78 calls), 2x.
+    - Val: the 11 newest calls (11-14 13:00 on, 43 near ticks), held out whole.
+    - Val F1 0.24-0.28 at epochs 4-12 (v7: 0.11-0.13).
 
 ## Metrics to keep per attempt
 
