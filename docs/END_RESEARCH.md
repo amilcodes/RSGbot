@@ -769,6 +769,15 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       run ~5 more ticks, growing through the landing. The fast re-arm is ~11 game ticks, not 6.
       - live_align.py now takes a per-stretch offset from the fire that ends it.
       - Each strike note now gives the re-arm by both clocks, to find the step.
+  - **Second live strike with the fast re-arm (20261115-220657): two failures, both fixed.**
+    - wait_perch said "no perch"; the pilot saw the dragon pass low over the pillar and called landing_strike in its
+      HOLDING PATTERN. v8 fired three beds with the head 13-30 away (P 0.92-1.00), and the dragon took nothing.
+      - **Fix (2a743aa):** landing_strike fires only within STRIKE_EAR_TICKS (600) of wait_perch's LANDING / PERCHED,
+        or of a hit; otherwise direct.no_landing.
+    - Each blast's knockback moved the player 0.2-0.4 west, out of the wall's cover. The fast re-arm had no step back,
+      so its own blasts cost 2, then 4, then 6: 20 -> 2 health in three.
+      - **Fix (1753b71):** the fast path fires only from the covered spot (FAST_COVER_TOL 0.12); off it, landing_bomb
+        steps back first.
   - **v9 (training 11-15 ~22:20 UTC):** the frame's centre only (--crop 0.5: the middle quarter, twice the resolution
     where 74% of the near ticks are), bench + live_ds3 (27288 ticks, 664 near, 92 calls, 2x).
     - Val: the 17 calls from 11-14 13:00 on (83 near ticks), which neither v8 nor v9 trained on.
