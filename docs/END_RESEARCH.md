@@ -783,6 +783,53 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     - Val: the 17 calls from 11-14 13:00 on (83 near ticks), which neither v8 nor v9 trained on.
     - landing_head reads the crop from the checkpoint (69a6e45).
 
+## Study 2026-11-15: how runners one-cycle (the user: "go spend some time studying mechanics and tech, this doesnt seem well optimized")
+
+Sources:
+- the Minecraft Wiki, Ender Dragon (minecraft.wiki/w/Ender_Dragon);
+- the 1.16.1 RSG guide (github.com/Metacor/Minecraft-Speedrun-Guide, End section and tips);
+- the SRMC guide (speedrunmc.netlify.app/guide/end_fight);
+- "How to One Cycle the Ender Dragon in 100 Seconds" (youtube.com/watch?v=u9UVwwWxN_k: its description, and frames
+  at its chapters);
+- SPIGOT-6252 (the one-cycle mechanism); the modrinth Dragon Movement Fix notes (MC-272431).
+
+**What runners do, and what we do instead:**
+
+| | runners (1.16) | our END_landing (11-15) |
+|---|---|---|
+| where they wait | **far: "standing back at z70" (N or S of the portal)**, still able to see a perch | in the strike cell, 3 from the pillar |
+| why | the holding pattern strafes (fireballs) only players within 64 of the fountain, likelier the closer they are; each path end lands with 1 in (3 + crystals) otherwise | ~50% strafe a path end at 3 out: fireballs (33 of 125 strike calls ended on one), clouds in the pit, fewer perches |
+| perch direction | chosen: "the Dragon will Perch from the opposite side of you"; "run away N/S or E/W" (N/S: easier timing, no slow movement) | not controlled (always from the cell's side) |
+| seeing the perch / the head | **entity hitboxes (F3+B)**: green boxes for head, neck, body, wings, tail; "hitboxes will also make it more obvious when the Dragon's head snaps to the center before Perching" | a CNN on a dark frame (the black head on the black sky, 1-2 px eyes), F3 text over it |
+| the bed | placed and popped on the pillar's top (an obsidian at the top bedrock), each bed "timed so the head hitbox is inside the explosion"; the practice map shows ~54 damage at 0.8 from the head | armed beside the pillar's top block, fired on a detector; live median ~6.5 from the spot |
+| beds | 4-7 (4-6 at a good one-cycle, ~50 each) | 7, at ~15-20 each |
+| the way in | when it begins to perch, ender pearl or run to the exit portal | already there |
+| backup | melee the head hitbox with the axe: up to 50 (~6 stone-axe hits) before it flies off | none |
+| End arrival | "if you spawn above ground, Ender Pearl directly to the Exit Portal; if underground, mine up" | end_route (since 5ae89e2) |
+
+**Mechanics confirmed** (wiki, guides):
+- 1 in (3 + crystals alive) a path end to land, approaching "from the side opposite the player if possible". It lands
+  on the highest block at (0, 0).
+- Sitting: off after more than 50 damage. Perched: immune to arrows. Healing: 1 every 10 ticks from a crystal in
+  range.
+- Its wings deal 5 and its head 10 and throw the player, except within 1/2 s of the dragon taking damage.
+- The one-cycle's lock: each bed blast makes the dragon "try again" at perching and it stays in the air (SPIGOT-6252).
+  MC-272431, a vertical-movement typo since 1.14, gives the slow glide down to perch, and an explosion lifts the
+  dragon ~10x for a tick. That is the bench's ~37-tick return rhythm.
+
+**What follows** (each a flagged track, A/B against today's):
+1. **Wait 64-70 blocks out, N or S, on the ground.** No strafes there, perches as often as the crystals allow, and the
+   perch comes from the opposite side, N/S. Watch with wait_perch; go in when it starts to land (pearl_in or run).
+   - To measure: perches an hour, fireballs, deaths, and the time from LANDING to the cell against the landing's
+     length.
+2. **Entity hitboxes (F3+B) on in the End.** The head becomes a green box: find it in the frame (its screen position
+   and size give its 3D place, so its distance to the bed), instead of a CNN guessing from a dark frame.
+   - First: frames with hitboxes on (the bench and live), then a box finder checked against the oracle's head.
+3. **The bed at the pillar's top**, where the runners' head comes within ~1 (the head always passes over the
+   pillar's top).
+   - What can be placed from the pit is the open question. Search it, then the bench.
+4. **Melee the sitting head as a finisher** when the beds leave it under ~50.
+
 ## Metrics to keep per attempt
 
 Perches heard; perches bombed; HP per bomb; beds placed, exploded and eaten; time from PERCHED to the stance; deaths and
