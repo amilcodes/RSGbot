@@ -709,6 +709,19 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
   - **v8 (training 11-15):** v6's bench data plus live_ds2, 23014 anchored live ticks, 543 within 4.5 (78 calls), 2x.
     - Val: the 11 newest calls (11-14 13:00 on, 43 near ticks), held out whole.
     - Val F1 0.24-0.28 at epochs 4-12 (v7: 0.11-0.13).
+    - **ADOPTED (1209fe5, 11-15 ~22:30 UTC): v8 is landing_head's default** (RSG_LANDING_DETECTOR selects v6). On the
+      held-out live calls (live/end/eval_live_holdout.py, live rule: no reading without motion):
+
+      | | v6 | v8 |
+      |---|---|---|
+      | P >= 0.8 at head <= 4.5 | 2% | 42% |
+      | P >= 0.8 at head 4.5-6.5 | 0.3% | 4.7% |
+      | P >= 0.8 at head > 10 | 0.9% | 0.1% |
+      | replayed fires (0.8, re-arm 20) | 11: head median 9.2, 1 within 4.5, 7 beyond 6.5 | 19: median 6.0, 3 within 4.5, 6 beyond 6.5 |
+
+      - The thresholds were picked on these same calls, so this is mildly optimistic.
+      - Live from i1's next attempt, together with the fast re-arm. Measure strikes per landing, the head's distance at
+        the fires (live_align.py), damage per landing and kills.
 
 ## Metrics to keep per attempt
 
