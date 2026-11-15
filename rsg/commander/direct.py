@@ -561,6 +561,8 @@ class DirectPlanner(CommanderPlanner):
             return {"do": "breath_check"}
         if a.do == "run_in":
             return {"do": "run_in", **({"x": int(g["x"]), "z": int(g["z"])} if "x" in g and "z" in g else {})}
+        if a.do == "end_route":
+            return {"do": "end_route", **({"x": int(g["x"]), "z": int(g["z"])} if "x" in g and "z" in g else {})}
         if a.do == "pearl_in":
             return {"do": "pearl_in"}
         if a.do == "pearl_down":

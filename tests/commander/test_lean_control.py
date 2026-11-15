@@ -1747,6 +1747,45 @@ def _end_fountain(seed: int = 21, half: int = 24):
     return w
 
 
+async def _route_world(seed: int, gap: bool):
+    from rsg.bodies.sim.testkit import fill, give, place_player
+
+    w = _end_fountain(seed=seed, half=64)
+    if gap:
+        fill(w, 34, 55, 6, 37, 69, 18, "minecraft:air")  # a chasm across the route's z 12 line, 15 deep
+    place_player(w, 55.5, 70.0, 0.5, yaw=90.0, pitch=10.0)
+    give(w, ("minecraft:cobblestone", 64), ("minecraft:iron_pickaxe", 1), ("minecraft:cooked_beef", 8))
+    h, reg = await _sim_direct(w)
+    return w, h, reg
+
+
+async def test_end_route_goes_off_the_tower_line_then_west_in_one_call_in_the_sim():
+    """The user 2026-11-15: "it deadass has to essentially traverse straight from where it spawns" (live 11-12: 38
+    actions and ~12 minutes from the platform to the ring). end_route: south off the z 0 line (a tower stands on it 42
+    east of the pillar) to z 12, then west along it to 22 east, in one action."""
+    from rsg.core.outcome import OutcomeStatus
+
+    w, h, reg = await _route_world(52, gap=False)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "end_route"}], "hazard_gate": False}, tick_budget=4000)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    p = w.player
+    assert abs(p.x - 22.5) <= 2.0 and abs(p.z - 12.5) <= 2.0 and p.y >= 69.9, ((p.x, p.y, p.z), out.detail)
+    assert "end_route: from" in (out.detail or ""), out.detail
+
+
+async def test_end_route_bridges_a_chasm_at_its_height_in_the_sim():
+    """A chasm across the route: the walk's look-ahead stops at the drop, and end_route bridges it at the current height
+    (cobblestone, crouched) and walks on."""
+    from rsg.core.outcome import OutcomeStatus
+
+    w, h, reg = await _route_world(53, gap=True)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "end_route"}], "hazard_gate": False}, tick_budget=6000)
+    assert out.status is OutcomeStatus.SUCCEEDED, (out.reason, out.detail)
+    p = w.player
+    assert abs(p.x - 22.5) <= 2.0 and abs(p.z - 12.5) <= 2.0 and p.y >= 69.9, ((p.x, p.y, p.z), out.detail)
+    assert "1 bridges" in (out.detail or "") or "2 bridges" in (out.detail or ""), out.detail
+
+
 async def test_bed_setup_builds_the_one_cycle_cover_in_the_sim():
     """The user 2026-10-30: at the fountain, place the obsidian for a one-cycle, then back off and wait. bed_setup, from
     the ground cell 4 east 2 south of the pillar, stands a two-high obsidian column on the ground at 5 east 1 south (the

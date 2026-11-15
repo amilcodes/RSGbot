@@ -103,7 +103,7 @@ SPEED_BPS = {"sprint_jump": 7.2, "sprint": 5.7, "walk": 4.4, "sneak": 1.4}  # up
 STOP_MARGIN_BLOCKS = 1.5  # momentum after the keys are released plus one capture's latency at sprint speed
 TIMED = frozenset({"move", "attack", "wait_ticks"})
 
-PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "landing_setup", "landing_bomb", "landing_strike", "wait_perch", "goto_cell", "breath_check", "run_in", "pearl_in", "pearl_down"]
+PrimName = Literal["look", "look_abs", "move", "attack", "mine_target", "use", "hotbar", "inventory", "click_slot", "drop", "wait_ticks", "craft_item", "sneak", "pillar", "bridge", "tunnel", "stairs", "retrace", "hit", "shelter", "seal", "swap_hands", "fight", "bed_setup", "bed_bomb", "landing_setup", "landing_bomb", "landing_strike", "wait_perch", "goto_cell", "breath_check", "run_in", "pearl_in", "pearl_down", "end_route"]
 
 # The End one-cycle (the user 2026-10-30), relative to the exit fountain's pillar column (x 0, z 0; the same in every
 # world) and Y0, the pit floor's block y (the bedrock under the pit, one block below the ground's top). Vanilla 1.16.1
@@ -157,6 +157,10 @@ LAND_BED = ((1, 4, 0), (0, 4, 0), (1.0, 4.5, 0.5), (1, 4, -1))  # (foot cell, th
 last). Vanilla also sends a sitting dragon off its perch once it has taken more than 50 there (live 2026-10-30 END-6:
 162 -> 123 at bed 2, 4 at bed 3 ~20 ticks later): the beds go off as fast as the cooldown allows."""
 GOTO_MAX = 16.0  # goto_cell walks at most this far (it is for the last steps onto an exact cell)
+END_ROUTE_TO = (22, 12)  # end_route's default end: 22 east and 12 south of the pillar, off the tower line, ~25 out
+END_ROUTE_Z = 12  # the route's east-west line: off z 0, where an obsidian tower always stands ~42 east of the pillar
+END_ROUTE_CHUNK = 10  # blocks walked per goto_cell along a leg
+END_ROUTE_STEPS = 40  # walks, bridges and climbs in one end_route call at most
 PILLAR_SETTLE_READS = 8  # pillar waits (crouched, 2 ticks a read) at most this many reads for a knockback to die out
 GOTO_TAP_MAX = 1.5  # goto_cell's last steps onto the cell go by one-tick taps from this close (no look-ahead)
 GOTO_TOL = 0.18  # within this of the cell's centre: the 0.6-wide body then lies inside the cell, so it drops into a pit
@@ -2194,6 +2198,118 @@ class DirectPrims:
         hp["notes"].append("run_in: in the pit, crouched")
         return None
 
+    async def _end_route(self, ctx: SkillContext, mc: Any, p: Any, hp: dict[str, Any], to: tuple[int, int] = END_ROUTE_TO) -> Outcome | None:
+        """``end_route [x z]``: across the End island toward the fountain in one call (the user 2026-11-15: "it deadass has
+        to essentially traverse straight from where it spawns"; live 11-12: 38 actions and ~12 minutes from the platform
+        to the ring, a fireball at 7 health on the way). Square legs, since bridges run along N/E/S/W: off the z 0 line
+        first (an obsidian tower always stands on it ~42 east of the pillar) to z END_ROUTE_Z, then west along it to
+        (x, z), by default END_ROUTE_TO (~25 out: the pilot looks at the fountain before going in with run_in).
+
+        Each leg goes in chunks of END_ROUTE_CHUNK: goto_cell sprinting (the move's own look-ahead stops at drops and
+        walls). A drop or a gap ahead: bridge (cobblestone) at the current height along the leg. A wall or a rise:
+        _climb_out (one pillar step), else stairs up 4 along the leg. Anything else (a hit, a shot, breath, no F3) ends
+        the call at once with that outcome: the pilot answers it and calls end_route again."""
+        s = await frozen_snap(mc)
+        if s.dimension is not Dimension.END or s.position is None:
+            return Outcome.failed(ctx.call, "direct.primitive_error", "end_route is for the End only, with the position read")
+        tx, tz = to
+        legs: list[tuple[str, int, int]] = []
+        x, z = s.position.x, s.position.z
+        if x > 40.0 and abs(z - tz) > 2.0 and abs(z) < 10.0:
+            legs.append(("z", math.floor(x), tz))  # off the tower's line first, along the leg's own axis
+        legs.append(("x", tx, tz))
+        if abs(z - tz) > 2.0 and not (x > 40.0 and abs(z) < 10.0):
+            legs.insert(0, ("z", math.floor(x), tz))
+        steps = bridged = climbed = 0
+        start = (round(x), round(z))
+        notes0 = len(hp.get("notes") or [])
+
+        def leg_yaw(axis: str, here: Any, gx: int, gz: int) -> float:
+            if axis == "x":
+                return 90.0 if gx + 0.5 < here.x else -90.0
+            return 0.0 if gz + 0.5 > here.z else 180.0
+
+        async def face(yaw: float) -> Outcome | None:
+            s1 = await frozen_snap(mc)
+            pitch = end_pitch(max(float(s1.facing.pitch) if s1.facing is not None else 0.0, MOVE_REST_PITCH), s1.dimension)
+            return await self._one(ctx, mc, PrimAction(do="look_abs", yaw=yaw, pitch=pitch), p, hp)
+
+        for axis, gx, gz in legs:
+            while steps < END_ROUTE_STEPS:
+                s = await frozen_snap(mc)
+                if s.position is None:
+                    return Outcome.failed(ctx.call, "motor.f3_unreadable", "end_route: position unknown")
+                here = s.position
+                left = (gx + 0.5 - here.x) if axis == "x" else (gz + 0.5 - here.z)
+                if abs(left) <= 1.0:
+                    break
+                step = max(-END_ROUTE_CHUNK, min(END_ROUTE_CHUNK, left))
+                cx = math.floor(here.x + step) if axis == "x" else math.floor(here.x)
+                cz = math.floor(here.z + step) if axis == "z" else math.floor(here.z)
+                if axis == "x":
+                    cz = gz if abs(here.z - (gz + 0.5)) <= 1.5 else math.floor(here.z)
+                steps += 1
+                n_before = len(hp.get("notes") or [])
+                out = await self._goto_cell(ctx, mc, cx, cz, p, hp, limit=END_ROUTE_CHUNK + 3.0, sprint=True, settle=False)
+                if out is None:
+                    continue
+                said = " ".join(str(t) for t in (hp.get("notes") or [])[n_before:]) + " " + (out.detail or "")
+                if out.reason != "direct.primitive_error" or not ("no progress" in said or "did not reach" in said):
+                    hp["notes"].append(f"end_route: stopped after {steps} steps ({bridged} bridged, {climbed} climbs), at {here.x:.0f} {here.y:.0f} {here.z:.0f}")
+                    return out
+                yaw = leg_yaw(axis, here, gx, gz)
+                if "DROP AHEAD" in said:
+                    s2 = await frozen_snap(mc)
+                    idx = s2.hotbar_index_of("minecraft:cobblestone")
+                    if idx is None:
+                        return Outcome.failed(ctx.call, "direct.primitive_error", "end_route: a gap ahead to bridge and no cobblestone in the hotbar: put a stack there")
+                    await mc.ensure_running()
+                    await ctx.body.select_slot(idx)
+                    await mc.wait(1)
+                    out = await face(yaw)
+                    if out is None:
+                        n = int(min(END_ROUTE_CHUNK, max(2, abs(left))))
+                        b0 = await frozen_snap(mc)
+                        out = await self._bridge(ctx, mc, n, hp)
+                        b1 = await frozen_snap(mc)
+                        gone = 0.0
+                        if b0.position is not None and b1.position is not None:
+                            gone = abs((b1.position.x - b0.position.x) if axis == "x" else (b1.position.z - b0.position.z))
+                        if out is not None and out.reason == "direct.bridge_blocked" and gone >= 1.0 and b1.position is not None and abs(b1.position.y - b0.position.y) < 0.5:
+                            # the far side's ground stopped the back-up: the gap is crossed (the sim, 2026-11-15)
+                            hp["notes"].append(f"end_route: bridged {gone:.0f} blocks to ground")
+                            out = None
+                    if out is not None:
+                        hp["notes"].append(f"end_route: the bridge stopped after {steps} steps")
+                        return out
+                    bridged += 1
+                    hp["sneak"] = False
+                    await hold_sneak(ctx, False)
+                    continue
+                note = await self._climb_out(ctx, mc, (gx + 0.5) if axis == "x" else here.x, (gz + 0.5) if axis == "z" else here.z)
+                if note is not None:
+                    climbed += 1
+                    hp["notes"].append(note)
+                    continue
+                out = await face(yaw)
+                if out is None:
+                    out = await self._stairs(ctx, mc, 4, hp)
+                if out is not None:
+                    hp["notes"].append(f"end_route: stairs up stopped after {steps} steps")
+                    return out
+                climbed += 1
+            else:
+                s = await frozen_snap(mc)
+                where = "?" if s.position is None else f"{s.position.x:.0f} {s.position.y:.0f} {s.position.z:.0f}"
+                return Outcome.failed(ctx.call, "direct.primitive_error", f"end_route: {END_ROUTE_STEPS} steps used ({bridged} bridged, {climbed} climbs), now at {where}: call end_route again")
+        s = await frozen_snap(mc)
+        where = "?" if s.position is None else f"{s.position.x:.1f} {s.position.y:.1f} {s.position.z:.1f}"
+        d = math.hypot(s.position.x - 0.5, s.position.z - 0.5) if s.position is not None else 0.0
+        del hp["notes"][notes0:]  # the legs' own stop notes were handled here
+        hp["notes"].append(f"end_route: from {start[0]},{start[1]} to {where} ({d:.0f} from the pillar) in {steps} steps, {bridged} bridges, {climbed} climbs. "
+                           "Look at the fountain before going in (run_in x=1 z=2 from the east)")
+        return None
+
     async def _climb_out(self, ctx: SkillContext, mc: Any, tx: float, tz: float) -> str | None:
         """In a dip on the way to (tx, tz): when the next cell that way is solid at head height (feet + 1), the ground
         there stands two or more above the feet, more than a move's jump: pillar one block with a stone-like block from
@@ -3622,6 +3738,8 @@ class DirectPrims:
             return await self._goto_cell(ctx, mc, int(a.x or 0), int(a.z or 0), p, hp)
         if a.do == "run_in":
             return await self._run_in(ctx, mc, p, hp, to=(int(a.x), int(a.z)) if a.x is not None and a.z is not None else None)
+        if a.do == "end_route":
+            return await self._end_route(ctx, mc, p, hp, to=(int(a.x), int(a.z)) if a.x is not None and a.z is not None else END_ROUTE_TO)
         if a.do == "pearl_in":
             return await self._pearl_in(ctx, mc, p, hp)
         if a.do == "pearl_down":
