@@ -3157,10 +3157,12 @@ class DirectPrims:
                 # the gap counts from the blast, not from the re-arm after it (live 2026-11-08 END-61: 3 strikes in a
                 # landing, 48-90 ticks apart against the bench's 10-40; the re-arm's ticks were added to every gap)
                 lt1 = lt_now()
-                rearm = lt1 - lt0 if lt0 is not None and lt1 is not None else ctx.clock.igt_ticks() - now
+                by_clock = ctx.clock.igt_ticks() - now  # the game's own clock: more than the ticker's count means the
+                # world ran outside the lockstep steps during the fire and re-arm (2026-11-15: ~5 more a fire, growing)
+                rearm = lt1 - lt0 if lt0 is not None and lt1 is not None else by_clock
                 last_fire = now
                 fired += 1
-                notes.append(f"strike {fired} at +{waited} ticks (p {p_near:.2f}; fired and re-armed in {rearm} ticks): {note}")
+                notes.append(f"strike {fired} at +{waited} ticks (p {p_near:.2f}; fired and re-armed in {rearm} ticks, {by_clock} by the game's clock): {note}")
                 if "it is dying" in note:
                     why = "the dragon's bar is empty"
                     break
