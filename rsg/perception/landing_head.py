@@ -23,9 +23,11 @@ from typing import Any
 
 import numpy as np
 
-DEFAULT_PATH = "~/rsg/live/end/head_det_v8.pt"  # v8 (2026-11-15): bench + 23k oracle-aligned live ticks; held-out live calls: P >= 0.8 on 42% of head-near ticks (v6: 2%), replayed fires a median 6.0 from the spot (v6: 9.2)
-# the pillar's torches, a bed in view and in hand): on unseen live-condition landings it catches 97% of the blast moments
-# at P >= 0.8 (v3 49%), and in the loop under them kills 2 of 4 (v3 0 of 4) (docs/END_RESEARCH.md, D2, E16, E17)
+DEFAULT_PATH = "~/rsg/live/end/head_det_v8.pt"
+# v8 (2026-11-15): v6's bench frames plus 23k oracle-aligned live ticks (live/end/live_align.py). On held-out live calls:
+# P >= 0.8 on 42% of the head-near ticks (v6 2%), replayed fires a median 6.0 from the spot (v6 9.2). v6 (2026-11-09:
+# bench frames under the live conditions; 97% of the bench's blast moments, 2 of 4 bench kills in the loop) caught
+# almost nothing live. docs/END_RESEARCH.md
 W, H = 160, 90
 GATE_PX = 0.0  # off (E12); a gate is the largest magenta blob, in 640x360 pixels, under which nothing fires
 GATE_REF_AREA = 640 * 360  # the gate's reference frame area
