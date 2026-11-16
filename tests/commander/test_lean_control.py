@@ -3688,3 +3688,38 @@ async def test_end_hitboxes_are_confirmed_by_the_chat_and_pressed_again_on_hidde
     skill3 = DirectPrims.__new__(DirectPrims)
     body3 = Body(on=False)
     assert await skill3._end_hitboxes(SimpleNamespace(body=body3), Mc(body3), {"notes": []}) is False and body3.presses == 0
+
+
+async def test_a_swim_is_not_stopped_by_drops_under_the_water_in_the_sim():
+    """Live 2026-11-16 i2: respawned by its portal in a flooded cave, the player sat in a 1x1 pit full of flowing water;
+    every standing move north and every retrace stopped "DROP AHEAD" at the uneven floor under the water, and the tunnel
+    found no floor under a floating player: 44 steps without progress. Under water a drop is a swim (water breaks a fall):
+    no drop look-ahead."""
+    from rsg.bodies.sim.testkit import fill, flat_world, place_player
+    from rsg.core.outcome import OutcomeStatus
+
+    w = flat_world(seed=12)
+    fill(w, -3, 60, -12, 3, 69, 3, "minecraft:air")  # a deep basin north of the player...
+    fill(w, -3, 60, -12, 3, 71, 3, "minecraft:water")  # ...full of water up to y71, the player's eyes under it
+    fill(w, -3, 70, 0, 3, 70, 3, "minecraft:stone")  # a ledge under the player at its start (feet y71)
+    place_player(w, 0.5, 71.0, 1.5, yaw=180.0, pitch=0.0)  # facing north, over the ledge, head in water
+    h, reg = await _sim_direct(w)
+    out = await h.run_skill(reg.get("direct.prims"), {"actions": [{"do": "move", "keys": ["forward"], "ticks": 30}], "hazard_gate": False}, tick_budget=900)
+    assert "DROP AHEAD" not in (out.detail or "") and "DROP UNDER YOU" not in (out.detail or ""), out.detail
+    assert w.player.z < 0.0, (w.player.z, w.player.y, out.detail)
+
+
+def test_in_water_now_reads_the_underwater_overlay_or_water_in_the_players_own_cells():
+    from types import SimpleNamespace
+
+    from rsg.commander.direct_skill import in_water_now
+
+    pos = SimpleNamespace(x=-141.3, y=11.0, z=184.7)
+    dry = SimpleNamespace(hud=SimpleNamespace(underwater=False), position=pos, targeted_fluid=None)
+    assert not in_water_now(dry)
+    assert in_water_now(SimpleNamespace(hud=SimpleNamespace(underwater=True), position=pos, targeted_fluid=None))
+    # live 2026-11-16 i2: F3 "Targeted Fluid: -142, 12, 184 flowing_water" with the feet at -141.3 11.0 184.7
+    head = SimpleNamespace(hud=SimpleNamespace(underwater=None), position=pos, targeted_fluid=(SimpleNamespace(x=-142, y=12, z=184), "minecraft:flowing_water"))
+    assert in_water_now(head)
+    far = SimpleNamespace(hud=SimpleNamespace(underwater=None), position=pos, targeted_fluid=(SimpleNamespace(x=-142, y=8, z=180), "minecraft:water"))
+    assert not in_water_now(far)

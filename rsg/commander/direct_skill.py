@@ -730,6 +730,26 @@ def in_lava_now(snap: Any, lava: Any = ()) -> bool:
     return any(math.floor(q.x) == fx and math.floor(q.z) == fz and pos.y - 1.2 <= q.y <= pos.y + 1.0 for q in lava)
 
 
+def in_water_now(snap: Any) -> bool:
+    """Whether the player swims: the HUD's underwater overlay (the eyes in water), or F3's fluid line naming water in
+    the player's own cells. A drop ahead is then a swim, not a fall: water breaks it (live 2026-11-16 i2, a 1x1 pit full
+    of flowing water by its portal: every standing move and retrace stopped DROP AHEAD at the uneven floor under the
+    water, 44 steps without progress)."""
+    hud = getattr(snap, "hud", None)
+    hud = hud() if callable(hud) else hud
+    if bool(getattr(hud, "underwater", False)):
+        return True
+    pos = getattr(snap, "position", None)
+    tf = fluid_of(snap)
+    if pos is None or tf is None:
+        return False
+    with contextlib.suppress(Exception):
+        cell, fid = tf[0], str(tf[1])
+        if "water" in fid and abs(cell.x + 0.5 - pos.x) <= 1.0 and abs(cell.z + 0.5 - pos.z) <= 1.0 and pos.y - 0.5 <= cell.y <= pos.y + 1.7:
+            return True
+    return False
+
+
 LAVA_AT = re.compile(r"LAVA AHEAD at (-?\d+),(-?\d+),(-?\d+)")
 
 
@@ -3685,7 +3705,7 @@ class DirectPrims:
                     return out
                 up = y > pos.y + 0.4
                 crouch = bool(hp.get("sneak")) or p.damage_stop
-                if up or not crouch:
+                if (up or not crouch) and not in_water_now(s):
                     # a jump beats the crouch's edge clamp, and a standing walk has none: look at the ground first (live
                     # 2026-11-11 i2 r19: a tunnel had just opened the floor beside the player; retrace jumped toward the
                     # next point, up its own stairs, into the opening and fell 20 blocks into the lava sea with the 2-rod
@@ -3927,7 +3947,12 @@ class DirectPrims:
                 # too, looking the way the keys go and turning back before they go down (live 2026-10-29 EC2 i2: the forward
                 # look stopped at a ledge, the pilot backed off it with keys=back since "backward moves aren't checked", and
                 # fell from y 110 into the lava sea: rods, pearl and kit lost)
-                probe = not crouched and not hp["in_lava"] and any(k in a.keys for k in ("forward", "back", "left", "right")) and want >= PROBE_MIN_TICKS
+                swim = False
+                with contextlib.suppress(Exception):
+                    swim = in_water_now(await mc.snap_motor())
+                if swim:
+                    hp["notes"].append("in water: swims on with no drop look-ahead (water breaks a fall)")
+                probe = not crouched and not hp["in_lava"] and not swim and any(k in a.keys for k in ("forward", "back", "left", "right")) and want >= PROBE_MIN_TICKS
                 face_yaw = probe_yaw = None
                 self._probe_drop = PROBE_DROP
                 hp["end_escape"] = bool(hp["in_lava"])  # swimming out of lava runs on through the burn
