@@ -589,3 +589,48 @@ def test_a_box_reaching_past_the_middle_is_not_followed_off_the_edge():
     assert off_edge_point((0, 100, 200, 300), W, H, "zombie") == (0.0, 200.0)  # wholly left, at the left edge
     assert off_edge_point((300, 0, 340, 100), W, H, "zombie") is None  # a walker does not leave by the top
     assert off_edge_point((300, 0, 340, 100), W, H, "spider") == (320.0, 0.0)
+
+
+async def test_a_box_too_near_for_f3_walks_in_to_a_far_animal_instead_of_giving_up():
+    """Live 2026-11-15 i2 (FULL_rsg_village, 5 h with no food): a chicken ~10 blocks off; the tracker's box spread onto the
+    grass around it and measured it 0.5-0.9 blocks away. The fight thought it was in reach, held a swing on every look
+    (F3 named no entity), backed off instead of walking in, and handed back after 8 looks (14-16 ticks), each time. F3
+    naming nothing means nothing is in reach: walk in on the aim, and count held swings only while the walk gets nowhere."""
+    w = FakeWorld(8.0, dies_after_hits=1)
+    w.pos = SimpleNamespace(x=0.5, y=64.0, z=0.5)
+
+    class TooNear(FakeTracker):
+        def start(self, rgb: np.ndarray, xy: tuple[float, float]) -> Track | None:
+            return _box_at(0.8)
+
+        def update(self, rgb: np.ndarray) -> Track | None:
+            return None if self.w.hits >= self.w.dies_after else _box_at(0.8)
+
+    class Walking(_F3Mc):
+        async def wait(self, n: int) -> None:
+            before = self.w.dist
+            await super().wait(n)
+            if self.w.pos is not None and self.w.dist < before:
+                self.w.pos = SimpleNamespace(x=self.w.pos.x, y=self.w.pos.y, z=self.w.pos.z + (before - self.w.dist))
+
+    log = await run_fight(Walking(w, entity_from=2.8), FakeBody(w), TooNear(w), cap=300, mob="chicken", style="aggressive")
+    assert sum(1 for k in w.keys if "forward" in k) >= 5, (w.keys, log.text())
+    assert not any("back" in k for k in w.keys[:10]), w.keys
+    assert w.hits == 1 and log.end.startswith("gone"), log.text()
+
+
+async def test_held_swings_still_end_a_fight_whose_walk_in_gets_nowhere():
+    """The hand-back stays for a box on something else with no way closer (live 2026-10-23 RSGX-23: the box on a roof)."""
+    w = FakeWorld(8.0, dies_after_hits=99)
+    w.stuck, w.pos = True, SimpleNamespace(x=0.5, y=64.0, z=0.5)
+
+    class TooNear(FakeTracker):
+        def start(self, rgb: np.ndarray, xy: tuple[float, float]) -> Track | None:
+            return _box_at(0.8)
+
+        def update(self, rgb: np.ndarray) -> Track | None:
+            return _box_at(0.8)
+
+    log = await run_fight(_F3Mc(w, entity_from=2.8), FakeBody(w), TooNear(w), cap=300, mob="zombie")
+    assert w.hits == 0 and ("held back" in log.end or "made no progress" in log.text()), log.text()
+    assert log.ticks < 300, log.text()

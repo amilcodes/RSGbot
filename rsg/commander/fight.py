@@ -30,6 +30,7 @@ import numpy as np
 MOB_HEIGHT = 1.9  # zombie / skeleton / creeper are 1.7-2.0 blocks: the box height gives the distance
 REACH = 2.9  # survival melee reach is 3 blocks from the eye; a little inside it
 CLOSE = 1.6  # nearer than this: back off a step (a zombie pushing in spoils the aim)
+HURT_RECENT_TICKS = 20  # a box nearer than CLOSE with F3 naming nothing walks in, unless hit within this many ticks
 STEP_TICKS = 2
 POINT_BLANK = 2.5  # the track dropped this close: the mob is still right in front, keep swinging ahead
 BLIND_LOOKS = 20  # for up to this many looks (~40 ticks: three sword swings) before the fight calls it gone
@@ -650,6 +651,8 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
 
     fov = getattr(body, "fov_deg", None)
 
+    hurt_seen = {"hp": None, "at": -10**6}  # health on the last read, and the tick of the last drop between reads
+
     async def look() -> tuple[Any, np.ndarray | None, float]:
         """F3 / HUD and the frame through the motor fast path (milliseconds; a full read per look took ~30 s on a
         swapping Mac, live 2026-10-18), else a full capture."""
@@ -660,6 +663,11 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             if callable(snap_motor):
                 s = await mc.snap()
             frame = getattr(body, "last_frame", None)
+        hp_now = getattr(s, "health", None)
+        if hp_now is not None:
+            if hurt_seen["hp"] is not None and hp_now < hurt_seen["hp"] - 0.5:
+                hurt_seen["at"] = log.ticks
+            hurt_seen["hp"] = hp_now
         if frame is None:
             return s, None, 70.0
         v = fov if isinstance(fov, (int, float)) else (frame.meta or {}).get(META_FOV, 70.0)
@@ -702,6 +710,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
     swing_dist: float | None = None  # the distance at the last in-reach swing, for its knockback
     misses = 0
     held_run = 0  # charged swings held back in a row
+    walk_moved = False  # the last look's walk in got the feet somewhere (held swings then are not counted)
     stuck_looks = 0  # looks in a row with the walk-in held and no progress (WALK_STUCK_LOOKS)
     feet0 = None
     named_at = 0  # the last tick F3 named an entity under the crosshair (the fight starts aimed at the mob)
@@ -812,6 +821,7 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             f3_read = getattr(s, "f3", None) is not None
             on_mob = f3_read and getattr(s, "targeted_entity", None) is not None
             hurt_now = s.health is not None and last_hp is not None and s.health < last_hp - 0.5
+            hurt_recent = hurt_now or log.ticks - hurt_seen["at"] <= HURT_RECENT_TICKS
             if since >= cd and in_reach and f3_read and not on_mob:
                 # that read came before this step's turn onto the aim point: read again after it (one tick in lockstep,
                 # for the crosshair ray to follow the turn) and swing if F3 now names an entity (live 2026-10-20
@@ -832,7 +842,10 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
                         rgb = rgb_aim
                 else:
                     log.held += 1
-                    held_run += track is not None  # blind point-blank swings (no box) are not a box off the mob
+                    # blind point-blank swings (no box) are not a box off the mob; nor is a look whose walk in on the aim got
+                    # closer (live 2026-11-15 i2: a box spread onto the grass measured a chicken 10 blocks off at 0.5-0.9,
+                    # and 8 held looks, 16 ticks, ended every fight before it walked a block)
+                    held_run += track is not None and not walk_moved
                     if held_run >= HELD_SWINGS:
                         cover = cover_between(s_aim, dist)
                         log.end = (f"held back {held_run} swings: a {cover} is between you and the mob (a click would hit it): move for a clear line, then fight again"
@@ -863,9 +876,11 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             else:
                 want: dict[str, bool] = {}
                 above = kind in FLYERS and s.facing is not None and s.facing.pitch < -FLYER_WAIT_PITCH
-                if track is not None and dist is not None and not above and (dist > REACH or (f3_read and not on_mob and dist >= CLOSE)):
+                if track is not None and dist is not None and not above and (dist > REACH or (f3_read and not on_mob and (dist >= CLOSE or not hurt_recent))):
                     # out of reach, or "in reach" by the box while the crosshair holds no entity: a step closer (a flyer
-                    # well above is waited for: walking under it brings it no nearer)
+                    # well above is waited for: walking under it brings it no nearer). A box nearer than CLOSE with F3
+                    # naming nothing is a box measured wrong, not a mob pushing in: walk on the aim unless something hurts
+                    # (live 2026-11-15 i2: backed off from chickens 10 blocks away)
                     why = gate(("forward",), dist) if gate is not None else None
                     if why is None and stuck_looks >= WALK_STUCK_LOOKS:
                         why = "the walk in made no progress (an edge, a fence or a wall): shield up instead"
@@ -896,10 +911,12 @@ async def run_fight(mc: Any, body: Any, tracker: Any, *, cap: int, style: str = 
             s, rgb2, vfov = await look()
             if rgb2 is not None:
                 rgb = rgb2
+            walk_moved = False
             if walked:
                 feet1 = getattr(s, "position", None)
                 moved = None if feet0 is None or feet1 is None else math.hypot(feet1.x - feet0.x, feet1.z - feet0.z)
                 stuck_looks = stuck_looks + 1 if moved is not None and moved < 0.05 else 0
+                walk_moved = moved is not None and moved >= 0.05
             prev_last = getattr(tracker, "last", None)
             track = await asyncio.to_thread(tracker.update, rgb)
             _debug_frame(rgb, track, f"look {log.looks} t{log.ticks} {track and (round(track.area), round(track.score, 2))} d={log.dist_last and round(log.dist_last, 1)}")
