@@ -19,7 +19,7 @@ STEVE-1, ROCKET-3) were tried as alternatives.
   run reached the Nether, a fortress's underside and its first 2 blaze rods + 1 ender pearl** (10-28; the spawner found
   by two pie bearings from tunnels), later lost in the lava sea; on 11-16 GPT-6.1-Sol medium played 14 live hours with
   no death and is back in the Nether. **The End:** landing-phase bed blasts kill the dragon on the bench (70/70
-  oracle-timed); live, the first sight-timed strike hit (197 → 181), with no live kill yet. Lockstep game time makes
+  oracle-timed); live, sight-timed strikes did up to 152 in one landing (the dragon to 74 of 200), with no live kill yet. Lockstep game time makes
   each action cost exactly its ticks; actions still run 3-6x slower than real time
   ([docs/PACE_2026-11-16.md](docs/PACE_2026-11-16.md)).
 
