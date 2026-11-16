@@ -137,7 +137,7 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
     - The reader took the box's left edge from the row above the bottom entry alone.
     - With the scene dark beside that row (the held axe, the night sky), the box seemed to run 150 columns past its edge, and a bright speck there read "' Dragon flaps >". Unreadable entries are dropped.
     - "Dragon flaps" is almost always the bottom line, because it is re-sounded without moving. So the one sound wait_perch needs was the one lost.
-  - **Fix (54f21a5, 4811a1f).** The edge now comes from both text-free rows of every entry (above and below its text), found before any entry is decoded. A higher entry narrows the edge only when it reads whole inside the narrower box, because a dark patch above a one-entry box passed for an entry and cut it to "yer hurts".
+  - **Fix (42b6bca, be1d4c8).** The edge now comes from both text-free rows of every entry (above and below its text), found before any entry is decoded. A higher entry narrows the edge only when it reads whole inside the narrower box, because a dark patch above a one-entry box passed for an entry and cut it to "yer hurts".
   - **The run-in failed on the craters.** Two bursts left the end stone east of the ring 2-3 blocks under it (bedrock never craters), and fire burns for good on the bedrock ring. The old way in (x=5 z=-2) ended at the rim with "DROP AHEAD", and END-11 had lost a perch the same way. The fix is `run_in` by the north lane (sim test: the old way fails on a cratered east, run_in reaches the pit from the east and from the north).
   - **Checked on 30 live END-13 frames:** every real entry reads (before the fix, "Dragon flaps" was lost in all three frames that showed it). `live/end/subtitle_probe.py` is the operator tool.
 
@@ -149,7 +149,7 @@ Expected: about 135 per perch. **A true one-cycle needs the landing hit:**
   - **END-14's death (tick 10963).** At the north watch spot the dragon kept strafing it, and the shots burst at its feet on its pillar. The cloud waits 20 ticks before it hurts. wait_perch now comes back on a fresh "Explosion" nearby (1.16.1 gives the burst the shared generic subtitle), so pillar n=1 can beat it. The last pillar n=2 slid off the top with the hit's knockback and the block went nowhere. pillar now waits out a knockback crouched and steps back onto its cell first.
   - **Escapes:** a sprint out of a cloud at 20 health was a calm move and stopped at a drop (20 -> 14). The next, at 14, was stopped by the response-loss limit after 1.3 blocks (14 -> 8). Purple under you now makes the next move an escape, and an End escape runs on while the cloud hurts.
 
-- **END-15** (a fresh world on bc140f6): **the best burst yet, 200 -> 152 -> 104 (96 in one perch)**, with two S beds from the stance and 2 HP lost.
+- **END-15** (a fresh world on 6aba429): **the best burst yet, 200 -> 152 -> 104 (96 in one perch)**, with two S beds from the stance and 2 HP lost.
   - The chain worked live: a roar at the first perch (the visibility cache set to visible), bed_setup first try, PERCHED by the wingbeat, run_in over the north ring into the bowl, then the burst at the roar.
   - **Snags:**
     - run_in could not step off the pilot's 4-high watch pillar. It is now an End escape and steps 2.0 past a step down.
@@ -229,102 +229,102 @@ stance at 2.5 1.5, Y0 62):
   - Cause (source): a breath tick's damage names the dragon as the attacker, so each tick knocks the player away from it
     (0.4 sideways and a hop). The pillar's settle, support look and jump take about the cloud's 20-tick re-hit delay, so
     the next tick lands mid-jump and carries the player off the block.
-  - Fix 27ae3e0: every cloud note (FIREBALL BURST, HURT, breath_check) and the goal say sprint 6+ blocks out, toward a
+  - Fix 2120a33: every cloud note (FIREBALL BURST, HURT, breath_check) and the goal say sprint 6+ blocks out, toward a
     clear side or away from the dragon; never pillar in a cloud. In the pit, breath_check says move to a clear pit cell.
 - **DROP AHEAD over flat end stone (END-19's escape, END-20's run_in).**
   - The probe trace (`live/logs/probe_trace-i1.jsonl`, written by next_run) shows the feet moved between the look-ahead's
     reads: END-19 a knockback hop (y 61.0 -> 61.275, 0.2 sideways), END-20 airborne after a knockback. Each hit is judged
     from the position read with it, so a top face read from a moved position looked like a side face.
-  - Fix 45b1a83: a look-ahead that found a drop while the feet moved more than 0.05 across its reads lands and looks
-    again (up to 2 times). Fix 2739174 + 358799d: End escapes and run_in within 24 blocks of the pillar (feet at most 8
+  - Fix 4231256: a look-ahead that found a drop while the feet moved more than 0.05 across its reads lands and looks
+    again (up to 2 times). Fix b729bc7 + 33a78c0: End escapes and run_in within 24 blocks of the pillar (feet at most 8
     above the pit floor) skip the gap look-ahead; there is no void there.
 - **END-21 and END-22: the same death, further out.**
   - END-21 (31 out): the escape sprint jumped a one-block step; the next look-ahead read both looks from the top of the
     jump (y 61.753, the world frozen, so the feet did not move between them) and judged flat end stone a drop. Fix
-    8a53f39: reads taken between whole-block heights also count as unsteady (land, look again).
+    6e46364: reads taken between whole-block heights also count as unsteady (land, look again).
   - END-22 (25 out, an escape decided while hurt): the look-ahead met a one-deep dip's far wall (a side face) and stopped
-    the escape in the cloud, 14 -> 8 -> 3 -> dead. Fix 7f8dfb1: the escape zone is now 48 (inside the obsidian towers),
+    the escape in the cloud, 14 -> 8 -> 3 -> dead. Fix ec53fd7: the escape zone is now 48 (inside the obsidian towers),
     since the watch spots at 25-30 out are where the clouds land.
-  - END-23 was restarted in place onto 7f8dfb1 on the platform (with RSG_END_LOOK_BAND=0 exported: a restart from a plain
+  - END-23 was restarted in place onto ec53fd7 on the platform (with RSG_END_LOOK_BAND=0 exported: a restart from a plain
     shell loses the loop's environment, and END-21's restart ran with the look band on).
 - **END-23: the wide zone's own failure.** Its first cloud escape worked (out at 5 HP, a 4-block step down), but then a
   130-tick sprint east from 36 out ran with no look-ahead (the zone was judged once, at the start), past the towers and
-  off the island's east edge: y 58 -> 30, dead. Fix cfd3746: the zone is judged from the feet each segment, and only for
+  off the island's east edge: y 58 -> 30, dead. Fix 48e82f3: the zone is judged from the feet each segment, and only for
   an escape's first 30 ticks; the goal says the island's edge can come before 64 out.
 - **END-24: a third look-ahead misread, from interpolation.** Steady, whole-block reads, yet F3's targeted block lay
   0.1-0.3 ahead of the XYZ: frozen mid-sprint in lockstep, the client draws the camera between the last two ticks'
-  positions. Fix abda9bd: a drop result waits for the feet to come to rest (`settle`) and looks again if they were still
+  positions. Fix 29911e9: a drop result waits for the feet to come to rest (`settle`) and looks again if they were still
   moving. END-24 was restarted onto it at 08:31.
-- **Healing out of reach (END-24, END-26).** END-24 died watching while hurt; goal ac6fcea: under 12, heal past 64 out
+- **Healing out of reach (END-24, END-26).** END-24 died watching while hurt; goal a69d5a5: under 12, heal past 64 out
   (it targets only players within 64 of the fountain that it can see) or in a closed shelter. END-26's first shelter
   heal worked (5 -> 15), its second box had an open top ("roof uncertain"): shot into, the cloud filled the box, dead.
-  Fix 9f6bc2b: the roof is checked by looking straight up and reported NOT BUILT when open; the goal says stay in a
+  Fix 5013ab2: the roof is checked by looking straight up and reported NOT BUILT when open; the goal says stay in a
   shelter only with the roof built, and prefers going out past 64.
 - **Correction: no 64-block safe zone (END-27).** END-27 was shot by the arrival platform, 95 out. The holding pattern
   picks its strafe target with getNearestPlayer(conditions, podium) and no attacker, which applies no range and no
   line-of-sight test; distance only makes a strafe rarer (d0 = dist^2/512 in nextInt(|d0|+2)), and the shot needs the
-  dragon within 64 of the player and seeing it. The goal (c6c89c4) now says heal unseen, in a shelter with its roof built.
+  dragon within 64 of the player and seeing it. The goal (43be084) now says heal unseen, in a shelter with its roof built.
 - **END-28: the roofed shelter heal works; a blind escape stalled at a step.** "roof built (checked overhead)", healed 5
   -> 20 unseen. Back at the fountain a cloud, two good escapes, then a 15-tick sprint met a one-block step and did not
-  move (no look-ahead, so nothing jumped it): 10 -> 4 -> dead. Fix a4d443c: a blind escape holds jump.
+  move (no look-ahead, so nothing jumped it): 10 -> 4 -> dead. Fix 7d5b0bf: a blind escape holds jump.
 - **The pilot never saw the plan's tail or the restart notes (found 09:30).** The End goal had grown to 12.3k, over the
-  12000 goal-line cut by itself, so step 4's bed burst and step 5 were cut since ac6fcea; and restart_run.sh passed the
+  12000 goal-line cut by itself, so step 4's bed burst and step 5 were cut since a69d5a5; and restart_run.sh passed the
   carry note's path as given (relative), the run starts in rsg-agent/, so every End restart that night ran with no note
-  at all. Fixes 3122f5b (GOAL_CHARS 20000, the End goal trimmed to 11.1k, a test that a restarted goal keeps its plan and
+  at all. Fixes 13ea352 (GOAL_CHARS 20000, the End goal trimmed to 11.1k, a test that a restarted goal keeps its plan and
   an 8k note) and restart_run.sh (absolute path; a missing note is refused). i2's restore used an absolute path, but its
   13.9k goal lost the note's last ~2000 chars at the old cut.
 - **END-29: the first perch burst of the loop.** run_in reached the pit (31 blocks, crouched) as the dragon came down; the
   pilot saw the landing itself (wait_perch did not report PERCHED), and bed_bomb n=3 took it 197 -> 152 -> 112 (the third
-  bed as it lifted; the crystals then healed it). slots=2,4,5,8 was refused by the parser ("bad word"): fixed 867ad3b (a
+  bed as it lifted; the crystals then healed it). slots=2,4,5,8 was refused by the parser ("bad word"): fixed 250495a (a
   slot-list argument). It died later: back into the pit while a cloud lingered (16 -> 9), out, then ate at another
-  cloud's edge (9 -> 3 -> dead): 9b2acad refuses a long End use with purple straight below.
+  cloud's edge (9 -> 3 -> dead): 8ac26cf refuses a long End use with purple straight below.
 - **END-30: killed by my restart.** Stopped mid-`bridge n=8`, crouched and backing at its bridge's void edge;
   restart_run.sh saw it on a block and went ahead, the stopped harness left back held with the crouch gone, and when the
   new run's start-up let the world tick it walked off into the void. restart_run.sh now refuses while sneaking and calls
   input.release_all after the stop. In-place restarts are only for clearly idle moments (standing, no action running).
-- **END-31 to END-33.** END-31 died against an obsidian tower that blocked its way out of a cloud (goal 2ce43b4: watch
+- **END-31 to END-33.** END-31 died against an obsidian tower that blocked its way out of a cloud (goal fa4d65a: watch
   8+ blocks from any tower). END-32 survived its whole hour (clouds, a void fall saved by pearl_down) but saw no perch.
-  END-33: goto_cell's no-look-ahead taps walked it off its bridge's end into the void (fix a01af7a: the taps first look
+  END-33: goto_cell's no-look-ahead taps walked it off its bridge's end into the void (fix bd70788: the taps first look
   at the target cell's floor).
 - **END-34 (57 min): hid too slowly.** At 9 HP, out of a cloud, it dug stairs dy=-3 to heal unseen: 7 s in the open, hit
-  9 -> 5 -> dead. Goal 339908f: cover fast with shelter window=false (~3 s), never stairs down to hide. (A two-deep hole
+  9 -> 5 -> dead. Goal b215a13: cover fast with shelter window=false (~3 s), never stairs down to hide. (A two-deep hole
   with a lid is not possible: mine_target refuses the block underfoot, and the lid cell has no face to place against.)
 - **END-35, END-36.** END-35 was wing-flung to y 87 and held a water bucket (use ticks=90) instead of pearl_down: dead
-  (252f341: the IN THE AIR note says why the bucket misses). END-36's closed shelter placed 7 of 8 walls, the call's wait
-  ran on in the open box, a burst came through the gap and the cloud filled it (75ef2f9: a closed shelter that is not
+  (3062c15: the IN THE AIR note says why the bucket misses). END-36's closed shelter placed 7 of 8 walls, the call's wait
+  ran on in the open box, a burst came through the gap and the cloud filled it (1ca0e85: a closed shelter that is not
   closed fails as direct.shelter_open and the rest of the call does not run).
 - **END-37: breath_check was not free.** Hit by a burst, it called breath_check first (its text said no game time):
   15 -> 9 during it, dead on the way out. Measured across the night: 5-31 ticks per breath_check (median ~13), because
   under lockstep every read after a camera turn passes a tick (the crosshair follows a turn on the next tick). The
-  frames need no crosshair and a capture already waits for the turn to render: 071c858 turns and captures with one read.
+  frames need no crosshair and a capture already waits for the turn to render: d0ab36e turns and captures with one read.
   That was not enough (END-38: a breath_check alone still took 10 ticks): outside a frozen read the world runs in real
-  time during a call, and the turns and captures take ~0.5 s. cea9fbc runs the views with the world frozen: measured
+  time during a call, and the turns and captures take ~0.5 s. bd4518e runs the views with the world frozen: measured
   live on END-40, a breath_check took 0.1 s IGT (~2 ticks).
 - **Healing at low health (END-38, END-39).** Both died in closed shelters (roof checked, walls whole): a burst near the
   box puts its cloud on you inside, and a one-block box is a trap (breath_check misses purple in the dark box). Tally:
   shelters 4 deaths (END-26, 36, 38, 39), 2 heals; standing still hurt near the fountain 4 deaths (END-20, 21, 22, 24).
-  Goal af2fc1f: under 12, heal far and moving (50-70 out in short looking moves, dodge each shot, eat as you go);
+  Goal f59970f: under 12, heal far and moving (50-70 out in short looking moves, dodge each shot, eat as you go);
   a shelter only at 4 health or less right after a shot. END-39 also showed the pearl_down clutch working (thrown from
   y 76, landed at 1 HP).
 - **END-40 to END-43.** END-40 healed far once, then a hit on the second retreat. END-41: a wing fling to y 92 at 2 HP
   against a tower (the third fling death of the loop). END-42 lasted 47 min and ate all 20 beef, then could not heal
-  (5a28fb5: 64 more beef in the kit, container.20). END-43: "look_at; move" out of a cloud, a breath tick during the turn
-  stopped the call as "still losing health" before the move: 7b0f825 lets a turn or hotbar pick lead into the next
+  (fd9ed93: 64 more beef in the kit, container.20). END-43: "look_at; move" out of a cloud, a breath tick during the turn
+  stopped the call as "still losing health" before the move: 193d50f lets a turn or hotbar pick lead into the next
   action in a call decided while hurt.
 - **Perches were never heard, and a missed perch ends in a charge (END-44, END-45).** END-44 lived out its budget (82
   min, full health) through 9 sits (~100 ticks each) and wait_perch reported none: each call restarted its wingbeat run,
-  and 20-60 tick waits cannot reach PERCH_POLLS=3 (77f49c3: the run carries over back-to-back calls). END-45 showed what
+  and 20-60 tick waits cannot reach PERCH_POLLS=3 (3d7baf5: the run carries over back-to-back calls). END-45 showed what
   follows a perch the player is not within 20 of: SittingScanning ends after 100 ticks in CHARGING_PLAYER at the nearest
   player within 150, not a takeoff; the charge flung it 53 blocks onto a tower (the END-35, END-41 flings likely the
-  same). e9d61b1: the goal and the PERCHED note say in within 20 at once, or sprint sideways about 4 s after it sits.
-- **Why perches were never heard (END-46 frame probe).** The per-poll wingbeat trace (a131f86) showed the flap absent
+  same). e1604ff: the goal and the PERCHED note say in within 20 at once, or sprint sideways about 4 s after it sits.
+- **Why perches were never heard (END-46 frame probe).** The per-poll wingbeat trace (2187ad5) showed the flap absent
   at every poll through 5 sits, while the pilot (reading the image) kept seeing "Dragon flaps". The live subtitle reader
   on END-46's frame read "Dragon roars", "Dragon flaps", "Footsteps", "Player hurts" exactly, but returned the reading
   low_confidence: it caps the whole reading below the floor when any other entry in the box is unreadable (absence
   unproven), and Snapshot.subtitles drops a capped reading. So wait_perch (and shot_heard) saw no subtitles whenever one
-  entry was faded or damaged, which in the End is most of the time. 57d78d4: heard_lines takes the present lines from
+  entry was faded or damaged, which in the End is most of the time. 47ecf51: heard_lines takes the present lines from
   the reading itself (they are exact: sure for spotting a sound).
-- **With perches heard (END-46 continuation, 57d78d4).** 23 PERCHED reports over 8 sits: 11 in sitting_scanning, 6 in
+- **With perches heard (END-46 continuation, 47ecf51).** 23 PERCHED reports over 8 sits: 11 in sitting_scanning, 6 in
   sitting_flaming, 3 in the landing (useful early), 3 false (flight, a charge). One run_in reached the pit and bed_bomb
   took the dragon 197 -> 149 -> 134 (the second burst of the loop), but only two beds were in the hotbar. Next blockers:
   (1) restock the hotbar's beds from the inventory between perches; (2) run_in's leg toward (1, -5) made no progress
@@ -335,12 +335,12 @@ stance at 2.5 1.5, Y0 62):
   inside the shield block (65-66). END-29 and the 18:27 continuation bombed fine, so the layout's heights against Y0
   need a sim check across fountain heights (the shield one lower, or the aim standing / from the pit's other cell).
   Found: every aim is solved for the standing eye, and the pilot waits crouched (as the goal says); from the crouched
-  eye the S ray clears the shield top by 0.01 and lands on it. fd1f492: bed_bomb lets go of the crouch first (sim
+  eye the S ray clears the shield top by 0.01 and lands on it. e9667c3: bed_bomb lets go of the crouch first (sim
   reproduces the miss from a crouch without it).
 - **END-49: the layout one block above the pit (corrected: a hand-placed shield).** bed_setup had failed (no ground
   under the shield cell at 4,62,0 and its cobblestone fill did not go in); the pilot then placed cobblestone and the
   obsidian by hand, one block too high (4,64,0). Goal: if bed_setup fails, fix what it names and rerun it, never build
-  by hand. Still to do in the sim: bed_setup's fill of a missing ground block under the shield. Original notes: With fd1f492, bed_bomb still missed: "S spot is not in view
+  by hand. Still to do in the sim: bed_setup's fill of a missing ground block under the shield. Original notes: With e9667c3, bed_bomb still missed: "S spot is not in view
   (aimed at obsidian (4, 64, 0))". The stance (pit cell, feet 62) gives Y0 61, so the shield should be at 63, but
   bed_setup put it on the ground there, at 64: the ground east of the ring is a block higher on this fountain. With the
   whole layout a block high, the line from the stance eye to S passes through the shield even standing. Fix to design
@@ -351,7 +351,7 @@ stance at 2.5 1.5, Y0 62):
   21.6 north of the pillar (off the east line). Its run_in reached 7 north of the pillar as the dragon roared at it
   (sitting_attacking, head turned north) and then breathed (sitting_flaming) onto the north lane: 20 -> 15 -> 10 -> 4 ->
   dead. The design needs the head east (over the column): it sits facing the player it saw, so only a run-in from the
-  east watch spot works. 5db5cb4: run in only from the east; at a perch caught off the east line, dodge and get back.
+  east watch spot works. 7dd17ef: run in only from the east; at a perch caught off the east line, dodge and get back.
 - **END-51: an uneven fountain (next work block).** bed_setup met holes (the column's bottom 5,62,1 not in view, "no
   ground for bed W: the ground at 5,61,2 is missing and cobblestone could not go there"); run_in ended a step short of
   the stance twice ("not settled in the cell 2,0 (now at 2.13 61.0 1.22)", then DROP AHEAD); at the perch bed_bomb found
@@ -377,11 +377,11 @@ stance at 2.5 1.5, Y0 62):
   _break_blocks), and three sim tests replay END-51 (each fails on the old code with the live message).
   Still open: a dragon that sits this low eats any bed on S, so the first bed should be W whenever W is clear, and the
   pilot cannot see the dragon's height. A low perch is now one bed lost, not all of them.
-- **END-52 (c402b7c): 80 HP in one perch, then a bed it could not see.** Perch 1: bed 1 (W) 197 -> 168, bed 2
-  (S) -> 119, bed 3 eaten on S and the rest kept (the c402b7c stop working live). The crystals healed it back to 197
+- **END-52 (5e8c78d): 80 HP in one perch, then a bed it could not see.** Perch 1: bed 1 (W) 197 -> 168, bed 2
+  (S) -> 119, bed 3 eaten on S and the rest kept (the 5e8c78d stop working live). The crystals healed it back to 197
   before the next perch it was bombed at: a partial bomb is undone, the one-cycle must take all 200 in one perch.
   Perch 2: heard from 28 out (beyond the 20-block roar), the charge knocked the run-in 7 blocks off the lane into a
-  two-deep dip (20 -> 11); 4c0e808: run_in pillars one block out of a dip (sim replay fails on the old code).
+  two-deep dip (20 -> 11); 4d1876b: run_in pillars one block out of a dip (sim replay fails on the old code).
   Perch 3: S 197 -> 147, then a bed eaten; the next bomb placed a bed on S that stayed, but its check aimed 0.3 up the
   bed's west face, and from the stance cell's east edge (x 2.8) that ray grazes the shield's top: "no bed left in
   the hotbar" with the bed standing. The pilot clicked it by hand, retraced and was caught by the dragon (18 -> 1),
@@ -390,7 +390,7 @@ stance at 2.5 1.5, Y0 62):
   - Thrown as the dragon spread its wings low over the column (91 ticks of flight), the pilot ended 24 blocks east.
   - Geometry: sitting, the body box (5 wide, from ~4 above the pit floor) covers the whole pit, so a steep pearl into the
     pit then passes through it; a pearl that hits an entity teleports the thrower there, beside the wings.
-  - Goal (358799d): throw it early, while the dragon is still well out; never once it is low over the column or sitting.
+  - Goal (33a78c0): throw it early, while the dragon is still well out; never once it is low over the column or sitting.
 - **Wing shove by stance** (`live/end/wing_zone.py`, 9 bench perches, vanilla wing boxes): a player standing on the pit
   floor was never inside a wing box (landing, sitting, takeoff); the ground cells around the ring were inside on 87% of
   sitting ticks and 3-5% of landing ticks. END-10's live dragon sat 1.7 blocks lower and did reach the pit, so crouch

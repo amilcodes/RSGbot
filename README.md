@@ -1,8 +1,9 @@
 # RSGbot
 
 An LLM agent that plays **Minecraft Java 1.16.1 Random Seed Glitchless** from rendered pixels with keyboard and mouse.
-Claude Opus 5.5 decided most runs through 10-15; Claude Fable 5.1 pilots the Nether runs since 10-16. GPT-6-Sol and
-GPT-6-Astra (through Codex), Sonnet, and learned controllers (VPT, STEVE-1, ROCKET-3) were tried as alternatives.
+Claude Opus 5.5 decided most runs; Claude Fable 5.1 piloted the 10-16 Nether loop; GPT-6.1-Sol (high, and medium
+since 11-16) and GPT-6.1-Terra pilot through Codex. GPT-6-Sol, GPT-6-Astra, Sonnet, and learned controllers (VPT,
+STEVE-1, ROCKET-3) were tried as alternatives.
 
 - **Results and everything tried:** [docs/RESULTS_LOG.md](docs/RESULTS_LOG.md): tables, GIFs, model comparisons, deaths and fixes, every attempt.
 - **Run recordings:** the [`recordings` branch](../../tree/recordings): every recorded attempt video and the timelapses,
@@ -12,10 +13,15 @@ GPT-6-Astra (through Codex), Sonnet, and learned controllers (VPT, STEVE-1, ROCK
   234 blocks away (it died entering it). Bartering with wandering piglins in the nether wastes gave 15 pearls and 2 fire
   resistance potions from 48 ingots in 271 s IGT (10-17). In fresh warped-forest worlds (10-17) the boat trap got ender
   pearls from endermen: 2 in one run (Fable), alive at the time limit with no damage taken. Blaze rods: 4 of 7 in a
-  fortress with fire resistance (10-20); none without it. **From a fresh vanilla world, Opus 5.5 reached the Nether
+  fortress with fire resistance (10-20); without it, the first 2 came on 10-28 (below). **From a fresh vanilla world, Opus 5.5 reached the Nether
   with the full kit** (portal lit at 67 min IGT, 10-21), then made gold boots, mined 10 gold ingots, took 1 ender pearl
-  and found a nether fortress with the pie-ray (10-22, on a cloud machine). Lockstep game time makes each action cost
-  exactly its ticks, and a `fight` action kills single zombies and skeletons on benches.
+  and found a nether fortress with the pie-ray (10-22, on a cloud machine). **From a village spawn (RSGZ-9, 10-24), the
+  run reached the Nether, a fortress's underside and its first 2 blaze rods + 1 ender pearl** (10-28; the spawner found
+  by two pie bearings from tunnels), later lost in the lava sea; on 11-16 GPT-6.1-Sol medium played 14 live hours with
+  no death and is back in the Nether. **The End:** landing-phase bed blasts kill the dragon on the bench (70/70
+  oracle-timed); live, the first sight-timed strike hit (197 → 181), with no live kill yet. Lockstep game time makes
+  each action cost exactly its ticks; actions still run 3-6x slower than real time
+  ([docs/PACE_2026-11-16.md](docs/PACE_2026-11-16.md)).
 
 **Full system, as it runs today.** Thick arrows are the decision loop; dashed ones are side channels.
 

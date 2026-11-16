@@ -335,7 +335,7 @@ strike.**
       2 of 4, each killed in 6 blasts.** Totals 97, 146, 276, 291 (E10b gated: 0 of 4; 121, 7, 162, 156).
       - Landing 1: a far misfire at the start (the head 31 out), then the dragon sat and took off.
       - Landing 2: 9 blasts with the dragon held in the landing, but several 10-11 out.
-      - Adopted (c250f8d): landing_head has no gate by default; a gate, when set, counts 640x360 pixels.
+      - Adopted (f7306a4): landing_head has no gate by default; a gate, when set, counts 640x360 pixels.
       - The bench player kept 20 health throughout (the wall). Live, END-58's strike cost 2 (20 -> 18): six blasts could
         cost about 12, still above landing_strike's stop at 8 only just.
     - **E12b (4 more landings, same settings): 1 of 4** (231 in 7; then 29, 0, 0). **E12 and E12b: 3 of 8.**
@@ -375,7 +375,7 @@ strike.**
       bench landings reach 200 damage** (E10b gated: 0 of 4). In-loop frame sets: ds4-ds7, 16 landings.
     - **E12, E12b and E12c together: 5 of 12 bench landings reach 200 damage** (gated E10b: 0 of 4). Each wasted far
       firing costs a bed; the live kit has 7.
-- **Live integration (f0415cf, synced to EC2): segments END_landing and END_landing_continue.**
+- **Live integration (f049b44, synced to EC2): segments END_landing and END_landing_continue.**
   - The one-cycle's ground rules, with landing_setup, run_in x=1 z=2 (the usual lane, then round the wall) and
     landing_bomb in place of the perch bomb.
   - The pilot times each strike by sight in lockstep: wait_ticks 4 looking at the pillar's top, landing_bomb when the
@@ -386,28 +386,28 @@ strike.**
 - **Live, the night of 11-08 (the user: "keep stuff moving forward overnight").**
   - **END-54 (first END_landing).** landing_setup worked first time (the wall at 1,61-62,1).
     - 6+ perches in an hour with no strike: wait_perch spoke only once it sat, with the pilot 23 out.
-    - Fix (e98b944): wait_perch reports LANDING on two wingbeat intervals of 12-28 ticks (landing 16-26, flight 30-55,
+    - Fix (f5aaf95): wait_perch reports LANDING on two wingbeat intervals of 12-28 ticks (landing 16-26, flight 30-55,
       sitting 10), 10-15 s before it sits.
     - After a restart its arm failed: "east face not in view (aimed at obsidian 1,62,1)". From the cell's middle the
-      rays clear the wall's top by ~0.1; 0.25 nearer the wall blocks them all. Fix (11f2bf9): landing_bomb first steps
+      rays clear the wall's top by ~0.1; 0.25 nearer the wall blocks them all. Fix (50190a3): landing_bomb first steps
       to the back of the cell and aims high on the face.
     - Then it died to a retrace n=16 that walked 43 blocks and fell (to look into).
-  - **Armed beds (4101b96).** A bed waits beside the pillar's top and each landing_bomb clicks it at once (about a tick;
+  - **Armed beds (2728a0e).** A bed waits beside the pillar's top and each landing_bomb clicks it at once (about a tick;
     placing first cost 4-6 while the head moves a block a tick), then re-arms.
-  - **landing_strike (a9c2e19).** The v3 detector (rsg.perception.landing_head, model on EC2) watches tick by tick from
+  - **landing_strike (9df9914).** The v3 detector (rsg.perception.landing_head, model on EC2) watches tick by tick from
     the training view and fires the armed bed on each detection, re-arming.
   - **Deployments.** END-55 died climbing out of a buried platform (fireballs) before reaching the fountain. END-56 was
-    restarted in place onto a9c2e19: the first live detector-timed strike.
+    restarted in place onto 9df9914: the first live detector-timed strike.
   - **END-54's death, read from the oracle.** After the arm failure, retrace n=16 walked 43 blocks north to (-2, 67, -41)
     while the dragon took off. At igt 15851 the player was airborne at y 69 with 18.5 HP; 22 ticks later it was on the
     ground at y 61 and dead (cause fall). The takeoff's wing knockback flung it there. The pilot's next decision
     ("I'm alive, health 19") was read from frames taken before the death.
   - **END-56: LANDING heard live, then pearl_in.** wait_perch reported the LANDING (flaps every 15-25 ticks), and the
     pilot threw pearl_in. The landing dragon was already low over the pit; the pearl landed the player against it
-    (health 20 -> 10) and the fling put it on a tower top at y 111-117, where it died. Fix (6cac228): END_landing's goal
+    (health 20 -> 10) and the fling put it on a tower top at y 111-117, where it died. Fix (98310e1): END_landing's goal
     says run_in x=1 z=2 at a landing, never pearl_in. END-57 started 2 min before that reached EC2 and was stopped;
     END-58 runs on it.
-- **Pick block (the user's design, 2026-11-08, 449a5b1).**
+- **Pick block (the user's design, 2026-11-08, e948568).**
   - body.pick_block: the pick-item key; 1.16 survival pickSlot in the sim.
   - landing_bomb's one-slot loop: place a bed, pick-block it (the next bed from the main inventory into the emptied
     hand), click it.
@@ -434,19 +434,19 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
 
 **Evidence**
 - END-52 perch 2: the perch was heard at 28 out, beyond the 20-block roar, and the charge knocked the run-in 7 blocks
-  off the lane into a dip (4c0e808: climb out).
+  off the lane into a dip (4d1876b: climb out).
 - The watch spot (25-30 east) is outside the 20 blocks within which the perched dragon stays.
 - **Open.** Measure per attempt how long it takes from the PERCHED report to the stance, and how often a charge comes
   first.
 - **END-58 (2026-11-08, the first LANDING heard and acted on at once).**
-  - wait_perch reported the LANDING, and the pilot called run_in x=1 z=2 straight away (no pearl, per 6cac228).
+  - wait_perch reported the LANDING, and the pilot called run_in x=1 z=2 straight away (no pearl, per 98310e1).
   - run_in moved 24 blocks in 12.6 s of game time, then wedged at 2.3,1.7. Its last leg went diagonally from (2,1) to
     (1,2) and caught on the wall's corner at (2,2).
   - It took three more decisions (about 10 s of game time) to reach the stance: up onto the rim, then down.
   - landing_strike started with the dragon already sitting: 0 strikes in 400 ticks, highest P(head near) 0.22.
   - **From the LANDING report to the stance: about 22 s of game time, against a LANDING of about 15 s.** Even without
     the wedge, 12.6 s for run_in leaves almost nothing.
-  - Fixes (4950469): run_in centres on the rim cell (2,2) and steps straight west into (1,2); goto_cell taps again after
+  - Fixes (1fab8bf): run_in centres on the rim cell (2,2) and steps straight west into (1,2); goto_cell taps again after
     landing off-centre.
   - **The first live detector-timed strike (END-58, ACT #89, about an hour in).** The pilot waited in the stance itself
     after the first landing.
@@ -456,15 +456,15 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       follow-up firings are the gap (as in E10b: too rare). With the dragon held in the landing by the first blast,
       the returns are 10-40 ticks apart (E1.3).
     - Beds, 7 in the kit: 1 exploded on the dragon, 4 were placed into the head and gone the next tick (three in one
-      arm call during a sit), 2 were armed and lost later. No beds were left after the strike that hit. Fix (6792608):
+      arm call during a sit), 2 were armed and lost later. No beds were left after the strike that hit. Fix (978564c):
       one eaten bed stops the arm and keeps the rest.
-  - **END-59 (on 5ad119e, the ungated detector, the rim path).**
+  - **END-59 (on a12a5a0, the ungated detector, the rim path).**
     - LANDING at igt 2817 with the player 30 out; run_in went round by the rim cleanly.
     - The player was in the cell about 60 ticks before the sit at 3177. One strike at P 0.90: 197 -> 173, player
       20 -> 18. Then it sat.
     - In the cell through the sits: 18-19 health.
   - **DECISION (2026-11-08 ~10:50 UTC): wait for the landing IN the strike's cell, not at the watch spot 25-30 east.**
-    END_landing's goal now says so (b376aff). Evidence:
+    END_landing's goal now says so (005a2e1). Evidence:
     - From the watch spot the way in took 12-22 s of a ~15 s landing (END-58 twice, END-59).
     - END-58 waited in the cell about an hour through several sits at 18-20 health; END-59 waited there too.
     - The bench's 20 in-loop landings had the player in the cell throughout.
@@ -483,7 +483,7 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     - Following the goal's "come straight back", it went back into the cell, where the cloud lay: 14 -> 9 -> 4 -> 0.
     - A dragon fireball's cloud lasts 600 ticks (30 s) and grows from radius 3 to 7. The pit is where the shots aimed
       at the cell land.
-    - Fix (46fce06): stay 8-12 out while the cloud lasts, re-enter only when breath_check shows the pit clear, and let
+    - Fix (e0059b0): stay 8-12 out while the cloud lasts, re-enter only when breath_check shows the pit clear, and let
       a landing pass rather than go into a cloud.
     - The cell's cost so far: a strafe can deny it for up to 30 s. END-58 survived it for an hour; END-60 died on the
       first. Keep measuring.
@@ -601,7 +601,7 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     - **Three deaths were launches.** The dragon's wings (sitting, takeoff) threw the player 55-65 up (y 60 -> 120+).
       - pearl_down waited only 24 ticks for the ground to come within F3's 20 blocks and refused "(the void?)".
       - The pilot's next wait + pearl_down came too late.
-      - Fix (4de0485): pearl_down falls on a tick at a time, up to 7 s, and throws at once. A pearl thrown in the air
+      - Fix (98a6724): pearl_down falls on a tick at a time, up to 7 s, and throws at once. A pearl thrown in the air
         inherits the fall speed and lands first.
       - The sim did not model that inheritance (1.16.1 ThrownEntity); now it does.
   - **END-97 (11-11): died walking into a sitting dragon's flame.**
@@ -612,7 +612,7 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
     - Two weaknesses: wait_perch missed the sit, and the pilot does not take a roar as "it sits: keep away".
     - **With the three wing launches (all near the cell while it sat or took off) and END-60's cloud, the cell beside
       the pillar is too close to a sitting dragon.** Evidence for rethinking the wait (8-10 out), alongside the
-      pearl_down fix (4de0485) and the breath_check queue stop (69d1e22).
+      pearl_down fix (98a6724) and the breath_check queue stop (60bb45b).
   - **Next question (to test, not yet adopted):** where to wait for a landing. The watch spot is 25-30 east, a lane
     that bends north. Options are a nearer spot on a straight line to (2,2), or the stance itself, which is where the
     bench player stood in its 70 kills. Risks to measure for the stance: strafing fireballs and breath while the dragon
@@ -656,8 +656,8 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       three newest attempts' calls (1011-1013), held out whole. ds13 (D2) stays out as the bench test.
       - **Result: NOT adopted.** On the held-out live calls, val F1 was 0.11-0.13 (epochs 12-14). Its firings landed
         with the head a median 14.6 out (7% within 4.5). 33 near ticks in the hold-out are too few to train or judge
-        on; the live set needs to grow (the 'lt' field, 2d2d3a9, makes new live ticks exact).
-    - **Zero motion read as 'near' (FIXED, 51248a8).** The first frame after a reset (call start, each re-arm) has no
+        on; the live set needs to grow (the 'lt' field, 188c3cf, makes new live ticks exact).
+    - **Zero motion read as 'near' (FIXED, 53108aa).** The first frame after a reset (call start, each re-arm) has no
       previous frame, so the two-frame input's difference is zero.
       - P >= 0.8 on 16% of those frames (13% with the head > 6.5 out), against 0.3% of the other far frames. A repeated
         frame (no new render) does the same.
@@ -695,7 +695,7 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
   - **The re-arm, exact (the 'lt' field): 15 ticks a fire, 22-39 for a quarter** (retries).
     - It is turns to check the bed and the face (a read tick each after a frozen turn), the bar's waits, and the
       look back. The bench's re-arm is 4, so the +10 second chance never came live.
-    - **FAST RE-ARM (a6e50a6, RSG_FAST_REARM, on by default).** From LAND_LOOK the crosshair's ray meets the waiting
+    - **FAST RE-ARM (bb7fc00, RSG_FAST_REARM, on by default).** From LAND_LOOK the crosshair's ray meets the waiting
       bed and, with it gone, the pillar top's east face where the next goes (LAND_BED). So fire, place and pick block
       take a tick each, with no turns (~4 a fire live; the sim's 7 against its slow 15).
     - Anything it cannot finish goes to landing_bomb's arm.
@@ -709,7 +709,7 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
   - **v8 (training 11-15):** v6's bench data plus live_ds2, 23014 anchored live ticks, 543 within 4.5 (78 calls), 2x.
     - Val: the 11 newest calls (11-14 13:00 on, 43 near ticks), held out whole.
     - Val F1 0.24-0.28 at epochs 4-12 (v7: 0.11-0.13).
-    - **ADOPTED (1209fe5, 11-15 ~22:30 UTC): v8 is landing_head's default** (RSG_LANDING_DETECTOR selects v6). On the
+    - **ADOPTED (041efaa, 11-15 ~22:30 UTC): v8 is landing_head's default** (RSG_LANDING_DETECTOR selects v6). On the
       held-out live calls (live/end/eval_live_holdout.py, live rule: no reading without motion):
 
       | | v6 | v8 |
@@ -746,7 +746,7 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
       widen the window for imperfect timing.
     - Next: a placement search for a bed held higher beside the column (not on it), built once from a raised stance
       with kit obsidian (the dragon breaks cobblestone in its path), then the bench with v8 in the loop.
-  - **end_route (5ae89e2; the user 2026-11-15: "it deadass has to essentially traverse straight from where it
+  - **end_route (236c664; the user 2026-11-15: "it deadass has to essentially traverse straight from where it
     spawns").** The 11-12 attempt took 38 actions and ~12 minutes from the platform to the ring, including a fireball at
     7 health, a heal wait and a tunnel into a hole.
     - Now one action: south off the tower's z 0 line to z 12, then west along it to (22, 12), sprinting. It bridges
@@ -772,16 +772,16 @@ the dragon held in landing by the blasts. Otherwise keep W/S and work on the tak
   - **Second live strike with the fast re-arm (20261115-220657): two failures, both fixed.**
     - wait_perch said "no perch"; the pilot saw the dragon pass low over the pillar and called landing_strike in its
       HOLDING PATTERN. v8 fired three beds with the head 13-30 away (P 0.92-1.00), and the dragon took nothing.
-      - **Fix (2a743aa):** landing_strike fires only within STRIKE_EAR_TICKS (600) of wait_perch's LANDING / PERCHED,
+      - **Fix (ba2c01f):** landing_strike fires only within STRIKE_EAR_TICKS (600) of wait_perch's LANDING / PERCHED,
         or of a hit; otherwise direct.no_landing.
     - Each blast's knockback moved the player 0.2-0.4 west, out of the wall's cover. The fast re-arm had no step back,
       so its own blasts cost 2, then 4, then 6: 20 -> 2 health in three.
-      - **Fix (1753b71):** the fast path fires only from the covered spot (FAST_COVER_TOL 0.12); off it, landing_bomb
+      - **Fix (6db053e):** the fast path fires only from the covered spot (FAST_COVER_TOL 0.12); off it, landing_bomb
         steps back first.
   - **v9 (training 11-15 ~22:20 UTC):** the frame's centre only (--crop 0.5: the middle quarter, twice the resolution
     where 74% of the near ticks are), bench + live_ds3 (27288 ticks, 664 near, 92 calls, 2x).
     - Val: the 17 calls from 11-14 13:00 on (83 near ticks), which neither v8 nor v9 trained on.
-    - landing_head reads the crop from the checkpoint (69a6e45).
+    - landing_head reads the crop from the checkpoint (2608adb).
 
 ## Study 2026-11-15: how runners one-cycle (the user: "go spend some time studying mechanics and tech, this doesnt seem well optimized")
 
@@ -805,7 +805,7 @@ Sources:
 | beds | 4-7 (4-6 at a good one-cycle, ~50 each) | 7, at ~15-20 each |
 | the way in | when it begins to perch, ender pearl or run to the exit portal | already there |
 | backup | melee the head hitbox with the axe: up to 50 (~6 stone-axe hits) before it flies off | none |
-| End arrival | "if you spawn above ground, Ender Pearl directly to the Exit Portal; if underground, mine up" | end_route (since 5ae89e2) |
+| End arrival | "if you spawn above ground, Ender Pearl directly to the Exit Portal; if underground, mine up" | end_route (since 236c664) |
 
 **Mechanics confirmed** (wiki, guides):
 - 1 in (3 + crystals alive) a path end to land, approaching "from the side opposite the player if possible". It lands
@@ -859,7 +859,7 @@ every other perch crouched. No pumpkin.
 **Dataset 2.** bench/hitboxds-pk-*: the same with the pumpkin and torches. Every live End frame carries the pumpkin
 overlay, and dataset 1 has none.
 
-**Live switch.** RSG_END_HITBOXES=1 (4efb6e1) presses F3+B before the strike, checks the chat line (pressing again on
+**Live switch.** RSG_END_HITBOXES=1 (80f777d) presses F3+B before the strike, checks the chat line (pressing again on
 "hidden"), and only then strikes with RSG_LANDING_DETECTOR_HITBOX.
 
 ## Metrics to keep per attempt

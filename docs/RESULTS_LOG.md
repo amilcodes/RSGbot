@@ -1,6 +1,6 @@
 # RSG agent: what we tried and what happened
 
-Covers 2026-10-02 to 2026-10-22. All results are live runs in Minecraft Java 1.16.1 unless marked "sim". GIFs are timelapses of
+Covers 2026-10-02 to 2026-11-16. All results are live runs in Minecraft Java 1.16.1 unless marked "sim". GIFs are timelapses of
 the recorded attempt video (or of the periodic frame captures when no video was recorded); each caption gives the speed-up.
 
 ## TL;DR
@@ -16,13 +16,15 @@ the recorded attempt video (or of the periodic frame captures when no video was 
 | Gold → pearls by bartering | **15 pearls + 2 fire resistance potions** from 48 ingots in 271 s IGT, no deaths (Fable 5.1, W11: kit with 64 gold, wandering piglins in the nether wastes); with the gold mined first, 4 ingots at best (G5) | 10-17 ([4.9](#49-10-17-day-bartering-in-the-nether-wastes-then-mining-the-gold)) |
 | Pie-ray (Shift+F3 profiler) | presence works live: chests listed 125-167 blocks out, a fortress spawner listed from the arrival; since 10-22 a bearing to ~±15° (the block-entity draw window) and a position from two scans ~25-40 blocks off at ~90 blocks; 9-12 s IGT per scan ([PIE_RAY.md](PIE_RAY.md)) | 10-15/16, 10-22 |
 | Pearls from endermen (warped forest, natural mobs) | **2 pearls in one run** (Fable 5.1, P14: two boat-trap kills, no damage taken, alive at the 1800 s budget); the first pearl came at 532 s IGT (P3) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
-| Blaze rods without fire resistance | none: 14 spawner runs, all dead within 90 s (fire, knockback, blazes over the open cell) | 10-17 ([4.8](#48-night-10-17-warped-forest-pearls-and-spawner-rods-set-pieces-fresh-vanilla-worlds)) |
+| Blaze rods without fire resistance | **2 rods in a from-scratch world** (RSGZ-9, Opus 5.5): the spawner found by two pie bearings from inside tunnels, blazes taken at a tunnel corner; earlier, 14 spawner set pieces all died within 90 s | 10-28 ([4.17](#417-10-2829-gpt-61-terra-the-first-two-blaze-rods-and-the-hand-dig-bug)) |
 | Blaze rods with fire resistance (fortress set piece) | **4 of 7** (FortF-5, GPT-6-Astra), then dead at 276 s IGT: two blazes' melee knocked the player off the platform | 10-20 ([4.11](#411-10-1920-fixes-from-the-astra-runs-and-the-first-blaze-rods)) |
 | Mob fights (sword + shield, `fight`) | lockstep benches with a scripted aim: zombies mostly killed in 55-160 ticks, skeletons ~3 of 7, spiders poor; the first frontier-pilot fight drew the right box, then the tracker lost the zombie at point-blank; 10-22: a clean skeleton bench killed it 2 of 2 (4 swings, 4 hits); live, skeleton deaths at a fortress, with fixes since (a profiler chart left open hid F3's Targeted Entity; the shield stayed down beyond 4 blocks) | 10-18 ([4.10](#410-10-18-from-scratch-astra-runs-lockstep-game-time-and-the-fight-action)), 10-22 ([4.13](#413-10-22-the-cloud-machine-rsg-9-in-the-nether-the-pie-ray-and-the-fortress)) |
 | From-scratch RSG, deaths allowed | **Opus 5.5, fresh vanilla world (RSG-9) → Nether with the full kit**: portal lit at 67 min IGT, 1 death; then gold boots. Carried on (10-22, on a cloud machine, restores after fixes): up to 10 gold ingots + 24 nuggets, 1 ender pearl, a nether fortress found. GPT-6-Astra runs (10-18/19): no portal | 10-21/22 ([4.12](#412-10-21-opus-55-from-a-fresh-world-to-the-nether-with-the-full-kit-rsg-9), [4.13](#413-10-22-the-cloud-machine-rsg-9-in-the-nether-the-pie-ray-and-the-fortress)) |
+| From a village spawn (FULL_rsg_village) | RSGZ-9: the Nether with 1 death on GPT-6.1-Sol high (10-25), a fortress's underside (10-26), 2 rods + 1 pearl (10-28, Opus); GPT-6.1-Terra: iron pickaxe, bucket and flint and steel in 1 wall hour, the Nether at 41 IGT min (10-28); GPT-6.1-Sol medium: **0 deaths in 14 live hours**, back in the Nether (11-16) | 10-24..11-16 ([4.15](#415-10-2425-gpt-61-sol-high-and-rsgz-9-to-the-nether)-[4.20](#420-11-16-the-run-review-sol-61-medium-overnight-and-where-the-time-goes)) |
+| The dragon (End one-cycle) | no kill yet. Bench: landing-phase bed blasts (uncounted toward the 50-damage sitting cap) killed 70/70 oracle-timed, 24/24 from placeable spots in 5-7 beds; live: the first detector-timed strike 197 → 181 (END-58); sitting bombs can't kill (crystals heal); ~520 End attempts | 10-30..11-16 ([4.18](#418-10-30-to-11-09-the-end-harness-and-the-research-loop)) |
 | 13 pearls or 7 blaze rods in one run | never | |
 | Learned motor controllers (VPT, STEVE-1, ROCKET-3) | offline only: STEVE-1 "chop a tree" aims at logs 3-4x faster than random turning but finds them no more often; ROCKET-3 reached 16/39 targets | 10-06 ([5.2](#52-learned-low-level-controllers-track-b-offline-only)) |
-| Decider model | Opus 5.5 scored highest on replays (6.89 vs Fable 6.46, Direct v1 Sonnet 2.8-3.3) and made every live pass; GPT-6-Sol careful but ~19 s/step; Fable 5.1 piloted the 10-16 Nether loop (~10-15 s/step) | ([5.1](#51-language-models-as-the-decider)) |
+| Decider model | Opus 5.5 scored highest on replays (6.89 vs Fable 6.46, Direct v1 Sonnet 2.8-3.3) and made every live pass; GPT-6-Sol careful but ~19 s/step; Fable 5.1 piloted the 10-16 Nether loop (~10-15 s/step). Since 10-24: GPT-6.1-Sol has the lowest death rate (0.03-0.06/h; 0 in 14 h at medium) but is slow (16-25 s a decision); Opus took the rods but died 0.2-0.8 times an hour; GPT-6.1-Terra decides fastest (98-280/h) and is quick to early tools, then circles on long stages | ([5.1](#51-language-models-as-the-decider), [4.17](#417-10-2829-gpt-61-terra-the-first-two-blaze-rods-and-the-hand-dig-bug), [4.19](#419-11-06-to-11-15-two-opus-runs-a-regression-and-an-outage)) |
 | Best hand cast since 10-13 | 9 of 10 frame blocks (Sol cast 8, Opus 1), then a lava death | 10-13 ([4.5](#45-10-13-day-portal-guide-game-2-continue-fixes)) |
 
 **Main blockers, in order:** finding lava from a random spawn (it is almost always underground at Y 10-12); lava and fall deaths
@@ -43,6 +45,14 @@ decision speed (Opus about 5-8 s per step, GPT-6-Sol about 19 s, 200-800 steps p
 - A fresh world to the Nether with the full kit works (RSG-9). In the Nether the deaths were lava breaches in tunnels, falls (a fight's walk-in, crouch drift, a shaft) and fortress skeletons; each was traced, fixed and covered by a sim test, and the run restored to a checkpoint before the mistake.
 - The model left the plan when its tools ran out: with no pickaxe it bridged over a fortress instead of tunnelling under it. Bridges over a fortress are now refused in code.
 - Pace: about 12 min of game time per wall hour (the world waits while Opus decides, ~6-25 s a step).
+
+**Since 10-23 (village worlds, the End, pace):**
+- Runs start only in worlds with a village in sight at spawn (one model call on 4 views; ~1 world in 20).
+- The Nether's lava sea and edges killed most: bridges knocked off by ghasts and arrows, jumps and retraces over opened ground. Each pattern has a fix and a sim test.
+- The 2 rods + 1 pearl of 10-28 were carried through many restores, then lost; pearls and rods in one run are still the gap.
+- The End: everything needed for a one-cycle works on the bench with oracle timing; live, the strike must be timed by sight (2-4 ticks a landing).
+- Infrastructure cost more wall time than any bug: Mac reboots and sleeps took the model bridges down (13.5 h on 10-27, 5.5 h on 10-28, 10-31..11-06, 11-12..11-15), a rate limit paused both runs, the cloud disk filled.
+- Pace: actions run 3-6x slower than real time under lockstep (frame-paced ticks and a read every 1-2 ticks); the model's thinking is about a third of the wall time.
 
 **Main blockers since 10-16 (Nether, real worlds):** Nether travel speed (a 16-block tunnel took ~7 min wall; the bastion
 234 blocks out took ~1 h); in fresh vanilla worlds (mobs on) deaths within 1-10 min to lava flows, falls and ranged mobs; no
@@ -669,6 +679,208 @@ spawner from below, and take pearls from warped-forest endermen** instead of lon
 Videos (the `recordings` branch): `timelapse_rsg9_night.mp4` (2:24, the gold hunt, the pearl and the fortress) and
 `timelapse_rsg9_r11.mp4` (1:34, the tunnel under, the lost pickaxe, the fortress death and the Overworld rebuild).
 
+### 4.14 10-23: village worlds and the last day of RSG-9
+
+**RSG-9's last day.**
+- RSG-9 played on through its fortress leg with fixes after each death:
+  - fights trust F3 over the tracker's box (`6a8c562`, `730ac90`);
+  - the coarse lava stop (`ca86111`);
+  - the F3 chart closed with the crouch lifted (`4554af0`);
+  - crouched retrace (`21db1de`).
+- Its deaths turned into a loop: a creeper at night, a tunnel into a wither skeleton's corridor (`6495252` refuses
+  nether-brick walls). The user stopped it at 15:35 UTC.
+
+**FULL_rsg_village.**
+- The user's rule from then on: commit to a fresh world only if a village is in sight at spawn, as RSG runners do.
+- `scripts/spawn_village_check.py` (`43897a2`) takes 4 level views from spawn with the world frozen and makes one model
+  call. `live/overnight/find_village_world.sh` makes worlds until one passes.
+- About 1 world in 20 has a village in sight. A low-confidence yes was a false positive, so only a confident yes is
+  kept (`ce48d40`).
+- Segment `FULL_rsg_village` (`f5eb75f`): the full route from a village spawn, with beds and bread first.
+- Two runs started: RSGW-56 (a taiga village, the 56th world) and RSGX-23 (savanna).
+- Deaths: drowning, cave spiders in a mineshaft, a zombie in a pit (`81dc64e`: a fight hands back after 2 hits while F3
+  names no entity), a stuck villager trade screen (`f4e6d81`).
+- `restart_run.sh` became the only way to restart a run. It checks on ground, not in water, no screen open and 12+ HP,
+  because a restart on a stale check drowned i2 to 8 HP.
+
+### 4.15 10-24/25: GPT-6.1-Sol high and RSGZ-9 to the Nether
+
+**The ask.** The user asked for progress over risk mitigation, and for fresh village seeds with the current runs saved
+(`archive/2026-10-24`).
+- Both instances moved to GPT-6.1-Sol at high effort (`direct2@pure-sol61-high-lockstep`, through a Codex bridge).
+- New goal rules: FOOD_RULE, BED_RULE, LESSONS_RULE and a PACE_RULE: stone tools by 5 world-minutes, the iron kit by
+  25, a portal by 45, the Nether by 60.
+
+**The worlds.**
+- i1: RSGYB-2. RSGY-23 was rejected: the model's "village" was a ruined portal, so `village_verify.py` now screens each
+  yes.
+- i2: **RSGZ-9** (16 beds), the run every later i2 attempt continues.
+- At ~7 world-minutes both had stone tools and a bucket.
+
+**Harness faults found live:**
+- Fluid and the held slot were read as methods (`f91d189`), so the look-ahead had never seen fluid live.
+- A dead Codex tunnel left both runs re-asking ~970 times (`2061a4c`: a no-answer backoff and a bridge heartbeat).
+- Every carry-restarted attempt had its inventory UNKNOWN. The offhand shield is an unreadable item (`ee5ee8a`).
+- On the cloud machine a tooltip from the centred cursor covered the inventory, so it read as CREDITS (`b1d7f0b`,
+  `422b17b`).
+
+**RSGZ-9 reached the Nether.**
+- By 10-25 06:08 UTC it was at its Nether portal with iron, bread and 488 cobblestone. 1 death so far.
+- When i2 was moved to a fresh seed after a bad stretch, the user objected (keep the progress run). It was restored
+  to the 06:08 checkpoint instead.
+
+### 4.16 10-26/27: the fortress underside, lava-sea bridges and outages
+
+**i2 (RSGZ-9, Sol).**
+- It reached the underside of a fortress on 10-26 at 06:27 UTC. That save was pinned outside the checkpoint rotation.
+- 10-26: the Codex account hit its rate limit and both runs stalled. At the user's request both were paused until the
+  evening.
+
+**i1 died three times off lava-sea bridges in one morning (RSGYC-2, 10-27):**
+- a ghast blast while pie_scanning on a bridge;
+- a skeleton's arrow knocked it off;
+- a fireball on the walk back.
+
+Fixes:
+- no scans over the lava sea (`ea3d4da`);
+- knockback on a bridge is reported, not read as a step down (`bd04375`);
+- no Nether bridging while a ghast is heard (`38fb9b5`);
+- Nether bridges stop 12 blocks out from land (`034d1ac`).
+
+After the third death i1 went to a fresh village world, RSGYD-21. It reached the Nether in ~3 h 45 min on Opus.
+
+**Infrastructure.**
+- A Mac reboot (10-27 12:17 UTC) took both bridges down for 13.5 h with the games frozen.
+- Since then the bridges are started detached, in their own sessions, and they free the EC2 port after any tunnel exit.
+
+**Other fixes:**
+- tunnel and stairs by hand with no pickaxe (`47a949c`);
+- stairs nudge back a momentum overshoot (`3a02277`);
+- the leased body passes the crouch pin through, so the F3 chart can close (`8dc7aa6`).
+
+### 4.17 10-28/29: GPT-6.1-Terra, the first two blaze rods, and the hand-dig bug
+
+**GPT-6.1-Terra high on both instances (`3d1d792`), at the user's request.**
+- Fast decisions: 98-280 an hour, against Opus's 60-128.
+- Quick early tools: on the fresh RSGYE-16 it had an iron pickaxe, a bucket and flint and steel after 1 wall hour
+  (5.5 IGT min), and was in the Nether at 41 IGT min.
+- But it circled for hours on long stages: the kit's tail, a 2 h one-obsidian-at-a-time portal cast, and 3 h around
+  a fortress with no blaze fought.
+- Both runs went back to Opus.
+
+**The first blaze rods from a from-scratch world (RSGZ-9, Opus, 10-28 ~11:30 UTC).**
+- It found the spawner by two pie bearings from inside its tunnels, waited at a tunnel corner, and took **2 blaze rods**.
+- Two blazes then took it to 2 HP. It sealed in, ate its last apple and went home for food with 2 rods and 1 pearl.
+- It carried those 2 rods and 1 pearl through many restores, until RSGZ-9-r19 lost them in a retrace jump (fixed
+  11-16, `af9b4eb`).
+
+**The hand-dig bug (`d53c623`).**
+- Long breaks never finished under lockstep. The input controller released any key not re-asserted within 10 s of
+  WALL time, about 140 ticks of stepped attack, so stone (150 ticks) and cobblestone (200) never broke by hand.
+- Found with a raw-input dig bench on a paused instance.
+
+**Other fixes:**
+- i1's boat trap killed an enderman and dropped a pearl on 10-29; it then fell going for it.
+- Goal-text bugs (`20525f8`): "look at its head" provoked endermen twice, and "gold boots stop mining anger" is false.
+- Unchecked back and side moves (`2104a65`), vines read as ground (`0931ae5`), standing moves look down first and
+  mining your own floor is refused (`f5bc2a8`), retrace stops on a drop (`d344aca`), the retrace chain and lava-cell
+  escapes (`7b35302`).
+
+**Deaths.** i2 died 5 times on 10-29 alone: two falls into the lava sea, piglins at a bastion twice, and the hand-dig
+trap. i1 went through five village worlds (RSGYB-2, RSGYC-2, RSGYD-21, RSGYE-16, RSGYH-72).
+
+### 4.18 10-30 to 11-09: the End harness and the research loop
+
+**From 10-30, i1 is the End instance** (`9933aff`): `END_one_cycle` from a fresh world with the End kit. On 11-08 it
+moved to `END_landing` (`f049b44`).
+
+**Measured in vanilla 1.16.1 (EC2 benches with the operator's oracle, Yarn sources):**
+- The perch lasts ~53 s with a player within 20 blocks. The dragon turns to the player only in 25-tick windows.
+- **A sitting dragon takes off after 50 damage, and the crystals heal it back between perches.** END-6's first live
+  bed hits took it 197 → 119, then it healed to 197.
+- **Landing blasts do not count toward that cap, and their knockback holds the dragon in LANDING.**
+  - Oracle-timed strikes killed 70/70 on the bench.
+  - From every placeable spot beside the pillar's top block: 24/24 landings in 5-7 beds.
+  - The player keeps 17+ HP behind a 2-high obsidian wall.
+
+**Live, the gap is timing by sight.**
+- The head passes the strike spot for 2-4 ticks a landing.
+- A head detector (pairs of frames, `9df9914`) made the first live detector-timed strike (END-58, 197 → 181).
+- The breath-magenta gate was the blocker (`f7306a4`, ungated). A carved pumpkin, pillar torches and a bed in view all
+  lowered the detector's score live, so later versions train on frames from live conditions (v6 the default from
+  `3d9be3c`).
+- The fast re-arm fires, places and picks in ~4 ticks (`bb7fc00`).
+
+**No live kill yet.** About 520 End attempts in all. ~360 of them were pilotless churn during the 11-12 to 11-15 outage.
+
+**Fight and escape fixes from End deaths:** wing flings, breath clouds, blind escapes, open-roof shelters and the
+island's edge (`2120a33`, `48e82f3`, `5013ab2`, `43be084`). Also: the End goal had been cut at 12,000 characters
+(`13ea352`), and restart_run.sh had passed a relative carry path, so End restarts ran with no note.
+
+**11-16: track 2.** F3+B entity hitboxes draw the dragon's parts as green boxes. The client lags the server, so
+projection fails, and a CNN is trained on hitbox frames with the server distance as the label (v10h2). The first
+hitbox attempts were queued when the runs paused. See [END_RESEARCH.md](END_RESEARCH.md).
+
+### 4.19 11-06 to 11-15: two Opus runs, a regression, and an outage
+
+**The gap 10-31 to 11-06.** A Mac reboot left both harnesses idle.
+
+**11-06.** The user asked for two Opus 5.5 progress runs with checkpoints. i2 was restored from its pinned 2-rod save
+(RSGZ-9-r16), and i1 started a fresh village run (RSGN) before becoming the End loop on 11-07.
+
+**11-10: "not hungry enough for progress".**
+
+| Period | Pilot | Deaths/h | Actions/h |
+|---|---|---|---|
+| 10-24 to 10-28 | mostly Sol | 0.03-0.06 | 158 |
+| 10-28 (2 rods) | Opus | 0.21 | 126 |
+| 11-08 to 11-10, from an empty inventory | Opus | 0.42 (0.8 per active hour) | 109 |
+
+- The action mix was the same in each period (travel, work, look). The difference was risky decisions.
+- The data is confounded by model, phase and starting state.
+- i2 was restored to the r17 checkpoint (2 rods, 1 pearl, 6 gold) as RSGZ-9-r19. It later lost that kit in a retrace
+  jump over opened ground (fixed 11-16, `af9b4eb`).
+
+**11-12 to 11-15 outage.**
+- The Mac restarted and both bridges went down.
+- The End loop churned ~360 pilotless worlds, and the EC2 disk filled to 100%, which killed i2's harness.
+- Freed losslessly by gzipping the finished attempts' logs. i2 resumed in place and was back in the Nether within
+  1.5 h.
+
+### 4.20 11-16: the run review, Sol 6.1 medium overnight, and where the time goes
+
+**Timelapse review.** The user asked for a critical review of the recordings ([RUN_REVIEW_2026-11-16.md](RUN_REVIEW_2026-11-16.md)). Fixes:
+- **Fights (`321fa29`, `074b181`, `e78946a`).** The fight never walked in at a too-near animal box, held swings
+  counted as walking, a one-block rise stopped the walk-in, and the tracker locked onto a tree beside a sheep. i2 had
+  gone 5 h with no food. It ate cooked mutton at 05:50 UTC, its first food since 11-15.
+- **Retrace (`af9b4eb`).** It now looks before a jump over opened ground. Moves made in the air run.
+- **Swimming (`ee2dd68`).** A move made in water swims on, with no drop look-ahead.
+- **End (`80f777d`, `9ab790b`).** End hitboxes, and no lava back-out in the End.
+
+**Sol 6.1 medium overnight** (`direct2@pure-sol61-med-lockstep`, `2bd96e9`, the user's choice).
+- **0 deaths in 14 live hours** over two attempts.
+- It made flint and steel, banked a spare kit in a chest, entered its portal at 09:40 UTC and explored ~500 blocks
+  of the Nether.
+- Two hits (a hoglin, a crossbow piglin) were both survived by sealing in.
+- No structure confirmed yet. Angry crossbow piglins point to a bastion east of (26, 66, -391).
+
+**Fixes during the night:**
+- The Overworld dusk gate fired in the Nether whenever a pie_scan hid F3 (`c081b0e`).
+- The colour-only structure cues (jar palettes for nether bricks, basalt, blackstone and warped) put
+  "fortress / warped / basalt" on 120 of 120 Nether frames at the 0.85 cap. The pilot called them false in every
+  summary. Removed (`274899c`): 0 of 120 after.
+- Shroomlight still sets off the lava alarm. Logged, not changed: the obvious rule would also hide real lava beside
+  sand.
+
+**Where the wall time goes** ([PACE_2026-11-16.md](PACE_2026-11-16.md), `4c754ea`, `8684215`).
+- Actions run **3-6x slower than real time** in every i2 attempt since 11-07 (Opus or Sol). They were 14 of 20 hours
+  in one attempt.
+- The model's thinking is about a third of the wall time.
+- A lockstep step is ~45 ms + ~20 ms a tick, and each tick waits for a frame on the software renderer.
+- Motor loops step only 1-2 ticks at a time with ~140 ms of reads in between.
+- Stopping the paused instance's idle client sped stepping by ~25% but the whole by under 10%.
+- The levers left are fewer reads and longer steps where a loop only waits, mining first.
+
 ## 5. Alternative models and learned controllers
 
 Three kinds of experiment ran alongside the live work:
@@ -845,6 +1057,19 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 | 10-22 | RSG-9 r10 (Opus) | wither and fire on a fortress roof | no pickaxe, so over the top | model | goal order (`7ecda46`) |
 | 10-22 | RSG-9 r11 (Opus) | skeleton at the fortress after a bridge over it | chart left open (0 swings); shield down at 5 blocks | harness + model | `7fff1de`, `31dbd59`, `19bd588` |
 | 10-22 | RSG-9 r11 (Opus) | zombie at night while chopping (×2) | one break ran through the hits | harness + model | `4ede01c`; goal: shelter at night (`5e5cf26`) |
+| 10-23 | RSG-9 r11-r14 (Opus) | a zombie in a dark cave; burned in flowing lava; a retrace into a shaft onto magma | the fight's box slid onto the wall; the probe's lava sighting dropped at a step; retrace walked standing | harness | `6a8c562` `730ac90`; `ca86111`; `21db1de` |
+| 10-23 | RSGW-56 (Opus) | a zombie in a pit | the tracker on the wall while F3 named nothing | harness | `87eb872`, `81dc64e` |
+| 10-27 | RSGYC-2 (Opus, ×3) | off lava-sea bridges: ghast blast while scanning, a skeleton's arrow, a fireball on the walk back | bridges open to ghasts and archers; knockback read as a step down | both | `ea3d4da`, `bd04375`, `38fb9b5`, `034d1ac` |
+| 10-27 | RSGZ-9 r1 (Sol) | a ghast on an open plateau | sprinted into the open with a ghast in view | model | route guide (`fa3af7c`) |
+| 10-28 | RSGYD-21 (Opus) | jumped onto a single placed block over an open shaft | digging a crust over a lava lake | model | restore; guide |
+| 10-28 | RSGZ-9 r2-r3 (Opus) | off its own pillar into the lava sea at the fortress | pillar and single-block edges near lava | model + harness | look-ahead work (10-29) |
+| 10-29 | RSGZ-9 r5-r9 (Opus) | a sprint-jump over a shaft edge into lava; the hand-dig trap; piglins at a bastion (×2); a ridge retrace into the lava sea | the drop stop came after the jump; a 10 s wall-clock key release; mining gold in piglin sight; retrace jumps toward higher points | both | `d53c623`, `7b35302`, `20525f8`, `d344aca` |
+| 10-29 | RSGZ-9 r10 (Opus) | backed off a ledge at y110 into the lava sea | backward moves were unchecked | harness | `2104a65` |
+| 10-29 | RSGYE-16 r3-r4 (Opus) | a provoked enderman; a fall going for the dropped pearl | the goal said to look at its head; crouch then move back off an edge | goal text + harness | `20525f8` |
+| 10-30 | RSGZ-9 r11-r13 (Opus) | a ghast at a stair cut; a fall from a bridge edge; retrace down its own stairs into the lava sea | vines read as ground; no look straight down; retrace past a drop | harness | `0931ae5`, `f5bc2a8`, `d344aca` |
+| 10-30..11-16 | END-2..END-479 | breath clouds, wing flings, the island's edge, shots while healing | End movement and waiting rules | both | `2120a33`, `48e82f3`, `5013ab2`, `43be084` and others ([END_RESEARCH.md](END_RESEARCH.md)) |
+| 11-07..11-10 | RSGZ-9 r16-r18 (Opus) | creepers, a hoglin, stair lava; the 2-rod kit lost | risky decisions (0.4-0.8 deaths an hour) | model | restore to r17's checkpoint (r19) |
+| 11-11 | RSGZ-9 r19 (Opus) | the 2-rod kit lost in a retrace jump | retrace jumped over ground opened since | harness | `af9b4eb` (11-16) |
 
 | Stall | Cost | Fix |
 |---|---|---|
@@ -869,6 +1094,18 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 | A profiler chart left open hid F3's Targeted Entity for hours | 10-22 | read F3's own "Pie [shift]" line; closed before every action (`7fff1de`) |
 | An attempt ran with no model (the bridge's ssh tunnel reconnected at launch) | 10-22 | the login probe retries (`bcbad36`) |
 | Checkpoints held only the last autosave (`save-all` needs op level 4) | 10-22 | copy on each autosave (live/overnight/checkpoint_world.sh) |
+| A dead Codex tunnel: ~970 instant re-asks | both runs (10-24) | no-answer backoff, bridge heartbeat (`2061a4c`) |
+| Inventory UNKNOWN in every view after a restart (the offhand shield is unreadable) | 10-24 | pure arms allow 8 unread slots (`ee5ee8a`) |
+| A tooltip from the centred cursor read as the credits screen | 10-24 | park the cursor (`b1d7f0b`, `422b17b`) |
+| Netherrack cut one mine_target per block (~37 blocks/h) with no pickaxe | 10-26 | tunnel and stairs by hand (`47a949c`) |
+| Hand breaks of stone and cobblestone never finished (a 10 s wall-clock key release under lockstep) | 10-28/29 | `d53c623` |
+| Mac reboots and sleeps took the bridges down | 13.5 h (10-27), 5.5 h (10-28), 10-31..11-06, 11-12..11-15 | detached bridges in their own sessions; ports freed on reconnect |
+| The Codex rate limit | both runs paused (10-26) | Codex for one instance only |
+| The End goal cut at 12,000 characters; End restarts ran with no carry note | 11-07 | `13ea352`; absolute carry paths |
+| The cloud disk filled (videos, logs) | i2's harness died (11-12) | gzip of finished logs; old checkpoints deleted with the user's OK |
+| Fights never walked in at a near animal: 5 h with no food | i2 (11-15/16) | `321fa29`, `074b181`, `e78946a` |
+| Colour-only structure marks on every Nether frame | i2 (11-16) | `274899c` |
+| Actions 3-6x slower than real time under lockstep | every attempt | measured ([PACE_2026-11-16.md](PACE_2026-11-16.md)); open |
 
 ## 7. Fix log (by area)
 
@@ -979,6 +1216,27 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
 
 </details>
 
+<details><summary>Village worlds, the Nether, the End and pace (10-23 to 11-16)</summary>
+
+- `43897a2` `ce48d40` `f5eb75f` the village check at spawn and FULL_rsg_village
+- `f91d189` fluid and the held slot read as properties (the look-ahead had never seen fluid live)
+- `2061a4c` `ee5ee8a` `b1d7f0b` `422b17b` the Codex bridge, the offhand shield, the cursor tooltip
+- `f327300` the attack cooldown after a screen closes (breaks timed out)
+- `a5eff9b` carry notes with the travelled path and every lit portal
+- `47a949c` `3a02277` `8dc7aa6` tunnel and stairs by hand; stairs overshoot; the crouch pin passes through the lease
+- `ea3d4da` `bd04375` `38fb9b5` `034d1ac` `da57dd4` lava-sea bridges and ghasts
+- `3d1d792` `31dd270` `5dde95c` the Terra arm; blazes on fortress floors; no start scan on a continue
+- `d53c623` held keys refreshed under lockstep (the hand-dig bug)
+- `7b35302` `20525f8` `2104a65` `0931ae5` `f5bc2a8` `d344aca` retrace chains and drops, goal text, back and side moves probed, vines, looking down first
+- `9933aff` `9ca7248` `42efb7c` `b5b878a` the End harness: bed_setup and bed_bomb, wait_perch, chained beds, pumpkin and pearls
+- `2120a33` `48e82f3` `5013ab2` `43be084` `13ea352` End escapes, the island's edge, roofed shelters, the goal length
+- `f049b44` `f5aaf95` `2728a0e` `9df9914` `978564c` `f7306a4` `3d9be3c` `bb7fc00` END_landing: armed beds, the landing strike, the detector, the fast re-arm
+- `42bb2f0` `a12a5a0` view-limited breaks look through the opening; the sim's block-break cooldown
+- `321fa29` `074b181` `e78946a` `af9b4eb` `ee2dd68` `9ab790b` `80f777d` the 11-16 review: fights at animals, retrace jumps, swimming, the End
+- `2bd96e9` `c081b0e` `274899c` `4c754ea` Sol 6.1 medium; the dusk gate in the Nether; no colour-only structure marks; the lockstep trace
+
+</details>
+
 ## 8. Lessons
 
 1. **Interventions hurt more than they helped.** The first S1 passes came when guards, gates and interrupts were removed.
@@ -1011,7 +1269,26 @@ and 2.6 min at k=20. The coded runs managed 1.0-2.4x real time.
    enderman; the calm trap (walk up without looking at its head, boat on the ground beside it) killed without a hit
    taken. Guidance has to agree everywhere: a route-guide line saying "provoke it" outweighed the goal saying not to.
 
+13. **Keep the progress run.** Moving a run with real progress to a fresh seed throws away hours; restore a checkpoint
+   from before the mistake instead, and pin the saves worth keeping outside the rotation.
+14. **Infrastructure outages cost more than any bug.** The model bridges died with every Mac reboot, sleep or ended
+   session; the runs sat frozen for days in all. Detached bridges, port cleanup and a check after every wake matter as
+   much as the play.
+15. **Models trade speed for care.** Sol had the fewest deaths and was slowest; Terra was fastest and circled on long
+   stages; Opus made the most progress and took the most risk. None is best at everything yet.
+16. **Measure where the wall time goes before tuning the model.** Under lockstep the actions, not the thinking, took
+   most of each attempt; a tick costs a rendered frame on the cloud machine's software renderer.
+
 ## 9. Open problems and next steps
+
+**As of 11-16:**
+- Pace: fewer reads and longer steps in the motor loops (mining first), and cheaper full reads ([PACE_2026-11-16.md](PACE_2026-11-16.md)).
+- Pearls and rods in one run: the 10-28 2-rod kit was lost; Nether travel by tunnel is ~140-350 blocks in a few hours. A faster Nether policy (open-air ledges, bastion bartering) is the user's call.
+- The End: a live strike timed by sight in the 2-4 ticks a landing gives; hitboxes (track 2) are being tested.
+- Shroomlight read as lava (a fallback in the lava classifier); needs lava-on-sand cases before a change.
+- The Overworld phase's food and iron deadlines still reach the pilot in the Nether.
+
+**Earlier list (10-22):**
 
 - Combat: the `fight` action works on benches for zombies, less for skeletons and spiders; the tracker loses the mob at
   point-blank and to look-alikes, and has no ranged answer (ghasts, skeletons that back off). Next: an aim band, then
@@ -1057,10 +1334,10 @@ More detail:
 ## Appendix: every attempt
 
 Generated from `live/operator_log.md` and each attempt's `decisions.md` (`scripts/results_appendix.py`; attempts stopped before they wrote an end record show "not finalized"). Refused and crashed starts (setup errors) are left out. Rows from 10-22 ran on the cloud machine (times converted to the Mac's EDT).
-"IGT" is in-game seconds. Policy `direct2` means Direct v2; the decider is the model on its first step. Commander and Direct v1
+Rows up to 10-22 19:15 are local time (UTC-4); rows after it are UTC (generated on the cloud machine). The ~360 END_landing rows of 11-12 to 11-15 ran with no model (the bridges were down). "IGT" is in-game seconds. Policy `direct2` means Direct v2; the decider is the model on its first step. Commander and Direct v1
 rows show no decider (programs and steps were Sonnet 5.5). Kit milestones (`ow.*`) are omitted because the kit already had them.
 
-<details><summary>Show all 158 attempts</summary>
+<details><summary>Show all 794 attempts</summary>
 
 | ended | segment | game | policy | decider | spawn | outcome | IGT s | deaths | decisions | portal milestones |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -1252,4 +1529,640 @@ rows show no decider (programs and steps were Sonnet 5.5). Kit milestones (`ow.*
 | 2026-10-22 19:01 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 63 |  |
 | 2026-10-22 19:13 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 82 | 2 | 38 |  |
 | 2026-10-22 19:15 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 3 |  |
+| 2026-10-23 01:21 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 1669 | 0 | 391 |  |
+| 2026-10-23 01:54 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 341 | 1 | 108 |  |
+| 2026-10-23 02:31 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 253 | 1 | 103 |  |
+| 2026-10-23 03:28 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 186 | portal.entered_nether |
+| 2026-10-23 05:00 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 918 | 1 | 212 | portal.entered_nether |
+| 2026-10-23 08:26 | FULL_rsg_village | i2 | direct2 | - | v0 | aborted (interrupted (CancelledError)) | 7 | 0 | 0 |  |
+| 2026-10-23 11:45 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 841 | 2 | 386 |  |
+| 2026-10-23 15:41 | FULL_rsg_nether_rods_pearls | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 1275 | portal.entered_nether |
+| 2026-10-23 15:43 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 2383 | 1 | 514 |  |
+| 2026-10-23 18:20 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 470 |  |
+| 2026-10-23 18:20 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 986 | 0 | 521 |  |
+| 2026-10-23 19:31 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 548 | 1 | 149 |  |
+| 2026-10-23 20:13 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 233 |  |
+| 2026-10-23 20:51 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 355 | 0 | 183 |  |
+| 2026-10-23 20:53 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 60 |  |
+| 2026-10-23 22:00 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 140 |  |
+| 2026-10-23 22:44 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 13 |  |
+| 2026-10-23 22:48 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 521 | 2 | 248 |  |
+| 2026-10-23 22:49 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 22 | 0 | 4 |  |
+| 2026-10-23 23:41 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 204 |  |
+| 2026-10-23 23:43 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 149 |  |
+| 2026-10-24 06:18 | FULL_rsg_village | i1 | direct2 | gpt-6 sol | v0 | aborted (interrupted (CancelledError)) | 4712 | 0 | 874 |  |
+| 2026-10-24 06:19 | FULL_rsg_village | i2 | direct2 | gpt-6 sol | v0 | aborted (interrupted (CancelledError)) | 3370 | 0 | 854 |  |
+| 2026-10-24 08:00 | FULL_rsg_village | i1 | direct2 | gpt-6 sol | v0 | aborted (interrupted (CancelledError)) | 1004 | 0 | 198 |  |
+| 2026-10-24 08:02 | FULL_rsg_village | i2 | direct2 | gpt-6 sol | v0 | aborted (interrupted (CancelledError)) | 239 | 0 | 274 |  |
+| 2026-10-24 09:46 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 274 | 0 | 118 |  |
+| 2026-10-24 09:46 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 108 | 0 | 104 |  |
+| 2026-10-24 10:14 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 19 | 0 | 7 |  |
+| 2026-10-24 13:19 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 568 | 0 | 318 |  |
+| 2026-10-24 13:20 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 656 | 0 | 355 |  |
+| 2026-10-24 18:32 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 1595 | 0 | 432 |  |
+| 2026-10-24 18:32 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 1645 | 0 | 471 |  |
+| 2026-10-24 18:43 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 71 | 0 | 22 |  |
+| 2026-10-24 18:43 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 119 | 0 | 15 |  |
+| 2026-10-24 21:45 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 606 | 0 | 225 |  |
+| 2026-10-24 21:45 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 549 | 0 | 243 |  |
+| 2026-10-24 21:58 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 118 | 0 | 21 |  |
+| 2026-10-24 21:58 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 40 | 0 | 31 |  |
+| 2026-10-24 22:04 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 76 | 0 | 6 |  |
+| 2026-10-24 22:04 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 16 | 0 | 14 |  |
+| 2026-10-24 22:06 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 20 | 0 | 2 |  |
+| 2026-10-24 22:06 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 8 |  |
+| 2026-10-24 23:50 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 315 | portal.entered_nether |
+| 2026-10-25 00:08 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 22 | 0 | 28 |  |
+| 2026-10-25 01:46 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 228 | portal.entered_nether |
+| 2026-10-25 03:01 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 298 | portal.entered_nether |
+| 2026-10-25 03:19 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 86 | 1 | 57 |  |
+| 2026-10-25 07:43 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 6230 | 4 | 1347 | portal.entered_nether |
+| 2026-10-25 09:33 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 455 | 1 | 178 | portal.entered_nether |
+| 2026-10-25 09:47 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 419 | 0 | 285 |  |
+| 2026-10-25 10:04 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | failed (the stack ended: not_configured every perception channel is unavailable: no frame: timeout: no frame matching the request within 3000 ms (capture starts on the first request and needs 2-3 rendered fra) | 122 | 0 | 42 |  |
+| 2026-10-25 15:52 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 184 | 0 | 90 |  |
+| 2026-10-25 17:00 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 22 | 0 | 14 | portal.entered_nether |
+| 2026-10-25 17:11 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 262 | 0 | 158 |  |
+| 2026-10-26 02:10 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 2246 | 1 | 714 |  |
+| 2026-10-26 04:52 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 744 | 1 | 241 |  |
+| 2026-10-26 09:01 | FULL_rsg_village | i1 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 912 | 0 | 198 |  |
+| 2026-10-26 09:29 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 4356 | 1 | 951 | portal.entered_nether |
+| 2026-10-27 02:30 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 1628 | 0 | 661 | portal.entered_nether |
+| 2026-10-27 03:41 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 1533 | 0 | 245 |  |
+| 2026-10-27 05:46 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 1005 | 1 | 331 | portal.entered_nether |
+| 2026-10-27 07:08 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 679 | 0 | 104 | portal.entered_nether |
+| 2026-10-27 07:09 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 2182 | 0 | 351 | portal.entered_nether |
+| 2026-10-27 07:44 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 439 | 2 | 66 | portal.entered_nether |
+| 2026-10-27 08:06 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 22 | portal.entered_nether |
+| 2026-10-27 08:20 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 265 | 0 | 101 |  |
+| 2026-10-27 10:18 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 580 | 1 | 170 | portal.entered_nether |
+| 2026-10-27 10:50 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 369 |  |
+| 2026-10-28 02:00 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 528 | 0 | 143 | portal.entered_nether |
+| 2026-10-28 02:44 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 922 | 1 | 386 | portal.entered_nether |
+| 2026-10-28 04:23 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 170 | portal.entered_nether |
+| 2026-10-28 06:23 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 2088 | 1 | 401 | portal.entered_nether |
+| 2026-10-28 07:18 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 441 | portal.entered_nether |
+| 2026-10-28 07:18 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 416 | 0 | 53 | portal.entered_nether |
+| 2026-10-28 08:21 | FULL_rsg_village | i2 | direct2 | gpt-6.1 terra | v0 | aborted (interrupted (CancelledError)) | 448 | 0 | 102 | portal.entered_nether |
+| 2026-10-28 09:44 | FULL_rsg_village | i1 | direct2 | gpt-6.1 terra | v0 | aborted (interrupted (CancelledError)) | 1184 | 2 | 460 |  |
+| 2026-10-28 10:23 | FULL_rsg_village | i2 | direct2 | gpt-6.1 terra | v0 | aborted (interrupted (CancelledError)) | 765 | 0 | 292 | portal.entered_nether |
+| 2026-10-29 00:35 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 5647 | 3 | 762 | portal.entered_nether |
+| 2026-10-29 01:04 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 24 |  |
+| 2026-10-29 03:33 | FULL_rsg_village | i1 | direct2 | gpt-6.1 terra | v0 | aborted (interrupted (CancelledError)) | 4258 | 0 | 2106 | portal.entered_nether |
+| 2026-10-29 03:56 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 161 | 2 | 79 | portal.entered_nether |
+| 2026-10-29 06:49 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 690 | portal.entered_nether |
+| 2026-10-29 07:48 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 197 | portal.entered_nether |
+| 2026-10-29 07:48 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 559 | 1 | 167 | portal.entered_nether |
+| 2026-10-29 08:54 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 483 | 1 | 117 | portal.entered_nether |
+| 2026-10-29 10:25 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 637 | 1 | 210 | portal.entered_nether |
+| 2026-10-29 10:51 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 1457 | 1 | 346 | portal.entered_nether |
+| 2026-10-29 11:16 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 122 | portal.entered_nether |
+| 2026-10-29 11:16 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 130 | 0 | 60 | portal.entered_nether |
+| 2026-10-29 11:45 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 248 | 1 | 37 | portal.entered_nether |
+| 2026-10-29 12:41 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 77 | portal.entered_nether |
+| 2026-10-29 14:52 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 169 | 0 | 27 | portal.entered_nether |
+| 2026-10-29 16:18 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 2892 | 1 | 716 | portal.entered_nether |
+| 2026-10-29 20:39 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 2016 | 2 | 361 | portal.entered_nether |
+| 2026-10-29 20:41 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 4 | 0 | 2 | portal.entered_nether |
+| 2026-10-30 00:17 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 1965 | 1 | 268 | portal.entered_nether |
+| 2026-10-30 02:30 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 888 | 1 | 209 | portal.entered_nether |
+| 2026-10-30 03:13 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 3612 | 2 | 814 | portal.entered_nether |
+| 2026-10-30 04:22 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 579 | 1 | 72 | portal.entered_nether |
+| 2026-10-30 06:53 | FULL_rsg_village | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 1442 | 0 | 778 | portal.entered_nether |
+| 2026-10-30 07:53 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 51 | 1 | 4 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-10-30 08:04 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | game_unavailable (oracle unreachable for 10 samples: PracticeNotEnabled: practice.oracle is not configured: session: the practice mod answered 'not_running' (127.0.0.1:47615: ConnectionRefusedError; the practice instan) | 93 | 0 | 17 | end.arrived, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 08:33 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 421 | 1 | 56 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-10-30 09:20 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 50 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 09:27 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 2 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-10-30 09:48 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 155 | 1 | 67 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 10:17 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 383 | 1 | 15 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-10-30 11:15 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 29 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-10-30 11:29 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 187 | 0 | 49 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 11:37 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 115 | 1 | 31 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-10-30 11:58 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 3734 | 1 | 825 | portal.entered_nether |
+| 2026-10-30 12:03 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 191 | 1 | 38 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 12:33 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 212 | 0 | 52 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 12:38 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 7 | 1 | 11 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-10-30 12:45 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 41 | 0 | 2 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-10-30 13:18 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 591 | 0 | 84 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 13:37 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 144 | 0 | 62 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 13:50 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 180 | 1 | 40 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 14:10 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 182 | 1 | 52 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 14:58 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 463 | 0 | 131 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 15:15 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 41 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 15:56 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 368 | 0 | 120 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 16:09 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 149 | 0 | 40 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 16:11 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 11 | 1 | 6 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-10-30 18:10 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 363 | 0 | 82 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-10-30 20:49 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 43 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-10-30 23:52 | END_one_cycle_continue | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived, end.inside_ring, exit.throw_1 |
+| 2026-11-01 11:59 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 172800s used (IGT 10817.2s)) | 10817 | 2 | 1590 | portal.entered_nether |
+| 2026-11-07 05:21 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 108 | 1 | 27 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 05:51 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 116 | 0 | 19 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 05:55 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 35 | 1 | 13 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 06:01 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 48 | 1 | 9 | end.arrived, exit.throw_1 |
+| 2026-11-07 06:03 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 1 |  |
+| 2026-11-07 06:54 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 147 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 06:55 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 968 | 0 | 196 | portal.entered_nether |
+| 2026-11-07 06:58 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 45 | 1 | 15 | end.arrived, end.inside_ring, exit.throw_1 |
+| 2026-11-07 07:15 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 243 | 1 | 48 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 07:17 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 8 | 0 | 2 | end.arrived |
+| 2026-11-07 07:42 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 377 | 1 | 59 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 07:59 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 206 | 1 | 43 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 08:01 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 0 | 0 | 1 | end.arrived |
+| 2026-11-07 08:09 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 114 | 1 | 16 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 08:12 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 13 | 0 | 4 | end.arrived |
+| 2026-11-07 08:31 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 267 | 0 | 53 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 08:40 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 115 | 1 | 32 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 08:57 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 227 | 1 | 44 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 09:00 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 2 | 0 | 3 | end.arrived |
+| 2026-11-07 09:06 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 62 | 1 | 20 | end.arrived, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 09:20 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 139 | 1 | 53 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 09:22 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 3 | end.arrived |
+| 2026-11-07 09:31 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 29 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 09:33 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 2 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 09:57 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 354 | 1 | 84 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 10:00 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 33 | 0 | 7 | end.arrived, exit.throw_1 |
+| 2026-11-07 10:01 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 3 | 1 | 4 | end.arrived |
+| 2026-11-07 10:26 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 404 | 1 | 63 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 10:42 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 2079 | 1 | 445 |  |
+| 2026-11-07 11:30 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | timeout (IGT budget 1200s used (1200.2s)) | 1200 | 0 | 183 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 11:36 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 56 | 1 | 22 | end.arrived |
+| 2026-11-07 11:39 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 5 | end.arrived |
+| 2026-11-07 12:37 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 946 | 1 | 157 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 12:39 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 2 | end.arrived, exit.throw_1 |
+| 2026-11-07 12:58 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 276 | 1 | 61 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 13:24 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 361 | 1 | 81 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 13:28 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 16 | 0 | 7 | end.arrived |
+| 2026-11-07 13:37 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 105 | 1 | 29 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 13:41 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 2 | end.arrived |
+| 2026-11-07 13:48 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 1413 | 1 | 371 | portal.entered_nether |
+| 2026-11-07 14:00 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 232 | 1 | 56 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 14:03 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 6 | end.arrived, exit.throw_1 |
+| 2026-11-07 14:17 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 213 | 1 | 40 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 14:41 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 331 | 1 | 89 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 14:59 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 244 | 1 | 48 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 15:48 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 812 | 1 | 168 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 15:55 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 82 | 1 | 28 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-07 15:59 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 33 | 0 | 10 | end.arrived |
+| 2026-11-07 17:25 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | timeout (IGT budget 1200s used (1200.2s)) | 1200 | 0 | 418 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 17:38 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 151 | 1 | 29 | end.arrived, end.inside_ring, exit.throw_1 |
+| 2026-11-07 17:41 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 24 | 0 | 1 | end.arrived |
+| 2026-11-07 17:56 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 51 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 18:22 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 430 | 1 | 88 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 18:27 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 60 | 0 | 1 | end.arrived |
+| 2026-11-07 20:01 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | timeout (IGT budget 1200s used (1200.3s)) | 1200 | 0 | 307 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 20:37 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 378 | 1 | 128 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 20:39 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 2 | end.arrived |
+| 2026-11-07 21:04 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 306 | 1 | 73 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-07 21:42 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 467 | 1 | 113 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-07 21:44 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 6 | 0 | 1 | end.arrived |
+| 2026-11-08 00:16 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 560 | 0 | 252 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-08 00:49 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | failed (death) | 376 | 1 | 97 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-08 00:55 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 16 | end.arrived, exit.throw_1 |
+| 2026-11-08 01:19 | END_one_cycle_continue | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 75 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-08 01:24 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 14 | 0 | 1 | end.arrived |
+| 2026-11-08 03:54 | END_one_cycle | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 8 | 0 | 1 | end.arrived |
+| 2026-11-08 05:56 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 245 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-08 06:00 | END_landing_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 44 | 1 | 17 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-08 06:05 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 46 | 1 | 5 | end.arrived, exit.throw_1 |
+| 2026-11-08 06:13 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 67 | 0 | 11 | end.arrived, end.inside_ring |
+| 2026-11-08 07:06 | END_landing_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 540 | 1 | 116 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-08 07:08 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 4 | end.arrived |
+| 2026-11-08 08:20 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 121 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-08 10:17 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 11042 | 9 | 1935 | portal.entered_nether |
+| 2026-11-08 10:34 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 206 | 0 | 41 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-08 10:35 | END_landing_continue | i1 | direct2 | opus 5.5 | v0 | failed (death) | 1 | 1 | 2 | end.arrived, end.inside_ring, exit.throw_1 |
+| 2026-11-08 10:42 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 81 | 1 | 24 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-08 10:56 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 112 | 0 | 32 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-08 11:01 | END_landing_continue | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 17 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-08 14:17 | END_landing | i1 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 10800s used (IGT 694.1s)) | 694 | 0 | 170 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-08 17:19 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-08 17:54 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 386 | 1 | 93 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-08 19:37 | END_landing | i1 | direct2 | opus 5.5 | v0 | timeout (IGT budget 1200s used (1200.3s)) | 1200 | 0 | 372 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-08 20:25 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 619 | 1 | 135 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-08 20:50 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 313 | 1 | 74 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-08 21:48 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 572 | 1 | 170 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-09 00:50 | END_landing | i1 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 10800s used (IGT 194.1s)) | 194 | 0 | 55 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-09 03:52 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-09 06:54 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-09 09:57 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-09 13:00 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-09 16:03 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-09 18:00 | END_landing | i1 | direct2 | opus 5.5 | v0 | timeout (IGT budget 1200s used (1200.2s)) | 1200 | 0 | 461 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-09 18:06 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 63 | 1 | 10 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-09 18:13 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 66 | 1 | 16 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-09 19:54 | END_landing | i1 | direct2 | opus 5.5 | v0 | timeout (IGT budget 1200s used (1200.0s)) | 1200 | 0 | 310 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-09 21:11 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 986 | 1 | 222 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-09 21:21 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 3 | 0 | 4 | end.arrived |
+| 2026-11-10 00:25 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 16059 | 16 | 1820 | portal.entered_nether |
+| 2026-11-10 00:50 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 732 | 1 | 288 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-10 00:59 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 96 | 1 | 24 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-10 01:16 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 204 | 1 | 49 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-10 01:42 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 295 | 1 | 73 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-10 01:49 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 79 | 1 | 9 | end.arrived, end.inside_ring, exit.throw_1 |
+| 2026-11-10 03:02 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 802 | 1 | 246 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-10 03:52 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 683 | 1 | 144 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-10 04:36 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 375 | 1 | 130 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-10 05:07 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 402 | 1 | 92 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-10 05:25 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 192 | 1 | 66 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-10 08:26 | END_landing | i1 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 10800s used (IGT 1093.05s)) | 1093 | 0 | 250 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-10 11:29 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-10 14:31 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-10 17:33 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.1s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-10 20:34 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-10 22:27 | END_landing | i1 | direct2 | - | v0 | aborted (interrupted (CancelledError)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-11 00:28 | END_landing | i1 | direct2 | opus 5.5 | v0 | timeout (IGT budget 1200s used (1200.0s)) | 1200 | 0 | 347 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-11 01:29 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 737 | 1 | 200 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-11 01:48 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 194 | 0 | 57 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-11 03:17 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 1101 | 0 | 303 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-11 03:46 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (SystemExit)) | 342 | 0 | 68 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-11 04:02 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (SystemExit)) | 131 | 0 | 39 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-11 04:30 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 353 | 0 | 83 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-11 07:32 | END_landing | i1 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 10800s used (IGT 179.15s)) | 179 | 0 | 36 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-11 10:34 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-11 13:35 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-11 14:51 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 762 | 1 | 240 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-11 14:59 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 87 | 1 | 12 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-11 15:13 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 39 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-11 15:20 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 69 | 1 | 16 | end.arrived, exit.throw_1 |
+| 2026-11-11 15:45 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 270 | 0 | 65 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-11 16:08 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 315 | 1 | 74 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-11 16:20 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 117 | 1 | 37 | end.arrived, end.inside_ring, exit.throw_1 |
+| 2026-11-11 17:15 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 611 | 0 | 178 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-11 17:36 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 195 | 0 | 49 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-11 17:58 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 78 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-11 20:28 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 383 | 0 | 134 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-11 21:01 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 52 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-11 21:37 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 69 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-11 23:00 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 85 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 00:19 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 120 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 00:26 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 172800s used (IGT 12561.7s)) | 12562 | 6 | 2154 | portal.entered_nether |
+| 2026-11-12 01:04 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 409 | 1 | 80 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-12 02:26 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 627 | 1 | 131 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-12 05:28 | END_landing | i1 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 10800s used (IGT 113.6s)) | 114 | 0 | 17 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 08:31 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-12 09:49 | END_landing | i1 | direct2 | opus 5.5 | v0 | timeout (IGT budget 1200s used (1200.3s)) | 1200 | 0 | 244 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-12 10:15 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 373 | 1 | 69 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 10:54 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 553 | 0 | 94 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-12 11:28 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 461 | 0 | 130 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-12 11:40 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 142 | 1 | 36 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 11:53 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 180 | 1 | 53 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 12:17 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 258 | 1 | 71 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-12 12:38 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 54 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 13:04 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 300 | 1 | 76 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-12 13:13 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 90 | 1 | 25 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 13:38 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 72 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 14:41 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 771 | 1 | 211 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-12 14:50 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 113 | 1 | 18 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-12 15:48 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 797 | 0 | 176 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-12 16:01 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 159 | 1 | 36 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 16:19 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 52 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 16:39 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 48 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 16:46 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 89 | 1 | 15 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-12 17:16 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 80 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-12 17:23 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 68 | 1 | 15 | end.arrived, exit.throw_1 |
+| 2026-11-12 20:25 | END_landing | i1 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 10800s used (IGT 237.55s)) | 238 | 0 | 48 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-12 23:26 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-13 02:28 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-13 03:59 | END_landing | i1 | direct2 | opus 5.5 | v0 | timeout (IGT budget 1200s used (1200.2s)) | 1200 | 0 | 293 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 05:36 | END_landing | i1 | direct2 | opus 5.5 | v0 | timeout (IGT budget 1200s used (1200.0s)) | 1200 | 0 | 345 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 06:04 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 428 | 1 | 80 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 06:17 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 144 | 1 | 36 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 06:38 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 238 | 1 | 73 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 07:14 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 420 | 1 | 95 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-13 07:22 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 19 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-13 10:25 | END_landing | i1 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 10800s used (IGT 687.0s)) | 687 | 0 | 215 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 13:27 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.0s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-13 16:29 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-13 16:39 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 119 | 1 | 18 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 17:18 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 113 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 17:31 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 160 | 1 | 38 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-13 17:56 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 333 | 1 | 65 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 18:25 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 72 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-13 18:33 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 104 | 1 | 22 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-13 18:47 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 45 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-13 19:21 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 82 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 19:38 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 163 | 1 | 65 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-13 19:49 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 150 | 1 | 20 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-13 20:21 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 58 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 21:03 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 462 | 1 | 125 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-13 22:24 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 603 | 1 | 160 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-13 23:02 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 458 | 1 | 124 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-14 01:28 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 58 | 1 | 19 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-14 02:22 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 165 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-14 02:34 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 130 | 1 | 30 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-14 03:07 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 333 | 1 | 81 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-14 03:26 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 207 | 1 | 66 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-14 03:40 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 35 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-14 04:09 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 361 | 1 | 87 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-14 07:10 | END_landing | i1 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 10800s used (IGT 70.95s)) | 71 | 0 | 24 | end.arrived, end.inside_ring, exit.throw_1 |
+| 2026-11-14 10:12 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-14 13:13 | END_landing | i1 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 10800s used (IGT 2.35s)) | 2 | 0 | 3 | end.arrived, exit.throw_1 |
+| 2026-11-14 13:27 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 22 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-14 14:46 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 1035 | 1 | 253 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-14 15:01 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 172 | 1 | 39 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-14 15:06 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 53 | 1 | 15 | end.arrived, exit.throw_1 |
+| 2026-11-14 15:54 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 600 | 1 | 165 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-14 16:15 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 292 | 1 | 58 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-14 16:54 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 272 | 1 | 126 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-14 17:21 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 82 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-14 17:49 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 276 | 1 | 57 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-14 18:02 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 132 | 1 | 36 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-14 18:31 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 416 | 1 | 100 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-14 21:33 | END_landing | i1 | direct2 | opus 5.5 | v0 | wall_timeout (wall budget 10800s used (IGT 732.1s)) | 732 | 0 | 179 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-15 00:35 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.0s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 03:36 | END_landing | i1 | direct2 | - | v0 | wall_timeout (wall budget 10800s used (IGT 0.05s)) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 05:44 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (2.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 05:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (2.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 05:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (2.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 05:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (2.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 05:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (2.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 05:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (2.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (2.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 06:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 07:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 07:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 07:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 08:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 08:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 |  |
+| 2026-11-15 08:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 08:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 08:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 09:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 09:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 10:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 10:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 10:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 10:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 11:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 11:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 11:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 11:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 11:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 12:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 12:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 12:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (1.0 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 13:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 13:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.9 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 13:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 13:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.8 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 |  |
+| 2026-11-15 14:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 14:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.7 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 |  |
+| 2026-11-15 15:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 15:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.6 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 15:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 16:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 16:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.5 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 16:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 |  |
+| 2026-11-15 17:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 17:07 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.4 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:22 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:32 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:40 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 17:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 17:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:49 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.3 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:52 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:55 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 17:58 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:01 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:04 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:08 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:10 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:13 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:16 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:19 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:23 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:25 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:28 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:31 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.2 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:34 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:37 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:41 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:43 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived, exit.throw_1 |
+| 2026-11-15 18:46 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:50 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:53 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:56 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 18:59 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 19:02 | END_landing | i1 | direct2 | - | v0 | game_unavailable (the disk is nearly full (0.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 0 | end.arrived |
+| 2026-11-15 19:05 | END_landing | i1 | direct2 | opus 5.5 | v0 | game_unavailable (the disk is nearly full (0.1 GB free < 2 GB): swap cannot grow, ended to keep the Mac stable) | 0 | 0 | 1 | end.arrived |
+| 2026-11-15 20:54 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 735 | 1 | 209 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-15 21:55 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 477 | 0 | 153 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-15 22:05 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 11 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-15 22:46 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 366 | 0 | 91 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-15 23:08 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 205 | 0 | 33 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-15 23:15 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 45 | 1 | 3 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-16 00:26 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 725 | 1 | 146 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-16 00:36 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 3201 | 1 | 382 | portal.entered_nether |
+| 2026-11-16 00:54 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 202 | 0 | 31 |  |
+| 2026-11-16 01:29 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 3 | 0 | 1 | end.arrived |
+| 2026-11-16 01:43 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 131 | portal.entered_nether |
+| 2026-11-16 02:23 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 93 | 1 | 7 | end.arrived, end.inside_ring, exit.throw_1 |
+| 2026-11-16 02:31 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 66 | 1 | 5 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-16 03:41 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 171 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-16 04:04 | END_landing | i1 | direct2 | opus 5.5 | v0 | stopped by operator (not finalized) |  | 0 | 44 | end.arrived, end.inside_ring, exit.eye_sank, exit.throw_1, exit.throw_2 |
+| 2026-11-16 04:22 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 204 | 1 | 19 | end.arrived, end.inside_ring, exit.throw_1, exit.throw_2 |
+| 2026-11-16 04:30 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 86 | 1 | 3 | end.arrived, exit.throw_1 |
+| 2026-11-16 04:39 | END_landing | i1 | direct2 | opus 5.5 | v0 | failed (death) | 82 | 1 | 3 | end.arrived, exit.throw_1, exit.throw_2 |
+| 2026-11-16 04:42 | END_landing | i1 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 20 | 0 | 2 | end.arrived |
+| 2026-11-16 04:42 | FULL_rsg_village | i2 | direct2 | opus 5.5 | v0 | aborted (interrupted (CancelledError)) | 2432 | 0 | 186 |  |
+| 2026-11-16 05:42 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 265 | 0 | 60 |  |
+| 2026-11-16 05:54 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 46 | 0 | 12 |  |
+| 2026-11-16 11:46 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 2105 | 0 | 575 | portal.entered_nether |
+| 2026-11-16 20:23 | FULL_rsg_village | i2 | direct2 | gpt-6.1 sol | v0 | aborted (interrupted (CancelledError)) | 3816 | 0 | 594 | portal.entered_nether |
 </details>
