@@ -830,6 +830,38 @@ Sources:
    - What can be placed from the pit is the open question. Search it, then the bench.
 4. **Melee the sitting head as a finisher** when the beds leave it under ~50.
 
+### Track 2 in progress (2026-11-16): hitboxes
+
+**The bench.** live/end/hitbox_frames_bench.py works on a spoiled End world. It:
+- presses F3+B through the mod's input lease and turns it off again at the end (the flag lives in the client);
+- respawns a dead player through the death screen's button;
+- holds sneak through the lease for crouched perches;
+- sets head-following power-5 blasts at B4en, with the bed set again 4 ticks later;
+- has `--pumpkin` and `--torches` to match live.
+
+**Hitboxes render in our frames.** The chat says "[Debug]: Hitboxes: shown". Every dragon part draws as a green box,
+plus the white main box and the red eye line (bench/hitbox-1116-0034).
+
+**The client draws the dragon's parts from its own movement, not the server's.**
+- The head box projected from the oracle's head (live/end/hitbox_view.py, hitbox_lag.py) holds green in 10% of frames
+  at lag 0 and ~33% at lag 3-6 ticks.
+- So the head box's screen place does not give the server head's place by geometry. A detector trained on hitbox
+  frames, with the oracle's (server) distance as the label, learns that offset.
+
+**Dataset 1.** bench/hitboxds-1116-0047: 16 landings, 6776 frames, 462 with the head within 4.5 of B4en, 64 blasts,
+every other perch crouched. No pumpkin.
+
+**v10h.** The two-frame model at 320x180 on the centre half of the frame (train_v10h.sh). Held-out landings 13-15:
+- F1 0.65 after one epoch, 0.66-0.68 after 4-7 (precision ~0.53, recall ~0.85-0.9);
+- v8 on live hold-out: F1 0.29;
+- v6 on bench: ~0.5.
+
+**Dataset 2.** bench/hitboxds-pk-*: the same with the pumpkin and torches. Every live End frame carries the pumpkin
+overlay, and dataset 1 has none.
+
+**Live switch.** RSG_END_HITBOXES=1 (4efb6e1) presses F3+B before the strike, checks the chat line (pressing again on
+"hidden"), and only then strikes with RSG_LANDING_DETECTOR_HITBOX.
+
 ## Metrics to keep per attempt
 
 Perches heard; perches bombed; HP per bomb; beds placed, exploded and eaten; time from PERCHED to the stance; deaths and
